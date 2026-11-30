@@ -73,7 +73,7 @@ async def play(pg, answers=None, cap=500):
 async def main():
     bad = []
     async with async_playwright() as p:
-        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감; errs = []
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"}); errs = []   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             pg = await br.new_page(viewport={"width": 390, "height": 844})
             pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -152,7 +152,7 @@ async def case_path(br):
 
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감; bad = []; errs = []
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"}); bad = []; errs = []   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             r1, f1, d1, e1 = await case_reload(br); errs += e1
             if r1 != "done": bad.append("① 끝 화면까지 못 감 (%s)" % r1)
