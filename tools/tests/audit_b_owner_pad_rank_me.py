@@ -1,19 +1,19 @@
 """🧸 주인 패드 — 랭킹 「⭐ 나」 줄을 찾는 이름이 비어 있음 (시트에는 👤주인으로 감) (audit 1차 · v742)
 
 무엇을 보나
-  공용 패드(이름 「한양 배려 패드」)에 선생님이 주인 아이(지어낸 별명 「루아」)를 정해 둔 「주인 패드」.
-  반 명단(루아·콩콩)은 이 기기 안 가짜 Firebase(window.HY_FB_LOCAL)에 넣고,
+  공용 패드(이름 「한양 배려 패드」)에 선생님이 주인 아이(지어낸 별명 「도담」)를 정해 둔 「주인 패드」.
+  반 명단(도담·콩콩)은 이 기기 안 가짜 Firebase(window.HY_FB_LOCAL)에 넣고,
   구글 시트(Apps Script) 요청은 진짜 server/Code.gs 를 가짜 시트로 돌리는 node 서버로 돌려 보냄 (바깥 요청 없음).
-  ① 오늘 처음: 시작 → Daily 30 (진짜 터치) → 「👤 루아 맞아요?」 네 → Stage 1-1 을 손가락으로 끝까지 →
-     시트에 「👤루아」로 적힘 → 첫 화면 실시간 랭킹 줄에 「⭐ 나」 · 그 줄을 눌러 들어간 🏆 랭킹 「🔥 오늘」 탭에 「오늘 n등!」 ·
-     「이번 주」·「오늘」 순위표 루아 줄에 「나」 가 나와야 함 (대조)
+  ① 오늘 처음: 시작 → Daily 30 (진짜 터치) → 「👤 도담 맞아요?」 네 → Stage 1-1 을 손가락으로 끝까지 →
+     시트에 「👤도담」로 적힘 → 첫 화면 실시간 랭킹 줄에 「⭐ 나」 · 그 줄을 눌러 들어간 🏆 랭킹 「🔥 오늘」 탭에 「오늘 n등!」 ·
+     「이번 주」·「오늘」 순위표 도담 줄에 「나」 가 나와야 함 (대조)
   ② 앱을 껐다 다시 켬(새 탭 = 이름 고른 것이 지워짐 · 주인 패드라 이름을 다시 안 고름):
-     같은 패드 · 같은 주인 · 시트에 루아 줄이 있음 → 첫 화면 실시간 랭킹에 「⭐ 나」 줄 · 🏆 랭킹 「오늘 n등!」·「나」 표시가 나와야 함.
+     같은 패드 · 같은 주인 · 시트에 도담 줄이 있음 → 첫 화면 실시간 랭킹에 「⭐ 나」 줄 · 🏆 랭킹 「오늘 n등!」·「나」 표시가 나와야 함.
      (v602 부터 첫 화면에 🏆 랭킹 단추가 없어서 랭킹 화면은 실시간 랭킹 줄을 눌러 들어감)
      지금 코드는 LiveRank.who() 가 공용 패드면 Kid.get() 만 보고 주인(Kid.ownerMode)을 안 봐서 이름 "" 로 순위를 물음
-     (시트에 적는 이름 Online.nickOf 는 주인을 봐서 「👤루아」) → 서버가 「나」를 못 찾음.
+     (시트에 적는 이름 Online.nickOf 는 주인을 봐서 「👤도담」) → 서버가 「나」를 못 찾음.
 버그가 있으면
-  「BAD ② … 랭킹 「나」를 찾는 이름도 '루아' 여야 함 (지금 '')」 「BAD ② 첫 화면 실시간 랭킹에 「⭐ 나」 줄이 있어야 함 …」
+  「BAD ② … 랭킹 「나」를 찾는 이름도 '도담' 여야 함 (지금 '')」 「BAD ② 첫 화면 실시간 랭킹에 「⭐ 나」 줄이 있어야 함 …」
   「BAD ② 🏆 랭킹 「🔥 오늘」 탭 맨 위가 「오늘 n등!」 … (지금 '오늘 아직 안 했어요 …')」 「BAD ② … 「나」 표시 …」
   「BAD ② 서버에 순위를 물을 때 이름이 비면 안 됨 …」 줄이 찍히고 exit 1.
   고쳐지면 「OK …」 만 찍히고 exit 0. ①(대조)에서 ⭐ 나가 안 나오면 시험 준비가 틀린 것 → exit 2.
@@ -27,10 +27,10 @@ from playwright.async_api import async_playwright
 KST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 11, 18, 15, 0, 0, tzinfo=KST)        # 수요일 오후 3시 (한국) — 자정·월요일과 먼 때
 NOW_MS = int(NOW.timestamp() * 1000)
-WORK = "/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/u1/work/rankme"
+WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "audit_b_owner_pad_rank_me")   # git 에 안 올리는 out/ 아래
 CODE_GS = os.path.join(SITE, "server", "Code.gs")
-ROSTER = {"t": {"a1": {"n": "꽃반", "e": "🌷"}}, "k": {"k1": {"n": "루아", "t": "a1"}, "k2": {"n": "콩콩", "t": "a1"}}}
-OWNER = {"k": "k1", "n": "루아", "t": "a1", "at": NOW_MS}
+ROSTER = {"t": {"a1": {"n": "꽃반", "e": "🌷"}}, "k": {"k1": {"n": "도담", "t": "a1"}, "k2": {"n": "콩콩", "t": "a1"}}}
+OWNER = {"k": "k1", "n": "도담", "t": "a1", "at": NOW_MS}
 REQ = []          # 시트로 간 요청 (방향 · 이름)
 
 # ── 진짜 Code.gs 를 가짜 시트로 (GET = doGet · POST = doPost) · 시계는 NOW 부터 흐름 ──
@@ -220,7 +220,7 @@ async def open_daily(pg):
     """시작 → 📚 Daily 30 (진짜 터치) · 첫 화면에 뜬 알림 창(🏆 순위 알림 등)이 있으면 아이처럼 닫기 단추를 누름"""
     asked = False
     for k in range(4):
-        if await pg.locator("#kidAsk [data-ka=y]").count():   # 「👤 루아 맞아요?」 (시작 단추에서 뜰 때도 있음 — 명단이 먼저 왔으면) → 네
+        if await pg.locator("#kidAsk [data-ka=y]").count():   # 「👤 도담 맞아요?」 (시작 단추에서 뜰 때도 있음 — 명단이 먼저 왔으면) → 네
             asked = True; await pg.locator("#kidAsk [data-ka=y]").tap(); await pg.wait_for_timeout(600)
         for sel in ("#rkAnn button", "#helloMt button"):
             try:
@@ -285,13 +285,13 @@ async def main():
             await ctx.add_init_script(INIT)
             await ctx.clock.install(time=NOW)
 
-            # ── ① 오늘 처음 — 「루아 맞아요?」 네 → Daily 30 한 판 (대조) ──
+            # ── ① 오늘 처음 — 「도담 맞아요?」 네 → Daily 30 한 판 (대조) ──
             pg = await open_page(ctx, "①", errs, sheet)
             w0 = await pg.evaluate(WHO)
             print("① 켰을 때:", json.dumps(w0, ensure_ascii=False), flush=True)
-            assert w0["shared"] and w0["owner"] == "루아" and w0["ownerMode"], "주인 패드로 안 켜짐 (시험 준비 실패)"
+            assert w0["shared"] and w0["owner"] == "도담" and w0["ownerMode"], "주인 패드로 안 켜짐 (시험 준비 실패)"
             asked = await open_daily(pg)
-            print("① 「루아 맞아요?」 창:", asked, "·", json.dumps(await pg.evaluate(WHO), ensure_ascii=False), flush=True)
+            print("① 「도담 맞아요?」 창:", asked, "·", json.dumps(await pg.evaluate(WHO), ensure_ascii=False), flush=True)
             REQ.clear()
             fin = await play_stage(pg, info)
             assert fin, f"판이 안 끝남 (i={await pg.evaluate('()=>StudyUI.i')})"
@@ -299,7 +299,7 @@ async def main():
             print("   터치", info["tap"], "번 · 자동 풀이로 넘긴 문제", info["fallback"], "· 다른 요소에 맞은 터치", info["miss"], flush=True)
             sent = [x["nick"] for x in REQ if x["m"] == "POST" and not x["type"] and x["diff"] == "study"]
             print("① 시트로 간 공부 줄 이름:", sent, flush=True)
-            ok(bool(sent) and all(n == "👤루아" for n in sent), f"① 시트(랭킹)에 적힌 공부 줄 이름 = 👤루아 {sent}")
+            ok(bool(sent) and all(n == "👤도담" for n in sent), f"① 시트(랭킹)에 적힌 공부 줄 이름 = 👤도담 {sent}")
             await go_home(pg)
             b1 = await bar_texts(pg)
             print("① 첫 화면 실시간 랭킹 줄:", b1, flush=True)
@@ -311,7 +311,7 @@ async def main():
             if not ctl:
                 print("시험 준비 실패 — 이름을 고른(네) 판에서도 「⭐ 나」·「오늘 n등」이 안 나와 이 시험으로는 가를 수 없음")
                 sys.exit(2)
-            print("OK  ① (대조) 「루아 맞아요?」 네 → 판 → 첫 화면 「⭐ 나」 · 🏆 오늘 「" + re.search(r"오늘 \d+등!", T1["my"]).group(0) + "」 · 나 줄 " + str(T1["meRows"][:1] + W1["meRows"][:1]), flush=True)
+            print("OK  ① (대조) 「도담 맞아요?」 네 → 판 → 첫 화면 「⭐ 나」 · 🏆 오늘 「" + re.search(r"오늘 \d+등!", T1["my"]).group(0) + "」 · 나 줄 " + str(T1["meRows"][:1] + W1["meRows"][:1]), flush=True)
             await pg.close()
 
             # ── ② 앱을 껐다 다시 켬 — 새 탭(이름 고른 것은 sessionStorage 라 지워짐) · 주인 패드라 이름을 다시 안 고름 ──
@@ -327,14 +327,14 @@ async def main():
             print("② 순위 물은 이름:", asks, flush=True)
             await pg.close()
             await ctx.close()
-            ok(w2["ownerMode"] and w2["sheetNick"] == "👤루아" and w2["rankNick"] == "루아",
-               f"② 주인 패드(ownerMode={w2['ownerMode']}) — 시트에 적는 이름 {w2['sheetNick']!r} 이면 랭킹 「나」를 찾는 이름도 '루아' 여야 함 (지금 {w2['rankNick']!r})")
+            ok(w2["ownerMode"] and w2["sheetNick"] == "👤도담" and w2["rankNick"] == "도담",
+               f"② 주인 패드(ownerMode={w2['ownerMode']}) — 시트에 적는 이름 {w2['sheetNick']!r} 이면 랭킹 「나」를 찾는 이름도 '도담' 여야 함 (지금 {w2['rankNick']!r})")
             T2, W2 = r2["today"], r2["week"]
             ok(any("⭐ 나" in t for t in b2),
-               f"② 첫 화면 실시간 랭킹에 「⭐ 나」 줄이 있어야 함 (루아 줄 보임={any('루아' in t for t in b2)} · 보인 줄 {len(b2)}개: {b2[:4]})")
+               f"② 첫 화면 실시간 랭킹에 「⭐ 나」 줄이 있어야 함 (도담 줄 보임={any('도담' in t for t in b2)} · 보인 줄 {len(b2)}개: {b2[:4]})")
             ok(bool(re.search(r"오늘 \d+등!", T2["my"] or "")),
                f"② 🏆 랭킹 「🔥 오늘」 탭 맨 위가 「오늘 n등!」 이어야 함 (지금 {T2['my']!r} · 순위표 {T2['rows'][:3]})")
-            ok(bool(T2["meRows"]) and bool(W2["meRows"]), f"② 🏆 랭킹 순위표(오늘 · 이번 주)의 루아 줄에 「나」 표시가 있어야 함 (오늘 나 줄 {T2['meRows']} · 이번 주 나 줄 {W2['meRows']} · 이번 주 순위표 {W2['rows'][:3]})")
+            ok(bool(T2["meRows"]) and bool(W2["meRows"]), f"② 🏆 랭킹 순위표(오늘 · 이번 주)의 도담 줄에 「나」 표시가 있어야 함 (오늘 나 줄 {T2['meRows']} · 이번 주 나 줄 {W2['meRows']} · 이번 주 순위표 {W2['rows'][:3]})")
             ok(all(x["nick"] for x in asks), f"② 서버에 순위를 물을 때 이름이 비면 안 됨 (물은 이름 {[x['nick'] for x in asks]} · 받은 me {[x.get('me') for x in asks]})")
             await br.close(); br = None
     finally:
@@ -346,7 +346,7 @@ async def main():
         except Exception: srv.kill()
     re_ = real_errs(errs)
     print("errs", re_[:6], flush=True)
-    print("결과:", "통과" if not bad else f"실패 {len(bad)}개 — 🧸 주인 패드에서 이름을 따로 안 고르면 랭킹 「⭐ 나」·「오늘 n등」이 안 나옴 (시트에는 👤루아 로 적히는데 LiveRank.who 가 주인을 안 봄)")
+    print("결과:", "통과" if not bad else f"실패 {len(bad)}개 — 🧸 주인 패드에서 이름을 따로 안 고르면 랭킹 「⭐ 나」·「오늘 n등」이 안 나옴 (시트에는 👤도담 로 적히는데 LiveRank.who 가 주인을 안 봄)")
     sys.exit(1 if bad else 0)
 
 asyncio.run(main())

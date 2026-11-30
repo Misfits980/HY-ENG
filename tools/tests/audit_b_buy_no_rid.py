@@ -2,7 +2,7 @@
 
 무엇을 보나
   갤럭시 탭 크기 화면 · 진짜 터치(touchscreen.tap)로 산다.
-  시트 서버는 진짜 server/Code.gs 를 가짜 시트로 node 에서 돌린 것 (이 파일이 scratchpad/u1/work/ 에 .js 를 만들어 띄움).
+  시트 서버는 진짜 server/Code.gs 를 가짜 시트로 node 에서 돌린 것 (이 파일이 tools/tests/out/audit_b_buy_no_rid/ 에 .js 를 만들어 띄움).
   ① 상점 → 「반짝이 발자국 💎 180」 → 1초 뒤 「정말 살까요?」 톡
      → 게임이 보낸 구매 줄을 서버에 그대로 넘겨 「구매」 탭에 적히게 한 뒤, 게임 쪽 답만 끊음
        (Apps Script 가 적은 뒤 모바일 망이 바뀌어 답을 못 받은 경우). 게임은 실패로 보고 hyeng_sheetq 에 넣음.
@@ -23,7 +23,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); 
 import asyncio, json, subprocess, urllib.request, urllib.parse
 from playwright.async_api import async_playwright
 
-WORK = "/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/u1/work"
+WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "audit_b_buy_no_rid")   # git 에 안 올리는 out/ 아래
 CODE_GS = os.path.join(SITE, "server", "Code.gs")
 PORT = 9100 + (os.getpid() % 300)
 

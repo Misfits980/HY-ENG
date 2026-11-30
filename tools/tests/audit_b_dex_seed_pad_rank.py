@@ -1,16 +1,16 @@
 """공용 패드 도감 — 손님 아이가 패드 바탕 칸(주인)의 익힌 단어를 자기 도감·빙고 💎 로 받는지 (audit 1차 · v742)
 
 무엇을 보나:
-  공용 패드 「한양 배려 패드」 의 🧸 주인 = 루아. 루아가 달리기로 앨범 3권 단어를 두 번씩 맞혀 둠(바탕 칸 hyeng_rank_v1).
-  ① 아침에 루아가 📖 단어 도감을 열어 봄 (주인 것 — 정상)
-  ② 수업 시간에 같은 패드에서 「게임 시작」 → 「루아 맞아요?」 → 「바꾸기」 → 콩콩 고름 (새로고침 없음) → 📖 도감
+  공용 패드 「한양 배려 패드」 의 🧸 주인 = 도담. 도담가 달리기로 앨범 3권 단어를 두 번씩 맞혀 둠(바탕 칸 hyeng_rank_v1).
+  ① 아침에 도담가 📖 단어 도감을 열어 봄 (주인 것 — 정상)
+  ② 수업 시간에 같은 패드에서 「게임 시작」 → 「도담 맞아요?」 → 「바꾸기」 → 콩콩 고름 (새로고침 없음) → 📖 도감
   ③ 몇 분 뒤 다음 아이 별사탕이 같은 방법으로 바꿔 고름 → 📖 도감
   ④ 패드를 새로 켬(새로고침) → 초코가 고름 → 📖 도감
   손님 아이들은 이 패드에서 한 번도 달리지 않았으니 도감 0장 · 💎 0 · 집 기기로 보낼 💎(Gift) 0 이어야 함.
 
 버그가 있으면:
   Dex.load 의 「처음 한 번 옮기기」가 아이 칸(Kid.k)이 아니라 패드 바탕 칸 hyeng_rank_v1 을 읽어
-  손님 도감에 루아 단어가 들어가고, 같은 화면이면(앨범을 이미 만든 뒤) 다 찬 줄·판·앨범 💎 까지 받아
+  손님 도감에 도담 단어가 들어가고, 같은 화면이면(앨범을 이미 만든 뒤) 다 찬 줄·판·앨범 💎 까지 받아
   /hy/gift/<손님> 으로 배달됨 → 「BAD 손님 도감·💎 …」 를 찍고 exit 1.
   고쳐지면 「OK …」 를 찍고 exit 0.
 조작: 단추는 모두 진짜 터치(locator.tap). evaluate 는 준비(명단·주인·바탕 칸 넣기, 「몇 분 지남」 = 고른 시각 앞당기기)와 읽기에만.
@@ -21,7 +21,7 @@ from harness import *
 import asyncio, json
 from playwright.async_api import async_playwright
 
-ROSTER = {"k": {"r1": {"n": "루아", "t": "t1"}, "r2": {"n": "콩콩", "t": "t1"}, "r3": {"n": "별사탕", "t": "t1"}, "r4": {"n": "초코", "t": "t1"}},
+ROSTER = {"k": {"r1": {"n": "도담", "t": "t1"}, "r2": {"n": "콩콩", "t": "t1"}, "r3": {"n": "별사탕", "t": "t1"}, "r4": {"n": "초코", "t": "t1"}},
           "t": {"t1": {"n": "돌고래반", "e": "🐬"}}}
 NAMES = {"r2": "콩콩", "r3": "별사탕", "r4": "초코"}
 
@@ -29,9 +29,9 @@ NAMES = {"r2": "콩콩", "r3": "별사탕", "r4": "초코"}
 INIT = ("window.HY_FB_LOCAL=true; try{ if(!sessionStorage.getItem('_bdx')){ sessionStorage.setItem('_bdx','1'); localStorage.clear();"
         " localStorage.setItem('hyeng_nick','한양 배려 패드'); } }catch(e){}")
 
-# 준비: 명단 · 🧸 주인 루아 · 바탕 칸(주인 달리기 기록) = 앨범 3권 단어 두 번씩 맞힘
+# 준비: 명단 · 🧸 주인 도담 · 바탕 칸(주인 달리기 기록) = 앨범 3권 단어 두 번씩 맞힘
 SETUP = """(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>{
-  Kid.setOwner({id:'r1', n:'루아', t:'t1'});
+  Kid.setOwner({id:'r1', n:'도담', t:'t1'});
   const A=Dex.albums().slice(0,3), rk={}; A.forEach(a=>a.words.forEach(w=>{ rk[w.en]=2; }));
   Object.keys(localStorage).filter(k=>/^hyeng_(dex_v1|wallet_v1|rank_v1)/.test(k)).forEach(k=>localStorage.removeItem(k));
   localStorage.setItem('hyeng_rank_v1', JSON.stringify(rk));
@@ -95,15 +95,15 @@ async def main():
             pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
             await boot(pg)
             s = await pg.evaluate(SETUP, ROSTER)
-            print("준비: 🧸 주인 루아 · 바탕 칸 단어", s["words"], "개", s["albums"])
+            print("준비: 🧸 주인 도담 · 바탕 칸 단어", s["words"], "개", s["albums"])
             await pg.reload(); await pg.wait_for_timeout(3000)
             await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
             await pg.wait_for_timeout(300)
 
-            # ① 주인 루아가 아침에 도감을 열어 봄 (주인 자기 것)
+            # ① 주인 도담가 아침에 도감을 열어 봄 (주인 자기 것)
             await tap(pg, "#btnDex"); await pg.wait_for_selector("#shDex.on", timeout=8000); await pg.wait_for_timeout(700)
             o = await pg.evaluate(OWNER)
-            print("① 주인 루아 도감:", o)
+            print("① 주인 도담 도감:", o)
             await close_dex(pg)
 
             # ② 수업 — 콩콩이 이름을 고름 (새로고침 없음) → 도감
