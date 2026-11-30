@@ -129,7 +129,7 @@ async def main():
         uid = r["res"][0]["uid"]
         assert gs({"type": "acctOpen", "tk": "TK", "days": 3}).get("ok"), "승인 없이 3일 실패"   # 처음 기기도 선생님 승인 없이 (옮겨 가는 주)
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ── ① 옛 아이패드 X ──
             xctx, X = await boot_dev(br, errs, "X", {"width": 768, "height": 1024},
                                      "()=>{ localStorage.setItem('hyeng_qual_auto_v1','low'); localStorage.setItem('hyeng_perf_lv','3'); }")   # 이 기기가 느려서 스스로 내린 기억

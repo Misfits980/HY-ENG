@@ -70,7 +70,7 @@ async def main():
         need(r.get("ok") and r.get("made") == 1, "계정 toto 만듦 (시트 서버) %s" % {k: r.get(k) for k in ("ok", "made", "err")})
         uid = [x for x in r.get("res", []) if x.get("ok")][0]["uid"]
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             ctx = await br.new_context(viewport={"width": 820, "height": 1180}, service_workers="block", has_touch=True)
             await ctx.clock.install()          # 시계는 그대로 흐름 · 60초 저장만 fast_forward 로 당김
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append("A " + str(e)[:200]))

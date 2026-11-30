@@ -85,7 +85,7 @@ async def main():
     br = None
     try:
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # 기기 A = 학원 공용 패드 · 선생님이 계정 2개 만들어 둔 상태 (준비 — 선생님 열쇠는 가짜 서버의 시험 값)
             actx, A = await device(br, errs, "A")
             r = await A.evaluate("""()=>Acct.call({type:'acctMake', tk:'TK', list:[{rid:'r1', n:'토토', t:'t1', id:'toto', bd:'150309'}, {rid:'r2', n:'별사탕', t:'t1', id:'byul', bd:'150410'}]})""")

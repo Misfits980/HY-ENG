@@ -93,7 +93,7 @@ async def main():
         T("acctOn", on=1)
 
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             try:
                 # ── 기기 A: 계정 전부터 명단 토토(r1)에 묶여 쓰던 기기 → ☁️ 백업이 기기 코드를 /hy/acct/r1 에 적음 ──
                 # (닉네임은 안 줌 → 태그 줄이 안 생겨 acTrusted_ 로 새지 않게 · acctLogin 의 devs 경로만 보려고)

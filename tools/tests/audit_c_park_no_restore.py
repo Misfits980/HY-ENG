@@ -90,7 +90,7 @@ async def main():
         o = gs({"type": "acctOpen", "tk": "TK", "days": 3}); assert o.get("ok"), "승인 없이 3일 실패 " + str(o)[:200]
         uid = r["res"][0]["uid"]
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ── ① 토토 휴대폰 (💎50) ──
             ca, pa = await device(br, errs, "토토폰", "()=>{ Wallet.adjust(50, '시험'); }")
             s = await login_to_mine(pa, "toto", "150309")

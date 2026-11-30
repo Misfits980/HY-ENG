@@ -94,7 +94,7 @@ async def main():
         r = gs({"type": "acctMake", "list": [{"rid": "r1", "n": "토토", "t": "t1", "id": KID_ID, "bd": KID_BD}]})
         need(r.get("ok") and r.get("made") == 1, "계정 toto 만듦 %s" % str(r)[:120])
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             try:
                 # ── 선생님 PC (관리 화면 열어 둠) ──
                 tctx = await br.new_context(viewport={"width": 1100, "height": 900}); tp = await tctx.new_page()

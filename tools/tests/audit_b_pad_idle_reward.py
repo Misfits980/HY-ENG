@@ -66,7 +66,7 @@ async def main():
         print(("OK  " if c else "BAD ") + m, flush=True)
         if not c: bad.append(m)
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             ctx = await br.new_context(viewport={"width": 820, "height": 1180}, service_workers="block", has_touch=True, timezone_id="Asia/Seoul")
             await ctx.add_init_script("window.HY_FB_LOCAL=true; try{ if(!localStorage.getItem('hyeng_t0')){ localStorage.clear(); localStorage.setItem('hyeng_t0','1'); localStorage.setItem('hyeng_nick','한양패드1'); } }catch(e){}")

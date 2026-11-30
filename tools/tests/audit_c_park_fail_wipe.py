@@ -145,7 +145,7 @@ async def main():
         need(r.get("ok") and len(U) == 2, "계정 toto · kongkong 만듦 (시트 서버) %s" % {k: r.get(k) for k in ("ok", "made", "err")})
         need(gs({"type": "acctOpen", "days": 3}).get("ok"), "선생님: 처음 기기 승인 없이 3일")
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
 
             # ══════════ (가) 다른 기기와 부딪힘 → conflict ══════════
             cutA = {"on": True, "n": []}

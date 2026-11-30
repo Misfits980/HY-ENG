@@ -73,7 +73,7 @@ async def to_target(pg, cap=220):
 async def main():
     bad = []; oops = []; errs = []   # oops = 시험 준비가 안 된 것 (버그 아님)
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             pg = await br.new_page(viewport={"width": 800, "height": 1280})   # 갤럭시 탭 정도
             pg.on("pageerror", lambda e: errs.append(str(e)))

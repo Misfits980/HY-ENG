@@ -75,7 +75,7 @@ async def main():
     H = homo_groups()
     if not H: oops.append("index.html 에서 HOMO 목록을 못 읽음")
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, has_touch=True)   # 갤럭시 탭 정도 · 터치
             pg = await ctx.new_page()

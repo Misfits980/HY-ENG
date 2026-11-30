@@ -128,7 +128,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(tag + ": " + str(e)[:200]))
         pg.on("console", lambda m: errs.append(tag + ": " + m.text[:200]) if m.type == "error" else None)
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, device_scale_factor=1.5, is_mobile=True, has_touch=True,
                                        service_workers="block", timezone_id="Asia/Seoul", locale="ko-KR")

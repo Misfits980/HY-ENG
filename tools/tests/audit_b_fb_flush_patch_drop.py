@@ -109,7 +109,7 @@ async def main():
         print(("OK  " if c else "BAD ") + m, flush=True)
         if not c: bad.append(m)
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             # ── 선생님 TV: 교실 배틀 방 (준비) ──
             cT, T = await device(br, "T", errs, viewport={"width": 1280, "height": 720})

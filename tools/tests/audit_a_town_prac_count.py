@@ -84,7 +84,7 @@ async def stage_pop(pg):
 
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(); errs = []; bad = []
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감; errs = []; bad = []
         try:
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, device_scale_factor=1.5, is_mobile=True, has_touch=True, timezone_id="Asia/Seoul", locale="ko-KR")
             # 준비: 자동 시험에서도 My Town 문을 켬(HY_TOWN_GATE — town678 과 같음) · 이 기기 아이 별명

@@ -144,7 +144,7 @@ async def main():
     try:
         if "READY" not in (node.stdout.readline() or ""): fail_setup("가짜 계정 서버가 안 뜸")
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ① 선생님: 계정 만들기 (처음 기기 승인 없이 3일 — 시험이 승인 단계를 건너뛰게)
             tctx = await new_dev(br, (1100, 900)); tp = await open_page(tctx, errs, "T", [])
             r = await tp.evaluate("()=>Online.submit({type:'acctMake', tk:'TK', list:[{rid:'r1', n:'토토', t:'t1', id:'toto', bd:'150309'}]})")

@@ -38,7 +38,7 @@ async def main():
     global SERVER
     bad = []
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
 
         async def open_dev(name, when, state=None, nick=True):
             """기기 하나를 켬 — when = 그 기기 시계(한국 시각) · state = 그 기기에 남아 있던 저장(지난번에 끈 그대로)"""

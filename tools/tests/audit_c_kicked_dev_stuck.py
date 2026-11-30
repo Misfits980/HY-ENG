@@ -181,7 +181,7 @@ async def main():
         assert r.get("ok") and r.get("made") == 3, "계정 만들기 실패 " + str(r)[:200]
         r = gs({"type": "acctOpen", "tk": "TK", "days": 3}); assert r.get("ok"), "승인 없이 기간 실패 " + str(r)[:200]   # 처음 기기도 승인 없이 (옮겨 가는 주)
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             def kick_dev(a):
                 r = gs({"type": "acctDev", "tk": "TK", "uid": a["uid"], "dk": a["dk"]}); return ("👋 기기 내보내기(acctDev)", "ok" if r.get("ok") else r.get("err"))
             def close_acct(a):

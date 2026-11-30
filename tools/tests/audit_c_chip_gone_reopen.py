@@ -103,7 +103,7 @@ async def main():
         uid = r["res"][0]["uid"]
         assert gs({"type": "acctOpen", "tk": "TK", "days": 3}).get("ok"), "승인 없이 3일 실패"   # 처음 기기도 선생님 승인 없이
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ① 휴대폰 A 로그인 → 첫 화면 칩 (원래 되는 것 = 시험이 칩을 제대로 보는지)
             actx, ap = await device(br, errs, "A", {"width": 390, "height": 844})
             s = await login(ap)

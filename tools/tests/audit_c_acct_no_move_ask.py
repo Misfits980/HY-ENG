@@ -88,7 +88,7 @@ async def main():
             L = [x.get("uid") for x in r.get("res", []) if x.get("ok")]; U = {"toto": L[0], "byul": L[1] if len(L) > 1 else None}
         need(gs({"type": "acctOpen", "days": 3}).get("ok"), "선생님: 처음 기기 승인 없이 3일")
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             async def device(tag, kind, rid, nm, pre=None, clock=False):
                 ctx = await br.new_context(viewport={"width": 390, "height": 844}, service_workers="block", has_touch=True, is_mobile=True)
                 if clock: await ctx.clock.install()      # 시계는 그대로 흐름 · (고친 판) 60초 저장만 fast_forward 로 당김

@@ -125,7 +125,7 @@ async def main():
         print(("OK  " if c else "BAD ") + m, flush=True)
         if not c: bad.append(m)
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             # 대조 — 보스가 켜진 주에는 이름 창이 떠야 함 (안 뜨면 이 시험 준비가 틀린 것)
             ctx, pg, st = await open_daily(br, "대조 보스 켜짐", True, BOSS_ON, errs)

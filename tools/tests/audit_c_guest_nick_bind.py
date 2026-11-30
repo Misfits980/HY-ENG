@@ -66,7 +66,7 @@ async def main():
     br = None; code = 0
     try:
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, service_workers="block", has_touch=True, is_mobile=True)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append("pg " + str(e)[:200]))

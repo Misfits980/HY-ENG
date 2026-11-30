@@ -226,7 +226,7 @@ async def flow(br, cnt):
 async def main():
     cnt = {"tap": 0, "auto": 0, "autoT": set()}
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             try: r = await flow(br, cnt)
             except Exception as e: r = "시험 진행 실패: " + str(e).split("\n")[0][:200]

@@ -98,7 +98,7 @@ async def main():
                                                          {"id": "kongkong", "n": "콩콩", "t": "t1", "rid": "r3", "bd": "150309"}]})
         assert r.get("ok") and r.get("made") == 2, "계정 만들기 실패 " + str(r)[:200]
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ── (나) 게스트로 놀다가 승인 ──
             ctx, pg = await device(br, errs, "나")
             s = await login_to_wait(pg, "toto")

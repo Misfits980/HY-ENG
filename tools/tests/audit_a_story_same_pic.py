@@ -72,7 +72,7 @@ COUNT = """(rep)=>{ const E=e=>String(e||'').replace(/\\uFE0F/g,''), res={sets:[
 async def main():
     bad = []; oops = []; errs = []; notes = []
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             ctx = await br.new_context(viewport={"width": 820, "height": 1180})   # 갤럭시 탭 세로 쯤
             await ctx.add_init_script("window.HY_STY=1; try{ localStorage.setItem('hyeng_nick','토끼'); }catch(e){}")   # 자동 시험에서도 이야기 켜기 (지어낸 별명)

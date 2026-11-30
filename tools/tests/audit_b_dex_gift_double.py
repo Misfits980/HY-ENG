@@ -33,7 +33,7 @@ BINGO = "/^도감 (빙고|보상)/"
 async def main():
     errs = []
     async with async_playwright() as p:
-        br = await p.chromium.launch()
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
         try:
             async def mkctx(nick, fb, name):
                 ctx = await br.new_context(viewport={"width": 820, "height": 1180}, service_workers="block", has_touch=True)

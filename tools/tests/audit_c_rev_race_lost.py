@@ -176,7 +176,7 @@ async def main():
         assert r.get("ok"), "계정 만들기 실패 " + str(r)[:200]
         assert gs({"type": "acctOpen", "tk": "TK", "days": 3}).get("ok"), "승인 없이 3일 실패"   # 새 기기 승인은 이 버그와 상관없음
         async with async_playwright() as p:
-            br = await p.chromium.launch()
+            br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             # ── 준비: P(💎100)가 먼저 로그인 → rev 1 · Q(빈 기기)가 로그인 → 받아 옴 ──
             cP, P = await device(br, errs, "P", seed_js(100, "mk100"))
             s = await login(P, "P"); a = acc(); say("P 로그인: %s · 서버 %s" % (s, show(a)))
