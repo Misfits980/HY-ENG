@@ -108,7 +108,7 @@ async def main():
             await ap.click('#acctUI [data-go=done]'); await ap.wait_for_timeout(300)
             st = await ap.evaluate("()=>({me:localStorage.getItem('hyeng_me'), nick:localStorage.getItem('hyeng_nick'), chip:(document.getElementById('acChip')||{}).innerText||'', cloud:Cloud.who()})")
             ok('"id":"r1"' in (st["me"] or "") and st["nick"] == "토토" and "토토" in st["chip"] and st["cloud"] is None, "로그인 = 명단 토토로 묶임(이름 고르기 안 물음) · 첫 화면 칩 · 예전 공개 ☁️ 백업 안 씀")
-            await ap.screenshot(path=OUT + "acct723_start.png"); await ap.click("#acChip"); await ap.wait_for_timeout(500); ok(await ui(ap) == "me", "칩 → 내 계정"); await ap.screenshot(path=OUT + "acct723_me.png"); await ap.click('#acctUI [data-s=me] [data-go=done]'); await ap.wait_for_timeout(300)
+            await ap.screenshot(path=OUT + "acct723_start.png"); await ap.click("#acChip"); await ap.wait_for_timeout(500); pt = await ap.evaluate("()=>(document.getElementById('acPop')||{}).innerText||''"); ok("토토" in pt and "로그인되어 있어요" in pt, "칩 → 내 계정 카드 (v743 · 왼쪽 위 얼굴 ✓)"); await ap.screenshot(path=OUT + "acct723_me.png"); await ap.click('#acPop [data-pop=x]'); await ap.wait_for_timeout(300)
             # 규칙: 출입증 없이 /kacct 못 읽음
             s, _ = http("GET", "/fb/kacct/%s/main.json" % uid); ok(s == 401, "출입증 없이 /kacct 못 읽음 (규칙)")
             # ── 아이 B: 빈 기기 ──

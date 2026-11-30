@@ -120,10 +120,62 @@ body.acOpen{overflow:hidden}
 @media (min-width:700px){#acctUI .acKb button{max-width:52px;height:56px;font-size:26px}#acctUI .acKeys button{height:70px}}
 @media (min-width:700px) and (min-height:950px){#acctUI .acIn{max-width:600px}#acctUI .acS[data-s=home]{justify-content:center;gap:16px}#acctUI .acS[data-s=home]>.acTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;width:auto}#acctUI .acCrew{max-height:250px}#acctUI .acGold{font-size:25px;padding:17px 0 13px}#acctUI .acGold small,#acctUI .acSlab small{font-size:13.5px}#acctUI .acSlab{font-size:17px}#acctUI .acSlab.sm{font-size:14px}#acctUI .acKeys{gap:14px 26px}#acctUI .acKeys button{height:84px}#acctUI .acKeys button span{font-size:40px}#acctUI .acKeys button.g{height:50px;font-size:15px}#acctUI .acKb button{max-width:64px;height:64px;font-size:28px}}
 @media (prefers-reduced-motion:reduce){#acctUI .acFloat,#acctUI .acSpk i,#acctUI .caret,#acctUI .acPs,#acctUI .acCrew i,#acctUI .dots i,#acctUI .acFace .burst,#acctUI .acS.wel.on .acConf b{animation:none!important}#acctUI .acLogo{transition:none}#acctUI .acLogo.go{transform:none}#acctUI .acS{transition:none}}
-.acChip{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:99px;border:1.5px solid transparent;background:linear-gradient(180deg,#4a3889,#2c2062) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box;box-shadow:0 3px 0 #1a1238;font:900 13px var(--font,sans-serif);color:#fff3c4;cursor:pointer}
-.acChip i{width:28px;height:28px;border-radius:50%;background-color:#3d6db3;border:2px solid #ffd54a;display:grid;place-items:center;font-style:normal;font-size:14px}
-.acChip i.k{background:#2c2062}
-.acChip b.g{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}.acChip b.g small{font:800 10px var(--font,sans-serif);color:#cdbdf5;margin-top:1px;white-space:nowrap}
+/* (v743) 🏠 첫 화면 왼쪽 위 = 내 얼굴(초록 ✓) + 주간 보스 고리 한 캡슐 (시안 2 D · 사용자 「작지만 확인 가능하고 로그인되어 있다를 보여 주고 싶어」)
+   평소 = 얼굴 42px · 켤 때 2.5초 이름·상태를 펼침 · 누르면 확인 카드(#acPop) · ✓ 자리 색 = 상태(초록 저장됨 · 노랑 저장 중 · 주황 인터넷 끊김) · 서버 요청은 늘지 않음(기기 안 값만 봄) */
+#scStart .topPl{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:5;display:flex;align-items:center;gap:6px;padding:3px;border-radius:30px;background:rgba(18,12,46,.62);border:1px solid rgba(255,229,138,.38);box-shadow:0 3px 0 rgba(10,6,30,.55);transform-origin:0 0;transition:background .3s,border-color .3s,box-shadow .3s}
+#scStart .topPl.pop{z-index:22}
+#scStart .topPl.open{background:linear-gradient(180deg,#4a3889,#2c2062);border-color:#ffe58a;box-shadow:0 3px 0 #1a1238,0 0 18px rgba(47,211,107,.35)}
+#scStart .topPl .hbBan.hbCorner{position:relative;top:auto;left:auto;z-index:auto;width:auto;flex:none}
+#scStart .topPl .hbRing{width:42px;height:42px;padding:3px;box-shadow:0 0 0 1.5px rgba(255,140,170,.5)}
+#scStart .topPl .hbRing::before{inset:3px}
+#scStart .topPl .hbL,#scStart .topPl .hbT{display:none}
+#scStart .topPl .hbChip{top:-6px;right:-9px;min-width:0;padding:0 5px;font-size:10.5px;line-height:15px}
+#scStart .topPl .hbCorner.hot .hbRing{animation:acHbHot 1.4s ease-in-out infinite}
+@keyframes acHbHot{50%{box-shadow:0 0 0 2px rgba(255,140,170,.95),0 0 12px rgba(255,120,160,.75)}}
+#scStart .topPl .hbCorner:active .hbRing{transform:translateY(2px)}
+.acChip{appearance:none;position:relative;display:flex;align-items:center;gap:0;margin:0;padding:0;border:0;background:none;color:#fff3c4;font-family:var(--font,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acChip:active .acF{transform:translateY(2px) scale(.96)}
+.acChip:focus{outline:none}.acChip:focus-visible .acF i{box-shadow:0 0 0 3px #fff,0 0 0 5px #3d6db3}
+.acF{position:relative;flex:none;width:42px;height:42px;transition:transform .12s}
+.acF i{display:grid;place-items:center;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:2.5px solid #ffd54a;background-color:#3d6db3;font-style:normal;font-size:21px}
+.acF.gs i{border:2.5px dashed #9aa3c7;background:#2c3157}
+.acDot{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid #1a1238;display:grid;place-items:center;text-decoration:none;font:900 11px/1 var(--font,sans-serif);color:#fff;background:#2fd36b;box-shadow:0 0 8px rgba(47,211,107,.75);transition:background .25s,box-shadow .25s}
+.acDot::before{content:"";display:block}
+[data-st=ok] .acDot::before{width:4px;height:8px;margin-top:-2px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+[data-st=sv] .acDot{background:#ffc83d;box-shadow:0 0 8px rgba(255,200,61,.7)}
+[data-st=sv] .acDot::before{width:7px;height:7px;border-radius:50%;border:2px solid #3a2600;border-top-color:transparent;animation:acSpin2 .9s linear infinite}
+[data-st=off] .acDot{background:#ff8a3d;box-shadow:0 0 8px rgba(255,138,61,.7)}
+[data-st=off] .acDot::before{content:"!";color:#fff}
+.acF.gs .acDot{background:#ffd23f;box-shadow:none;font-size:10px}
+.acNm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .35s ease,opacity .25s ease,padding .35s ease}
+.acNm b{font:900 15px var(--font,sans-serif);color:#fff3c4}
+.acNm small{font:800 10.5px var(--font,sans-serif);color:#7dffb0}
+[data-st=sv] .acNm small{color:#ffe07a}[data-st=off] .acNm small{color:#ffb27a}
+.topPl.open .acNm{max-width:170px;opacity:1;padding:0 4px 0 8px}
+.acGs{position:absolute;left:-3px;top:calc(100% + 7px);padding:2px 9px;border-radius:10px;background:rgba(18,12,46,.8);border:1px solid rgba(255,229,138,.38);font:800 10.5px var(--font,sans-serif);color:#ffe9a8;white-space:nowrap}
+/* 누르면 확인 카드 */
+#scStart .acPopBg{position:absolute;inset:0;z-index:20;background:rgba(6,4,20,.45)}
+#scStart .acPop{--pt:calc(env(safe-area-inset-top,0px) + 66px);position:absolute;z-index:21;left:calc(env(safe-area-inset-left,0px) + 10px);top:var(--pt);width:262px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:12px;border-radius:18px;border:1.5px solid transparent;background:linear-gradient(180deg,#3f2f7e,#241a55) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box;box-shadow:0 10px 26px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;color:#fff;font-family:var(--font,sans-serif);transform-origin:0 0;animation:acPopDn .18s ease-out}
+@keyframes acPopDn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+#scStart .acPop::before{content:"";position:absolute;left:17px;top:-8px;width:14px;height:14px;transform:rotate(45deg);background:#3f2f7e;border-left:1.5px solid #ffe58a;border-top:1.5px solid #ffe58a}
+.acPop .hd{display:flex;align-items:center;gap:10px}
+.acPop .hd .acF{width:52px;height:52px}.acPop .hd .acDot{width:21px;height:21px}
+.acPop .hd b{display:block;font:900 20px var(--font,sans-serif);color:#fff3c4}
+.acPop .hd small{display:block;font:800 12px var(--font,sans-serif);color:#7dffb0;margin-top:2px;white-space:normal}
+.acPop[data-st=sv] .hd small{color:#ffe07a}.acPop[data-st=off] .hd small{color:#ffb27a}
+.acPop .rw{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.acPop .rw div{display:flex;justify-content:space-between;gap:8px;font:700 12px var(--font,sans-serif);color:#cdbdf5}
+.acPop .rw div b{color:#fff;font-weight:900;white-space:nowrap}.acPop .rw div b.g{color:#7dffb0}
+.acPop .bt{display:flex;gap:6px}
+.acPop .bt button{appearance:none;position:relative;overflow:hidden;flex:1;min-height:44px;padding:6px 4px;border:0;border-radius:12px;font:900 13px var(--font,sans-serif);color:#fff3c4;background:#5a46a8;box-shadow:0 3px 0 #2a1d63;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+.acPop .bt button:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1d63}
+.acPop .bt button.out{background:#5a2534;color:#ffe1da;box-shadow:0 3px 0 #2e0f18}
+.acPop .bt button small{display:block;font:700 10px var(--font,sans-serif);opacity:.8}
+.acPop .bt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,160,140,.32)}
+.acPop .bt .out.hold .fill{width:100%;transition:width 2s linear}
+.acPop .ht{font:700 11px/1.35 var(--font,sans-serif);color:#bfb3e8;text-align:center}
+@media (min-width:700px) and (min-height:700px){#scStart .topPl{transform:scale(1.2)}#scStart .acPop{--pt:calc(env(safe-area-inset-top,0px) + 76px);transform:scale(1.2)}#scStart .acPop{animation:none}}
+@media (prefers-reduced-motion:reduce){.acNm,#scStart .topPl,.acDot{transition:none}[data-st=sv] .acDot::before{animation:none}#scStart .acPop{animation:none}}
 #btnShop.acLk{position:relative;opacity:.62}#scSetup .acLkC{filter:saturate(.6) brightness(.93)}#scSetup .acLkC .townTag{color:#4b3527;background:#ffe08a}
 .acLkB{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:rgba(20,14,48,.88);border:1.5px solid #ffd54a;color:#ffe9a8;font:900 12px var(--font,sans-serif);white-space:nowrap;pointer-events:none;z-index:2}
 #btnShop.acLk .acLkB{left:auto;right:6px;top:4px;bottom:auto;transform:none;padding:1px 6px;font-size:12px}
@@ -205,13 +257,14 @@ const Acct = {
   async park(why){ const a=this.get(); if(!a) return false; const r=await this.fb("/kacct/"+a.uid+"/park/"+a.dk+"_"+Date.now().toString(36), "PUT", Object.assign(this.body(this.pack(), 0), {why})); return r.ok; },
   async put(rev){ const a=this.get(); if(!a) return {ok:false}; const data=this.pack(), t=JSON.stringify(data); if(t.length>3500000) return {ok:false, err:"big"};
     const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(data, rev)); if(r.ok) jset(AS, {uid:a.uid, rev:rev|0, h:this.hash(t), at:Date.now()}); return r; },
-  busy:false,
+  busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
   async save(force){ if(this.busy || !this.on()) return false; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid) return false;
-    const t=JSON.stringify(this.pack()), h=this.hash(t); if(!force && h===S.h) return true;
-    this.busy=true; try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok) return false; const sr=rv.v|0;
+    const t=JSON.stringify(this.pack()), h=this.hash(t); if(!force && h===S.h){ if(this.bad && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
+    this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
+    try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok){ this.bad=1; return false; } this.bad=0; const sr=rv.v|0;
       if(sr!==(S.rev|0)){ await this.conflict(sr, h!==S.h); return false; }
-      const r=await this.put(sr+1); return r.ok; } finally{ this.busy=false; } },
+      const r=await this.put(sr+1); this.bad=r.ok ? 0 : 1; return r.ok; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
   /* 다른 기기가 그새 저장함 → 여기서 바뀐 게 없으면 받아 오기 · 있으면 여기 것은 선생님께 맡기고 받아 오기 */
   async conflict(sr, changed){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok || !m.v) return;
     const home=(()=>{ try{ return $$("scStart").classList.contains("on"); }catch(e){ return true; } })();
@@ -220,7 +273,7 @@ const Acct = {
     this.apply(m.v, changed ? "conflict" : "pull"); },
   /* 켤 때 · 첫 화면에 돌아올 때 */
   async check(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid) return this.first();
-    const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok) return; if((rv.v|0)!==(S.rev|0)) await this.conflict(rv.v|0, this.hash(JSON.stringify(this.pack()))!==S.h); },
+    const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); this.bad=rv.ok ? 0 : 1; Chip.paint(); if(!rv.ok) return; if((rv.v|0)!==(S.rev|0)) await this.conflict(rv.v|0, this.hash(JSON.stringify(this.pack()))!==S.h); },
   /* 이 기기에서 이 계정으로 처음 — 「이 기기 기록 맞아요?」 */
   async first(){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok) return {err:m.err};
     const srv=m.v && m.v.d ? m.v : null, sm=(srv && srv.sm) || {}, sEmpty=!srv || (!(sm.g|0) && !(sm.e|0) && !(sm.st|0) && !(sm.dx|0)), lEmpty=this.empty();
@@ -252,7 +305,7 @@ const Acct = {
     if(r && r.err==="bad") return "「선생님 · 관리자」 같은 이름은 쓸 수 없어요"; return "지금은 이름을 못 바꿔요 — 인터넷을 확인해요"; },
   /* 계정을 켰는지 (선생님) — /hy/acon */
   async enabled(){ try{ await FB.ready(); const v=await FB.get("/hy/acon"); return !!(v && v.on); }catch(e){ return false; } },
-  async boot(){ if(!this.usable()){ Lock.set(false); return; } if(this.on()){ Lock.set(false); this.check(); return; }
+  async boot(){ if(!this.usable()){ Lock.set(false); return; } if(this.on()){ Lock.set(false); Chip.draw(); this.check(); return; }
     let skip=false; try{ skip=sessionStorage.getItem(SKIPK)==="1"; }catch(e){}
     const on=await this.enabled(); this.acon=on; Lock.set(on); if(!on) return; Chip.draw(); if(skip) return; UI.open(this.list().length ? "who" : "home"); },
   /* (v726) ①-c 게스트 = 계정 켜짐 · 아이 개인 기기(공용 패드·선생님 기기 아님) · 로그인 안 함 → My Town · 수업 게임 · 상점 잠김 (Adventure · Daily 30 은 그대로) */
@@ -263,9 +316,55 @@ window.Acct=Acct;
 /* (v732) 켜 둔 채로 선생님 기기가 되면(관리 비밀번호 · 「🧑‍🏫 선생님이에요」 · #0000) — 새로 켜기 전까지 🔒 게스트 잠금(hyeng_acct_glock)이 남아 My Town 을 누르면 첫 화면으로 튕겼음 → 바로 풂 */
 Acct.recheck=function(){ try{ if(this.usable()) return; Lock.set(false); Chip.draw(); if(!this.on()) UI.close(); }catch(e){} };
 
-/* ───────────── 첫 화면 칩 (내 얼굴 · 이름 / 🔑 로그인) ───────────── */
-const Chip={ draw(){ const sc=$$("scStart"); if(!sc) return; let c=$$("acChip"); if(!Acct.on() && !Acct.usable()){ if(c) c.remove(); return; } if(!c){ c=document.createElement("button"); c.id="acChip"; c.type="button"; sc.appendChild(c); c.addEventListener("click", ()=>{ tone(660,.06); if(Acct.on()) UI.me(); else UI.open(Acct.list().length ? "who" : "id"); }); }
-  const a=Acct.get(); c.className=a?"acChip in":"acChip"; c.innerHTML=a ? '<i style="'+face(myChar())+'"></i><b>'+esc(a.n)+'</b><span>▾</span>' : '<i class="k">🔑</i><b class="g">로그인<small>🙋 게스트 '+Acct.guestNo()+'</small></b>'; Lock.paint(); } };
+/* ───────────── 첫 화면 왼쪽 위 (v743 · 시안 2 D) — 내 얼굴 ✓ + 주간 보스 고리 한 캡슐 ─────────────
+   평소 = 얼굴만(이름 숨김) · 켤 때 2.5초 이름·상태 펼침 · 누르면 확인 카드 · 게스트 = 점선 🙋 + 🔑
+   상태 점은 기기 안 값(Acct.busy·bad·navigator.onLine·마지막 저장 시각)만 봄 — 서버에 따로 묻지 않음 */
+const ST={ok:"✅ 로그인 · ☁️ 저장됨", sv:"저장하는 중…", off:"⚠️ 인터넷 끊김 · 기기에 모아 둬요"};
+const ST2={ok:"✅ 로그인되어 있어요", sv:"☁️ 저장하는 중…", off:"⚠️ 인터넷이 끊겼어요 · 기록은 기기에 모아 뒀다가 보내요"};
+const Chip={ shown:false, T:0, wt:0, hbHome:null,
+  st(){ if(!Acct.on()) return ""; return (navigator.onLine===false || Acct.bad) ? "off" : (Acct.busy && Acct.svLong) ? "sv" : "ok"; },
+  wrap(sc){ let w=$$("topPl"); if(!w){ w=document.createElement("div"); w.id="topPl"; w.className="topPl"; sc.appendChild(w); }
+    const hb=$$("hbBan"); if(hb && hb.parentNode!==w){ if(!this.hbHome) this.hbHome={p:hb.parentNode, n:hb.nextSibling}; w.appendChild(hb); if(!hb._acPop){ hb._acPop=1; hb.addEventListener("click", ()=>Pop.close()); } } return w; },
+  unwrap(){ const w=$$("topPl"), hb=$$("hbBan"), H=this.hbHome; if(hb && w && hb.parentNode===w){ const P=(H && H.p) || $$("scStart"); P.insertBefore(hb, H && H.n && H.n.parentNode===P ? H.n : P.firstChild); } if(w) w.remove(); },
+  draw(){ const sc=$$("scStart"); if(!sc) return; let c=$$("acChip"); if(!Acct.on() && !Acct.usable()){ if(c) c.remove(); this.unwrap(); Pop.close(); return; }
+    if(!c){ c=document.createElement("button"); c.id="acChip"; c.type="button"; c.addEventListener("click", ()=>{ tone(660,.06); if(Acct.on()){ this.fold(); Pop.toggle(); } else UI.open(Acct.list().length ? "who" : "id"); }); }
+    const w=this.wrap(sc); if(c.parentNode!==w) w.insertBefore(c, w.firstChild);
+    const a=Acct.get(); c.className=a ? "acChip in" : "acChip gs";
+    const h=a ? '<span class="acF"><i style="'+face(myChar())+'"></i><u class="acDot"></u></span><span class="acNm"><b>'+esc(a.n)+'</b><small class="acSt"></small></span>'
+              : '<span class="acF gs"><i>🙋</i><u class="acDot">🔑</u></span><span class="acGs">🙋 게스트 '+Acct.guestNo()+' · 눌러서 로그인</span>';
+    if(c._h!==h){ c._h=h; c.innerHTML=h; c.removeAttribute("data-st"); }
+    if(!a){ c.setAttribute("aria-label", "로그인하기 · 지금은 게스트 "+Acct.guestNo()); Pop.close(); }
+    this.paint();
+    if(a) this.hello();
+    Lock.paint(); },
+  /* 켤 때 한 번 2.5초 펼침 — 이 페이지에서 처음 첫 화면이 보일 때 · 로그인 화면·소식 창이 덮고 있으면 닫힐 때까지 기다림(0.6초마다 · 30초까지) */
+  hello(n){ if(this.shown || this.wt) return; const sc=$$("scStart"), w=$$("topPl");
+    const free=sc && w && Acct.get() && sc.classList.contains("on") && !document.hidden && !(UI.el && UI.el.classList.contains("on")) && !document.querySelector(".sheet.on, .modal.on");
+    if(!free){ if((n|0)<50){ this.wt=setTimeout(()=>{ this.wt=0; this.hello((n|0)+1); }, 600); } return; }
+    this.shown=true; w.classList.add("open"); clearTimeout(this.T); this.T=setTimeout(()=>this.fold(), 2500); },
+  fold(){ clearTimeout(this.T); const w=$$("topPl"); if(w) w.classList.remove("open"); },
+  paint(){ const c=$$("acChip"), a=Acct.get(); if(!c || !a) return; const s=this.st(); if(c.dataset.st===s) return;
+    c.dataset.st=s; const t=c.querySelector(".acSt"); if(t) t.textContent=ST[s]; c.setAttribute("aria-label", a.n+" · "+ST2[s]+" · 눌러서 내 계정"); if(Pop.on) Pop.fill(); } };
+const rel=t=>{ if(!t) return "—"; const d=Date.now()-t; if(d<9e4) return "방금"; if(d<36e5) return Math.round(d/6e4)+"분 전"; return new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}); };
+const Pop={ on:false,
+  open(){ const a=Acct.get(), sc=$$("scStart"); if(!a || !sc) return; this.close();
+    const bg=document.createElement("div"); bg.id="acPopBg"; bg.className="acPopBg"; bg.addEventListener("click", ()=>this.close());
+    const d=document.createElement("div"); d.id="acPop"; d.className="acPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","내 계정");
+    d.innerHTML='<div class="hd"><span class="acF"><i style="'+face(myChar())+'"></i><u class="acDot"></u></span><div><b>'+esc(a.n)+'</b><small class="st"></small></div></div>'
+      +'<div class="rw"><div><span>🪪 아이디</span><b>'+esc(a.id||"")+'</b></div><div><span>☁️ 마지막 저장</span><b class="sv"></b></div><div><span>📱 이 기기</span><b>계속 로그인</b></div></div>'
+      +'<div class="bt"><button type="button" data-pop="x">✕ 닫기</button><button type="button" class="out" data-pop="out"><span class="fill"></span>🚪 로그아웃<small>2초 꾹</small></button></div>'
+      +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>';
+    sc.appendChild(bg); sc.appendChild(d); this.on=true; this.fill(); const w=$$("topPl"); if(w) w.classList.add("pop");   // 캡슐은 어두운 막 위 (얼굴을 다시 누르면 닫힘)
+    d.querySelector('[data-pop=x]').addEventListener("click", ()=>{ tone(520,.05); this.close(); });
+    const ob=d.querySelector('[data-pop=out]'), ht=d.querySelector(".ht"); let hT=null; const stop=()=>{ clearTimeout(hT); ob.classList.remove("hold"); };
+    ob.addEventListener("pointerdown", e=>{ e.preventDefault(); ob.classList.add("hold"); hT=setTimeout(async ()=>{ ob.classList.remove("hold"); ht.textContent="서버에 저장하는 중…"; const r=await Acct.logout(); if(r && r.err) ht.textContent="⚠️ 서버에 저장이 안 돼서 로그아웃을 멈췄어요 — 인터넷을 확인해요"; }, 2000); });
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>ob.addEventListener(ev, stop)); },
+  fill(){ const d=$$("acPop"); if(!d) return; const s=Chip.st()||"ok", S=jget(AS,{}); d.dataset.st=s;
+    d.querySelector(".hd small").textContent=ST2[s]; const v=d.querySelector(".sv"); v.textContent=rel(S.at)+(s==="ok" && S.at ? " ✅" : ""); v.className="sv"+(s==="ok" ? " g" : ""); },
+  close(){ ["acPop","acPopBg"].forEach(k=>{ const e=$$(k); if(e) e.remove(); }); const w=$$("topPl"); if(w) w.classList.remove("pop"); this.on=false; },
+  toggle(){ this.on ? this.close() : this.open(); } };
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && Pop.on) Pop.close(); });
+["online","offline"].forEach(ev=>addEventListener(ev, ()=>{ if(ev==="online" && Acct.bad && Acct.on()) Acct.save(); else Chip.paint(); }));   // 다시 연결되면 모아 둔 것 보내기 (바뀐 게 없으면 서버에 안 감)
 /* (v726) ①-c 게스트 잠금 — 카드·단추에 🔒 · 누르면 로그인 화면 · My Town(house.html)은 hyeng_acct_glock 을 보고 첫 화면으로 */
 const Lock={ NM:{town:"🏡 My Town은", join:"🎮 수업 게임은", shop:"💎 상점은"},
   set(on){ try{ if(on && Acct.locked()) localStorage.setItem("hyeng_acct_glock","1"); else localStorage.removeItem("hyeng_acct_glock"); }catch(e){} this.paint(); },
@@ -392,7 +491,7 @@ function loop(){ setInterval(()=>{ if(Acct.on() && !document.hidden) Acct.save()
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden && Acct.on()) Acct.save(); else if(!document.hidden && Acct.on() && Acct.pend){ Acct.pend=0; Acct.check(); } });
   addEventListener("pagehide", ()=>{ if(Acct.on()) Acct.save(); });
   /* 첫 화면에 돌아오면 미뤄 둔 받아 오기 */
-  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(Acct.pend && Acct.on()){ Acct.pend=0; Acct.check(); } } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
+  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(Acct.pend && Acct.on()){ Acct.pend=0; Acct.check(); } } else { Pop.close(); Chip.fold(); } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
 
 /* ───────────── 선생님: 👥 아이들 → 🔐 아이 계정 ───────────── */
 const ROM={i:["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"], v:["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"], f:["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"]};
