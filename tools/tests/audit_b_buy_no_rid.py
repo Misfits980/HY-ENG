@@ -171,8 +171,12 @@ async def main():
                 if not b or not c: print("BAD 시험 실수: 반짝이 발자국 단추/「정말 살까요?」 를 못 찾음", b, c); sys.exit(2)
                 s1 = await E(STATE)
                 print("① 산 뒤:", json.dumps(s1, ensure_ascii=False), flush=True)
-                if "fx-sparkle" not in s1["owned"] or "buy:fx-sparkle" not in s1["q"]:
-                    print("BAD 시험 실수: ① 구매가 안 됐거나 구매 줄이 기기에 안 쌓임", s1); sys.exit(2)
+                if "fx-sparkle" not in s1["owned"]:
+                    print("BAD 시험 실수: ① 구매가 안 됐음", s1); sys.exit(2)
+                if "buy:fx-sparkle" not in s1["q"]:
+                    # 바쁠 때는 게임이 밀린 줄을 벌써 다시 보냈을 수 있음 — 그래도 「다시 보냄」이라 판정은 아래 시트 줄 수로 함
+                    print("   (① 구매 줄이 기기에 없음 — 이미 다시 보냈는지 POST 수로 봄:",
+                          len([x for x in POSTS if x.get("item") == "fx-sparkle"]), ")", flush=True)
 
                 # ── ② 🎁 진짜 상품 「💎 500」 → 「정말 살까요?」 (이때 밀린 ① 줄을 먼저 다시 보냄) ──
                 b = await tap_sel(pg, "#shShop [data-act=pzarm][data-id=t-cookie]", 1000)
