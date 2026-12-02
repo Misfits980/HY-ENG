@@ -143,6 +143,10 @@ async def main():
                         t1 = await tp.evaluate("()=>(document.getElementById('acAdm')||{}).innerText||''")
                         btns = await tp.evaluate("()=>[...document.querySelectorAll('#acAdm button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
                         await tp.screenshot(path=OUT + "audit_c_park_teacher.png")
+                        try:   # (v744) 📦 맡긴 기록 칸만 크게 (눈으로 보는 용)
+                            await tp.wait_for_selector('#acAdm .acPk [data-acx=pku]', timeout=4000); pkel = await tp.query_selector('#acAdm .acPk')
+                            await pkel.scroll_into_view_if_needed(); await pkel.screenshot(path=OUT + "audit_c_park_teacher_pk.png")
+                        except Exception: pass
                         print("   ③ 선생님 토토 줄 단추: %s" % btns, flush=True)
                         seen = PARKWORD.findall(t1)
                         L = gs({"type": "acctList", "tk": "TK"}).get("list") or []
