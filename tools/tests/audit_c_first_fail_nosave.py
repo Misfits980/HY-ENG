@@ -179,22 +179,25 @@ async def main():
 
             # ── 5) 칩 → 내 계정 → 로그아웃 2초 꾹 ──
             await tap("#acChip"); await pg.wait_for_timeout(700)
-            need(await ui(pg) == "me", "칩 → 내 계정 (%s)" % await ui(pg))
+            # (v743~) 칩 → 「내 계정」 카드(#acPop) · 로그아웃 2초 꾹은 카드 안 (v742 까지는 전체 화면 「me」 · #acOut)
+            pop = await pg.evaluate("()=>!!document.querySelector('#acPop [data-pop=out]')")
+            need(pop or await ui(pg) == "me", "칩 → 내 계정 (%s)" % await ui(pg))
             await pg.screenshot(path=OUTD + "5_me.png")
-            ob = await pg.locator("#acOut").bounding_box()
+            OUTB, OUTM = ("#acPop [data-pop=out]", "#acPop .ht") if pop else ("#acOut", "#acOutH")
+            ob = await pg.locator(OUTB).bounding_box()
             await pg.mouse.move(ob["x"] + ob["width"] / 2, ob["y"] + ob["height"] / 2); await pg.mouse.down(); await pg.wait_for_timeout(2400); await pg.mouse.up()
             outh = ""; off = False; s5 = "?"
             for _ in range(20):
                 await pg.wait_for_timeout(500)
                 try:
-                    outh = await pg.evaluate("()=>(document.getElementById('acOutH')||{}).textContent||''")
+                    outh = await pg.evaluate("(m)=>(document.querySelector(m)||{}).textContent||''", OUTM)
                     off = not await pg.evaluate("()=>Acct.on()"); s5 = await ui(pg)
                     if (off and s5 in ("who", "home")) or "멈췄" in outh: break
                 except Exception: pass   # 로그아웃 되면 새로 켜짐
             await pg.wait_for_timeout(800)
             try:
                 off = not await eval_ok(pg, "()=>Acct.on()"); s5 = await ui(pg)
-                outh = await pg.evaluate("()=>(document.getElementById('acOutH')||{}).textContent||''")
+                outh = await pg.evaluate("(m)=>(document.querySelector(m)||{}).textContent||''", OUTM)
             except Exception: pass
             await pg.screenshot(path=OUTD + "5_logout.png")
             print("   로그아웃 뒤: 로그인 풀림=%s · 창=%r · 안내=%r" % (off, s5, outh), flush=True)

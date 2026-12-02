@@ -174,6 +174,7 @@ body.acOpen{overflow:hidden}
 .acPop .bt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,160,140,.32)}
 .acPop .bt .out.hold .fill{width:100%;transition:width 2s linear}
 .acPop .ht{font:700 11px/1.35 var(--font,sans-serif);color:#bfb3e8;text-align:center}
+.acLater{appearance:none;align-self:center;margin-top:4px;min-height:44px;padding:6px 18px;border:0;background:none;color:#cfc4f0;font:800 14px var(--font,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (min-width:700px) and (min-height:700px){#scStart .topPl{transform:scale(1.2)}#scStart .acPop{--pt:calc(env(safe-area-inset-top,0px) + 76px);transform:scale(1.2)}#scStart .acPop{animation:none}}
 @media (prefers-reduced-motion:reduce){.acNm,#scStart .topPl,.acDot{transition:none}[data-st=sv] .acDot::before{animation:none}#scStart .acPop{animation:none}}
 #btnShop.acLk{position:relative;opacity:.62}#scSetup .acLkC{filter:saturate(.6) brightness(.93)}#scSetup .acLkC .townTag{color:#4b3527;background:#ffe08a}
@@ -237,48 +238,60 @@ const Acct = {
     try{ const r=await fetch(b+path+".json?auth="+encodeURIComponent(t), method==="GET" ? {cache:"no-store"} : {method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(val)});
       if(r.status===401){ return {ok:false, err:"deny"}; } if(!r.ok) return {ok:false, err:"http"+r.status}; return {ok:true, v:await r.json()}; }catch(e){ return {ok:false, err:"net"}; } },
   /* 이 기기 기록 묶음 (예전 ☁️ 백업과 같은 모양) */
-  pack(){ try{ return Cloud.pack(); }catch(e){ return {}; } },
+  pack(){ try{ return HYSYNC.pack(); }catch(e){ return {}; } },   /* (v744) 공통 묶음 — 기기 칸(효과음·화질·사용 시간 …) 뺌 · 선생님 조치 처리 표시 넣음 (acct-sync.js) */
   sum(){ try{ return Cloud.sum(); }catch(e){ return {}; } },
-  hash(t){ try{ return Cloud.hash(t); }catch(e){ return String(t.length); } },
+  hash(t){ try{ return HYSYNC.hash(t); }catch(e){ return String(t.length); } },
   empty(){ try{ return Cloud.empty(); }catch(e){ return false; } },
-  body(data, rev){ const a=this.get(); return {at:Date.now(), dev:a ? a.dk : "", rev:rev|0, v:(()=>{ try{ return GAME_VER; }catch(e){ return ""; } })(), sm:this.sum(), d:JSON.stringify({hyeng:(()=>{ try{ return GAME_VER; }catch(e){ return ""; } })(), data})}; },
+  body(c, rev){ return HYSYNC.body(this.get(), c, rev, this.sum()); },   /* c = HYSYNC.cur() — main.h = 보낸 묶음 해시 (답만 끊겼을 때 「내 것」인지 알아보는 데 씀) */
   /* 서버 기록을 이 기기에 넣고 새로 켬 */
-  apply(m, why){ const a=this.get(); if(!a || !m || !m.d) return false; let o=null; try{ o=JSON.parse(m.d); }catch(e){} const data=(o && o.data) || {};
-    try{ Move.keys().forEach(k=>{ if(!Move.SKIP.test(k) && !/^hyeng_acct/.test(k)) try{ localStorage.removeItem(k); }catch(e){} }); }catch(e){}
-    Object.keys(data).forEach(k=>{ if(/^(hyeng|wgr)_/.test(k) && !/^hyeng_acct/.test(k) && typeof data[k]==="string") try{ localStorage.setItem(k, data[k]); }catch(e){} });
-    this.bind(a); jset(AS, {uid:a.uid, rev:m.rev|0, h:this.hash(JSON.stringify(this.pack())), at:Date.now()});
-    try{ sessionStorage.setItem("hyeng_acct_why", why||""); }catch(e){}
+  apply(m, why){ const a=this.get(); if(!a || !m || !m.d) return false;
+    HYSYNC.wipe(); HYSYNC.write(HYSYNC.unpack(m));   /* (v744) 기기 칸은 그대로 · 조치 처리 표시는 합침 */
+    this.bind(a); HYSYNC.mark(a, m.rev|0, HYSYNC.cur().h, m.sm);
+    try{ sessionStorage.setItem("hyeng_acct_why", why||""); sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){}
     setTimeout(()=>location.reload(), 500); return true; },
   /* 이 기기를 계정 아이로 — 예전 「나는 누구?」가 저절로 안 묻게 (명단 아이 · 게임 이름) */
   bind(a){ try{ if(a.rid) localStorage.setItem("hyeng_me", JSON.stringify({id:a.rid, at:Date.now(), t:a.t||"", acct:1})); }catch(e){}
     try{ if(a.n) localStorage.setItem("hyeng_nick", a.n); }catch(e){} try{ localStorage.removeItem("hyeng_kid"); }catch(e){}
     /* (v727) 🏷 계정 태그(서버 v28) = 이 기기 태그 — 랭킹·통계·My Town·도전장이 기기가 아니라 아이를 따라감 */
     try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} },
-  async park(why){ const a=this.get(); if(!a) return false; const r=await this.fb("/kacct/"+a.uid+"/park/"+a.dk+"_"+Date.now().toString(36), "PUT", Object.assign(this.body(this.pack(), 0), {why})); return r.ok; },
-  async put(rev){ const a=this.get(); if(!a) return {ok:false}; const data=this.pack(), t=JSON.stringify(data); if(t.length>3500000) return {ok:false, err:"big"};
-    const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(data, rev)); if(r.ok) jset(AS, {uid:a.uid, rev:rev|0, h:this.hash(t), at:Date.now()}); return r; },
+  async park(why){ const a=this.get(); if(!a) return false; const r=await this.fb("/kacct/"+a.uid+"/park/"+a.dk+"_"+Date.now().toString(36), "PUT", Object.assign(this.body(HYSYNC.cur(), 0), {why})); return r.ok; },
+  async put(rev){ const a=this.get(); if(!a) return {ok:false}; const c=HYSYNC.cur(); if(c.t.length>3500000) return {ok:false, err:"big"};
+    const S=jget(AS,{}), sm=this.sum(); if(S.uid===a.uid) jset(AS, Object.assign({}, S, {p:{rev:rev|0, h:c.h}}));   /* (v744 · C4) 보내는 중 — 서버엔 들어갔는데 답만 끊겨도 다음에 「내 것」으로 알아봄 */
+    const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(c, rev)); if(r.ok) HYSYNC.mark(a, rev, c.h, sm); return r; },
   busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
-  async save(force){ if(this.busy || !this.on()) return false; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid) return false;
-    const t=JSON.stringify(this.pack()), h=this.hash(t); if(!force && h===S.h){ if(this.bad && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
+  async save(force){ if(this.busy || !this.on()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
+    let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
     this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
     try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok){ this.bad=1; return false; } this.bad=0; const sr=rv.v|0;
-      if(sr!==(S.rev|0)){ await this.conflict(sr, h!==S.h); return false; }
+      if(sr!==(S.rev|0)){ if(await HYSYNC.own(this.fb.bind(this), a, S, sr)){ S=jget(AS,{}); h=HYSYNC.cur().h; if(!force && h===S.h) return true; }   /* (v744 · C4) 내가 보낸 게 들어가 있음 → 맞추고 이어서 */
+        else { await this.conflict(sr, !HYSYNC.same(S)); return false; } }
       const r=await this.put(sr+1); this.bad=r.ok ? 0 : 1; return r.ok; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
   /* 다른 기기가 그새 저장함 → 여기서 바뀐 게 없으면 받아 오기 · 있으면 여기 것은 선생님께 맡기고 받아 오기 */
-  async conflict(sr, changed){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok || !m.v) return;
-    const home=(()=>{ try{ return $$("scStart").classList.contains("on"); }catch(e){ return true; } })();
-    if(!home){ this.pend=1; return; }   // 하는 중이면 첫 화면에 돌아왔을 때
+  async conflict(sr, changed){ const a=this.get();
+    if(!this.home()){ if(!this.pend){ try{ hyToast("📱 다른 기기에서 한 기록이 있어요 — 첫 화면으로 가면 받아 와요"); }catch(e){} } this.pend=1; return; }   // 하는 중이면 첫 화면에 돌아왔을 때 (v744: 큰 기록은 그때 받음)
+    const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok || !m.v) return;
     if(changed) await this.park("conflict");
     this.apply(m.v, changed ? "conflict" : "pull"); },
   /* 켤 때 · 첫 화면에 돌아올 때 */
-  async check(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid) return this.first();
-    const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); this.bad=rv.ok ? 0 : 1; Chip.paint(); if(!rv.ok) return; if((rv.v|0)!==(S.rev|0)) await this.conflict(rv.v|0, this.hash(JSON.stringify(this.pack()))!==S.h); },
+  async check(){ if(!this.on() || this.busy) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
+    this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); this.bad=rv.ok ? 0 : 1; Chip.paint(); if(!rv.ok) return;
+    if((rv.v|0)!==(S.rev|0)){ if(!(await HYSYNC.own(this.fb.bind(this), a, S, rv.v|0))) return this.conflict(rv.v|0, !HYSYNC.same(S)); S=jget(AS,{}); }
+    if(this.home()){ try{ sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){} }
+    if(!HYSYNC.same(S)) setTimeout(()=>this.save(), 1500); },   /* (v744) 서버와 같고 여기서 바뀐 게 있으면(My Town 에서 한 것 등) 1분 기다리지 않고 바로 저장 */
+  home(){ try{ return $$("scStart").classList.contains("on"); }catch(e){ return true; } },
+  /* (v744 · C2) 앱을 다시 켤 때 · 첫 화면에 돌아올 때 — 서버 rev 만 살짝 봄 (다른 기기가 저장했으면 판을 하기 전에 받아 옴) */
+  peek(min){ if(!this.on() || this.busy) return; if(Date.now()-(this.pkAt||0)<(min==null?15000:min)) return; this.pkAt=Date.now(); this.check(); },
+  /* (v744 · C8) 로그인 순간 서버에 못 맞췄으면 — 첫 화면에서 · 인터넷이 돌아오면 다시 (서버가 비어 있으면 묻지 않고 올림) */
+  retry1(){ const a=this.get(); if(!a || this.r1Busy) return; const S=jget(AS,{}); if(S.uid===a.uid) return; if(!this.home() || (UI.el && UI.el.classList.contains("on"))) return;
+    if(Date.now()<(this.r1Next||0)) return; this.r1Next=Date.now()+20000; this.r1Busy=1; Promise.resolve(UI.resume(true)).catch(()=>0).then(()=>{ this.r1Busy=0; }); },
   /* 이 기기에서 이 계정으로 처음 — 「이 기기 기록 맞아요?」 */
-  async first(){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok) return {err:m.err};
+  async first(auto){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok) return {err:m.err};
     const srv=m.v && m.v.d ? m.v : null, sm=(srv && srv.sm) || {}, sEmpty=!srv || (!(sm.g|0) && !(sm.e|0) && !(sm.st|0) && !(sm.dx|0)), lEmpty=this.empty();
     if(lEmpty){ if(srv){ this.apply(srv, "load"); return {applied:1}; } const r=await this.put(1); return r.ok ? {ok:1} : {err:r.err}; }
+    if(auto && !srv){ const r=await this.put(1); return r.ok ? {ok:1, auto:1} : {err:r.err}; }   /* (v744 · C8) 로그인 뒤 이 기기로 해 온 것 · 서버는 비어 있음 → 묻지 않고 올림 (「인터넷이 되면 저절로 해요」) */
     const pick=await UI.mine(a, this.sum(), srv ? sm : null);
+    if(pick==="later") return {later:1};
     if(pick==="mine"){
       const L=this.sum(), score=x=>((x.st|0)*1000+(x.dx|0)*10+((x.e|0)>0?1:0)), lw=sEmpty || score(L)>=score(sm);
       if(lw){ if(srv) await this.fb("/kacct/"+a.uid+"/park/srv_"+Date.now().toString(36), "PUT", Object.assign({}, srv, {why:"merge-srv"}));
@@ -286,17 +299,19 @@ const Acct = {
       await this.park("merge"); this.apply(srv, "merge"); return {applied:1}; }
     await this.park("other");   // 동생·친구 것 → 선생님께
     if(srv){ this.apply(srv, "other"); return {applied:1}; }
-    try{ Move.keys().forEach(k=>{ if(!Move.SKIP.test(k) && !/^hyeng_acct/.test(k)) try{ localStorage.removeItem(k); }catch(e){} }); }catch(e){}
+    HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 */
     this.bind(a); const r=await this.put(1); setTimeout(()=>location.reload(), 400); return r.ok ? {ok:1} : {err:r.err}; },
   /* 로그인 · 승인 기다림 */
   async login(id, pw){ const r=await this.call({type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}); if(r && r.ok && r.tok) this.won(r); return r; },
   won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); },
   wait(id, pid){ return this.call({type:"acctWait", id, pid}); },
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
-  async logout(){ if(!this.on()) return {ok:1}; const ok=await this.save(true); if(!ok) return {err:"save"};
+  async logout(){ if(!this.on()) return {ok:1}; const a0=this.get();
+    if(jget(AS,{}).uid!==a0.uid){ const f=await this.first(true); if(f && (f.applied || f.later || f.err)) return {err:"save"}; }   /* (v744 · C8) 로그인 때 못 맞춘 기록부터 */
+    const ok=await this.save(true); if(!ok) return {err:"save"};
     const a=this.get(); this.remember(a);
-    try{ Move.keys().forEach(k=>{ if(!Move.SKIP.test(k) && !/^hyeng_acct_list$/.test(k)) try{ localStorage.removeItem(k); }catch(e){} }); }catch(e){}
-    ["hyeng_me","hyeng_kid","hyeng_tag",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게
+    HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 · 계정 칸만 지움 */
+    ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });   /* (v744) 선생님 조치 처리 표시도 계정 것 */ try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게
     setTimeout(()=>location.reload(), 300); return {ok:1}; },
   kicked(){ const a=this.get(); jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요"); }catch(e){} },
   /* 게임 이름 바꾸기 — 같은 반에 있는 이름은 서버가 막음 */
@@ -364,7 +379,7 @@ const Pop={ on:false,
   close(){ ["acPop","acPopBg"].forEach(k=>{ const e=$$(k); if(e) e.remove(); }); const w=$$("topPl"); if(w) w.classList.remove("pop"); this.on=false; },
   toggle(){ this.on ? this.close() : this.open(); } };
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && Pop.on) Pop.close(); });
-["online","offline"].forEach(ev=>addEventListener(ev, ()=>{ if(ev==="online" && Acct.bad && Acct.on()) Acct.save(); else Chip.paint(); }));   // 다시 연결되면 모아 둔 것 보내기 (바뀐 게 없으면 서버에 안 감)
+["online","offline"].forEach(ev=>addEventListener(ev, ()=>{ if(ev==="online" && Acct.on() && (Acct.bad || jget(AS,{}).uid!==(Acct.get()||{}).uid)) Acct.save(); else Chip.paint(); }));   // (v744) 로그인 때 못 맞춘 것도 (save → retry1)   // 다시 연결되면 모아 둔 것 보내기 (바뀐 게 없으면 서버에 안 감)
 /* (v726) ①-c 게스트 잠금 — 카드·단추에 🔒 · 누르면 로그인 화면 · My Town(house.html)은 hyeng_acct_glock 을 보고 첫 화면으로 */
 const Lock={ NM:{town:"🏡 My Town은", join:"🎮 수업 게임은", shop:"💎 상점은"},
   set(on){ try{ if(on && Acct.locked()) localStorage.setItem("hyeng_acct_glock","1"); else localStorage.removeItem("hyeng_acct_glock"); }catch(e){} this.paint(); },
@@ -412,7 +427,7 @@ const UI={
       +'<div class="acS" data-s="wait"><div class="acTop"><button type="button" class="acSlab sm" data-go="back">◀ 처음으로</button><span class="sp"></span></div><div class="acFloat dim">'+LOGO+'</div><div class="acBig acGt">선생님이<br>확인하고 있어요</div>'
       +'<div class="acHint">처음 쓰는 기기라서 <b>한 번만</b> 확인해요 · 확인되면 저절로 들어가요</div><div class="acSent">🔔 선생님 화면에 떴어요 · 선생님께 말해 줘요<span class="dots"><i></i><i></i><i></i></span></div><div class="grow"></div><button type="button" class="acGold" data-go="guest">🙋 그동안 게스트로 놀기<small>확인되면 알려 줄게요</small></button></div>'
       /* 이 기기 기록 맞아요? */
-      +'<div class="acS" data-s="mine"><div class="acTop"><span class="sp"></span></div><div class="acFloat sm"><img class="acSmall" src="assets/ui/logo.webp" alt=""></div><div class="acBig acGt" style="font-size:24px">📦 이 기기에 있던 기록</div><div class="acHint" id="acMineQ"></div><div class="acCmp" id="acCmp"></div><div class="grow"></div><button type="button" class="acGold" data-mine="mine">✅ 네, 제 기록이에요</button><button type="button" class="acSlab" data-mine="other">🙅 동생 · 친구 거예요<small>지우지 않고 선생님께 맡겨요</small></button></div>'
+      +'<div class="acS" data-s="mine"><div class="acTop"><span class="sp"></span></div><div class="acFloat sm"><img class="acSmall" src="assets/ui/logo.webp" alt=""></div><div class="acBig acGt" style="font-size:24px">📦 이 기기에 있던 기록</div><div class="acHint" id="acMineQ"></div><div class="acCmp" id="acCmp"></div><div class="grow"></div><button type="button" class="acGold" data-mine="mine">✅ 네, 제 기록이에요</button><button type="button" class="acSlab" data-mine="other">🙅 동생 · 친구 거예요<small>지우지 않고 선생님께 맡겨요</small></button><button type="button" class="acLater" data-mine="later">◀ 나중에 정할게요</button></div>'
       /* 어서 와 */
       +'<div class="acS wel" data-s="wel"><div class="acConf" aria-hidden="true">'+[8,18,29,40,52,63,74,85,93,35,68,12].map((x,i)=>'<b style="left:'+x+'%;--t:'+(i*.07).toFixed(2)+'s;--c:'+["#ffd54a","#b98cff","#7fe3ff","#ff8fb3","#9be07a"][i%5]+';--r:'+((i*37)%120-60)+'deg"></b>').join("")+'</div><div class="acFace"><span class="burst"></span><i id="acWelFace"></i></div><div class="acBig acGt" id="acWelT">어서 와!</div><div class="acStats" id="acWelS"></div><div class="acHint" id="acWelH">이 기기는 계속 로그인돼요</div><button type="button" class="acGold" data-go="done" style="width:auto;padding:10px 26px 8px">게임 시작 ▶</button></div>'
       /* 내 계정 (첫 화면 칩) */
@@ -449,6 +464,15 @@ const UI={
     this.T.push(setTimeout(()=>this.enter(), 1450)); },
   async enter(){ const a=Acct.get(); this.el.classList.remove("go"); if(!a){ this.show("home"); return; } Acct.bind(a);
     const r=await Acct.first(); if(r && r.applied) return;   // 새로 켜짐
+    if(r && r.later){ this.later(); return; }
+    this.welcome(r); },
+  /* (v744 · C1) 켤 때(앱을 닫았다 켬) · 게스트로 놀다 승인됨 — 「이 기기 기록 맞아요?」를 물었으면 「어서 와」로 끝까지 닫음 · 이름도 계정으로 묶음 */
+  async resume(auto){ const a=Acct.get(); if(!a) return null; Acct.bind(a); const r=await Acct.first(auto); if(r && r.applied) return r;
+    if(r && r.later){ this.later(); return r; }
+    if(this.el && this.el.classList.contains("on")) this.welcome(r); else { Chip.draw(); if(r && r.auto){ try{ hyToast("☁️ 내 기록을 서버에 저장했어요"); }catch(e){} } }
+    return r; },
+  later(){ this.close(); Chip.draw(); Acct.r1Next=Date.now()+6e5; try{ hyToast("📦 다음에 켤 때 다시 물어볼게요"); }catch(e){} },
+  welcome(r){ const a=Acct.get(); if(!a) return; if(!this.el || !this.el.classList.contains("on")) this.open("wel");
     $$("acWelFace").setAttribute("style", face(myChar())); $$("acWelT").textContent="어서 와, "+a.n+"!"; const s=Acct.sum();
     $$("acWelS").innerHTML='<span>💎 '+(s.g|0).toLocaleString()+'</span><span>⭐ Stage '+(s.st|0)+'</span><span>📖 '+(s.dx|0)+'</span>';
     $$("acWelH").textContent=r && r.err ? "⚠️ 서버에 아직 저장 못 했어요 — 인터넷이 되면 저절로 해요" : (r && r.merged ? "두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요" : "이 기기는 계속 로그인돼요");
@@ -488,10 +512,12 @@ const UI={
 
 /* ───────────── 저장 시계 ───────────── */
 function loop(){ setInterval(()=>{ if(Acct.on() && !document.hidden) Acct.save(); }, 60000);
-  document.addEventListener("visibilitychange", ()=>{ if(document.hidden && Acct.on()) Acct.save(); else if(!document.hidden && Acct.on() && Acct.pend){ Acct.pend=0; Acct.check(); } });
+  /* (v744 · 1차 점검 C2) 다시 보이면 pend 가 없어도 서버 rev 를 봄 — 다른 기기에서 한 것을 판을 하기 전에 받아 옴 (rev 는 작은 값 하나 · 15초에 한 번까지) */
+  document.addEventListener("visibilitychange", ()=>{ if(!Acct.on()) return; if(document.hidden) Acct.save(); else { if(Acct.pend && Acct.home()){ Acct.pend=0; Acct.check(); } else Acct.peek(); } });
+  addEventListener("pageshow", e=>{ if(e.persisted && Acct.on()) Acct.peek(0); });   // 「뒤로 가기」로 그대로 돌아온 화면
   addEventListener("pagehide", ()=>{ if(Acct.on()) Acct.save(); });
-  /* 첫 화면에 돌아오면 미뤄 둔 받아 오기 */
-  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(Acct.pend && Acct.on()){ Acct.pend=0; Acct.check(); } } else { Pop.close(); Chip.fold(); } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
+  /* 첫 화면에 돌아오면 미뤄 둔 받아 오기 · 아니면 30초에 한 번 rev 확인 */
+  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(!Acct.on()) return; if(Acct.pend){ Acct.pend=0; Acct.check(); } else if(jget(AS,{}).uid!==(Acct.get()||{}).uid) Acct.retry1(); else Acct.peek(30000); } else { Pop.close(); Chip.fold(); } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
 
 /* ───────────── 선생님: 👥 아이들 → 🔐 아이 계정 ───────────── */
 const ROM={i:["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"], v:["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"], f:["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"]};
@@ -532,8 +558,24 @@ const AdmA={
         +'<div class="kv"><span>🔑 비밀번호 · '+(a.pk==="바꿈"?"바꿈":"처음(생일)")+'</span><input id="acE_pw" inputmode="numeric" maxlength="6" placeholder="새 6자리"><button class="mini" data-acx="pw" data-u="'+a.uid+'">새로</button><button class="mini" data-acx="pwb" data-u="'+a.uid+'">생일로 되돌리기</button></div>'
         +((a.tl||a.lock)?'<div class="kv"><span>🔒 잠김</span><button class="mini go" data-acx="ul" data-u="'+a.uid+'">잠금 풀기</button></div>':'')
         +'<div class="kv col"><span>📱 기기 '+(a.devs||[]).length+'대</span>'+((a.devs||[]).map(x=>'<div class="dv">'+esc(x.n)+' <small>'+new Date(x.u||x.at).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+'</small><button class="mini" data-acx="dd" data-u="'+a.uid+'" data-d="'+esc(x.dk)+'">내보내기</button></div>').join("")||'<small>없음</small>')+'</div>'
+        +this.parkHtml(a)
         +'<div class="kv"><span>🎓 졸업 · 그만둠</span><button class="mini'+(this.sure===a.uid?' warn':'')+'" data-acx="cl" data-u="'+a.uid+'">'+(this.sure===a.uid?'한 번 더 누르면 닫아요':'계정 닫기')+'</button></div></div>'; }
     return h+'</div>'; },
+  /* (v744 · 1차 점검 C3) 📦 맡긴 기록 — 다른 기기와 부딪혀서 · 「동생·친구 거예요」로 · 되살리기 전 — 보고 되살리기 / 지우기 (둘 다 두 번 눌러야) */
+  pk:{}, pkSure:"",
+  pkLoad(uid){ const P=this.pk[uid]={busy:1}; this.paint();
+    Acct.call({type:"acctPark", tk:this.tk, uid}).then(r=>{ if(r && r.ok){ P.list=r.list||[]; P.main=r.main||{}; P.err=""; } else P.err=(r && r.err)||"net"; P.busy=0; this.paint(); }); },
+  parkHtml(a){ const P=this.pk[a.uid], WHY={conflict:"다른 기기와 부딪혀서", other:"「동생·친구 거예요」", merge:"두 기록 중 덜 한 쪽", "merge-srv":"서버에 있던 것(기기 쪽을 골라서)", pre:"되살리기 전 계정"};
+    const sm=x=>'💎 '+((x&&x.g)|0).toLocaleString()+' · ⭐ Stage '+((x&&x.st)|0)+' · 📖 '+((x&&x.dx)|0);
+    let h='<div class="kv col acPk"><span>📦 맡긴 기록 <small>아이 기기에서 「선생님께 맡겨 뒀어요」로 빠진 것 · 되살리면 지금 계정 기록은 「되살리기 전」으로 남아요</small></span>';
+    if(!P || P.busy) return h+'<small>불러오는 중…</small></div>';
+    if(P.err) return h+'<small>'+(P.err==="type" ? "⚠️ 시트 서버를 v29 로 올려야 볼 수 있어요" : "⚠️ 못 불러왔어요 ("+esc(P.err)+")")+'</small> <button class="mini" data-acx="pk" data-u="'+a.uid+'">다시</button></div>';
+    h+='<small>지금 계정: '+sm(P.main && P.main.sm)+'</small>';
+    if(!(P.list||[]).length) return h+'<small>맡긴 기록이 없어요 ✅</small></div>';
+    return h+P.list.map(x=>{ const id=a.uid+"|"+x.k, u=this.pkSure===id+"|u", d=this.pkSure===id+"|d";
+      return '<div class="dv"><span>'+new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+esc(WHY[x.why]||x.why||"맡김")+'<br><small>'+sm(x.sm)+(x.used?' · ✅ 되살림':'')+'</small></span>'
+        +'<button class="mini'+(u?' warn':' go')+'" data-acx="pku" data-u="'+a.uid+'" data-k="'+esc(x.k)+'">'+(u?'한 번 더 누르면 되살려요':'↩ 되살리기')+'</button>'
+        +'<button class="mini'+(d?' warn':'')+'" data-acx="pkd" data-u="'+a.uid+'" data-k="'+esc(x.k)+'">'+(d?'한 번 더 누르면 지워요 (되돌릴 수 없어요)':'🗑 지우기')+'</button></div>'; }).join("")+'</div>'; },
   makeForm(L){ const K=this.kids(), have={}; L.forEach(a=>{ if(a.rid && a.st!=="closed") have[a.rid]=1; });
     const ks=Object.keys(K).filter(k=>(K[k].t||"")===this.t && !have[k] && !K[k].nw);
     if(!ks.length) return '<p class="adSmall">이 반 명단의 아이는 모두 계정이 있어요 (명단에 없는 아이는 👥 명단에 먼저 넣어요)</p>';
@@ -545,7 +587,14 @@ const AdmA={
     const done=(rr, ok)=>{ if(rr && rr.ok){ this.note=ok; this.load(); } else if(rr && rr.err==="badid" && /^[a-z]{9,12}$/.test(String(((document.getElementById("acE_id")||{}).value)||"").trim().toLowerCase())){ this.note="⚠️ 시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요"; this.paint(); } else { this.note="⚠️ "+({badid:"아이디는 영어 소문자 3~12글자예요",dupid:"이미 있는 아이디예요",dupname:"같은 반에 같은 이름이 있어요",badname:"이 이름은 쓸 수 없어요",badpw:"쉬운 번호(같은 숫자·123456)는 안 돼요",fb:"시트 서버가 Firebase 에 쓰지 못했어요 (FB_SECRET 확인)"}[rr&&rr.err]||"안 됐어요 ("+((rr&&rr.err)||"인터넷")+")"); this.paint(); } };
     if(a==="re"){ this.L=null; this.err=""; this.note=""; this.paint(); this.load(); return; }
     if(a==="t"){ this.t=b.dataset.t; this.open=null; this.res=null; this.paint(); return; }
-    if(a==="op"){ this.open=this.open===u?null:u; this.sure=""; this.paint(); return; }
+    if(a==="op"){ this.open=this.open===u?null:u; this.sure=""; this.pkSure=""; this.paint(); if(this.open) this.pkLoad(u); return; }
+    if(a==="pk"){ this.pkLoad(u); return; }
+    if(a==="pku"||a==="pkd"){ const k=b.dataset.k, id=u+"|"+k+"|"+(a==="pku"?"u":"d");
+      if(this.pkSure!==id){ this.pkSure=id; document.querySelectorAll('#acAdm [data-acx=pku],#acAdm [data-acx=pkd]').forEach(x=>{ if(x!==b && x.classList.contains("warn")){ x.classList.remove("warn"); x.textContent=x.dataset.acx==="pku"?"↩ 되살리기":"🗑 지우기"; if(x.dataset.acx==="pku") x.classList.add("go"); } });
+        b.classList.remove("go"); b.classList.add("warn"); b.textContent=a==="pku"?"한 번 더 누르면 되살려요":"한 번 더 누르면 지워요 (되돌릴 수 없어요)"; return; }   /* 그 자리에서 글만 바꿈 (다시 그리면 깜빡이고 손가락 밑 단추가 바뀜) */
+      this.pkSure="";
+      r=await Acct.call(Object.assign(P, {type:a==="pku"?"acctParkUse":"acctParkDel", k})); if(r && r.ok){ this.note=a==="pku" ? "↩ 되살렸어요 — 아이 기기는 다음에 켤 때(또는 첫 화면에 올 때) 받아 와요" : "🗑 맡긴 기록을 지웠어요"; this.pkLoad(u); }
+      else { this.note="⚠️ "+(r && r.err==="type" ? "시트 서버를 v29 로 올려야 해요" : "안 됐어요 ("+((r&&r.err)||"인터넷")+")"); this.paint(); } return; }
     if(a==="mk"){ this.make=!this.make; this.res=null; this.paint(); return; }
     if(a==="ap"||a==="no"){ r=await Acct.call(Object.assign(P, {type:"acctApprove", pid:b.dataset.p, yes:a==="ap"?1:0})); return done(r, a==="ap"?"✅ 승인했어요 — 아이 화면이 저절로 들어가요":"🙅 그 기기는 막았어요"); }
     if(a==="on"){ const on=this.onState===false; r=await Acct.call({type:"acctOn", tk:this.tk, on:on?1:0}); if(r && r.ok) this.onState=on; else if(r && r.err==="fb"){ this.fb={code:r.why}; this.note="⚠️ 계정을 "+(on?"켜지":"끄지")+" 못했어요"; this.paint(); return; } return done(r, on?"🔐 계정을 켰어요 — 아이들 첫 화면에 로그인이 보여요":"계정을 껐어요 — 아이 화면은 예전처럼"); }

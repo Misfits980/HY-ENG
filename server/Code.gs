@@ -77,7 +77,7 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 28;  // (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
+const SERVER_V = 29;  // (v744) 29 = 📦 맡긴 기록 보기·되살리기(acctPark·acctParkUse·acctParkDel) · 선생님 조치를 같은 아이(태그) 다른 기기에 다시 안 줌 · (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
 //  // (v603) 12 = 📚 공부 점수 = 스테이지 점수 + 푼 문제 · (v602) 11 = 랭킹은 「내 단계」보다 쉬운 판 빼기 · board 에 나(me: 순위·어제보다·바로 위 친구) · (v601) 10 = 🔥 실시간 랭킹(board=1: 이번 주 공부 점수 · 이번 주 모은 단어 · 달리기 · 어제보다 ▲▼) · 📚 공부 랭킹(diff=study) · 단어 수집 「이번 주」 = 이번 주에 모은 수 · (v600) 9 = 오늘의 30 카드 칸(단어 카드·끝까지 본 카드·카드 평균 초) · 다시 푼 판 · 「마이타운 시간」 탭 (type "mt")
 const MT_SHEET = "마이타운 시간";
 const MT_COLS = [["day","날짜"], ["kid","아이"], ["tag","태그"], ["dev","기기"], ["min","마이타운(분)"], ["segs","들어온 번"], ["at","마지막"], ["ver","버전"], ["nick","게임 이름"]];
@@ -125,7 +125,7 @@ function doPost(e){
   if (["duelFriends","duelSend","duelBox","duelDone"].indexOf(d.type) >= 0) return duel_(d);   // (v636) ⚔️ 스테이지 도전장
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
   if (["acctLogin","acctWait","acctRenew","acctName"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -858,6 +858,7 @@ function actsFor_(nick, dev, tg){
     const W = who.toUpperCase();
     if (!(W === "모두" || (N && W === N) || (dev && who === dev) || (tg && tag_(who) === tg && /^#/.test(who)))) return;
     if (dev && String(r[5] || "").indexOf(dev) >= 0) return;        // 이 기기는 이미 처리함
+    if (tg && String(r[5] || "").indexOf("#" + tg + ")") >= 0) return;   // (v744 · 1차 점검 C5) 같은 아이(🔐 계정 태그)가 다른 기기에서 이미 처리함 → 💎 가 기기 수만큼 늘지 않게
     if (!r[0]){ r[0] = new Date(); sh.getRange(i + 2, 1).setValue(r[0]).setNumberFormat("yyyy-mm-dd hh:mm"); }   // 날짜가 비면 지금으로 (같은 줄을 구별하는 열쇠)
     out.push({id:actId_(r), kind, value:String(r[3] || "").trim(), memo:String(r[4] || "").trim()});
   });
@@ -871,7 +872,7 @@ function ackAct_(d){
     lock.waitLock(10000);
     rows.forEach((r, i)=>{ if (actId_(r) !== String(d.id)) return;
       const cell = sh.getRange(i + 2, ACT_COLS.length), prev = String(cell.getValue() || "");
-      const tag = txt_(d.nick, 20) + "(" + txt_(d.dev, 20) + ") " + Utilities.formatDate(new Date(), TZ, "MM-dd HH:mm") + (d.res ? " " + txt_(d.res, 40) : "");
+      const tg = tag_(d.tg), tag = txt_(d.nick, 20) + "(" + txt_(d.dev, 20) + (tg ? "#" + tg : "") + ") " + Utilities.formatDate(new Date(), TZ, "MM-dd HH:mm") + (d.res ? " " + txt_(d.res, 40) : "");   // (v744) #태그 — 같은 아이 다른 기기는 다시 안 받음
       if (prev.indexOf(String(d.dev)) < 0) cell.setValue(prev ? prev + "\n" + tag : tag); });
   } catch(err){ return json_({ok:false, err:"busy"}); }
   finally { try { lock.releaseLock(); } catch(_){} }
@@ -1136,6 +1137,30 @@ function acTok_(uid, dk){ const sec = (String(PropertiesService.getScriptPropert
 let AC_FBC = "";
 function acFb_(path, val){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), val === null ? {method:"delete", muteHttpExceptions:true} : {method:"put", contentType:"application/json", payload:JSON.stringify(val), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
+/* (v744) 읽기 — 선생님 화면의 📦 맡긴 기록 (아이 기기만 /kacct 를 읽을 수 있어서 시트 서버가 FB_SECRET 으로 대신 읽음 · 열쇠 값은 안 보냄) */
+function acFbGet_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return {ok:false}; }
+  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); if (AC_FBC !== 200) return {ok:false}; return {ok:true, v:JSON.parse(r.getContentText() || "null")}; } catch(e){ AC_FBC = "err"; return {ok:false}; } }
+const AC_PK_RE = /^[\w-]{3,60}$/;
+/* (v744 · 1차 점검 C3) 📦 맡긴 기록 — 다른 기기와 부딪히거나 「동생·친구 거예요」로 맡긴 묶음(/kacct/<uid>/park)을 선생님이 보고 되살리기 */
+function acPark_(d){ const uid = String(d.uid || ""); if (!/^k_[\w]{6,40}$/.test(uid)) return json_({ok:false, err:"gone"});
+  if (d.type === "acctPark"){ const P = acFbGet_("/kacct/" + uid + "/park"); if (!P.ok) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    const M = acFbGet_("/kacct/" + uid + "/main/sm"), R = acFbGet_("/kacct/" + uid + "/main/rev"), T = acFbGet_("/kacct/" + uid + "/main/at");
+    const list = Object.keys(P.v || {}).map(k=>{ const x = P.v[k] || {}; return {k, why:String(x.why || ""), at:Number(x.at) || 0, dev:String(x.dev || "").slice(0, 40), v:String(x.v || "").slice(0, 12), sm:x.sm || {}, used:Number(x.used) || 0}; })
+      .sort((a, b)=>b.at - a.at).slice(0, 30);
+    return json_({ok:true, v:SERVER_V, list, main:{sm:(M.ok && M.v) || {}, rev:(R.ok && R.v) | 0, at:(T.ok && T.v) || 0}}); }
+  const k = String(d.k || ""); if (!AC_PK_RE.test(k)) return json_({ok:false, err:"pk"});
+  if (d.type === "acctParkDel"){ if (!acFb_("/kacct/" + uid + "/park/" + k, null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V}); }
+  if (d.type === "acctParkUse"){ const lock = LockService.getScriptLock();
+    try { lock.waitLock(15000);
+      const pk = acFbGet_("/kacct/" + uid + "/park/" + k); if (!pk.ok || !pk.v || !pk.v.d) return json_({ok:false, err:"pk"});
+      const m = acFbGet_("/kacct/" + uid + "/main"); const cur = (m.ok && m.v) || null, rev = ((cur && cur.rev) | 0) + 1, now = Date.now();
+      if (cur && cur.d && !acFb_("/kacct/" + uid + "/park/pre_" + now.toString(36), Object.assign({}, cur, {why:"pre", at:now}))) return json_({ok:false, err:"fb", why:String(AC_FBC)});   // 지금 계정 기록은 「되살리기 전」으로 맡김 (지우지 않음)
+      if (!acFb_("/kacct/" + uid + "/main", {at:now, dev:"teacher", rev, v:String(pk.v.v || ""), sm:pk.v.sm || {}, h:String(pk.v.h || ""), d:pk.v.d})) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+      acFb_("/kacct/" + uid + "/park/" + k + "/used", now);
+      return json_({ok:true, v:SERVER_V, rev}); }
+    catch(err){ return json_({ok:false, err:"busy"}); }
+    finally { try { lock.releaseLock(); } catch(_){} } }
+  return json_({ok:false, err:"type"}); }
 /* (v27b) 편집기에서 ▶ 실행 → 실행 로그에 Firebase 연결 상태만 (열쇠 값은 안 찍음: 있나 · 길이 · 쓰는 주소 · 읽기/쓰기 결과) */
 function acctDiag(){ const P = PropertiesService.getScriptProperties(), sec = String(P.getProperty("FB_SECRET") || ""), dbp = String(P.getProperty("FB_DB") || "");
   const db = dbp.trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"; let rd = "", wr = "";
@@ -1233,6 +1258,7 @@ function acctT_(d){
   if (d.type === "acctOpen"){ const days = Math.max(0, Math.min(14, Math.round(Number(d.days) || 0))), P = PropertiesService.getScriptProperties();
     if (days) P.setProperty("ACCT_OPEN", String(Date.now() + days * 864e5)); else P.deleteProperty("ACCT_OPEN");
     return json_({ok:true, v:SERVER_V, open:days ? Date.now() + days * 864e5 : 0}); }   // (v28b) 계정 켜기와 따로 — 예전엔 「승인 없이 3일」을 누르면 계정까지 켜졌음 (아이디를 다 만들기 전에 켜지면 안 됨)
+  if (["acctPark","acctParkUse","acctParkDel"].indexOf(d.type) >= 0) return acPark_(d);   // (v744) 📦 맡긴 기록
   if (d.type === "acctOn"){ if (!acFb_("/hy/acon", d.on ? {on:1, at:Date.now()} : null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, on:!!d.on}); }
   return acLocked_(()=>{ const {sh, rows} = acRows_();
     if (d.type === "acctMake"){ const L = Array.isArray(d.list) ? d.list.slice(0, 60) : [], res = [], now = new Date(); let made = 0;

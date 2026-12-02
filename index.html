@@ -16061,6 +16061,9 @@ const Items = (function(){
 $("itemBox").addEventListener("click",e=>{ const b=e.target.closest && e.target.closest("[data-it]"); if(!b) return;
   if(!Items.toggle(b.dataset.it)){ SFX.tone(220,.08,"square",.03); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); } else SFX.click(); });
 
+/* (v744 · C6) 🏡 My Town 으로 넘어가기 전에 🔐 계정 저장(바뀐 것만 · 1.5초까지) — 넘어가는 순간 저장이 끊겨 다른 기기와 어긋나지 않게 */
+function goTown(){ let gone=0; const go=()=>{ if(gone) return; gone=1; location.href="proto/house.html"; };
+  try{ if(window.Acct && Acct.on()){ Promise.race([Acct.save(), new Promise(r=>setTimeout(r,1500))]).then(go, go); setTimeout(go, 2000); return; } }catch(e){} go(); }
 /* (v601) 🛠 My Town 점검 중 — 사용자: 「마이타운 잠시 점검 중으로 닫아 두자」 (마을 중심으로 새로 만드는 동안). 다시 열기 = TOWN_OPEN=true (proto/house.html 의 TOWN_OPEN 도)
    아이 기록(보석·집·가방)은 기기·서버에 그대로 · 선생님 기기(🧑‍🏫)는 들어가서 볼 수 있음 */
 const TOWN_OPEN=true;   /* (v663) 사용자: 「게임 버그 없는지 체크하고 그래픽 깨지는 거 체크해서 이제 열자」 → 다시 엶 */
@@ -16105,7 +16108,7 @@ const TownGate={ NEED:3,
     document.body.appendChild(d); try{ SFX.click(); }catch(e){} const inp=d.querySelector("#twNm"); setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 60);
     const go=()=>{ const r=NameCard.change(inp.value); if(r){ d.querySelector("#twNmMsg").textContent=r; try{ SFX.tone(200,.1,"square",.03); }catch(e){} return; }
       d.remove(); try{ SFX.select(); hyToast("🏷 「"+Raid.esc(NameCard.cur())+"」 이름을 정했어요! 마을로 가요…"); }catch(e){} this.pass(); try{ BGM.stop(); }catch(e){}
-      setTimeout(()=>{ location.href="proto/house.html"; }, 1300); };   /* (v687) 바로(0.15초) 떠나면 이름 기록(서버)·🏷 태그 만들기(0.6초 뒤)가 끊길 수 있음 → 1.3초 */
+      setTimeout(()=>{ goTown(); }, 1300); };   /* (v687) 바로(0.15초) 떠나면 이름 기록(서버)·🏷 태그 만들기(0.6초 뒤)가 끊길 수 있음 → 1.3초 */
     inp.addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
     d.addEventListener("click", e=>{ const b=e.target.closest("button"); if(e.target===d || (b && b.dataset.x)){ d.remove(); return; } if(b && b.dataset.ok) go(); }); },
   line(before){ try{ if(!TOWN_OPEN || this.free() || Kid.guest()) return ''; }catch(e){ return ''; } const n=this.n();
@@ -16139,7 +16142,7 @@ pickers("selRule", v=>{
   if(v==="town" && !townOpen()){ document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; townClosed(); return; }   // (v601) 🛠 점검 중 (선생님 기기는 들어감)
   if(v==="town" && !TownGate.ok()){ document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; TownGate.show(); return; }   // (v678) 🔒 Daily 30 Stage 3개
   if(v==="town" && !TownGate.named()){ document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; TownGate.askName(); return; }   // (v684) 이름부터 (없으면 마을 밖으로 못 나감)
-  if(v==="town"){ TownGate.pass(); document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; try{ BGM.stop(); }catch(e){} setTimeout(()=>{ location.href="proto/house.html"; }, 150); return; }   // (v406) 🏡 My Town
+  if(v==="town"){ TownGate.pass(); document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; try{ BGM.stop(); }catch(e){} setTimeout(()=>{ goTown(); }, 150); return; }   // (v406) 🏡 My Town
   if(v==="daily"){ document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; StudyUI.open(); return; }
   /* (v441) 사용자: "Daily 30 이 게임 들어가는 발사대 같음 · 보드게임 자리에서 들어가게" → 🎮 수업 게임 카드 = 바로 이름·방 번호 (배틀·레이드·레이스·보드 수업판은 방 번호로 저절로 구분) */
   if(v==="join"){ document.querySelectorAll("#selRule [data-v]").forEach(o=>o.classList.toggle("sel", o.dataset.v==="normal")); G.rule="normal"; try{ SFX.select(); }catch(e){} RaidJoin.open(); return; }
@@ -17993,7 +17996,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v743";
+const GAME_VER = "v744";
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
 function itemInfo(id){
@@ -31168,7 +31171,7 @@ const Acts = {
         else if(a.kind==="이름권"){ const k=Math.max(1, parseInt(v,10)||1); NameCard.give(k); res="이름권 +"+k; msg="🎫 이름 무료 변경권 +"+k+"장"; }
       }catch(e){ res="오류"; }
       this.mark(a.id);
-      Online.submit({type:"ack", id:a.id, nick:nick||"PLAYER", res});
+      Online.submit({type:"ack", id:a.id, nick:nick||"PLAYER", res, tg:(()=>{ try{ return Tag.pad() ? "" : (Tag.get()||""); }catch(e){ return ""; } })()});   /* (v744 · C5) 태그도 — 서버 v29 는 같은 아이(태그)의 다른 기기에 같은 조치를 다시 안 줌 */
       if(msg) notes.push(msg+(a.memo?' — '+a.memo:''));
     });
     if(notes.length) this.show(notes);
@@ -31827,6 +31830,7 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
+<script src="acct-sync.js"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
 <script src="acct.js"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 </body>
 </html>

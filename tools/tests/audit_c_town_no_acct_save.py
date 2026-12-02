@@ -88,7 +88,11 @@ async def open_page(ctx, errs, tag, log, path="index.html"):
     pg.on("pageerror", lambda e: errs.append(tag + " " + str(e)[:200]))
     pg.on("console", lambda m: errs.append(tag + " " + m.text[:200]) if m.type == "error" else None)
     await wire(pg, log); await pg.goto(ORIGIN + path); await settle(pg)
-    await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ localStorage.setItem('hyeng_admin_ph','0'); }catch(e){} }")
+    for _ in range(4):   # (v744) 켜자마자 다른 기기 기록을 받아 와 새로 켜질 수 있음(고친 뒤 정상) → 새로 켜진 뒤 다시
+        try:
+            await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ localStorage.setItem('hyeng_admin_ph','0'); }catch(e){} }"); break
+        except Exception:
+            await pg.wait_for_load_state("load"); await settle(pg)
     return pg
 
 XY = """(sel)=>{ const el=document.querySelector(sel); if(!el) return null; const r=el.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2;
