@@ -37,7 +37,7 @@ async def main():
         r=await pg.evaluate("""()=>{ let flatPO=0, flat=0; ISLE.G.children.forEach(m=>{ if(m.isMesh && m.material && m.material.polygonOffset) flatPO++; });
             const B=ISLE.G.userData.dock, bb=new THREE.Box3().setFromObject(B); let top=-9; B.children.forEach(c=>{ if(c.geometry && c.geometry.type==='BoxGeometry' && c.geometry.parameters.depth>=1.7){ const b=new THREE.Box3().setFromObject(c); top=Math.max(top,b.max.y); } });
             return [flatPO, +top.toFixed(3), B.children.length]; }""")
-        ok(r[0]>=2 and abs(r[1])<0.02 and r[2]>=30, f"④ 바닥 판 polygonOffset · ⑤ 부두 판 윗면 = 땅(0) · 난간·등불 {r}")
+        ok(r[0]>=2 and 0.005<r[1]<0.04 and r[2]>=30, f"④ 바닥 판 polygonOffset · ⑤ 부두 판 윗면 = 땅보다 살짝 위(v745: 0 이면 땅과 깊이 겹침 줄무늬 · 발은 안 묻힘) · 난간·등불 {r}")
         # 부두 위에 서기 → 사진
         await pg.evaluate("()=>{ ISLE.CAM.zoom=.8; const s=ISLE.SPOT.lake; TFAC.warp(s[0]-1.2, s[2]); }")
         await pg.wait_for_timeout(1500); print("hero", await pg.evaluate("()=>{ const p=HOUSE.hero().g.position; return [p.x,p.z, ISLE.SPOT.lake]; }"))
