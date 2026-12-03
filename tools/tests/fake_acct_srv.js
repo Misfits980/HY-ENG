@@ -29,8 +29,20 @@ function allow(p, method, a){ if (a && a.admin) return true; const P = parts(p);
   if (P[0] === "kacct"){ return !!(a && !a.bad && a.uid === P[1] && getAt("kdev/" + P[1] + "/" + a.dk) === true); }
   if (P[0] === "kdev"){ return method === "GET" && !!(a && !a.bad && a.uid === P[1]); }
   return true; }
+/* (v745 · C7) 규칙 .validate 흉내: /kacct/$uid/main 쓰기는 rev = 지금 rev + 1 (없으면 1) 일 때만 — 두 기기가 같은 rev 로 겹쳐 쓰면 늦은 쪽은 401 */
+function okMain(p, method, body, a){ if (a && a.admin) return true; const P = parts(p); if (P[0] !== "kacct" || method === "GET" || method === "DELETE") return true;
+  if (P.length >= 3 && P[2] !== "main") return true;
+  const oldM = getAt("kacct/" + P[1] + "/main"); let nv = null; try { nv = JSON.parse(body || "null"); } catch(e){ return false; }
+  let newM;
+  if (P.length === 2) newM = nv && typeof nv === "object" ? (nv.main === undefined ? null : nv.main) : null;
+  else if (P.length === 3) newM = nv;
+  else { newM = JSON.parse(JSON.stringify(oldM || {})); let o = newM; for (let i = 3; i < P.length - 1; i++){ if (!o[P[i]] || typeof o[P[i]] !== "object") o[P[i]] = {}; o = o[P[i]]; } if (nv === null) delete o[P[P.length - 1]]; else o[P[P.length - 1]] = nv; }
+  if (newM === null || newM === undefined) return true;
+  if (typeof newM.rev !== "number") return false;
+  return oldM ? (typeof oldM.rev === "number" && newM.rev === oldM.rev + 1) : newM.rev === 1; }
 function fb(method, p, auth, body){ const a = who(auth); if (a && a.bad) return {code:401, v:{error:"Could not parse auth token."}};
   if (!allow(p, method, a)) return {code:401, v:{error:"Permission denied"}};
+  if (!okMain(p, method, body, a)) return {code:401, v:{error:"Permission denied"}};
   if (method === "GET") return {code:200, v:getAt(p)}; if (method === "DELETE"){ setAt(p, null); return {code:200, v:null}; }
   const v = JSON.parse(body || "null"); setAt(p, v); return {code:200, v}; }
 const ctx = { console, JSON, Math,

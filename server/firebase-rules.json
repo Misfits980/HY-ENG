@@ -269,7 +269,10 @@
     "kacct": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid && root.child('kdev').child($uid).child(auth.dk).val() === true",
-        ".write": "auth != null && auth.uid === $uid && root.child('kdev').child($uid).child(auth.dk).val() === true"
+        ".write": "auth != null && auth.uid === $uid && root.child('kdev').child($uid).child(auth.dk).val() === true",
+        "main": {
+          ".validate": "newData.child('rev').isNumber() && (data.exists() ? newData.child('rev').val() === data.child('rev').val() + 1 : newData.child('rev').val() === 1)"
+        }
       }
     },
     "kdev": {

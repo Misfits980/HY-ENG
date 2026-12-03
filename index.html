@@ -17996,7 +17996,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v744";
+const GAME_VER = "v745";
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
 function itemInfo(id){
@@ -22323,6 +22323,8 @@ const Wallet = (function(){
     return mem;
   }
   function save(){ try{ const a=load(); localStorage.setItem(memK||KEYf(), JSON.stringify(a)); }catch(e){} }
+  /* (v745 · 1차 점검 C9) 💎 를 받으면(판 끝) 계정 서버에 곧 저장 — 60초 시계를 기다리다 바로 닫으면 안 올라가던 것 */
+  function soon(){ try{ if(window.Acct && Acct.soon) Acct.soon(); }catch(e){} }
   /* (v559) My Town 이 같은 지갑을 씀 → 돌아오면(bfcache)·다른 탭에서 바뀌면 다시 읽음 (save 는 바로 쓰므로 버려도 안전) */
   try{ addEventListener("pageshow", ()=>{ mem=null; }); addEventListener("storage", e=>{ if(!e.key || e.key.indexOf(KEY)===0) mem=null; }); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) mem=null; }); }catch(e){}
   /* 보석 기록 — [시각, 변화, 이유, 남은 보석] 최근 200줄 (관리자 화면에서 본다) */
@@ -22330,8 +22332,8 @@ const Wallet = (function(){
   return {
     gems(){ return load().gems|0; },
     pts(){ return load().pts|0; },
-    addGems(n, why){ if(!(n>0)) return; const a=load(); a.gems+=n; a.earned=(a.earned||0)+n; note(a, n, why); save(); try{ Gift.add({g:n}); }catch(e){} },   /* (v417) 수업 모드 = 그 아이 기기로 배달 */
-    addPts(p){ try{ Gift.add({p}); }catch(e){} const a=load(); a.pts=(a.pts|0)+p; let g=0; while(a.pts>=GEM.PER){ a.pts-=GEM.PER; g++; } a.gems+=g; a.earned=(a.earned||0)+g; if(g) note(a, g, "달리기 점수 "+p); save(); return g; },
+    addGems(n, why){ if(!(n>0)) return; const a=load(); a.gems+=n; a.earned=(a.earned||0)+n; note(a, n, why); save(); try{ Gift.add({g:n}); }catch(e){} soon(); },   /* (v417) 수업 모드 = 그 아이 기기로 배달 */
+    addPts(p){ try{ Gift.add({p}); }catch(e){} const a=load(); a.pts=(a.pts|0)+p; let g=0; while(a.pts>=GEM.PER){ a.pts-=GEM.PER; g++; } a.gems+=g; a.earned=(a.earned||0)+g; if(g) note(a, g, "달리기 점수 "+p); save(); if(g) soon(); return g; },
     log(){ return (load().log||[]).slice(); },
     /* 관리자 — 보석을 직접 고친다 (누적 획득에는 넣지 않음) */
     adjust(d, why){ const a=load(); d=Math.max(-a.gems, d|0); if(!d) return; a.gems+=d; note(a, d, why||"관리자"); save(); },

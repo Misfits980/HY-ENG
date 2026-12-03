@@ -40,7 +40,7 @@
     mark(a, sr, S.p.h, S.sm); return true; }
   function body(a, c, rev, sm){ let v=""; try{ v=String(window.GAME_VER || (typeof GAME_VER!=="undefined" ? GAME_VER : "") || ""); }catch(e){} return {at:Date.now(), dev:a ? a.dk : "", rev:rev|0, v, sm:sm||{}, h:c.h, d:JSON.stringify({hyeng:v, data:c.data})}; }
   /* ── My Town 용 가벼운 저장 (acct.js 없이) ── */
-  const lite={ busy:false, T:0, on:false,
+  const lite={ busy:false, T:0, on:false, kpH:"",
     acct(){ const a=jget(AK,null); return a && a.uid && a.ds && a.tok && Date.now()<(a.exp||0)-60000 ? a : null; },
     async fb(path, method, val){ const a=this.acct(); if(!a) return {ok:false, err:"tok"};
       try{ const r=await fetch(FBU+path+".json?auth="+encodeURIComponent(a.tok), method==="GET" ? {cache:"no-store"} : {method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(val)});
@@ -53,8 +53,18 @@
       try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok) return false; const sr=rv.v|0;
         if(sr!==(S.rev|0)){ if(!(await own(this.fb.bind(this), a, S, sr))){ try{ sessionStorage.setItem("hyeng_acct_pend","1"); }catch(e){} return false; } S=jget(AS,{}); c=cur(); if(c.h===S.h) return true; }
         const sm=this.sm(S); jset(AS, Object.assign({}, S, {p:{rev:sr+1, h:c.h}}));
-        const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", body(a, c, sr+1, sm)); if(r.ok) mark(a, sr+1, c.h, sm); return r.ok; }
+        const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", body(a, c, sr+1, sm)); if(r.ok) mark(a, sr+1, c.h, sm);
+        else if(r.err==="deny"){ try{ sessionStorage.setItem("hyeng_acct_pend","1"); }catch(e){} }   /* (v745 · C7) 규칙이 rev+1 만 받음 → 그새 다른 기기가 저장 = 게임으로 돌아가서 정함 */
+        return r.ok; }
       finally{ this.busy=false; } },
+    /* (v745 · C9) 화면을 내릴 때·떠날 때 — rev 를 묻지 않고 keepalive PUT 하나 (rev = 마지막 맞춘 rev + 1 · 겹치면 규칙이 거절) · 60KB 넘으면 save() */
+    leave(){ if(this.pend()) return; const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || same(S)) return;
+      const c=cur(); if(this.kpH===c.h) return; const rev=(S.rev|0)+1, sm=this.sm(S);
+      let txt="", n=1e9; try{ txt=JSON.stringify(body(a, c, rev, sm)); n=new TextEncoder().encode(txt).length; }catch(e){}
+      if(!txt || n>60000){ this.save(); return; }
+      jset(AS, Object.assign({}, S, {p:{rev, h:c.h}})); this.kpH=c.h;
+      const end=ok=>{ this.kpH=""; if(ok){ const S2=jget(AS,{}); if(S2.uid===a.uid && (S2.rev|0)===rev-1) mark(a, rev, c.h, sm); } };
+      try{ fetch(FBU+"/kacct/"+a.uid+"/main.json?auth="+encodeURIComponent(a.tok), {method:"PUT", keepalive:true, headers:{"Content-Type":"application/json"}, body:txt}).then(r=>end(r.ok), ()=>end(false)); }catch(e){ this.kpH=""; this.save(); } },
     /* 켤 때 · 다시 보일 때: 다른 기기가 저장했으면 — 여기서 바뀐 게 없으면 받아 오고 새로 켬 · 바뀌었으면 게임으로 돌아갈 때 정함(맡김은 게임 쪽 한 곳에서만) */
     async check(){ const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || this.busy) return;
       const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok || (rv.v|0)===(S.rev|0)) return;
@@ -66,8 +76,8 @@
     start(){ if(this.on) return; this.on=true; const a=this.acct(); if(!a) return;
       setTimeout(()=>this.check(), 1500);
       this.T=setInterval(()=>{ if(!document.hidden) this.save(); }, 60000);
-      document.addEventListener("visibilitychange", ()=>{ if(document.hidden) this.save(); else this.check(); });
-      addEventListener("pagehide", ()=>{ this.save(); });
+      document.addEventListener("visibilitychange", ()=>{ if(document.hidden) this.leave(); else this.check(); });
+      addEventListener("pagehide", ()=>{ this.leave(); });
       addEventListener("online", ()=>{ this.save(); }); } };
   window.HYSYNC={AK, AS, ACTS, HV, SKIP, DEV, keys, pack, hash, cur, same, wipe, write, unpack, mark, own, body, mergeActs, lite};
 })();

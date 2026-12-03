@@ -146,11 +146,13 @@ body.acOpen{overflow:hidden}
 [data-st=sv] .acDot::before{width:7px;height:7px;border-radius:50%;border:2px solid #3a2600;border-top-color:transparent;animation:acSpin2 .9s linear infinite}
 [data-st=off] .acDot{background:#ff8a3d;box-shadow:0 0 8px rgba(255,138,61,.7)}
 [data-st=off] .acDot::before{content:"!";color:#fff}
+[data-st=dn] .acDot{background:#e5484d;box-shadow:0 0 8px rgba(229,72,77,.7)}
+[data-st=dn] .acDot::before{content:"!";color:#fff}
 .acF.gs .acDot{background:#ffd23f;box-shadow:none;font-size:10px}
 .acNm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .35s ease,opacity .25s ease,padding .35s ease}
 .acNm b{font:900 15px var(--font,sans-serif);color:#fff3c4}
 .acNm small{font:800 10.5px var(--font,sans-serif);color:#7dffb0}
-[data-st=sv] .acNm small{color:#ffe07a}[data-st=off] .acNm small{color:#ffb27a}
+[data-st=sv] .acNm small{color:#ffe07a}[data-st=off] .acNm small{color:#ffb27a}[data-st=dn] .acNm small{color:#ff9a9d}
 .topPl.open .acNm{max-width:170px;opacity:1;padding:0 4px 0 8px}
 .acGs{position:absolute;left:-3px;top:calc(100% + 7px);padding:2px 9px;border-radius:10px;background:rgba(18,12,46,.8);border:1px solid rgba(255,229,138,.38);font:800 10.5px var(--font,sans-serif);color:#ffe9a8;white-space:nowrap}
 /* 누르면 확인 카드 */
@@ -162,7 +164,7 @@ body.acOpen{overflow:hidden}
 .acPop .hd .acF{width:52px;height:52px}.acPop .hd .acDot{width:21px;height:21px}
 .acPop .hd b{display:block;font:900 20px var(--font,sans-serif);color:#fff3c4}
 .acPop .hd small{display:block;font:800 12px var(--font,sans-serif);color:#7dffb0;margin-top:2px;white-space:normal}
-.acPop[data-st=sv] .hd small{color:#ffe07a}.acPop[data-st=off] .hd small{color:#ffb27a}
+.acPop[data-st=sv] .hd small{color:#ffe07a}.acPop[data-st=off] .hd small{color:#ffb27a}.acPop[data-st=dn] .hd small{color:#ff9a9d}
 .acPop .rw{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
 .acPop .rw div{display:flex;justify-content:space-between;gap:8px;font:700 12px var(--font,sans-serif);color:#cdbdf5}
 .acPop .rw div b{color:#fff;font-weight:900;white-space:nowrap}.acPop .rw div b.g{color:#7dffb0}
@@ -234,9 +236,20 @@ const Acct = {
     if(r && r.ok && r.tok){ const b=Object.assign({}, a, {tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, b); try{ if(/^\d{4}$/.test(b.tag||"")) localStorage.setItem("hyeng_tag", b.tag); }catch(e){} return b.tok; }
     if(r && r.err==="gone"){ this.kicked(); return ""; }
     return a.tok && Date.now()<a.exp ? a.tok : ""; },
-  async fb(path, method, val){ const t=await this.tok(), b=this.base(); if(!t || !b) return {ok:false, err:"tok"};
+  async fb(path, method, val, re){ const t=await this.tok(), b=this.base(); if(!t || !b) return {ok:false, err:this.on() ? "tok" : "gone"};
     try{ const r=await fetch(b+path+".json?auth="+encodeURIComponent(t), method==="GET" ? {cache:"no-store"} : {method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(val)});
-      if(r.status===401){ return {ok:false, err:"deny"}; } if(!r.ok) return {ok:false, err:"http"+r.status}; return {ok:true, v:await r.json()}; }catch(e){ return {ok:false, err:"net"}; } },
+      if(r.status===401){
+        /* (v745 · 1차 점검 C15) 읽기가 거절 = 출입증 문제(선생님이 기기를 뺌 · 계정 닫음) — 출입증을 바로 다시 받아 봄: 빠졌으면 로그인 풀림 · 새로 받으면 한 번 더
+           (쓰기 거절은 rev 규칙(C7)일 수도 있어서 부르는 쪽이 rev 를 다시 읽어 가름) */
+        if(method==="GET" && !re){ const w=await this.reauth(); if(w==="new") return this.fb(path, method, val, 1); if(w==="gone") return {ok:false, err:"gone"}; }
+        return {ok:false, err:"deny"}; }
+      if(!r.ok) return {ok:false, err:"http"+r.status}; return {ok:true, v:await r.json()}; }catch(e){ return {ok:false, err:"net"}; } },
+  /* (v745 · C15) 출입증 다시 받기 (1분에 한 번까지) → "new" 새로 받음 · "gone" 이 기기 빠짐(로그인 풀림) · "" 모름(인터넷 등) */
+  async reauth(){ const a=this.get(); if(!a) return "gone"; if(Date.now()-(this.raAt||0)<60000) return ""; this.raAt=Date.now();
+    const r=await this.call({type:"acctRenew", uid:a.uid, dev:a.dk, ds:a.ds});
+    if(r && r.ok && r.tok){ const b=Object.assign({}, a, {tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, b); try{ if(/^\d{4}$/.test(b.tag||"")) localStorage.setItem("hyeng_tag", b.tag); }catch(e){} return "new"; }
+    if(r && r.err==="gone"){ this.kicked(); return "gone"; }
+    return ""; },
   /* 이 기기 기록 묶음 (예전 ☁️ 백업과 같은 모양) */
   pack(){ try{ return HYSYNC.pack(); }catch(e){ return {}; } },   /* (v744) 공통 묶음 — 기기 칸(효과음·화질·사용 시간 …) 뺌 · 선생님 조치 처리 표시 넣음 (acct-sync.js) */
   sum(){ try{ return Cloud.sum(); }catch(e){ return {}; } },
@@ -254,28 +267,50 @@ const Acct = {
     try{ if(a.n) localStorage.setItem("hyeng_nick", a.n); }catch(e){} try{ localStorage.removeItem("hyeng_kid"); }catch(e){}
     /* (v727) 🏷 계정 태그(서버 v28) = 이 기기 태그 — 랭킹·통계·My Town·도전장이 기기가 아니라 아이를 따라감 */
     try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} },
+  /* 이 기기 기록을 선생님께 맡김 — 맡기기가 끊기면 false: 부르는 쪽은 이 기기 기록을 지우거나 바꾸지 않음 (v745 · 1차 점검 C10) */
   async park(why){ const a=this.get(); if(!a) return false; const r=await this.fb("/kacct/"+a.uid+"/park/"+a.dk+"_"+Date.now().toString(36), "PUT", Object.assign(this.body(HYSYNC.cur(), 0), {why})); return r.ok; },
+  parkFail(){ try{ hyToast("📦 기록을 선생님께 맡기지 못했어요 — 이 기기 기록은 그대로 둬요 · 인터넷이 되면 다시 해요"); }catch(e){} },
   async put(rev){ const a=this.get(); if(!a) return {ok:false}; const c=HYSYNC.cur(); if(c.t.length>3500000) return {ok:false, err:"big"};
     const S=jget(AS,{}), sm=this.sum(); if(S.uid===a.uid) jset(AS, Object.assign({}, S, {p:{rev:rev|0, h:c.h}}));   /* (v744 · C4) 보내는 중 — 서버엔 들어갔는데 답만 끊겨도 다음에 「내 것」으로 알아봄 */
     const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(c, rev)); if(r.ok) HYSYNC.mark(a, rev, c.h, sm); return r; },
   busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
   async save(force){ if(this.busy || !this.on()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
-    let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
+    let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad===1 && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
     this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
-    try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok){ this.bad=1; return false; } this.bad=0; const sr=rv.v|0;
+    try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok){ this.bad=this.badOf(rv.err); return false; } this.bad=0; const sr=rv.v|0;
       if(sr!==(S.rev|0)){ if(await HYSYNC.own(this.fb.bind(this), a, S, sr)){ S=jget(AS,{}); h=HYSYNC.cur().h; if(!force && h===S.h) return true; }   /* (v744 · C4) 내가 보낸 게 들어가 있음 → 맞추고 이어서 */
         else { await this.conflict(sr, !HYSYNC.same(S)); return false; } }
-      const r=await this.put(sr+1); this.bad=r.ok ? 0 : 1; return r.ok; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
+      const S0=S, r=await this.put(sr+1); if(r.ok){ this.bad=0; return true; }
+      if(r.err==="deny") return await this.lost(a, S0, sr);
+      this.bad=1; return false; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
+  /* (v745 · 1차 점검 C9) 판이 끝나 💎 가 생기면 3초 뒤 저장 — 60초 시계를 기다리지 않음 (바뀐 게 없으면 서버에 안 감 · 여러 번 불려도 한 번) */
+  soon(){ if(!this.on()) return; clearTimeout(this.snT); this.snT=setTimeout(()=>{ if(!document.hidden) this.save(); }, 3000); },
+  /* (v745 · C9) 화면을 내리거나 탭을 닫을 때 — rev 를 묻지 않고 PUT 하나(keepalive · rev = 마지막으로 맞춘 rev + 1)로 보냄: 페이지가 내려가는 중에도 나감
+     그새 다른 기기가 저장했으면 규칙(C7 · rev+1 만)이 거절 → 다시 켤 때 받아 오기/맡기기 · 답이 끊겨도 「보내는 중 {rev, h}」 으로 다음에 「내 것」으로 앎(C4)
+     묶음이 크면(60KB 넘음 = keepalive 한도) 예전처럼 save() */
+  leave(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || HYSYNC.same(S)) return;
+    const c=HYSYNC.cur(); if(this.kpH===c.h) return;
+    const tk=a.tok && Date.now()<(a.exp||0)-60000 ? a.tok : "", b=this.base(), rev=(S.rev|0)+1, sm=this.sum();
+    let txt="", n=1e9; try{ txt=JSON.stringify(this.body(c, rev)); n=new TextEncoder().encode(txt).length; }catch(e){}
+    if(!tk || !b || !txt || n>60000){ this.save(); return; }
+    jset(AS, Object.assign({}, S, {p:{rev, h:c.h}})); this.kpH=c.h;
+    const end=ok=>{ this.kpH=""; if(ok){ const S2=jget(AS,{}); if(S2.uid===a.uid && (S2.rev|0)===rev-1) HYSYNC.mark(a, rev, c.h, sm); if(this.bad===1) this.bad=0; } else { this.pkAt=0; if(ok===null) this.bad=this.bad||1; } try{ Chip.paint(); }catch(e){} };
+    try{ fetch(b+"/kacct/"+a.uid+"/main.json?auth="+encodeURIComponent(tk), {method:"PUT", keepalive:true, headers:{"Content-Type":"application/json"}, body:txt}).then(r=>end(r.ok), ()=>end(null)); }catch(e){ this.kpH=""; this.save(); } },
+  badOf(e){ return e==="deny" ? 2 : e==="gone" ? 0 : 1; },   /* (v745 · C15) 2 = 서버가 이 기기를 막음(인터넷 끊김과 다르게 보임) */
+  /* (v745 · 1차 점검 C7) 저장이 거절됨 — 규칙이 「rev = 지금 rev + 1」 만 받음. rev 를 다시 읽어 그새 다른 기기가 저장했으면(겹친 저장) 받아 오기/맡기기 · 그대로면 출입증 문제 */
+  async lost(a, S0, sr){ const r2=await this.fb("/kacct/"+a.uid+"/main/rev", "GET");
+    if(r2.ok && (r2.v|0)!==sr){ this.bad=0; if(await HYSYNC.own(this.fb.bind(this), a, jget(AS,{}), r2.v|0)) return true; await this.conflict(r2.v|0, !HYSYNC.same(S0)); return false; }
+    this.bad=r2.ok ? 2 : this.badOf(r2.err); return false; },
   /* 다른 기기가 그새 저장함 → 여기서 바뀐 게 없으면 받아 오기 · 있으면 여기 것은 선생님께 맡기고 받아 오기 */
   async conflict(sr, changed){ const a=this.get();
     if(!this.home()){ if(!this.pend){ try{ hyToast("📱 다른 기기에서 한 기록이 있어요 — 첫 화면으로 가면 받아 와요"); }catch(e){} } this.pend=1; return; }   // 하는 중이면 첫 화면에 돌아왔을 때 (v744: 큰 기록은 그때 받음)
     const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok || !m.v) return;
-    if(changed) await this.park("conflict");
+    if(changed && !(await this.park("conflict"))){ this.pend=1; this.parkFail(); return; }   /* (v745 · C10) 맡기기가 끊기면 지우지 않음 — 다음에 첫 화면에서 다시 */
     this.apply(m.v, changed ? "conflict" : "pull"); },
   /* 켤 때 · 첫 화면에 돌아올 때 */
   async check(){ if(!this.on() || this.busy) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
-    this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); this.bad=rv.ok ? 0 : 1; Chip.paint(); if(!rv.ok) return;
+    this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!this.on()) return; this.bad=rv.ok ? 0 : this.badOf(rv.err); Chip.paint(); if(!rv.ok) return;
     if((rv.v|0)!==(S.rev|0)){ if(!(await HYSYNC.own(this.fb.bind(this), a, S, rv.v|0))) return this.conflict(rv.v|0, !HYSYNC.same(S)); S=jget(AS,{}); }
     if(this.home()){ try{ sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){} }
     if(!HYSYNC.same(S)) setTimeout(()=>this.save(), 1500); },   /* (v744) 서버와 같고 여기서 바뀐 게 있으면(My Town 에서 한 것 등) 1분 기다리지 않고 바로 저장 */
@@ -294,10 +329,16 @@ const Acct = {
     if(pick==="later") return {later:1};
     if(pick==="mine"){
       const L=this.sum(), score=x=>((x.st|0)*1000+(x.dx|0)*10+((x.e|0)>0?1:0)), lw=sEmpty || score(L)>=score(sm);
-      if(lw){ if(srv) await this.fb("/kacct/"+a.uid+"/park/srv_"+Date.now().toString(36), "PUT", Object.assign({}, srv, {why:"merge-srv"}));
-        const r=await this.put(((srv && srv.rev)|0)+1); return r.ok ? {ok:1, merged:srv?1:0} : {err:r.err}; }
-      await this.park("merge"); this.apply(srv, "merge"); return {applied:1}; }
-    await this.park("other");   // 동생·친구 것 → 선생님께
+      if(lw){ let cur=srv;
+        /* (v745 · C7) 「이 기기 기록 맞아요?」를 보는 사이 다른 기기가 저장했으면 rev 가 달라 거절됨 → 새 서버 기록도 맡기고 그 위에 (3번까지) */
+        for(let i=0;i<3;i++){
+          if(cur){ const pk=await this.fb("/kacct/"+a.uid+"/park/srv_"+Date.now().toString(36), "PUT", Object.assign({}, cur, {why:"merge-srv"})); if(!pk.ok) return {err:pk.err||"park"}; }   /* (v745 · C10) 서버 것을 못 맡기면 덮지 않음 */
+          const r=await this.put(((cur && cur.rev)|0)+1); if(r.ok) return {ok:1, merged:srv?1:0}; if(r.err!=="deny") return {err:r.err};
+          const m2=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m2.ok) return {err:m2.err}; const n2=m2.v && m2.v.d ? m2.v : null;
+          if(((n2 && n2.rev)|0)===((cur && cur.rev)|0)) return {err:"deny"}; cur=n2; }
+        return {err:"rev"}; }
+      if(!(await this.park("merge"))){ this.parkFail(); return {err:"park"}; } this.apply(srv, "merge"); return {applied:1}; }
+    if(!(await this.park("other"))){ this.parkFail(); return {err:"park"}; }   // 동생·친구 것 → 선생님께 (v745 · C10: 맡기기가 끊기면 지우지 않고 다음에 다시 물음)
     if(srv){ this.apply(srv, "other"); return {applied:1}; }
     HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 */
     this.bind(a); const r=await this.put(1); setTimeout(()=>location.reload(), 400); return r.ok ? {ok:1} : {err:r.err}; },
@@ -307,13 +348,18 @@ const Acct = {
   wait(id, pid){ return this.call({type:"acctWait", id, pid}); },
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
   async logout(){ if(!this.on()) return {ok:1}; const a0=this.get();
-    if(jget(AS,{}).uid!==a0.uid){ const f=await this.first(true); if(f && (f.applied || f.later || f.err)) return {err:"save"}; }   /* (v744 · C8) 로그인 때 못 맞춘 기록부터 */
-    const ok=await this.save(true); if(!ok) return {err:"save"};
+    if(jget(AS,{}).uid!==a0.uid){ const f=await this.first(true); if(!this.on()) return this.gone(); if(f && f.err==="deny") return this.drop(); if(f && (f.applied || f.later || f.err)) return {err:"save"}; }   /* (v744 · C8) 로그인 때 못 맞춘 기록부터 */
+    const ok=await this.save(true); if(!ok){ if(!this.on()) return this.gone(); if(this.bad===2) return this.drop(); return {err:"save"}; }   /* (v745 · C15) 서버가 이 기기를 막으면 「인터넷」 탓으로 멈추지 않음 */
     const a=this.get(); this.remember(a);
     HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 · 계정 칸만 지움 */
     ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });   /* (v744) 선생님 조치 처리 표시도 계정 것 */ try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게
     setTimeout(()=>location.reload(), 300); return {ok:1}; },
-  kicked(){ const a=this.get(); jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요"); }catch(e){} },
+  kicked(msg){ const a=this.get(); jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast(msg || ("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요")); }catch(e){}
+    /* (v745 · 1차 점검 C15) 새로 켜지 않아도 바로 게스트로 — 첫 화면이면 로그인 화면 · 하는 중이면 첫 화면에 돌아올 때 */
+    try{ this.acon=true; this.bad=0; Pop.close(); Lock.set(true); Chip.draw(); if(this.home()) UI.open(this.list().length ? "who" : "home"); else this.kickUI=1; }catch(e){} },
+  /* (v745 · C15) 로그아웃하려는데 서버가 이 기기를 뺐음(gone) · 계속 막음(deny) — 올릴 수 없으니 기록은 이 기기에 두고 로그아웃 (다음 아이는 「이 기기 기록 맞아요?」로 가름) */
+  gone(){ return {ok:1, kept:1}; },
+  drop(){ const a=this.get(); if(a) this.remember(a); this.kicked("🔐 로그아웃했어요 — 서버가 이 기기 저장을 받지 않아서 기록은 이 기기에 남겨 뒀어요 · 선생님께 말해 줘요"); return {ok:1, kept:1}; },
   /* 게임 이름 바꾸기 — 같은 반에 있는 이름은 서버가 막음 */
   async rename(nm){ const a=this.get(); if(!a) return ""; const r=await this.call({type:"acctName", uid:a.uid, dev:a.dk, ds:a.ds, name:nm});
     if(r && r.ok){ jset(AK, Object.assign({}, a, {n:r.n})); return ""; } if(r && r.err==="dup") return "같은 반에 「"+nm+"」 친구가 있어요 — 다른 이름을 골라 줘 (💎 는 그대로예요)";
@@ -334,10 +380,10 @@ Acct.recheck=function(){ try{ if(this.usable()) return; Lock.set(false); Chip.dr
 /* ───────────── 첫 화면 왼쪽 위 (v743 · 시안 2 D) — 내 얼굴 ✓ + 주간 보스 고리 한 캡슐 ─────────────
    평소 = 얼굴만(이름 숨김) · 켤 때 2.5초 이름·상태 펼침 · 누르면 확인 카드 · 게스트 = 점선 🙋 + 🔑
    상태 점은 기기 안 값(Acct.busy·bad·navigator.onLine·마지막 저장 시각)만 봄 — 서버에 따로 묻지 않음 */
-const ST={ok:"✅ 로그인 · ☁️ 저장됨", sv:"저장하는 중…", off:"⚠️ 인터넷 끊김 · 기기에 모아 둬요"};
-const ST2={ok:"✅ 로그인되어 있어요", sv:"☁️ 저장하는 중…", off:"⚠️ 인터넷이 끊겼어요 · 기록은 기기에 모아 뒀다가 보내요"};
+const ST={ok:"✅ 로그인 · ☁️ 저장됨", sv:"저장하는 중…", off:"⚠️ 인터넷 끊김 · 기기에 모아 둬요", dn:"⛔ 저장이 막혔어요 · 선생님께"};
+const ST2={ok:"✅ 로그인되어 있어요", sv:"☁️ 저장하는 중…", off:"⚠️ 인터넷이 끊겼어요 · 기록은 기기에 모아 뒀다가 보내요", dn:"⛔ 서버가 이 기기 저장을 받지 않아요 · 기록은 기기에 있어요 — 선생님께 말해 줘요"};   /* (v745 · C15) dn = 서버가 막음(인터넷 끊김과 다름) */
 const Chip={ shown:false, T:0, wt:0, hbHome:null,
-  st(){ if(!Acct.on()) return ""; return (navigator.onLine===false || Acct.bad) ? "off" : (Acct.busy && Acct.svLong) ? "sv" : "ok"; },
+  st(){ if(!Acct.on()) return ""; return Acct.bad===2 ? "dn" : (navigator.onLine===false || Acct.bad) ? "off" : (Acct.busy && Acct.svLong) ? "sv" : "ok"; },
   wrap(sc){ let w=$$("topPl"); if(!w){ w=document.createElement("div"); w.id="topPl"; w.className="topPl"; sc.appendChild(w); }
     const hb=$$("hbBan"); if(hb && hb.parentNode!==w){ if(!this.hbHome) this.hbHome={p:hb.parentNode, n:hb.nextSibling}; w.appendChild(hb); if(!hb._acPop){ hb._acPop=1; hb.addEventListener("click", ()=>Pop.close()); } } return w; },
   unwrap(){ const w=$$("topPl"), hb=$$("hbBan"), H=this.hbHome; if(hb && w && hb.parentNode===w){ const P=(H && H.p) || $$("scStart"); P.insertBefore(hb, H && H.n && H.n.parentNode===P ? H.n : P.firstChild); } if(w) w.remove(); },
@@ -475,7 +521,7 @@ const UI={
   welcome(r){ const a=Acct.get(); if(!a) return; if(!this.el || !this.el.classList.contains("on")) this.open("wel");
     $$("acWelFace").setAttribute("style", face(myChar())); $$("acWelT").textContent="어서 와, "+a.n+"!"; const s=Acct.sum();
     $$("acWelS").innerHTML='<span>💎 '+(s.g|0).toLocaleString()+'</span><span>⭐ Stage '+(s.st|0)+'</span><span>📖 '+(s.dx|0)+'</span>';
-    $$("acWelH").textContent=r && r.err ? "⚠️ 서버에 아직 저장 못 했어요 — 인터넷이 되면 저절로 해요" : (r && r.merged ? "두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요" : "이 기기는 계속 로그인돼요");
+    $$("acWelH").textContent=r && r.err==="park" ? "⚠️ 선생님께 맡기지 못해서 이 기기 기록은 그대로 뒀어요 — 다음에 다시 물어볼게요" : r && r.err ? "⚠️ 서버에 아직 저장 못 했어요 — 인터넷이 되면 저절로 해요" : (r && r.merged ? "두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요" : "이 기기는 계속 로그인돼요");
     this.show("wel"); },
   poll(){ clearTimeout(this.pollT); const go=async()=>{ if(!this.pid) return; const r=await Acct.wait(this.idv, this.pid);
       if(r && r.ok && r.tok){ this.pid=null; Acct.won(r); Chip.draw();
@@ -513,11 +559,11 @@ const UI={
 /* ───────────── 저장 시계 ───────────── */
 function loop(){ setInterval(()=>{ if(Acct.on() && !document.hidden) Acct.save(); }, 60000);
   /* (v744 · 1차 점검 C2) 다시 보이면 pend 가 없어도 서버 rev 를 봄 — 다른 기기에서 한 것을 판을 하기 전에 받아 옴 (rev 는 작은 값 하나 · 15초에 한 번까지) */
-  document.addEventListener("visibilitychange", ()=>{ if(!Acct.on()) return; if(document.hidden) Acct.save(); else { if(Acct.pend && Acct.home()){ Acct.pend=0; Acct.check(); } else Acct.peek(); } });
+  document.addEventListener("visibilitychange", ()=>{ if(!Acct.on()) return; if(document.hidden) Acct.leave(); else { if(Acct.pend && Acct.home()){ Acct.pend=0; Acct.check(); } else Acct.peek(); } });
   addEventListener("pageshow", e=>{ if(e.persisted && Acct.on()) Acct.peek(0); });   // 「뒤로 가기」로 그대로 돌아온 화면
-  addEventListener("pagehide", ()=>{ if(Acct.on()) Acct.save(); });
+  addEventListener("pagehide", ()=>{ if(Acct.on()) Acct.leave(); });   // (v745 · C9) keepalive PUT 하나 (내려가는 중에도 나감)
   /* 첫 화면에 돌아오면 미뤄 둔 받아 오기 · 아니면 30초에 한 번 rev 확인 */
-  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(!Acct.on()) return; if(Acct.pend){ Acct.pend=0; Acct.check(); } else if(jget(AS,{}).uid!==(Acct.get()||{}).uid) Acct.retry1(); else Acct.peek(30000); } else { Pop.close(); Chip.fold(); } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
+  try{ const sc=$$("scStart"); new MutationObserver(()=>{ if(sc.classList.contains("on")){ Chip.draw(); if(!Acct.on()){ if(Acct.kickUI){ Acct.kickUI=0; try{ UI.open(Acct.list().length ? "who" : "home"); }catch(e){} } return; } if(Acct.pend){ Acct.pend=0; Acct.check(); } else if(jget(AS,{}).uid!==(Acct.get()||{}).uid) Acct.retry1(); else Acct.peek(30000); } else { Pop.close(); Chip.fold(); } }).observe(sc, {attributes:true, attributeFilter:["class"]}); }catch(e){} }
 
 /* ───────────── 선생님: 👥 아이들 → 🔐 아이 계정 ───────────── */
 const ROM={i:["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"], v:["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"], f:["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"]};

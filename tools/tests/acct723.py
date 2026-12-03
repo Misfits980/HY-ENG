@@ -154,7 +154,8 @@ async def main():
             n0 = await tp.evaluate("()=>document.querySelectorAll('#acAdm [data-acx=dd]').length"); ok(n0 == 2, "토토 기기 2대 보임")
             await tp.click('#acAdm [data-acx=dd] >> nth=1'); await tp.wait_for_timeout(1000)
             r = await bp.evaluate("()=>Acct.fb('/kacct/'+Acct.get().uid+'/main/rev','GET')"); ra = await ap.evaluate("()=>Acct.fb('/kacct/'+Acct.get().uid+'/main/rev','GET')")
-            ok((r.get("err") == "deny") != (ra.get("err") == "deny"), "내보낸 기기만 바로 못 씀 (출입증이 남아 있어도 규칙이 막음)")
+            no = lambda x: x.get("err") in ("deny", "gone")   # (v745 · C15) 내보낸 기기는 거절되면 출입증을 다시 받아 보고 「gone」 = 로그인 풀림
+            ok(no(r) != no(ra), "내보낸 기기만 바로 못 씀 (출입증이 남아 있어도 규칙이 막음) %s %s" % (r.get("err"), ra.get("err")))
             # 로그아웃 (A)
             r = await ap.evaluate("()=>Acct.logout()"); await ap.wait_for_timeout(2500)
             st = await ap.evaluate("()=>({on:Acct.on(), g:Wallet.gems(), ui:(document.querySelector('#acctUI .acS.on')||{}).dataset||{}, list:Acct.list().map(x=>x.id)})")

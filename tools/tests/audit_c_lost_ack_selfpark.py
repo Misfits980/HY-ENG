@@ -132,6 +132,8 @@ async def main():
             async def tick():                  # 60초 저장 시계 (acct.js loop: setInterval 60000 → Acct.save)
                 await ctx.clock.fast_forward(61000); await pg.wait_for_timeout(2500)
 
+            # (v745) 판 끝 「곧 저장」(Acct.soon · C9)은 이 시험의 저장 시점(60초 시계)을 흐리므로 준비로 끔 — 보는 것(C4 대답 끊김)은 그대로
+            await pg.evaluate("()=>{ Acct.soon=()=>{}; }")
             # ── 1) Stage 1 ──
             need(await stage(0), "Stage 1 끝 화면")
             l1 = await pg.evaluate(LOCAL); print("   Stage 1 뒤 기기:", l1, flush=True)
