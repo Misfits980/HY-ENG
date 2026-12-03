@@ -270,6 +270,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   function verb(d){ const k=String(d.k||""), t=String(d.t||"").replace(/<[^>]+>/g,"").replace(/ [❗✨🆕✅]+$/u,"");
     if(/^(v_(tom|lily|sam|joe)|g_)/.test(k)) return ["💬","말 걸기"];
     if(k==="lake" || k==="shore") return ["🎣","낚시"];
+    if(k==="finn") return ["💬","말 걸기"]; if(k==="fdex") return ["🐟","도감 보기"]; if(k==="ftb") return ["🏆","대회 보기"];   /* (v746) 낚시 섬 */
     return [d.ic||"👉", t.split(/ · | \(/)[0]]; }
   function act(best){ const b=$("ihAct"); if(!b) return; const busy=!!((typeof talkN!=="undefined" && talkN) || document.querySelector("#dlg.on") || document.querySelector(".sheet.on") || (m.classList.contains("on")));
     const L=(!busy && best && best.near) ? best : null; const k=L ? L.d.k+"|"+L.d.t : "";

@@ -88,7 +88,7 @@
   const spots={
     fountain:[0,0], board:[-5.2,-4.6], goal:[5.8,4.4], stage:[-16,-9], camp:[-126.5,11.5], station:[16,-9], post:[10,7], bank:[-10,7],
     market:[0,-28], campus:[-28,-36], school:[-36,-46], library:[-17,-44], museum:[-44,-30],
-    lake:{x:90, z:-76, rx:8.5, rz:6}, dock:[79,-70], tower:[126,-10],
+    lake:{x:90, z:-76, rx:11.5, rz:8.5},   /* (v746) 낚시 섬 — 호수를 크게 (섬 가운데를 물이 차지 · 예전 8.5×6 = 숲속 웅덩이) */ dock:[79,-70], tower:[126,-10],
     mine:[-2,-86], mountain:[9,-100],
     farm:[-96,11], windmill:[-121.6,-6.2], vil:[-82,68],
     park:{x:108, z:8, r:15}, ox:[100,-4], pg:[116,-4], chest:[104,20],
