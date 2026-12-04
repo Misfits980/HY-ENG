@@ -140,9 +140,9 @@ async def main():
             await A.wait_for_timeout(900)
         await A.evaluate("""()=>{ const s=document.getElementById('ckStage'), p=document.getElementById('ckPot').getBoundingClientRect(), cx=p.left+p.width/2, cy=p.top+p.height/2;
             s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:cx+60, clientY:cy, pointerId:1})); for(let i=1;i<=80;i++){ const a=i/80*3.3*6.283; s.dispatchEvent(new PointerEvent('pointermove',{bubbles:true, clientX:cx+Math.cos(a)*60, clientY:cy+Math.sin(a)*60, pointerId:1})); } }""")
-        await A.wait_for_timeout(1300)
+        await until(A, "()=>{ const S=COOKX._s(), st=S.steps[S.si]; return st && st.k==='mix'; }", 40)   # (v747b) 단계 사이 감탄사 0.85초
         await A.evaluate("()=>{ const s=document.getElementById('ckStage'); for(let i=0;i<12;i++) s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:10, clientY:10})); }")
-        await A.wait_for_timeout(1500)
+        await until(A, "()=>!!document.getElementById('ckBag')", 40)
         await A.evaluate("()=>{ const b=document.getElementById('ckBag'); if(b) b.click(); }")
         ok(await until(A, "()=>(mats['pasta']|0)>"+str(p0), 20), "⑨ 재료를 다 맞히면 pasta 완성")
         # ⑦ 망원경 + 친구 방문
