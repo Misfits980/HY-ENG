@@ -27,6 +27,11 @@ async def main():
             await E("([w,po])=>{ const R=MG.run; R.me.wi=w; R.vmSet(w); FPM.buildArms(); FPM.tankWater(); FPM.pose(0, po); }", [w, POSE])
         async def hud(st):
             st=dict(st); return await E("(st)=>{ st.icons=window.__IC; st.WP="+WPJ+"; return MKHUD(st); }", st)
+        if "Z" in only:
+            await setw(0)
+            await E("()=>{ for(let i=0;i<4;i++) MG.step(.016,true); }")
+            await hud({"time":"5:00","wi":0,"board":[{"nm":"루아","wi":0,"me":1},{"nm":"Tom","wi":0},{"nm":"Lily","wi":0}],"soak":0,"cd":1,"count":3})
+            await P.wait_for_timeout(250); await P.screenshot(path=SC+f"S_{tag}_Z.png")
         if "A" in only:
             await setw(2)
             await E("()=>{ for(let i=0;i<4;i++) MG.step(.016,true); }")
@@ -35,8 +40,8 @@ async def main():
         if "B" in only:
             await setw(2)
             await E("()=>{ const R=MG.run, b=R.ACT[1]; b.prot=99; b.rb=false; b.soak=0; }")   # 시안: 한 방에 흠뻑 → 무기가 바뀌지 않게
-            await E("()=>{ const R=MG.run, I=MG.I; R.me.cd=0; I.fire=1; MG.step(.016,true); I.fire=0; MG.step(.016,true); }")
-            await E("()=>{ const b=MG.run.ACT[1]; b.prot=0; }")
+            await E("()=>{ const R=MG.run, I=MG.I; R.me.cd=0; I.fire=1; MG.step(.016,true); I.fire=0; MG.step(.016,true); const b=R.ACT[1]; b.brain.think=1e9; }")
+            await E("(o)=>{ const R=MG.run, b=R.ACT[1]; b.prot=0; b.v.set(0,0,0); b.p.set(o.bx, R.groundY(o.bx,o.bz), o.bz); b.G.position.copy(b.p); }", POS)
             await E("(po)=>{ FPM.pose(1, po); FPM.jet(true); MG.run.vmFl.visible=false; MG.run.VM.updateMatrixWorld(true); }", POSE)
             await E("()=>{ MG.step(.001,true); }")
             await hud({"time":"4:12","wi":2,"board":board,"soak":20,"hit":True,"dmg":15,"cd":.3,"fireDn":True,"spread":3,"joy":[18,-22]})
