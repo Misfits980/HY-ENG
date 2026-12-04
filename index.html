@@ -1443,6 +1443,10 @@ html:has(#shAdmin.on),html:has(#shAdmin.on) body{overflow:hidden;overscroll-beha
 .adVcBar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.adVcBar b{flex:1;text-align:center;color:#fff}.adVcBar b small{color:#8d82b8;font-size:11px;margin-left:4px}
 .adVcList{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow-y:auto}
 .adVcRow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px;color:#e8e1ff}
+/* (v748) 💬 아이들 채팅 (선생님) */
+.adChF{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.adChF .mini.on{background:linear-gradient(180deg,#ffd970,#f2a93a);color:#3a2300}
+.adChL .adVcRow b small{font-weight:700;color:#a99ed0;font-size:11px}.adVcRow.rep{border:1px solid rgba(255,170,90,.55)}.adVcM small.rp{color:#ffc07a}
+.adChS{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(47,163,107,.12);border:1px solid rgba(47,163,107,.45);font-size:12.5px;color:#d7f5e5}.adChS span{flex:1;min-width:200px}.adChS b.g{color:#7fe3a0}.adChS b.r{color:#ff9a9d}
 .adVcRow.bad{background:rgba(255,74,106,.16);box-shadow:inset 0 0 0 1px rgba(255,74,106,.45)}
 .adVcT{color:#8d82b8;font-variant-numeric:tabular-nums;flex:none}.adVcRow b{flex:none;color:#ffd36a}.adVcM{flex:1;word-break:break-all}.adVcM small{display:block;color:#ff8a9a;font-size:11.5px}
 .adVcRow .mini{flex:none}
@@ -4448,6 +4452,24 @@ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 7
 #scStart .hbBan.hbCorner{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:3;width:76px;margin:0;padding:0;
   flex-direction:column;align-items:center;gap:1px;border:0;border-radius:0;background:none;box-shadow:none;animation:none;text-align:center}
 #scStart .hbBan.hbCorner[hidden]{display:none}
+/* (v748) ⚔️ 이번 주 보스 = 「무엇을 할까요?」 맨 아래 넓은 카드 (My Town · 수업 게임 아래) */
+#scSetup .hbBan.hbWide{position:relative;display:flex;align-items:center;gap:12px;width:100%;max-width:none;margin:0;flex:none;min-height:90px;border-radius:22px;padding:10px 12px;box-sizing:border-box;text-align:left;
+  background:radial-gradient(120% 140% at 0% 50%,#6a1f4a 0%,#35134a 45%,#1c1238 100%);border:2px solid rgba(255,120,160,.55);box-shadow:0 6px 0 rgba(10,6,30,.6),inset 0 0 40px rgba(255,90,140,.15);color:#fff;animation:none}
+#scSetup .hbBan.hbWide[hidden]{display:none}
+#scSetup .hbWide .hbRing{width:68px;height:68px;flex:none}
+#scSetup .hbWide .hbRing img{position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#scSetup .hbWide .hbChip{top:auto;bottom:-7px;right:auto;left:50%;transform:translateX(-50%);background:#ff3b5c;color:#fff;box-shadow:0 0 0 2px #1c1238}
+#scSetup .hbWide .hbChip.gift{background:#7ed957;color:#1a3a10}
+#scSetup .hbW{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#scSetup .hbW small{font:900 13px var(--font);color:#ffb3c8}
+#scSetup .hbW b{font:900 20px/1.15 var(--font);color:#fff3c4;text-shadow:0 2px 0 #2a0e30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scSetup .hbW em{font:700 13px/1.3 var(--font);font-style:normal;color:#f0d9ff}
+#scSetup .hbGo{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;height:54px;border-radius:18px;background:linear-gradient(180deg,#ffd970,#f2a93a);color:#3a2300;font:900 17px var(--font);box-shadow:0 4px 0 #b8741f;padding:0 10px}
+#scSetup .hbGo small{font:800 11px var(--font)}
+#scSetup .hbWide.hot .hbGo{animation:hbGoHot 1.4s ease-in-out infinite}
+@keyframes hbGoHot{50%{box-shadow:0 4px 0 #b8741f,0 0 16px rgba(255,214,90,.8)}}
+#scSetup .hbWide:active{transform:translateY(3px)}
+@media (prefers-reduced-motion:reduce){#scSetup .hbWide.hot .hbGo{animation:none}}
 .hbRing{position:relative;display:block;width:60px;height:60px;border-radius:50%;padding:4px;box-sizing:border-box;
   background:conic-gradient(#ff5f7a calc(var(--hp)*1%), rgba(255,255,255,.14) 0);box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 2px rgba(255,140,170,.55)}
 .hbRing::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#4a2f7e,#1d1438)}
@@ -7166,7 +7188,6 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 
 <!-- 타이틀 -->
 <div class="screen on" id="scStart">
-  <button class="hbBan hbCorner" id="hbBan" hidden></button><!-- (v310) 🏠 이번 주 보스 → (v327) 왼쪽 위 동그란 배지 (사용자: 메뉴 아래 긴 칸 때문에 스크롤이 생겨 불편) -->
   <button class="gearBtn" id="btnGear" aria-label="설정"><span class="hico gear"></span><span class="gz">⚙</span><i class="newDot gearDot" id="gearNewsDot"></i></button>
   <div class="titleWrap">
     <div class="logo">
@@ -7354,6 +7375,7 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
           <div class="tile card c-night" data-v="daily"><span class="mRing" id="ruleRing"></span><b>📚 Daily 30</b><small>달리기 전에 단어 공부 · 한 판 약 30문제</small><span class="mStat" id="ruleStatD"></span></div>
           <div class="tRow2"><div class="tile card c-town" data-v="town"><span class="townTag">🎉 새로 열림</span><b>🏡 My Town</b><small>옷 입히기 · 놀이공원 · 낚시</small></div>
           <div class="tile card c-board" data-v="join"><span class="townTag">🔢 방 번호</span><b>🎮 수업 게임</b><small>배틀 · 레이드 · 보드</small></div></div>
+          <button class="hbBan hbWide" id="hbBan" hidden></button><!-- (v748) ⚔️ 이번 주 보스 — 첫 화면 왼쪽 위 배지(v327)에서 「게임 시작 → 무엇을 할까요?」 맨 아래 카드로 (사용자: 「주간 보스는 이제 게임하기 누르면 으로 바꾸기」) -->
         </div>
       </div>
 
@@ -17996,7 +18018,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v747";
+const GAME_VER = "v748";
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
 function itemInfo(id){
@@ -18102,7 +18124,7 @@ $("prompt") && $("prompt").addEventListener("click",()=>{
 $("btnGo").addEventListener("click",()=>{
   SFX.wake(); SFX.click();
   const go0=()=>{ try{ const ls=LastSetup.get(); if(ls && !ls.versus){ if(DIFF[ls.diff]) G.diff=ls.diff; if(ls.mode) G.mode=ls.mode; } }catch(e){}   /* (v672) 고르는 화면도 마지막 설정(「이어서 하기」와 같게) — 예전엔 늘 Normal 에서 시작 */
-    show("scSetup"); laneNote(); goStep(0); };
+    show("scSetup"); laneNote(); goStep(0); try{ WeekBoss.banner(); }catch(e){} };
   try{ Kid.confirm(go0); }catch(e){ go0(); }   // (v322) 공용 패드 '민준 맞아요?'
 });
 $("btnBack").addEventListener("click",()=>{
@@ -24168,12 +24190,14 @@ const WeekBoss = {
     const me=Kid.me(), v=this.view(B, me), pc=Math.round(v.pct*100), E=x=>Raid.esc(x);
     const st=me ? HyBoss.stock(me.id) : null, n=st ? st.r+st.s : 0, gift=!!(me && (()=>{ try{ return HyBoss.reward(me) || HyBoss.prevReward(me) || HyBoss.oldRewards(me).length; }catch(e){ return 0; } })());
     const chip = gift ? '<b class="hbChip gift">🎁</b>' : (n>0 && !v.dead) ? '<b class="hbChip">⚔️'+n+'</b>' : '';   /* (v327) 왼쪽 위 배지 — 체력 고리 · 공격 기회 수 · 받을 보상 */
-    const h='<span class="hbRing'+(v.dead?' dead':'')+'" style="--hp:'+(v.dead?0:pc)+'">'+HyBoss.deadImg(B, v.dead)+'</span>'+chip+'<span class="hbL">주간 보스</span><small class="hbT">'+(v.dead?'🎉 쓰러뜨림':'⏰ '+E(HyBoss.leftTxt(B)))+'</small>';
+    const h=el.classList.contains("hbWide")
+      ? '<span class="hbRing'+(v.dead?' dead':'')+'" style="--hp:'+(v.dead?0:pc)+'">'+HyBoss.deadImg(B, v.dead)+chip+'</span><span class="hbW"><small>⚔️ 이번 주 보스</small><b>'+E(B.n)+'</b><em>'+(v.dead?'🎉 우리 학원이 쓰러뜨렸어요!':'남은 체력 '+pc+'% · ⏰ '+E(HyBoss.leftTxt(B)))+'</em></span><span class="hbGo">'+(gift?'🎁 보상':v.dead?'보기':'도전!')+(n>0 && !v.dead && !gift?'<small>남은 공격 '+n+'</small>':'')+'</span>'
+      : '<span class="hbRing'+(v.dead?' dead':'')+'" style="--hp:'+(v.dead?0:pc)+'">'+HyBoss.deadImg(B, v.dead)+'</span>'+chip+'<span class="hbL">주간 보스</span><small class="hbT">'+(v.dead?'🎉 쓰러뜨림':'⏰ '+E(HyBoss.leftTxt(B)))+'</small>';
     el.setAttribute("aria-label", "이번 주 보스 · "+B.n+" · "+(v.dead?"쓰러뜨렸어요":this.left(B))+(me?" · 공격 기회 "+n:"")); el.title=el.getAttribute("aria-label"); el.classList.toggle("hot", n>0 || gift);
     if(el._h!==h){ el._h=h; el.innerHTML=h; } el.hidden=false; }
 };
 HyBoss.onChange(()=>{ try{ if(WeekBoss.isOpen()) WeekBoss.draw(); WeekBoss.banner(); }catch(e){ console.error(e); } });
-setInterval(()=>{ try{ if($("scStart").classList.contains("on") && !document.hidden){ WeekBoss.banner(); DM.paint(); } }catch(e){} }, 60000);   // 남은 시간 · 날이 바뀌면 새 미션
+setInterval(()=>{ try{ if(($("scStart").classList.contains("on") || $("scSetup").classList.contains("on")) && !document.hidden){ WeekBoss.banner(); DM.paint(); } }catch(e){} }, 60000);   // 남은 시간 · 날이 바뀌면 새 미션
 setInterval(()=>{ try{ HyBoss.roll(); }catch(e){} }, 60000);   /* (v322) 월요일 0시가 지나면 열려 있는 화면·TV 도 새 주 보스로 */
 /* ══ (v541) 🖨 시험지 (종이) — 사용자: "시험지 PDF 로 만드는 것" → 관리 📝 시험·숙제 탭에서 책·Stage·문제 수·형식을 골라 A4 미리보기 → 인쇄 / PDF 저장
    A형·B형(같은 문제 · 문제 순서·보기 순서만 다름) · 이름·반·점수 칸 · 답안지 따로 · 단어 그림은 게임 그림(이모지 svg · 단어 그림) 그대로 */
@@ -25154,6 +25178,45 @@ const HyVc = {
     if(a==="vcDay"){ this.d=Math.max(0, this.d+(+el.dataset.v||0)); this.list=null; this.del=""; this.load(); return true; }
     if(a==="vcDel"){ const id=el.dataset.id; if(this.del!==id){ this.del=id; this.paint(); setTimeout(()=>{ if(this.del===id){ this.del=""; this.paint(); } }, 4000); return true; }
       this.del=""; const k=this.ymd(this.d); FB.set("/hy/day/vc"+k+"/"+id, null).then(()=>{ this.list=(this.list||[]).filter(x=>x.id!==id); this.paint(); }).catch(()=>{ this.err="지우지 못했어요"; this.paint(); }); return true; }
+    return false; }
+};
+/* (v748) 💬 아이들 채팅 — 선생님(관리 → 🎯 기록 → 💬 채팅): 학원 친구들 방(chat.js)을 원래 글까지 · 날짜 ◀ ▶ · 거른 말 · 🚩 신고 · 🗑 지우기 · 📄 구글 시트로
+   사용자: 「자유롭게 연락하는 대신 어드민 룸에서 볼 수 있게 · 채팅 기록 보관은 1주일 · 나한테는 구글 시트에 남기기로」
+   서버 v31(Code.gs chatGet · chatDel · chatArc · chatSetup) — /kchat 은 로그인한 아이 기기만 읽을 수 있어서 시트 서버가 비밀값으로 대신 읽음 */
+const HyChatT = {
+  d:0, L:null, busy:false, err:"", del:"", tk:"", f:"all", arcAt:0, trig:null, note:"",
+  E(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]); },
+  ymd(off){ return new Date(Date.now()+9*3600e3-(off|0)*86400e3).toISOString().slice(0,10).replace(/\D/g,""); },
+  call(o){ try{ return Online.submit(Object.assign({tk:this.tk}, o)).then(r=>r||{ok:false, err:"net"}).catch(()=>({ok:false, err:"net"})); }catch(e){ return Promise.resolve({ok:false, err:"net"}); } },
+  why(r){ const e=r && r.err; return e==="type" ? "시트 서버가 아직 예전 버전이에요 — Code.gs v31 을 붙여 넣고 새 버전으로 배포해 주세요" : e==="fb" ? "시트 서버가 Firebase 에 못 닿아요 (FB_SECRET · "+this.E(r.why||"")+")" : e==="badkey"||e==="nokey" ? "선생님 열쇠를 다시 확인해요 (⚙️ 설정)" : "불러오지 못했어요 · 인터넷 확인"; },
+  load(){ if(!this.tk){ this.err="선생님 열쇠가 있어야 볼 수 있어요 (⚙️ 설정)"; this.paint(); return; } this.busy=true; this.paint(); const k=this.ymd(this.d);
+    return this.call({type:"chatGet", day:k}).then(r=>{ if(k!==this.ymd(this.d)) return; if(r && r.ok){ this.L=r.list||[]; this.arcAt=+r.arcAt||0; this.trig=r.trig; this.err=""; } else this.err=this.why(r); }).then(()=>{ this.busy=false; this.paint(); }); },
+  html(tk){ if(tk) this.tk=tk; if(this.L===null && !this.busy && !this.err && this.tk) setTimeout(()=>this.load(), 0);
+    const E=this.E, k=this.ymd(this.d), day=k.slice(4,6)+"/"+k.slice(6), L=this.L||[], bad=L.filter(x=>x.b).length, rep=L.filter(x=>x.rep).length, who=new Set(L.map(x=>x.u)).size;
+    let T={}, K={}; try{ T=HyBoss.teams(); K=HyBoss.kids(); }catch(e){}
+    let h='<section class="adCard full adCh"><h3>💬 아이들 채팅 <small>🎒 학원 친구들(초등·중등) · 원래 글까지 · 서버 7일 · 구글 시트 「채팅 '+k.slice(0,4)+'-'+k.slice(4,6)+'」에 계속</small></h3>'
+      +'<div class="adVcBar"><button class="mini" data-ad="chDay" data-v="1">◀</button><b>'+(this.d===0?"오늘":this.d===1?"어제":day)+' <small>'+day+'</small></b><button class="mini" data-ad="chDay" data-v="-1"'+(this.d===0?' disabled':'')+'>▶</button><button class="mini go" data-ad="chLoad">'+(this.busy?"…":this.L?"↻ 새로":"불러오기")+'</button></div>';
+    if(this.err) h+='<p class="adSmall" style="color:#ff8a9a">'+this.err+'</p>';
+    if(this.L){ h+='<div class="adChF">'+[["all","전체 "+L.length],["bad","⚠️ 거른 말 "+bad],["rep","🚩 신고 "+rep]].map(([f,t])=>'<button class="mini'+(this.f===f?' on':'')+'" data-ad="chF" data-f="'+f+'">'+t+'</button>').join("")+'<small class="adSmall">아이 '+who+'명</small></div>';
+      const V=L.filter(x=>this.f==="bad" ? x.b : this.f==="rep" ? x.rep : true).slice().reverse().slice(0,300);
+      h+=V.length ? '<div class="adVcList adChL">'+V.map(x=>{ const tm=new Date((+x.at||0)+9*3600e3).toISOString().slice(11,16), tn=(T[x.t]||{}).n||x.t||"", real=x.rid && K[x.rid] ? String(K[x.rid].n||"") : "";
+        return '<div class="adVcRow'+(x.b?' bad':'')+(x.rep?' rep':'')+'"><span class="adVcT">'+tm+'</span><b>'+E(String(x.n||"?").slice(0,12))+'<small> '+E(tn)+(x.aid?' · '+E(x.aid):'')+(real && real!==x.n?' · 명단 '+E(real):'')+'</small></b>'
+          +'<span class="adVcM">'+E(x.m)+(x.b && x.r ? '<small>원래: '+E(x.r)+'</small>' : '')+(x.rep ? '<small class="rp">🚩 신고 '+x.rep+'</small>' : '')+'</span>'
+          +'<button class="mini" data-ad="chDel" data-id="'+E(x.id)+'">'+(this.del===x.id?'정말?':'🗑')+'</button></div>'; }).join('')+'</div>' : '<p class="adSmall">'+(this.f==="all"?"이날은 채팅이 없어요":"해당하는 말이 없어요")+'</p>'; }
+    const rel=t=>{ if(!t) return "아직 없음"; const m=Math.round((Date.now()-t)/6e4); return m<1?"방금":m<60?m+"분 전":new Date(t+9*3600e3).toISOString().slice(5,16).replace("T"," "); };
+    h+='<div class="adChS"><span>📄 구글 시트 「채팅 YYYY-MM」 · 마지막으로 옮긴 때 <b>'+rel(this.arcAt)+'</b>'+(this.trig===true?' · ⏰ 1시간마다 <b class="g">켜짐</b>':this.trig===false?' · ⏰ 1시간마다 <b class="r">꺼짐</b>':'')+'</span>'
+      +'<button class="mini go" data-ad="chArc">📄 지금 시트로</button>'+(this.trig===false?'<button class="mini" data-ad="chSetup">⏰ 1시간마다 켜기</button>':'')+'</div>'
+      +(this.note?'<p class="adSmall">'+this.note+'</p>':'');
+    return h+'</section>'; },
+  paint(){ const el=document.getElementById("adCh"); if(el) el.innerHTML=this.html(); },
+  act(a, el){ if(!/^ch(Day|Load|F|Del|Arc|Setup)$/.test(a)) return false;
+    if(a==="chLoad"){ this.load(); return true; }
+    if(a==="chDay"){ this.d=Math.max(0, Math.min(7, this.d+(+el.dataset.v||0))); this.L=null; this.del=""; this.load(); return true; }
+    if(a==="chF"){ this.f=el.dataset.f||"all"; this.paint(); return true; }
+    if(a==="chDel"){ const id=el.dataset.id; if(this.del!==id){ this.del=id; this.paint(); setTimeout(()=>{ if(this.del===id){ this.del=""; this.paint(); } }, 4000); return true; }
+      this.del=""; this.call({type:"chatDel", day:this.ymd(this.d), id}).then(r=>{ if(r && r.ok) this.L=(this.L||[]).filter(x=>x.id!==id); else this.err=this.why(r); this.paint(); }); return true; }
+    if(a==="chArc"){ this.note="📄 시트로 옮기는 중…"; this.paint(); this.call({type:"chatArc"}).then(r=>{ this.note=r && r.ok ? "📄 시트에 "+(r.added|0)+"줄 더했어요"+(r.gone?" · 7일 지난 날 "+r.gone+"개는 서버에서 지웠어요":"")+" (10분 안 된 말은 다음에)" : "⚠️ "+this.why(r); if(r && r.ok) this.arcAt=Date.now(); this.paint(); }); return true; }
+    if(a==="chSetup"){ this.note="⏰ 켜는 중…"; this.paint(); this.call({type:"chatSetup"}).then(r=>{ if(r && r.ok){ this.trig=true; this.note="⏰ 1시간마다 저절로 시트에 옮겨요"; } else this.note=r && r.err==="auth" ? "⚠️ 처음 한 번은 Apps Script 편집기에서 <b>chatSetup</b> 을 실행해 권한을 허락해 주세요" : "⚠️ "+this.why(r); this.paint(); }); return true; }
     return false; }
 };
 const HyDay = {
@@ -29780,7 +29843,7 @@ const Admin = (function(){
   /* (v736) 📊 기록 v2 — 사용자: 「기록 카테고리가 안 변해 있어 · 스크롤이 옆에 생기고」 (시안 v2 ④)
      보기 넷(오늘 · 이번 주 · 단어·문법 · 시트 표) · 반 칩 · 이번 주 출석·공부 표(휴대폰 폭에 맞음 — 옆으로 안 밀림) · 반 평균 줄 · 반이 많이 틀린 단어 → 📌 숙제로
      예전 카드는 그대로 둠(각 보기 안 · 시트 표는 「자세히」 안) — 모두 화면에 있고 고른 보기만 보임 */
-  const RV=[["today","오늘"],["week","이번 주"],["word","단어·문법"],["sheet","시트 표"]];
+  const RV=[["today","오늘"],["week","이번 주"],["word","단어·문법"],["chat","💬 채팅"],["sheet","시트 표"]];
   const recV=()=>{ const v=v2Pref("rv"); return RV.some(x=>x[0]===v) ? v : "week"; };
   const recC=()=>{ const v=v2Pref("rc"), T=HyBoss.teams(); return v==="all" || T[v] ? v : (Object.keys(T)[0]||"all"); };
   function recWeek(){ const T=HyBoss.teams(), C=recC(), wd=wdNow(), E=esc, Mall=kModel(), M=Mall.filter(m=>C==="all" || m.t===C);
@@ -29803,7 +29866,8 @@ const Admin = (function(){
     return '<div class="full a2RcTop"><div class="a2Seg">'+RV.map(([k,n])=>'<button class="'+(V===k?'on':'')+'" data-ad="v2Rv" data-v="'+k+'">'+n+'</button>').join('')+'</div></div>'
       +sec("today", tryS(()=>'<div class="full">'+HyDay.card()+'</div>')+tryS(()=>'<div class="full adTimeW">'+HyDay.timeCard()+'</div>'))
       +sec("week", tryS(recWeek))
-      +sec("word", '<div class="full" id="adVc">'+HyVc.html()+'</div>'+checkCard())
+      +sec("word", checkCard())
+      +sec("chat", '<div class="full" id="adCh">'+tryS(()=>HyChatT.html(tk))+'</div><div class="full" id="adVc">'+HyVc.html()+'</div>')
       +sec("sheet", '<div class="full adSecH">📊 반 전체 기록 <small>시트에서 · 이번 주 · 표는 옆으로 밀어 봐요</small></div>'+klass()); }
   /* 🏠 오늘 — 지금 하는 중 · 숫자 셋 · 🚨 챙길 아이(까닭 + 바로 할 일 · 「오늘은 괜찮아요」 · 하면 흐리게 밑으로) · 🗒 할 일 · 📊 반별 오늘 · ⚔️ 수업 시작 */
   function todayPane(){ const M=kModel(), E=esc, T=HyBoss.teams(), now=Date.now(), D=rep && rep.d ? canonRep(rep.d) : null, ph=PH(), dk=HyDay.key();
@@ -30059,7 +30123,7 @@ const Admin = (function(){
         else { msg(h?"비밀번호가 달라요":"이 브라우저에서는 확인할 수 없어요 (https 주소로 열어 주세요)"); $("adPin").value=""; } }); return; }
     if(!ok) return;
     if(a==="dayPick"){ HyDay.load(el.dataset.d).then(()=>{ keepScroll=true; draw(); }); return; }   /* 📅 · ⏰ 같이 씀 */   // (v330) 📅 오늘 / 어제
-    try{ const rd=()=>{ keepScroll=true; draw(); }; if(HyExam.act(a, el, msg, rd) || HyHW.act(a, el, msg, rd) || HyVc.act(a, el)) return; }catch(e){ console.error(e); }   // (v328) 📝 시험
+    try{ const rd=()=>{ keepScroll=true; draw(); }; if(HyExam.act(a, el, msg, rd) || HyHW.act(a, el, msg, rd) || HyVc.act(a, el) || HyChatT.act(a, el)) return; }catch(e){ console.error(e); }   // (v328) 📝 시험
     if(a==="teAdd"){ const n=(($("adTeN")||{}).value||"").trim().slice(0,10); if(!n) return msg("반 이름을 넣어 주세요", false); if(Object.values(HyBoss.teams()).some(t=>t.n===n)) return msg("같은 이름의 반이 벌써 있어요", false); const id=FB.id(); FB.set("/hy/roster/t/"+id, {n, e:($("adTeE")||{}).value||"🦁"}); tmTo=id; $("adTeN").value=""; msg("「"+n+"」 반을 만들었어요 — 아래에서 아이를 넣어요", true); return; }
     if(a==="tmAdd"){ tmPut([el.dataset.n], tmTo); return; }
     if(a==="tmMany"){ const ta=$("adTmMany"), ns=((ta||{}).value||"").split(/[,\n]+/).map(x=>x.trim()).filter(Boolean); if(!ns.length) return msg("이름을 적어 주세요", false); tmPut(ns, tmTo); ta.value=""; return; }
@@ -31834,5 +31898,6 @@ if("serviceWorker" in navigator){
 </script>
 <script src="acct-sync.js"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
 <script src="acct.js"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="chat.js"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 </body>
 </html>
