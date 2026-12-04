@@ -5,7 +5,8 @@
    ④ 다른 동사 — Mix · Flip (pancake) · Fry (grilled fish = 🐟) · Bake (butter cookie) 끝까지 됨
    ⑤ Rosa 식당 — 주문 3 · ★ 모자라면 못 줌 · 주면 🪙 + 선물 + ❤️ · ❤️3 = eel rice bowl 배움 · eel 은 가방의 장어를 씀
    ⑥ 🍄 줍기 — 버섯 2 · 하루 한 번 · 밤은 가을만
-   ⑦ 🛒 마트 — 🥚🥛🧀🧈🧂 + 새 씨앗 6 · 밭에 rice 심기 · 다 자란 모양"""
+   ⑦ 🛒 마트 — 🥚🥛🧀🧈🧂 + 새 씨앗 6 · 밭에 rice 심기 · 다 자란 모양
+   ⑧ (v747b) 사용자 「요리를 못하면 탄 요리가 나와야지 · 감탄사도」 — Fry 계속 누르면 탐 → burnt food (재료는 씀) · 「Oh no!」 · 먹으면 Yuck · 감탄사 3단계"""
 import asyncio, sys, os, json
 os.environ["HY_REAL3D"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,13 +20,17 @@ def ok(c, m):
 SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
 async def put_steps(pg):
     """재료 듣기 단계 = 맞는 것 누르기"""
-    for _ in range(3):
+    for _ in range(12):
         s = await pg.evaluate("()=>{ const S=COOKX._s(); const st=S.steps[S.si]; return st ? st.k : null; }")
         if s != "put": return
-        await pg.evaluate("()=>{ const S=COOKX._s(), n=S.steps[S.si].n, nm=n==='🐟'?'fish':n; const b=[...document.querySelectorAll('#ckStage [data-w]')].find(b=>b.dataset.w===nm); b.click(); }")
-        await pg.wait_for_timeout(750)
+        si0 = await pg.evaluate("()=>COOKX._s().si")
+        await pg.evaluate("()=>{ const S=COOKX._s(), n=S.steps[S.si].n, nm=n==='🐟'?'fish':n; const b=[...document.querySelectorAll('#ckStage [data-w]')].find(b=>b.dataset.w===nm); if(b) b.click(); else console.log('PUTMISS', nm, document.getElementById('ckStage') && document.getElementById('ckStage').innerHTML.slice(0,200)); }")
+        for _ in range(20):   # (v747b) 느린 시험 기계 — 다음 단계가 될 때까지
+            await pg.wait_for_timeout(150)
+            if await pg.evaluate("(s)=>COOKX._s().si!==s", si0): break
 async def verb(pg, shot=None):
     k = await pg.evaluate("()=>{ const S=COOKX._s(); const st=S.steps[S.si]; return st ? st.k : null; }")
+    si0 = await pg.evaluate("()=>COOKX._s().si")
     if shot: await pg.screenshot(path=OUT + shot)
     if k == "chop":
         for _ in range(6):
@@ -42,25 +47,22 @@ async def verb(pg, shot=None):
     elif k == "fry":
         await pg.evaluate("()=>{ document.getElementById('ckHold').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }")
         for _ in range(60):
-            h = await pg.evaluate("()=>parseFloat(document.getElementById('ckHt').style.left)||0")
+            h = await pg.evaluate("()=>{ const e=document.getElementById('ckHt'); return e ? parseFloat(e.style.left)||0 : -1; }")
+            if h < 0: break
             ev = "pointerup" if h > 68 else "pointerdown"
             if ev: await pg.evaluate("(e)=>{ const b=document.getElementById('ckHold'); if(b) b.dispatchEvent(new PointerEvent(e,{bubbles:true})); }", ev)
             await pg.wait_for_timeout(120)
             if await pg.evaluate("()=>!document.getElementById('ckHold')"): break
     elif k == "flip":
-        for _ in range(2):
-            for _ in range(60):
-                x = await pg.evaluate("()=>parseFloat(document.getElementById('ckNd').style.left)||0")
-                if 44 <= x <= 56: break
-                await pg.wait_for_timeout(25)
-            await pg.click("#ckT"); await pg.wait_for_timeout(700)
+        for _ in range(2):   # (v747b) 두 번 다 놓치면 탐 → 페이지 안에서 바늘이 초록 칸일 때 바로 톡
+            await pg.evaluate("()=>new Promise(res=>{ const t0=performance.now(), cnt=()=>document.querySelectorAll('#ckDots i.on').length, c0=cnt(); const f=()=>{ const n=document.getElementById('ckNd'), b=document.getElementById('ckT'); if(!n||!b) return res(-1); if(cnt()>c0) return res(1); const x=parseFloat(n.style.left)||0; if(x>=45 && x<=55 || performance.now()-t0>8000) b.click(); if(cnt()>c0 || performance.now()-t0>9000) return res(x); requestAnimationFrame(f); }; f(); })")
+            await pg.wait_for_timeout(200)
     elif k == "bake":
-        for _ in range(200):
-            x = await pg.evaluate("()=>{ const n=document.getElementById('ckNd'); return n ? parseFloat(n.style.left)||0 : -1; }")
-            if 66 <= x <= 78 or x < 0: break
-            await pg.wait_for_timeout(25)
-        await pg.click("#ckT")
-    await pg.wait_for_timeout(1300)
+        await pg.evaluate("()=>new Promise(res=>{ const t0=performance.now(); const f=()=>{ const n=document.getElementById('ckNd'), b=document.getElementById('ckT'); if(!n||!b) return res(-1); const x=parseFloat(n.style.left)||0; if(x>=66 && x<=78 || performance.now()-t0>9000){ b.click(); return res(x); } requestAnimationFrame(f); }; f(); })")
+    for _ in range(60):   # (v747b) 감탄사 말풍선 0.85초 뒤 다음 단계 — 느린 시험 기계에선 타이머가 늦음 → 단계가 바뀔 때까지
+        await pg.wait_for_timeout(150)
+        if await pg.evaluate("(s)=>COOKX._s().si!==s || !!document.querySelector('#ckC .ckDone')", si0): break
+    await pg.wait_for_timeout(300)
     return k
 async def main():
     async with async_playwright() as p:
@@ -127,6 +129,36 @@ async def main():
             await pg.click("#ckBag"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("()=>({fish:bag.filter(b=>b.en==='fish').length, eel:bag.filter(b=>b.en==='eel').length, koi:bag.filter(b=>b.en==='koi').length})")
         ok(r["fish"] == 0 and r["eel"] == 1 and r["koi"] == 1, "④ grilled fish = 🐟 하나 씀 (장어·비단잉어는 그대로) %s" % r)
+        # ⑧ (v747b) 🔥 탄 요리 — Fry 를 놓지 않으면 탐 · 재료는 씀 · burnt food · 감탄사 「Oh no!」
+        await pg.evaluate("()=>{ bag.push({en:'fish',at:Date.now(),cm:22}); saveBag(); }")
+        await pg.evaluate("()=>openCraft('cook')"); await pg.wait_for_timeout(300)
+        g0 = await pg.evaluate("()=>mats['grilled fish']|0")
+        await pg.click('[data-make="grilled fish"]'); await pg.wait_for_timeout(500)
+        await put_steps(pg)
+        k = await pg.evaluate("()=>{ const S=COOKX._s(); return S.steps[S.si].k; }")
+        await pg.evaluate("()=>{ document.getElementById('ckHold').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }")
+        cheer = ""; mid = ""
+        for i in range(160):
+            c = await pg.evaluate("()=>{ const b=document.querySelector('#ckC .ckCheer'); return b ? b.className+'|'+b.innerText.replace(/\\s+/g,' ') : ''; }")
+            if c: cheer = c
+            if c and not mid:
+                mid = c; await pg.screenshot(path=OUT + "cook747_ohno.png")
+            if await pg.evaluate("()=>!!document.querySelector('#ckC .ckDone.burnt')"): break
+            await pg.wait_for_timeout(100)
+        await pg.wait_for_timeout(700)
+        await pg.screenshot(path=OUT + "cook747_burnt.png")
+        r = await pg.evaluate("()=>({burnt:!!document.querySelector('#ckC .ckDone.burnt'), t:(document.querySelector('#ckC .ckTitle')||{}).innerText||'', bf:mats['burnt food']|0, g:mats['grilled fish']|0, fish:bag.filter(b=>b.en==='fish').length, toss:!!document.getElementById('ckToss'), cd:(store('hyeng_proto_cookdex')||{})._burnt|0, dex:(store('hyeng_proto_cookdex')||{})['grilled fish']})")
+        ok(k == "fry" and r["burnt"] and "Burnt grilled fish" in r["t"] and r["toss"], "⑧ Fry 를 계속 누르면 탐 → 「Burnt grilled fish!」 · 🗑 버리기 %s" % r["t"])
+        ok(r["bf"] == 1 and r["g"] == g0 and r["fish"] == 0 and r["cd"] == 1, "⑧ 재료(🐟)는 씀 · 🍘 burnt food 1 · grilled fish 안 늚 · 탄 횟수 %s" % r)
+        ok("bad" in cheer and "Oh no" in cheer, "⑧ 감탄사 「Oh no!」 말풍선 %r" % cheer)
+        await pg.click("#ckBag"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("()=>{ const b0=buffUntil; const st=eatFood('burnt food'); return {st, same:buffUntil===b0, bf:mats['burnt food']|0, t:document.getElementById('toast').innerText, p:matP('burnt food')}; }")
+        ok(r["st"] == 0 and r["same"] and r["bf"] == 0 and "Yuck" in r["t"] and r["p"] == 1, "⑧ 탄 요리 먹기 = 🤢 Yuck! · 🍀 없음 · 팔면 🪙1 %s" % r)
+        r = await pg.evaluate("()=>{ const st=eatFood('pancake'); return {st, t:document.getElementById('toast').innerText}; }")
+        ok(r["st"] >= 1 and "Yummy" in r["t"], "⑧ 잘 만든 요리 먹기 = 😋 Yummy! %r" % r["t"][:30])
+        r = await pg.evaluate("()=>{ const a=COOKX.cheer(.95), b=COOKX.cheer(.6), c=COOKX.cheer(.3); const L=[...document.querySelectorAll('#ckC .ckCheer')].map(e=>e.className.split(' ')[1]); return {a:a[0], b:b[0], c:c[0], L}; }")
+        ok(r["a"] in ("Wow!", "Awesome!", "Perfect!", "Super!") and r["b"] in ("Nice!", "Good job!", "Great!") and r["c"] in ("Oops!", "Uh-oh!", "Okay!") and r["L"][:3] == ["top", "mid", "low"], "⑧ 감탄사 — 잘함 %s · 보통 %s · 아쉬움 %s" % (r["a"], r["b"], r["c"]))
+        await pg.evaluate("()=>{ try{ document.getElementById('ckQ').click(); }catch(e){} document.getElementById('ckX').classList.remove('on'); }"); await pg.wait_for_timeout(300)
         # ⑤ Rosa 식당
         await pg.evaluate("()=>COOKX.openRest()"); await pg.wait_for_timeout(400)
         L = await pg.evaluate("()=>COOKX.orders().map(o=>({id:o.id, min:o.min, coin:o.coin, gift:o.gift[0]}))")

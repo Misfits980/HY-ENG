@@ -775,15 +775,17 @@ scene.add(sun); scene.add(sun.target);
    · 테두리 = 깊이 차이로 그리는 후처리 한 번 (느린 기기 LOW 는 테두리 없이 툰 그림자만) · ?toon=0 이면 끔 */
 const TOON = (()=>{
   const q=new URLSearchParams(location.search), off=q.get("toon")==="0";
-  const U={uLit:{value:.85}, uSunC:{value:new THREE.Color(1,1,1)}, uNear:{value:0}};   /* (v687) uNear = 카메라 바로 앞(이 깊이 안) 물건은 점점이 비침 — 섬에서만 */
+  const U={uLit:{value:.85}, uSunC:{value:new THREE.Color(1,1,1)}, uNear:{value:0}, uSnow:{value:0}};   /* (v747b) uSnow = ❄️ 겨울 섬 (위를 보는 면 = 눈) · 섬에 있을 때만 1 */   /* (v687) uNear = 카메라 바로 앞(이 깊이 안) 물건은 점점이 비침 — 섬에서만 */
   const T={on:!off, edge:!off && (q.get("edge")==="1" || (!LOW && q.get("edge")!=="0" && PLV()<1)), n:0, rt:null, post:null};
   T.mat=function(m){ if(!T.on || !m || !m.isMeshStandardMaterial || m.userData.toon) return; m.userData.toon=1;
-    m.onBeforeCompile=(s)=>{ s.uniforms.uLit=U.uLit; s.uniforms.uSunC=U.uSunC; s.uniforms.uNear=U.uNear;
+    m.onBeforeCompile=(s)=>{ s.uniforms.uLit=U.uLit; s.uniforms.uSunC=U.uSunC; s.uniforms.uNear=U.uNear; const SN=!!m.userData.snow; if(SN) s.uniforms.uSnow=U.uSnow;
       /* (v687) 사용자 「의견도 잘 만져 봐」 — 벚나무·다리 입구 기둥이 카메라 바로 앞에서 화면 절반을 가림 → 카메라에서 uNear 안쪽 + 땅 위(높이 .35 넘게)는 바둑무늬로 비움 (땅·길은 그대로)
          (v694) ⚠ 고침: 깊이 부호가 거꾸로(-vViewPosition.z)라 섬의 모든 물건이 높이 .35 위로 잘려 보였음(나무 = 컵 · 목표판·간판 사라짐). vViewPosition.z = 카메라에서의 깊이(+) */
       s.vertexShader=s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWY;").replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWY=(modelMatrix*wq).y; }");
       s.fragmentShader=s.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform float uLit; uniform vec3 uSunC; uniform float uNear; varying float vWY;")
+        .replace("#include <common>", "#include <common>\nuniform float uLit; uniform vec3 uSunC; uniform float uNear; varying float vWY;"+(SN?"\nuniform float uSnow;":""))
+        /* (v747b) ❄️ 눈 — 위를 보는 면(세계 법선 y)만 하얗게 · 진한 빨강·노랑·파랑(간판·꽃·우체통)은 색이 조금 남음 · 초록(풀·잎)은 다 덮임 */
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow*mix(1.,.45,sat*(1.-gr)); diffuseColor.rgb=mix(c0, vec3(.76,.83,.92), k); }":""))
         .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uNear>0. && vWY>.35){ float t=clamp(vViewPosition.z-uNear+1.,0.,1.); if(t<1.){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); if(h>.25+t*.75) discard; } }")
         .replace("#include <color_fragment>", "#include <color_fragment>\n{ float g=dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); diffuseColor.rgb=clamp(mix(vec3(g), diffuseColor.rgb, 1.18),0.,1.); }")
         .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -794,8 +796,9 @@ const TOON = (()=>{
   float tq = smoothstep(.2, .27, nl);
   reflectedLight.directDiffuse = material.diffuseColor * lcol * uLit * mix(.36, 1., tq);
   reflectedLight.directSpecular *= .25; }`); };
-    m.customProgramCacheKey=()=>"toon694"; m.needsUpdate=true; };
+    m.customProgramCacheKey=()=>"toon694"+(m.userData.snow?"s":""); m.needsUpdate=true; };
   T.near=function(v){ if(U.uNear.value!==v) U.uNear.value=v; }; T.nearV=()=>U.uNear.value;
+  T.snow=function(v){ if(U.uSnow.value!==v){ U.uSnow.value=v; try{ dirty=true; }catch(e){} } }; T.snowV=()=>U.uSnow.value;
   T.scan=function(root){ if(!T.on) return; (root||scene).traverse(o=>{ if(!o.isMesh || !o.material) return; if(Array.isArray(o.material)) o.material.forEach(T.mat); else T.mat(o.material); }); };
   T.light=function(){ U.uLit.value=Math.max(.05, sun.intensity); U.uSunC.value.copy(sun.color); };
   function mkPost(){ const sz=new THREE.Vector2(); renderer.getDrawingBufferSize(sz);
@@ -3135,6 +3138,8 @@ const MAT={ apple:{e:"🍎",p:1}, branch:{e:"🪵",p:1}, stone:{e:"🪨",p:1},
   curry:{e:"🍛",food:1}, sushi:{e:"🍣",food:1}, "rice ball":{e:"🍙",food:1}, omelet:{e:"🍳",food:1}, pancake:{e:"🥞",food:1}, "cheese sandwich":{e:"🥪",food:1}, burger:{e:"🍔",food:1}, noodles:{e:"🍜",food:1},
   "mushroom soup":{e:"🥘",food:1}, "grilled fish":{e:"🍢",food:1}, "eel rice bowl":{e:"🍱",food:1}, salad:{e:"🥗",food:1}, kimchi:{e:"🥢",food:1}, "butter cookie":{e:"🍪",food:1}, "strawberry milk":{e:"🥤",food:1}, "honey tea":{e:"🍵",food:1} };
 MAT.jam.e="🫙"; MAT["fruit salad"].e="🍨";
+/* (v747b) 🔥 탄 요리 — 손맛 놀이에서 타면 (먹어도 🍀 없음 · 🪙1) · hu = 그림 색 (가방 · 요리 창) */
+MAT["burnt food"]={e:"🍘", hu:"brightness(.3) sepia(.6) saturate(.5)", food:1, p:1, burnt:1};
 /* 씨앗 p=값 h=자라는 시간 y=수확 개수 — 이익: 🌾+2 🥕+3 (12시간) · 🥔🍅🌽+4 🍓+6 (24시간) · 🎃+6 🍉+7 (48시간) */
 const SEEDS={ wheat:{p:1,h:12,y:3}, carrot:{p:1,h:12,y:2}, potato:{p:2,h:24,y:3}, tomato:{p:2,h:24,y:3}, corn:{p:2,h:24,y:2}, strawberry:{p:3,h:24,y:3}, pumpkin:{p:4,h:48,y:1}, watermelon:{p:5,h:48,y:1},
   /* (v747) 새 씨앗 6 — 🍚 rice · 🧅 onion · 🫘 bean (12시간) · 🥬 cabbage · 🥒 cucumber · 🌶️ chili (24시간) */
@@ -3289,7 +3294,8 @@ Object.entries({bread:["mix","bake"], fries:["chop","fry"], "apple pie":["chop",
 /* (L0-5) 사용자: 음식은 팔면 조금 더 비싸게 → 음식 기준 값 = 재료 기준 값 합 × 1.3 (올림) · 🐟 재료는 fish 값(4)으로 셈 */
 const ingBase=n=>n==="🐟"?FISH_BY.fish.p:FISH_BY[n]?FISH_BY[n].p:((MAT[n]||{}).p||1);   /* (v747) 물고기 이름 재료(eel · seaweed) = 그 물고기 값 */
 COOK.forEach(r=>{ r.base=Object.keys(r.need).reduce((a,n)=>a+ingBase(n)*r.need[n],0); MAT[r.id].p=Math.ceil(r.base*1.3); });
-const fishFood=()=>bag.map((b,i)=>({b,i})).filter(x=>!FISH_BY[x.b.en].noRot && !FISH_BY[x.b.en].noCook && !FISH_BY[x.b.en].ing).sort((a,b)=>((a.b.sh|0)-(b.b.sh|0)) || fresh(a.b)-fresh(b.b));   /* (v414) 오리·수달·펭귄·물개·돌고래·악어·인어는 요리 ✕ · ✨ 반짝이는 맨 나중 */   // 요리엔 가장 오래된 물고기부터
+const fishNamed=n=>{ try{ if(!fishNamed.S) fishNamed.S=new Set(COOK.flatMap(r=>Object.keys(r.need)).filter(k=>FISH_BY[k])); return fishNamed.S.has(n) ? 1 : 0; }catch(e){ return 0; } };   /* (v747b) 🐟 아무 물고기 = 장어처럼 이름으로 쓰는 물고기는 맨 나중 (eel rice bowl 용 장어를 구운 생선에 써 버리던 것) */
+const fishFood=()=>bag.map((b,i)=>({b,i})).filter(x=>!FISH_BY[x.b.en].noRot && !FISH_BY[x.b.en].noCook && !FISH_BY[x.b.en].ing).sort((a,b)=>((a.b.sh|0)-(b.b.sh|0)) || fishNamed(a.b.en)-fishNamed(b.b.en) || fresh(a.b)-fresh(b.b));   /* (v414) 오리·수달·펭귄·물개·돌고래·악어·인어는 요리 ✕ · ✨ 반짝이는 맨 나중 */   // 요리엔 가장 오래된 물고기부터
 /* (v747) 물고기 이름 재료 = 가방에서 그 물고기 (오래된 것부터) */
 const fishOf=n=>bag.map((b,i)=>({b,i})).filter(x=>x.b.en===n).sort((a,b)=>((a.b.sh|0)-(b.b.sh|0)) || fresh(a.b)-fresh(b.b));
 const haveN=n=>n==="🐟" ? fishFood().length : FISH_BY[n] ? fishOf(n).length : (mats[n]|0);
@@ -3309,8 +3315,10 @@ function dqTake(n, min){ const a=dqArr(n); if(!a.length) return 0; let i=-1;   /
 const dqBest=n=>Math.max(0, ...dqArr(n));
 const dqMul=n=>{ const a=dqArr(n); if(!a.length) return 1; const av=a.reduce((x,y)=>x+y,0)/a.length; return 1+(av-1)*.25; };
 const starS=k=>"★".repeat(k)+"☆".repeat(Math.max(0,3-k));
-function eatFood(n){ if(!has(n,1)) return 0; const st=MAT[n] && MAT[n].food ? (dqTake(n)||1) : 1, mins=[10,10,15,20][st]; addMat(n,-1); buffUntil=Math.max(buffUntil,now())+mins*60e3; saveFarm(); act("yay"); say(n);
-  toast("😋 "+n+(st>1?" <b style='color:#ffb300'>"+starS(st)+"</b>":"")+"! 🍀 lucky "+mins+"분 — 드문 물고기가 더 잘 잡혀요", 2400); try{ tEv("eat"); }catch(e){} return st; }
+function eatFood(n){ if(!has(n,1)) return 0;
+  if(MAT[n] && MAT[n].burnt){ addMat(n,-1); saveFarm(); try{ emote(hero,"🤢"); }catch(e){} say("Yuck!"); toast("🤢 <b>Yuck!</b> 웩! 탄 맛이에요… 🍀 없어요<br><small>다음엔 빨간 칸을 피해서 요리해요</small>", 2400); return 0; }   /* (v747b) */
+  const st=MAT[n] && MAT[n].food ? (dqTake(n)||1) : 1, mins=[10,10,15,20][st]; addMat(n,-1); buffUntil=Math.max(buffUntil,now())+mins*60e3; saveFarm(); act("yay"); try{ emote(hero,"😋"); }catch(e){} say("Yummy! "+n);
+  toast("😋 <b>Yummy!</b> 냠냠! "+n+(st>1?" <b style='color:#ffb300'>"+starS(st)+"</b>":"")+"<br>🍀 lucky "+mins+"분 — 드문 물고기가 더 잘 잡혀요", 2400); try{ tEv("eat"); }catch(e){} return st; }
 /* (v734 #29) 요리하면 가방 칸이 몇 개가 되나 — 재료(물고기 포함)를 뺀 뒤 요리를 넣어 셈 (예전: 물고기를 써서 칸이 비어도 「가방이 꽉」) */
 function cookFits(r, id){ const cnt={}; bag.forEach(b=>cnt[b.en]=(cnt[b.en]|0)+1); Object.keys(mats).forEach(m=>{ if(mats[m]>0) cnt[m]=mats[m]; });
   const nf=r.need["🐟"]|0; if(nf){ const F=fishFood(); for(let k=0;k<nf && k<F.length;k++) cnt[F[k].b.en]--; }
@@ -3318,11 +3326,12 @@ function cookFits(r, id){ const cnt={}; bag.forEach(b=>cnt[b.en]=(cnt[b.en]|0)+1
   let n=0; Object.keys(cnt).forEach(k=>{ if(cnt[k]>0) n+=Math.ceil(cnt[k]/(FISH_BY[k]?FISH_STACK:MAT_STACK)); }); return n<=bagCap; }
 function make(kind, id){ const L=kind==="craft"?CRAFT:COOK, r=L.find(x=>x.id===id); if(!r || !canMake(r)) return false;
   if(kind==="cook" && !cookFits(r, id)){ fullMsg(); return false; }
-  tEv(kind);   /* (v734 #25) 할 일 · 의뢰 실적 = 정말 만든 뒤에만 (예전: 가방이 꽉 차 못 만들어도 셈) */
+  if(!(kind==="cook" && make.burnt)) tEv(kind);   /* (v734 #25) 할 일 · 의뢰 실적 = 정말 만든 뒤에만 (예전: 가방이 꽉 차 못 만들어도 셈) · (v747b) 탄 요리는 안 셈 */
   Object.keys(r.need).forEach(n=>{ if(n==="🐟"){ for(let k=0;k<r.need[n];k++){ const f=fishFood()[0]; bag.splice(f.i,1); } saveBag(); updBagBtn(); }
     else if(FISH_BY[n]){ for(let k=0;k<r.need[n];k++){ const f=fishOf(n)[0]; if(f) bag.splice(f.i,1); } saveBag(); updBagBtn(); }   /* (v747) eel rice bowl = 🐍 eel · rice ball = 🌿 seaweed */
     else { if(MAT[n] && MAT[n].food) for(let k=0;k<r.need[n];k++) dqTake(n, 1); addMat(n, -r.need[n]); } });   /* 재료로 쓰는 요리(bread) = 별 낮은 것부터 */
   if(kind==="craft"){ r.give(); drawInv(); toast(r.e+" "+r.nm+" → "+r.to); say(r.nm==="good rod"?"fishing rod":r.nm==="big bag"?"bag":r.nm); }
+  else if(make.burnt) addMat("burnt food", 1);   /* (v747b) 🔥 탔으면 재료는 쓰고 탄 요리 하나 */
   else { addMat(id, 1); if(make.st) dqAdd(id, make.st); if(!make.quiet){ toast(MAT[id].e+" "+id+"! 🍽"); say(id); } }   /* (v747) make.st = 손맛 별 (COOKX 가 정함) */
   act("yay"); saveFarm(); return true; }
 let craftKind="craft";
@@ -3359,7 +3368,7 @@ function slots(){ const cnt={}; bag.forEach(b=>cnt[b.en]=(cnt[b.en]|0)+1); Objec
 function canAdd(n, k){ const st=FISH_BY[n]?FISH_STACK:MAT_STACK, cur=FISH_BY[n]?bag.filter(b=>b.en===n).length:(mats[n]|0); return slots().length-Math.ceil(cur/st)+Math.ceil((cur+k)/st) <= bagCap; }
 function fullMsg(){ toast("🎒 가방이 꽉 찼어요 — 가게에서 팔거나 요리해요", 2200); }
 let bagTab="all", bagSel=null;
-const matE2=n=>FISH_BY[n]?fishE(FISH_BY[n]):matE(n);   /* (v747) 같은 그림 물고기 = 색 */
+const matE2=n=>FISH_BY[n]?fishE(FISH_BY[n]):(MAT[n] && MAT[n].hu)?fishE(MAT[n]):matE(n);   /* (v747) 같은 그림 물고기 = 색 */
 function valNow(n){ return FISH_BY[n] ? Math.max(1,Math.round(FISH_BY[n].p*mkt(n))) : matP(n); }
 const USES=n=>COOK.filter(r=>r.need[n] || (FISH_BY[n]&&!FISH_BY[n].noRot&&!FISH_BY[n].noCook&&!FISH_BY[n].ing&&r.need["🐟"])).map(r=>MAT[r.id].e+" "+r.id).concat(CRAFT.filter(r=>r.need[n]).map(r=>r.e+" "+r.nm));
 function drawBagP(){ const S=slots(), L=S.filter(x=>bagTab==="all"||x.cat===bagTab);
@@ -3379,7 +3388,7 @@ function drawInfo(){ const n=bagSel, el=$("bagInfo");
   if(c==="food") btns.push('<button class="btn on" data-act="eat">😋 eat</button>'); if(c==="seed") btns.push('<button class="btn on" data-act="plant">🌱 plant</button>');
   btns.push('<button class="btn" data-act="say">🔊</button>');
   el.innerHTML='<div class="iTop"><i>'+matE2(n)+'</i><div><b>'+n+'</b><small>'+CAT[c][0]+' '+CAT[c][1]+' · ×'+cnt+'</small></div><em>💎 '+valNow(n)+' <small class="'+(arrow==='▲'?'up':arrow==='▼'?'dn':'')+'">'+arrow+'</small></em></div>'+fr
-    +(uses.length?'<div class="iRow">🛠 '+uses.join(' · ')+'</div>':'')+(c==="food"?(()=>{ const b=dqBest(n), m=[10,10,15,20][b||1]; return '<div class="iRow">'+(b>1?'<b style="color:#e0a000">'+starS(b)+'</b> ':'')+'먹으면 🍀 lucky '+m+'분 · 팔면 재료보다 비싸요'+(b>1?' (별이 많을수록 더)':'')+'</div>'; })():'')+'<div class="iBtns">'+btns.join("")+'</div>'; }
+    +(uses.length?'<div class="iRow">🛠 '+uses.join(' · ')+'</div>':'')+(c==="food"?(MAT[n]&&MAT[n].burnt?'<div class="iRow">🔥 탄 요리 — 먹어도 🍀 없어요 · 팔면 🪙1 · 다음엔 빨간 칸을 피해요</div>':'')+(MAT[n]&&MAT[n].burnt?'':(()=>{ const b=dqBest(n), m=[10,10,15,20][b||1]; return '<div class="iRow">'+(b>1?'<b style="color:#e0a000">'+starS(b)+'</b> ':'')+'먹으면 🍀 lucky '+m+'분 · 팔면 재료보다 비싸요'+(b>1?' (별이 많을수록 더)':'')+'</div>'; })()):'')+'<div class="iBtns">'+btns.join("")+'</div>'; }
 function openBag(){ if(F.st!=="idle") return; drawBagP(); $("bagP").classList.add("on"); }
 $("bagTabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; bagTab=b.dataset.tab; drawBagP(); });
 $("bagGrid").addEventListener("click", e=>{ const b=e.target.closest("[data-slot]"); if(!b) return; bagSel=b.dataset.slot; try{ navigator.vibrate&&navigator.vibrate(8); }catch(er){} drawBagP(); });
@@ -3818,6 +3827,8 @@ function todaySp(){ const L=FISH.filter(f=>{ const S=SPEC[f.en]||{}; return !S.j
 function rush(t){ const ms=t==null?now():t; if(rushForce>ms) return {st:rushForce-5*60e3, en:rushForce}; const h=hourIx(ms); if(hashf("rush|"+h)>0.4) return null;
   const st=h*3600e3-9*3600e3+Math.floor(hashf("rushm|"+h)*52)*60e3, en=st+5*60e3; return ms>=st && ms<en ? {st, en} : null; }
 const kMon=()=>new Date(now()+9*3600e3).getUTCMonth()+1;   /* (v570) 계절 생물 */
+/* (v747b) 계절 (한국 시간 · town-fac season() 과 같은 규칙) — ?season=winter 로 미리 보기 · 12~2월 = 겨울 */
+function hySeason(){ try{ const s=new URLSearchParams(location.search).get("season"); if(s) return s; }catch(e){} const m=kMon(); return m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter"; }
 function canAppear(f){ const S=SPEC[f.en]||{}; if(S.mon && S.mon.indexOf(kMon())<0) return false; if(S.ev) return !!rush(); if(S.t && S.t.indexOf(tod())<0) return false; return true; }
 /* (v580) 사용자: 「개인 연못에는 작은 물고기만 나오게 · 그래야 다 같이 낚시하러 다니지」 — 마당 연못 = 작은 것(40cm 이하)·잡동사니만 · 큰 것·귀한 것(보물·반지·왕관·열쇠)·황금 물고기 떼는 마을 호수에서 */
 const POND_JUNK_MAX=1;
@@ -4100,7 +4111,8 @@ function fitFor(f){ let lo=1.5, hi=120; for(let k=0;k<22;k++){ const d=(lo+hi)/2
 function updCam(dt){ const f=focus(), d=fitFor(f); const k=camSnap?1:Math.min(1,dt*5);
   const moving = camC.distanceTo(f.c)>0.004 || Math.abs(camD-d)>0.01 || Math.abs(camPitch-f.pitch)>0.002;
   camC.lerp(f.c,k); camD+=(d-camD)*k; camPitch+=(f.pitch-camPitch)*k; camSnap=false; setCam(camC, camD, camPitch);
-  try{ TOON.near(PL.isle && place===PL.isle && !(window.MG && MG.on) && !avOpen ? Math.max(0, Math.min(3.4, camD-2.6)) : 0); }catch(e){}   /* (v687) 나(카메라 목표)에서 2.6 앞까지만 — 내 캐릭터는 안 비침 */
+  try{ TOON.near(PL.isle && place===PL.isle && !(window.MG && MG.on) && !avOpen ? Math.max(0, Math.min(3.4, camD-2.6)) : 0); }catch(e){}
+  try{ TOON.snow(PL.isle && place===PL.isle && ISLE.snowOn() ? 1 : 0); }catch(e){}   /* (v747b) ❄️ 눈은 섬에서만 (집 안·놀이에선 같은 재질이라도 안 보임) */   /* (v687) 나(카메라 목표)에서 2.6 앞까지만 — 내 캐릭터는 안 비침 */
   const cx=Math.sin(yaw), cz=Math.cos(yaw); walls.forEach(w=>{ const n=w.userData.normal; w.visible=(n[0]*cx+n[1]*cz)>0; });
   return moving; }
 function placeCamera(){ camSnap=true; updCam(0); dirty=true; }

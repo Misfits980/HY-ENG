@@ -4,13 +4,16 @@
    ① 손맛 놀이 — (재료 듣기 「Put in the X!」 최대 2) → 영어 동사 단계(Chop · Fry · Stir · Flip · Mix · Bake · 읽어 줌) → ★1~3 (실패는 없음 · 늦거나 타면 별이 적음)
       재료는 끝까지 한 뒤에만 씀 (중간에 닫으면 그대로) · 처음 만든 요리 = 📖 요리 도감 + 🪙 10
    ② Rosa 식당 (가게 거리 8번째 자리) — 하루 주문 3개 (이웃이 ★ 몇 개 이상 요리를 부탁) · 들어주면 🪙 + 선물 + Rosa ❤️ · ❤️3 = 🍱 eel rice bowl 배움
-   ③ 🍄 줍기 — 호수 섬 버섯 · 벌집(꿀) · 밤나무(가을) · 자리마다 하루 한 번 */
+   ③ 🍄 줍기 — 호수 섬 버섯 · 벌집(꿀) · 밤나무(가을) · 자리마다 하루 한 번
+   (v747b) 사용자: 「요리를 못하면 탄 요리가 나와야지 · 그리고 감탄사도 나오고」
+   → 불 쓰는 단계(Fry 빨간 칸 오래 · Bake 빨간 칸에서 멈춤/넘김 · Flip 두 번 다 놓침)에서 타면 🔥 탄 요리(burnt food · 재료는 씀 · 먹어도 🍀 없음 · 🪙1)
+   → 단계가 끝날 때마다 영어 감탄사 말풍선 + 읽어 줌 (Wow! · Nice! · Oops! · Oh no! …) · 완성 = Wow!/Yummy!/Okay! · 먹으면 Yummy! · 탄 것 Yuck! */
 const COOKX=(()=>{
   const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const RM=(()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
   const VB={chop:["Chop!","톡톡 눌러서 썰어요","🔪"], fry:["Fry!","초록 칸에서 꾹 누르고 있어요","🍳"], stir:["Stir!","냄비 안을 빙글빙글 돌려요","🥄"], flip:["Flip!","초록 칸에 왔을 때 톡!","🥞"], mix:["Mix!","빠르게 톡톡톡 저어요","🥣"], bake:["Bake!","초록 칸에 왔을 때 멈춰요","🔥"]};
   const sayS=t=>{ try{ say(t); }catch(e){} }, snd=k=>{ try{ SND[k](); }catch(e){} }, cap=s=>s[0].toUpperCase()+s.slice(1);
-  const icOf=n=>n==="🐟" ? "🐟" : (typeof FISH_BY!=="undefined" && FISH_BY[n]) ? fishE(FISH_BY[n]) : matE(n);
+  const icOf=n=>n==="🐟" ? "🐟" : (typeof FISH_BY!=="undefined" && FISH_BY[n]) ? fishE(FISH_BY[n]) : matE2(n);
   const enOf=n=>n==="🐟" ? "fish" : n;
   /* ── 모양 ── */
   const st=document.createElement("style"); st.textContent=`
@@ -57,7 +60,7 @@ const COOKX=(()=>{
 .hold{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);appearance:none;border:3px solid #3b2433;border-radius:999px;background:linear-gradient(180deg,#ffe58f,#ffb21f);font:900 18px var(--kr);padding:4px 26px;box-shadow:0 4px 0 #3b2433;color:#5a3000;cursor:pointer;touch-action:none}
 .hold.dn{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #3b2433}
 .cprog{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:150px;height:12px;border-radius:8px;background:#f2e2c4;border:2px solid #3b2433;overflow:hidden} .cprog b{display:block;height:100%;width:0;background:#3fae5a}
-.gauge{position:absolute;left:18px;right:18px;bottom:64px;height:28px;border-radius:14px;border:3px solid #3b2433;background:linear-gradient(90deg,#f2e2c4 0 39%,#ffe58f 39% 42%,#7fd36a 42% 58%,#ffe58f 58% 61%,#f2e2c4 61%)}
+.gauge{position:absolute;left:18px;right:18px;bottom:64px;height:28px;border-radius:14px;border:3px solid #3b2433;background:linear-gradient(90deg,#f2e2c4 0 36%,#ffe58f 36% 41%,#7fd36a 41% 59%,#ffe58f 59% 64%,#f2e2c4 64%)}
 .gauge.bk{background:linear-gradient(90deg,#f2e2c4 0 58%,#ffe58f 58% 62%,#7fd36a 62% 82%,#ffe58f 82% 86%,#ff7a59 86%)}
 .gauge i{position:absolute;top:-9px;width:8px;height:40px;margin-left:-4px;background:#3b2433;border-radius:4px;left:0}
 .bigT{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);appearance:none;border:3px solid #3b2433;border-radius:999px;background:linear-gradient(180deg,#ffe58f,#ffb21f);font:900 20px var(--en);padding:6px 34px;box-shadow:0 4px 0 #3b2433;color:#5a3000;cursor:pointer}
@@ -104,8 +107,19 @@ const COOKX=(()=>{
 .rsFt{font-size:14px;color:#8a6a4a;margin:4px 0 10px}
 .rsGo{width:100%;appearance:none;min-height:54px;border-radius:999px;border:3px solid #3b2433;background:linear-gradient(180deg,#ffe58f,#ffb21f);font:900 18px var(--kr);cursor:pointer;box-shadow:0 4px 0 #3b2433;color:#5a3000}
 .rsGo:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2433}
+.ckCheer{position:absolute;left:50%;top:44%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;background:#fffdf7;border:3.5px solid #3b2433;border-radius:26px;box-shadow:0 5px 0 #3b2433;padding:10px 22px 8px;text-align:center;animation:ckCh .85s cubic-bezier(.34,1.56,.64,1) both;white-space:nowrap}
+.ckCheer b{display:block;font:900 44px/1.05 var(--en);color:#2e7a2c} .ckCheer small{display:block;font-size:15px;color:#8a6a4a;margin-top:2px}
+.ckCheer.mid b{color:#2f86e0} .ckCheer.low b{color:#e08a00} .ckCheer.bad b{color:#d9483a}
+.ckCheer::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-10px;border:10px solid transparent;border-top-color:#3b2433;border-bottom:0}
+@keyframes ckCh{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+.ckBurn{display:inline-block;filter:brightness(.28) sepia(.7) saturate(.6)} .pan.burn .fl,.oven .w.burn{filter:brightness(.25) sepia(.8)}
+.ckSmoke{position:absolute;pointer-events:none;font-size:34px;opacity:0;animation:ckSm 1.6s ease-out infinite}
+@keyframes ckSm{0%{opacity:0;transform:translate(-50%,0) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(-50%,-80px) scale(1.5)}}
+.ckWow{font:900 30px var(--en);color:#e0a000;text-shadow:0 2px 0 #fff;margin-top:2px} .ckWow small{font:700 14px var(--kr);color:#8a6a4a;margin-left:6px}
+.ckDone.burnt .ckTitle{color:#d9483a} .ckDone.burnt .ckWow{color:#d9483a}
+.ckBtns .toss{background:#f2e2c4} .ckBtns .again{background:linear-gradient(180deg,#9ff08a,#3fae5a);color:#fff;text-shadow:0 1px 0 #2e7a2c}
 @media (min-width:600px) and (min-height:760px){ .ckC{width:460px} .ckStage{height:300px} .ckVerb b{font-size:60px} .ckIng{font-size:66px} }
-@media (prefers-reduced-motion: reduce){ .ckIng.tg::after,.pan.sz .fl,.ckDone .big,.ckStars span.on,.ckOpts button.r,.ckOpts button.w{animation:none!important} .cake{transition:none} }`;
+@media (prefers-reduced-motion: reduce){ .ckCheer{animation:none} .ckSmoke{animation:none;opacity:.6} .ckIng.tg::after,.pan.sz .fl,.ckDone .big,.ckStars span.on,.ckOpts button.r,.ckOpts button.w{animation:none!important} .cake{transition:none} }`;
   document.head.appendChild(st);
   const box=document.createElement("div"); box.id="ckX"; box.innerHTML='<div class="ckC" id="ckC"></div>'; document.body.appendChild(box);
   const rbox=document.createElement("div"); rbox.id="rsX"; rbox.innerHTML='<div class="ckC rsC" id="rsC"></div>'; document.body.appendChild(rbox);
@@ -115,6 +129,13 @@ const COOKX=(()=>{
   function pop(stage, x, y, t){ const p=document.createElement("div"); p.className="ckPop"; p.style.left=x+"px"; p.style.top=y+"px"; p.textContent=t; stage.appendChild(p); setTimeout(()=>p.remove(), 650); }
   function spark(el, n){ if(RM) return; const r=el.getBoundingClientRect(), c=$("ckC").getBoundingClientRect(); for(let i=0;i<(n||6);i++){ const s=document.createElement("div"); s.className="ckSpark"; s.textContent=["✨","⭐","💛"][i%3]; const a=i/(n||6)*6.28;
       s.style.left=(r.left-c.left+r.width/2-10)+"px"; s.style.top=(r.top-c.top+r.height/2-12)+"px"; s.style.setProperty("--dx", Math.cos(a)*70+"px"); s.style.setProperty("--dy", Math.sin(a)*60+"px"); $("ckC").appendChild(s); setTimeout(()=>s.remove(), 850); } }
+  /* ── 🗣 감탄사 — 단계가 끝나면 말풍선 + 읽어 줌 (점수에 따라) ── */
+  const CH={top:[["Wow!","우와!"],["Awesome!","멋져!"],["Perfect!","완벽해!"],["Super!","최고야!"]], mid:[["Nice!","좋아!"],["Good job!","잘했어!"],["Great!","훌륭해!"]], low:[["Oops!","앗!"],["Uh-oh!","어어!"],["Okay!","괜찮아!"]], bad:[["Oh no!","이런!"]]};
+  let chI=0;
+  function cheer(sc, brn){ const k=brn?"bad":sc>=.82?"top":sc>=.55?"mid":"low", L=CH[k], w=L[(chI++)%L.length], C=$("ckC"); if(!C) return w;
+    const b=document.createElement("div"); b.className="ckCheer "+k; b.innerHTML='<b>'+w[0]+'</b><small>'+w[1]+'</small>'; C.appendChild(b); setTimeout(()=>b.remove(), 860);
+    sayS(w[0]); try{ if(!brn && k!=="low") SND.sparkle(); }catch(_){} return w; }
+  function smoke(el, n){ for(let i=0;i<(n||3);i++){ const s=document.createElement("span"); s.className="ckSmoke"; s.textContent="💨"; s.style.left=(30+i*20)+"%"; s.style.top="30%"; s.style.animationDelay=(i*.35)+"s"; el.appendChild(s); } }
   /* ── 화면 틀 ── */
   function frame(title, cls, hint, sayT){ const C=$("ckC"), e=MAT[R.id].e;
     C.innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(R.id)+'</span><button class="ckX" id="ckQ" aria-label="그만하기">✕</button></div>'
@@ -175,7 +196,8 @@ const COOKX=(()=>{
     const loop=now=>{ if(!alive(t) || fin) return; const dt=Math.min(.05,(now-last)/1000); last=now;
       h=Math.max(0, Math.min(1, h+(hold?.5:-.38)*dt)); const ht=$("ckHt"); if(ht) ht.style.left=(h*100)+"%";
       const green=h>=.45 && h<=.75, red=h>.75; $("ckPan").classList.toggle("sz", green||red);
-      if(green){ pg+=dt/2.4; if(now-lastPop>700){ lastPop=now; snd("nib"); } } if(red){ burn+=dt; pg+=dt/4; if(now-lastPop>500){ lastPop=now; const r=stage.getBoundingClientRect(); pop(stage, r.width*.8, r.height*.55, "Too hot!"); } }
+      if(green){ pg+=dt/2.4; if(now-lastPop>700){ lastPop=now; snd("nib"); } } if(red){ burn+=dt; pg+=dt/4; if(now-lastPop>500){ lastPop=now; const r=stage.getBoundingClientRect(); pop(stage, r.width*.8, r.height*.55, burn>.8?"Burning!":"Too hot!"); try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} } }
+      if(burn>=1.6){ fin=true; hold=false; const pn=$("ckPan"); if(pn){ pn.classList.add("burn"); pn.classList.remove("sz"); smoke(pn,3); } snd("snap"); setTimeout(()=>{ if(alive(t)) done(.15, true); }, 1100); return; }   /* (v747b) 빨간 칸에 1.6초 = 🔥 탐 */
       const pb=$("ckPg"); if(pb) pb.style.width=Math.min(100,pg*100)+"%";
       if(pg>=1){ fin=true; hold=false; const sec=(now-t0)/1000, sc=Math.max(.35, Math.min(1, 1-Math.min(.55, burn*.45)-Math.max(0,(sec-5)/14))); snd("win"); spark(stage,6); setTimeout(()=>{ if(alive(t)) done(sc); }, 450); return; }
       raf=requestAnimationFrame(loop); };
@@ -183,48 +205,70 @@ const COOKX=(()=>{
   /* ── 5 Flip — 바늘이 초록 칸에 오면 톡 (2번) ── */
   function stFlip(done){ const t=tok, stage=frame(VB.flip[0], "flip", VB.flip[1], "flip"); const e=MAT[R.id].e;
     stage.innerHTML='<div class="pan" style="top:44%"></div><div class="cake" id="ckCk">'+e+'</div><div class="gauge"><i id="ckNd"></i></div><button class="bigT" id="ckT">Flip!</button>';
-    const N=2; let k=0, sc=0, p=0, last=performance.now(), wait=0, rot=0; dots(N,0);
-    const loop=now=>{ if(!alive(t)) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(wait<=0){ p+=dt/1.5; } else wait-=dt; const x=.5-.5*Math.cos(p*Math.PI*2); const nd=$("ckNd"); if(nd) nd.style.left=(x*100)+"%"; raf=requestAnimationFrame(loop); };
+    const N=2; let k=0, sc=0, p=0, last=performance.now(), wait=0, rot=0, miss2=0; dots(N,0);
+    const loop=now=>{ if(!alive(t)) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(wait<=0){ p+=dt/2; } else wait-=dt;   /* (v747b) 두 번 다 놓치면 타니까 — 바늘 조금 느리게 · 초록 칸 넓게 */ const x=.5-.5*Math.cos(p*Math.PI*2); const nd=$("ckNd"); if(nd) nd.style.left=(x*100)+"%"; raf=requestAnimationFrame(loop); };
     raf=requestAnimationFrame(loop);
-    $("ckT").onclick=()=>{ if(!alive(t) || wait>0 || k>=N) return; const x=.5-.5*Math.cos(p*Math.PI*2), d=Math.abs(x-.5), s=d<=.08?1:d<=.11?.65:.3; sc+=s; k++; wait=.55; dots(N,k);
+    $("ckT").onclick=()=>{ if(!alive(t) || wait>0 || k>=N) return; const x=.5-.5*Math.cos(p*Math.PI*2), d=Math.abs(x-.5), s=d<=.09?1:d<=.14?.65:.3; sc+=s; k++; wait=.55; dots(N,k);
       const ck=$("ckCk"); rot+=360; if(ck && !RM) ck.style.transform="translate(-50%,-50%) translateY(-60px) rotate("+rot+"deg)"; setTimeout(()=>{ if(ck) ck.style.transform="translate(-50%,-50%) rotate("+rot+"deg)"; }, 260);
       const r=stage.getBoundingClientRect(); pop(stage, r.width/2, r.height*.25, s>=1?"Perfect!":s>.5?"Good!":"Oops!"); snd(s>=1?"pop":"click"); try{ navigator.vibrate&&navigator.vibrate(10); }catch(_){}
-      if(k>=N){ setTimeout(()=>{ if(!alive(t)) return; snd("win"); spark(stage,6); setTimeout(()=>{ if(alive(t)) done(Math.max(.35, sc/N)); }, 300); }, 500); } }; }
+      if(s<.5) miss2++;
+      if(k>=N){ const brn=miss2>=N; setTimeout(()=>{ if(!alive(t)) return; if(brn){ const ck=$("ckCk"); if(ck){ ck.classList.add("ckBurn"); smoke(stage,3); } snd("snap"); setTimeout(()=>{ if(alive(t)) done(.15, true); }, 900); return; }   /* (v747b) 두 번 다 놓침 = 한쪽만 익어 탐 */
+        snd("win"); spark(stage,6); setTimeout(()=>{ if(alive(t)) done(Math.max(.35, sc/N)); }, 300); }, 500); } }; }
   /* ── 6 Bake — 오븐 온도가 올라감 · 초록 칸에서 멈춰! ── */
   function stBake(done){ const t=tok, stage=frame(VB.bake[0], "bake", VB.bake[1], "bake"); const e=MAT[R.id].e;
     stage.innerHTML='<div class="oven"><div class="w" id="ckOv">'+e+'</div></div><div class="gauge bk"><i id="ckNd"></i></div><button class="bigT" id="ckT">Stop!</button>';
     let x=0, last=performance.now(), fin=false; dots(0,0);
-    const end=s=>{ fin=true; const r=stage.getBoundingClientRect(); pop(stage, r.width/2, r.height*.2, s>=1?"Perfect!":s>.5?"Good!":"Oops!"); snd(s>=1?"pop":"click"); setTimeout(()=>{ if(!alive(t)) return; snd("win"); spark(stage,6); setTimeout(()=>{ if(alive(t)) done(s); }, 300); }, 450); };
+    const end=(s,brn)=>{ fin=true; const r=stage.getBoundingClientRect(); pop(stage, r.width/2, r.height*.2, brn?"Burnt!":s>=1?"Perfect!":s>.5?"Good!":"Oops!"); snd(brn?"snap":s>=1?"pop":"click");
+      if(brn){ const ov=$("ckOv"); if(ov){ ov.classList.add("burn"); ov.style.background="#2a120c"; smoke(ov.parentNode,3); } setTimeout(()=>{ if(alive(t)) done(.15, true); }, 1100); return; }   /* (v747b) 빨간 칸 = 🔥 탐 */
+      setTimeout(()=>{ if(!alive(t)) return; snd("win"); spark(stage,6); setTimeout(()=>{ if(alive(t)) done(s); }, 300); }, 450); };
     const loop=now=>{ if(!alive(t) || fin) return; const dt=Math.min(.05,(now-last)/1000); last=now; x+=dt/(x<.55?2.0:3.2); const nd=$("ckNd"); if(nd) nd.style.left=Math.min(100,x*100)+"%";
-      const ov=$("ckOv"); if(ov) ov.style.background=x<.62?"#3b2433":x<.86?"#c2571a":"#7a1a10"; if(x>=1){ end(.35); return; } raf=requestAnimationFrame(loop); };
+      const ov=$("ckOv"); if(ov) ov.style.background=x<.62?"#3b2433":x<.86?"#c2571a":"#7a1a10"; if(x>=1){ end(.15, true); return; } raf=requestAnimationFrame(loop); };
     raf=requestAnimationFrame(loop);
-    $("ckT").onclick=()=>{ if(!alive(t) || fin) return; const d=x>=.62 && x<=.82 ? 0 : Math.min(Math.abs(x-.62), Math.abs(x-.82)); end(d===0?1:d<=.04?.65:.35); }; }
+    $("ckT").onclick=()=>{ if(!alive(t) || fin) return; if(x>.86){ end(.15, true); return; } const d=x>=.62 && x<=.82 ? 0 : Math.min(Math.abs(x-.62), Math.abs(x-.82)); end(d===0?1:d<=.04?.65:.35); }; }
   const RUN={chop:stChop, mix:stMix, stir:stStir, fry:stFry, flip:stFlip, bake:stBake};
   /* ── 놀이 시작 ── */
-  function play(r){ if(!r) return; tok++; R=r; si=0; scores=[]; lm=0;
+  let burnt=false;
+  function play(r){ if(!r) return; tok++; R=r; si=0; scores=[]; lm=0; burnt=false;
     const ear=Object.keys(r.need).filter(n=>n!=="🐟" && n!=="salt").slice(0,2);
     steps=ear.map(n=>({k:"put", n})).concat((r.v||["mix"]).map(v=>({k:v})));
     box.classList.add("on"); next(); }
   function next(){ if(!box.classList.contains("on")) return; const s=steps[si]; if(!s){ finish(); return; }
-    const done=sc=>{ if(s.k!=="put") scores.push(sc); si++; next(); };
+    const t=tok, done=(sc, brn)=>{ if(!alive(t)) return; if(s.k==="put"){ si++; next(); return; } scores.push(sc); if(brn) burnt=true;
+      cheer(sc, brn); setTimeout(()=>{ if(!alive(t)) return; si++; if(burnt){ finish(); return; } next(); }, 850); };   /* (v747b) 감탄사 1초 · 타면 바로 끝 */
     if(s.k==="put") stPut(s.n, done); else RUN[s.k](done); }
   function stars(){ const av=scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : .7, v=av-Math.min(.3, lm*.08); return v>=.8?3:v>=.5?2:1; }
   function finish(){ const t=tok, sN=stars(), id=R.id, e=MAT[id].e; let ok=false;
+    if(burnt){ burntDone(); return; }
     make.st=sN; make.quiet=1; try{ ok=make("cook", id); }finally{ make.st=0; make.quiet=0; }
     if(!ok){ close(false); return; }
     const cd=store("hyeng_proto_cookdex")||{}, first=!cd[id]; cd[id]={n:((cd[id]||{}).n|0)+1, b:Math.max(sN, (cd[id]||{}).b|0)}; store("hyeng_proto_cookdex", cd);
     let bonus=0; if(first){ bonus=10; try{ TECO.addCoin(bonus); }catch(_){} }
-    const nDex=COOK.filter(x=>cd[x.id]).length, title=(sN===3?"Perfect ":sN===2?"Good ":"Nice ")+id+"!", mins=[10,10,15,20][sN];
+    const nDex=COOK.filter(x=>cd[x.id]).length, title=(sN===3?"Perfect ":sN===2?"Good ":"Nice ")+id+"!", mins=[10,10,15,20][sN], wow=[null,["Okay!","괜찮아!"],["Yummy!","냠냠 맛있겠다!"],["Wow!","우와!"]][sN];
     try{ emote(hero,"😋"); }catch(_){}
     $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone"><div class="big" id="ckBig">'+e+'</div>'
-      +'<div class="ckStars">'+[1,2,3].map(i=>'<span class="'+(i<=sN?'on':'')+'" style="animation-delay:'+(.25+i*.18)+'s">★</span>').join("")+'</div><div class="ckTitle">'+esc(title)+'</div>'
+      +'<div class="ckWow">'+wow[0]+'<small>'+wow[1]+'</small></div><div class="ckStars">'+[1,2,3].map(i=>'<span class="'+(i<=sN?'on':'')+'" style="animation-delay:'+(.25+i*.18)+'s">★</span>').join("")+'</div><div class="ckTitle">'+esc(title)+'</div>'
       +'<div class="ckList">😋 먹으면 🍀 lucky <b>'+mins+'분</b><br>🪙 팔면 약 <b>'+matP(id)+'</b> (★ 많을수록 비싸요)'+(sN<3?'<br><small style="color:#8a6a4a">💡 빠르고 정확하게 하면 ★★★</small>':'')+'</div>'
       +(first?'<div class="ckNew">📖 새 요리! 요리 도감 <b>'+nDex+' / '+COOK.length+'</b> · 첫 요리 🪙 +'+bonus+'</div>':'')
       +'<div class="ckBtns"><button class="eat" id="ckEat">😋 먹기</button><button class="bag" id="ckBag">🎒 가방에</button></div></div>';
-    sayS(title); try{ SND[sN===3?"big":"win"](); }catch(_){} setTimeout(()=>{ const b=$("ckBig"); if(b && alive(t)) spark(b, sN*3); }, 600);
+    sayS(wow[0]+" "+title); try{ SND[sN===3?"big":"win"](); }catch(_){} setTimeout(()=>{ const b=$("ckBig"); if(b && alive(t)) spark(b, sN*3); }, 600);
     $("ckQ").onclick=$("ckBag").onclick=()=>{ close(false); toast(e+" <b>"+esc(id)+"</b> "+starS(sN)+" → 🎒", 1600); };
     $("ckEat").onclick=()=>{ close(false); try{ eatFood(id); }catch(_){} };
     try{ if(window.ISLE && ISLE.ON && place===PL.isle) tEv("cook_isle"); }catch(_){} }
+  /* 🔥 탄 요리 — 재료는 쓰고 「burnt food」 하나 · 도감·첫 요리 🪙·할 일은 안 셈 */
+  function burntDone(){ const id=R.id, e=MAT[id].e; let ok=false;
+    make.burnt=1; make.quiet=1; try{ ok=make("cook", id); }finally{ make.burnt=0; make.quiet=0; }
+    if(!ok){ close(false); return; }
+    try{ emote(hero,"😵"); }catch(_){} try{ const cd=store("hyeng_proto_cookdex")||{}; cd._burnt=(cd._burnt|0)+1; store("hyeng_proto_cookdex", cd); }catch(_){}
+    const again=canMake(R);
+    $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone burnt"><div class="big" id="ckBigB" style="position:relative"><span class="ckBurn">'+e+'</span></div>'
+      +'<div class="ckWow">Oh no!<small>이런!</small></div><div class="ckTitle">Burnt '+esc(id)+'!</div>'
+      +'<div class="ckList">🔥 너무 오래 익혀서 <b>탔어요</b> — 재료는 썼어요<br>'+icOf("burnt food")+' <b>burnt food</b> 가 나왔어요 (먹어도 🍀 없어요 · 팔면 🪙1)<br><small style="color:#8a6a4a">💡 Fry · Bake 는 빨간 칸을 피하고 · Flip 은 초록 칸에서 톡!</small></div>'
+      +'<div class="ckBtns">'+(again?'<button class="again" id="ckAgain">🔁 다시</button>':'')+'<button class="toss" id="ckToss">🗑 버리기</button><button class="bag" id="ckBag">🎒 가방에</button></div></div>';
+    const bb=$("ckBigB"); if(bb) smoke(bb, 3);
+    sayS("Oh no! Burnt "+id+"!"); try{ SND.snap(); }catch(_){}
+    $("ckQ").onclick=$("ckBag").onclick=()=>{ close(false); toast(icOf("burnt food")+" burnt food → 🎒", 1500); };
+    $("ckToss").onclick=()=>{ try{ if(has("burnt food",1)) addMat("burnt food",-1); }catch(_){} close(false); toast("🗑 탄 요리를 버렸어요", 1400); };
+    const ag=$("ckAgain"); if(ag) ag.onclick=()=>{ try{ if(typeof cookFits==="function" && !cookFits(R, R.id)){ fullMsg(); return; } }catch(_){} play(R); }; }
   /* ═════════ 🍳 Rosa 식당 — 하루 주문 3개 ═════════ */
   const WHO=[["Tom","🧒"],["Lily","👧"],["Finn","🧔"],["Sam","👦"],["Joe","👴"],["Mia","👩"],["Leo","🧑"],["Max","🧰"]];
   const GIFT=[["bait",3,"🪱"],["rice seeds",2],["onion seeds",2],["cabbage seeds",1],["chili seeds",2],["bean seeds",2],["egg",2],["milk",2],["honey",1],["cucumber seeds",2]];
@@ -268,6 +312,6 @@ const COOKX=(()=>{
     if(typeof canAdd==="function" && !canAdd(k, F.n)){ fullMsg(); return; }
     s.got[k]=1; store("hyeng_proto_forage", s); addMat(k, F.n); try{ act("reel"); emote(hero, F.ic); SND.pop(); }catch(_){} sayS(F.en);
     toast(F.ic+" <b>"+F.en+"</b> +"+F.n+" → 🎒<br><small>요리 재료예요 · 내일 또 생겨요</small>", 2000); try{ tEv("forage"); }catch(_){} try{ if(window.ISLE && ISLE.fgDraw) ISLE.fgDraw(); }catch(_){} }
-  return {play, close, openRest, drawRest, orders, give, forage, fgReady, FG, stars:()=>stars(), _s:()=>({steps, si, scores, lm, R})};
+  return {play, close, openRest, drawRest, orders, give, forage, fgReady, FG, cheer, stars:()=>stars(), _s:()=>({steps, si, scores, lm, R, burnt})};
 })();
 window.COOKX=COOKX;

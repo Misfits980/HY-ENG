@@ -51,7 +51,7 @@ const ISLE=(()=>{
         for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(e.m); P[(ov+i)*3]=v.x; P[(ov+i)*3+1]=v.y; P[(ov+i)*3+2]=v.z; v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize(); Nn[(ov+i)*3]=v.x; Nn[(ov+i)*3+1]=v.y; Nn[(ov+i)*3+2]=v.z; }
         const n=ix ? ix.count : pa.count; for(let i=0;i<n;i++) I[oi+i]=(ix ? ix.getX(i) : i)+ov; ov+=pa.count; oi+=n; });
       const geo=new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(P,3)); geo.setAttribute("normal", new THREE.BufferAttribute(Nn,3)); geo.setIndex(new THREE.BufferAttribute(I,1)); geo.computeBoundingSphere();
-      let mat=MC(col); if(flat){ mat=mat.clone(); mat.polygonOffset=true; mat.polygonOffsetFactor=-1; mat.polygonOffsetUnits=-4; }   /* (v572) 사용자 사진: 땅에 초록 줄무늬(깊이 겹침) — 바닥에 붙은 판(길·패드)은 땅보다 앞으로 */
+      let mat=MC(col); if(flat){ mat=mat.clone(); delete mat.userData.snow; delete mat.userData.toon; mat.polygonOffset=true; mat.polygonOffsetFactor=-1; mat.polygonOffsetUnits=-4; }   /* (v572) 사용자 사진: 땅에 초록 줄무늬(깊이 겹침) — 바닥에 붙은 판(길·패드)은 땅보다 앞으로 */
       const m=new THREE.Mesh(geo, mat); m.castShadow=!flat; m.receiveShadow=true; G.add(m); delete pbag[key]; }); }
   const GEO={};   // 같은 모양은 한 번만 만듦
   const geo_=(k,f)=>GEO[k]||(GEO[k]=f());
@@ -69,7 +69,10 @@ const ISLE=(()=>{
       const wg=new THREE.RingGeometry(0,1,48,6), wp=wg.attributes.position, wc=new Float32Array(wp.count*3), C0=new THREE.Color(0x2c7fc0).convertSRGBToLinear(), C1=new THREE.Color(0x4fb6e4).convertSRGBToLinear(), C2=new THREE.Color(0x8fe3e6).convertSRGBToLinear(), cc=new THREE.Color();
       for(let i=0;i<wp.count;i++){ const r=Math.hypot(wp.getX(i),wp.getY(i)); if(r<.6) cc.copy(C0).lerp(C1, r/.6); else cc.copy(C1).lerp(C2, Math.min(1,(r-.6)/.4)); wc[i*3]=cc.r; wc[i*3+1]=cc.g; wc[i*3+2]=cc.b; }
       wg.setAttribute("color", new THREE.BufferAttribute(wc,3));
-      const w=new THREE.Mesh(wg, new THREE.MeshStandardMaterial({color:0xffffff, vertexColors:true, roughness:.25})); w.rotation.x=-Math.PI/2; w.scale.set(ax,az,1); w.position.set(hx+OX,-.2,hz+OZ); G.add(w);
+      const w=new THREE.Mesh(wg, new THREE.MeshStandardMaterial({color:0xffffff, vertexColors:true, roughness:.25})); w.material.userData.noSnow=1; w.rotation.x=-Math.PI/2; w.scale.set(ax,az,1); w.position.set(hx+OX,-.2,hz+OZ); G.add(w);
+      /* (v747b) ❄️ 겨울 = 물가 둘레 살얼음 (가운데는 물 그대로 — 낚시 됨) · snowApply 가 켬 */
+      { const IM=new THREE.MeshStandardMaterial({color:LIN(0xf2f9ff), roughness:.25}), IE=new THREE.MeshStandardMaterial({color:LIN(0x9fd0ee), roughness:.25}); IM.userData.noSnow=IE.userData.noSnow=1;   /* 낚시 찌·그림자 = 가운데 타원(.8) 안 → 얼음은 .8 바깥 */
+        [[.815,1.0,IM,-.186],[.8,.818,IE,-.185]].forEach(([r0,r1,mt,y])=>{ const ice=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48,1), mt); ice.rotation.x=-Math.PI/2; ice.scale.set(ax,az,1); ice.position.set(hx+OX,y,hz+OZ); ice.userData.ice=1; ice.visible=false; ice.raycast=()=>{}; ice.receiveShadow=true; G.add(ice); }); }
       const sd=new THREE.Mesh(new THREE.RingGeometry(.93,1.06,48), MC(0xe6d29a)); sd.rotation.x=-Math.PI/2; sd.scale.set(ax,az,1); sd.position.set(hx+OX,.012,hz+OZ); sd.receiveShadow=true; G.add(sd); });
     return I; }
   const water=(x,z)=>ISL.some(I=>I.holes.some(([hx,hz,ax,az])=>((x-hx)/ax)**2+((z-hz)/az)**2<=1.06));
@@ -78,7 +81,7 @@ const ISLE=(()=>{
   function strip(x1,z1,x2,z2,w,col){ const L=Math.hypot(x2-x1,z2-z1), a=Math.atan2(x2-x1,z2-z1); const p=new THREE.Mesh(new THREE.PlaneGeometry(w,L), MC(col||PATH)); p.rotation.set(-Math.PI/2,0,a); p.position.set((x1+x2)/2+OX,.01,(z1+z2)/2+OZ); p.material=poMat(col||PATH,-5); p.receiveShadow=true; G.add(p);
     [[x1,z1],[x2,z2]].forEach(([x,z])=>{ const c=new THREE.Mesh(new THREE.CircleGeometry(w/2,20), MC(col||PATH)); c.rotation.x=-Math.PI/2; c.position.set(x+OX,.011,z+OZ); c.receiveShadow=true; G.add(c); }); paved.push([x1,z1,x2,z2,w/2]); }
   /* (v575) 점검: 둥근 바닥(광장·캠퍼스·공원·OX·놀이터)이 멀리서 풀밭에 덮이고 줄무늬 — 판마다 polygonOffset · 겹치는 판은 lv 로 한 층 위 */
-  const POM={}; const poMat=(col,u)=>{ const k=col+"|"+u; if(POM[k]) return POM[k]; const m=MC(col).clone(); m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=u; return POM[k]=m; };
+  const POM={}; const poMat=(col,u)=>{ const k=col+"|"+u; if(POM[k]) return POM[k]; const m=MC(col).clone(); delete m.userData.snow; delete m.userData.toon; m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=u; return POM[k]=m; };
   function disc(x,z,r,col,lv){ lv=lv|0; const c=new THREE.Mesh(new THREE.CircleGeometry(r,40), poMat(col||STONE,-6-lv*4)); c.rotation.x=-Math.PI/2; c.position.set(x+OX,.013+lv*.006,z+OZ); c.receiveShadow=true; G.add(c);
     const e=new THREE.Mesh(new THREE.RingGeometry(r-.12,r,40), poMat(0xb9ac94,-8-lv*4)); e.rotation.x=-Math.PI/2; e.position.set(x+OX,.016+lv*.006,z+OZ); G.add(e); paved.push([x,z,r]); }
   const onPave=(x,z,m)=>paved.some(p=>{ if(p.length===3) return Math.hypot(x-p[0],z-p[1])<p[2]+(m||0); const [ax,az,bx,bz,w]=p, dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });
@@ -130,6 +133,7 @@ const ISLE=(()=>{
     const m=new THREE.Mesh(g, VCM); m.castShadow=true; m.receiveShadow=true; W.add(m); }
   /* (v550) 여러 조각 → 꼭짓점 색 한 덩어리 (그리기 1번) — [{g, col, m}] · m = Matrix4(없으면 그대로) */
   const VCM2=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.9});
+  const VCMF=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.85}); VCMF.userData.noSnow=1;
   function vcMerge(L, mat){ const parts=L.map(e=>{ let g=e.g.index ? e.g.toNonIndexed() : e.g.clone(); if(e.m) g.applyMatrix4(e.m); if(!g.attributes.normal) g.computeVertexNormals(); return [g, new THREE.Color(e.col).convertSRGBToLinear()]; });
     let n=0; parts.forEach(([g])=>n+=g.attributes.position.count); const P=new Float32Array(n*3), Nn=new Float32Array(n*3), Cc=new Float32Array(n*3); let o=0;
     parts.forEach(([g,c])=>{ const k=g.attributes.position.count; P.set(g.attributes.position.array.subarray(0,k*3), o*3); Nn.set(g.attributes.normal.array.subarray(0,k*3), o*3); for(let i=0;i<k;i++){ Cc[(o+i)*3]=c.r; Cc[(o+i)*3+1]=c.g; Cc[(o+i)*3+2]=c.b; } o+=k; g.dispose(); });
@@ -337,7 +341,7 @@ const ISLE=(()=>{
     for(let i=0;i<n;i++){ const [x,z]=fCell(F,i), P=new THREE.Group(); P.position.set(x+OX,0,z+OZ); P.rotation.y=F.face+Math.PI; root.add(P); try{ drawPlotIn(i, P); }catch(e){ console.warn("field", e); } }
     FLDME=new THREE.Group(); mergeByMat(root).forEach(m=>FLDME.add(m)); FLDME.userData.noFade=1; FLD.add(FLDME); fieldKey=fieldCode()+"|"+plotN; try{ dirty=true; }catch(e){} }
   function fieldsBuild(){ if(!MAP.fields) return; if(FLD){ G.remove(FLD); FLD.traverse(m=>{ if(m.isMesh && m.geometry) m.geometry.dispose(); }); FLDME=null; }
-    FLD=new THREE.Group(); FLD.userData.noFade=1; G.add(FLD); const own=fieldOwners(), mine=myFd(), C=MAP.fields, L=[], E=new THREE.Euler(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sv=new THREE.Vector3(1,1,1);
+    FLD=new THREE.Group(); FLD.userData.noFade=1; FLD.userData.noSnow=1; G.add(FLD);   /* (v747b) 밭 작물은 눈 안 덮음 */ const own=fieldOwners(), mine=myFd(), C=MAP.fields, L=[], E=new THREE.Euler(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sv=new THREE.Vector3(1,1,1);
     const put=(geo,col,x,y,z,ry,sx,sy,sz)=>{ E.set(0,ry||0,0); Q.setFromEuler(E); V.set(x+OX,y,z+OZ); Sv.set(sx||1,sy||1,sz||1); L.push({g:geo, col, m:new THREE.Matrix4().compose(V.clone(),Q.clone(),Sv.clone())}); };
     const BX=geo_("fbx",()=>new THREE.BoxGeometry(1,1,1)), SPh=geo_("fsp",()=>new THREE.SphereGeometry(.5,8,6)), CN=geo_("fcn",()=>new THREE.ConeGeometry(.5,1,6));
     SPOT.fields=[];
@@ -350,7 +354,7 @@ const ISLE=(()=>{
       if(ow){ const fc=ow.fc; for(let i=0;i<Math.min(fc.length, C.cols*C.rows);i++){ const ch=fc[i], [x,z]=fCell(F,i); put(BX,0x6e4a2e,x,.04,z,F.face,.84,.07,.84); if(ch===".") continue;
           if(ch==="1"){ put(SPh,0x5dbb63,x,.12,z,0,.16,.1,.2); continue; } const k=ch.toLowerCase(), ripe=ch!==k; put(CN,0x5dbb63,x,.2,z,0,.26,ripe?.3:.36,.26); if(ripe) put(SPh,FCOL[k]||0xff8a2a,x,.38,z,0,.3,.26,.3); } }
       const lp=at(0,D2+.6); SPOT.fields.push({id:F.id, me, n:ow?ow.n:"", p:[px+OX,1.5,pz+OZ], c:[F.x+OX,F.z+OZ], door:[Math.floor(lp[0]+OX), Math.floor(lp[1]+OZ)], empty:!ow && !me}); });
-    if(L.length){ const m=vcMerge(L, VCM); m.castShadow=false; FLD.add(m); }
+    if(L.length){ const m=vcMerge(L, VCMF); m.castShadow=false; FLD.add(m); }   /* (v747b) 집과 따로 (집 지붕 = 눈 · 친구 밭 작물 = 그대로) */
     myFieldDraw(); }
   function fieldAt(x,z){ if(!MAP.fields) return null; const C=MAP.fields; for(const F of C.slots){ const dx=x-OX-F.x, dz=z-OZ-F.z, c=Math.cos(F.face), si=Math.sin(F.face), u=dx*c-dz*si, v=dx*si+dz*c;
       if(Math.abs(u)<=C.cols*C.cell/2+.25 && Math.abs(v)<=C.rows*C.cell/2+.25){ const col=Math.max(0,Math.min(C.cols-1,Math.round(u/C.cell+(C.cols-1)/2))), row=Math.max(0,Math.min(C.rows-1,Math.round((C.rows-1)/2-v/C.cell))); return {F, i:row*C.cols+col}; } } return null; }
@@ -371,7 +375,7 @@ const ISLE=(()=>{
     claimField(F); return true; }
   function build(){
     if(G.userData.built) return; G.userData.built=1; SIGNS=[];
-    const sea=new THREE.Mesh(new THREE.CircleGeometry(400,48), new THREE.MeshStandardMaterial({color:LIN(0x6cc0dc), roughness:.35})); sea.rotation.x=-Math.PI/2; sea.position.set(OX,-0.76,OZ); sea.receiveShadow=true; G.add(sea); G.userData.sea=sea;
+    const sea=new THREE.Mesh(new THREE.CircleGeometry(400,48), new THREE.MeshStandardMaterial({color:LIN(0x6cc0dc), roughness:.35})); sea.material.userData.noSnow=1; sea.rotation.x=-Math.PI/2; sea.position.set(OX,-0.76,OZ); sea.receiveShadow=true; G.add(sea); G.userData.sea=sea;
     /* (v536) 사용자: "마을은 이쁘게 다시 만들어 줘야 해" → 하나로 이어진 큰 섬 (ISLE_MAP 설계도) — 광장 · 굽은 돌길 · 시장 거리 · 숲속 호수 · 언덕 학교 · 곶 타워 · 산 아래 광산 · 풍차 밭 · 공원 · 이름 있는 동네 길 */
     const LK=LKD, Sx=MAP.spots; const C=land(MAP.island.cx,MAP.island.cz,Math.max(MAP.island.ax,MAP.island.az),MAP.island.s,MAP.v5?[]:[LK],true);
     /* (v607~) 새 섬 5판 — 둘레 섬 · 다리 · 부서진 다리 */
@@ -900,9 +904,9 @@ const ISLE=(()=>{
     { const cells={}, CS=24; ISL.forEach(I=>{ for(let k=0;k<I.R*I.R*(OLDD?.25:(typeof LOW!=="undefined" && LOW)?.4:.75);k++){ const a=rnd()*6.28, r=Math.sqrt(rnd())*rr(I,a)*.95, x=I.cx+Math.cos(a)*r, z=I.cz+Math.sin(a)*r; if(water(x,z) || onPave(x,z,.1)) continue; const key=Math.floor(x/CS)+"_"+Math.floor(z/CS); (cells[key]=cells[key]||[]).push([x,z,rnd()]); } });
       const g0=new THREE.ConeGeometry(.05,.24,3); g0.translate(0,.11,0); const f0=new THREE.IcosahedronGeometry(.075,0), d=new THREE.Object3D(), col=new THREE.Color();
       Object.keys(cells).forEach(key=>{ const gs=cells[key], [ci,cj]=key.split("_").map(Number), cx=(ci+.5)*CS, cz=(cj+.5)*CS, sph=new THREE.Sphere(new THREE.Vector3(0,.2,0), CS*.75);
-        const geo=g0.clone(); geo.boundingSphere=sph; const im=new THREE.InstancedMesh(geo, MC(0x5aa845), gs.length*3); im.position.set(cx+OX,0,cz+OZ); im.frustumCulled=true; /* (v608) three r128 은 InstancedMesh 를 기본으로 안 걸러서(늘 그림) 풀 덩어리 147개가 다 그려지던 것 → 칸마다 둥근 범위로 거름 */ let k=0;
+        const geo=g0.clone(); geo.boundingSphere=sph; const im=new THREE.InstancedMesh(geo, MC(0x5aa845), gs.length*3); im.position.set(cx+OX,0,cz+OZ); im.frustumCulled=true; im.userData.grassT=1; /* (v608) three r128 은 InstancedMesh 를 기본으로 안 걸러서(늘 그림) 풀 덩어리 147개가 다 그려지던 것 → 칸마다 둥근 범위로 거름 */ let k=0;
         gs.forEach(([x,z,r])=>{ for(let j=0;j<3;j++){ d.position.set(x-cx+(j-1)*.06,0,z-cz+(j%2)*.04); d.rotation.set((j-1)*.35,r*6,0); d.scale.setScalar(.8+r*.6); d.updateMatrix(); im.setMatrixAt(k++, d.matrix); } }); G.add(im);
-        const fl=gs.filter(g=>g[2]<.4); if(!fl.length) return; const fg=f0.clone(); fg.boundingSphere=sph.clone(); const fm=new THREE.InstancedMesh(fg, MC(0xffffff), fl.length); fm.position.set(cx+OX,0,cz+OZ); fm.frustumCulled=true;
+        const fl=gs.filter(g=>g[2]<.4); if(!fl.length) return; const fg=f0.clone(); fg.boundingSphere=sph.clone(); const fm=new THREE.InstancedMesh(fg, MC(0xffffff), fl.length); fm.position.set(cx+OX,0,cz+OZ); fm.frustumCulled=true; fm.userData.grassT=1;
         fl.forEach(([x,z,r],i)=>{ d.position.set(x-cx+.15,.08,z-cz-.1); d.rotation.set(0,r*6,0); d.scale.setScalar(1); d.updateMatrix(); fm.setMatrixAt(i,d.matrix); fm.setColorAt(i,col.set([0xff7aa8,0xffd23f,0xffffff,0xb28dff][Math.floor(r*97)%4])); }); G.add(fm); }); }
     for(let i=0;i<10;i++){ const a=i/10*6.283+0.3, d=(MAP.farR||95)+rnd()*30; kk("nature",["mountain_A_grass_trees","mountain_B_grass_trees","hills_A_trees","hills_C_trees"][i%4],Math.cos(a)*d,Math.sin(a)*d,{s:1.6+rnd(),y:-0.76,chunk:"far",cast:false}); }
     merge(); mergeP(); mergeBoards(); walkmap(); lampGlow();
@@ -911,7 +915,23 @@ const ISLE=(()=>{
     /* (v714) 옛 아이패드 메모리 — 큰 덩어리의 법선·UV·꼭짓점 색은 GPU 에 올린 뒤 JS 쪽 사본을 버림 (위치·순서는 가림 검사·누르기에 그대로 씀) · 그래픽이 끊겼다 돌아오면 다시 시작 카드 */
     if(OLDD) G.children.forEach(c=>{ if(!c.isMesh || c.isInstancedMesh || !c.geometry || !c.geometry.attributes.position || c.geometry.attributes.position.count<2000) return; ["normal","uv","color"].forEach(k=>{ const a=c.geometry.attributes[k]; if(a) a.onUpload(function(){ this.array=null; }); }); });
     setTimeout(syncMine, 600);
-    G.userData.at=Date.now(); onB.forEach(f=>{ try{ f(); }catch(e){ console.warn(e); } }); try{ TOON.scan(G); }catch(e){} dirty=true; }
+    G.userData.at=Date.now(); onB.forEach(f=>{ try{ f(); }catch(e){ console.warn(e); } }); try{ TOON.scan(G); }catch(e){} try{ snowApply(); }catch(e){ console.warn("snow", e); } dirty=true; }
+  /* ═══ (v747b) ❄️ 겨울 섬 — 사용자: 「겨울 시즌이니까 맵도 조금 있으면 변해야 해 · 그거에 대비도 해 줘」
+     겨울(12~2월 · 한국 시간 · hySeason) 이면 땅·나무·지붕·바위 윗면에 눈(TOON 셰이더 uSnow — 위를 보는 면만 · 빨강·노랑·파랑처럼 진한 색은 남김 · 길은 그대로)
+     · 풀포기·들꽃 숨김 · 호수 가장자리 살얼음 · 눈송이(town-fac) · 처음 오면 「It's snowing!」 한 번 · 봄(3월)이 되면 저절로 돌아옴 · ?season=winter 로 미리 보기 */
+  function isWinter(){ try{ return hySeason()==="winter"; }catch(e){ return false; } }
+  function snowApply(){ const on=isWinter(); G.userData.snow=on; try{ TOON.snow(on?1:0); }catch(e){}
+    const NO=new Set([PATH,STONE,PAD,PADE,ROAD,ROADE,LANE,LANEE,ASPH,ASPHE,0xb9ac94,0xffd85a].map(c=>MT[c]).filter(Boolean));
+    G.traverse(o=>{ if(o.userData.grassT) o.visible=!on; if(o.userData.ice) o.visible=on; });
+    if(on){ let toonOn=true; try{ toonOn=!!TOON.on; }catch(e){}
+      if(!toonOn){ const g=MT[GRASS]; if(g && !g.userData.snow0){ g.userData.snow0=g.color.clone(); g.color.copy(LIN(0xe8eef3)); } }   /* 툰이 꺼진 기기 = 풀색만 눈색 */
+      const skip=o=>{ for(let p=o; p && p!==G; p=p.parent) if(p.userData && p.userData.noSnow) return true; return false; };
+      G.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || skip(o)) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m || !m.isMeshStandardMaterial || m.userData.snow || m.userData.noSnow || m.userData.leg || NO.has(m) || m.transparent || m.polygonOffset || (m.map && m.map.isCanvasTexture)) return; m.userData.snow=1; m.needsUpdate=true; }); }); }
+    else { const g=MT[GRASS]; if(g && g.userData.snow0){ g.color.copy(g.userData.snow0); delete g.userData.snow0; } }
+    try{ dirty=true; }catch(e){} return on; }
+  function snowHello(){ if(!isWinter() || place!==PL.isle) return; const d=new Date(now()+9*3600e3), y=d.getUTCMonth()<2 ? d.getUTCFullYear()-1 : d.getUTCFullYear(), k="w"+y;   /* 겨울마다 한 번 (12월 · 1~2월 = 같은 겨울) */
+    let sv=null; try{ sv=store("hyeng_proto_snow"); }catch(e){} if(sv===k) return; try{ store("hyeng_proto_snow", k); }catch(e){}
+    setTimeout(()=>{ try{ say("It's snowing!"); toast("❄️ <b>It's snowing!</b> 눈이 와요!<br><small>겨울이 와서 마을이 하얗게 변했어요 · 봄이 오면 다시 초록</small>", 3400); }catch(e){} }, 1800); }
   /* 다시 짓기 (땅을 옮겼을 때) */
   function rebuild(){ while(G.children.length){ const o=G.children.pop(); o.traverse(m=>{ if(m.isMesh && m.geometry && !Object.values(KK.R).some(R=>Object.values(R.G).indexOf(m.geometry)>=0)) m.geometry.dispose(); }); }
     [cols,bridges,rects,LANDS,ISL,paved,busy,lots,LAMPS,TREES].forEach(a=>a.length=0); GLOW=null; Object.keys(SPOT).forEach(k=>delete SPOT[k]); seed=7; G.userData={}; build(); }
@@ -1018,7 +1038,7 @@ const ISLE=(()=>{
     try{ if(window.IPLAY && IPLAY.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     try{ if(window.IHUD && IHUD.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     return anim; }
-  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); if(on){ camHint(); fgDraw(); } }   /* (v747) 🍄 오늘 주울 수 있는지 다시 */
+  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); if(on){ camHint(); fgDraw(); if(G.userData.built && G.userData.snow!==isWinter()) try{ snowApply(); }catch(e){} snowHello(); } }   /* (v747b) 계절이 바뀌었으면 다시 · ❄️ 첫눈 알림 */   /* (v747) 🍄 오늘 주울 수 있는지 다시 */
   /* ── 이름표 (가까이 가면) ── */
   /* (v746) 🧔 낚시꾼 Finn — 영어 한마디(읽어 줌) + 한국어 팁 · 모두 게임에서 진짜인 것만 */
   const FINN=[["Big shadow, big fish!","큰 그림자 = 큰 물고기! 그림자가 큰 쪽에 던져 봐"],["A golden shadow is a shiny fish!","금빛 그림자는 반짝이 물고기야"],["Rainy days bring penguins.","비 오는 날엔 펭귄이 잘 나와"],
@@ -1220,6 +1240,6 @@ const ISLE=(()=>{
 #ijump b{font-size:30px;line-height:1} #ijump span{font-size:15px}
 #ijump:active{transform:translateY(3px);box-shadow:inset 0 -5px 0 rgba(200,110,10,.45),0 2px 0 #3b2433}
 body.isleOn #bEmo{bottom:calc(220px + env(safe-area-inset-bottom))}`; document.head.appendChild(st); }
-  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo};
+  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo};
 })();
 window.ISLE=ISLE; PL.isle=ISLE.PLC; LBL_DEF.isle=ISLE.labels; LBL_NEAR.isle=1;
