@@ -78,6 +78,7 @@ body.isleOn #ipBan{top:calc(110px + env(safe-area-inset-top))} body.isleOn #emoB
 #ihAct{position:fixed;right:calc(124px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));z-index:4;width:78px;height:78px;border-radius:50%;border:3px solid #3b2433;padding:0;
   background:linear-gradient(180deg,#8fe07f,#3fa64a);box-shadow:inset 0 -5px 0 rgba(20,80,30,.3),inset 0 4px 0 rgba(255,255,255,.45),0 4px 0 #3b2433;color:#fff!important;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #ihAct.on{display:flex;animation:pop .25s cubic-bezier(.2,.9,.3,1.3)}
+#ihAct .ihCnt{position:absolute;top:-7px;right:-9px;min-width:22px;padding:2px 6px;border-radius:12px;border:2px solid #3b2433;background:#ffd23f;color:#3b2433;font:900 12px/16px var(--kr,sans-serif);box-shadow:0 2px 0 #3b2433;pointer-events:none}
 #ihAct i{font-style:normal;font-size:29px;line-height:1} #ihAct span{font-size:12.5px;line-height:1.1;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,60,10,.55)}
 #ihM{align-items:center;justify-content:center;padding:14px}
 #ihM .ph{position:relative;width:min(360px,92vw);max-height:calc(100% - 8px);overflow-y:auto;border-radius:34px;border:4px solid #3b2433;background:#fffaf0;box-shadow:0 6px 0 #3b2433;padding:12px 14px 16px;animation:pop .28s cubic-bezier(.2,.9,.3,1.3)}
@@ -275,13 +276,17 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     return [d.ic||"👉", t.split(/ · | \(/)[0]]; }
   function act(best){ const b=$("ihAct"); if(!b) return; const busy=!!((typeof talkN!=="undefined" && talkN) || document.querySelector("#dlg.on") || document.querySelector(".sheet.on") || (m.classList.contains("on")));
     const L=(!busy && best && best.near) ? best : null; const k=L ? L.d.k+"|"+L.d.t : "";
-    if(k!==actK){ actK=k; if(L){ const [i,s]=verb(L.d); b.querySelector("i").textContent=i; b.querySelector("span").textContent=s; b.onclick=e=>{ e.stopPropagation(); try{ if(F.st!=="idle" || trip.busy) return; }catch(_){} try{ L.d.act(); }catch(_){} }; } b.classList.toggle("on", !!L); } }
+    if(k!==actK){ actK=k; if(L){ const [i,s]=verb(L.d); b.querySelector("i").textContent=i; b.querySelector("span").textContent=s;
+        /* (v749) 🕹 오락실 게임 집 = 오늘 🪙 받을 판 수 (하루 3판) */ let cn=b.querySelector(".ihCnt"); const mk=/^mg_/.test(String(L.d.k||"")) ? String(L.d.k).slice(3) : ""; let left=-1; try{ if(mk && window.MG) left=MG.payLeft(mk); }catch(_){}
+        if(left>=0){ if(!cn){ cn=document.createElement("b"); cn.className="ihCnt"; b.appendChild(cn); } cn.textContent=left>0 ? "🪙"+left : "✓"; cn.title=left>0 ? "오늘 🪙 받을 판 "+left : "오늘 🪙 다 받음"; } else if(cn) cn.remove();
+        b.onclick=e=>{ e.stopPropagation(); try{ if(F.st!=="idle" || trip.busy) return; }catch(_){} try{ L.d.act(); }catch(_){} }; } b.classList.toggle("on", !!L); } }
   function tick(dt){ if(!inIsle()){ if(d.classList.contains("fan")) fan(false); return false; } let anim=false;
     if(!ring || !ring.parent) mkRing();
     let best=null, bd=1e9; try{ LBL.forEach(L=>{ if(!L.near || !L.d.p || L.el.style.display==="none") return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(dd<bd){ bd=dd; best=L; } }); }catch(e){}
     /* (v745) 사용자: 「낚시할 때 한곳으로 무조건 이동해야 함 — 호수 근처에 가면 낚시할 수 있게」 — 물가에 서면(할 일 이름표가 가깝지 않을 때) 🎣 낚시 단추 = 지금 자리에서 던짐 */
     let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.seaHere && ISLE.seaHere()) shore={near:true, d:{k:"sea", ic:"🌊", t:"바다 낚시", act:()=>ISLE.fishSea()}}; else if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }   /* (v747) 🌊 바다 부두 끝 */
     act(shore || best);
+    try{ if(window.MG && MG.glow){ const gk=(best && best.near && /^mg_/.test(String(best.d.k||""))) ? String(best.d.k).slice(3) : ""; if(MG.glow(gk, dt)) anim=true; } }catch(e){}   /* (v749) 🚪 가까운 게임 집 문 빛 */
     if(best){ ringT+=dt; const s=1+Math.sin(ringT*4)*.12, rad=Math.min(1.6, Math.max(.8,(best.d.r||2.4)*.33)); ring.position.set(best.d.p[0], .03, best.d.p[2]); ring.scale.setScalar(s*rad); ring.material.opacity=.55+Math.sin(ringT*4)*.2; if(!ring.visible) ring.visible=true; anim=true; }
     else if(ring.visible){ ring.visible=false; anim=true; }
     const t=performance.now(); if(t-slowT>400){ slowT=t; drawMe(); drawQ(); badge(); const bn=$("ipBan"); document.body.classList.toggle("ihMin", !!(bn && bn.classList.contains("on"))); }

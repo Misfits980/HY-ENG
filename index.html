@@ -15428,29 +15428,57 @@ const SFX = {
       this._ka={o, g}; try{ Perf.ev("소리 붙잡기 시작"); }catch(e){}
     }catch(e){ this._ka=null; }
   },
-  tone(freq, dur, type, vol, slideTo){
+  /* (v749) 🔊 효과음 다듬기 — 사용자: 「4번(효과음)도」 (밖 소리 파일은 못 받아서 웹오디오로 더 좋게)
+     · 모든 소리 → 한 곳(압축기)으로 모아 여러 소리가 겹쳐도 찢어지지 않게
+     · 네모·톱니 파형은 높은 쪽을 깎아 덜 따갑게 · 높은 세모·사인 소리는 한 옥타브 위 작은 소리를 섞어 맑게(종소리 느낌)
+     · 이어지는 소리는 setTimeout 대신 소리 시계로 예약(옛 아이패드에서 박자가 밀리지 않게) — tone(…, at초)
+     · 이름 있는 소리(click·select·correct·wrong·start·crash·step·win·coin) = 층층이 · 틀림은 맞힘보다 작고 부드럽게(game-feel) */
+  _bus:null, _nb:null, _t0:0,
+  bus(){ const c=this.ctx; if(this._bus && this._bus.context===c) return this._bus;
+    try{ const k=c.createDynamicsCompressor(); k.threshold.value=-16; k.knee.value=12; k.ratio.value=5; k.attack.value=.002; k.release.value=.14; k.connect(c.destination); this._bus=k; }catch(e){ this._bus=c.destination; }
+    return this._bus; },
+  tone(freq, dur, type, vol, slideTo, at){
     if(!this.on) return; Perf.mark("효과음"); Perf.ev("효과음");
     const vv=(vol||0.07)*SoundPref.sfxMul(); if(vv<0.0012) return;
     this.wake(); if(!this.ctx) return;
     try{
-      const t=this.ctx.currentTime;
-      const o=this.ctx.createOscillator(), g=this.ctx.createGain();
-      o.type=type||"triangle"; o.frequency.setValueAtTime(freq,t);
-      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+      const c=this.ctx, t=c.currentTime+(this._t0||0)+(at||0), ty=type||"triangle", d=Math.max(.02, dur||.1);
+      const o=c.createOscillator(), g=c.createGain(); let out=g;
+      o.type=ty; o.frequency.setValueAtTime(freq,t);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+d);
+      if(ty==="square" || ty==="sawtooth"){ const f=c.createBiquadFilter(); f.type="lowpass"; f.Q.value=.6; f.frequency.setValueAtTime(Math.min(8000, Math.max(1100, freq*5)), t); g.connect(f); out=f; }
+      const atk=d<.12 ? .005 : .012;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(vv, t+0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-      o.connect(g); g.connect(this.ctx.destination);
-      o.start(t); o.stop(t+dur+0.02);
+      g.gain.exponentialRampToValueAtTime(vv, t+atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+      o.connect(g); out.connect(this.bus());
+      o.start(t); o.stop(t+d+0.02);
+      if((ty==="triangle" || ty==="sine") && freq>=300 && d<=.7){   /* 맑은 겹소리 (한 옥타브 위 · 18%) */
+        const o2=c.createOscillator(), g2=c.createGain(); o2.type="sine"; o2.frequency.setValueAtTime(freq*2,t); if(slideTo) o2.frequency.exponentialRampToValueAtTime(slideTo*2, t+d);
+        g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(vv*.18, t+atk); g2.gain.exponentialRampToValueAtTime(0.0001, t+d*.7);
+        o2.connect(g2); g2.connect(this.bus()); o2.start(t); o2.stop(t+d+0.02); }
     }catch(e){}
   },
-  click(){ this.tone(420,.05,"square",.045); },
-  select(){ this.tone(680,.09,"triangle",.06,900); },
-  start(){ this.tone(300,.5,"sawtooth",.05,900); setTimeout(()=>this.tone(700,.25,"triangle",.05,1200),120); },
-  correct(){ this.tone(740,.1,"triangle",.07); setTimeout(()=>this.tone(1100,.16,"triangle",.06),85); },
-  wrong(){ this.tone(200,.28,"sawtooth",.07,90); },
-  crash(){ this.tone(120,.4,"square",.08,50); },
-  step(){ this.tone(1200,.04,"sine",.02); }
+  /* 바람·톡·쿵 같은 소리 (흰 소리 → 띠 거르개) */
+  noise(dur, vol, freq, q, freqTo, at, kind){
+    if(!this.on) return; const vv=(vol||0.04)*SoundPref.sfxMul(); if(vv<0.0012) return;
+    this.wake(); if(!this.ctx) return;
+    try{ const c=this.ctx, t=c.currentTime+(this._t0||0)+(at||0), d=Math.max(.02, dur||.1);
+      if(!this._nb || this._nb.sampleRate!==c.sampleRate){ const n=Math.floor(c.sampleRate*1.2), b=c.createBuffer(1,n,c.sampleRate), ch=b.getChannelData(0); for(let i=0;i<n;i++) ch[i]=Math.random()*2-1; this._nb=b; }
+      const s=c.createBufferSource(); s.buffer=this._nb; const f=c.createBiquadFilter(); f.type=kind||"bandpass"; f.Q.value=q||.8;
+      f.frequency.setValueAtTime(freq||1200,t); if(freqTo) f.frequency.exponentialRampToValueAtTime(freqTo, t+d);
+      const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vv, t+Math.min(.02, d*.3)); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+      s.connect(f); f.connect(g); g.connect(this.bus()); s.start(t, Math.random()*.5); s.stop(t+d+.02);
+    }catch(e){} },
+  click(){ this.tone(560,.045,"sine",.036,380); this.noise(.025,.008,3200,1.2); },   /* 톡 — 부드러운 버튼 */
+  select(){ this.tone(660,.08,"triangle",.04,880); this.tone(990,.09,"sine",.018,1320,.035); },   /* 뾰롱 — 고르기 */
+  start(){ this.noise(.38,.028,380,.9,2400); this.tone(330,.32,"triangle",.036,880); this.tone(1320,.22,"triangle",.036,1760,.24); this.tone(1980,.16,"sine",.016,0,.3); },   /* 슈웅 + 딩 */
+  correct(){ this.tone(784,.09,"triangle",.05); this.tone(1175,.2,"triangle",.046,0,.075); this.tone(2349,.14,"sine",.014,0,.12); },   /* 딩동 + 반짝 */
+  wrong(){ this.tone(262,.16,"sine",.034,196); this.tone(131,.18,"triangle",.022,110,.02); },   /* 뿌웅 — 작고 부드럽게 (벌주는 소리 아님) */
+  crash(){ this.tone(150,.32,"sine",.066,48); this.noise(.26,.04,700,.7,180,0,"lowpass"); },   /* 쿵 */
+  step(){ this.tone(1500,.03,"sine",.015); },
+  win(){ [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>this.tone(f,.22,"triangle",.042,0,i*.085)); this.tone(2093,.35,"sine",.02,0,.42); this.noise(.5,.012,6000,.5,9000,.4,"highpass"); },   /* 빰빠밤 + 반짝 */
+  coin(){ this.tone(1318.5,.07,"square",.03); this.tone(1975.5,.16,"triangle",.045,0,.06); }   /* 띠링 — 보석·코인 */
 };
 
 /* =====================================================================
@@ -18018,7 +18046,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v748";
+const GAME_VER = "v749";
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
 function itemInfo(id){
@@ -23344,8 +23372,10 @@ const Kid = {
   /* (v732) 사용자: 「내 패드가 마치 공용 패드가 되어 있는 것 같은데? 영어선생님패드라고 적혀 있어 근데 0000이네」
      이름이 「…패드」라 공용 패드로 봐서 태그 #0000(선생님) · 관리 비밀번호를 넣어도 선생님 기기가 안 됐음 (My Town 문 · 「누가 할까요?」 · 이름 못 바꿈)
      → 선생님 말(선생님·쌤·관리자…)이 든 이름 · 선생님 태그 #0000 은 공용 패드가 아님 · #0000 은 선생님 기기 (설정 「📱 아이 기기로」를 누르면 "0" = 끔) */
-  shared(){ let n="", t=""; try{ n=(localStorage.getItem("hyeng_nick")||"").trim(); t=localStorage.getItem("hyeng_tag")||""; }catch(e){} return /^한양|패드$/.test(n) && !HY_STAFF_NAME.test(n) && t!=="0000"; },
-  teacher(){ try{ if(this.shared()) return false; const f=localStorage.getItem("hyeng_teacher_dev")||""; return f==="1" || (f!=="0" && localStorage.getItem("hyeng_tag")==="0000"); }catch(e){ return false; } },
+  /* (v749) 🏫 학원 패드(선생님이 관리 화면에서 등록 · hyeng_acpad = {ps, n}) — 아이마다 계정으로 들어옴(반 → 얼굴 → 비밀번호) = 「이름 고르기」 공용 패드가 아님 · 선생님 기기도 아님 */
+  acPad(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_acpad")||"null"); return o && /^[0-9a-f]{32}$/.test(o.ps||"") ? o : null; }catch(e){ return null; } },
+  shared(){ if(this.acPad()) return false; let n="", t=""; try{ n=(localStorage.getItem("hyeng_nick")||"").trim(); t=localStorage.getItem("hyeng_tag")||""; }catch(e){} return /^한양|패드$/.test(n) && !HY_STAFF_NAME.test(n) && t!=="0000"; },
+  teacher(){ try{ if(this.shared() || this.acPad()) return false; const f=localStorage.getItem("hyeng_teacher_dev")||""; return f==="1" || (f!=="0" && localStorage.getItem("hyeng_tag")==="0000"); }catch(e){ return false; } },
   nk(s){ return String(s||"").replace(/^👤\s*/,"").replace(/\s+/g,"").toLowerCase(); },
   nick(){ try{ return (localStorage.getItem("hyeng_nick")||"").trim(); }catch(e){ return ""; } },
   st(){ return (this.shared() || this.teacher()) ? sessionStorage : localStorage; },
@@ -23484,10 +23514,28 @@ const Gift = {
     el.classList.add("on"); try{ SFX.tone(784,.12,"triangle",.05,1175); }catch(e){} try{ $("shopGems") && ($("shopGems").textContent=Wallet.gems()); }catch(e){} }
 };
 try{ addEventListener("pagehide", ()=>{ try{ Gift.flush(); }catch(e){} }); document.addEventListener("visibilitychange", ()=>{ if(document.hidden) try{ Gift.flush(); }catch(e){} }); }catch(e){}
+/* (v749) 🏫 학원 패드로 등록 — ① 이 패드 기록을 서버에 맡김(/hy/move/pad_<기기> · 🧸 주인이 있으면 주인 것은 /hy/move/<주인> → 주인이 처음 로그인할 때 계정으로)
+   ② 시트 서버 등록(패드 비밀값 ps · 서버 v32) ③ 패드 비우기(기기 칸 = 효과음·화질 … 만 남김) · ①②가 안 되면 아무것도 안 지움 */
+async function hyPadReg(tk, nm){ try{ Gift.flush(); }catch(e){}
+  const dev=Online.dev(); if(!/^[a-z0-9]{6,40}$/i.test(dev||"")) return {err:"기기 코드가 없어요"};
+  const all={}; Move.keys().forEach(k=>{ if(!Move.SKIP.test(k)) try{ all[k]=localStorage.getItem(k); }catch(e){} });
+  try{ await FB.ready(); }catch(e){ return {err:"서버에 연결이 안 돼요"}; }
+  const put=async (p, data, n)=>{ const body={at:Date.now(), from:String(nm).slice(0,20), n:String(n).slice(0,12), v:GAME_VER, d:JSON.stringify({hyeng:GAME_VER, data})}; if(body.d.length>=3900000) return "big";
+    try{ const r=await FB.set(p, body); if(r===false) return "net"; }catch(e){ return "net"; } let chk=null; try{ chk=await FB.get(p+"/at", true); }catch(e){} return chk===body.at ? "" : "net"; };
+  if(Object.keys(all).length){ const e=await put("/hy/move/pad_"+dev.toLowerCase(), all, "패드"); if(e==="net") return {err:"서버에 못 맡겼어요 — 인터넷을 확인해요"}; }
+  const o=Kid.owner(); if(o){ const e=await put("/hy/move/"+Gift.sid(o.k), Move.pack(o), o.n); if(e) return {err:"주인 "+o.n+" 기록을 못 맡겼어요"+(e==="big"?" (너무 커요)":"")}; }
+  let r=null; try{ r=await Online.submit({type:"acctPadReg", tk, dev, n:nm}); }catch(e){}
+  if(!r || !r.ok || !/^[0-9a-f]{32}$/.test(r.ps||"")) return {err:r && r.err==="max" ? "학원 패드가 너무 많아요 (40대까지)" : r && (r.err==="badkey"||r.err==="nokey") ? "선생님 열쇠를 확인해요" : "시트 서버가 등록을 못 했어요 (Code.gs v32 인지 확인)"};
+  const keep=k=>/^(hyeng_dev|hyeng_fb_url|hyeng_fb_q|hyeng_fb_local|hyeng_fb_key|hyeng_sheetq)$/.test(k) || (window.HYSYNC && HYSYNC.DEV.test(k));   /* 기기 코드 · 서버 주소 · 아직 못 보낸 줄(보낼 것) · 기기 칸만 */
+  Move.keys().forEach(k=>{ if(!keep(k)) try{ localStorage.removeItem(k); }catch(e){} });
+  try{ localStorage.setItem("hyeng_acpad", JSON.stringify({ps:r.ps, n:r.n||nm, at:Date.now()})); localStorage.setItem("hyeng_teacher_dev","0"); }catch(e){}
+  try{ ["hyeng_admin_ok","hyeng_admin_tk","hyeng_admin_tab","hyeng_kid","hyeng_acct_skip"].forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
+  try{ FB.set("/hy/pads/"+dev, null); }catch(e){}
+  return {ok:1, n:r.n||nm, owner:o ? o.n : ""}; }
 /* (v417) 🎓 졸업 · 주인 바꾸기 — 주인 패드의 기록을 /hy/move/<아이> 에 맡김 → 그 아이 새 기기에서 이름을 고르면 「가져올까요?」 */
 const Move = {
   /* (v722) 보안 점검 31: 가짜 백업에 「선생님 기기」 표시 · 관리 열쇠를 넣어 두면 가져온 기기가 선생님 기기가 됐다 → 기기 전용 · 선생님 칸은 넣지도 빼지도 않음 */
-  SKIP:/^(hyeng_acct\w*|hyeng_dev|hyeng_admin_\w*|hyeng_teacher_dev|hyeng_fb_key|hyeng_unhook|hyeng_rebind|hyeng_nick|hyeng_tag|hyeng_pad_owner|hyeng_fb_url|hyeng_fb_q|hyeng_fb_local|hyeng_sheetq|hyeng_kid|hyeng_acts_v1|hyeng_gift_done|hyeng_move_seen|hyeng_hb2)$/,
+  SKIP:/^(hyeng_acct\w*|hyeng_acpad\w*|hyeng_dev|hyeng_admin_\w*|hyeng_teacher_dev|hyeng_fb_key|hyeng_unhook|hyeng_rebind|hyeng_nick|hyeng_tag|hyeng_pad_owner|hyeng_fb_url|hyeng_fb_q|hyeng_fb_local|hyeng_sheetq|hyeng_kid|hyeng_acts_v1|hyeng_gift_done|hyeng_move_seen|hyeng_hb2)$/,
   keys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^(hyeng|wgr)_/.test(k)) out.push(k); } }catch(e){} return out; },
   /* 주인 패드 → 주인 것만 (다른 아이 수업 칸 @… · 다른 아이 이름이 붙은 칸은 뺌) */
   pack(o){ const sid=String(o.k).replace(/[^\w-]/g,""), other=Object.keys((()=>{ try{ return HyBoss.kids(); }catch(e){ return {}; } })()).filter(k=>k!==o.k).map(k=>String(k).replace(/[^\w-]/g,"")), d={};
@@ -29369,12 +29417,17 @@ const Admin = (function(){
   /* (v419) 🔐 Firebase 로그인 · 선생님 기기 등록 (FB_API_KEY 가 있을 때만 보임) */
   function authCard(){ if(!FBAuth.on()) return ''; const u=FBAuth.uid||"";
     return card('🔐 서버 로그인', '<p class="adSmall">이 기기 로그인 번호 <code>'+esc(u.slice(0,10)||"아직")+'…</code>'+(FBAuth.err?' · ⚠️ '+esc(FBAuth.err):'')+'</p><p class="adSmall">선생님 기기는 한 번 「이 기기 = 선생님」 — 명단·보스·시험 열기·숙제·패드 주인을 바꿀 수 있게 돼요 (구글 시트가 열쇠를 확인)</p><div class="adRow"><button class="mini go" data-ad="fbTeacher">🔐 이 기기 = 선생님</button></div>'); }
-  function padCard(){ if(!Kid.shared()) return ''; const o=Kid.owner();
+  /* (v749) 🏫 학원 패드 등록 — 사용자: 「공용패드에선 얼굴로 하고 비밀번호고 · 아이들 실제 계정은 아이들만의 패드에서」
+     이 패드에서 등록 → 아이들은 반 → 얼굴 → 비밀번호로 자기 계정에 들어옴 · 「다 했어요」/10분 → 저장하고 비움 · 처음 보는 기기 승인 없음 (서버 v32) */
+  function acPadCard(){ const ap=Kid.acPad(); if(!ap) return '';
+    return card('🏫 학원 패드', '<p class="adPadNow">이 패드 = <b>'+esc(ap.n||"학원 패드")+'</b> · 얼굴 로그인</p><p class="adSmall">아이들이 <b>반 → 내 얼굴 → 비밀번호</b>로 자기 계정에 들어와요 · 다 하면 「🚪 다 했어요」 · 10분 동안 안 만지면 저장하고 저절로 나가요 · 패드엔 아이 기록이 남지 않아요</p><div class="adRow"><button class="mini warn" data-ad="acPadOff">등록 풀기</button></div>'); }
+  function padCard(){ if(Kid.acPad()) return acPadCard(); if(!Kid.shared()) return ''; const o=Kid.owner();
     const L=padList ? '<div class="adPadL">'+(Object.keys(padList).length ? Object.keys(padList).map(d=>{ const p=padList[d]||{}; return '<div><span>'+esc(p.pad||d.slice(0,6))+'</span><b>'+esc(p.n||"?")+'</b></div>'; }).join("") : '<p class="adSmall">아직 정한 패드가 없어요</p>')+'</div>' : '<button class="mini" data-ad="padList">📋 모든 공용 패드 주인 보기</button>';
     return card('🧸 이 패드 주인', '<p class="adPadNow">'+(o ? '지금 주인: <b>'+esc(o.n)+'</b>' : '아직 주인이 없어요')+'</p>'
       +'<p class="adSmall">📱 이름이 「한양…」「…패드」라 <b>학원 공용 패드</b>로 쓰고 있어요. 선생님 패드면 아래 🏷 태그 줄의 <b>이 기기 = #0000 (나)</b>를 눌러요 → 🧑‍🏫 선생님 기기가 돼요</p>'
       +'<p class="adSmall">주인(유치부 아이)이 하면 내 기기처럼 💎·⭐·📖·🏡 가 이 패드에 쌓여요. 다른 아이가 이름을 고르면 <b>수업 모드</b> — 받은 💎·⭐·📖 는 그 아이 기기로 배달돼요.</p>'
-      +'<div class="adRow"><button class="mini go" data-ad="padOwn">👤 '+(o?'주인 바꾸기 (기록은 그대로)':'주인 정하기')+'</button>'+(o?'<button class="mini" data-ad="padGrad">🎓 졸업 · 기록 맡기기</button><button class="mini warn" data-ad="padNone">주인 없애기</button>':'')+'</div>'+L); }
+      +'<div class="adRow"><button class="mini go" data-ad="padOwn">👤 '+(o?'주인 바꾸기 (기록은 그대로)':'주인 정하기')+'</button>'+(o?'<button class="mini" data-ad="padGrad">🎓 졸업 · 기록 맡기기</button><button class="mini warn" data-ad="padNone">주인 없애기</button>':'')+'</div>'+L
+      +'<div class="adPadReg"><p class="adSmall"><b>🏫 학원 패드로 등록</b> = 「이름 고르기」 대신 아이 계정으로 (반 → 얼굴 → 비밀번호) · 이 패드 기록은 서버에 맡기고 비워요'+(o?' · 주인 <b>'+esc(o.n)+'</b> 기록은 '+esc(o.n)+'가 처음 로그인할 때 계정으로':'')+'</p><div class="adRow"><button class="mini go" data-ad="acPadReg">🏫 이 패드를 학원 패드로 등록</button></div></div>'); }
   /* (v563) 🏝 My Town — 이 기기(공용 패드에서 이름 고른 아이면 그 아이 칸) 마을 요약 hyeng_town_sum + 보석 기록 중 「🏝」 줄 */
   function townCard(log){ const S=Town.sum(), inb=Town.inbox(), TL=(log||[]).filter(r=>/^🏝/.test(String(r[2]||""))).slice(-10).reverse();
     const n=v=>{ v=Math.round(Number(v)); return isFinite(v) ? v.toLocaleString() : '—'; };
@@ -30119,7 +30172,7 @@ const Admin = (function(){
   function undoMsg(t){ msg(t, true); const m=$("adMsg"); if(m){ m.innerHTML=esc(t)+' <button class="mini go" data-ad="undo">↩️ 되돌리기</button>'; m.classList.add("good"); } }
   function act(a, el){ if(ok) ss(SK,String(Date.now()));   // (v308) 쓰는 동안은 10분 잠금이 안 걸리게
     if(a==="pin"){ const v=($("adPin").value||"").trim();
-      sha("hyeng-admin:"+v).then(h=>{ if(h && h===PIN_H){ ok=true; ss(SK,String(Date.now())); try{ if(!Kid.shared()) Kid.setTeacher(true); }catch(e){} try{ if(window.Acct && Acct.recheck) Acct.recheck(); }catch(e){} keyOf(v).then(t=>{ tk=t; ss(TK,t); draw(); check(true); after(); }); }   /* (v476) 🧑‍🏫 이 기기 = 선생님 기기 */
+      sha("hyeng-admin:"+v).then(h=>{ if(h && h===PIN_H){ ok=true; ss(SK,String(Date.now())); try{ if(!Kid.shared() && !Kid.acPad()) Kid.setTeacher(true); }catch(e){} try{ if(window.Acct && Acct.recheck) Acct.recheck(); }catch(e){} keyOf(v).then(t=>{ tk=t; ss(TK,t); draw(); check(true); after(); }); }   /* (v476) 🧑‍🏫 이 기기 = 선생님 기기 */
         else { msg(h?"비밀번호가 달라요":"이 브라우저에서는 확인할 수 없어요 (https 주소로 열어 주세요)"); $("adPin").value=""; } }); return; }
     if(!ok) return;
     if(a==="dayPick"){ HyDay.load(el.dataset.d).then(()=>{ keepScroll=true; draw(); }); return; }   /* 📅 · ⏰ 같이 씀 */   // (v330) 📅 오늘 / 어제
@@ -30330,6 +30383,11 @@ const Admin = (function(){
     if(a==="padList"){ FB.get("/hy/pads").then(v=>{ padList=v||{}; keepScroll=true; draw(); }).catch(()=>msg("못 불러왔어요")); return; }
     if(a==="padOwn"){ KidPick.open(v=>{ if(!v || !v.id) return; Kid.setOwner(v); try{ FB.set("/hy/pads/"+Online.dev(), {k:v.id, n:HyBoss.plainN(v.n).slice(0,12), t:v.t||"all", pad:(get("hyeng_nick")||"").slice(0,20), at:Date.now()}); }catch(e){} padList=null; msg("🧸 이 패드 주인 = "+HyBoss.plainN(v.n), true); keepScroll=true; draw(); }); return; }
     if(a==="padNone"){ if(!confirm("이 패드 주인을 없앨까요?\n(기록은 지워지지 않아요)")) return; Kid.setOwner(null); try{ FB.set("/hy/pads/"+Online.dev(), null); }catch(e){} padList=null; keepScroll=true; draw(); return; }
+    if(a==="acPadReg"){ const o=Kid.owner(), nm=(get("hyeng_nick")||"학원 패드").trim().slice(0,20);
+      if(!confirm("🏫 「"+nm+"」을 학원 패드로 등록할까요?\n\n· 아이들이 반 → 얼굴 → 비밀번호로 자기 계정에 들어와요 (이름 고르기 없음)\n· 이 패드에 있던 기록은 서버에 맡기고 패드를 비워요"+(o?"\n· 주인 "+o.n+" 기록은 "+o.n+"가 처음 로그인할 때 계정으로 옮겨요":"")+"\n\n계속할까요?")) return;
+      msg("서버에 맡기는 중…"); hyPadReg(tk, nm).then(r=>{ if(!r || !r.ok){ msg("⚠️ "+((r&&r.err)||"실패")+" — 패드는 그대로예요"); return; } alert("🏫 「"+r.n+"」 = 학원 패드예요"+(r.owner?"\n🧸 "+r.owner+" 기록은 "+r.owner+"가 로그인할 때 계정으로 와요":"")+"\n\n이제 첫 화면에 반 → 얼굴이 떠요."); location.href=location.pathname; }); return; }
+    if(a==="acPadOff"){ if(!confirm("🏫 학원 패드 등록을 풀까요?\n\n얼굴 로그인이 꺼지고 보통 기기가 돼요.\n(예전 「이름 고르기」 공용 패드로 쓰려면 이름을 「한양…」「…패드」로)")) return;
+      Online.submit({type:"acctPadDel", tk, dk:Online.dev()}).catch(()=>null).then(()=>{ try{ localStorage.removeItem("hyeng_acpad"); localStorage.removeItem("hyeng_acpad_kids"); }catch(e){} msg("등록을 풀었어요", true); setTimeout(()=>location.reload(), 600); }); return; }
     if(a==="padGrad"){ const o=Kid.owner(); if(!o) return;
       if(!confirm("🎓 "+o.n+" 졸업\n\n이 패드의 "+o.n+" 기록(💎 보석·👕 옷·📖 도감·⭐ 공부·🏡 My Town)을 서버에 맡기고 패드를 비워요.\n"+o.n+" 새 기기에서 이름을 고르면 「가져올까요?」가 떠요.\n\n계속할까요?")) return;
       msg("서버에 맡기는 중…"); Move.grad().then(r=>{ if(!r || !r.ok){ msg("⚠️ "+((r&&r.err)||"실패")+" — 패드는 그대로예요"); return; } Kid.setOwner(null); padList=null; alert("🎓 "+r.n+" 기록을 서버에 맡겼어요 ("+r.kb+"KB).\n패드는 비었어요 — 새 주인을 정해 주세요."); location.reload(); }); return; }

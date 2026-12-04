@@ -206,7 +206,13 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     draw(); el.classList.add("on"); }
 
   /* ── 섬 놀이 공원 입구 양옆 게임 타워 2채 ── */
-  const SPOT={};
+  const SPOT={}, DG={}, DOOR={}, DOOR_V={card:1.99, draw:1.89, fruit:1.79, c4:1.71, bowl:1.78, arena:2.33, grid:1.89}, DOOR_U={bowl:-.7};
+  let DOOR_GEO=null; const DOOR_G=()=>DOOR_GEO||(DOOR_GEO=new THREE.PlaneGeometry(1.35,2.0));
+  let glowK="", glowT=0;
+  /* (v749) 가까운 게임 집 문 빛 — k = 지금 가까운 게임(없으면 "") · 반환 = 그리는 중인지 (섬이 다시 그리게) */
+  function glow(k, dt){ glowT+=dt||0; if(k && k!==glowK && DG[k]){ try{ SFX.tone(988,.08,"triangle",.035); SFX.tone(1319,.16,"triangle",.035,0,.07); }catch(e){} } glowK=k||""; let on=false;
+    Object.keys(DG).forEach(n=>{ const D=DG[n], to=n===glowK ? 1 : 0; D.v+=(to-D.v)*Math.min(1,(dt||.016)*(to?10:12)); if(D.v<.02 && !to){ D.v=0; if(D.m.visible) D.m.visible=false; return; }
+      D.m.visible=true; D.m.material.opacity=D.v*(.74+.14*Math.sin(glowT*5.5)); D.m.scale.set(1, .97+.03*Math.sin(glowT*5.5), 1); on=true; }); return on; }
   const GATES=[{k:"arena", at:[46.5,11.5], face:Math.PI*.12}, {k:"grid", at:[65.5,11.5], face:-Math.PI*.12}, {k:"card", at:null, face:-Math.PI/2, sp:"mgCard"}, {k:"draw", at:null, face:-Math.PI/2, sp:"mgDraw"}, {k:"fruit", at:null, face:0, sp:"mgFruit"}, {k:"c4", at:null, face:Math.PI, sp:"mgC4"}, {k:"bowl", at:null, face:Math.PI/2, sp:"mgBowl"}];   /* (v635) 🎨 그림 공방 = 놀이 섬 동쪽 */   /* (v633) 🃏 카드 카페 = 새 섬 놀이 섬 가운데만 */
   function build(ctx){ const {G, OX, OZ, busy, cols, vcMerge}=ctx; if(!vcMerge) return; const L=[], GL=[];
     { const SPm=ctx.MAP && ctx.MAP.spots; if(SPm && SPm.mgArena){ GATES[0].at=SPm.mgArena; GATES[1].at=SPm.mgGrid; GATES[0].face=GATES[1].face=Math.PI; } GATES.forEach(g=>{ if(g.sp) g.at=(SPm && SPm[g.sp]) || null; }); }   /* (v607~) 새 섬 5판 = 🎡 놀이 섬 */
@@ -284,12 +290,16 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
         [[0,4.45,0,0x46b3ff,.2],[-.9,5.05,.3,0x5ee36b,-.25],[.85,5.6,-.2,0xff4d6d,.35]].forEach(([u,y,v,cc,r])=>{ P(u,y,v, BX(1.1,.16,1.1), cc, {glow:1, ry:r}); P(u,y-.11,v, BX(1.16,.06,1.16), 0x1d1f3d, {ry:r}); });
         P(0,4.05,0, CY(.08,.08,1.3,8), 0x9aa0c8);
         SPOT.grid=[X,3.9,Z];
-      } });
+      }
+      /* (v749) 🚪 문 빛 — 가까이 가면 그 게임 집 문이 빛나며 「띠링」 (MG.glow · isle-hud 가 매 프레임 가장 가까운 것을 알려 줌) · 평소엔 안 그림 */
+      { const v=DOOR_V[g.k]||1.9, u=DOOR_U[g.k]||0, gm=new THREE.Mesh(DOOR_G(), new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:0, depthWrite:false, toneMapped:false}));
+        gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } });
     const m=vcMerge(L); m.name="mgGates"; G.add(m);
     if(GL.length){ const gm=vcMerge(GL, new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false})); gm.castShadow=false; gm.receiveShadow=false; G.add(gm); } }
   function walkNear(p, then){ try{ const x=Math.floor(p[0]), z=Math.floor(p[2]); let best=null; for(let r=2;r<6 && !best;r++) for(let dx=-r;dx<=r && !best;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!ISLE.blocked(x+dx,z+dz)){ best=[x+dx,z+dz]; break; } }
       const hp=hero.g.position; if(Math.hypot(hp.x-p[0],hp.z-p[2])<4.2 || !best){ then(); return; } walkTo(best[0],best[1],then); }catch(e){ then(); } }
-  function labels(L){ GATES.forEach(g=>{ const p=SPOT[g.k], d=GM[g.k]; if(!p || !d) return; L.push({k:"mg_"+g.k, ic:d.ic, t:d.nm, p, r:4.4, act:()=>walkNear(p, ()=>lobby(g.k))}); }); }
+  /* (v749) 이름표 = 문 앞(지붕 높이) · 가까움은 문에서 잼 — 아레나 문 앞이 볼링장 한가운데보다 가까워서 「🎳 볼링」 단추가 뜨던 것 (게임 집끼리 붙어 있음) */
+  function labels(L){ GATES.forEach(g=>{ const p=SPOT[g.k], d=GM[g.k]; if(!p || !d) return; const D=DOOR[g.k], q=D ? [D[0], p[1], D[1]] : p; L.push({k:"mg_"+g.k, ic:d.ic, t:d.nm, p:q, r:D?3.2:4.4, act:()=>walkNear(q, ()=>lobby(g.k))}); }); }
 
   /* ══ (v598) 👫 같이 하기 방 — 방 목록 · 대기방 · 방장 시작 → 10초 · 위치 보내기 · 사건(맞음·잡음) 주고받기 ══
      /hy/day/<pre><날>/<방>/{h:{c 방장, n, st, seed, hb, …}, p:{<코드>:상태}, e:{<코드>:{<id>:사건}}, fd:{<id>:소식}, b: 봇(방장)} — 서버 규칙 /hy/day/$d/$k 그대로 */
@@ -441,6 +451,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {reg, GM, ORDER, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;
