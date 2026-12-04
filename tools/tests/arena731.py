@@ -18,7 +18,7 @@ CHK = """()=>{ const q=s=>[...document.querySelectorAll(s)].filter(e=>{ const r=
   const R={}; for(const k in N){ const e=q(N[k])[0]; if(e){ const r=e.getBoundingClientRect(); R[k]=[r.left,r.top,r.right,r.bottom]; } }
   const out=[], ov=(a,b)=>a[0]<b[2]-2 && b[0]<a[2]-2 && a[1]<b[3]-2 && b[1]<a[3]-2, ks=Object.keys(R);
   for(const k of ks){ const r=R[k]; if(r[0]<-1||r[1]<-1||r[2]>innerWidth+1||r[3]>innerHeight+1) out.push('밖:'+k); }
-  for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++) if(ov(R[ks[i]],R[ks[j]])) out.push(ks[i]+'+'+ks[j]);
+  for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++) if(ov(R[ks[i]],R[ks[j]]) && !(ks[i]==='clock' && ks[j]==='lad')) out.push(ks[i]+'+'+ks[j]);   /* (v750) 구명 튜브 시계 + 물길 = 일부러 붙임 */
   return [out, Object.keys(R).length, +MG.run.VM.scale.x.toFixed(2)]; }"""
 AIMAT = """(tp)=>{ const R=MG.run, me=R.me, e=new THREE.Vector3(me.p.x, me.p.y+1.48, me.p.z), dx=tp[0]-e.x, dy=tp[1]-e.y, dz=tp[2]-e.z; me.yaw=Math.atan2(-dx,-dz); me.pitch=Math.atan2(dy, Math.hypot(dx,dz)); }"""
 
