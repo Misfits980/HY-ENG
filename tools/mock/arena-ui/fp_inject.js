@@ -49,7 +49,7 @@ function sleeve(A, w, dir, S, k){ k=k||1;   /* 손목 → 팔뚝(살) → 흰 �
 function buildArms(){ const old=VMG.getObjectByName("fpArms"); if(old) VMG.remove(old);
   VMG.children.forEach(o=>{ if(o.isMesh && o.geometry.type==="SphereGeometry" && Math.abs((o.geometry.parameters.radius||0)-.07)<1e-3) o.visible=false; });   /* 예전 살색 공 손 */
   const g=gunPts(), A=new THREE.Group(); A.name="fpArms"; A.userData.fp=1;
-  const k=R.WP[R.me.wi].k, LONG=!/pistol|duo|hammer/.test(k), S=1;
+  const k=R.WP[R.me.wi].k, LONG=window.__LONG!=null ? !!window.__LONG : !/pistol|duo|hammer/.test(k), S=1;
   /* ── 오른손: 손잡이를 감싸 쥠 ── 손바닥 = 오른쪽 뒤 · 손가락 = 앞을 돌아 왼쪽(내 눈 쪽) · 엄지 = 왼쪽 위 · 검지 = 방아쇠 */
   const gb=g.gb, gt=g.gt, ax=new V3().subVectors(gt, gb).normalize(), [ex, ez]=basis(ax);   /* ex = 총 오른쪽 · ez = 앞 */
   const fr=.019, rx=Math.min(.04, Math.max(gb.rx, .018))+fr*.85, rz=Math.min(.042, Math.max(gb.rz, .02))+fr*.85;
