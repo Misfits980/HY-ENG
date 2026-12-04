@@ -361,8 +361,9 @@ function start(api){
       for(const a of ACT){ if(!a.alive || a.net || (a.bot && a.rb)) continue; if(Math.hypot(a.p.x-q.p.x, a.p.z-q.p.z)<1.25 && Math.abs(a.p.y-q.p.y)<1.6){ pkTake(a, q); break; } } }
     for(const a of ACT){ if(a.spT>0) a.spT-=dt; } if(me.spT>0){ eBuf.style.display=""; eBuf.textContent="👟 "+Math.ceil(me.spT); } else eBuf.style.display="none"; }
   function fxTick(dt){ let n=0; pudTick(dt);
-    for(let i=STR.length-1;i>=0;i--){ const s=STR[i]; s.t+=dt; const hd=Math.min(s.L, s.t*s.sp), tl=Math.max(0, hd-(s.big?3.2:2.2));
-      if(tl>=s.L-1e-3){ STR.splice(i,1); continue; } const k=s.big?9:6;
+    for(let i=STR.length-1;i>=0;i--){ const s=STR[i]; s.t+=dt; const hd=Math.min(s.L, s.t*s.sp), tl=Math.min(s.L, Math.max(0, s.t*s.sp-(s.big?3.2:2.2)));
+      /* (v747c) 버그 「물을 쏘면 물 잔상이 남음」 — 꼬리를 머리(hd)에서 재서, 가까운 벽·바닥(물줄기 2.2m · 파도 대포 3.2m 보다 짧음)에 쏘면 꼬리가 끝에 못 닿아 물방울이 공중에 그대로 남았음 → 꼬리도 같은 빠르기로 따라와 끝에서 사라짐 · 1.5초 넘으면 무조건 지움 */
+      if(tl>=s.L-1e-3 || s.t>1.5){ STR.splice(i,1); continue; } const k=s.big?9:6;
       for(let j=0;j<k && n<900;j++){ const f=tl+(hd-tl)*(j/(k-1)); _v.copy(s.a).lerp(s.b, s.L>0?f/s.L:1); const sc=(s.big?2.2:1.15)*s.w*(.55+.45*j/(k-1))*(s.mine?1.35:1);   /* (v730) 내 물줄기 굵게 */ if(!s.mine && _v.distanceToSquared(cam.position)<2.6) continue; _s.set(sc,sc,sc); _m.compose(_v,_q,_s); DROP.setMatrixAt(n++, _m); } }   /* (v597) 버그: 남이 나를 맞힌 물줄기가 카메라 앞에서 커다란 덩어리 → 가까운 것은 안 그림 */
     DROP.count=n; DROP.instanceMatrix.needsUpdate=true; n=0;
     for(let i=PAR.length-1;i>=0;i--){ const p=PAR[i]; p.t+=dt; if(p.t>p.L){ PAR.splice(i,1); continue; } p.v.y-=14*dt; p.p.addScaledVector(p.v, dt); if(p.p.y<.02){ p.p.y=.02; p.v.y*=-.2; p.v.x*=.6; p.v.z*=.6; } const sc=p.s*(1-p.t/p.L*.6); if(p.p.distanceToSquared(cam.position)<1.7) continue; _s.set(sc,sc,sc); _m.compose(p.p,_q,_s); if(n<500) SPL.setMatrixAt(n++, _m); }
@@ -996,7 +997,7 @@ function start(api){
   if(api.opt.quick){ if(api.opt.mode==="co") goCo(); else beginSolo(); }
   function render(rn){ MG.draw(scene, cam); const va=cam.aspect||1.5, vf=va>=1.3?58:Math.min(92, 58+(1.3-va)*52); if(vmC.aspect!==va || vmC.fov!==vf){ vmC.aspect=va; vmC.fov=vf; vmC.updateProjectionMatrix(); } rn.autoClear=false; rn.clearDepth(); rn.render(vmS, vmC); rn.autoClear=true; }
   function dispose(){ gone=true; try{ api.sfx.vol=1; }catch(e){} if(NETR){ try{ NETR.dispose(); }catch(e){} } if(MAPG) MAPG.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); Object.values(GM).forEach(m=>{ try{ m.dispose(); }catch(e){} }); BAL.forEach(b=>scene.remove(b.m)); }
-  return {PKS, pkSpawn, pkTake, reactVis, scene, cam, tick, render, dispose, pause:(v)=>{ paused=!!v; }, vmSet, VM, me, ACT, PEER, get NETR(){ return NETR; }, WP, time, BOX, fire, hurt, spawn, PADS, SPAWN, moveAct, up, win, path, sees, get D(){ return D; }, vmA, get zoom(){ return zoom; },
+  return {get STRN(){ return STR.length; }, get DROPN(){ return DROP.count; }, PKS, pkSpawn, pkTake, reactVis, scene, cam, tick, render, dispose, pause:(v)=>{ paused=!!v; }, vmSet, VM, me, ACT, PEER, get NETR(){ return NETR; }, WP, time, BOX, fire, hurt, spawn, PADS, SPAWN, moveAct, up, win, path, sees, get D(){ return D; }, vmA, get zoom(){ return zoom; },
     get phase(){ return phase; }, get camK(){ return camK; }, get shk(){ return shk; }, get zoomK(){ return zoom; }, vmFl, beginSolo, goCo, setMap, get MAPK(){ return MAPK; }, MAPS, MAPL, SET, applySet, menuUI, card, HT, BL, NC, pracStart, get PR(){ return PR; }, groundY}; }
 
 MG.reg("arena", {ic:"💦", nm:"물총 아레나", tag:"1인칭 · 아레나 무브 · 무기 8단계", bg:"linear-gradient(135deg,#7fd3ff,#2f7fff)", big:"🔫💦",
