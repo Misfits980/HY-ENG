@@ -186,6 +186,24 @@ body.acOpen{overflow:hidden}
 .acGs{position:absolute;left:-3px;top:calc(100% + 7px);padding:2px 9px;border-radius:10px;background:rgba(18,12,46,.8);border:1px solid rgba(255,229,138,.38);font:800 10.5px var(--font,sans-serif);color:#ffe9a8;white-space:nowrap}
 /* 누르면 확인 카드 */
 #scStart .acPopBg{position:absolute;inset:0;z-index:20;background:rgba(6,4,20,.45)}
+/* (v749) 🏫 학원 패드 — 반 → 얼굴 · 🚪 다 했어요 · 10분 안 만지면 저절로 나가기 */
+#acctUI .acPadN{font:900 13px var(--font,sans-serif);color:#fff3c4;background:rgba(20,14,48,.6);border:1px solid rgba(255,214,90,.35);border-radius:99px;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+#acctUI [data-s=pad]{gap:8px}#acctUI [data-s=pad] .acBig{margin:2px 0 0}
+#acctUI .acCls{display:flex;gap:8px;overflow-x:auto;width:100%;flex:0 0 auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#acctUI .acCls::-webkit-scrollbar{display:none}
+#acctUI .acCls button{position:relative;flex:0 0 auto;min-height:46px;border:2px solid transparent;border-radius:99px;padding:8px 15px 7px;background:linear-gradient(180deg,#3d2e78,#231a4c) padding-box,linear-gradient(180deg,#9c88e0,#4a3889) border-box;color:#e6dcff;font:900 15px var(--font,sans-serif);white-space:nowrap;box-shadow:0 3px 0 #1a1238;-webkit-tap-highlight-color:transparent}
+#acctUI .acCls button.on{background:linear-gradient(180deg,#fff4a8,#ffcf3d 45%,#e39700) padding-box,linear-gradient(180deg,#fff,#c58a14) border-box;color:#2a1650}
+#acctUI .acCls button em{position:absolute;top:-8px;right:-4px;font:900 10px/16px var(--font,sans-serif);font-style:normal;color:#fff;background:#ff5a7a;border-radius:9px;padding:0 6px;box-shadow:0 2px 0 #7a1a30}
+#acctUI .acPadP{display:grid;grid-template-columns:repeat(auto-fill,96px);justify-content:center;gap:12px 4px;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:6px 0 12px;margin:0;-webkit-overflow-scrolling:touch}
+#acctUI .acPadP button{padding:4px 2px}#acctUI .acPadP i{width:78px;height:78px;border-width:4px}#acctUI .acPadP b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acctUI .acPadE{grid-column:1/-1;text-align:center;color:#d9d2ef;font-weight:800;font-size:14px;line-height:1.6;padding:24px 8px}
+@media (min-width:700px){#acctUI .acPadP{grid-template-columns:repeat(auto-fill,132px);gap:18px 8px}#acctUI .acPadP i{width:108px;height:108px;border-width:5px}#acctUI .acPadP b{font-size:20px}#acctUI .acCls button{font-size:17px;min-height:52px;padding:10px 18px 9px}}
+.topPl .acDone{appearance:none;border:2px solid transparent;border-radius:99px;margin:0 3px 0 2px;padding:7px 12px 6px;min-height:40px;font:900 13.5px var(--font,sans-serif);color:#2a1650;white-space:nowrap;background:linear-gradient(180deg,#fff4a8,#ffcf3d 45%,#e39700) padding-box,linear-gradient(180deg,#fff,#a86d00) border-box;box-shadow:0 3px 0 #6a3f00;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.topPl .acDone:active{transform:translateY(2px);box-shadow:0 1px 0 #6a3f00}
+#acIdle{position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;background:rgba(10,6,30,.72);font-family:var(--font,sans-serif)}
+#acIdle .in{width:min(360px,calc(100vw - 32px));border-radius:22px;padding:22px 18px 18px;text-align:center;color:#fff;background:linear-gradient(180deg,#3f2f7e,#241a55) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box;border:2px solid transparent;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+#acIdle b{display:block;font:900 22px var(--font,sans-serif);color:#fff3c4}#acIdle p{margin:8px 0 14px;font-weight:800;color:#d9d2ef;line-height:1.5}#acIdle .n{font:900 46px/1 "Lilita One",var(--font,sans-serif);color:#ffd65a;margin:4px 0 6px}
+#acIdle button{width:100%;min-height:54px;border:3px solid #2a1650;border-radius:16px;background:linear-gradient(180deg,#fff4a8,#ffcf3d 45%,#e39700);color:#2a1650;font:900 19px var(--font,sans-serif);box-shadow:0 5px 0 #2a1650}
+#scStart .acPop .bye{appearance:none;width:100%;min-height:48px;border:0;border-radius:12px;font:900 15px var(--font,sans-serif);color:#2a1650;background:linear-gradient(180deg,#fff4a8,#ffcf3d 45%,#e39700);box-shadow:0 3px 0 #6a3f00;cursor:pointer}
 #scStart .acPop{--pt:calc(env(safe-area-inset-top,0px) + 66px);position:absolute;z-index:21;left:calc(env(safe-area-inset-left,0px) + 10px);top:var(--pt);width:262px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:12px;border-radius:18px;border:1.5px solid transparent;background:linear-gradient(180deg,#3f2f7e,#241a55) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box;box-shadow:0 10px 26px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;color:#fff;font-family:var(--font,sans-serif);transform-origin:0 0;animation:acPopDn .18s ease-out}
 @keyframes acPopDn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
 #scStart .acPop::before{content:"";position:absolute;left:17px;top:-8px;width:14px;height:14px;transform:rotate(45deg);background:#3f2f7e;border-left:1.5px solid #ffe58a;border-top:1.5px solid #ffe58a}
@@ -230,10 +248,14 @@ body.acOpen{overflow:hidden}
 .acAdm .mini.warn{background:#7a2a3a;color:#ffe1da}
 .acAdm .acMk{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .acAdm .acNote{font-size:13px;color:#ffe07a;margin:4px 0}
+.acAdm .acPads{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.18)}.acAdm .acPads .kv{display:flex;gap:8px;align-items:center;margin-top:6px}.acAdm .acPads .kv span{flex:1;font-weight:800}
 .acAdm .acRes{margin-top:8px;font-size:13px;line-height:1.7}.acAdm .acRes em{font-style:normal;color:#ffd27a}
 `;
 try{ if(!document.getElementById("acctCss")){ const st=document.createElement("style"); st.id="acctCss"; st.textContent=CSS; document.head.appendChild(st); } }catch(e){}
 const AK="hyeng_acct", AL="hyeng_acct_list", AS="hyeng_acct_sync", SKIPK="hyeng_acct_skip";
+/* (v749) 🏫 학원 패드 — 등록 정보(패드 비밀값) · 얼굴 목록 캐시 (둘 다 기기 칸 · 계정 묶음에 안 들어감) */
+const PADK="hyeng_acpad", PADL="hyeng_acpad_kids", PAD_IDLE=10*60000;
+const padOf=()=>{ try{ return Kid.acPad(); }catch(e){ return null; } };
 const $$=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const jget=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); return v==null?d:v; }catch(e){ return d; } };
@@ -252,7 +274,7 @@ const Acct = {
   get(){ const a=jget(AK,null); return a && a.uid && a.ds ? a : null; },
   on(){ try{ if(window.HY_ACCT_OFF) return false; }catch(e){} return !!this.get(); },
   list(){ const L=jget(AL,[]); return Array.isArray(L) ? L.filter(x=>x && x.id).slice(0,4) : []; },
-  remember(a){ const L=this.list().filter(x=>x.id!==a.id); L.unshift({id:a.id, n:a.n, c:myChar(), at:Date.now()}); jset(AL, L.slice(0,4)); },
+  remember(a){ if(padOf()) return; const L=this.list().filter(x=>x.id!==a.id); L.unshift({id:a.id, n:a.n, c:myChar(), at:Date.now()}); jset(AL, L.slice(0,4)); },
   forget(id){ jset(AL, this.list().filter(x=>x.id!==id)); },
   /* 공용 패드 · 선생님 기기는 1단계에 안 씀 */
   usable(){ try{ if(TEST_STAGE) return false; }catch(e){} try{ const q=new URLSearchParams(location.search); if(q.has("admin") || q.has("vs")) return false; }catch(e){} try{ if(Kid.shared() || Kid.teacher()) return false; }catch(e){ return false; }
@@ -355,7 +377,12 @@ const Acct = {
     if(Date.now()<(this.r1Next||0)) return; this.r1Next=Date.now()+20000; this.r1Busy=1; Promise.resolve(UI.resume(true)).catch(()=>0).then(()=>{ this.r1Busy=0; }); },
   /* 이 기기에서 이 계정으로 처음 — 「이 기기 기록 맞아요?」 */
   async first(auto){ const a=this.get(); const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok) return {err:m.err};
-    const srv=m.v && m.v.d ? m.v : null, sm=(srv && srv.sm) || {}, sEmpty=!srv || (!(sm.g|0) && !(sm.e|0) && !(sm.st|0) && !(sm.dx|0)), lEmpty=this.empty();
+    const srv=m.v && m.v.d ? m.v : null, sm=(srv && srv.sm) || {}, sEmpty=!srv || (!(sm.g|0) && !(sm.e|0) && !(sm.st|0) && !(sm.dx|0));
+    /* (v749) 🧸 학원 패드로 등록할 때 맡긴 「주인 패드」 기록(/hy/move/<명단 번호>) — 계정이 비었으면 그걸로 시작 · 아니면 선생님께 맡김(📦) */
+    const mv=await this.moveIn(a, srv, sEmpty); if(mv && mv.applied) return mv;
+    /* (v749) 🏫 학원 패드에 앞 친구 기록이 남아 있으면(나가기가 끊김) 묻지 않고 선생님께 맡김 — 패드 기록은 이 아이 것이 아님 */
+    if(padOf() && !this.empty()){ if(!(await this.park("pad"))){ this.parkFail(); return {err:"park"}; } HYSYNC.wipe(); }
+    const lEmpty=this.empty();
     if(lEmpty){ if(srv){ this.apply(srv, "load"); return {applied:1}; } const r=await this.put(1); return r.ok ? {ok:1} : {err:r.err}; }
     if(auto && !srv){ const r=await this.put(1); return r.ok ? {ok:1, auto:1} : {err:r.err}; }   /* (v744 · C8) 로그인 뒤 이 기기로 해 온 것 · 서버는 비어 있음 → 묻지 않고 올림 (「인터넷이 되면 저절로 해요」) */
     const pick=await UI.mine(a, this.sum(), srv ? sm : null);
@@ -375,12 +402,41 @@ const Acct = {
     if(srv){ this.apply(srv, "other"); return {applied:1}; }
     HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 */
     this.bind(a); const r=await this.put(1); setTimeout(()=>location.reload(), 400); return r.ok ? {ok:1} : {err:r.err}; },
+  /* (v749) 맡긴 주인 패드 기록 가져오기 — 한 번만(done) · 계정도 이 기기도 비었으면 그걸로 시작 · 아니면 📦 맡긴 기록(선생님이 보고 되살리기) */
+  async moveIn(a, srv, sEmpty){ if(!a || !a.rid) return null; let sid=""; try{ sid=Gift.sid(a.rid); }catch(e){ return null; } let d=null;
+    try{ await FB.ready(); d=await FB.get("/hy/move/"+sid); }catch(e){ return null; } if(!d || d.done || !d.d) return null;
+    let data=null; try{ data=Move.unpack(a.rid, (JSON.parse(d.d)||{}).data||{}); }catch(e){ return null; } if(!data || !Object.keys(data).length) return null;
+    const done=()=>{ try{ FB.update("/hy/move/"+sid, {done:Date.now(), dev:String(a.dk||"").slice(0,40), acct:a.uid}); }catch(e){} };
+    let W=null; try{ W=JSON.parse(data.hyeng_wallet_v1||"null"); }catch(e){} const msm={g:(W && W.gems)|0, e:(W && W.earned)|0};
+    if(sEmpty && this.empty()){ HYSYNC.write(data); this.bind(a); const r=await this.put(((srv && srv.rev)|0)+1); if(!r.ok){ HYSYNC.wipe(); return {err:r.err||"put"}; }
+      done(); try{ sessionStorage.setItem("hyeng_acct_why", "pad"); }catch(e){} setTimeout(()=>location.reload(), 400); return {applied:1}; }
+    const t=JSON.stringify(data), body=Object.assign(HYSYNC.body(a, {data, h:HYSYNC.hash(t)}, 0, msm), {why:"pad", from:String(d.from||"").slice(0,20)});
+    const pk=await this.fb("/kacct/"+a.uid+"/park/pad_"+Date.now().toString(36), "PUT", body); if(pk.ok) done(); return null; },
   /* 로그인 · 승인 기다림 */
-  async login(id, pw){ const r=await this.call({type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}); if(r && r.ok && r.tok) this.won(r); return r; },
-  won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); },
+  async login(id, pw){ const P=padOf(), o={type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}; if(P) o.pad=P.ps;   /* (v749) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
+    const r=await this.call(o); if(r && r.ok && r.tok) this.won(r); return r; },
+  /* (v749) 🏫 학원 패드 얼굴 목록 — 10분 동안은 이 패드에 둔 것 (서버 v32 acctPadKids · 등록 패드만) */
+  async padKids(fresh){ const P=padOf(); if(!P) return {err:"nopad"}; const c=jget(PADL,null);
+    if(!fresh && c && Array.isArray(c.list) && Date.now()-(c.at||0)<6e5) return c;
+    const r=await this.call({type:"acctPadKids", dev:Online.dev(), ps:P.ps});
+    if(r && r.ok && Array.isArray(r.list)){ const o={at:Date.now(), list:r.list, n:r.n||P.n}; jset(PADL, o); return o; }
+    if(c && Array.isArray(c.list)) return Object.assign({old:1}, c); return {err:(r && r.err)||"net"}; },
+  /* (v749) 😀 얼굴 번호를 서버에 (바뀌었을 때만 · 학원 패드 얼굴 목록) */
+  async face(){ if(!this.on() || this.fcBusy) return; const a=this.get(), f=CH.indexOf(myChar()); if(f<0 || a.f===f || Date.now()-(this.fcAt||0)<6e4) return;
+    this.fcBusy=1; this.fcAt=Date.now(); try{ const r=await this.call({type:"acctFace", uid:a.uid, dev:a.dk, ds:a.ds, f}); if(r && r.ok){ const b=this.get(); if(b && b.uid===a.uid) jset(AK, Object.assign({}, b, {f})); } }finally{ this.fcBusy=0; } },
+  /* (v749) 🚪 다 했어요 (학원 패드) — 서버에 저장 ✅ 확인 → 이 아이 기기 목록에서 패드 빼기 → 패드 비우기 · 저장이 안 되면 나가지 않음 */
+  async padOut(auto){ if(!this.on()) return {ok:1}; const a=this.get();
+    const ok=await this.save(true); if(!ok && this.on() && this.bad!==2) return {err:"save"};
+    if(this.on()){ try{ await this.call({type:"acctOut", uid:a.uid, dev:a.dk, ds:a.ds}); }catch(e){} }
+    this.forget(a.id); const s=this.sum();
+    try{ const c=jget(PADL,null), f=CH.indexOf(myChar()), x=c && (c.list||[]).find(y=>y.id===a.id); if(x && f>=0 && x.f!==f){ x.f=f; jset(PADL, c); } }catch(e){}   /* 얼굴 목록에도 바로 내 캐릭터 */
+    HYSYNC.wipe(); ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}
+    try{ sessionStorage.setItem("hyeng_acct_bye", JSON.stringify({n:a.n, c:myChar(), g:s.g|0, st:s.st|0, auto:auto?1:0})); }catch(e){}
+    return {ok:1}; },
+  won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); if(padOf()) setTimeout(()=>{ try{ Idle.start(); }catch(e){} }, 0); },
   wait(id, pid){ return this.call({type:"acctWait", id, pid}); },
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
-  async logout(){ if(!this.on()) return {ok:1}; const a0=this.get();
+  async logout(){ if(!this.on()) return {ok:1}; if(padOf()){ const r=await this.padOut(); if(r && r.ok) setTimeout(()=>location.reload(), 300); return r; } const a0=this.get();
     if(jget(AS,{}).uid!==a0.uid){ const f=await this.first(true); if(!this.on()) return this.gone(); if(f && f.err==="deny") return this.drop(); if(f && (f.applied || f.later || f.err)) return {err:"save"}; }   /* (v744 · C8) 로그인 때 못 맞춘 기록부터 */
     const ok=await this.save(true); if(!ok){ if(!this.on()) return this.gone(); if(this.bad===2) return this.drop(); return {err:"save"}; }   /* (v745 · C15) 서버가 이 기기를 막으면 「인터넷」 탓으로 멈추지 않음 */
     const a=this.get(); this.remember(a);
@@ -389,7 +445,7 @@ const Acct = {
     setTimeout(()=>location.reload(), 300); return {ok:1}; },
   kicked(msg){ const a=this.get(); jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast(msg || ("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요")); }catch(e){}
     /* (v745 · 1차 점검 C15) 새로 켜지 않아도 바로 게스트로 — 첫 화면이면 로그인 화면 · 하는 중이면 첫 화면에 돌아올 때 */
-    try{ this.acon=true; this.bad=0; Pop.close(); Lock.set(true); Chip.draw(); if(this.home()) UI.open(this.list().length ? "who" : "home"); else this.kickUI=1; }catch(e){} },
+    try{ this.acon=true; this.bad=0; Pop.close(); Lock.set(true); Chip.draw(); if(this.home()) UI.open(padOf() ? "pad" : this.list().length ? "who" : "home"); else this.kickUI=1; }catch(e){} },
   /* (v745 · C15) 로그아웃하려는데 서버가 이 기기를 뺐음(gone) · 계속 막음(deny) — 올릴 수 없으니 기록은 이 기기에 두고 로그아웃 (다음 아이는 「이 기기 기록 맞아요?」로 가름) */
   gone(){ return {ok:1, kept:1}; },
   drop(){ const a=this.get(); if(a) this.remember(a); this.kicked("🔐 로그아웃했어요 — 서버가 이 기기 저장을 받지 않아서 기록은 이 기기에 남겨 뒀어요 · 선생님께 말해 줘요"); return {ok:1, kept:1}; },
@@ -399,9 +455,9 @@ const Acct = {
     if(r && r.err==="bad") return "「선생님 · 관리자」 같은 이름은 쓸 수 없어요"; return "지금은 이름을 못 바꿔요 — 인터넷을 확인해요"; },
   /* 계정을 켰는지 (선생님) — /hy/acon */
   async enabled(){ try{ await FB.ready(); const v=await FB.get("/hy/acon"); return !!(v && v.on); }catch(e){ return false; } },
-  async boot(){ if(!this.usable()){ Lock.set(false); return; } if(this.on()){ Lock.set(false); Chip.draw(); this.check(); return; }
+  async boot(){ if(!this.usable()){ Lock.set(false); return; } if(this.on()){ Lock.set(false); Chip.draw(); this.check(); setTimeout(()=>this.face(), 4000); if(padOf()) Idle.start(); return; }
     let skip=false; try{ skip=sessionStorage.getItem(SKIPK)==="1"; }catch(e){}
-    const on=await this.enabled(); this.acon=on; Lock.set(on); if(!on) return; Chip.draw(); if(skip) return; UI.open(this.list().length ? "who" : "home"); },
+    const on=await this.enabled(); this.acon=on; Lock.set(on); if(!on) return; Chip.draw(); if(padOf()){ UI.open("pad"); return; } if(skip) return; UI.open(this.list().length ? "who" : "home"); },
   /* (v726) ①-c 게스트 = 계정 켜짐 · 아이 개인 기기(공용 패드·선생님 기기 아님) · 로그인 안 함 → My Town · 수업 게임 · 상점 잠김 (Adventure · Daily 30 은 그대로) */
   locked(){ return !!this.acon && !this.on() && this.usable(); },
   guestNo(){ let n=""; try{ n=localStorage.getItem("hyeng_acct_gn")||""; if(!/^\d{4}$/.test(n)){ n=String(1000+Math.floor(Math.random()*9000)); localStorage.setItem("hyeng_acct_gn", n); } }catch(e){ n="0000"; } return n; }
@@ -429,6 +485,8 @@ const Chip={ shown:false, T:0, wt:0, hbHome:null,
               : '<span class="acF gs"><i>🙋</i><u class="acDot">🔑</u></span><span class="acGs">🙋 게스트 '+Acct.guestNo()+' · 눌러서 로그인</span>';
     if(c._h!==h){ c._h=h; c.innerHTML=h; c.removeAttribute("data-st"); }
     if(!a){ c.setAttribute("aria-label", "로그인하기 · 지금은 게스트 "+Acct.guestNo()); Pop.close(); }
+    /* (v749) 🏫 학원 패드 = 캡슐에 「🚪 다 했어요」 (누르면 한 번 묻고 저장 → 나가기) */
+    let dn=$$("acDone"); if(a && padOf()){ if(!dn){ dn=document.createElement("button"); dn.id="acDone"; dn.type="button"; dn.className="acDone"; dn.textContent="🚪 다 했어요"; dn.addEventListener("click", ()=>{ tone(660,.06); this.fold(); Pop.open(1); }); } if(dn.parentNode!==w) w.appendChild(dn); } else if(dn) dn.remove();
     this.paint();
     if(a) this.hello();
     Lock.paint(); },
@@ -442,17 +500,19 @@ const Chip={ shown:false, T:0, wt:0, hbHome:null,
     c.dataset.st=s; const t=c.querySelector(".acSt"); if(t) t.textContent=ST[s]; c.setAttribute("aria-label", a.n+" · "+ST2[s]+" · 눌러서 내 계정"); if(Pop.on) Pop.fill(); } };
 const rel=t=>{ if(!t) return "—"; const d=Date.now()-t; if(d<9e4) return "방금"; if(d<36e5) return Math.round(d/6e4)+"분 전"; return new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}); };
 const Pop={ on:false,
-  open(){ const a=Acct.get(), sc=$$("scStart"); if(!a || !sc) return; this.close();
+  open(bye){ const a=Acct.get(), sc=$$("scStart"); if(!a || !sc) return; this.close(); const P=padOf();
     const bg=document.createElement("div"); bg.id="acPopBg"; bg.className="acPopBg"; bg.addEventListener("click", ()=>this.close());
     const d=document.createElement("div"); d.id="acPop"; d.className="acPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","내 계정");
     d.innerHTML='<div class="hd"><span class="acF"><i style="'+face(myChar())+'"></i><u class="acDot"></u></span><div><b>'+esc(a.n)+'</b><small class="st"></small></div></div>'
       +'<div class="rw"><div><span>🪪 아이디</span><b>'+esc(a.id||"")+'</b></div><div><span>☁️ 마지막 저장</span><b class="sv"></b></div><div><span>📱 이 기기</span><b>계속 로그인</b></div></div>'
-      +'<div class="bt"><button type="button" data-pop="x">✕ 닫기</button><button type="button" class="out" data-pop="out"><span class="fill"></span>🚪 로그아웃<small>2초 꾹</small></button></div>'
-      +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>'
+      +(P ? '<button type="button" class="bye" data-pop="bye">👋 네, 다 했어요</button><div class="bt"><button type="button" data-pop="x">◀ 더 할래요</button></div><div class="ht">'+(bye?'다 했어요? ':'')+'☁️ 저장하고 나가요 · 다음 친구가 해요</div>'
+        : '<div class="bt"><button type="button" data-pop="x">✕ 닫기</button><button type="button" class="out" data-pop="out"><span class="fill"></span>🚪 로그아웃<small>2초 꾹</small></button></div>'
+      +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>')
       +(kinderNow() ? '' : '<button type="button" class="pw" data-pop="pw">🔑 비밀번호 바꾸기<small>지금: '+(a.pk==="바꿈" ? "내가 바꾼 것" : "처음 비밀번호")+'</small></button>');   /* (v748) 유치부는 선생님만 */
     sc.appendChild(bg); sc.appendChild(d); this.on=true; this.fill(); const w=$$("topPl"); if(w) w.classList.add("pop");   // 캡슐은 어두운 막 위 (얼굴을 다시 누르면 닫힘)
     d.querySelector('[data-pop=x]').addEventListener("click", ()=>{ tone(520,.05); this.close(); });
     const pb=d.querySelector('[data-pop=pw]'); if(pb) pb.addEventListener("click", ()=>{ tone(660,.06); this.close(); UI.open("cp"); });
+    const yb=d.querySelector('[data-pop=bye]'); if(yb){ yb.addEventListener("click", ()=>{ tone(784,.08); this.close(); UI.bye(false); }); if(P){ const rw=d.querySelector(".rw"), L=rw && rw.children[rw.children.length-1]; if(L){ L.querySelector("span").textContent="🏫 "+P.n; L.querySelector("b").textContent="다 하면 나가요"; } } return; }
     const ob=d.querySelector('[data-pop=out]'), ht=d.querySelector(".ht"); let hT=null; const stop=()=>{ clearTimeout(hT); ob.classList.remove("hold"); };
     ob.addEventListener("pointerdown", e=>{ e.preventDefault(); ob.classList.add("hold"); hT=setTimeout(async ()=>{ ob.classList.remove("hold"); ht.textContent="서버에 저장하는 중…"; const r=await Acct.logout(); if(r && r.err) ht.textContent="⚠️ 서버에 저장이 안 돼서 로그아웃을 멈췄어요 — 인터넷을 확인해요"; }, 2000); });
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>ob.addEventListener(ev, stop)); },
@@ -508,6 +568,11 @@ const UI={
       +'<button type="button" class="acGold" data-go="id">🔑 로그인<small>내 기록이 어느 기기에서나 이어져요</small></button><button type="button" class="acSlab" data-go="skip">🙋 로그인 없이 해 보기</button></div>'
       /* 누가 할까요 */
       +'<div class="acS" data-s="who"><div class="acTop end"><button type="button" class="acSlab sm" data-go="skip">✕ 닫기</button></div><div class="acFloat sm"><img class="acSmall" src="assets/ui/logo.webp" alt="HY ENG"></div><div class="acBig acGt">누가 할까요?</div><div class="acPpl" id="acPpl"></div><div class="acHint">얼굴을 누르면 <b>비밀번호만</b> 눌러요</div><div class="grow"></div><div class="acRow"><button type="button" class="acSlab" data-go="id">＋ 다른 친구</button><button type="button" class="acSlab" data-go="skip">🙋 로그인 없이</button></div></div>'
+      /* (v749) 🏫 학원 패드 — 반 → 내 얼굴 → 비밀번호만 */
+      +'<div class="acS" data-s="pad"><div class="acTop"><span class="acPadN" id="acPadN">🏫 학원 패드</span><span class="sp"></span><button type="button" class="acSlab sm" data-go="padre" aria-label="목록 새로">↻</button></div>'
+      +'<div class="acBig acGt">누가 할까요?</div><div class="acCls" id="acCls" role="tablist" aria-label="반"></div><div class="acPpl acPadP" id="acPadP"></div><div class="acHint" id="acPadH">내 얼굴을 누르고 <b>비밀번호</b>만 눌러요</div></div>'
+      /* (v749) 👋 다 했어요 — 저장 ✅ 뒤 3초 → 다음 친구 */
+      +'<div class="acS wel" data-s="bye"><div class="acFace"><span class="burst"></span><i id="acByeFace"></i></div><div class="acBig acGt" id="acByeT">잘 했어요!</div><div class="acStats" id="acByeS"></div><div class="acHint" id="acByeH">☁️ 저장하는 중…</div><div class="acRow" id="acByeB" style="display:none"><button type="button" class="acSlab" data-go="byere">↻ 다시 해 보기</button><button type="button" class="acSlab" data-go="byeno">◀ 더 할래요</button></div></div>'
       /* 아이디 */
       +'<div class="acS" data-s="id"><div class="acTop"><button type="button" class="acSlab sm" data-go="back">◀ 처음으로</button><span class="acStep"><b class="cur">아이디</b><i></i><b>비밀번호</b></span><span class="sp"></span></div><div class="acFloat sm"><img class="acSmall" src="assets/ui/logo.webp" alt="HY ENG"></div>'
       +'<div class="acPlate"><span class="lab">아이디</span><div class="acTyped" id="acIdT"></div></div><div class="acHint" id="acIdH">영어 소문자 3~12글자 · 잊었으면 <b>선생님께</b></div><div class="grow"></div><div class="acKb" id="acKb">'+kb+'</div><button type="button" class="acGold" id="acIdNext" disabled>다음 ▶</button></div>'
@@ -530,16 +595,35 @@ const UI={
       +'</div><div class="acFlash"></div>';
     document.body.appendChild(d); this.el=d; this.wire(); return d; },
   q(s){ return this.el.querySelector(s); },
-  show(n){ const d=this.build(); const ORD={home:0,who:.5,id:1,wait:1.5,mine:1.6,pw:2,wel:3,me:0,cp:2}; const dir=(ORD[n]||0)>=(ORD[this.cur]||0)?1:-1;
+  show(n){ const d=this.build(); const ORD={home:0,pad:.4,who:.5,id:1,wait:1.5,mine:1.6,pw:2,wel:3,bye:3,me:0,cp:2}; const dir=(ORD[n]||0)>=(ORD[this.cur]||0)?1:-1;
     d.querySelectorAll(".acS").forEach(s=>{ const on=s.dataset.s===n; if(on && this.cur!==n){ s.style.setProperty("--dx",(24*dir)+"px"); s.getBoundingClientRect(); } else if(s.classList.contains("on")) s.style.setProperty("--dx",(-24*dir)+"px"); s.classList.toggle("on", on); });
-    this.cur=n; if(n==="id") this.drawId(); if(n==="pw") this.resetPw(); if(n==="cp") this.cpReset(); if(n==="who") this.drawWho(); },
+    this.cur=n; if(n==="id") this.drawId(); if(n==="pw") this.resetPw(); if(n==="cp") this.cpReset(); if(n==="who") this.drawWho(); if(n==="pad") this.drawPad(); },
   open(n){ if(!Acct.on() && !Acct.usable()) return; this.build(); document.body.classList.add("acOpen"); this.el.classList.add("on"); this.show(n||"home"); },
   close(){ if(!this.el) return; this.el.classList.remove("on","go"); document.body.classList.remove("acOpen"); this.T.forEach(clearTimeout); this.T=[]; },
-  skip(){ try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
+  skip(){ if(padOf() && !Acct.on()) return; try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
+  /* (v749) 🏫 학원 패드 얼굴 — 반 칩(지금 수업 반 먼저) · 얼굴(고른 캐릭터) + 게임 이름 · 누르면 비밀번호만 */
+  async drawPad(fresh){ const P=padOf(), N=$$("acPadN"); if(N) N.textContent="🏫 "+((P && P.n)||"학원 패드"); const G=$$("acPadP"), C=$$("acCls"), H=$$("acPadH"); if(!G) return;
+    if(!this.padL || fresh){ G.innerHTML='<div class="acPadE">친구들 얼굴을 불러오는 중…</div>'; C.innerHTML=""; const r=await Acct.padKids(fresh); if(this.cur!=="pad") return;
+      if(r && r.err){ G.innerHTML='<div class="acPadE">'+(r.err==="nopad" ? "🏫 이 패드는 아직 등록이 안 됐어요<br><b>선생님께</b> 말해 줘요" : "⚠️ 친구 목록을 못 불러왔어요<br>인터넷을 확인하고 ↻ 를 눌러요")+'</div>'; return; }
+      this.padL=r.list||[]; }
+    let T={}; try{ T=HyBoss.teams()||{}; }catch(e){} let now=null; try{ now=HyBoss.nowT(); }catch(e){}
+    if(!Object.keys(T).length && (this._tw|0)<12){ this._tw=(this._tw|0)+1; clearTimeout(this._twT); this._twT=setTimeout(()=>{ if(this.cur==='pad') this.drawPad(); }, 600); }   /* 반 명단이 아직 안 왔으면 조금 뒤 다시 (반 칩) */
+    const L=this.padL, has={}; L.forEach(k=>{ has[k.t||""]=1; }); const ts=Object.keys(T).filter(t=>has[t]); if(has[""] || L.some(k=>k.t && !T[k.t])) ts.push("");
+    if(this.padT==null || ts.indexOf(this.padT)<0) this.padT=(now && ts.indexOf(now)>=0) ? now : (ts[0]||"");
+    const nm=t=>{ if(!t) return "🙂 반 없음"; const x=T[t]; return x ? ((x.e||"")+" "+x.n).trim() : "🙂 반 없음"; };
+    C.innerHTML=ts.length>1 ? ts.map(t=>'<button type="button" role="tab" data-pt="'+esc(t)+'" class="'+(t===this.padT?'on':'')+'" aria-selected="'+(t===this.padT)+'">'+esc(nm(t))+(t===now?'<em>지금</em>':'')+'</button>').join("") : "";
+    const K=L.filter(k=>this.padT ? k.t===this.padT : (!k.t || !T[k.t])).sort((x,y)=>String(x.n).localeCompare(String(y.n),"ko"));
+    G.innerHTML=K.length ? K.map(k=>'<button type="button" data-pk="'+esc(k.id)+'"><i style="'+face(CH[k.f]||"hero")+'"></i><b>'+esc(k.n)+'</b></button>').join("") : '<div class="acPadE">이 반에는 계정이 있는 친구가 없어요</div>';
+    if(H) H.innerHTML='내 얼굴을 누르고 <b>비밀번호</b>만 눌러요'; },
+  /* (v749) 👋 다 했어요 화면 — 저장 → 패드 비우기 → 3초 뒤 다음 친구 (저장이 안 되면 나가지 않음) */
+  async bye(auto){ const a=Acct.get(); if(!a) return; this.open("bye"); $$("acByeFace").setAttribute("style", face(myChar())); $$("acByeT").textContent=(auto?"⏰ ":"👋 ")+a.n+", 잘 했어요!";
+    const s=Acct.sum(); $$("acByeS").innerHTML='<span>💎 '+(s.g|0).toLocaleString()+'</span><span>⭐ Stage '+(s.st|0)+'</span><span>📖 '+(s.dx|0)+'</span>'; $$("acByeB").style.display="none"; $$("acByeH").textContent="☁️ 저장하는 중…";
+    const r=await Acct.padOut(auto); if(r && r.ok){ $$("acByeH").textContent="☁️ 저장했어요 ✅ · 3초 뒤에 다음 친구"; [784,988,1175].forEach((f,i)=>this.T.push(setTimeout(()=>tone(f,.3,"triangle",.05), i*110))); this.T.push(setTimeout(()=>location.reload(), 3000)); return; }
+    $$("acByeH").textContent="⚠️ 저장이 안 돼서 아직 안 나갔어요 — 인터넷을 확인해요"; $$("acByeB").style.display=""; },
   drawWho(){ const L=Acct.list(); $$("acPpl").innerHTML=L.map(x=>'<button type="button" data-who="'+esc(x.id)+'"><i style="'+face(x.c)+'"></i><b>'+esc(x.n)+'</b><small>'+esc(x.id)+'</small></button>').join(""); },
   drawId(){ const v=this.idv; $$("acIdT").style.fontSize=(v.length>8 ? Math.max(24, Math.round(40*8.5/v.length)) : 40)+"px";   /* (v742) 9~12글자는 판 안에 들어가게 줄임 */ $$("acIdT").innerHTML=(v ? v.split("").map((c,i)=>'<span class="acGt'+(i===v.length-1?' nw':'')+'">'+c+'</span>').join("") : '<span class="ph">toto</span>')+'<i class="caret"></i>'; $$("acIdNext").disabled=v.length<3; },
   resetPw(){ this.code=""; this.busy=false; const G=$$("acGems"); G.className="acGems"; this.q('[data-s="pw"] .acLogo').className="acLogo"; const M=$$("acMsg"); M.className="acMsg"; M.innerHTML="비밀번호를 눌러요"; this.peekOn=false; this.lastT=0;
-    const B=$$("acPwBack"); if(this.fromWho){ B.dataset.go="back"; B.textContent="◀ 누가 할까요"; } else { B.dataset.go="idk"; B.textContent="◀ 아이디"; }
+    const B=$$("acPwBack"); if(this.fromPad){ B.dataset.go="pad"; B.textContent="◀ 얼굴"; } else if(this.fromWho){ B.dataset.go="back"; B.textContent="◀ 누가 할까요"; } else { B.dataset.go="idk"; B.textContent="◀ 아이디"; }
     const w=this.who||{n:this.idv}; $$("acPwName").textContent=w.n||this.idv; $$("acPwFace").setAttribute("style", face(w.c||myChar())); this.drawPw(); },
   /* (v748) 보석 칸 = 누른 만큼 + 한 칸(적어도 6 · 많아야 12) · 방금 누른 글자는 0.7초 보임 · 👁 꾹 = 다 보임 */
   drawPw(){ const cp=this.cur==="cp", G=$$(cp?"acGems2":"acGems"), K=$$(cp?"acKeys2":"acKeys"); if(!G) return; const n=this.code.length, vis=Math.max(6, Math.min(12, n+1)), fresh=Date.now()-(this.lastT||0)<700;
@@ -566,7 +650,7 @@ const UI={
     if(r && r.ok && r.wait){ this.pid=r.pid; this.show("wait"); this.poll(); return; }
     const e=r && r.err; this.bad(e==="pw" ? "앗, 다시 해 봐요 · "+(r.left|0)+"번 남았어요" : e==="lock" ? "잠깐 쉬었다가 해요 · "+Math.max(1,Math.ceil(((r.until||0)-Date.now())/60000))+"분 뒤에" : e==="tlock" ? "여러 번 틀려서 잠겼어요 · <b>선생님께</b> 풀어 달라고 해요"
       : e==="nosecret"||e==="fb" ? "지금은 로그인을 할 수 없어요 · <b>선생님께</b> 말해 줘요" : e==="noid" ? "아이디가 없어요 · 다시 확인해요" : e==="closed" ? "지금은 쓰지 않는 계정이에요 · 선생님께" : e==="wait" ? "잠깐 쉬었다가 다시 해요" : "인터넷을 확인하고 다시 해요");
-    if(e==="noid") this.T.push(setTimeout(()=>this.show("id"), 1300)); },
+    if(e==="noid") this.T.push(setTimeout(()=>this.show(this.fromPad ? "pad" : "id"), 1300)); },
   /* (v748) 🔑 내 비밀번호 바꾸기 — ① 지금 비밀번호 → ② 새 비밀번호 → ③ 한 번 더 → 서버 acctMyPw (이 기기 + 지금 비밀번호 확인) */
   cpReset(){ this.code=""; this.busy=false; this.cpS=0; this.cpOld=""; this.cpNew=""; this.peekOn=false; this.lastT=0; const a=Acct.get()||{};
     $$("acCpName").textContent=a.n||""; $$("acCpFace").setAttribute("style", face(myChar())); $$("acGems2").className="acGems"; this.cpPaint(); this.drawPw(); },
@@ -623,13 +707,16 @@ const UI={
     d.addEventListener("click", e=>{ const t=e.target;
       const go=t.closest("[data-go]"); if(go){ tone(660,.06); const g=go.dataset.go;
         if(g==="skip"||g==="guest"){ this.skip(); return; } if(g==="done"){ this.close(); Chip.draw(); return; }
-        if(g==="back"){ this.pid=null; clearTimeout(this.pollT); this.show(Acct.list().length ? "who" : "home"); return; }
+        if(g==="back"){ this.pid=null; clearTimeout(this.pollT); this.show(padOf() ? "pad" : Acct.list().length ? "who" : "home"); return; }
+        if(g==="padre"){ this.padL=null; this.drawPad(true); return; } if(g==="byere"){ this.bye(false); return; } if(g==="byeno"){ this.close(); Chip.draw(); return; }
         if(g==="idk"){ this.show("id"); return; }
         if(g==="cpx"){ this.close(); return; }
         if(g==="id"){ this.who=null; this.idv=""; } this.show(g); return; }
-      const w=t.closest("[data-who]"); if(w){ tone(660,.06); const x=Acct.list().find(y=>y.id===w.dataset.who); this.who=x||null; this.idv=w.dataset.who; this.fromWho=true; this.show("pw"); return; }
+      const pt=t.closest("[data-pt]"); if(pt){ tone(620,.05); this.padT=pt.dataset.pt; this.drawPad(); return; }
+      const pk=t.closest("[data-pk]"); if(pk){ tone(660,.06); const x=(this.padL||[]).find(y=>y.id===pk.dataset.pk); this.who=x ? {n:x.n, c:CH[x.f]||"hero"} : null; this.idv=pk.dataset.pk; this.fromPad=true; this.fromWho=false; this.show("pw"); return; }
+      const w=t.closest("[data-who]"); if(w){ this.fromPad=false; tone(660,.06); const x=Acct.list().find(y=>y.id===w.dataset.who); this.who=x||null; this.idv=w.dataset.who; this.fromWho=true; this.show("pw"); return; }
       const l=t.closest("#acKb button"); if(l){ const v=l.dataset.l; if(v==="del") this.idv=this.idv.slice(0,-1); else if(this.idv.length<12) this.idv+=v; tone(v==="del"?330:520+this.idv.length*35,.07); this.drawId(); return; }
-      if(t.closest("#acIdNext")){ if(this.idv.length>=3){ this.who=Acct.list().find(y=>y.id===this.idv)||null; this.fromWho=false; this.show("pw"); } return; }
+      if(t.closest("#acIdNext")){ this.fromPad=false; if(this.idv.length>=3){ this.who=Acct.list().find(y=>y.id===this.idv)||null; this.fromWho=false; this.show("pw"); } return; }
       const k=t.closest("#acKeys button, #acKeys2 button"); if(k){ if(k.dataset.k!=="peek" && !(k.dataset.k==="del" && this._clr)) this.press(k.dataset.k); this._clr=false; return; }
       const m=t.closest("[data-mine]"); if(m && this._mine){ const f=this._mine; this._mine=null; f(m.dataset.mine); return; } });
     document.addEventListener("keydown", e=>{ if(!this.el || !this.el.classList.contains("on")) return; const tg=e.target; if(tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
@@ -648,8 +735,20 @@ const UI={
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>ob.addEventListener(ev, stop)); }
 };
 
+/* (v749) 🏫 학원 패드 — 10분 동안 아무도 안 만지면 10초 세고 저절로 「다 했어요」(저장 ✅ 뒤에만 나감) · 시험은 window.HY_PAD_IDLE(밀리초) */
+const Idle={ on:false, last:Date.now(), T:0, cd:0, el:null,
+  start(){ if(this.on) return; this.on=true; this.last=Date.now(); const poke=()=>{ this.last=Date.now(); if(this.el) this.stop1(); };
+    ["pointerdown","keydown","touchstart","wheel"].forEach(ev=>document.addEventListener(ev, poke, {capture:true, passive:true}));
+    this.T=setInterval(()=>this.tick(), 5000); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) this.tick(); }); },
+  lim(){ let n=PAD_IDLE; try{ if(window.HY_PAD_IDLE) n=+window.HY_PAD_IDLE; }catch(e){} return n; },
+  tick(){ if(!padOf() || !Acct.on() || this.el || (UI.el && UI.el.classList.contains("on") && UI.cur==="bye")) return; if(Date.now()-this.last<this.lim()) return; this.ask(); },
+  ask(){ const d=document.createElement("div"); d.id="acIdle"; d.innerHTML='<div class="in" role="alertdialog" aria-live="assertive"><b>⏰ 아무도 없나요?</b><div class="n">10</div><p>조금 있으면 저장하고 나가요<br>다음 친구가 할 수 있게요</p><button type="button">✋ 계속할게요</button></div>';
+    document.body.appendChild(d); this.el=d; let n=10; const N=d.querySelector(".n"); tone(523,.12);
+    this.cd=setInterval(()=>{ n--; N.textContent=String(Math.max(0,n)); if(n<=3 && n>0) tone(660,.08); if(n<=0){ clearInterval(this.cd); d.remove(); this.el=null; UI.bye(true); } }, 1000); },
+  stop1(){ clearInterval(this.cd); if(this.el) this.el.remove(); this.el=null; this.last=Date.now(); } };
+
 /* ───────────── 저장 시계 ───────────── */
-function loop(){ setInterval(()=>{ if(Acct.on() && !document.hidden) Acct.save(); }, 60000);
+function loop(){ setInterval(()=>{ if(Acct.on() && !document.hidden){ Acct.save(); Acct.face(); } }, 60000);
   /* (v744 · 1차 점검 C2) 다시 보이면 pend 가 없어도 서버 rev 를 봄 — 다른 기기에서 한 것을 판을 하기 전에 받아 옴 (rev 는 작은 값 하나 · 15초에 한 번까지) */
   document.addEventListener("visibilitychange", ()=>{ if(!Acct.on()) return; if(document.hidden) Acct.leave(); else { if(Acct.pend && Acct.home()){ Acct.pend=0; Acct.check(); } else Acct.peek(); } });
   addEventListener("pageshow", e=>{ if(e.persisted && Acct.on()) Acct.peek(0); });   // 「뒤로 가기」로 그대로 돌아온 화면
@@ -683,7 +782,11 @@ const AdmA={
     h+='<div class="acBar"><button class="mini go" data-acx="mk">'+(this.make?'✕ 닫기':'＋ 계정 만들기 (반 명단에서)')+'</button><button class="mini" data-acx="slip">🖨 부모님께 로그인 쪽지</button></div>';
     if(this.make) h+=this.makeForm(L);
     if(this.res) h+='<div class="acRes">'+this.res+'</div>';
+    h+=this.padHtml();
     return h; },
+  /* (v749) 🏫 학원 패드 목록 (등록은 그 패드의 관리 화면에서) · 지우기 = 그 패드 얼굴 로그인 꺼짐 */
+  padHtml(){ const P=this.pads; if(!P) return '<div class="acBar"><button class="mini" data-acx="pads">🏫 학원 패드 보기</button></div>';
+    return '<div class="acPads"><b>🏫 학원 패드 '+P.length+'대</b> <small class="adSmall">등록 = 그 패드에서 관리 화면 → 🧸 이 패드 → 「학원 패드로 등록」</small>'+(P.length ? P.map(x=>'<div class="kv"><span>'+esc(x.n)+'</span><small class="adSmall">'+(x.u ? "마지막 "+new Date(x.u).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}) : "")+'</small><button class="mini warn" data-acx="padDel" data-dk="'+esc(x.dk)+'">'+(this.sure==="pad"+x.dk?"한 번 더 → 지우기":"지우기")+'</button></div>').join("") : '<p class="adSmall">아직 없어요</p>')+'</div>'; },
   fbWhy(c){ c=String(c); return c==="nosec" ? "시트 서버에 Firebase 열쇠(FB_SECRET)가 없어서 계정을 켤 수 없어요 — Apps Script ⚙ 프로젝트 설정 → 스크립트 속성에 FB_SECRET 을 넣어 주세요 (값은 아무에게도 보내지 마세요)"
       : c==="401" ? "시트 서버의 Firebase 열쇠(FB_SECRET)가 안 맞아요 — Firebase 콘솔의 데이터베이스 비밀번호를 다시 복사해 스크립트 속성 FB_SECRET 에 넣어 주세요"
       : "시트 서버가 Firebase 에 쓰지 못했어요 ("+c+") — 잠시 뒤 다시"; },
@@ -722,6 +825,8 @@ const AdmA={
         return '<div class="kv"><span>'+esc(n)+'</span><input data-mki="'+esc(k)+'" value="'+esc(sug)+'" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="아이디"><input data-mkb="'+esc(k)+'" value="'+esc(this.mk[k]?this.mk[k].bd:"")+'" inputmode="numeric" maxlength="6" placeholder="생일 6자리" type="password"></div>'; }).join("")
       +'<button class="mini go" data-acx="mkgo">계정 만들기</button></div>'; },
   async act(a, b){ const u=b.dataset.u, P={uid:u, tk:this.tk}; let r=null;
+    if(a==="pads"){ r=await Acct.call({type:"acctPadList", tk:this.tk}); this.pads=r && r.ok ? (r.list||[]) : null; if(!this.pads){ this.note="⚠️ 학원 패드 목록을 못 불러왔어요 (서버 v32?)"; } this.paint(); return; }
+    if(a==="padDel"){ const dk=b.dataset.dk; if(this.sure!=="pad"+dk){ this.sure="pad"+dk; this.paint(); return; } this.sure=""; r=await Acct.call({type:"acctPadDel", tk:this.tk, dk}); if(r && r.ok) this.pads=(this.pads||[]).filter(x=>x.dk!==dk); this.paint(); return; }
     const done=(rr, ok)=>{ if(rr && rr.ok){ this.note=ok; this.load(); } else if(rr && rr.err==="badid" && /^[a-z]{9,12}$/.test(String(((document.getElementById("acE_id")||{}).value)||"").trim().toLowerCase())){ this.note="⚠️ 시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요"; this.paint(); } else { this.note="⚠️ "+({badid:"아이디는 영어 소문자 3~12글자예요",dupid:"이미 있는 아이디예요",dupname:"같은 반에 같은 이름이 있어요",badname:"이 이름은 쓸 수 없어요",badpw:"영어·숫자 6~12글자 · 쉬운 것(같은 글자·123456)·아이디·생일은 안 돼요",fb:"시트 서버가 Firebase 에 쓰지 못했어요 (FB_SECRET 확인)"}[rr&&rr.err]||"안 됐어요 ("+((rr&&rr.err)||"인터넷")+")"); this.paint(); } };
     if(a==="re"){ this.L=null; this.err=""; this.note=""; this.paint(); this.load(); return; }
     if(a==="t"){ this.t=b.dataset.t; this.open=null; this.res=null; this.paint(); return; }
@@ -760,13 +865,16 @@ const AdmA={
       +'</div><script>setTimeout(()=>print(),400)<\/script>'); w.document.close(); }
 };
 document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("#acAdm [data-acx]"); if(!b) return; e.preventDefault(); try{ SFX.click(); }catch(er){} AdmA.act(b.dataset.acx, b); });
+try{ window.HYPAD={Idle, UI, Acct, padOf}; }catch(e){}
 window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acct.enabled().then(v=>{ AdmA.onState=v; AdmA.paint(); }); } return AdmA.card(tk); }, roman };
 
 /* ───────────── 켜기 ───────────── */
 function start(){ try{ const why=sessionStorage.getItem("hyeng_acct_why"); if(why){ sessionStorage.removeItem("hyeng_acct_why"); const a=Acct.get();
-      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
+      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
       if(t) setTimeout(()=>{ try{ hyToast(t); }catch(e){} }, 1200); } }catch(e){}
   Lock.wrap(); if(location.hash==="#acctlock"){ try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(Acct.locked()) Lock.say("town"); }, 1400); }
-  loop(); setTimeout(()=>{ Acct.boot().catch(e=>console.error(e)); }, 600); }
+  /* (v749) My Town 에서 10분 안 만져서 돌아옴 → 바로 「다 했어요」 */
+  let pb=false; try{ const q=new URLSearchParams(location.search); pb=q.get("padbye")==="1"; if(pb){ q.delete("padbye"); history.replaceState(null, "", location.pathname+(q.toString()?"?"+q:"")+location.hash); } }catch(e){}
+  loop(); setTimeout(()=>{ Acct.boot().then(()=>{ if(pb && padOf() && Acct.on()) UI.bye(true); }).catch(e=>console.error(e)); }, 600); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

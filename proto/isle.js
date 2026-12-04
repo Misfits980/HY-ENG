@@ -395,6 +395,15 @@ const ISLE=(()=>{
         const px=-fz, pz=fx, W2=2.5;
         [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; prim(geo_("gpost",()=>new THREE.CylinderGeometry(.13,.15,2.8,10)), 0xfffdf7, x,1.4,z); prim(geo_("gball",()=>new THREE.SphereGeometry(.2,10,8)), 0xffd23f, x,2.9,z); cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });
         prim(geo_("gbeam",()=>new THREE.BoxGeometry(5.5,.26,.26)), Z.k==="lake"?0x2f86c4:0xc94545, gx,2.62,gz,{ry:Math.atan2(-pz,px)});
+        /* (v749) 🕹 오락실 문 — 사용자: 오락실 다듬기 · 들보 아래 네온 「오락실」 판(앞뒤 · 밤에도 빛남) + 안에 있는 게임 그림 줄 → 다리를 건너오면서 「여기가 오락실」 */
+        if(Z.k==="park"){ const bry=Math.atan2(-pz,px); prim(geo_("gfB2",()=>new THREE.BoxGeometry(3.2,.9,.12)), 0x2a1d5c, gx,2.06,gz,{ry:bry}); [-1,1].forEach(sd=>prim(geo_("gfR",()=>new THREE.CylinderGeometry(.018,.018,.34,5)), 0xe8d2a6, gx+px*1.35*sd,2.45,gz+pz*1.35*sd));
+          const c=document.createElement("canvas"); c.width=512; c.height=144; const g2=c.getContext("2d"); g2.fillStyle="#1d1442"; g2.fillRect(0,0,512,144);
+          g2.strokeStyle="#ff5ce1"; g2.lineWidth=9; g2.shadowColor="#ff5ce1"; g2.shadowBlur=16; g2.strokeRect(10,10,492,124); g2.shadowBlur=0;
+          g2.textAlign="center"; g2.textBaseline="middle"; g2.font="900 62px 'Pretendard','Noto Sans CJK KR',sans-serif"; g2.shadowColor="#ffd23f"; g2.shadowBlur=18; g2.fillStyle="#fff3a8"; g2.fillText("🕹 오락실",256,58); g2.shadowBlur=0;
+          g2.font="30px 'Apple Color Emoji','Noto Color Emoji',sans-serif"; g2.fillText("💦 🟦 🃏 🎨 🍉 🔴 🎳",256,110);
+          const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const mat=new THREE.MeshBasicMaterial({map:tx, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-4});
+          [0,Math.PI].forEach(t=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.05,.86), mat), fr=bry+t; m.position.set(gx+Math.sin(fr)*.065+OX,2.06,gz+Math.cos(fr)*.065+OZ); m.rotation.y=fr; m.name="arcSign"; G.add(m); });
+          SPOT.parkGate=[gx+OX,2.06,gz+OZ]; }
         /* (v746) 🎣 호수 섬 문 = 낚시 문 — 파란 들보 · 매달린 「낚시터」 나무판(앞뒤 · 위 이름판 「🎣 호수 섬」과 이어 읽힘) · 부표 줄 */
         if(Z.k==="lake"){ const bry=Math.atan2(-pz,px); prim(geo_("gfB",()=>new THREE.BoxGeometry(2.9,.66,.1)), 0xc48a58, gx,2.08,gz,{ry:bry}); [-1,1].forEach(sd=>prim(geo_("gfR",()=>new THREE.CylinderGeometry(.018,.018,.34,5)), 0xe8d2a6, gx+px*1.25*sd,2.45,gz+pz*1.25*sd));
           const c=document.createElement("canvas"); c.width=512; c.height=118; const g2=c.getContext("2d"); g2.fillStyle="#fff6e0"; g2.fillRect(0,0,512,118); g2.strokeStyle="#8a5a34"; g2.lineWidth=10; g2.strokeRect(5,5,502,108);
@@ -422,6 +431,21 @@ const ISLE=(()=>{
       mesh(new THREE.CylinderGeometry(.62,.44,.2,14), st, 0,1.6,0); mesh(new THREE.CylinderGeometry(.54,.54,.06,16), 0x7fd3ea, 0,1.7,0,{nocast:1}); mesh(new THREE.SphereGeometry(.22,10,8), 0xbfeaff, 0,1.92,0,{nocast:1}); cols.push([OX,OZ,1.95*k]); SPOT.fountain=[OX,1.2,OZ]; }
     [-112,-67,22,67,112,157,-157].forEach(d=>{ const a=d*Math.PI/180, x=Math.cos(a)*5.35, z=Math.sin(a)*5.35; if(!onPave(x,z,.3)) kk("city","streetlight",x,z,{s:1,chunk:"m",col:.2}); });
     [[-150,3.6],[135,3.6],[-30,3.6]].forEach(([d,r])=>{ const a=d*Math.PI/180; kk("city","bench",Math.cos(a)*r,Math.sin(a)*r,{s:.9,ry:-a-Math.PI/2,chunk:"m",col:.45}); });
+    /* (v749) 🪧 광장 이정표 — 사용자: 오락실 다듬기 · 광장에서는 멀리 있는 🕹 오락실(놀이 섬)이 안 보임(안개) → 화살표 판(오락실 = 금색 맨 위) · 누르면 HY폰 지도(걸어가기·기차) */
+    if(MAP.v5){ const ZS=["park","lake","adv","farm"].map(k=>(MAP.zones||[]).find(z=>z.k===k && z.gate)).filter(Boolean);
+      const onRoad=(x,z,m)=>paved.some(p=>{ if(p.length!==5) return false; const [ax,az,bx,bz,w]=p, dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });   /* 광장 돌바닥(원)은 괜찮음 · 길 위만 피함 */
+      const far_=(x,z)=>Math.hypot(x-Sx.board[0],z-Sx.board[1])>2.2 && (!Sx.goal || Math.hypot(x-Sx.goal[0],z-Sx.goal[1])>2.2) && !LAMPS.some(l=>Math.hypot(l[0]-x,l[1]-z)<1.4);
+      let at=null; for(const r of [6.5,6.0,7.0]){ for(let d=0; d<=80 && !at; d+=8) for(const sg of [-1,1]){ const A=(-12+sg*d)*Math.PI/180, x=Math.cos(A)*r, z=Math.sin(A)*r; if(!onRoad(x,z,.5) && far_(x,z)){ at=[x,z]; break; } } if(at) break; }   /* 놀이 섬 쪽(동쪽)부터 */
+      if(at && ZS.length){ const [sx,sz]=at; prim(geo_("sgP",()=>new THREE.CylinderGeometry(.09,.11,3.0,8)), 0x8a5a34, sx,1.5,sz); prim(geo_("sgB",()=>new THREE.SphereGeometry(.16,10,8)), 0xffd23f, sx,3.08,sz); cols.push([sx+OX,sz+OZ,.35]); busy.push([sx,sz,1.1]);
+        const tex=(t, gold, left)=>{ const c=document.createElement("canvas"); c.width=448; c.height=104; const g2=c.getContext("2d"), L=left?1:0, x0=L?52:8, x1=L?440:396;
+          g2.beginPath(); if(L){ g2.moveTo(8,52); g2.lineTo(52,8); g2.lineTo(440,8); g2.lineTo(440,96); g2.lineTo(52,96); } else { g2.moveTo(8,8); g2.lineTo(396,8); g2.lineTo(440,52); g2.lineTo(396,96); g2.lineTo(8,96); } g2.closePath();
+          g2.fillStyle=gold?"#ffd23f":"#fff6e0"; g2.fill(); g2.lineWidth=8; g2.strokeStyle=gold?"#7a4a00":"#8a5a34"; g2.stroke();
+          g2.fillStyle="#3b2433"; g2.textAlign="center"; g2.textBaseline="middle"; g2.font="900 "+(gold?50:44)+"px 'Pretendard','Noto Sans CJK KR',sans-serif"; g2.fillText(t,(x0+x1)/2,56);
+          const T=new THREE.CanvasTexture(c); T.encoding=THREE.sRGBEncoding; return T; };
+        ZS.forEach((Z,i)=>{ const gold=Z.k==="park", t=gold ? "🕹 오락실 · 놀이 섬" : Z.nm, a=Math.atan2(Z.gate[0]-sx, Z.gate[1]-sz), ry=a-Math.PI/2, y=2.62-i*.46-(i?.08:0);   /* 판의 +x 가 그 섬 쪽 */
+          [[0,false],[Math.PI,true]].forEach(([t2,left])=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(gold?2.3:1.6,gold?.56:.38), new THREE.MeshStandardMaterial({map:tex(t,gold,left), roughness:.85, side:THREE.FrontSide}));
+            const fr=ry+t2; m.position.set(sx+OX+Math.sin(fr)*.06+Math.sin(a)*(gold?1.12:.78), y, sz+OZ+Math.cos(fr)*.06+Math.cos(a)*(gold?1.12:.78)); m.rotation.y=fr; m.castShadow=false; m.name="sgBoard_"+Z.k; G.add(m); }); });
+        SPOT.sgpost=[sx+OX,3.45,sz+OZ]; } }
     // 📋 게시판 (땅 고르기)
     { const [bx,bz]=Sx.board; const b=new THREE.Group(); b.position.set(bx+OX,0,bz+OZ); b.rotation.y=Math.PI*.25; const W_=MC(0x9a6a40); [-.55,.55].forEach(x=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(.1,1.3,.1),W_); p.position.set(x,.65,0); b.add(p); });
       const bd=new THREE.Mesh(new THREE.BoxGeometry(1.4,.85,.08),MC(0xc9925c)); bd.position.y=1.05; b.add(bd); [[-.3,1.15,0xfff3d6],[.25,1.0,0xdff3d6],[-.2,.88,0xffd9e6]].forEach(([x,y,c])=>{ const pp=new THREE.Mesh(new THREE.BoxGeometry(.38,.3,.02),MC(c)); pp.position.set(x,y,.05); b.add(pp); });
@@ -1055,6 +1079,7 @@ const ISLE=(()=>{
     if(SPOT.home) L.push({k:"home", ic:"⭐", t:"내 집", p:SPOT.home, r:3, act:()=>walkTo(SPOT.door[0],SPOT.door[1],()=>enterHome())});
     if(SPOT.board) L.push({k:"board", ic:"📋", t:"땅 고르기", p:SPOT.board, r:3.4, act:()=>openLots()});
     (SPOT.shops||[]).forEach(S=>L.push({k:S.k, ic:S.ic, t:S.t, p:S.p, r:3, sign:1, act:()=>shopGo(S)}));
+    if(SPOT.sgpost) L.push({k:"sgpost", ic:"🪧", t:"이정표 · 오락실 가는 길", p:SPOT.sgpost, r:2.6, act:()=>{ try{ IHUD.openMap(); }catch(e){} }});   /* (v749) */
     if(SPOT.finn) L.push({k:"finn", ic:"🧔", t:"낚시꾼 Finn", p:SPOT.finn, r:2.8, act:()=>finnTalk()});   /* (v746) */
     if(SPOT.fdex) L.push({k:"fdex", ic:"🐟", t:"물고기 도감", p:SPOT.fdex, r:2.8, act:()=>{ try{ $("bDex").click(); }catch(e){} }});
     if(SPOT.ftb) L.push({k:"ftb", ic:"🏆", t:"낚시 대회 게시판", p:SPOT.ftb, r:2.4, act:()=>ftBoard()});
