@@ -110,11 +110,13 @@
       const ok=[[x-hw,z-hd],[x+hw,z-hd],[x-hw,z+hd],[x+hw,z+hd]].every(([a,b])=>Math.hypot(a-I.cx,b-I.cz)<I.R*.9);
       if(ok) out.push({id:out.length, x, z, face:sd>0?Math.PI:0, lane:lz}); } });
     return {cols:C, rows:R, cell, slots:out}; })();
-  const shops=[["mart","🛒","마트",0x5cc46a],["snack","🍦","간식 가게",0xffb6d1],["clothes","👕","옷 가게",0xff6b6b],["hair","💇","미용실",0xff9ac8],["photo","📸","사진관",0x9b72f0],["pet","🐶","펫 가게",0x7fd36a],["furn","🛋","가구점",0xffc93d],["fish","🐟","생선 가게",0x5aa7ff]];
+  const shops=[["mart","🛒","마트",0x5cc46a],["snack","🍦","간식 가게",0xffb6d1],["clothes","👕","옷 가게",0xff6b6b],["hair","💇","미용실",0xff9ac8],["photo","📸","사진관",0x9b72f0],["pet","🐶","펫 가게",0x7fd36a],["furn","🛋","가구점",0xffc93d],["fish","🐟","생선 가게",0x5aa7ff],["rest","🍳","Rosa 식당",0xe8607a]];
   const shopS=[6.5,14,21.5,29], SHOP_OFF=4.4;
   /* 가게 자리 — 북쪽 가게 거리 양옆 7곳(마주 봄) + 🐟 생선 가게 = 부두 옆 (낚시 → 바로 팔기) */
   function shopLots(){ const out=[]; for(let k=0;k<7;k++){ const s=shopS[k>>1], z=-7.5-s, sd=k%2?1:-1; out.push({sh:shops[k], x:sd*SHOP_OFF, z, nx:sd, nz:0, rx:0, rz:z}); }
-    out.push({sh:shops[7], x:14, z:15.2, nx:0, nz:1, rx:14, rz:11.2}); return out; }
+    out.push({sh:shops[7], x:14, z:15.2, nx:0, nz:1, rx:14, rz:11.2});
+    /* (v747) 🍳 Rosa 식당 = 가게 거리 8번째(비어 있던) 자리 — 동쪽 · 가구점 건너 */ { const s=shopS[3], z=-7.5-s; out.push({sh:shops[8], x:SHOP_OFF, z, nx:1, nz:0, rx:0, rz:z}); }
+    return out; }
   const zones=[
     {k:"center", nm:"🏙 도심", c:0xd9d4cc, gate:[0,-9.6], poly:[[-12,-48],[12,-48],[24,12],[-24,12]]},
     {k:"campus", nm:"🎓 배움 언덕", c:0x9ec4ff, gate:[-11,-27], poly:[[-13,-50],[-46,-54],[-56,-24],[-15,-20]]},

@@ -84,7 +84,7 @@ const HLIFE=(()=>{
     setTimeout(()=>{ if(!hero.seat) return; quiz("💤 꿈속 단어 카드", pickWords(3), ok=>{ if(store("hyeng_proto_dream")===day()) return;   /* (v734 #24) */ store("hyeng_proto_dream", day()); if(ok){ gems+=ok; saveBag(); } try{ tEv("dream"); }catch(_){} toast("💤 잘 잤어요! 꿈 카드 "+ok+" / 3 · 💎 +"+ok+"<br><small>내일 또 자면 새 꿈 카드</small>", 2600); }); }, 1500); }
   function use(u){ if(u==="books"){ openBooks(); return true; } if(u==="brag"){ openBrag(); return true; } if(u==="scope"){ openScope(); return true; } if(u==="planter"){ planter(); return true; } if(u==="bath"){ if(visiting) return true; if(window.HOMEX && !HOMEX.facOK("bath")){ HOMEX.facNeed("bath"); return true; } bath(); return true; } return false; }
   /* ── 🛒 마트 — 씨앗 · 요리 재료 ── */
-  const MART=["wheat","tomato","potato","corn","strawberry","apple","pumpkin","watermelon"];
+  const MART=["wheat","tomato","potato","corn","strawberry","apple","pumpkin","watermelon","egg","milk","cheese","butter","salt","rice","onion","cabbage","cucumber","chili","bean"];   /* (v747) 🥚🥛🧀🧈🧂 마트 재료 + 새 작물 */
   /* (v584) 🧺 가게 계산대 — 씨앗 봉투 그림 · 바구니에 담아 한 번에 사기 */
   function martCfg(){ const buy=(id,p,q)=>{ let n=0; for(let k=0;k<q;k++){ try{ if(typeof canAdd==="function" && !canAdd(id,1)){ fullMsg(); break; } }catch(_){} if(!TECO.pay2({g:0,c:p})) break; addMat(id,1); n++; } return n; };
     return {kind:"mart", color:"#4caf50", keeper:{e:"👩‍🌾", nm:"Rosie", en:"Welcome! What do you need?", ko:"씨앗·요리 재료를 바구니에 담아요", thx:"Thank you! Have a nice day!"},
@@ -108,6 +108,7 @@ const HLIFE=(()=>{
     q.classList.add("on"); ask(); }
   $("craftBody").addEventListener("click", e=>{ if(cookOK) return; try{ if(craftKind!=="cook") return; }catch(_){ return; } const b=e.target.closest("[data-make]"); if(!b || b.disabled) return; const r=COOK.find(x=>x.id===b.dataset.make); if(!r) return;
     e.stopImmediatePropagation(); e.preventDefault(); try{ if(typeof cookFits==="function" && !cookFits(r, r.id)){ fullMsg(); return; } }catch(_){} $("craftP").classList.remove("on");   /* (v734 #25) 가방 칸이 없으면 듣기 놀이 전에 알려 줌 */
+    if(window.COOKX){ COOKX.play(r); return; }   /* (v747) 🍳 손맛 놀이 (재료 듣기 + 영어 동사 + ★) */
     cookGame(r, ()=>{ let made=false; cookOK=true; try{ made=make("cook", r.id); }finally{ cookOK=false; } if(!made) return; try{ say(r.id); emote(hero,"😋"); }catch(_){} toast("🍳 <b>"+r.id+"</b> 완성! → 🎒", 1800); }); }, true);
   /* ── 새 시작 — 마을 광장에서 (섬 꺼짐·이름 없음 = 방 단계부터) · 방에 처음 오면 🎁 입주 선물 ── */
   function init(){ try{ if(tut.s<2){ const can=window.ISLE && ISLE.ON && ISLE.nameOk(); if(!can) tutAdv(2); else if(tut.s===0 && place===PL.room) setTimeout(()=>{ if(tut.s===0 && place===PL.room && !trip.busy) ISLE.enter(); }, 700); } }catch(e){ console.warn(e); }

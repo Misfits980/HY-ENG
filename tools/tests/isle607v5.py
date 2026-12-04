@@ -25,7 +25,7 @@ async def main():
         r=await pg.evaluate("()=>({v5:!!ISLE_MAP.v5, N:ISLE.N, isles:(ISLE_MAP.isles||[]).length, links:(ISLE_MAP.links||[]).length, lots:ISLE_MAP.allLots().length, open:ISLE.lots.length, shops:(ISLE.SPOT.shops||[]).length})")
         ok(r['v5'] and r['N']==280, f"새 섬 5판 켜짐 {r}")
         ok(r['lots']==96 and r['open']>=48, "땅 96칸 (처음 1~3동 48칸)")
-        ok(r['shops']==8, "가게 8곳")
+        ok(r["shops"]==9, "가게 9곳 (v747 🍳 Rosa 식당)")
         # 광장에서 걸어서 갈 수 있는지 — 섬마다 · 가게 문 · 시설 · 집 문 앞
         R=await pg.evaluate("""()=>{ const N=ISLE.N, OX=ISLE.OX, OZ=ISLE.OZ, pc=ISLE.plazaCell(), seen=ISLE.reachFrom(pc[0],pc[1]);
           const reach=(x,z)=>{ const bx=Math.floor(x), bz=Math.floor(z); for(let r=0;r<3;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){ const k=(bx+dx)*N+(bz+dz); if(seen[k]) return true; } return false; };

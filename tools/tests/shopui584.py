@@ -49,7 +49,7 @@ async def main():
         ok(r==[1,True], f"② 🥕 작물 2개 팔기 {r}")
         await pg.evaluate("()=>SHOPUI.setTab(2)")
         r=await pg.evaluate("()=>{ const C=[...document.querySelectorAll('#suP .suC .pk')].map(e=>e.textContent); return [C.length, new Set(C).size]; }")
-        ok(r[0]==8 and r[1]==8, f"② 씨앗 8가지 = 봉투 그림 · 그림이 다 다름 {r}")
+        ok(r[0]==14 and r[1]==14, f"② 씨앗 14가지(v747 새 6) = 봉투 그림 · 그림이 다 다름 {r}")
         await pg.screenshot(path=OUT+"shopui584_seeds.png")
         r=await pg.evaluate("()=>{ const c0=TECO.coins(), s0=mats['wheat seeds']|0; SHOPUI.pick('wheat',3); SHOPUI.go(); return [(mats['wheat seeds']|0)-s0, c0-TECO.coins()]; }")
         ok(r==[3,3], f"② wheat seeds ×3 사기 = 🪙3 {r}")

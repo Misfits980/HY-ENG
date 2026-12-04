@@ -43,7 +43,7 @@ async def main():
         await A.evaluate("()=>HOUSE.exitRoom()"); ok(await until(A, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy", 120), "🏝 우리 마을")
         await A.wait_for_timeout(1200)
         r=await A.evaluate("()=>(ISLE.SPOT.shops||[]).map(s=>s.k)")
-        ok(sorted(r)==sorted(["fish","furn","clothes","hair","mart","snack","pet","photo"]), f"① 상점가 가게 8곳 (v587 에 「마을 사람들」 팻말 없앰) {r}")
+        ok(sorted(r)==sorted(["fish","furn","clothes","hair","mart","snack","pet","photo","rest"]), f"① 상점가 가게 9곳 (v587 에 「마을 사람들」 팻말 없앰 · v747 🍳 Rosa 식당) {r}")
         r=await A.evaluate("()=>LBL.filter(l=>['fish','furn','clothes','hair','mart','town','snack','pet','photo'].includes(l.d.k)).length")
         ok(r==8, f"① 가게 이름표 8개 {r}")
         # ② 옷 가게
@@ -134,11 +134,16 @@ async def main():
         await A.evaluate("()=>{ addMat('wheat',2); addMat('tomato',2); openCraft('cook'); }"); await A.wait_for_timeout(300)
         p0=await A.evaluate("()=>mats['pasta']|0")
         await A.evaluate("()=>document.querySelector('#craftBody [data-make=pasta]').click()")
-        ok(await until(A, "()=>document.getElementById('hqP').classList.contains('on') && /Put in the/.test(document.getElementById('hqP').innerText)", 20), "⑨ 🍳 요리 = 「Put in the …!」")
-        for i in range(2):
-            await until(A, "()=>document.getElementById('hqP').classList.contains('on') && !document.querySelector('#hqP .b').dataset.lock", 20)
-            await A.evaluate("()=>{ const box=document.querySelector('#hqP .b'), n=box.querySelector('.k b').textContent.match(/the (.+)!/)[1]; box.querySelector('[data-w=\"'+n+'\"]').click(); }")
+        ok(await until(A, "()=>document.getElementById('ckX').classList.contains('on') && /Put in the/.test(document.getElementById('ckX').innerText)", 20), "⑨ 🍳 요리 = 「Put in the …!」 (v747 손맛 놀이 첫 단계)")
+        for i in range(2):   # (v747) 재료 듣기 2 → Stir · Mix (pasta)
+            await A.evaluate("()=>{ const S=COOKX._s(), st=S.steps[S.si]; if(st && st.k==='put'){ const b=[...document.querySelectorAll('#ckStage [data-w]')].find(b=>b.dataset.w===st.n); b.click(); } }")
             await A.wait_for_timeout(900)
+        await A.evaluate("""()=>{ const s=document.getElementById('ckStage'), p=document.getElementById('ckPot').getBoundingClientRect(), cx=p.left+p.width/2, cy=p.top+p.height/2;
+            s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:cx+60, clientY:cy, pointerId:1})); for(let i=1;i<=80;i++){ const a=i/80*3.3*6.283; s.dispatchEvent(new PointerEvent('pointermove',{bubbles:true, clientX:cx+Math.cos(a)*60, clientY:cy+Math.sin(a)*60, pointerId:1})); } }""")
+        await A.wait_for_timeout(1300)
+        await A.evaluate("()=>{ const s=document.getElementById('ckStage'); for(let i=0;i<12;i++) s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:10, clientY:10})); }")
+        await A.wait_for_timeout(1500)
+        await A.evaluate("()=>{ const b=document.getElementById('ckBag'); if(b) b.click(); }")
         ok(await until(A, "()=>(mats['pasta']|0)>"+str(p0), 20), "⑨ 재료를 다 맞히면 pasta 완성")
         # ⑦ 망원경 + 친구 방문
         B=await kid("BBBBB","하준")

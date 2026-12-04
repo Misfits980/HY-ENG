@@ -4,7 +4,7 @@
    → 이 기기가 못 그리는 것만 골라(캔버스로 한 번 그려 봄) 그 글자를 투명하게 두고, 같은 자리에 그림(assets/emoji/*.svg · Twemoji CC-BY)을 깔아 줌.
    글자는 지우지 않음 → textContent 를 읽고 비교하는 코드·시험은 그대로. 잘 그리는 기기(요즘 패드·폰)는 아무것도 안 함. */
 (function(){
-  const CODES = "1f43b-200d-2744-fe0f 1f6d6 1f6dd 1f6df 1f7e5 1f7e6 1f7e8 1f7e9 1f7ea 1f7eb 1f93f 1f96c 1f975 1f976 1f978 1f97e 1f998 1f99b 1f99c 1f9aa 1f9ad 1f9b4 1f9b5 1f9b6 1f9b7 1f9b8 1f9ba 1f9c2 1f9c3 1f9c5 1f9c8 1f9ca 1f9cd 1f9d1-200d-1f680 1f9d1-200d-1f692 1f9d1-200d-1f91d-200d-1f9d1 1f9e9 1f9ea 1f9f1 1f9f3 1f9f5 1f9f6 1f9f8 1f9f9 1f9fa 1f9fb 1f9fc 1f9fd 1f9fe 1fa70 1fa75 1fa80 1fa81 1fa84 1fa86 1fa88 1fa90 1fa91 1fa99 1fa9a 1fa9c 1fa9e 1fa9f 1faa1 1faa2 1faa3 1faa4 1faa5 1faa7 1faa8 1fab1 1fab4 1fab5 1fab6 1fabd 1fad2 1fad8 1fad9 1fae7".split(" ");
+  const CODES = "1f43b-200d-2744-fe0f 1f6d6 1f6dd 1f6df 1f7e5 1f7e6 1f7e8 1f7e9 1f7ea 1f7eb 1f93f 1f96c 1f975 1f976 1f978 1f97e 1f998 1f99b 1f99c 1f9aa 1f9ad 1f9b4 1f9b5 1f9b6 1f9b7 1f9b8 1f9ba 1f9c2 1f9c3 1f9c5 1f9c8 1f9ca 1f9cd 1f9d1-200d-1f680 1f9d1-200d-1f692 1f9d1-200d-1f91d-200d-1f9d1 1f9e9 1f9ea 1f9f1 1f9f3 1f9f5 1f9f6 1f9f8 1f9f9 1f9fa 1f9fb 1f9fc 1f9fd 1f9fe 1fa70 1fa75 1fa80 1fa81 1fa84 1fa86 1fa88 1fa90 1fa91 1fa99 1fa9a 1fa9c 1fa9e 1fa9f 1faa1 1faa2 1faa3 1faa4 1faa5 1faa7 1faa8 1fab1 1fab4 1fab5 1fab6 1fabc 1fabd 1fad2 1fad8 1fad9 1fae7".split(" ");
   let base, ctx, ref;
   try{ base = new URL("assets/emoji/", document.currentScript.src).href; }catch(e){ return; }
   try{ const cv = document.createElement("canvas"); cv.width = cv.height = 44; ctx = cv.getContext("2d", {willReadFrequently:true}); if(!ctx) return;

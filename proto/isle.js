@@ -462,6 +462,12 @@ const ISLE=(()=>{
       else if(k==="photo"){ BX(2.8,1.75,2.0,0x3b3b48,0,0,0); BX(2.82,.3,2.02,0xc0c0cc,0,1.75,0); BX(.8,.35,.6,0x3b3b48,-.7,2.05,0); BX(.5,.22,.08,0xfff6c4,-.7,2.13,.31); SP(.12,0xff4b4b,1.0,2.12,.5); BX(.9,.12,.5,0xc0c0cc,.6,2.05,0);
         CY(.82,.82,.35,0x2a2a33,.55,.95,D+.05,{rx:Math.PI/2},28); CY(.6,.6,.38,0x8ac8f0,.55,.95,D+.08,{rx:Math.PI/2},28); CY(.3,.3,.4,0x3b6fb0,.55,.95,D+.1,{rx:Math.PI/2},20); SP(.1,0xffffff,.4,1.12,D+.32);
         door(-.85,0x8a5a34,1.0,.55); BX(1.0,.1,.06,0xffd23f,-.85,1.2,D+.03); }
+      else if(k==="rest"){ /* (v747) 🍳 Rosa 식당 — 크림 벽 · 분홍 지붕 · 지붕 위 큰 요리사 모자 · 창 2(식탁) · 굴뚝 */
+        BX(2.7,1.75,2.3,0xfff1dc,0,0,0); BX(2.74,.34,2.34,col,0,0,0); gable(2.7,2.3,1.0,col,1.75,.24); BX(2.9,.12,.06,0xffffff,0,1.7,D+.24);
+        BX(.34,.75,.34,0x9a6a40,.85,2.05,-.55); BX(.42,.1,.42,0x7a4f2c,.85,2.8,-.55);
+        CY(.34,.38,.32,0xffffff,0,2.55,-.35); SP(.3,0xffffff,-.24,3.02,-.35); SP(.36,0xffffff,0,3.12,-.35); SP(.3,0xffffff,.24,3.02,-.35); SP(.24,0xffffff,0,3.38,-.35);
+        win(-.82,.95,D+.02,.56,.48); win(.82,.95,D+.02,.56,.48); [-.82,.82].forEach(px=>{ BX(.36,.05,.05,0xff9ac8,px,.92,D+.08); SP(.07,0xff4b4b,px,1.04,D+.08); });
+        door(0,0xc23a55,1.12,.66); CY(.27,.27,.05,0xffffff,0,1.37,D+.08,{rx:Math.PI/2},20); CY(.22,.22,.055,0xffd23f,0,1.37,D+.09,{rx:Math.PI/2},20); }
       else return null;
       const g=new THREE.Group(); g.position.set(x+OX,0,z+OZ); g.rotation.y=Math.atan2(-nx,-nz); g.userData.solo=1; const mm=vcMerge(L); g.add(mm); L.forEach(e=>e.g.dispose()); G.add(g); try{ TOON.scan(g); }catch(e){} g.userData.shopK=k; return g; }
     function shopDeco(SH, x, z, nx, nz){ const k=SH[0], col=SH[3], g=new THREE.Group(); g.position.set(x+OX,0,z+OZ); g.rotation.y=Math.atan2(-nx,-nz);
@@ -470,7 +476,9 @@ const ISLE=(()=>{
       /* 차양 (가게 색 줄무늬) — (v575) 가판대 처마에 붙이고 앞 기둥 2개로 받침 */ for(let j=0;j<5;j++){ const a=P(new THREE.BoxGeometry(.5,.05,1.0),j%2?0xffffff:col,-1+j*.5,1.78,1.55,.32); a.castShadow=false; }
       [-1.22,1.22].forEach(px=>Cy(.035,.035,1.62,0xfffdf7,px,.8,1.98)); P(new THREE.BoxGeometry(2.6,.08,.06),col,0,1.6,2.0);
       const R=2.0, sx=-1.95, sz=1.9;   // 지붕 위(가게 지붕 ≈ 1.7) · 문 옆
-      if(k==="fish"){ const f=Sp(.55,0x5aa7ff,0,R+.4,0,1.6,.8,.6); Sp(.09,0xffffff,.62,R+.55,.28); Sp(.05,0x3b2433,.65,R+.55,.32); P(new THREE.ConeGeometry(.42,.6,4),0x3d8be0,-1.05,R+.4,0,0,0,Math.PI/2); Cy(.04,.04,.5,0x8a8a96,0,R-.05,0);
+      if(k==="rest"){ /* (v747) 메뉴판 (A자) · 허브 화분 */ const mb=Bx(.62,.78,.06,0x3b2433,sx,.18,sz); mb.rotation.x=-.12; [-.24,.24].forEach(o=>Cy(.025,.025,.9,0x8a5a34,sx+o,.45,sz-.08,.12,0));
+        [[.58,.34],[.48,.24],[.36,.3],[.24,.22]].forEach(([y,w])=>Bx(w,.03,.012,0xfffdf7,sx,y,sz+.04)); Sp(.06,0xffd23f,sx-.2,.82,sz+.05); Cy(.14,.11,.22,0xc48a58,sx+.62,.11,sz); Sp(.16,0x5fb85a,sx+.62,.3,sz); }
+      else if(k==="fish"){ const f=Sp(.55,0x5aa7ff,0,R+.4,0,1.6,.8,.6); Sp(.09,0xffffff,.62,R+.55,.28); Sp(.05,0x3b2433,.65,R+.55,.32); P(new THREE.ConeGeometry(.42,.6,4),0x3d8be0,-1.05,R+.4,0,0,0,Math.PI/2); Cy(.04,.04,.5,0x8a8a96,0,R-.05,0);
         Bx(.9,.45,.6,0xffffff,sx,0,sz); Bx(.8,.06,.5,0xbfeaff,sx,.45,sz); [[-.2,0xff9a3d],[.05,0x5aa7ff],[.25,0xc7a6ff]].forEach(([o,c])=>Sp(.08,c,sx+o,.55,sz,2,.7,.9)); }
       else if(k==="clothes"){ Cy(.05,.05,.5,0x8a8a96,0,R-.05,0); const t=Bx(1.1,.85,.12,col,0,R+.15,0); Bx(.3,.4,.12,col,-.7,R+.55,0).rotation.z=.6; Bx(.3,.4,.12,col,.7,R+.55,0).rotation.z=-.6; Bx(.5,.18,.13,0xffffff,0,R+.85,0);
         Cy(.14,.18,.75,0xff9ac8,sx,.42,sz); Sp(.14,0xf3d6c0,sx,1.0,sz); Cy(.03,.03,.3,0x8a8a96,sx,.12,sz); Cy(.12,.12,.04,0x8a8a96,sx,.02,sz); }
@@ -495,7 +503,10 @@ const ISLE=(()=>{
         { const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(SH[1]+" "+SH[2], "#"+new THREE.Color(SH[3]).lerp(new THREE.Color(0xffffff),.55).getHexString(), 448), depthWrite:false})); sp.scale.set(2.5,.72,1); sp.position.set(x-nx*1.5+OX,3.1,z-nz*1.5+OZ); sp.renderOrder=2; sp.userData.lbl=SH[0]; G.add(sp); SIGNS.push(sp); }
         SPOT.shops.push({k:SH[0], ic:SH[1], t:SH[2], p:[x-nx*2.3+OX,1.4,z-nz*2.3+OZ], door:[L.rx+nx*1.9+OX, L.rz+nz*1.9+OZ]});
         const tx=-nz, tz=nx; kk("isle",(i%2)?"barrel":"crate_A_big",x-nx*.6+tx*1.9,z-nz*.6+tz*1.9,{s:.45,chunk:"m",col:.3});
-        try{ shopDeco(SH, x, z, nx, nz); }catch(e){ console.warn("shopDeco", e); } });
+        try{ shopDeco(SH, x, z, nx, nz); }catch(e){ console.warn("shopDeco", e); }
+        if(SH[0]==="rest") try{ /* (v747) 👩‍🍳 Rosa — 식당 앞 (문 옆 · 길을 봄) */ const ry=Math.atan2(-nx,-nz), lu=1.62, lv=1.75, wx=x+lu*Math.cos(ry)+lv*Math.sin(ry), wz=z-lu*Math.sin(ry)+lv*Math.cos(ry);
+          const N=(typeof NPCS!=="undefined" && NPCS.find(n=>n.id==="rosa")) || null, c=buildAvatar(N ? N.av : {skin:0, hair:"bun", hc:3, top:6, style:"dress", sc:2, hat:"none", acc:"ribbon"});
+          c.g.position.set(wx+OX,0,wz+OZ); c.g.rotation.y=ry; c.armR.rotation.x=-.5; c.g.traverse(m=>{ m.userData.rosa=1; }); G.add(c.g); try{ TOON.scan(c.g); }catch(e){} G.userData.rosa=c; cols.push([wx+OX,wz+OZ,.4]); busy.push([wx,wz,.8]); }catch(e){ console.warn("rosa", e); } });
       for(let s2=6, k=0; s2<35; s2+=7.5, k++){ const A=MAP.at(Cm.Q,Cm.L,s2), sd=k%2?1:-1; kk("city","streetlight",A.x-A.tz*sd*2.0,A.z+A.tx*sd*2.0,{s:.95,chunk:"m",col:.2}); }
       SPOT.market=[Sx.market[0]+OX,1.7,Sx.market[1]+OZ];
       /* (v586) 🏘 「마을 사람들」(예전 마을) 팻말 없앰 — 사용자: 「예전에 없앴어야 했던 것들 다 정리」 */ }
@@ -715,6 +726,62 @@ const ISLE=(()=>{
         const J=new THREE.Group(); { const m=new THREE.Mesh(geo_("jfB",()=>new THREE.SphereGeometry(1,12,10)), MC(0xffb347)); m.scale.set(.2,.1,.07); J.add(m); const t=new THREE.Mesh(geo_("jfT",()=>new THREE.ConeGeometry(.08,.12,4)), MC(0xffb347)); t.position.x=-.22; t.rotation.z=Math.PI/2; J.add(t); J.visible=false; J.traverse(o=>{ o.raycast=()=>{}; }); G.add(J); }
         const RG=[0,1].map(()=>{ const m=new THREE.Mesh(geo_("jfR",()=>{ const g=new THREE.RingGeometry(.12,.17,28); g.rotateX(-Math.PI/2); return g; }), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0, depthWrite:false})); m.visible=false; m.raycast=()=>{}; G.add(m); return {m, t:9}; });
         G.userData.lakeLife={ducks, J, RG, jt:3, j:null, rt:0, lx:lx+OX, lz:lz+OZ, rx, rz, cx:MAP.isles ? ((MAP.isles.find(I=>I.k==="lake")||{}).cx||lx)+OX : lx+OX, cz:MAP.isles ? ((MAP.isles.find(I=>I.k==="lake")||{}).cz||lz)+OZ : lz+OZ}; }
+      /* ═══ (v747) 🍲 캠프 냄비 · 🍄 줍기 3곳(버섯 · 벌집 · 밤나무) · 🌊 해변 섬 바다 낚시터 ═══ */
+      const freeAt=(x,z,r)=>!busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br+r) && !water(x,z) && !onPave(x,z,.5);
+      const LI=ISX.find(I=>I.k==="lake");
+      /* 🍲 캠프 냄비 — 캠프 옆 모닥불 + 세 발 받침 + 냄비 (누르면 🍳 요리) */
+      { let pp=null, pd=1e9; const far=(x,z,S_,r)=>!S_ || Math.hypot(x+OX-S_[0], z+OZ-(S_.length>2?S_[2]:S_[1]))>r;
+        for(let u=-1.5;u>=-8;u-=.5) for(let v=-7;v<=7;v+=.5){ const [x,z]=P(u,v); if(water(x,z) || !freeAt(x,z,.85) || (LI && !inIsle(LI,x,z,1.2)) || !far(x,z,SPOT.fhut,5) || !far(x,z,SPOT.ftb,3.6) || !far(x,z,SPOT.fdex,4.2)) continue; const d=Math.hypot(u+3.0,v+.4); if(d<pd){ pd=d; pp=[x,z]; } }   /* 캠프(의자·텐트) 가까이 빈 풀밭 · 도감 오두막·게시판과 떨어져 (이름표가 겹치지 않게) */
+        if(pp){ const [cx,cz]=pp;
+          for(let i=0;i<9;i++){ const a=i/9*6.283; prim(geo_("cpS",()=>new THREE.SphereGeometry(.11,7,5)),0x9a9aa6,cx+Math.cos(a)*.5,.05,cz+Math.sin(a)*.5,{sy:.6}); }
+          [0,1.05,2.1].forEach(a=>prim(geo_("cpL",()=>new THREE.CylinderGeometry(.065,.065,.72,7)),0x7a4f2c,cx,.08,cz,{rz:Math.PI/2, ry:a}));
+          const f1=mesh(geo_("cpF",()=>new THREE.ConeGeometry(.17,.44,7)),0xff8a2a,cx,.32,cz,{basic:1,nocast:1}), f2=mesh(geo_("cpF2",()=>new THREE.ConeGeometry(.09,.3,6)),0xffe14a,cx,.3,cz,{basic:1,nocast:1}); f1.raycast=f2.raycast=()=>{};
+          [0,2.094,4.189].forEach(a=>rod(0x5a3a22,0,0,0,[cx+Math.cos(a)*.66,0,cz+Math.sin(a)*.66],[cx,1.34,cz],.03)); rod(0x3b2433,0,0,0,[cx,1.3,cz],[cx,.9,cz],.012);
+          prim(geo_("cpP",()=>new THREE.CylinderGeometry(.3,.23,.34,14)),0x3b3b44,cx,.72,cz); prim(geo_("cpR",()=>new THREE.TorusGeometry(.3,.035,6,18)),0x55555f,cx,.89,cz,{rx:Math.PI/2});
+          prim(geo_("cpT",()=>new THREE.CircleGeometry(.28,16)),0xffb347,cx,.875,cz,{rx:-Math.PI/2}); [[.08,.05],[-.09,-.04],[.02,-.11]].forEach(([a,b],i)=>prim(geo_("cpV",()=>new THREE.SphereGeometry(.05,8,6)),[0xff8a2a,0x7fd36a,0xfff6e0][i],cx+a,.89,cz+b,{sy:.5}));
+          prim(geo_("cpH",()=>new THREE.TorusGeometry(.26,.012,5,14,Math.PI)),0x3b2433,cx,.9,cz,{ry:.6});
+          { const [lx4,lz4]=[cx+1.05,cz+.2]; prim(geo_("cpSt",()=>new THREE.CylinderGeometry(.2,.22,.36,10)),0x9a6a40,lx4,.18,lz4); prim(geo_("cpSt2",()=>new THREE.CylinderGeometry(.19,.19,.02,10)),0xd9b07a,lx4,.37,lz4); cols.push([lx4+OX,lz4+OZ,.3]); }
+          cols.push([cx+OX,cz+OZ,.6]); busy.push([cx,cz,1.4]); SPOT.camppot=[cx+OX,1.15,cz+OZ]; } }
+      /* 🍄 줍기 — 호수 둘레 숲 (자리마다 하루 한 번 · 주운 날은 반짝이·열매가 숨음 · fgDraw) */
+      { const FGG={}, used=[]; G.userData.fg=FGG;
+        [["mushroom",A0+2.5],["honey",A0-2.6],["chestnut",A0+3.95]].forEach(([k,a0])=>{ let pt=null;
+          for(let d=0; d<2.6 && !pt; d+=.12) for(const sg of [1,-1]){ for(const k2 of [1.4,1.52,1.3,1.62]){ const [x,z]=EP(a0+d*sg,k2); if(freeAt(x,z,1.2) && (!LI || inIsle(LI,x,z,1.6)) && !used.some(([ux,uz])=>Math.hypot(ux-x,uz-z)<5.5)){ pt=[x,z]; break; } } if(pt) break; }
+          if(!pt) return; const [x,z]=pt; used.push(pt); const g=new THREE.Group(); g.position.set(x+OX,0,z+OZ); G.add(g); const rdy=new THREE.Group(); g.add(rdy);
+          const add=(par,geo,col,px,py,pz,o)=>{ o=o||{}; const m=new THREE.Mesh(geo, o.basic?new THREE.MeshBasicMaterial({color:LIN(col)}):MC(col)); m.position.set(px,py,pz); if(o.s) m.scale.set(o.s[0],o.s[1],o.s[2]); if(o.r) m.rotation.set(o.r[0],o.r[1],o.r[2]); m.castShadow=!o.nc; m.receiveShadow=true; par.add(m); return m; };
+          if(k==="mushroom"){ add(g, geo_("fgLog",()=>new THREE.CylinderGeometry(.22,.26,1.4,10)),0x8a5a34,0,.22,0,{r:[0,.5,Math.PI/2]}); add(g, geo_("fgLogE",()=>new THREE.CircleGeometry(.22,10)),0xd9b07a,Math.cos(.5)*.701,.22,-Math.sin(.5)*.701,{r:[0,.5+Math.PI/2,0]});
+            add(g, geo_("fgMoss",()=>new THREE.SphereGeometry(.2,8,6)),0x5f9a3e,-.2,.38,.12,{s:[1.6,.4,1]});
+            [[.38,.42,1.0],[.56,.3,.75],[-.3,-.45,.9],[-.05,-.62,.65],[.62,-.25,.6]].forEach(([px,pz,sc])=>{ add(rdy, geo_("fgMs",()=>new THREE.CylinderGeometry(.05,.065,.24,8)),0xfff6e0,px,.12*sc,pz,{s:[sc,sc,sc]}); add(rdy, geo_("fgMc",()=>new THREE.SphereGeometry(.17,12,8,0,6.283,0,Math.PI/2)),0xe5484d,px,.22*sc,pz,{s:[sc,sc*.9,sc]});
+              [[.07,.05],[-.06,.08]].forEach(([a,b])=>add(rdy, geo_("fgMd",()=>new THREE.SphereGeometry(.03,6,5)),0xffffff,px+a*sc,.22*sc+.11*sc,pz+b*sc,{nc:1})); }); }
+          if(k==="honey"){ add(g, geo_("fgSt",()=>new THREE.CylinderGeometry(.36,.42,.6,12)),0x8a5a34,0,.3,0); add(g, geo_("fgSt2",()=>new THREE.CylinderGeometry(.35,.35,.02,12)),0xd9b07a,0,.61,0);
+            [[.28,.62,0xf2b33d],[.33,.78,0xffc94a],[.28,.94,0xf2b33d],[.2,1.07,0xffc94a]].forEach(([r,y,c])=>add(g, geo_("fgH"+r,()=>new THREE.SphereGeometry(r,14,8)),c,0,y,0,{s:[1,.42,1]})); add(g, geo_("fgHd",()=>new THREE.CircleGeometry(.07,10)),0x3b2433,0,.8,.31);
+            add(rdy, geo_("fgDrip",()=>new THREE.SphereGeometry(.07,8,6)),0xffa51f,.24,.66,.18,{s:[1,1.5,1]}); [[.5,1.05,.1],[-.42,.9,.3],[.1,1.35,-.35]].forEach(([a,b,c2])=>{ add(rdy, geo_("fgBee",()=>new THREE.SphereGeometry(.055,8,6)),0xffd23f,a,b,c2,{s:[1.3,1,1],nc:1}); add(rdy, geo_("fgBeeW",()=>new THREE.SphereGeometry(.04,6,5)),0xffffff,a,b+.05,c2,{s:[1,.4,1.3],nc:1}); }); }
+          if(k==="chestnut"){ add(g, geo_("fgTr",()=>new THREE.CylinderGeometry(.15,.22,1.7,8)),0x7a4f2c,0,.85,0); [[0,2.05,0,.9],[.45,1.8,.2,.62],[-.42,1.85,-.15,.66],[.05,1.75,-.5,.6]].forEach(([a,b,c2,r])=>add(g, geo_("fgCn"+r,()=>new THREE.SphereGeometry(r,12,10)),0x4f8f3a,a,b,c2));
+            [[.55,1.6,.45],[-.5,1.62,.35],[.2,1.5,.7],[.66,1.95,-.2]].forEach(([a,b,c2])=>add(rdy, geo_("fgBur",()=>new THREE.IcosahedronGeometry(.13,0)),0x9ccf4a,a,b,c2,{nc:1}));
+            [[.5,.4],[-.35,.55],[.15,-.6]].forEach(([a,c2])=>add(rdy, geo_("fgNut",()=>new THREE.SphereGeometry(.08,8,6)),0x7a3f1c,a,.06,c2,{s:[1,.8,1]})); }
+          const sp=add(rdy, geo_("fgSp",()=>new THREE.OctahedronGeometry(.12,0)),0xfff3a0,0,k==="chestnut"?2.75:1.55,0,{basic:1,nc:1}); sp.userData.spin=1;
+          g.traverse(m=>{ if(m.isMesh) m.raycast=()=>{}; });
+          cols.push([x+OX,z+OZ,k==="chestnut"?.45:.62]); busy.push([x,z,1.8]); FGG[k]={g, rdy, p:[x+OX,k==="chestnut"?1.6:1.2,z+OZ]}; try{ TOON.scan(g); }catch(e){} });
+        SPOT.fg=Object.keys(FGG).map(k=>({k, p:FGG[k].p})); setTimeout(fgDraw, 0); }
+      /* 🌊 해변 섬 바다 낚시터 — 등대 모래섬 남쪽 끝에서 바다로 긴 부두 + 끝 넓은 판(벤치 · 등불 · 미끼 통 · 구명 튜브) · 「바다 낚시터」 팻말 · 바다 부표 */
+      { const BI=ISX.find(I=>I.k==="beach"); if(BI){ const X=BI.cx, e=rr(BI,Math.PI/2), z0=BI.cz+e-1.7, z1=BI.cz+e+5.4, D2=2.4, ze=z1+D2/2;
+        const PC=[0xc48a58,0xb07a4a,0xd09a66,0xb98252]; let i=0; for(let z=z0; z<z1-.01; z+=.42, i++) prim(BOX("spW"),PC[i%4],X,.02,z+.21,{sx:1.6,sy:.1,sz:.4,flat:1});
+        for(let j=0; j*.42<D2-.01; j++) prim(BOX("spE"),PC[(j+1)%4],X,.02,z1+.21+j*.42,{sx:3.4,sy:.1,sz:.4,flat:1});
+        for(let z=z0+.9; z<z1; z+=1.9) [-1,1].forEach(sd=>{ prim(geo_("spP",()=>new THREE.CylinderGeometry(.08,.09,1.5,8)),0x7a4f2c,X+sd*.86,-.58,z); prim(geo_("spPk",()=>new THREE.CylinderGeometry(.05,.05,.48,6)),0x8a5a34,X+sd*.86,.3,z); });
+        [[-1.62,z1+.1],[1.62,z1+.1],[-1.62,z1+D2-.1],[1.62,z1+D2-.1],[0,z1+D2-.1]].forEach(([dx,z])=>{ prim(geo_("spP",()=>new THREE.CylinderGeometry(.08,.09,1.5,8)),0x7a4f2c,X+dx,-.58,z); prim(geo_("spPk",()=>new THREE.CylinderGeometry(.05,.05,.48,6)),0x8a5a34,X+dx,.3,z); });
+        [-1,1].forEach(sd=>{ rod(0xe8d2a6,0,0,0,[X+sd*.86,.48,z0+.9],[X+sd*.86,.48,z1+.1],.022); rod(0xe8d2a6,0,0,0,[X+sd*1.62,.48,z1+.1],[X+sd*1.62,.48,z1+D2-.1],.022); rod(0xe8d2a6,0,0,0,[X+sd*.86,.48,z1+.1],[X+sd*1.62,.48,z1+.1],.022); });
+        rod(0xe8d2a6,0,0,0,[X-1.62,.48,z1+D2-.1],[X+1.62,.48,z1+D2-.1],.022);
+        { const lx5=X+1.42, lz5=z1+D2-.25; prim(geo_("plP",()=>new THREE.CylinderGeometry(.035,.035,1.25,6)),FR,lx5,.65,lz5); prim(BOX("plB"),FR,lx5,1.33,lz5,{sx:.2,sy:.24,sz:.2}); const lm=mesh(new THREE.BoxGeometry(.13,.17,.13),0xffd56a,lx5,1.33,lz5,{basic:1,nocast:1}); lm.raycast=()=>{}; }
+        { const tb=prim(geo_("spTb",()=>new THREE.TorusGeometry(.26,.085,8,18)),0xff5a5a,X-1.62,.62,z1+1.05,{ry:Math.PI/2}); prim(geo_("spTw",()=>new THREE.TorusGeometry(.26,.086,8,18,Math.PI/2)),0xffffff,X-1.62,.62,z1+1.05,{ry:Math.PI/2}); }
+        prim(geo_("pbk",()=>new THREE.CylinderGeometry(.14,.11,.22,10)),0x5aa7ff,X+1.25,.13,z1+.45); prim(geo_("spBx",()=>new THREE.BoxGeometry(.5,.3,.36)),0x3fa7ff,X-1.2,.17,z1+.4); prim(geo_("spBl",()=>new THREE.BoxGeometry(.53,.06,.39)),0xfffdf7,X-1.2,.34,z1+.4);
+        { const r2=-Math.PI/2; part(BOX("bnS"),0xc48a58,X-.9,z1+D2-.62,r2,0,.42,0,{sx:.42,sy:.07,sz:1.2}); part(BOX("bnB"),0xb07a4a,X-.9,z1+D2-.62,r2,-.2,.7,0,{sx:.06,sy:.36,sz:1.2,rz:.12}); [-.5,.5].forEach(w=>part(BOX("bnL"),0x7a4f2c,X-.9,z1+D2-.62,r2,0,.2,w,{sx:.36,sy:.4,sz:.08})); cols.push([X-.9+OX,z1+D2-.62+OZ,.3]); }
+        /* 🪧 팻말 — 모래 위 (다리에서 오면 보임) */
+        { const gx=X-1.7, gz=z0-.3; prim(geo_("sgP",()=>new THREE.CylinderGeometry(.06,.07,1.4,8)),0x8a5a34,gx,.7,gz); prim(BOX("ssg"),0xc48a58,gx,1.3,gz,{sx:1.5,sy:.66,sz:.08});
+          const sg=canvasPlane(1.42,.6,(g2,w,h)=>{ g2.fillStyle="#eafaff"; g2.fillRect(0,0,w,h); g2.strokeStyle="#2b7fc4"; g2.lineWidth=12; g2.strokeRect(6,6,w-12,h-12); g2.fillStyle="#7fd0f0"; g2.beginPath(); g2.moveTo(0,h-26); for(let x=0;x<=w;x+=32) g2.quadraticCurveTo(x+8,h-40,x+16,h-26), g2.quadraticCurveTo(x+24,h-12,x+32,h-26); g2.lineTo(w,h); g2.lineTo(0,h); g2.fill();
+            fishIcon(g2,70,92,30,"#ff9a3d"); g2.fillStyle="#1f4f7a"; g2.textAlign="center"; g2.textBaseline="middle"; g2.font="900 62px 'Pretendard','Noto Sans CJK KR',sans-serif"; g2.fillText("바다 낚시터",300,80); g2.font="800 32px sans-serif"; g2.fillStyle="#2b7fc4"; g2.fillText("SEA FISHING",300,140); }, 512);
+          putPlane(sg,gx,1.3,gz-.045,Math.PI); const sb=canvasPlane(1.42,.6,(g2,w,h)=>{ g2.fillStyle="#c48a58"; g2.fillRect(0,0,w,h); }, 64); putPlane(sb,gx,1.3,gz+.045,0); cols.push([gx+OX,gz+OZ,.3]); busy.push([gx,gz,.9]); }
+        /* 바다 부표 */ [[-2.6,1.8],[2.8,2.6],[-1.2,5.4],[2.0,5.8]].forEach(([dx,dz])=>{ const x=X+dx, z=z1+D2+dz; prim(geo_("byR",()=>new THREE.SphereGeometry(.16,12,8,0,6.283,0,Math.PI/2)),0xff4d4d,x,-.73,z); prim(geo_("byW",()=>new THREE.CylinderGeometry(.165,.165,.05,12)),0xfffdf7,x,-.71,z); prim(geo_("byT",()=>new THREE.CylinderGeometry(.02,.02,.22,6)),0x3b2433,x,-.56,z); });
+        bridges.push([X+OX,z0-.5+OZ,X+OX,ze+OZ,.8]); [z1+.6, z1+1.8].forEach(zz=>bridges.push([X-1.3+OX,zz+OZ,X+1.3+OX,zz+OZ,.65])); busy.push([X,z0,2.2]);   /* 끝 판 = 두 줄로 걸음 (판 전체) */
+        SPOT.sea=[X+OX,.9,z1+D2-.9+OZ]; SPOT.seaEnd=[Math.floor(X+OX), Math.floor(z1+D2-.9+OZ)]; SEA=[X+OX, z1+D2+3.1+OZ]; } }
       G.userData.fishCamp=1; G.userData.fishIsle=1; }
     for(let i=0;i<12;i++){ const a=rnd()*6.28, r=Math.sqrt(rnd())*.82; kk("isle",rnd()<.5?"waterlily_A":"waterlily_B",LK[0]+Math.cos(a)*LK[2]*r,LK[1]+Math.sin(a)*LK[3]*r,{s:.8,y:-.17,chunk:"m",cast:false}); }   /* (v575) 연꽃이 물(-0.2) 밑에 잠겨 안 보이던 것 */
     // 🌾 풍차 밭 (→ 내 마당)
@@ -951,11 +1018,13 @@ const ISLE=(()=>{
     try{ if(window.IPLAY && IPLAY.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     try{ if(window.IHUD && IHUD.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     return anim; }
-  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); if(on) camHint(); }
+  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); if(on){ camHint(); fgDraw(); } }   /* (v747) 🍄 오늘 주울 수 있는지 다시 */
   /* ── 이름표 (가까이 가면) ── */
   /* (v746) 🧔 낚시꾼 Finn — 영어 한마디(읽어 줌) + 한국어 팁 · 모두 게임에서 진짜인 것만 */
   const FINN=[["Big shadow, big fish!","큰 그림자 = 큰 물고기! 그림자가 큰 쪽에 던져 봐"],["A golden shadow is a shiny fish!","금빛 그림자는 반짝이 물고기야"],["Rainy days bring penguins.","비 오는 날엔 펭귄이 잘 나와"],
-    ["At night, I caught a crocodile here!","밤에는 악어가 잡히기도 해!"],["Check today's star fish in the fish book.","물고기 도감에서 오늘의 ⭐ 물고기를 봐 — 오늘 더 잘 잡혀"],["Contest time! Every hour at half past.","🏆 낚시 대회 = 오후 3:30~8:40 · 매시 30분부터 10분"],["No bait? Go study Daily 30!","미끼가 없으면 학교에서 Daily 30 을 해 봐 — 🪱 미끼를 받아"]];
+    ["At night, I caught a crocodile here!","밤에는 악어가 잡히기도 해!"],["Check today's star fish in the fish book.","물고기 도감에서 오늘의 ⭐ 물고기를 봐 — 오늘 더 잘 잡혀"],["Contest time! Every hour at half past.","🏆 낚시 대회 = 오후 3:30~8:40 · 매시 30분부터 10분"],["No bait? Go study Daily 30!","미끼가 없으면 학교에서 Daily 30 을 해 봐 — 🪱 미끼를 받아"],
+    ["Carp and koi live only in this lake!","잉어 · 비단잉어 · 메기 · 송어 · 장어 · 금붕어는 이 호수 섬에서만 잡혀"],["Go to the beach for sea fish!","🏖 등대 모래섬 끝 부두 = 🌊 바다 낚시터 — 연어 · 참치 · 고등어 · 해마 · 고래는 바다에서!"],
+    ["Eels come out at night.","장어는 밤에, 비 오는 날 더 잘 나와"],["Rosa can cook your fish!","잡은 물고기로 요리해 봐 — 🍳 Rosa 식당 주문도 있어"]];   /* (v747) */
   let finnI=-1; function finnTalk(){ finnI=(finnI+1)%FINN.length; const [en,ko]=FINN[finnI]; try{ say(en); SND.pop(); }catch(e){} toast("🧔 <b>Finn</b>: \""+en+"\"<br><small>"+ko+"</small>", 3400);
     const c=G.userData.finn; if(c){ c.armL.rotation.x=-2.4; setTimeout(()=>{ try{ c.armL.rotation.x=-.75; dirty=true; }catch(e){} }, 900); try{ dirty=true; }catch(e){} } }
   function ftBoard(){ let s="", nx=null, cur=null; try{ cur=IPLAY.ftSlot(); nx=cur ? null : IPLAY.ftNext(); }catch(e){}
@@ -969,6 +1038,9 @@ const ISLE=(()=>{
     if(SPOT.finn) L.push({k:"finn", ic:"🧔", t:"낚시꾼 Finn", p:SPOT.finn, r:2.8, act:()=>finnTalk()});   /* (v746) */
     if(SPOT.fdex) L.push({k:"fdex", ic:"🐟", t:"물고기 도감", p:SPOT.fdex, r:2.8, act:()=>{ try{ $("bDex").click(); }catch(e){} }});
     if(SPOT.ftb) L.push({k:"ftb", ic:"🏆", t:"낚시 대회 게시판", p:SPOT.ftb, r:2.4, act:()=>ftBoard()});
+    if(SPOT.camppot) L.push({k:"camppot", ic:"🍲", t:"캠프 냄비", p:SPOT.camppot, r:2.4, act:()=>{ try{ openCraft("cook"); }catch(e){} }});   /* (v747) */
+    (SPOT.fg||[]).forEach(f=>{ const F_=(typeof COOKX!=="undefined" && COOKX.FG[f.k])||{ic:"🍄", t:"줍기"}; L.push({k:"fg_"+f.k, ic:F_.ic, t:F_.t, p:f.p, r:2.4, act:()=>{ try{ COOKX.forage(f.k); }catch(e){} }}); });
+    if(SPOT.sea) L.push({k:"sea", ic:"🌊", t:"바다 낚시", p:SPOT.sea, r:3, act:()=>fishSea()});
     if(SPOT.lake) L.push({k:"lake", ic:"🎣", t:"같이 낚시", p:SPOT.lake, r:3.2, act:()=>{ if(shoreHere()){ fishHere(); return; } const e=SPOT.dockEnd; if(e && !blocked(e[0],e[1])) walkTo(e[0], e[1], ()=>fishHere()); else { const L=lake(); fishTap(Math.floor(L.x), Math.floor(L.z), L.x, L.z); } }});   /* (v745) 물가에 있으면 그 자리에서 · 아니면 부두 끝으로 가서 */
     if(SPOT.farm && !MAP.fields) L.push({k:"farm", ic:"🌱", t:"내 밭 가기 (마당)", p:SPOT.farm, r:4.5, act:()=>tripTo("yard")});
     if(MAP.fields && SPOT.fields){ const fd=myFd(); SPOT.fields.forEach(f=>{ if(f.id===fd) L.push({k:"myfield", ic:"🌱", t:"내 밭", p:f.p, r:3.2, act:()=>goField()}); else if(f.n) L.push({k:"fd"+f.id, ic:"🌿", t:f.n+"의 밭", p:f.p, r:2.4, act:()=>toast("🌱 <b>"+esc(f.n)+"</b>의 밭이에요", 1400)}); else if(fd==null && myHouse) L.push({k:"fd"+f.id, ic:"🌱", t:"빈 밭", p:f.p, r:2.2, act:()=>claimField(MAP.fields.slots[f.id])}); }); }
@@ -982,7 +1054,7 @@ const ISLE=(()=>{
     try{ if(window.DAYR) DAYR.labels(L); }catch(e){ console.warn(e); }   /* (v696) 맨 끝 — 밤엔 가게 이름표 = 닫힘 */
     return L; }
   /* (v539) 가게 — 문 앞까지 걸어가서 그 가게 창 */
-  function shopGo(S){ const run=()=>{ const k=S.k; if(k==="fish") openShop(); else if(k==="furn") openFurn("furn"); else if(k==="clothes") openAv("clothes"); else if(k==="hair") openAv("hair"); else if(k==="mart"){ try{ HLIFE.openMart(); }catch(e){} } else if(k==="town") tripTo("village"); else if(window.TFAC && k==="snack") TFAC.openSnack(); else if(window.TFAC && k==="pet") TFAC.openPet(); else if(window.TFAC && k==="photo") TFAC.openPhoto(); try{ tEv("shop_"+k); }catch(e){} };
+  function shopGo(S){ const run=()=>{ const k=S.k; if(k==="fish") openShop(); else if(k==="furn") openFurn("furn"); else if(k==="clothes") openAv("clothes"); else if(k==="hair") openAv("hair"); else if(k==="mart"){ try{ HLIFE.openMart(); }catch(e){} } else if(k==="town") tripTo("village"); else if(window.TFAC && k==="snack") TFAC.openSnack(); else if(window.TFAC && k==="pet") TFAC.openPet(); else if(window.TFAC && k==="photo") TFAC.openPhoto(); else if(k==="rest"){ try{ COOKX.openRest(); }catch(e){ console.warn(e); } } try{ tEv("shop_"+k); }catch(e){} };
     const go_=(window.SHOPIN && SHOPIN.has(S.k)) ? ()=>{ if(!SHOPIN.enter(S, run)) run(); } : run;   /* (v572) 🏪 가게 안으로 들어가서 → 카운터에서 창 */
     const c=[Math.floor(S.door[0]), Math.floor(S.door[1])]; if(Math.hypot(hero.g.position.x-S.door[0], hero.g.position.z-S.door[1])<2.2 || blocked(c[0],c[1])) go_(); else walkTo(c[0],c[1],go_); }
   function tripTo(key){ const at=key==="yard" ? [DOOR[0],DOOR[1]] : key==="village" ? [V_GATE[0]+1,V_GATE[1]] : key==="mine" ? [M_GATE[0]-1,M_GATE[1]] : null; go(key, at); }
@@ -1109,11 +1181,20 @@ const ISLE=(()=>{
     if(Object.keys(up).length) NET.patch(LOTP+"/"+L.id, up).then(()=>Object.assign(L.rec, up)).catch(()=>{}); }
   /* 🎣 호수 (같이 낚시) — house.html pondCtx 가 씀 */
   const LKD=[MAP.spots.lake.x, MAP.spots.lake.z, MAP.spots.lake.rx, MAP.spots.lake.rz];
-  function lake(){ return {x:LKD[0]+OX, z:LKD[1]+OZ, hw:LKD[2]*.8, hd:LKD[3]*.8, wl:-.18, g:G, ell:1}; }   /* (v745) ell = 타원 호수 (그림자·찌가 네모 모서리 = 땅 위로 안 나가게) · .72 → .8 (물가에서 던져도 닿게) */
+  function lake(){ return {x:LKD[0]+OX, z:LKD[1]+OZ, hw:LKD[2]*.8, hd:LKD[3]*.8, wl:-.18, g:G, ell:1}; }
+  /* (v747) 🌊 바다 낚시터 — 부두 끝 앞 바다 (타원 · 물 높이 = 바다 -0.76) */
+  let SEA=null;
+  function sea(){ return SEA ? {x:SEA[0], z:SEA[1], hw:2.9, hd:2.1, wl:-.745, g:G, ell:1} : null; }
+  function seaHere(){ try{ return place===PL.isle && !!SPOT.sea && Math.hypot(hero.g.position.x-SPOT.sea[0], hero.g.position.z-SPOT.sea[2])<1.5; }catch(e){ return false; } }
+  function fishSea(){ if(!SPOT.sea || F.st!=="idle") return; const go=()=>{ try{ pondCtx("isle","sea"); }catch(e){} const L=sea(); if(!L) return; const ax=L.x+(Math.random()-.5)*2.2, az=L.z-L.hd*.35+(Math.random()-.5)*1.0;
+      try{ const p=hero.g.position; yawTo=Math.atan2(-(ax-p.x), -(az-p.z)); dirty=true; }catch(e){} castAt(ax, az); };   /* 카메라 = 내 뒤에서 바다 쪽 (찌가 보이게) */
+    if(seaHere()) go(); else { const c=SPOT.seaEnd; walkTo(c[0], c[1], go); } }
+  /* (v747) 🍄 줍기 자리 — 오늘 주울 수 있으면 열매·반짝이가 보임 */
+  function fgDraw(){ const F_=G.userData.fg; if(!F_) return; Object.keys(F_).forEach(k=>{ let r=true; try{ r=COOKX.fgReady(k); }catch(e){} F_[k].rdy.visible=r; }); try{ dirty=true; }catch(e){} }   /* (v745) ell = 타원 호수 (그림자·찌가 네모 모서리 = 땅 위로 안 나가게) · .72 → .8 (물가에서 던져도 닿게) */
   /* (v745) 사용자: 「낚시를 할 때 한곳으로 무조건 이동해야 하더라 — 호수 근처에 가면 낚시할 수 있게」
      물가(옆 칸이 물)에 서 있으면 지금 자리에서 던짐 — 보는 쪽 물을 먼저 · 2~3칸 앞 */
   function shoreHere(){ try{ return place===PL.isle && nextToWater(hero.cx, hero.cz); }catch(e){ return false; } }
-  function fishHere(){ const p=hero.g.position; let best=null, bs=1e9;
+  function fishHere(){ try{ if(PKIND!=="lake") pondCtx("isle"); }catch(e){} const p=hero.g.position; let best=null, bs=1e9;   /* (v747) 바다에서 왔으면 호수로 */
     for(let a=-3;a<=3;a++) for(let b=-3;b<=3;b++){ const x=hero.cx+a, z=hero.cz+b; if(!waterCell(x,z) || onBridge(x+.5,z+.5)) continue;
       const dx=x+.5-p.x, dz=z+.5-p.z, d=Math.hypot(dx,dz); if(d<.5) continue; const df=Math.abs((((Math.atan2(dx,dz)-hero.face)%6.2832)+9.4248)%6.2832-3.1416), sc=d+df*.9; if(sc<bs){ bs=sc; best=[dx/d, dz/d, d]; } }
     if(!best){ const L=lake(); fishTap(Math.floor(L.x), Math.floor(L.z), L.x, L.z); return; }
@@ -1128,7 +1209,7 @@ const ISLE=(()=>{
     ask("🏠 <b>"+esc(L.owner)+"</b> 의 집에 놀러 갈까요?<br><small>좋아요 · 방명록에 스티커를 남길 수 있어요</small>", ()=>{ const d=L.door||doorOf(L); if(d && !blocked(d[0],d[1])){ hero.path=[]; hero.slide=null; hero.g.position.set(d[0]+.5,0,d[1]+.5); hero.cx=d[0]; hero.cz=d[1]; } visitCode(L.rec.c); }); }   /* 나올 때 = 친구 집 문 앞 */
   function tap(e){ if(F.st!=="idle"){ return; } if(window.IPLAY && IPLAY.frozen()){ toast("🧊 얼음! 친구가 와서 풀어 줘야 해요", 1500); return; } const L=houseAt(e); if(L){ visitLot(L); return; }
     if(MAP.fields){ const hp=floorPt(e); if(hp && fieldTap(hp.x, hp.z)) return; }
-    const c=cellAt(e); if(!c) return; if(waterCell(c[0],c[1]) && blocked(c[0],c[1])){ const hp=floorPt(e); fishTap(c[0], c[1], hp&&hp.x, hp&&hp.z); return; } walkTo(c[0], c[1]); }   /* (v745) 부두(물 위 걷는 칸)를 누르면 걸어감 */
+    const c=cellAt(e); if(!c) return; if(waterCell(c[0],c[1]) && blocked(c[0],c[1])){ try{ if(PKIND!=="lake") pondCtx("isle"); }catch(er){} const hp=floorPt(e); fishTap(c[0], c[1], hp&&hp.x, hp&&hp.z); return; } walkTo(c[0], c[1]); }   /* (v745) 부두(물 위 걷는 칸)를 누르면 걸어감 */
   /* 단추 모양 (시안 hud3: 굵은 테두리 #3b2433) */
   { const st=document.createElement("style"); st.textContent=`#iUI{display:none} body.isleOn #iUI{display:block}
 #ijoy{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(104px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(59,36,51,.18);border:3px solid rgba(255,255,255,.92);z-index:3;touch-action:none}
@@ -1139,6 +1220,6 @@ const ISLE=(()=>{
 #ijump b{font-size:30px;line-height:1} #ijump span{font-size:15px}
 #ijump:active{transform:translateY(3px);box-shadow:inset 0 -5px 0 rgba(200,110,10,.45),0 2px 0 #3b2433}
 body.isleOn #bEmo{bottom:calc(220px + env(safe-area-inset-bottom))}`; document.head.appendChild(st); }
-  return {shoreHere, fishHere, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo};
+  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo};
 })();
 window.ISLE=ISLE; PL.isle=ISLE.PLC; LBL_DEF.isle=ISLE.labels; LBL_NEAR.isle=1;

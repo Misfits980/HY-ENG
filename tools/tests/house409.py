@@ -27,9 +27,9 @@ async def main():
         ok(ev<=3.5, f"미끼 1개 평균 ≈ 💎{ev:.2f} (전에는 ≈8)")
         ok(await pg.evaluate("()=>HOUSE.FISH.find(f=>f.en==='whale').p")<=30, "고래 💎30 이하")
         pr=await pg.evaluate("()=>Object.entries(HOUSE.SEEDS).map(([n,s])=>[n, s.y*HOUSE.MAT[n].p-s.p])")
-        ok(all(v>0 for _,v in pr) and len(pr)==8, f"씨앗 8가지 모두 이익 {pr}")
+        ok(all(v>0 for _,v in pr) and len(pr)==14, f"씨앗 14가지(v747 새 6) 모두 이익 {pr}")
         fp=await pg.evaluate("()=>HOUSE.COOK.map(r=>[r.id, r.base, HOUSE.MAT[r.id].p])")
-        ok(len(fp)==13 and all(p_==-(-b_*13//10) for _,b_,p_ in fp), f"요리 13가지 · 값 = 재료 × 1.3 {fp[-5:]}")
+        ok(len(fp)==29 and all(p_==-(-b_*13//10) for _,b_,p_ in fp), f"요리 29가지(v747 새 16) · 값 = 재료 × 1.3 {fp[-5:]}")
         # ② (v563) 팔면 🪙 코인 — 한도 없음 · 💎 는 안 늘어남
         r=await pg.evaluate("()=>{ HOUSE.setGems(0); TECO.setCoin(0); const a=HOUSE.payout(25); const b=HOUSE.payout(10); const c=HOUSE.payout(8); return [a,b,c,TECO.coins(),HOUSE.gems()]; }")
         ok(r==[25,10,8,43,0], f"팔면 🪙 (한도 없음 · v563 경제 2.0) {r}")

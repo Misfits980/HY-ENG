@@ -22,7 +22,7 @@ async def main():
             if await pg.evaluate("()=>HOUSE.place()==='isle' && !HOUSE.trip().busy"): break
             await pg.wait_for_timeout(250)
         r=await pg.evaluate("()=>{ const K=[]; ISLE.G.traverse(o=>{ if(o.userData.shopK) K.push(o.userData.shopK); }); return K; }")
-        ok(len(set(r))==8, f"가게 8곳 = 각자 다른 건물 {r}")
+        ok(len(set(r))==9, f"가게 9곳(v747 🍳 Rosa 식당) = 각자 다른 건물 {r}")
         L=await pg.evaluate("()=>MAP_SHOPS=ISLE.SPOT.shops.map(s=>[s.k, s.door[0], s.door[1], s.p[0], s.p[2]])")
         for k,dx,dz,px,pz in L:
             await pg.evaluate("([dx,dz,px,pz])=>{ HOUSE.setWx(false); const vx=dx-px, vz=dz-pz, l=Math.hypot(vx,vz)||1; TFAC.warp(dx+vx/l*3.2, dz+vz/l*3.2); yaw=yawTo=Math.atan2(vx,vz)+Math.PI+0.3; ISLE.CAM.zoom=1.5; ISLE.CAM.pitch=.45; ISLE.CAM.dragAt=performance.now()+1e6; }", [dx,dz,px,pz])

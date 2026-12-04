@@ -271,6 +271,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     if(/^(v_(tom|lily|sam|joe)|g_)/.test(k)) return ["💬","말 걸기"];
     if(k==="lake" || k==="shore") return ["🎣","낚시"];
     if(k==="finn") return ["💬","말 걸기"]; if(k==="fdex") return ["🐟","도감 보기"]; if(k==="ftb") return ["🏆","대회 보기"];   /* (v746) 낚시 섬 */
+    if(k==="sea") return ["🌊","바다 낚시"]; if(k==="camppot") return ["🍳","요리하기"]; if(k==="rest") return ["🍳","Rosa 식당"]; if(/^fg_/.test(k)) return [d.ic||"🍄","줍기"];   /* (v747) */
     return [d.ic||"👉", t.split(/ · | \(/)[0]]; }
   function act(best){ const b=$("ihAct"); if(!b) return; const busy=!!((typeof talkN!=="undefined" && talkN) || document.querySelector("#dlg.on") || document.querySelector(".sheet.on") || (m.classList.contains("on")));
     const L=(!busy && best && best.near) ? best : null; const k=L ? L.d.k+"|"+L.d.t : "";
@@ -279,7 +280,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     if(!ring || !ring.parent) mkRing();
     let best=null, bd=1e9; try{ LBL.forEach(L=>{ if(!L.near || !L.d.p || L.el.style.display==="none") return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(dd<bd){ bd=dd; best=L; } }); }catch(e){}
     /* (v745) 사용자: 「낚시할 때 한곳으로 무조건 이동해야 함 — 호수 근처에 가면 낚시할 수 있게」 — 물가에 서면(할 일 이름표가 가깝지 않을 때) 🎣 낚시 단추 = 지금 자리에서 던짐 */
-    let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }
+    let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.seaHere && ISLE.seaHere()) shore={near:true, d:{k:"sea", ic:"🌊", t:"바다 낚시", act:()=>ISLE.fishSea()}}; else if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }   /* (v747) 🌊 바다 부두 끝 */
     act(shore || best);
     if(best){ ringT+=dt; const s=1+Math.sin(ringT*4)*.12, rad=Math.min(1.6, Math.max(.8,(best.d.r||2.4)*.33)); ring.position.set(best.d.p[0], .03, best.d.p[2]); ring.scale.setScalar(s*rad); ring.material.opacity=.55+Math.sin(ringT*4)*.2; if(!ring.visible) ring.visible=true; anim=true; }
     else if(ring.visible){ ring.visible=false; anim=true; }
