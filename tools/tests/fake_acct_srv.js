@@ -28,6 +28,15 @@ function who(auth){ if (!auth) return null; if (auth === SECRET) return {admin:t
 function allow(p, method, a){ if (a && a.admin) return true; const P = parts(p);
   if (P[0] === "kacct"){ return !!(a && !a.bad && a.uid === P[1] && getAt("kdev/" + P[1] + "/" + a.dk) === true); }
   if (P[0] === "kdev"){ return method === "GET" && !!(a && !a.bad && a.uid === P[1]); }
+  /* (v747) 💬 /kchat — 로그인한 기기만 · a 읽기/새 글만 쓰기(지우기 못 함) · r 은 아이가 못 읽음 · rep 은 내 uid 칸만 */
+  if (P[0] === "kchat"){ const dev = !!(a && !a.bad && a.uid && getAt("kdev/" + a.uid + "/" + a.dk) === true); if (!dev) return false;
+    if (method === "GET") return P[1] === "a" && /^20\d{6}$/.test(P[2] || "");
+    if (method === "DELETE") return false;
+    let v = null; try { v = JSON.parse(allow.body || "null"); } catch(e){ return false; }
+    if (P[1] === "a" && P.length === 4) return getAt(p) === null && !!v && v.u === a.uid && typeof v.m === "string" && v.m.length > 0 && v.m.length <= 60 && typeof v.n === "string" && v.n.length <= 12 && typeof v.at === "number";
+    if (P[1] === "r" && P.length === 4) return getAt(p) === null && !!v && v.u === a.uid && typeof v.m === "string";
+    if (P[1] === "rep" && P.length === 5) return P[4] === a.uid && typeof v === "number";
+    return false; }
   return true; }
 /* (v745 · C7) 규칙 .validate 흉내: /kacct/$uid/main 쓰기는 rev = 지금 rev + 1 (없으면 1) 일 때만 — 두 기기가 같은 rev 로 겹쳐 쓰면 늦은 쪽은 401 */
 function okMain(p, method, body, a){ if (a && a.admin) return true; const P = parts(p); if (P[0] !== "kacct" || method === "GET" || method === "DELETE") return true;
@@ -41,7 +50,7 @@ function okMain(p, method, body, a){ if (a && a.admin) return true; const P = pa
   if (typeof newM.rev !== "number") return false;
   return oldM ? (typeof oldM.rev === "number" && newM.rev === oldM.rev + 1) : newM.rev === 1; }
 function fb(method, p, auth, body){ const a = who(auth); if (a && a.bad) return {code:401, v:{error:"Could not parse auth token."}};
-  if (!allow(p, method, a)) return {code:401, v:{error:"Permission denied"}};
+  allow.body = body; if (!allow(p, method, a)) return {code:401, v:{error:"Permission denied"}};
   if (!okMain(p, method, body, a)) return {code:401, v:{error:"Permission denied"}};
   if (method === "GET") return {code:200, v:getAt(p)}; if (method === "DELETE"){ setAt(p, null); return {code:200, v:null}; }
   const v = JSON.parse(body || "null"); setAt(p, v); return {code:200, v}; }
@@ -51,7 +60,7 @@ const ctx = { console, JSON, Math,
   ContentService:{createTextOutput:t=>({setMimeType(){ return this; }, getContent:()=>t}), MimeType:{JSON:1}},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>(k in props ? props[k] : null), setProperty:(k, v)=>{ props[k] = String(v); }, deleteProperty:k=>{ delete props[k]; }})},
   CacheService:{getScriptCache:()=>({get:k=>(cache[k] && cache[k].until > Date.now() ? cache[k].v : null), put:(k, v, s)=>{ cache[k] = {v:String(v), until:Date.now() + s * 1000}; }, remove:k=>{ delete cache[k]; }})},
-  UrlFetchApp:{fetch:(u, o)=>{ const m = /^http:\/\/fake(\/[^?]*)\.json\?auth=(.*)$/.exec(u); const r = m ? fb((o.method || "get").toUpperCase(), m[1], decodeURIComponent(m[2]), o.payload) : {code:404}; return {getResponseCode:()=>r.code, getContentText:()=>JSON.stringify(r.v)}; }},
+  UrlFetchApp:{fetch:(u, o)=>{ const sh = /&shallow=true$/.test(u); u = u.replace(/&shallow=true$/, ""); const m = /^http:\/\/fake(\/[^?]*)\.json\?auth=(.*)$/.exec(u); const r = m ? fb((o.method || "get").toUpperCase(), m[1], decodeURIComponent(m[2]), o.payload) : {code:404}; let v = r.v; if (sh && v && typeof v === "object"){ const o2 = {}; Object.keys(v).forEach(k=>o2[k] = true); v = o2; } return {getResponseCode:()=>r.code, getContentText:()=>JSON.stringify(v)}; }},
   Utilities:{getUuid:()=>crypto.randomUUID(), formatDate:d=>new Date(d).toISOString().slice(0, 10),
     computeDigest:(a, s)=>sbytes(crypto.createHash("sha256").update(String(s), "utf8").digest()), DigestAlgorithm:{SHA_256:1}, Charset:{UTF_8:1},
     computeHmacSha256Signature:(v, k)=>sbytes(crypto.createHmac("sha256", String(k)).update(String(v), "utf8").digest()),
@@ -62,7 +71,7 @@ const srv = http.createServer((req, res)=>{ let body = ""; req.on("data", c=>{ b
   const u = new URL(req.url, "http://x"); res.setHeader("Content-Type", "application/json");
   try {
     if (u.pathname === "/gs"){ const out = ctx.doPost({postData:{contents:body}}).getContent(); res.end(out); return; }
-    if (u.pathname === "/db"){ res.end(JSON.stringify({db:DB, sheet:book["계정"] ? book["계정"].d : [], tags:book["태그"] ? book["태그"].d : []})); return; }
+    if (u.pathname === "/db"){ res.end(JSON.stringify({db:DB, sheet:book["계정"] ? book["계정"].d : [], tags:book["태그"] ? book["태그"].d : [], chat:Object.keys(book).filter(n=>/^채팅 /.test(n)).map(n=>({n, d:book[n].d}))})); return; }
     if (u.pathname === "/tag"){ const o = JSON.parse(body); ctx.tagSheet_(); book["태그"].d.push(o.row); res.end("{}"); return; }
     if (u.pathname.startsWith("/fb/")){ const p = u.pathname.slice(3).replace(/\.json$/, ""), r = fb(req.method, p, u.searchParams.get("auth"), body); res.statusCode = r.code; res.end(JSON.stringify(r.v)); return; }
     res.statusCode = 404; res.end("{}");

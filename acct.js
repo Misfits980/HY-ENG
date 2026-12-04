@@ -77,6 +77,35 @@ body.acOpen{overflow:hidden}
 #acctUI .acKeys button.g{height:42px;border:2px solid transparent;border-radius:30px;background:linear-gradient(180deg,#4a3889,#2c2062) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box;color:#fff3c4;font-weight:900;font-size:12.5px;padding:0;filter:none;box-shadow:0 3px 0 #1a1238}
 #acAdm .acNote.bad{background:rgba(255,90,90,.14);border:1px solid rgba(255,120,120,.5);color:#ffd7d7}
 #acctUI .acKeys .nil{display:block}
+/* (v747) 🔑 영어+숫자 자판 (비밀번호 · 비밀번호 바꾸기) — 꽉 찬 큰 키 · 숫자 줄 파랑 · 들어가기 금색 */
+#acctUI .acPk{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#acctUI .acPk .r{display:flex;gap:5px;justify-content:center}
+#acctUI .acPk .r button{flex:1 1 0;min-width:0;max-width:62px;height:50px;border:none;border-radius:11px;background:linear-gradient(180deg,#5a47a3,#3a2b78);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #1a1238;color:#ffd65a;font-family:"Lilita One",var(--font,sans-serif);font-size:25px;padding:0 0 2px;text-shadow:0 1px 0 #2a1650;-webkit-tap-highlight-color:transparent}
+#acctUI .acPk .r.n button{background:linear-gradient(180deg,#3f6fc4,#274a8f);color:#fff3c4;max-width:58px}
+#acctUI .acPk .r button:active{transform:translateY(2px);box-shadow:0 1px 0 #1a1238,0 0 12px rgba(190,140,255,.9);filter:brightness(1.25)}
+#acctUI .acPk .r.act{gap:8px;margin-top:4px}
+#acctUI .acPk .r.act button{max-width:none;flex:1 1 0;height:52px;font:900 15px var(--font,sans-serif);color:#fff3c4;text-shadow:none;border:2px solid transparent;background:linear-gradient(180deg,#4a3889,#2c2062) padding-box,linear-gradient(180deg,#ffe58a,#c58a14) border-box}
+#acctUI .acPk .r.act .go{flex:1.6 1 0;font-size:19px;color:#3a2300;background:linear-gradient(180deg,#ffd970,#f2a93a);border:none;box-shadow:0 4px 0 #b8741f}
+#acctUI .acPk .r.act .go:disabled{filter:grayscale(.85);opacity:.55;box-shadow:0 2px 0 #6a5a30}
+#acctUI .acPk .r.act .go.rdy{animation:acGoRdy 1.3s ease-in-out infinite}
+@keyframes acGoRdy{50%{box-shadow:0 4px 0 #b8741f,0 0 18px rgba(255,214,90,.9)}}
+#acctUI .acGems .acSl{position:relative;display:block}
+#acctUI .acGems .acSl .acDm{width:clamp(20px,6.2vw,35px);height:auto}
+#acctUI .acGems .acSl.x{display:none}
+#acctUI .acGems .acSl b{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:900 30px/1 "Lilita One",var(--font,sans-serif);color:#ffe07a;text-shadow:0 2px 0 #2a1650,0 0 8px rgba(255,214,90,.7)}
+#acctUI .acGems .acSl.ch b{display:flex}
+#acctUI .acGems .acSl.ch .acDm{opacity:.18}
+#acctUI .acKpop{position:absolute;z-index:9;left:0;top:0;min-width:58px;height:66px;padding:0 10px;margin:-74px 0 0 -29px;border-radius:16px;background:linear-gradient(180deg,#fff7d0,#ffd970);color:#3a2300;font:900 40px/66px "Lilita One",var(--font,sans-serif);text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.8);pointer-events:none;transition:opacity .08s,transform .12s cubic-bezier(.34,1.56,.64,1)}
+#acctUI .acKpop.on{opacity:1;transform:none}
+#acctUI .acStp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:900;color:#8f85b8}
+#acctUI .acStp b{padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.08)}
+#acctUI .acStp b.done{color:#7fe3a0}#acctUI .acStp b.done::after{content:" ✓"}
+#acctUI .acStp b.cur{background:linear-gradient(180deg,#ffd970,#f2a93a);color:#3a2300}
+#acctUI .acRule{font-size:12.5px;color:#b9aee0;font-weight:700;text-align:center;line-height:1.5;min-height:18px}
+#acctUI .acCpT{margin-top:8px}
+@media (min-width:700px){#acctUI .acPk{gap:8px}#acctUI .acPk .r button{height:62px;font-size:30px;max-width:64px}#acctUI .acPk .r.act button{height:62px;font-size:18px}#acctUI .acPk .r.act .go{font-size:22px}}
+@media (max-height:700px){#acctUI .acPk .r button{height:44px;font-size:22px}#acctUI .acPk .r.act button{height:46px}#acctUI [data-s=pw] .acFloat{display:none}#acctUI [data-s=pw] .acGems{margin-top:22px}}
+@media (prefers-reduced-motion:reduce){#acctUI .acPk .r.act .go.rdy{animation:none}#acctUI .acKpop{transition:none}}
 #acctUI .acKeys button:active{transform:translateY(3px);filter:brightness(1.25) drop-shadow(0 0 12px rgba(190,140,255,.95))}
 #acctUI .acPpl{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap;margin-top:6px}
 #acctUI .acPpl button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#fff;padding:6px;border-radius:16px}
@@ -175,6 +204,9 @@ body.acOpen{overflow:hidden}
 .acPop .bt button small{display:block;font:700 10px var(--font,sans-serif);opacity:.8}
 .acPop .bt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,160,140,.32)}
 .acPop .bt .out.hold .fill{width:100%;transition:width 2s linear}
+.acPop .pw{appearance:none;display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:2px;padding:6px 12px;border:2px solid #ffe58a;border-radius:14px;background:linear-gradient(180deg,#4a3889,#2c2062);color:#fff3c4;font:900 14px var(--font,sans-serif);cursor:pointer}
+.acPop .pw small{margin-left:auto;font:800 11px var(--font,sans-serif);color:#b9aee0}
+.acPop .pw:active{transform:translateY(2px)}
 .acPop .ht{font:700 11px/1.35 var(--font,sans-serif);color:#bfb3e8;text-align:center}
 .acLater{appearance:none;align-self:center;margin-top:4px;min-height:44px;padding:6px 18px;border:0;background:none;color:#cfc4f0;font:800 14px var(--font,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (min-width:700px) and (min-height:700px){#scStart .topPl{transform:scale(1.2)}#scStart .acPop{--pt:calc(env(safe-area-inset-top,0px) + 76px);transform:scale(1.2)}#scStart .acPop{animation:none}}
@@ -208,6 +240,7 @@ const jget=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); re
 const jset=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const CH=["hero","explorer","archer","mage","knight","scholar","ghost","cat","wolf"];
 const myChar=()=>{ try{ const s=JSON.parse(localStorage.getItem("hyeng_setup_v1")||"null"); const c=s && s.char; return CH.indexOf(c)>=0 ? c : "hero"; }catch(e){ return "hero"; } };
+const kinderNow=()=>{ try{ return !!(window.HYCHAT && HYCHAT.kinder()); }catch(e){ return false; } };   /* (v747) 유치부 계정 = 비밀번호 바꾸기 없음 (chat.js 가 반 구분을 봄) */
 const face=c=>'background-image:url(assets/chars/char-portraits.webp);background-size:900% 100%;background-position:'+(Math.max(0,CH.indexOf(c))*12.5)+'% 0';
 const cheer=c=>'background-image:url(assets/chars/char-cheer.webp);background-size:900% 100%;background-position:'+(Math.max(0,CH.indexOf(c))*12.5)+'% 0';
 const devName=()=>{ const u=navigator.userAgent||""; const os=/iPad|Macintosh.*Mobile/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"아이패드":/iPhone/.test(u)?"아이폰":/Android/.test(u)?(/Mobile/.test(u)?"안드로이드 폰":"안드로이드 패드"):/CrOS/.test(u)?"크롬북":/Windows/.test(u)?"윈도우 PC":/Mac/.test(u)?"Mac":"기기";
@@ -384,8 +417,9 @@ const ST={ok:"✅ 로그인 · ☁️ 저장됨", sv:"저장하는 중…", off:
 const ST2={ok:"✅ 로그인되어 있어요", sv:"☁️ 저장하는 중…", off:"⚠️ 인터넷이 끊겼어요 · 기록은 기기에 모아 뒀다가 보내요", dn:"⛔ 서버가 이 기기 저장을 받지 않아요 · 기록은 기기에 있어요 — 선생님께 말해 줘요"};   /* (v745 · C15) dn = 서버가 막음(인터넷 끊김과 다름) */
 const Chip={ shown:false, T:0, wt:0, hbHome:null,
   st(){ if(!Acct.on()) return ""; return Acct.bad===2 ? "dn" : (navigator.onLine===false || Acct.bad) ? "off" : (Acct.busy && Acct.svLong) ? "sv" : "ok"; },
+  /* (v747) 캡슐 = 내 얼굴 + 💬 학원 친구들 채팅 (chat.js) — 주간 보스는 「게임 시작」 → 무엇을 할까요? 아래 카드로 옮김 (사용자: 「주간 보스는 이제 게임하기 누르면 으로 바꾸기 · 채팅은 왼쪽 상단 애들 이름 나오는 곳에」) */
   wrap(sc){ let w=$$("topPl"); if(!w){ w=document.createElement("div"); w.id="topPl"; w.className="topPl"; sc.appendChild(w); }
-    const hb=$$("hbBan"); if(hb && hb.parentNode!==w){ if(!this.hbHome) this.hbHome={p:hb.parentNode, n:hb.nextSibling}; w.appendChild(hb); if(!hb._acPop){ hb._acPop=1; hb.addEventListener("click", ()=>Pop.close()); } } return w; },
+    try{ if(window.HYCHAT) HYCHAT.mount(w); }catch(e){} return w; },
   unwrap(){ const w=$$("topPl"), hb=$$("hbBan"), H=this.hbHome; if(hb && w && hb.parentNode===w){ const P=(H && H.p) || $$("scStart"); P.insertBefore(hb, H && H.n && H.n.parentNode===P ? H.n : P.firstChild); } if(w) w.remove(); },
   draw(){ const sc=$$("scStart"); if(!sc) return; let c=$$("acChip"); if(!Acct.on() && !Acct.usable()){ if(c) c.remove(); this.unwrap(); Pop.close(); return; }
     if(!c){ c=document.createElement("button"); c.id="acChip"; c.type="button"; c.addEventListener("click", ()=>{ tone(660,.06); if(Acct.on()){ this.fold(); Pop.toggle(); } else UI.open(Acct.list().length ? "who" : "id"); }); }
@@ -414,9 +448,11 @@ const Pop={ on:false,
     d.innerHTML='<div class="hd"><span class="acF"><i style="'+face(myChar())+'"></i><u class="acDot"></u></span><div><b>'+esc(a.n)+'</b><small class="st"></small></div></div>'
       +'<div class="rw"><div><span>🪪 아이디</span><b>'+esc(a.id||"")+'</b></div><div><span>☁️ 마지막 저장</span><b class="sv"></b></div><div><span>📱 이 기기</span><b>계속 로그인</b></div></div>'
       +'<div class="bt"><button type="button" data-pop="x">✕ 닫기</button><button type="button" class="out" data-pop="out"><span class="fill"></span>🚪 로그아웃<small>2초 꾹</small></button></div>'
-      +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>';
+      +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>'
+      +(kinderNow() ? '' : '<button type="button" class="pw" data-pop="pw">🔑 비밀번호 바꾸기<small>지금: '+(a.pk==="바꿈" ? "내가 바꾼 것" : "생일")+'</small></button>');   /* (v747) 유치부는 선생님만 */
     sc.appendChild(bg); sc.appendChild(d); this.on=true; this.fill(); const w=$$("topPl"); if(w) w.classList.add("pop");   // 캡슐은 어두운 막 위 (얼굴을 다시 누르면 닫힘)
     d.querySelector('[data-pop=x]').addEventListener("click", ()=>{ tone(520,.05); this.close(); });
+    const pb=d.querySelector('[data-pop=pw]'); if(pb) pb.addEventListener("click", ()=>{ tone(660,.06); this.close(); UI.open("cp"); });
     const ob=d.querySelector('[data-pop=out]'), ht=d.querySelector(".ht"); let hT=null; const stop=()=>{ clearTimeout(hT); ob.classList.remove("hold"); };
     ob.addEventListener("pointerdown", e=>{ e.preventDefault(); ob.classList.add("hold"); hT=setTimeout(async ()=>{ ob.classList.remove("hold"); ht.textContent="서버에 저장하는 중…"; const r=await Acct.logout(); if(r && r.err) ht.textContent="⚠️ 서버에 저장이 안 돼서 로그아웃을 멈췄어요 — 인터넷을 확인해요"; }, 2000); });
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>ob.addEventListener(ev, stop)); },
@@ -443,12 +479,21 @@ window.AcctLock=Lock;
 
 /* ───────────── 로그인 화면 (시안 v16 · 로고 포털) ───────────── */
 const DM='<svg class="acDm" viewBox="0 0 60 80" aria-hidden="true"><path class="o" d="M30 2 Q35 33 57 40 Q35 47 30 78 Q25 47 3 40 Q25 33 30 2 Z"/><path class="b" d="M30 15 L45 40 L30 65 L15 40 Z"/><path class="cr" d="M30 18 L42 40 L30 62 L18 40 Z"/><path class="hi" d="M30 18 L42 40 L30 40 Z"/><path class="sh" d="M30 40 L18 40 L30 62 Z"/></svg>';
+/* (v747) 🔑 영어+숫자 자판 · 보석 칸 12개(누른 만큼 + 한 칸 · 적어도 6칸) */
+const PKR=["1234567890","abcdefg","hijklmn","opqrstu","vwxyz"];
+const PKH=go=>PKR.map((r,i)=>'<div class="r'+(i?'':' n')+'">'+r.split("").map(c=>'<button type="button" data-k="'+c+'" aria-label="'+c+'">'+c+'</button>').join("")+'</div>').join("")
+  +'<div class="r act"><button type="button" class="g" data-k="peek" aria-label="꾹 누르는 동안 비밀번호 보기">👁 꾹 보기</button><button type="button" class="g" data-k="del" aria-label="지우기 (꾹 = 다 지우기)">⌫ 지우기</button><button type="button" class="go" data-k="go" disabled>'+go+'</button></div>';
+const SLOTS=()=>Array.from({length:12}, ()=>'<span class="acSl">'+DM+'<b></b></span>').join("");
+const PW_BAD=["123456","654321","012345","543210","1234567","12345678","123456789","1234567890","abcdef","abcdefg","abcdefgh","qwerty","qwerty12","asdfgh","zxcvbn","123123","121212","112233","abc123","password","iloveyou","000000"];
+function pwWhy(pw, id){ pw=String(pw||""); if(!/^[a-z0-9]{6,12}$/.test(pw)) return "6~12글자로 만들어요"; if(/^(.)\1+$/.test(pw) || PW_BAD.indexOf(pw)>=0) return "너무 쉬워요 · 다른 걸로 해요"; if(id && pw===String(id).toLowerCase()) return "아이디와 달라야 해요"; return ""; }
 const LOGO='<div class="acLogo"><img class="lb" src="assets/ui/logo.webp" alt="HY ENG 워드 게이트 러너"><div class="acPg"></div><div class="acPs"></div><img class="lf" src="assets/ui/logo-front.webp" alt="" onerror="this.remove()"></div>';
 const UI={
   el:null, cur:"", idv:"", code:"", busy:false, left:5, T:[], who:null, pollT:null,
   build(){ if(this.el) return this.el; const d=document.createElement("div"); d.id="acctUI"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","로그인");
     const kb=["abcdefg","hijklmn","opqrstu","vwxyz"].map(r=>'<div>'+r.split("").map(c=>'<button type="button" data-l="'+c+'">'+c+'</button>').join("")+(r==="vwxyz"?'<button type="button" class="w" data-l="del">⌫ 지우기</button>':'')+'</div>').join("");
-    const pk=[1,2,3,4,5,6,7,8,9].map(k=>'<button type="button" data-k="'+k+'"><span>'+k+'</span></button>').join("")+'<i class="nil" aria-hidden="true"></i><button type="button" data-k="0"><span>0</span></button><button type="button" class="g" data-k="del">⌫ 지우기</button>';
+    /* (v747) 🔑 비밀번호 = 게임 안 영어+숫자 자판 — 사용자: 「아이들 비밀번호는 영어까지 섞을 수 있어야 하는데 유치부도 그냥 자판 형식으로」 · 「키보드는 조금 더 개선」
+       숫자 줄 + 아이디 자판과 같은 abc 순서 · 꽉 찬 큰 키 · 누르면 위로 큰 글자 풍선 · 방금 누른 글자 0.7초 보였다가 보석 · 👁 꾹 보기 · ⌫ 꾹 = 다 지우기 · 6~12글자 「들어가기」 */
+    const pk=PKH("들어가기 ▶"), slots=SLOTS();
     d.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
       +'<linearGradient id="acGold" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff4a8"/><stop offset=".45" stop-color="#ffc93a"/><stop offset="1" stop-color="#b87400"/></linearGradient>'
       +'<linearGradient id="acOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3d74"/><stop offset="1" stop-color="#1e1640"/></linearGradient>'
@@ -468,7 +513,11 @@ const UI={
       +'<div class="acPlate"><span class="lab">아이디</span><div class="acTyped" id="acIdT"></div></div><div class="acHint" id="acIdH">영어 소문자 3~12글자 · 잊었으면 <b>선생님께</b></div><div class="grow"></div><div class="acKb" id="acKb">'+kb+'</div><button type="button" class="acGold" id="acIdNext" disabled>다음 ▶</button></div>'
       /* 비밀번호 */
       +'<div class="acS" data-s="pw"><div class="acTop"><button type="button" class="acSlab sm" id="acPwBack" data-go="idk">◀ 아이디</button><span class="acWho"><i id="acPwFace"></i><b id="acPwName"></b></span><span class="sp"></span></div><div class="acFloat">'+LOGO+'</div>'
-      +'<div class="acGems" id="acGems" aria-label="누른 숫자 0개">'+DM.repeat(6)+'</div><div class="acMsg" id="acMsg" aria-live="polite">비밀번호 6자리를 눌러요</div><div class="grow"></div><div class="acKeys" id="acKeys">'+pk+'</div><div class="acHint">잊어버렸어요 → <b>선생님께</b></div></div>'
+      +'<div class="acGems" id="acGems" aria-label="누른 글자 0개">'+slots+'</div><div class="acMsg" id="acMsg" aria-live="polite">비밀번호를 눌러요 · 처음엔 <b>생일 6자리</b></div><div class="grow"></div><div class="acPk" id="acKeys">'+pk+'</div><div class="acHint">잊어버렸어요 → <b>선생님께</b></div></div>'
+      /* (v747) 🔑 내 비밀번호 바꾸기 (초등·중등 · 유치부는 선생님만) */
+      +'<div class="acS" data-s="cp"><div class="acTop"><button type="button" class="acSlab sm" data-go="cpx">◀ 닫기</button><span class="acWho"><i id="acCpFace"></i><b id="acCpName"></b></span><span class="sp"></span></div>'
+      +'<div class="acBig acGt acCpT">🔑 새 비밀번호</div><div class="acStp" id="acCpStp"><b data-i="0">① 지금 비밀번호</b><b data-i="1">② 새 비밀번호</b><b data-i="2">③ 한 번 더</b></div>'
+      +'<div class="acGems" id="acGems2" aria-label="누른 글자 0개">'+slots+'</div><div class="acMsg" id="acCpMsg" aria-live="polite"></div><div class="acRule" id="acCpRule"></div><div class="grow"></div><div class="acPk" id="acKeys2">'+PKH("다음 ▶")+'</div></div>'
       /* 승인 기다림 */
       +'<div class="acS" data-s="wait"><div class="acTop"><button type="button" class="acSlab sm" data-go="back">◀ 처음으로</button><span class="sp"></span></div><div class="acFloat dim">'+LOGO+'</div><div class="acBig acGt">선생님이<br>확인하고 있어요</div>'
       +'<div class="acHint">처음 쓰는 기기라서 <b>한 번만</b> 확인해요 · 확인되면 저절로 들어가요</div><div class="acSent">🔔 선생님 화면에 떴어요 · 선생님께 말해 줘요<span class="dots"><i></i><i></i><i></i></span></div><div class="grow"></div><button type="button" class="acGold" data-go="guest">🙋 그동안 게스트로 놀기<small>확인되면 알려 줄게요</small></button></div>'
@@ -481,30 +530,65 @@ const UI={
       +'</div><div class="acFlash"></div>';
     document.body.appendChild(d); this.el=d; this.wire(); return d; },
   q(s){ return this.el.querySelector(s); },
-  show(n){ const d=this.build(); const ORD={home:0,who:.5,id:1,wait:1.5,mine:1.6,pw:2,wel:3,me:0}; const dir=(ORD[n]||0)>=(ORD[this.cur]||0)?1:-1;
+  show(n){ const d=this.build(); const ORD={home:0,who:.5,id:1,wait:1.5,mine:1.6,pw:2,wel:3,me:0,cp:2}; const dir=(ORD[n]||0)>=(ORD[this.cur]||0)?1:-1;
     d.querySelectorAll(".acS").forEach(s=>{ const on=s.dataset.s===n; if(on && this.cur!==n){ s.style.setProperty("--dx",(24*dir)+"px"); s.getBoundingClientRect(); } else if(s.classList.contains("on")) s.style.setProperty("--dx",(-24*dir)+"px"); s.classList.toggle("on", on); });
-    this.cur=n; if(n==="id") this.drawId(); if(n==="pw") this.resetPw(); if(n==="who") this.drawWho(); },
+    this.cur=n; if(n==="id") this.drawId(); if(n==="pw") this.resetPw(); if(n==="cp") this.cpReset(); if(n==="who") this.drawWho(); },
   open(n){ if(!Acct.on() && !Acct.usable()) return; this.build(); document.body.classList.add("acOpen"); this.el.classList.add("on"); this.show(n||"home"); },
   close(){ if(!this.el) return; this.el.classList.remove("on","go"); document.body.classList.remove("acOpen"); this.T.forEach(clearTimeout); this.T=[]; },
   skip(){ try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
   drawWho(){ const L=Acct.list(); $$("acPpl").innerHTML=L.map(x=>'<button type="button" data-who="'+esc(x.id)+'"><i style="'+face(x.c)+'"></i><b>'+esc(x.n)+'</b><small>'+esc(x.id)+'</small></button>').join(""); },
   drawId(){ const v=this.idv; $$("acIdT").style.fontSize=(v.length>8 ? Math.max(24, Math.round(40*8.5/v.length)) : 40)+"px";   /* (v742) 9~12글자는 판 안에 들어가게 줄임 */ $$("acIdT").innerHTML=(v ? v.split("").map((c,i)=>'<span class="acGt'+(i===v.length-1?' nw':'')+'">'+c+'</span>').join("") : '<span class="ph">toto</span>')+'<i class="caret"></i>'; $$("acIdNext").disabled=v.length<3; },
-  resetPw(){ this.code=""; this.busy=false; const G=$$("acGems"); G.className="acGems"; this.q('[data-s="pw"] .acLogo').className="acLogo"; const M=$$("acMsg"); M.className="acMsg"; M.textContent="비밀번호 6자리를 눌러요";
+  resetPw(){ this.code=""; this.busy=false; const G=$$("acGems"); G.className="acGems"; this.q('[data-s="pw"] .acLogo').className="acLogo"; const M=$$("acMsg"); M.className="acMsg"; M.innerHTML="비밀번호를 눌러요 · 처음엔 <b>생일 6자리</b>"; this.peekOn=false; this.lastT=0;
     const B=$$("acPwBack"); if(this.fromWho){ B.dataset.go="back"; B.textContent="◀ 누가 할까요"; } else { B.dataset.go="idk"; B.textContent="◀ 아이디"; }
     const w=this.who||{n:this.idv}; $$("acPwName").textContent=w.n||this.idv; $$("acPwFace").setAttribute("style", face(w.c||myChar())); this.drawPw(); },
-  drawPw(){ const G=$$("acGems"), n=this.code.length; [...G.children].forEach((g,i)=>g.classList.toggle("on", i<n)); this.q('[data-s="pw"] .acLogo').style.setProperty("--p", n); G.setAttribute("aria-label","누른 숫자 "+n+"개"); },
-  msg(t, cls){ const M=$$("acMsg"); M.className="acMsg"+(cls?" "+cls:""); M.innerHTML=t; },
+  /* (v747) 보석 칸 = 누른 만큼 + 한 칸(적어도 6 · 많아야 12) · 방금 누른 글자는 0.7초 보임 · 👁 꾹 = 다 보임 */
+  drawPw(){ const cp=this.cur==="cp", G=$$(cp?"acGems2":"acGems"), K=$$(cp?"acKeys2":"acKeys"); if(!G) return; const n=this.code.length, vis=Math.max(6, Math.min(12, n+1)), fresh=Date.now()-(this.lastT||0)<700;
+    [...G.children].forEach((sl,i)=>{ const dm=sl.querySelector(".acDm"), b=sl.querySelector("b"); sl.classList.toggle("x", i>=vis); dm.classList.toggle("on", i<n);
+      const show=i<n && (this.peekOn || (fresh && i===n-1)); sl.classList.toggle("ch", show); b.textContent=show ? this.code[i] : ""; });
+    if(!cp){ const L=this.q('[data-s="pw"] .acLogo'); if(L) L.style.setProperty("--p", Math.min(6, n)); }
+    G.setAttribute("aria-label","누른 글자 "+n+"개"); const go=K && K.querySelector('[data-k=go]'); if(go){ go.disabled=n<6 || this.busy; go.classList.toggle("rdy", n>=6 && !this.busy); } },
+  msg(t, cls){ const M=$$(this.cur==="cp" ? "acCpMsg" : "acMsg"); if(!M) return; M.className="acMsg"+(cls?" "+cls:""); M.innerHTML=t; },
   bad(t){ const G=$$("acGems"), F=this.q('[data-s="pw"] .acLogo'); G.classList.add("bad"); F.classList.add("bad"); this.msg(t, "bad"); tone(220,.22,"square",.04); setTimeout(()=>tone(175,.28,"square",.04),120);
-    this.T.push(setTimeout(()=>{ this.code=""; this.busy=false; G.className="acGems"; F.className="acLogo"; this.drawPw(); }, 1100)); },
-  async press(k){ if(this.busy) return; if(k==="del"){ this.code=this.code.slice(0,-1); this.drawPw(); tone(330,.06); return; } 
-    if(this.code.length>=6) return; this.code+=k; this.drawPw(); const g=$$("acGems").children[this.code.length-1]; g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop"); tone([523.25,587.33,659.25,698.46,783.99,880][this.code.length-1],.22);
-    if(this.code.length<6) return; this.busy=true; this.msg("확인하는 중…");
+    this.busy=true; this.drawPw(); this.T.push(setTimeout(()=>{ this.code=""; this.busy=false; G.className="acGems"; F.className="acLogo"; this.drawPw(); }, 1100)); },
+  async press(k){ if(this.busy) return; const cp=this.cur==="cp";
+    if(k==="peek") return;
+    if(k==="del"){ this.code=this.code.slice(0,-1); this.lastT=0; this.drawPw(); tone(330,.06); return; }
+    if(k==="clr"){ this.code=""; this.lastT=0; this.drawPw(); tone(262,.12); return; }
+    if(k==="go"){ if(this.code.length<6){ this.msg("6글자 넘게 눌러요"+(cp?"":" · 처음엔 <b>생일 6자리</b>"), "bad"); return; } return cp ? this.cpNext() : this.submit(); }
+    k=String(k||"").toLowerCase(); if(!/^[a-z0-9]$/.test(k) || this.code.length>=12) return;
+    this.code+=k; this.lastT=Date.now(); this.drawPw(); clearTimeout(this.lastTO); this.lastTO=setTimeout(()=>this.drawPw(), 720);
+    const G=$$(cp?"acGems2":"acGems"), sl=G && G.children[this.code.length-1]; if(sl){ const dm=sl.querySelector(".acDm"); dm.classList.remove("pop"); void dm.getBoundingClientRect(); dm.classList.add("pop"); }
+    tone([523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,1174.66,1318.5,1396.9,1568][this.code.length-1]||880,.18);
+    if(this.code.length===6 && !cp) this.msg("다 눌렀으면 <b>들어가기 ▶</b>"); },
+  async submit(){ this.busy=true; this.drawPw(); this.msg("확인하는 중…");
     const r=await Acct.login(this.idv, this.code);
     if(r && r.ok && r.tok) return this.good();
     if(r && r.ok && r.wait){ this.pid=r.pid; this.show("wait"); this.poll(); return; }
     const e=r && r.err; this.bad(e==="pw" ? "앗, 다시 해 봐요 · "+(r.left|0)+"번 남았어요" : e==="lock" ? "잠깐 쉬었다가 해요 · "+Math.max(1,Math.ceil(((r.until||0)-Date.now())/60000))+"분 뒤에" : e==="tlock" ? "여러 번 틀려서 잠겼어요 · <b>선생님께</b> 풀어 달라고 해요"
       : e==="nosecret"||e==="fb" ? "지금은 로그인을 할 수 없어요 · <b>선생님께</b> 말해 줘요" : e==="noid" ? "아이디가 없어요 · 다시 확인해요" : e==="closed" ? "지금은 쓰지 않는 계정이에요 · 선생님께" : e==="wait" ? "잠깐 쉬었다가 다시 해요" : "인터넷을 확인하고 다시 해요");
     if(e==="noid") this.T.push(setTimeout(()=>this.show("id"), 1300)); },
+  /* (v747) 🔑 내 비밀번호 바꾸기 — ① 지금 비밀번호 → ② 새 비밀번호 → ③ 한 번 더 → 서버 acctMyPw (이 기기 + 지금 비밀번호 확인) */
+  cpReset(){ this.code=""; this.busy=false; this.cpS=0; this.cpOld=""; this.cpNew=""; this.peekOn=false; this.lastT=0; const a=Acct.get()||{};
+    $$("acCpName").textContent=a.n||""; $$("acCpFace").setAttribute("style", face(myChar())); $$("acGems2").className="acGems"; this.cpPaint(); this.drawPw(); },
+  cpPaint(){ const i=this.cpS|0; [...$$("acCpStp").children].forEach(b=>{ const k=+b.dataset.i; b.className=k<i?"done":k===i?"cur":""; });
+    const a=Acct.get()||{}; this.msg(i===0 ? "지금 쓰는 비밀번호를 눌러요"+(a.pk==="바꿈"?"":" · 처음엔 <b>생일 6자리</b>") : i===1 ? "새 비밀번호 · 영어·숫자 <b>6~12글자</b> · 섞으면 더 안전해요" : "새 비밀번호를 <b>한 번 더</b> 눌러요");
+    $$("acCpRule").innerHTML=i===1 ? "❌ 같은 글자만 · 123456 · abcdef · 생일 · 내 아이디는 안 돼요<br>잊어버리면 선생님이 생일로 되돌려 줘요" : "";
+    const go=$$("acKeys2").querySelector('[data-k=go]'); go.textContent=i===2 ? "바꾸기 ✓" : "다음 ▶"; },
+  async cpNext(){ const i=this.cpS|0, a=Acct.get(); if(!a){ this.close(); return; }
+    if(i===0){ this.cpOld=this.code; this.cpS=1; this.code=""; this.cpPaint(); this.drawPw(); tone(784,.08); return; }
+    if(i===1){ const w=pwWhy(this.code, a.id); if(w){ this.cpBad(w); return; } if(this.code===this.cpOld){ this.cpBad("지금 비밀번호와 달라야 해요"); return; } this.cpNew=this.code; this.cpS=2; this.code=""; this.cpPaint(); this.drawPw(); tone(784,.08); return; }
+    if(this.code!==this.cpNew){ this.cpBad("두 번 누른 게 달라요 · 새 비밀번호부터 다시"); this.cpS=1; this.T.push(setTimeout(()=>this.cpPaint(), 1150)); return; }
+    this.busy=true; this.drawPw(); this.msg("바꾸는 중…");
+    const r=await Acct.call({type:"acctMyPw", uid:a.uid, dev:a.dk, ds:a.ds, old:this.cpOld, pw:this.cpNew}); this.busy=false;
+    if(r && r.ok){ try{ const b=Acct.get(); if(b){ b.pk="바꿈"; jset(AK, b); } }catch(e){} $$("acGems2").className="acGems au"; this.msg("🎉 바꿨어요! 다음부터 새 비밀번호로 들어와요", "ok"); [1046.5,1318.5,1568].forEach((f,k)=>this.T.push(setTimeout(()=>tone(f,.35,"triangle",.06), k*90)));
+      this.T.push(setTimeout(()=>this.close(), 1900)); return; }
+    const e=r && r.err, W={len:"6~12글자로 만들어요", easy:"너무 쉬워요 · 다른 걸로 해요", birth:"생일은 안 돼요 · 다른 걸로 해요", id:"아이디와 달라야 해요"};
+    if(e==="old"){ this.cpBad("지금 비밀번호가 달라요 · "+(r.left|0)+"번 남았어요"); this.cpS=0; this.T.push(setTimeout(()=>this.cpPaint(), 1150)); return; }
+    if(e==="badpw"){ this.cpBad(W[r.why]||"다른 비밀번호로 해요"); this.cpS=1; this.T.push(setTimeout(()=>this.cpPaint(), 1150)); return; }
+    this.cpBad(e==="lock" ? "잠깐 쉬었다가 해요 · "+Math.max(1,Math.ceil(((r.until||0)-Date.now())/60000))+"분 뒤에" : e==="tlock" ? "여러 번 틀려서 잠겼어요 · <b>선생님께</b>" : e==="kinder" ? "유치부는 <b>선생님</b>이 바꿔 줘요" : e==="gone" ? "다시 로그인한 뒤에 해요" : e==="type" ? "서버가 아직 준비 안 됐어요 · <b>선생님께</b>" : "인터넷을 확인하고 다시 해요");
+    this.cpS=0; this.T.push(setTimeout(()=>this.cpPaint(), 1600)); },
+  cpBad(t){ const G=$$("acGems2"); G.classList.add("bad"); this.msg(t, "bad"); tone(220,.22,"square",.04); this.busy=true; this.drawPw();
+    this.T.push(setTimeout(()=>{ this.code=""; this.busy=false; G.className="acGems"; this.drawPw(); }, 1100)); },
   good(){ const G=$$("acGems"), F=this.q('[data-s="pw"] .acLogo'); G.classList.add("au"); this.msg("포털이 열려요!", "ok"); [1046.5,1318.5,1568].forEach((f,i)=>this.T.push(setTimeout(()=>tone(f,.4,"triangle",.06), i*90)));
     this.T.push(setTimeout(()=>{ F.classList.add("go"); this.el.classList.add("go"); }, 300));
     this.T.push(setTimeout(()=>this.enter(), 1450)); },
@@ -541,15 +625,23 @@ const UI={
         if(g==="skip"||g==="guest"){ this.skip(); return; } if(g==="done"){ this.close(); Chip.draw(); return; }
         if(g==="back"){ this.pid=null; clearTimeout(this.pollT); this.show(Acct.list().length ? "who" : "home"); return; }
         if(g==="idk"){ this.show("id"); return; }
+        if(g==="cpx"){ this.close(); return; }
         if(g==="id"){ this.who=null; this.idv=""; } this.show(g); return; }
       const w=t.closest("[data-who]"); if(w){ tone(660,.06); const x=Acct.list().find(y=>y.id===w.dataset.who); this.who=x||null; this.idv=w.dataset.who; this.fromWho=true; this.show("pw"); return; }
       const l=t.closest("#acKb button"); if(l){ const v=l.dataset.l; if(v==="del") this.idv=this.idv.slice(0,-1); else if(this.idv.length<12) this.idv+=v; tone(v==="del"?330:520+this.idv.length*35,.07); this.drawId(); return; }
       if(t.closest("#acIdNext")){ if(this.idv.length>=3){ this.who=Acct.list().find(y=>y.id===this.idv)||null; this.fromWho=false; this.show("pw"); } return; }
-      const k=t.closest("#acKeys button"); if(k){ this.press(k.dataset.k); return; }
+      const k=t.closest("#acKeys button, #acKeys2 button"); if(k){ if(k.dataset.k!=="peek" && !(k.dataset.k==="del" && this._clr)) this.press(k.dataset.k); this._clr=false; return; }
       const m=t.closest("[data-mine]"); if(m && this._mine){ const f=this._mine; this._mine=null; f(m.dataset.mine); return; } });
     document.addEventListener("keydown", e=>{ if(!this.el || !this.el.classList.contains("on")) return; const tg=e.target; if(tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
       if(this.cur==="id"){ if(/^[a-z]$/i.test(e.key) && this.idv.length<12){ this.idv+=e.key.toLowerCase(); this.drawId(); } else if(e.key==="Backspace"){ this.idv=this.idv.slice(0,-1); this.drawId(); } else if(e.key==="Enter" && this.idv.length>=3){ this.who=Acct.list().find(y=>y.id===this.idv)||null; this.fromWho=false; this.show("pw"); } }
-      else if(this.cur==="pw"){ if(/^[0-9]$/.test(e.key)) this.press(e.key); else if(e.key==="Backspace") this.press("del"); } });
+      else if(this.cur==="pw" || this.cur==="cp"){ if(/^[0-9a-z]$/i.test(e.key)) this.press(e.key.toLowerCase()); else if(e.key==="Backspace") this.press("del"); else if(e.key==="Enter") this.press("go"); } });
+    /* (v747) 자판 손맛 — 누르면 위로 큰 글자 풍선 · 👁 꾹 보기 · ⌫ 꾹(0.6초) = 다 지우기 */
+    const pop=document.createElement("b"); pop.className="acKpop"; pop.setAttribute("aria-hidden","true"); d.appendChild(pop); let popT=0, delT=0;
+    d.addEventListener("pointerdown", e=>{ const b=e.target.closest && e.target.closest("#acKeys button, #acKeys2 button"); if(!b) return; const k=b.dataset.k;
+      if(k==="peek"){ e.preventDefault(); this.peekOn=true; this.drawPw(); return; }
+      if(k==="del"){ clearTimeout(delT); this._clr=false; delT=setTimeout(()=>{ this._clr=true; this.press("clr"); }, 600); return; }
+      if(/^[a-z0-9]$/.test(k||"")){ const r=b.getBoundingClientRect(), R=d.getBoundingClientRect(); pop.textContent=k; pop.style.left=Math.max(36, Math.min(R.width-36, r.left-R.left+r.width/2))+"px"; pop.style.top=(r.top-R.top)+"px"; pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on"); clearTimeout(popT); popT=setTimeout(()=>pop.classList.remove("on"), 380); } });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>d.addEventListener(ev, e=>{ clearTimeout(delT); if(this.peekOn && (ev!=="pointerleave" || e.target===d)){ this.peekOn=false; this.drawPw(); } }, true));
     /* 로그아웃 2초 꾹 */
     const ob=d.querySelector("#acOut"); let hT=null; const stop=()=>{ clearTimeout(hT); ob.classList.remove("hold"); };
     ob.addEventListener("pointerdown", ()=>{ ob.classList.add("hold"); hT=setTimeout(async ()=>{ ob.classList.remove("hold"); $$("acOutH").textContent="서버에 저장하는 중…"; const r=await Acct.logout(); if(r && r.err) $$("acOutH").textContent="⚠️ 서버에 저장이 안 돼서 로그아웃을 멈췄어요 — 인터넷을 확인해요"; }, 2000); });

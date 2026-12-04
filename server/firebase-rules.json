@@ -279,6 +279,63 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
       }
+    },
+    "kchat": {
+      "a": {
+        "$day": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $day.matches(/^20[0-9]{6}$/)",
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && !data.exists() && newData.exists() && $day.matches(/^20[0-9]{6}$/) && $id.matches(/^[a-z0-9_]{6,40}$/)",
+            ".validate": "newData.hasChildren(['u','n','m','at']) && newData.child('u').val() === auth.uid && newData.child('at').isNumber() && newData.child('at').val() <= now + 120000 && newData.child('at').val() >= now - 600000",
+            "u": {
+              ".validate": "newData.isString()"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "tn": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {},
+            "b": {
+              ".validate": "newData.val() === 1"
+            },
+            "f": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "r": {
+        "$day": {
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['u','m']) && newData.child('u').val() === auth.uid && newData.child('m').isString() && newData.child('m').val().length <= 80"
+          }
+        }
+      },
+      "rep": {
+        "$day": {
+          "$id": {
+            "$uid": {
+              ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $uid",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
     }
   }
 }

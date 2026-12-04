@@ -127,6 +127,8 @@ async def main():
             if await b.count() and await b.first.is_visible(): await b.first.tap(); await pg.wait_for_timeout(300)
             await pg.evaluate("()=>{ try{ BossLive.manual=true; }catch(e){} }")   # boot() 와 같음 — 보스가 저절로 치지 않음 (공격은 시험이 하나씩 시작)
 
+            await pg.evaluate("()=>{ if(!document.getElementById('scSetup').classList.contains('on')) document.getElementById('btnGo').click(); }"); await pg.wait_for_timeout(700)   # (v747) 주간 보스 = 「게임 시작」 → 무엇을 할까요? 카드
+
             await pg.wait_for_selector("#hbBan:not([hidden])", state="visible", timeout=20000)
             st = await pg.evaluate("()=>({B:HyBoss.B && HyBoss.B.id, me:(Kid.me()||{}).id, stock:HyBoss.stock('%s'), left:HyBoss.left('%s','study'), mode:FB.mode()})" % (KID, KID))
             print("준비:", json.dumps(st, ensure_ascii=False), flush=True)

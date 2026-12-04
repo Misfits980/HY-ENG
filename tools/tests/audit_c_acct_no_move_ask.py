@@ -118,6 +118,7 @@ async def main():
                 for c in idv: await tap(pg, '#acKb button[data-l="%s"]' % c)
                 await tap(pg, "#acIdNext"); await pg.wait_for_timeout(400)
                 for c in bd: await tap(pg, '#acKeys button[data-k="%s"]' % c)
+                await tap(pg, '#acKeys button[data-k="go"]')   # (v747) 영어+숫자 자판 = 「들어가기 ▶」
                 seen = []; s = ""
                 for _ in range(40):
                     s = await ui(pg); a = await eval_ok(pg, ASK)
