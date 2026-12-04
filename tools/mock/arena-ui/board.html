@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--nv:#14284b;--aq:#2cc6f2;--yl:#ffd23f;--rd:#ff4b5c;--bg:#eef6fb;--cr:#fff8ea}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:"Noto Sans CJK KR",sans-serif;color:var(--nv);width:1720px;padding:34px 36px 40px}
+h1{margin:0 0 4px;font-size:40px;font-weight:900;letter-spacing:-.01em} .sub{font-size:19px;color:#4a5d80;margin-bottom:26px}
+h2{font-size:25px;font-weight:900;margin:30px 0 12px;display:flex;align-items:center;gap:10px} h2 i{font-style:normal;background:var(--nv);color:#fff;border-radius:999px;font-size:16px;padding:3px 12px}
+.row{display:grid;gap:18px} .r2{grid-template-columns:1fr 1fr} .r3{grid-template-columns:1fr 1fr 1fr}
+figure{margin:0;background:#fff;border:3px solid var(--nv);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--nv)}
+figure img{display:block;width:100%} figcaption{padding:10px 14px 12px;font-size:16px;line-height:1.5}
+figcaption b{font-size:18px} .tag{display:inline-block;font-size:13px;font-weight:900;border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:2px}
+.old{background:#e3e7ee;color:#4a5d80} .new{background:var(--yl)}
+ul{margin:6px 0 0;padding-left:20px} li{margin:2px 0}
+.side{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.leg{background:#fff;border:3px solid var(--nv);border-radius:18px;box-shadow:0 5px 0 var(--nv);padding:14px 18px;font-size:16px;line-height:1.55}
+.leg h3{margin:0 0 6px;font-size:19px} .leg table{border-collapse:collapse;width:100%} .leg td{padding:5px 6px;border-top:1px dashed #c9d4e3;vertical-align:top} .leg td:first-child{font-weight:900;white-space:nowrap;width:150px}
+.note{margin-top:22px;font-size:15px;color:#4a5d80}
+</style></head><body>
+<h1>💦 물총 아레나 — 두 손으로 잡는 물총 · 새 화면 UI <span style="font-size:22px;color:#4a5d80">(시안)</span></h1>
+<div class="sub">사용자: 「총을 손으로 잡고 쏘는 느낌도 안 들고 UI 들이 너무 성의 없어 · 대충 만든 느낌」 → 실제 게임 화면 위에 새 손·새 UI 를 그려 찍음 (게임 파일은 그대로)</div>
+
+<h2><i>지금 → 시안</i> 휴대폰 가로</h2>
+<div class="row r2">
+<figure><img src="before_phone_fire.png"><figcaption><span class="tag old">지금</span><b>손이 안 보이고 UI 가 모두 같은 크림색 알약</b>
+<ul><li>총 밑에 살색 공 하나 = 「잡고 있다」는 느낌이 없음 · 총이 화면에 붙은 상자처럼 보임</li><li>무기 단계 · 순위 · 단추가 전부 이모지 + 같은 알약 모양</li><li>긴 안내 문장이 화면 위 가운데(조준하는 곳)를 가림 · 내 젖음 칸은 빈 막대</li></ul></figcaption></figure>
+<figure><img src="S_phone_A.png"><figcaption><span class="tag new">시안</span><b>두 손으로 꽉 쥔 물총 + 워터파크 장난감 UI</b>
+<ul><li>오른손은 손잡이를 감싸 쥐고, 왼손은 앞을 받침 · 소매 = 내 캐릭터 옷 색(래시가드)</li><li>그림 = 실제 3D 물총을 찍은 것 (이모지 없음)</li><li>안내는 처음 몇 초만, 해당 단추 바로 옆에 짧게</li></ul></figcaption></figure>
+</div>
+
+<h2><i>시안</i> 한 판의 세 순간</h2>
+<div class="row r3">
+<figure><img src="S_phone_A.png"><figcaption><b>① 조준</b><ul><li>물방울 4개 조준점 · 가운데 흰 점</li><li>위: 구명 튜브 시계 + 물길(8단계)</li><li>지금 물총 칸이 크게 · 다음 칸에 「1명 더」</li></ul></figcaption></figure>
+<figure><img src="S_phone_B.png"><figcaption><b>② 쏘는 순간</b><ul><li>총이 위로 「탁」 튀고 총구에서 물줄기가 뿜어 나감</li><li>맞히면 조준점이 하얗게 번쩍 + <b>+15</b></li><li>쏘기 단추가 눌리고, 둘레 물 링 = 다음 발까지</li></ul></figcaption></figure>
+<figure><img src="S_phone_C.png"><figcaption><b>③ 흠뻑!</b><ul><li>큰 물방울 스티커 「흠뻑!」 + 누구를 적셨는지</li><li>「다음 물총!」 카드 → 물길에 물이 한 칸 더 참</li><li>왼쪽 위에 짧은 소식(누가 누구를)</li></ul></figcaption></figure>
+</div>
+
+<h2><i>시안</i> 패드 가로 · 손 모양</h2>
+<div class="side">
+<figure><img src="S_pad_B.png"><figcaption><b>패드 (1180×820)</b> — 같은 배치를 1.4배로 · 손과 물줄기가 더 잘 보임</figcaption></figure>
+<div>
+<figure><img src="hands_views.png"><figcaption><b>손을 여러 각도에서</b> — 위: 물권총(두 손 겹쳐 쥠) · 아래: 물대포(손잡이 + 앞 받침) · 손가락이 손잡이 둘레를 감싸는 통통한 만화 손 · 테두리 = 캐릭터와 같은 굵은 선</figcaption></figure>
+<div class="leg" style="margin-top:18px"><h3>새 UI 부품</h3><table>
+<tr><td>구명 튜브 시계</td><td>빨강·흰 줄 튜브 안에 남은 시간 · 30초 남으면 빨간 글자</td></tr>
+<tr><td>물길 8단계</td><td>한 명 적실 때마다 물이 한 칸 더 참 · 끝낸 칸 ✓ · 지금 칸 크게 + 이름 · 다음 칸 「1명 더」</td></tr>
+<tr><td>순위판</td><td>금·은·동 동그라미 · 나는 파란 줄 · 각자 지금 물총 그림</td></tr>
+<tr><td>내 젖음 물통</td><td>물이 차오르는 통 · 70% 넘으면 빨갛게</td></tr>
+<tr><td>방아쇠 단추</td><td>지금 물총 그림 · 둘레 물 링 = 다음 발까지 · 누르면 쑥 들어감</td></tr>
+<tr><td>점프 · 슬라이드</td><td>글자 대신 그림 단추(화살표 · 미끄럼) + 작은 이름</td></tr>
+</table></div>
+</div></div>
+<div class="note">※ 글꼴: 게임은 Jua 를 쓰지만 이 기기는 인터넷이 막혀 비슷한 굵은 글꼴로 찍음 (지금 화면도 같은 글꼴로 찍혀 비교는 같음) · 무기 그림·손·물줄기는 실제 게임 장면 안에서 그린 것 · 게임 코드는 바꾸지 않음</div>
+</body></html>
