@@ -449,7 +449,7 @@ const Pop={ on:false,
       +'<div class="rw"><div><span>🪪 아이디</span><b>'+esc(a.id||"")+'</b></div><div><span>☁️ 마지막 저장</span><b class="sv"></b></div><div><span>📱 이 기기</span><b>계속 로그인</b></div></div>'
       +'<div class="bt"><button type="button" data-pop="x">✕ 닫기</button><button type="button" class="out" data-pop="out"><span class="fill"></span>🚪 로그아웃<small>2초 꾹</small></button></div>'
       +'<div class="ht">다른 친구가 하려면 로그아웃해요 · 기록은 서버에 그대로 있어요</div>'
-      +(kinderNow() ? '' : '<button type="button" class="pw" data-pop="pw">🔑 비밀번호 바꾸기<small>지금: '+(a.pk==="바꿈" ? "내가 바꾼 것" : "생일")+'</small></button>');   /* (v748) 유치부는 선생님만 */
+      +(kinderNow() ? '' : '<button type="button" class="pw" data-pop="pw">🔑 비밀번호 바꾸기<small>지금: '+(a.pk==="바꿈" ? "내가 바꾼 것" : "처음 비밀번호")+'</small></button>');   /* (v748) 유치부는 선생님만 */
     sc.appendChild(bg); sc.appendChild(d); this.on=true; this.fill(); const w=$$("topPl"); if(w) w.classList.add("pop");   // 캡슐은 어두운 막 위 (얼굴을 다시 누르면 닫힘)
     d.querySelector('[data-pop=x]').addEventListener("click", ()=>{ tone(520,.05); this.close(); });
     const pb=d.querySelector('[data-pop=pw]'); if(pb) pb.addEventListener("click", ()=>{ tone(660,.06); this.close(); UI.open("cp"); });
@@ -513,7 +513,7 @@ const UI={
       +'<div class="acPlate"><span class="lab">아이디</span><div class="acTyped" id="acIdT"></div></div><div class="acHint" id="acIdH">영어 소문자 3~12글자 · 잊었으면 <b>선생님께</b></div><div class="grow"></div><div class="acKb" id="acKb">'+kb+'</div><button type="button" class="acGold" id="acIdNext" disabled>다음 ▶</button></div>'
       /* 비밀번호 */
       +'<div class="acS" data-s="pw"><div class="acTop"><button type="button" class="acSlab sm" id="acPwBack" data-go="idk">◀ 아이디</button><span class="acWho"><i id="acPwFace"></i><b id="acPwName"></b></span><span class="sp"></span></div><div class="acFloat">'+LOGO+'</div>'
-      +'<div class="acGems" id="acGems" aria-label="누른 글자 0개">'+slots+'</div><div class="acMsg" id="acMsg" aria-live="polite">비밀번호를 눌러요 · 처음엔 <b>생일 6자리</b></div><div class="grow"></div><div class="acPk" id="acKeys">'+pk+'</div><div class="acHint">잊어버렸어요 → <b>선생님께</b></div></div>'
+      +'<div class="acGems" id="acGems" aria-label="누른 글자 0개">'+slots+'</div><div class="acMsg" id="acMsg" aria-live="polite">비밀번호를 눌러요</div><div class="grow"></div><div class="acPk" id="acKeys">'+pk+'</div><div class="acHint">잊어버렸어요 → <b>선생님께</b></div></div>'
       /* (v748) 🔑 내 비밀번호 바꾸기 (초등·중등 · 유치부는 선생님만) */
       +'<div class="acS" data-s="cp"><div class="acTop"><button type="button" class="acSlab sm" data-go="cpx">◀ 닫기</button><span class="acWho"><i id="acCpFace"></i><b id="acCpName"></b></span><span class="sp"></span></div>'
       +'<div class="acBig acGt acCpT">🔑 새 비밀번호</div><div class="acStp" id="acCpStp"><b data-i="0">① 지금 비밀번호</b><b data-i="1">② 새 비밀번호</b><b data-i="2">③ 한 번 더</b></div>'
@@ -538,7 +538,7 @@ const UI={
   skip(){ try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
   drawWho(){ const L=Acct.list(); $$("acPpl").innerHTML=L.map(x=>'<button type="button" data-who="'+esc(x.id)+'"><i style="'+face(x.c)+'"></i><b>'+esc(x.n)+'</b><small>'+esc(x.id)+'</small></button>').join(""); },
   drawId(){ const v=this.idv; $$("acIdT").style.fontSize=(v.length>8 ? Math.max(24, Math.round(40*8.5/v.length)) : 40)+"px";   /* (v742) 9~12글자는 판 안에 들어가게 줄임 */ $$("acIdT").innerHTML=(v ? v.split("").map((c,i)=>'<span class="acGt'+(i===v.length-1?' nw':'')+'">'+c+'</span>').join("") : '<span class="ph">toto</span>')+'<i class="caret"></i>'; $$("acIdNext").disabled=v.length<3; },
-  resetPw(){ this.code=""; this.busy=false; const G=$$("acGems"); G.className="acGems"; this.q('[data-s="pw"] .acLogo').className="acLogo"; const M=$$("acMsg"); M.className="acMsg"; M.innerHTML="비밀번호를 눌러요 · 처음엔 <b>생일 6자리</b>"; this.peekOn=false; this.lastT=0;
+  resetPw(){ this.code=""; this.busy=false; const G=$$("acGems"); G.className="acGems"; this.q('[data-s="pw"] .acLogo').className="acLogo"; const M=$$("acMsg"); M.className="acMsg"; M.innerHTML="비밀번호를 눌러요"; this.peekOn=false; this.lastT=0;
     const B=$$("acPwBack"); if(this.fromWho){ B.dataset.go="back"; B.textContent="◀ 누가 할까요"; } else { B.dataset.go="idk"; B.textContent="◀ 아이디"; }
     const w=this.who||{n:this.idv}; $$("acPwName").textContent=w.n||this.idv; $$("acPwFace").setAttribute("style", face(w.c||myChar())); this.drawPw(); },
   /* (v748) 보석 칸 = 누른 만큼 + 한 칸(적어도 6 · 많아야 12) · 방금 누른 글자는 0.7초 보임 · 👁 꾹 = 다 보임 */
@@ -554,7 +554,7 @@ const UI={
     if(k==="peek") return;
     if(k==="del"){ this.code=this.code.slice(0,-1); this.lastT=0; this.drawPw(); tone(330,.06); return; }
     if(k==="clr"){ this.code=""; this.lastT=0; this.drawPw(); tone(262,.12); return; }
-    if(k==="go"){ if(this.code.length<6){ this.msg("6글자 넘게 눌러요"+(cp?"":" · 처음엔 <b>생일 6자리</b>"), "bad"); return; } return cp ? this.cpNext() : this.submit(); }
+    if(k==="go"){ if(this.code.length<6){ this.msg("6글자 넘게 눌러요", "bad"); return; } return cp ? this.cpNext() : this.submit(); }
     k=String(k||"").toLowerCase(); if(!/^[a-z0-9]$/.test(k) || this.code.length>=12) return;
     this.code+=k; this.lastT=Date.now(); this.drawPw(); clearTimeout(this.lastTO); this.lastTO=setTimeout(()=>this.drawPw(), 720);
     const G=$$(cp?"acGems2":"acGems"), sl=G && G.children[this.code.length-1]; if(sl){ const dm=sl.querySelector(".acDm"); dm.classList.remove("pop"); void dm.getBoundingClientRect(); dm.classList.add("pop"); }
@@ -571,8 +571,8 @@ const UI={
   cpReset(){ this.code=""; this.busy=false; this.cpS=0; this.cpOld=""; this.cpNew=""; this.peekOn=false; this.lastT=0; const a=Acct.get()||{};
     $$("acCpName").textContent=a.n||""; $$("acCpFace").setAttribute("style", face(myChar())); $$("acGems2").className="acGems"; this.cpPaint(); this.drawPw(); },
   cpPaint(){ const i=this.cpS|0; [...$$("acCpStp").children].forEach(b=>{ const k=+b.dataset.i; b.className=k<i?"done":k===i?"cur":""; });
-    const a=Acct.get()||{}; this.msg(i===0 ? "지금 쓰는 비밀번호를 눌러요"+(a.pk==="바꿈"?"":" · 처음엔 <b>생일 6자리</b>") : i===1 ? "새 비밀번호 · 영어·숫자 <b>6~12글자</b> · 섞으면 더 안전해요" : "새 비밀번호를 <b>한 번 더</b> 눌러요");
-    $$("acCpRule").innerHTML=i===1 ? "❌ 같은 글자만 · 123456 · abcdef · 생일 · 내 아이디는 안 돼요<br>잊어버리면 선생님이 생일로 되돌려 줘요" : "";
+    const a=Acct.get()||{}; this.msg(i===0 ? "지금 쓰는 비밀번호를 눌러요" : i===1 ? "새 비밀번호 · 영어·숫자 <b>6~12글자</b> · 섞으면 더 안전해요" : "새 비밀번호를 <b>한 번 더</b> 눌러요");
+    $$("acCpRule").innerHTML=i===1 ? "❌ 같은 글자만 · 123456 · abcdef · 처음 비밀번호 · 내 아이디는 안 돼요<br>잊어버리면 선생님께 말해요" : "";
     const go=$$("acKeys2").querySelector('[data-k=go]'); go.textContent=i===2 ? "바꾸기 ✓" : "다음 ▶"; },
   async cpNext(){ const i=this.cpS|0, a=Acct.get(); if(!a){ this.close(); return; }
     if(i===0){ this.cpOld=this.code; this.cpS=1; this.code=""; this.cpPaint(); this.drawPw(); tone(784,.08); return; }
@@ -582,7 +582,7 @@ const UI={
     const r=await Acct.call({type:"acctMyPw", uid:a.uid, dev:a.dk, ds:a.ds, old:this.cpOld, pw:this.cpNew}); this.busy=false;
     if(r && r.ok){ try{ const b=Acct.get(); if(b){ b.pk="바꿈"; jset(AK, b); } }catch(e){} $$("acGems2").className="acGems au"; this.msg("🎉 바꿨어요! 다음부터 새 비밀번호로 들어와요", "ok"); [1046.5,1318.5,1568].forEach((f,k)=>this.T.push(setTimeout(()=>tone(f,.35,"triangle",.06), k*90)));
       this.T.push(setTimeout(()=>this.close(), 1900)); return; }
-    const e=r && r.err, W={len:"6~12글자로 만들어요", easy:"너무 쉬워요 · 다른 걸로 해요", birth:"생일은 안 돼요 · 다른 걸로 해요", id:"아이디와 달라야 해요"};
+    const e=r && r.err, W={len:"6~12글자로 만들어요", easy:"너무 쉬워요 · 다른 걸로 해요", birth:"처음 비밀번호와 달라야 해요", id:"아이디와 달라야 해요"};
     if(e==="old"){ this.cpBad("지금 비밀번호가 달라요 · "+(r.left|0)+"번 남았어요"); this.cpS=0; this.T.push(setTimeout(()=>this.cpPaint(), 1150)); return; }
     if(e==="badpw"){ this.cpBad(W[r.why]||"다른 비밀번호로 해요"); this.cpS=1; this.T.push(setTimeout(()=>this.cpPaint(), 1150)); return; }
     this.cpBad(e==="lock" ? "잠깐 쉬었다가 해요 · "+Math.max(1,Math.ceil(((r.until||0)-Date.now())/60000))+"분 뒤에" : e==="tlock" ? "여러 번 틀려서 잠겼어요 · <b>선생님께</b>" : e==="kinder" ? "유치부는 <b>선생님</b>이 바꿔 줘요" : e==="gone" ? "다시 로그인한 뒤에 해요" : e==="type" ? "서버가 아직 준비 안 됐어요 · <b>선생님께</b>" : "인터넷을 확인하고 다시 해요");
@@ -693,7 +693,7 @@ const AdmA={
       h+='<div class="acD"><div class="kv"><span>🪪 아이디</span><input id="acE_id" value="'+esc(a.id)+'" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="mini" data-acx="eid" data-u="'+a.uid+'">바꾸기</button></div>'
         +'<div class="kv"><span>✏️ 게임 이름</span><input id="acE_n" value="'+esc(a.n)+'" maxlength="8"><button class="mini" data-acx="en" data-u="'+a.uid+'">바꾸기</button></div>'
         +'<div class="kv"><span>🏫 반</span><select id="acE_t">'+tsel+'</select><button class="mini" data-acx="et" data-u="'+a.uid+'">옮기기</button></div>'
-        +'<div class="kv"><span>🔑 비밀번호 · '+(a.pk==="바꿈"?"바꿈":"처음(생일)")+'</span><input id="acE_pw" inputmode="numeric" maxlength="6" placeholder="새 6자리"><button class="mini" data-acx="pw" data-u="'+a.uid+'">새로</button><button class="mini" data-acx="pwb" data-u="'+a.uid+'">생일로 되돌리기</button></div>'
+        +'<div class="kv"><span>🔑 비밀번호 · '+(a.pk==="바꿈"?"바꿈":"처음(생일)")+'</span><input id="acE_pw" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="영어·숫자 6~12"><button class="mini" data-acx="pw" data-u="'+a.uid+'">새로</button><button class="mini" data-acx="pwb" data-u="'+a.uid+'">생일로 되돌리기</button></div>'
         +((a.tl||a.lock)?'<div class="kv"><span>🔒 잠김</span><button class="mini go" data-acx="ul" data-u="'+a.uid+'">잠금 풀기</button></div>':'')
         +'<div class="kv col"><span>📱 기기 '+(a.devs||[]).length+'대</span>'+((a.devs||[]).map(x=>'<div class="dv">'+esc(x.n)+' <small>'+new Date(x.u||x.at).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+'</small><button class="mini" data-acx="dd" data-u="'+a.uid+'" data-d="'+esc(x.dk)+'">내보내기</button></div>').join("")||'<small>없음</small>')+'</div>'
         +this.parkHtml(a)
@@ -722,7 +722,7 @@ const AdmA={
         return '<div class="kv"><span>'+esc(n)+'</span><input data-mki="'+esc(k)+'" value="'+esc(sug)+'" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="아이디"><input data-mkb="'+esc(k)+'" value="'+esc(this.mk[k]?this.mk[k].bd:"")+'" inputmode="numeric" maxlength="6" placeholder="생일 6자리" type="password"></div>'; }).join("")
       +'<button class="mini go" data-acx="mkgo">계정 만들기</button></div>'; },
   async act(a, b){ const u=b.dataset.u, P={uid:u, tk:this.tk}; let r=null;
-    const done=(rr, ok)=>{ if(rr && rr.ok){ this.note=ok; this.load(); } else if(rr && rr.err==="badid" && /^[a-z]{9,12}$/.test(String(((document.getElementById("acE_id")||{}).value)||"").trim().toLowerCase())){ this.note="⚠️ 시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요"; this.paint(); } else { this.note="⚠️ "+({badid:"아이디는 영어 소문자 3~12글자예요",dupid:"이미 있는 아이디예요",dupname:"같은 반에 같은 이름이 있어요",badname:"이 이름은 쓸 수 없어요",badpw:"쉬운 번호(같은 숫자·123456)는 안 돼요",fb:"시트 서버가 Firebase 에 쓰지 못했어요 (FB_SECRET 확인)"}[rr&&rr.err]||"안 됐어요 ("+((rr&&rr.err)||"인터넷")+")"); this.paint(); } };
+    const done=(rr, ok)=>{ if(rr && rr.ok){ this.note=ok; this.load(); } else if(rr && rr.err==="badid" && /^[a-z]{9,12}$/.test(String(((document.getElementById("acE_id")||{}).value)||"").trim().toLowerCase())){ this.note="⚠️ 시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요"; this.paint(); } else { this.note="⚠️ "+({badid:"아이디는 영어 소문자 3~12글자예요",dupid:"이미 있는 아이디예요",dupname:"같은 반에 같은 이름이 있어요",badname:"이 이름은 쓸 수 없어요",badpw:"영어·숫자 6~12글자 · 쉬운 것(같은 글자·123456)·아이디·생일은 안 돼요",fb:"시트 서버가 Firebase 에 쓰지 못했어요 (FB_SECRET 확인)"}[rr&&rr.err]||"안 됐어요 ("+((rr&&rr.err)||"인터넷")+")"); this.paint(); } };
     if(a==="re"){ this.L=null; this.err=""; this.note=""; this.paint(); this.load(); return; }
     if(a==="t"){ this.t=b.dataset.t; this.open=null; this.res=null; this.paint(); return; }
     if(a==="op"){ this.open=this.open===u?null:u; this.sure=""; this.pkSure=""; this.paint(); if(this.open) this.pkLoad(u); return; }
@@ -740,7 +740,7 @@ const AdmA={
     if(a==="eid"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", id:($$("acE_id")||{}).value})); return done(r, "아이디를 바꿨어요 — 부모님께 새 쪽지를"); }
     if(a==="en"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", n:($$("acE_n")||{}).value})); return done(r, "게임 이름을 바꿨어요"); }
     if(a==="et"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", t:($$("acE_t")||{}).value})); return done(r, "반을 옮겼어요"); }
-    if(a==="pw"){ r=await Acct.call(Object.assign(P, {type:"acctPw", pw:String(($$("acE_pw")||{}).value||"").replace(/\D/g,"")})); return done(r, "새 비밀번호로 바꿨어요"); }
+    if(a==="pw"){ r=await Acct.call(Object.assign(P, {type:"acctPw", pw:String(($$("acE_pw")||{}).value||"").toLowerCase().replace(/[^a-z0-9]/g,"")})); return done(r, "새 비밀번호로 바꿨어요"); }
     if(a==="pwb"){ r=await Acct.call(Object.assign(P, {type:"acctPw", birth:1})); return done(r, "처음 비밀번호(생일)로 되돌렸어요"); }
     if(a==="ul"){ r=await Acct.call(Object.assign(P, {type:"acctUnlock"})); return done(r, "잠금을 풀었어요"); }
     if(a==="dd"){ r=await Acct.call(Object.assign(P, {type:"acctDev", dk:b.dataset.d})); return done(r, "그 기기를 내보냈어요 — 늦어도 7일 안에 로그인이 풀려요"); }
