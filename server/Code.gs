@@ -77,7 +77,8 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 30;  // (v745) 30 = 선생님이 승인한 기기는 앱을 닫았다 다시 로그인해도 바로 들어감(C12) · 출입증을 새로 받으면 그 기기 「쓴 때」(7번째 기기 때 가장 오래 안 쓴 기기 빼기 · C15) · (v744) 29 = 📦 맡긴 기록 보기·되살리기(acctPark·acctParkUse·acctParkDel) · 선생님 조치를 같은 아이(태그) 다른 기기에 다시 안 줌 · (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
+const SERVER_V = 31;  // (v748) 31 = 💬 학원 친구들 채팅(선생님 보기 chatGet · 지우기 chatDel · 시트 「채팅 YYYY-MM」 1시간마다 chatArc · 7일 뒤 Firebase 에서 지움) · 비밀번호 영어+숫자 6~12 · 아이 스스로 바꾸기 acctMyPw (유치부 빼고)
+//  // (v745) 30 = 선생님이 승인한 기기는 앱을 닫았다 다시 로그인해도 바로 들어감(C12) · 출입증을 새로 받으면 그 기기 「쓴 때」(7번째 기기 때 가장 오래 안 쓴 기기 빼기 · C15) · (v744) 29 = 📦 맡긴 기록 보기·되살리기(acctPark·acctParkUse·acctParkDel) · 선생님 조치를 같은 아이(태그) 다른 기기에 다시 안 줌 · (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
 //  // (v603) 12 = 📚 공부 점수 = 스테이지 점수 + 푼 문제 · (v602) 11 = 랭킹은 「내 단계」보다 쉬운 판 빼기 · board 에 나(me: 순위·어제보다·바로 위 친구) · (v601) 10 = 🔥 실시간 랭킹(board=1: 이번 주 공부 점수 · 이번 주 모은 단어 · 달리기 · 어제보다 ▲▼) · 📚 공부 랭킹(diff=study) · 단어 수집 「이번 주」 = 이번 주에 모은 수 · (v600) 9 = 오늘의 30 카드 칸(단어 카드·끝까지 본 카드·카드 평균 초) · 다시 푼 판 · 「마이타운 시간」 탭 (type "mt")
 const MT_SHEET = "마이타운 시간";
 const MT_COLS = [["day","날짜"], ["kid","아이"], ["tag","태그"], ["dev","기기"], ["min","마이타운(분)"], ["segs","들어온 번"], ["at","마지막"], ["ver","버전"], ["nick","게임 이름"]];
@@ -124,8 +125,8 @@ function doPost(e){
   if (d.type === "cheer") return cheer_(d);                          // (v698) 🤝 짝 응원                             // (v600) 🏝 마이타운 시간 (아이·날마다 한 줄)
   if (["duelFriends","duelSend","duelBox","duelDone"].indexOf(d.type) >= 0) return duel_(d);   // (v636) ⚔️ 스테이지 도전장
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
-  if (["acctLogin","acctWait","acctRenew","acctName"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["acctLogin","acctWait","acctRenew","acctName","acctMyPw"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -1066,6 +1067,7 @@ function teacher_(d){
   if (d.type === "tags") return json_({ok:true, v:SERVER_V, list:tagList_(true)});
   if (d.type === "tagLv") return tagLv_(d);                                                         // (v631) 🏆 랭킹 단계 바꾸기                                 // (v404) 🏷 태그 목록
   if (d.type === "tagMe" || d.type === "tagSet") return tagSet_(d.type === "tagMe" ? TAG_ME : tag_(d.tag), String(d.dev || ""), d);
+  if (/^chat/.test(d.type)) return chatT_(d);                                                      // (v748) 💬 아이들 채팅 (선생님)
   if (/^acct/.test(d.type)) return acctT_(d);                                                     // (v723) 🔐 아이 계정 (선생님)
   if (d.type === "fbTeacher") return fbTeacher_(d);                                                // (v419) 🔐 Firebase 선생님 기기
   const lock = LockService.getScriptLock();
@@ -1121,7 +1123,16 @@ function acRnd_(n){ return (Utilities.getUuid() + Utilities.getUuid()).replace(/
 function acJ_(v, d){ try { const o = JSON.parse(String(v || "")); return o == null ? d : o; } catch(e){ return d; } }
 function acNk_(s){ return String(s || "").replace(/^👤\s*/, "").replace(/\s+/g, "").toLowerCase(); }
 function acBirthOk_(s){ s = String(s || ""); if (!/^\d{6}$/.test(s)) return false; const m = +s.slice(2, 4), d = +s.slice(4, 6); return m >= 1 && m <= 12 && d >= 1 && d <= 31; }
-function acPwOk_(s){ s = String(s || ""); if (!/^\d{6}$/.test(s)) return false; if (/^(\d)\1{5}$/.test(s)) return false; return ["123456","654321","012345","543210"].indexOf(s) < 0; }
+/* (v748 · 서버 v31) 사용자: 「아이들 비밀번호는 영어까지 섞을 수 있어야 · 유치부도 그냥 자판 형식으로」 → 영어 소문자·숫자 6~12글자 (생일 6자리도 그대로 들어감)
+   쓸 수 없는 것: 같은 글자만 · 차례(123456 · abcdef · qwerty …) · 되풀이 몇 가지 · (acPwWhy_) 생일 · 내 아이디 */
+const AC_PW_RE = /^[a-z0-9]{6,12}$/, AC_PW_BAD = ["123456","654321","012345","543210","1234567","12345678","123456789","1234567890","abcdef","abcdefg","abcdefgh","qwerty","qwerty12","asdfgh","zxcvbn","123123","121212","112233","abc123","password","iloveyou","000000"];
+function acPwOk_(s){ s = String(s || "").toLowerCase(); if (!AC_PW_RE.test(s)) return false; if (/^(.)\1+$/.test(s)) return false; return AC_PW_BAD.indexOf(s) < 0; }
+function acPwWhy_(pw, a, r){ pw = String(pw || "").toLowerCase(); if (!AC_PW_RE.test(pw)) return "len"; if (!acPwOk_(pw)) return "easy";
+  if (pw === String(a.id || "").toLowerCase()) return "id";
+  if (r && acPw_(String(r[AI.salt]), pw) === String(r[AI.bh])) return "birth"; return ""; }
+/* 유치부 계정인지 — 반 구분(/hy/roster/t/<반>/g = k) · 안 정한 반은 이름으로 짐작 (게임 Teams.grpT 와 같은 뜻) */
+function acKinder_(a){ if (!a || !a.t) return false; const R = acFbGet_("/hy/roster/t/" + encodeURIComponent(a.t)); const x = (R.ok && R.v) || null; if (!x) return false;
+  if (x.g === "k") return true; if (x.g === "e" || x.g === "m") return false; return /유치|씨앗|킨더|새싹반|kinder|seed|🧸|🌰/i.test(String(x.e || "") + " " + String(x.n || "")); }
 function acRows_(){ const sh = acSheet_(), last = sh.getLastRow(); const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, AC_COLS.length).getValues(); return {sh, rows}; }
 function acObj_(r){ return {uid:String(r[AI.uid]), id:String(r[AI.id]), n:String(r[AI.n]), t:String(r[AI.t] || ""), rid:String(r[AI.rid] || ""), pk:String(r[AI.pk] || ""),
   fails:Number(r[AI.fails]) || 0, lock:Number(r[AI.lock]) || 0, devs:acJ_(r[AI.devs], []), pend:acJ_(r[AI.pend], []), made:time_(r[AI.made]), last:time_(r[AI.last]), st:String(r[AI.st] || ""), tag:tag_(r[AI.tag])}; }
@@ -1215,8 +1226,8 @@ function acDevOk_(a, dk, ds){ return a.devs.some(x=>x && x.dk === dk && x.hs ===
 /* 아이 쪽 (선생님 열쇠 없음) */
 function acct_(d){
   if (d.type === "acctLogin"){ if (acBadWait_()) return json_({ok:false, err:"wait"});
-    const id = String(d.id || "").trim().toLowerCase(), pw = String(d.pw || ""), dk = acDk_(d.dev);
-    if (!AC_ID_RE.test(id) || !/^\d{6}$/.test(pw) || !dk){ acBad_(); return json_({ok:false, err:"noid"}); }
+    const id = String(d.id || "").trim().toLowerCase(), pw = String(d.pw || "").toLowerCase(), dk = acDk_(d.dev);
+    if (!AC_ID_RE.test(id) || !AC_PW_RE.test(pw) || !dk){ acBad_(); return json_({ok:false, err:"noid"}); }
     return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "id", id); if (i < 0){ acBad_(); return json_({ok:false, err:"noid"}); }
       const r = rows[i], a = acObj_(r), now = Date.now();
       if (a.st === "closed") return json_({ok:false, err:"closed"});
@@ -1247,6 +1258,17 @@ function acct_(d){
     acLocked_(()=>{ const R = acRows_(), j = acFind_(R.rows, "uid", uid); if (j < 0) return null; const r2 = R.rows[j], a2 = acObj_(r2), x = a2.devs.find(v=>v && v.dk === dk);
       if (x) x.u = Date.now(); if (!a.tag){ a.tag = acTag_(r2, a2, dk); } acPut_(R.sh, j, acSync_(r2, a2)); return null; });
     return json_({ok:true, v:SERVER_V, tok:t.tok, exp:t.exp, acct:{id:a.id, n:a.n, t:a.t, rid:a.rid, pk:a.pk, tag:a.tag || ""}}); }
+  /* (v748) 🔑 아이가 스스로 비밀번호 바꾸기 — 이 기기(출입증 기기) + 지금 비밀번호가 맞을 때만 · 틀리면 로그인과 같은 잠금(5번 5분 · 10번 선생님) · 유치부는 선생님만 */
+  if (d.type === "acctMyPw"){ const uid = String(d.uid || ""), dk = acDk_(d.dev), old = String(d.old || "").toLowerCase(), pw = String(d.pw || "").toLowerCase();
+    if (!AC_PW_RE.test(old)) return json_({ok:false, err:"old", left:0});
+    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "uid", uid); if (i < 0 || !dk) return json_({ok:false, err:"gone"});
+      const r = rows[i], a = acObj_(r), now = Date.now(); if (a.st === "closed" || !acDevOk_(a, dk, d.ds)) return json_({ok:false, err:"gone"});
+      if (a.fails >= 10) return json_({ok:false, err:"tlock"}); if (a.lock > now) return json_({ok:false, err:"lock", until:a.lock});
+      if (acPw_(String(r[AI.salt]), old) !== String(r[AI.ph])){ a.fails++; if (a.fails === 5) a.lock = now + 5 * 60000; acPut_(sh, i, acSync_(r, a));
+        return json_({ok:false, err:a.fails >= 10 ? "tlock" : (a.fails === 5 ? "lock" : "old"), left:a.fails < 5 ? 5 - a.fails : 10 - a.fails, until:a.lock || 0}); }
+      if (acKinder_(a)) return json_({ok:false, err:"kinder"});
+      const why = acPwWhy_(pw, a, r); if (why) return json_({ok:false, err:"badpw", why});
+      a.fails = 0; a.lock = 0; r[AI.ph] = acPw_(String(r[AI.salt]), pw); r[AI.pk] = "바꿈"; acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, pk:"바꿈"}); }); }
   if (d.type === "acctName"){ const uid = String(d.uid || ""), dk = acDk_(d.dev), nm = txt_(plain_(d.name), 12);
     if (!nm || AC_STAFF.test(nm)) return json_({ok:false, err:"bad"});
     return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "uid", uid); if (i < 0) return json_({ok:false, err:"gone"});
@@ -1255,6 +1277,55 @@ function acct_(d){
       r[AI.n] = nm; acPut_(sh, i, r); acTagName_(tag_(r[AI.tag]), nm); return json_({ok:true, v:SERVER_V, n:nm}); }); }
   return json_({ok:false, err:"type"});
 }
+/* ── (v748 · 서버 v31) 💬 학원 친구들 채팅 — 사용자: 「채팅은 왼쪽 상단 · 자유 입력 · 그냥 말 그대로 자유롭게 연락하는 대신 어드민 룸에서 볼 수 있게 · 채팅 기록 보관은 1주일 · 나한테는 구글 시트에 남기기로」
+   Firebase(규칙: 로그인한 기기만 읽고 씀 · 아이는 지우기 못 함)
+     /kchat/a/<YYYYMMDD>/<id> = {u, n, t, c, m, at, b}   (m = 아이들이 보는 글 · b = 거른 말이 있었음)
+     /kchat/r/<YYYYMMDD>/<id> = {u, m}                   (거르기 전 원래 글 — 아이는 못 읽음 · 선생님만)
+     /kchat/rep/<YYYYMMDD>/<id>/<uid> = 시각              (🚩 선생님께 알리기)
+   선생님(열쇠): chatGet(날) · chatDel(날, id) · chatArc(지금 시트로) · chatSetup(1시간마다 저절로 = 트리거)
+   시트: 「채팅 YYYY-MM」 탭 — 10분 지난 글만(그 사이 신고·원래 글이 붙게) · 마지막으로 옮긴 id = 스크립트 속성 CHAT_ARC · 7일 지난 날은 Firebase 에서 지움 */
+const CH_KEEP = 7, CH_COLS = ["날짜","시간","보낸 아이","아이디","반","글","원래 글(거르기 전)","신고","방","id"];
+function chDay_(v){ const s = String(v || ""); return /^20\d{6}$/.test(s) ? s : ""; }
+function chToday_(off){ return new Date(Date.now() + 9 * 3600e3 - (off || 0) * 864e5).toISOString().slice(0, 10).replace(/-/g, ""); }
+function chFbKeys_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec) return null;
+  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec) + "&shallow=true", {muteHttpExceptions:true}); if (r.getResponseCode() !== 200) return null; const v = JSON.parse(r.getContentText() || "null"); return v && typeof v === "object" ? Object.keys(v) : []; } catch(e){ return null; } }
+function chSheet_(day){ const nm = "채팅 " + day.slice(0, 4) + "-" + day.slice(4, 6), ss = SpreadsheetApp.openById(SHEET_ID); let sh = ss.getSheetByName(nm);
+  if (!sh){ sh = ss.insertSheet(nm); sh.getRange(1, 1, 1, CH_COLS.length).setValues([CH_COLS]); sh.setFrozenRows(1); try { sh.setTabColor("#2fa36b"); } catch(e){} } return sh; }
+function chUsers_(){ const U = {}; try { acRows_().rows.forEach(r=>{ const a = acObj_(r); if (a.uid) U[a.uid] = {id:a.id, n:a.n, t:a.t, rid:a.rid}; }); } catch(e){} return U; }
+function chDayData_(day){ const A = acFbGet_("/kchat/a/" + day); if (!A.ok) return null; const R = acFbGet_("/kchat/r/" + day), P = acFbGet_("/kchat/rep/" + day);
+  return {a:(A.v && typeof A.v === "object") ? A.v : {}, r:(R.ok && R.v && typeof R.v === "object") ? R.v : {}, p:(P.ok && P.v && typeof P.v === "object") ? P.v : {}}; }
+function chHM_(at){ return new Date((+at || 0) + 9 * 3600e3).toISOString().slice(11, 16); }
+function chatArc_(){ const lk = LockService.getScriptLock(); try { if (lk.tryLock && !lk.tryLock(5000)) return {ok:false, err:"busy"}; } catch(e){}
+  try { const P = PropertiesService.getScriptProperties(), st = acJ_(P.getProperty("CHAT_ARC"), {}), U = chUsers_(), now = Date.now(); let added = 0, gone = 0;
+    const days = chFbKeys_("/kchat/a"); if (days === null) return {ok:false, err:"fb", why:String(AC_FBC)};
+    days.filter(chDay_).sort().forEach(day=>{ const D = chDayData_(day); if (!D) return;
+      const ids = Object.keys(D.a).sort().filter(k=>(!st[day] || k > st[day]) && now - (+(D.a[k] || {}).at || 0) >= 10 * 60000);
+      if (ids.length){ const sh = chSheet_(day), out = ids.map(k=>{ const v = D.a[k] || {}, u = U[v.u] || {};
+          return [day.slice(0, 4) + "-" + day.slice(4, 6) + "-" + day.slice(6), chHM_(v.at), String(v.n || u.n || ""), u.id || "", String(v.t || u.t || ""), String(v.m || ""), String((D.r[k] || {}).m || ""), Object.keys(D.p[k] || {}).length || "", "학원 친구들", k]; });
+        sh.getRange(sh.getLastRow() + 1, 1, out.length, CH_COLS.length).setValues(out); added += out.length; st[day] = ids[ids.length - 1]; } });
+    const cut = chToday_(CH_KEEP);
+    days.filter(d=>chDay_(d) && d < cut).forEach(day=>{ const D = chDayData_(day); const left = D ? Object.keys(D.a).filter(k=>!st[day] || k > st[day]) : [];
+      if (left.length) return;   // 아직 시트로 못 옮긴 글이 있으면 지우지 않음
+      ["a", "r", "rep"].forEach(x=>acFb_("/kchat/" + x + "/" + day, null)); delete st[day]; gone++; });
+    P.setProperty("CHAT_ARC", JSON.stringify(st)); P.setProperty("CHAT_ARC_AT", String(now)); return {ok:true, added, gone}; }
+  finally { try { lk.releaseLock(); } catch(e){} } }
+function chatArcRun(){ chatArc_(); }   // ⏰ 1시간마다 (chatSetup 이 만든 트리거)
+/* 처음 한 번: Apps Script 편집기에서 chatSetup 을 실행(권한 허락) — 또는 관리 화면 「⏰ 1시간마다 저장 켜기」 */
+function chatSetup(){ if (typeof ScriptApp === "undefined") return {ok:false, err:"noscript"};
+  try { ScriptApp.getProjectTriggers().forEach(t=>{ if (t.getHandlerFunction() === "chatArcRun") ScriptApp.deleteTrigger(t); });
+    ScriptApp.newTrigger("chatArcRun").timeBased().everyHours(1).create(); return {ok:true}; } catch(e){ return {ok:false, err:"auth", why:String(e).slice(0, 120)}; } }
+function chatT_(d){
+  if (d.type === "chatGet"){ const day = chDay_(d.day) || chToday_(0), D = chDayData_(day); if (!D) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    const U = chUsers_(), list = Object.keys(D.a).sort().map(k=>{ const v = D.a[k] || {}, u = U[v.u] || {};
+      return {id:k, u:String(v.u || ""), aid:u.id || "", rid:u.rid || "", n:String(v.n || ""), t:String(v.t || u.t || ""), m:String(v.m || ""), at:+v.at || 0, b:v.b ? 1 : 0, r:String((D.r[k] || {}).m || ""), rep:Object.keys(D.p[k] || {}).length}; });
+    let trig = null; try { if (typeof ScriptApp !== "undefined") trig = ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction() === "chatArcRun"); } catch(e){}
+    const P = PropertiesService.getScriptProperties(); return json_({ok:true, v:SERVER_V, day, list, arcAt:+(P.getProperty("CHAT_ARC_AT") || 0), trig}); }
+  if (d.type === "chatDel"){ const day = chDay_(d.day), id = String(d.id || ""); if (!day || !/^[\w-]{2,60}$/.test(id)) return json_({ok:false, err:"bad"});
+    if (!acFb_("/kchat/a/" + day + "/" + id, null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); acFb_("/kchat/r/" + day + "/" + id, null); return json_({ok:true, v:SERVER_V}); }
+  if (d.type === "chatArc"){ const r = chatArc_(); return json_(Object.assign({v:SERVER_V}, r)); }
+  if (d.type === "chatSetup"){ const r = chatSetup(); return json_(Object.assign({v:SERVER_V}, r)); }
+  return json_({ok:false, err:"type"}); }
+
 /* 선생님 쪽 (teacher_ 안에서 열쇠 확인 뒤) */
 function acctT_(d){
   const pub = a=>({uid:a.uid, id:a.id, n:a.n, t:a.t, rid:a.rid, pk:a.pk, fails:a.fails, lock:a.lock > Date.now() ? a.lock : 0, tl:a.fails >= 10, st:a.st,
@@ -1290,7 +1361,7 @@ function acctT_(d){
       if (d.n != null){ const n = txt_(plain_(d.n), 12); if (!n || AC_STAFF.test(n)) return json_({ok:false, err:"badname"});
         if (rows.some((x, j)=>j !== i && String(x[AI.st]) !== "closed" && String(x[AI.t] || "") === String(r[AI.t] || "") && acNk_(x[AI.n]) === acNk_(n))) return json_({ok:false, err:"dupname"}); r[AI.n] = n; acTagName_(tag_(r[AI.tag]), n); }
       acPut_(sh, i, r); return json_({ok:true, v:SERVER_V, a:pub(acObj_(r))}); }
-    if (d.type === "acctPw"){ if (d.birth){ r[AI.ph] = r[AI.bh]; r[AI.pk] = "생일"; } else { const pw = String(d.pw || ""); if (!acPwOk_(pw)) return json_({ok:false, err:"badpw"}); r[AI.ph] = acPw_(String(r[AI.salt]), pw); r[AI.pk] = "바꿈"; }
+    if (d.type === "acctPw"){ if (d.birth){ r[AI.ph] = r[AI.bh]; r[AI.pk] = "생일"; } else { const pw = String(d.pw || "").toLowerCase(), why = acPwWhy_(pw, a, r); if (why) return json_({ok:false, err:"badpw", why}); r[AI.ph] = acPw_(String(r[AI.salt]), pw); r[AI.pk] = "바꿈"; }
       a.fails = 0; a.lock = 0; acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, a:pub(acObj_(r))}); }
     if (d.type === "acctUnlock"){ a.fails = 0; a.lock = 0; acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, a:pub(acObj_(r))}); }
     if (d.type === "acctDev"){ const dk = acDk_(d.dk); a.devs = a.devs.filter(x=>x && x.dk !== dk); acFb_("/kdev/" + a.uid + "/" + dk, null); acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, a:pub(acObj_(r))}); }

@@ -17,7 +17,7 @@ GEO = """()=>{ const r=e=>{ if(!e) return null; const b=e.getBoundingClientRect(
   const w=document.getElementById('topPl'), c=document.getElementById('acChip'), nm=c && c.querySelector('.acNm'), hb=document.getElementById('hbBan');
   const btn=[...document.querySelectorAll('#scStart .topBtns button, #scStart #btnFull, #scStart #btnSet, #btnSettings, #btnGear')].map(r).filter(Boolean);
   const W=r(w), hit=W ? btn.filter(x=>x.l<W.r && x.r>W.l && x.t<W.b && x.b>W.t).length : -1;
-  return {W, nm: nm ? Math.round(nm.getBoundingClientRect().width) : -1, open: !!(w && w.classList.contains('open')), st: c ? c.dataset.st||'' : null, hbIn: !!(hb && w && hb.parentNode===w), hbPar: hb ? hb.parentNode.id : '', hit, vw:innerWidth, vh:innerHeight,
+  return {W, nm: nm ? Math.round(nm.getBoundingClientRect().width) : -1, open: !!(w && w.classList.contains('open')), st: c ? c.dataset.st||'' : null, hbIn: !!(hb && w && hb.parentNode===w), chatIn: !!(w && w.querySelector('#hycBtn')), hbPar: hb ? hb.parentNode.id : '', hit, vw:innerWidth, vh:innerHeight,
     text: c ? c.innerText.replace(/\\n/g,' ') : '', pop: r(document.getElementById('acPop')) }; }"""
 async def main():
     bad = []; errs = []
@@ -61,7 +61,7 @@ async def main():
         ok(len(ons) == 1 and 2.3 <= dur <= 3.6 and g["nm"] > 60 and "하늘별" in g["text"] and "로그인" in g["text"] and g["st"] == "ok", "① 켜면 한 번 펼침(%.1f초) · 이름 · ✅ 로그인 · 초록 %s" % (dur, {k: g[k] for k in ("nm", "st", "text")}))
         await pg.screenshot(path=OUTD + "ph_open.png", clip={"x": 0, "y": 0, "width": 390, "height": 140})
         await E("()=>document.getElementById('topPl').classList.remove('open')"); await pg.wait_for_timeout(450); g = await E(GEO)
-        ok(not g["open"] and g["nm"] <= 1 and g["W"] and g["W"]["w"] <= 104 and g["hbIn"] and "하늘별" in g["text"], "① 2.5초 뒤 작게(얼굴 + 보스 고리 한 캡슐 · 이름은 숨김) %s" % {k: g[k] for k in ("nm", "W", "hbIn")})
+        ok(not g["open"] and g["nm"] <= 1 and g["W"] and g["W"]["w"] <= 104 and g["chatIn"] and not g["hbIn"] and "하늘별" in g["text"], "① 2.5초 뒤 작게(얼굴 + 💬 채팅 한 캡슐 · 보스는 「게임 시작」 안으로(v748) · 이름은 숨김) %s" % {k: g[k] for k in ("nm", "W", "hbIn")})
         await pg.screenshot(path=OUTD + "ph_rest.png", clip={"x": 0, "y": 0, "width": 390, "height": 140})
         aria = await E("()=>document.getElementById('acChip').getAttribute('aria-label')")
         ok("하늘별" in aria and "로그인되어" in aria, "① 화면 읽기: " + aria)
@@ -120,7 +120,7 @@ async def main():
         await E("()=>{ const s=document.getElementById('scStart'); s.classList.remove('on'); s.classList.add('on'); }"); await pg.wait_for_timeout(300)
         g = await E(GEO); cls = await E("()=>document.getElementById('acChip').className")
         gs = await E("()=>{ const e=document.querySelector('#acChip .acGs'); if(!e) return null; const b=e.getBoundingClientRect(); return {t:e.innerText, r:b.right, l:b.left}; }")
-        ok("gs" in cls and gs and "게스트" in gs["t"] and gs["r"] <= 390 and g["hbIn"] and not g["st"], "④ 게스트 = 점선 🙋 + 🔑 + 「%s」 · 보스 고리 같은 캡슐" % (gs or {}).get("t"))
+        ok("gs" in cls and gs and "게스트" in gs["t"] and gs["r"] <= 390 and not g["hbIn"] and not g["chatIn"] and not g["st"], "④ 게스트 = 점선 🙋 + 🔑 + 「%s」 · (v748) 보스·채팅 없음" % (gs or {}).get("t"))
         await pg.screenshot(path=OUTD + "ph_guest.png", clip={"x": 0, "y": 0, "width": 390, "height": 140})
         await pg.click("#acChip"); await pg.wait_for_timeout(400)
         u = await E("()=>{ const u=document.getElementById('acctUI'); return u && u.classList.contains('on') ? (u.querySelector('.acS.on')||{dataset:{}}).dataset.s : ''; }")
@@ -129,7 +129,7 @@ async def main():
         # 선생님 기기 = 캡슐 없음 · 보스는 예전 자리
         await E("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Acct.recheck(); }"); await pg.wait_for_timeout(300); g = await E(GEO)
         pos = await E("()=>{ const b=document.getElementById('hbBan').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width)]; }")
-        ok(g["W"] is None and g["st"] is None and g["hbPar"] == "scStart" and pos[0] <= 14 and pos[2] >= 60, "④ 선생님 기기 = 얼굴 없음 · 보스는 예전 왼쪽 위 배지 %s" % pos)
+        ok(g["W"] is None and g["st"] is None and g["hbPar"] == "selRule", "④ 선생님 기기 = 얼굴 없음 · (v748) 보스는 「게임 시작 → 무엇을 할까요?」 카드 %s" % g["hbPar"])
         await E("()=>sessionStorage.removeItem('hyeng_admin_ok')")
         await ctx.close()
         # ⑤ 화면 크기마다
