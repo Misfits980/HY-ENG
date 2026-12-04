@@ -43,6 +43,8 @@ async def typeId(pg, s):
     for c in s: await pg.click('#acKb button[data-l="%s"]' % c); await pg.wait_for_timeout(40)
 async def pin(pg, s):
     for c in s: await pg.click('#acKeys button[data-k="%s"]' % c); await pg.wait_for_timeout(60)
+    # (v748) 영어+숫자 자판 — 글자 수가 정해져 있지 않아 6글자가 넘으면 「들어가기 ▶」를 누름
+    if await pg.evaluate("()=>{ const g=document.querySelector('#acKeys [data-k=go]'); return !!(g && !g.disabled); }"): await pg.click('#acKeys button[data-k="go"]')
 
 async def main():
     bad = []; errs = []

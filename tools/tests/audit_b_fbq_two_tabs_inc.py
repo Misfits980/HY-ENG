@@ -139,6 +139,8 @@ async def main():
             pa = await ctx.new_page(); watch_errs(pa, "A"); await pa.route("**/*", mk_fake("A"))
             await pa.goto(ORIGIN + "index.html"); await pa.wait_for_timeout(1500)
             await news_ok(pa)
+            await pa.evaluate("()=>{ if(!document.getElementById('scSetup').classList.contains('on')) document.getElementById('btnGo').click(); }"); await pa.wait_for_timeout(700)   # (v748) 주간 보스 = 「게임 시작」 → 무엇을 할까요? 카드
+
             await pa.wait_for_selector("#hbBan:not([hidden])", state="visible", timeout=20000)
             st = await pa.evaluate("()=>({B:HyBoss.B && HyBoss.B.id, me:(Kid.me()||{}).id, stock:HyBoss.stock('%s'), mode:FB.mode(), q:localStorage.getItem('hyeng_fb_q')})" % KID)
             print("준비:", json.dumps(st, ensure_ascii=False), flush=True)
@@ -188,6 +190,8 @@ async def main():
             # ── ③ 아이 화면: 되살아난 첫 탭에서 보스 배지를 눌러 엶 (서버 값을 다시 읽음) ──
             pb = pgs[0]
             await news_ok(pb)
+            await pb.evaluate("()=>{ if(!document.getElementById('scSetup').classList.contains('on')) document.getElementById('btnGo').click(); }"); await pb.wait_for_timeout(700)   # (v748) 주간 보스 = 「게임 시작」 → 무엇을 할까요? 카드
+
             await pb.wait_for_selector("#hbBan:not([hidden])", state="visible", timeout=20000)
             await pb.locator("#hbBan").tap()
             await pb.wait_for_selector("#wbSwN", state="visible", timeout=10000); await pb.wait_for_timeout(2500)
