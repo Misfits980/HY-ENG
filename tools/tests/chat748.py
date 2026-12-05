@@ -76,7 +76,7 @@ async def main():
             # ── ① 자판 ──
             actx, A = await device(br, errs, "A")
             await A.click('#acctUI [data-s=home] .acGold'); await A.wait_for_timeout(300); await typeId(A, "toto"); await A.click("#acIdNext"); await A.wait_for_timeout(400)
-            k = await A.evaluate("()=>{ const K=document.getElementById('acKeys'); return {n:K.querySelectorAll('button[data-k]').length, d:[...K.querySelectorAll('.r.n button')].map(b=>b.dataset.k).join(''), go:K.querySelector('[data-k=go]').disabled}; }")
+            k = await A.evaluate("()=>{ const K=document.getElementById('acKeys'); return {n:K.querySelectorAll('button[data-k]').length, d:[...K.querySelectorAll('.dg button')].map(b=>b.dataset.k).join(''), go:K.querySelector('[data-k=go]').disabled}; }")
             ok(k["n"] == 39 and k["d"] == "1234567890" and k["go"], "① 비밀번호 = 영어+숫자 자판(숫자 10 · 영어 26 · 보기·지우기·들어가기) · 6글자 전엔 「들어가기」 못 누름 %s" % k)
             await A.click('#acKeys button[data-k="1"]'); await A.click('#acKeys button[data-k="a"]'); await A.wait_for_timeout(120)
             sl = await A.evaluate("()=>{ const S=[...document.querySelectorAll('#acGems .acSl')]; return {ch:S.filter(x=>x.classList.contains('ch')).map(x=>x.textContent), on:document.querySelectorAll('#acGems .acDm.on').length, vis:S.filter(x=>!x.classList.contains('x')).length}; }")
