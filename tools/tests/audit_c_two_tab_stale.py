@@ -74,7 +74,7 @@ async def main():
             ctx = await br.new_context(viewport={"width": 820, "height": 1180}, service_workers="block", has_touch=True)
             await ctx.clock.install()          # 시계는 그대로 흐름 · 60초 저장만 fast_forward 로 당김
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append("A " + str(e)[:200]))
-            await A.add_init_script("window.HY_FB_LOCAL=1"); await boot(A); await wire(A)
+            await A.add_init_script("window.HY_FB_LOCAL=1; window.HY_TAB_LOCK=1"); await boot(A); await wire(A)
             await A.evaluate("""(R)=>FB.ready().then(()=>Promise.all([FB.set('/hy/roster', R), FB.set('/hy/acon', {on:1})]))""", ROSTER)
             await A.reload(); await A.wait_for_timeout(2200)
             need(await ui(A) == "home", "탭 A: 켜면 로그인 첫 화면 (%s)" % await ui(A))
@@ -109,6 +109,12 @@ async def main():
                     if await pg.evaluate(DONE): break
                 await pg.wait_for_timeout(600)
                 return await pg.evaluate(DONE)
+            async def wake(pg):                # (v751) 다른 탭이 쓰는 동안 쉬는 탭 = 「다른 탭에서 게임이 켜져 있어요」 → 눌러서 새로 켬 (지금 기록으로)
+                if not await pg.evaluate("()=>!!document.getElementById('hyTab')"): return False
+                b = await pg.locator("#hyTab button").bounding_box()
+                async with pg.expect_navigation(timeout=90000):
+                    await pg.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+                await settle(pg, 1500); return True
             async def tick():                  # 60초 저장 시계 (acct.js loop: setInterval 60000 → Acct.save)
                 await ctx.clock.fast_forward(61000); await A.wait_for_timeout(2500)
 
@@ -122,7 +128,7 @@ async def main():
 
             # ── 2) 탭 B 를 엶 (같은 기기 · 같은 저장 칸) — 지도를 열어 둠 ──
             B = await ctx.new_page(); B.on("pageerror", lambda e: errs.append("B " + str(e)[:200]))
-            await B.add_init_script("window.HY_FB_LOCAL=1"); await boot(B); await wire(B)
+            await B.add_init_script("window.HY_FB_LOCAL=1; window.HY_TAB_LOCK=1"); await boot(B); await wire(B)
             await B.reload(); await B.wait_for_timeout(2200)
             need(await ui(B) == "" and await B.evaluate("()=>Acct.on()"), "탭 B: 이미 로그인된 기기 (로그인 화면 없음)")
             await open_daily(B)
@@ -130,6 +136,8 @@ async def main():
 
             # ── 3) 탭 A: Stage 2 ──
             await A.bring_to_front(); await A.wait_for_timeout(300)
+            woke = await wake(A); print("   (v751) 탭 B 를 연 뒤 탭 A 는 쉬는 덮개 →", "눌러서 새로 켬" if woke else "덮개 없음", flush=True)
+            if woke: await open_daily(A)
             need(await play(A, 1), "탭 A: Stage 2 끝 화면")
             await A.click("#stBack"); await A.wait_for_timeout(800)
             a2 = await A.evaluate(LOCAL); print("   탭 A Stage 2 뒤 기기:", json.dumps(a2, ensure_ascii=False)[:240])
@@ -140,6 +148,9 @@ async def main():
 
             # ── 4) 탭 B 로 돌아와 지도 동그라미 하나만 누름 (진짜 탭) ──
             await B.bring_to_front(); await B.wait_for_timeout(400)
+            bs = await B.evaluate("()=>!!document.getElementById('hyTab')")
+            judge(bs, "(v751) 탭 A 가 쓰는 동안 탭 B = 「다른 탭에서 게임이 켜져 있어요」 덮개 (옛 기록으로 못 씀)", "탭 A 가 쓰는 동안에도 탭 B 가 덮개 없이 그대로 (옛 기록을 쓸 수 있음)")
+            if await wake(B): await open_daily(B)
             await tap(B, "#stPath .stDot[data-i='0']"); await B.wait_for_timeout(700)
             pop = await B.evaluate("()=>{ const p=document.getElementById('stPop'); return !!p && p.innerText.trim().length>0; }")
             b4 = await B.evaluate(LOCAL); print("   탭 B 동그라미 누른 뒤 기기:", json.dumps(b4, ensure_ascii=False)[:240])
@@ -158,10 +169,14 @@ async def main():
 
             # ── 5) 탭 A 로그아웃 → 탭 B 한 번 누름 ──
             await A.bring_to_front(); await A.wait_for_timeout(300)
-            await tap(A, "#scStudy [data-sb=close]"); await A.wait_for_timeout(900)   # 지도 위 ✕ → 첫 화면
-            await tap(A, "#acChip"); await A.wait_for_timeout(700)
-            need(await ui(A) == "me", "탭 A: 칩 → 내 계정 (%s)" % await ui(A))
-            ob = await A.locator("#acOut").bounding_box()
+            if not await wake(A):
+                await tap(A, "#scStudy [data-sb=close]"); await A.wait_for_timeout(900)   # 지도 위 ✕ → 첫 화면
+            for _ in range(6):   # (v749~) 칩 → 「내 계정」 작은 창(#acPop) · 로그아웃 = 그 창 「🚪 로그아웃 2초 꾹」
+                await tap(A, "#acChip"); await A.wait_for_timeout(900)
+                if await A.evaluate("()=>!!document.querySelector('#acPop [data-pop=out]')"): break
+                await A.wait_for_timeout(1200)
+            need(await A.evaluate("()=>!!document.querySelector('#acPop [data-pop=out]')"), "탭 A: 칩 → 내 계정 창 (로그아웃 단추)")
+            ob = await A.locator("#acPop [data-pop=out]").bounding_box()
             await A.mouse.move(ob["x"] + ob["width"] / 2, ob["y"] + ob["height"] / 2); await A.mouse.down(); await A.wait_for_timeout(2400); await A.mouse.up()
             for _ in range(20):
                 await A.wait_for_timeout(500)
@@ -172,8 +187,10 @@ async def main():
             a5 = await eval_ok(A, LOCAL); off = await eval_ok(A, "()=>!Acct.on()")
             need(off and not a5["lv"], "탭 A: 「로그아웃」 2초 꾹 → 이 기기 공부 기록 비움 (로그인 %s · ★ %s)" % (not off, a5["lv"]))
             await B.bring_to_front(); await B.wait_for_timeout(400)
-            await tap(B, "#stPop [data-popx]"); await B.wait_for_timeout(500)        # 앞에서 뜬 Stage 창 ✕
-            await tap(B, "#stPath .stDot[data-i='0']"); await B.wait_for_timeout(700)
+            if await wake(B): await B.wait_for_timeout(800)   # (v751) 쉬던 탭 B = 새로 켜짐 → 로그아웃한 기기 그대로
+            else:
+                await tap(B, "#stPop [data-popx]"); await B.wait_for_timeout(500)        # 앞에서 뜬 Stage 창 ✕
+                await tap(B, "#stPath .stDot[data-i='0']"); await B.wait_for_timeout(700)
             b5 = await B.evaluate(LOCAL); print("   로그아웃 뒤 탭 B 누른 다음 기기:", json.dumps(b5, ensure_ascii=False)[:240])
             judge(not b5["lv"] and b5["seen"] == 0,
                "로그아웃한 뒤 탭 B 를 눌러도 이 기기 공부 기록은 비어 있음",

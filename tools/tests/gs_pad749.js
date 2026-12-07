@@ -50,7 +50,7 @@ let bad = 0; const ok = (c, m)=>{ console.log((c ? "OK  " : "BAD ") + m); if (!c
 setAt("/hy/roster/t/t1", {n:"돌고래반", e:"🐬"}); setAt("/hy/roster/t/t9", {n:"새싹반", e:"🌱", g:"k"});
 let r = post({type:"acctMake", tk:"TK", list:[{id:"toto", n:"토토", t:"t1", rid:"r1", bd:"150309"}, {id:"momo", n:"모모", t:"t1", rid:"r2", bd:"150410"}, {id:"sprout", n:"새싹이", t:"t9", rid:"r9", bd:"200101"}]});
 ok(r.ok && r.made === 3, "계정 3개");
-ok(post({type:"check", tk:"TK"}).v === 32, "서버 v32");
+ok(post({type:"check", tk:"TK"}).v >= 32, "서버 v32 이상");
 // ①
 r = post({type:"acctPadReg", tk:"WRONG", dev:"padAAAA11", n:"한양패드1"}); ok(!r.ok && r.err === "badkey", "① 선생님 열쇠 없으면 등록 못 함");
 r = post({type:"acctPadReg", tk:"TK", dev:"padAAAA11", n:"한양패드1"}); ok(r.ok && /^[0-9a-f]{32}$/.test(r.ps) && r.n === "한양패드1", "① 등록 → 패드 비밀값 32자");

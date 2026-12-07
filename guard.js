@@ -187,3 +187,38 @@
   try{ o.call(LS, "_hyq", "x".repeat(2048)); LS.removeItem("_hyq"); }catch(e){ if(isQ(e)) bar(); }
   window.HYFULL={bar, isQ};
 }catch(e){} })();
+/* (v751) 🗂 같은 기기에서 게임 탭(창) 두 개 — 1차 점검 audit_c_two_tab_stale (B1) · 사용자(12-07) 「보안·탭 두 개 문제 올리기 전에 고치자」
+   미리 열어 둔 탭은 공부·보석 기록을 메모리에 들고 있다가 그대로 다시 써서, 다른 탭에서 새로 한 것(★·만난 단어·💎)을 덮고 계정 서버까지 올렸음
+   → 마지막으로 연 탭 · 만진 탭만 기록을 씀. 다른 탭은 「다른 곳에서 켜져 있어요」 덮개 + 기록 칸 쓰기 막음(조용히 버림) → 누르거나 다시 보면 새로 켜서(지금 기록으로) 이어 함
+   · 계정으로 로그인한 아이 기기만 (선생님 기기·TV·관리 화면은 탭 여러 개를 같이 씀 → 그대로) · 기기 칸(효과음·화질 …)·계정 칸(hyeng_acct*)은 막지 않음 (계정 맞춤 표시 hyeng_acct_sync 는 막음)
+   · 알림 = localStorage "hytab" (모든 브라우저 · 다른 탭에만 storage 소식이 감) · 시험(자동 브라우저)은 window.HY_TAB_LOCK 을 켤 때만 */
+(function(){ try{
+  const LS=window.localStorage, P=Storage.prototype; if(!LS || P.__hyTab) return; P.__hyTab=1;
+  if(navigator.webdriver && !window.HY_TAB_LOCK) return;
+  if(!/(\/|index\.html|house\.html)$/.test(location.pathname)) return;   /* 게임 · My Town 만 (err.html 같은 선생님 화면은 빼고) */
+  const KEY="hytab", ID=Date.now().toString(36)+Math.random().toString(36).slice(2,8), oSet=P.setItem, oDel=P.removeItem;
+  let off=false, lastC=0, blocked=0, el=null;
+  const acct=()=>{ try{ const a=JSON.parse(LS.getItem("hyeng_acct")||"null"); return !!(a && a.uid && a.ds); }catch(e){ return false; } };
+  const data=k=>{ k=String(k); if(k==="hyeng_acct_sync") return true; if(!/^(hyeng|wgr)_/.test(k) || /^hyeng_(cloud_|move_)/.test(k)) return false;
+    const H=window.HYSYNC; try{ if(H && (H.SKIP.test(k) || H.DEV.test(k))) return false; }catch(e){} return !/^hyeng_acct/.test(k); };
+  P.setItem=function(k, v){ if(off && this===LS && data(k)){ blocked++; return; } return oSet.call(this, k, v); };
+  P.removeItem=function(k){ if(off && this===LS && data(k)){ blocked++; return; } return oDel.call(this, k); };
+  function claim(force){ if(off) return; const t=Date.now(); if(!force && t-lastC<1500) return; lastC=t; try{ oSet.call(LS, KEY, ID+"|"+t); }catch(e){} }
+  function wake(){ if(!off) return; try{ el && (el.querySelector("b").textContent="⏳ 새로 켜는 중…"); }catch(e){} location.reload(); }
+  function sleep(){ if(off) return; off=true; window.HY_TAB_OFF=1;
+    const go=()=>{ if(!document.body){ setTimeout(go, 200); return; } if(el) return; el=document.createElement("div"); el.id="hyTab"; el.setAttribute("role","alertdialog");
+      el.style.cssText="position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(12,8,34,.86);font-family:'Pretendard','Noto Sans KR',sans-serif;cursor:pointer;touch-action:none";
+      el.innerHTML='<div style="width:min(380px,calc(100vw - 32px));border-radius:22px;padding:22px 18px 18px;text-align:center;color:#fff;background:linear-gradient(180deg,#3f2f7e,#241a55);border:2px solid #e0b24a;box-shadow:0 14px 34px rgba(0,0,0,.6)">'
+        +'<div style="font-size:44px;line-height:1">📱</div><b style="display:block;margin:10px 0 6px;font:900 22px/1.35 Pretendard,&quot;Noto Sans KR&quot;,sans-serif;color:#fff3c4">다른 탭에서 게임이 켜져 있어요</b>'
+        +'<p style="margin:0 0 16px;font:700 16px/1.5 Pretendard,&quot;Noto Sans KR&quot;,sans-serif;color:#d9d2ef">기록이 섞이지 않게 여기는 쉬고 있어요<br>여기서 하려면 눌러요</p>'
+        +'<button type="button" style="width:100%;min-height:54px;border:3px solid #2a1650;border-radius:16px;background:linear-gradient(180deg,#fff4a8,#ffcf3d 45%,#e39700);color:#2a1650;font:900 20px Pretendard,&quot;Noto Sans KR&quot;,sans-serif;box-shadow:0 5px 0 #2a1650">▶ 여기서 할래요</button></div>';
+      el.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); wake(); }, true);
+      document.body.appendChild(el); }; go(); }
+  addEventListener("storage", e=>{ if(e.key!==KEY || !e.newValue) return; const id=String(e.newValue).split("|")[0]; if(id && id!==ID && acct()) sleep(); });
+  /* 만지면 「지금 여기」 (1.5초에 한 번까지) · 쉬는 탭은 덮개만 받음 */
+  ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev, ()=>claim(), {capture:true, passive:true}));
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) return; if(off) wake(); else claim(true); });
+  addEventListener("pageshow", e=>{ if(e.persisted && !document.hidden) claim(true); });
+  if(!document.hidden) claim(true);
+  window.HY_TAB={off:()=>off, id:ID, blocked:()=>blocked, sleep, wake, claim};
+}catch(e){} })();

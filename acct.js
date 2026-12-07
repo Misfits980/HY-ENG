@@ -284,6 +284,8 @@ const AK="hyeng_acct", AL="hyeng_acct_list", AS="hyeng_acct_sync", SKIPK="hyeng_
 /* (v749) 🏫 학원 패드 — 등록 정보(패드 비밀값) · 얼굴 목록 캐시 (둘 다 기기 칸 · 계정 묶음에 안 들어감) */
 const PADK="hyeng_acpad", PADL="hyeng_acpad_kids", PAD_IDLE=10*60000;
 const padOf=()=>{ try{ return Kid.acPad(); }catch(e){ return null; } };
+/* (v751) 🗂 다른 탭에서 게임이 켜져 쉬는 탭(guard.js HY_TAB) = 서버에 저장·받아 오기 안 함 (기록은 지금 쓰는 탭이 맡음 · 쉬는 탭이 몰래 받아 와서 새로 켜며 앞 탭을 재우지 않게) */
+const tabOff=()=>{ try{ return !!(window.HY_TAB && HY_TAB.off()); }catch(e){ return false; } };
 const $$=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const jget=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); return v==null?d:v; }catch(e){ return d; } };
@@ -302,7 +304,11 @@ const Acct = {
   get(){ const a=jget(AK,null); return a && a.uid && a.ds ? a : null; },
   on(){ try{ if(window.HY_ACCT_OFF) return false; }catch(e){} return !!this.get(); },
   list(){ const L=jget(AL,[]); return Array.isArray(L) ? L.filter(x=>x && x.id).slice(0,4) : []; },
-  remember(a){ if(padOf()) return; const L=this.list().filter(x=>x.id!==a.id); L.unshift({id:a.id, n:a.n, c:myChar(), at:Date.now()}); jset(AL, L.slice(0,4)); },
+  remember(a){ if(padOf()) return; const L=this.list().filter(x=>x.id!==a.id), o={id:a.id, n:a.n, c:myChar(), at:Date.now()};
+    /* (v751 · 서버 v33) 이 기기 비밀값(ds)도 기억 — 로그아웃했다 다시 들어와도 「아는 기기」(서버가 기기 코드 + 비밀값을 봄 · 기기 코드만으로는 승인 없이 못 들어감) */
+    if(a.ds && a.dk) Object.assign(o, {dk:a.dk, ds:a.ds}); L.unshift(o); jset(AL, L.slice(0,4)); },
+  /* 아이디로 기억해 둔 이 기기 비밀값 — 기기 코드가 지금 이 기기일 때만 */
+  dsOf(id){ id=String(id||"").toLowerCase(); const x=this.list().find(y=>y.id===id); let d=""; try{ d=Online.dev(); }catch(e){} return x && x.ds && x.dk && x.dk===d ? x.ds : ""; },
   forget(id){ jset(AL, this.list().filter(x=>x.id!==id)); },
   /* 공용 패드 · 선생님 기기는 1단계에 안 씀 */
   usable(){ try{ if(TEST_STAGE) return false; }catch(e){} try{ const q=new URLSearchParams(location.search); if(q.has("admin") || q.has("vs")) return false; }catch(e){} try{ if(Kid.shared() || Kid.teacher()) return false; }catch(e){ return false; }
@@ -360,7 +366,7 @@ const Acct = {
     const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(c, rev)); if(r.ok) HYSYNC.mark(a, rev, c.h, sm); return r; },
   busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
-  async save(force){ if(this.busy || !this.on()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }
+  async save(force){ if(this.busy || !this.on() || tabOff()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }
     if(S.part){ this.partWarn(); return false; }   /* (v751) 계정 기록을 다 못 받은 기기 = 올리지 않음 */   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
     let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad===1 && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
     this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
@@ -375,7 +381,7 @@ const Acct = {
   /* (v745 · C9) 화면을 내리거나 탭을 닫을 때 — rev 를 묻지 않고 PUT 하나(keepalive · rev = 마지막으로 맞춘 rev + 1)로 보냄: 페이지가 내려가는 중에도 나감
      그새 다른 기기가 저장했으면 규칙(C7 · rev+1 만)이 거절 → 다시 켤 때 받아 오기/맡기기 · 답이 끊겨도 「보내는 중 {rev, h}」 으로 다음에 「내 것」으로 앎(C4)
      묶음이 크면(60KB 넘음 = keepalive 한도) 예전처럼 save() */
-  leave(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || S.part || HYSYNC.same(S)) return;
+  leave(){ if(!this.on() || tabOff()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || S.part || HYSYNC.same(S)) return;
     const c=HYSYNC.cur(); if(this.kpH===c.h) return;
     const tk=a.tok && Date.now()<(a.exp||0)-60000 ? a.tok : "", b=this.base(), rev=(S.rev|0)+1, sm=this.sum();
     let txt="", n=1e9; try{ txt=JSON.stringify(this.body(c, rev)); n=new TextEncoder().encode(txt).length; }catch(e){}
@@ -397,7 +403,7 @@ const Acct = {
   /* (v751) 다 못 받은 기기 알림 (1분에 한 번까지) */
   partWarn(){ try{ HYFULL.bar(); }catch(e){} if(Date.now()-(this.pwAt||0)<60000) return; this.pwAt=Date.now(); try{ hyToast("⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요"); }catch(e){} },
   /* 켤 때 · 첫 화면에 돌아올 때 */
-  async check(){ if(!this.on() || this.busy) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
+  async check(){ if(!this.on() || this.busy || tabOff()) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
     /* (v751) 다 못 받은 기기: 이 탭에서 한 번만 다시 받아 봄(자리가 났으면 정상으로) · 아니면 알림만 */
     if(S.part){ let tried=""; try{ tried=sessionStorage.getItem("hyeng_acct_ptry")||""; }catch(e){} if(this.home() && !tried){ try{ sessionStorage.setItem("hyeng_acct_ptry","1"); }catch(e){} const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(m.ok && m.v && m.v.d){ this.apply(m.v, "pull"); return; } } this.partWarn(); return; }
     this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!this.on()) return; this.bad=rv.ok ? 0 : this.badOf(rv.err); Chip.paint(); if(!rv.ok) return;
@@ -406,7 +412,7 @@ const Acct = {
     if(!HYSYNC.same(S)) setTimeout(()=>this.save(), 1500); },   /* (v744) 서버와 같고 여기서 바뀐 게 있으면(My Town 에서 한 것 등) 1분 기다리지 않고 바로 저장 */
   home(){ try{ return $$("scStart").classList.contains("on"); }catch(e){ return true; } },
   /* (v744 · C2) 앱을 다시 켤 때 · 첫 화면에 돌아올 때 — 서버 rev 만 살짝 봄 (다른 기기가 저장했으면 판을 하기 전에 받아 옴) */
-  peek(min){ if(!this.on() || this.busy) return; if(Date.now()-(this.pkAt||0)<(min==null?15000:min)) return; this.pkAt=Date.now(); this.check(); },
+  peek(min){ if(!this.on() || this.busy || tabOff()) return; if(Date.now()-(this.pkAt||0)<(min==null?15000:min)) return; this.pkAt=Date.now(); this.check(); },
   /* (v744 · C8) 로그인 순간 서버에 못 맞췄으면 — 첫 화면에서 · 인터넷이 돌아오면 다시 (서버가 비어 있으면 묻지 않고 올림) */
   retry1(){ const a=this.get(); if(!a || this.r1Busy) return; const S=jget(AS,{}); if(S.uid===a.uid) return; if(!this.home() || (UI.el && UI.el.classList.contains("on"))) return;
     if(Date.now()<(this.r1Next||0)) return; this.r1Next=Date.now()+20000; this.r1Busy=1; Promise.resolve(UI.resume(true)).catch(()=>0).then(()=>{ this.r1Busy=0; }); },
@@ -462,7 +468,7 @@ const Acct = {
       const data=HYSYNC.pack(), body={at:Date.now(), from:"🏫 "+String((P && P.n) || "학원 패드").slice(0,18), n:String(a.n||"").slice(0,12), v:GAME_VER, d:JSON.stringify({hyeng:GAME_VER, data})};
       const r=await FB.set("/hy/move/"+sid, body); return r!==false; }catch(e){ return false; } },
   /* 로그인 · 승인 기다림 */
-  async login(id, pw){ const P=padOf(), o={type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}; if(P) o.pad=P.ps;   /* (v749) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
+  async login(id, pw){ const P=padOf(), o={type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}; if(P) o.pad=P.ps; else { const ds=this.dsOf(id); if(ds) o.ds=ds; }   /* (v751) 아는 기기 = 비밀값까지 */   /* (v749) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
     const r=await this.call(o); if(r && r.ok && r.tok) this.won(r); return r; },
   /* (v749) 🏫 학원 패드 얼굴 목록 — 10분 동안은 이 패드에 둔 것 (서버 v32 acctPadKids · 등록 패드만) */
   async padKids(fresh){ const P=padOf(); if(!P) return {err:"nopad"}; const c=jget(PADL,null);

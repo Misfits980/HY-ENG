@@ -87,7 +87,9 @@ ok(post({type:"acctWait", id:"toto", pid}).err === "pid", "같은 승인으로 �
 const ds1 = r.ds;
 r = post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:ds1}); ok(r.ok && r.tok && r.acct.id === "toto", "출입증 새로 받기");
 ok(post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:"x" + ds1.slice(1)}).err === "gone", "기기 비밀값이 다르면 안 됨");
-r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1"}); ok(r.ok && r.tok && !r.wait, "승인된 기기 = 다음부터 바로");
+r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1"}); ok(r.ok && r.wait && !r.tok, "(v33) 기기 코드만(비밀값 없음) = 승인 기다림 — 기기 코드는 공개 자리에 있음");
+r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1", ds:"x" + ds1.slice(1)}); ok(r.ok && r.wait && !r.tok, "(v33) 비밀값이 틀려도 = 승인 기다림");
+r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1", ds:ds1}); ok(r.ok && r.tok && !r.wait, "승인된 기기(기기 코드 + 비밀값) = 다음부터 바로");
 ok(post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:ds1}).err === "gone", "다시 로그인하면 옛 기기 비밀값은 끝 (새 값)");
 const ds2 = r.ds;
 // 거절
@@ -96,13 +98,14 @@ r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devBBB2"}); T("acctAppr
 r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devCCC3"}); NOW += 864e5 + 1000; ok(post({type:"acctWait", id:"toto", pid:r.pid}).err === "no", "하루 지나면 저절로 거절");
 // 태그에 있던 기기 = 바로
 ctx.tagSheet_(); book["태그"].d.push(["0012", "oldDev99, kidPhone7", "토토", "토토", "", "", "", ""]);
-r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7"}); ok(r.ok && r.tok && !r.wait, "예전부터 그 아이 기기(태그 칸) = 승인 없이 바로");
+r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7"}); ok(r.ok && r.wait && !r.tok, "(v33) 예전부터 그 아이 기기(태그 칸)라도 = 승인 기다림 (기기 코드는 공개 · 「승인 없이 N일」 때만 바로)");
+T("acctApprove", {uid:toto.uid, pid:r.pid, yes:1}); r = post({type:"acctWait", id:"toto", pid:r.pid}); ok(r.ok && r.tok, "선생님 승인 → 들어감"); let dsK = r.ds;
 { const tg = r.acct && r.acct.tag, TR = book["태그"].d.find(x=>String(x[0]) === tg) || [];
   ok(/^\d{4}$/.test(tg || "") && String(TR[1]).indexOf("kidPhone7") >= 0 && String((book["태그"].d.find(x=>String(x[0]) === "0012") || [])[1]).indexOf("kidPhone7") < 0, "(v28) 로그인한 기기는 계정 태그 줄로 (#" + tg + ") · 다른 줄에서 빠짐"); }
 r = post({type:"acctLogin", id:"byul", pw:"150309", dev:"kidPhone7"}); ok(r.ok && r.wait, "남의 태그 기기 = 승인 기다림");
 // 승인 없이 기간
 fbCalls.length = 0; ok(T("acctOpen", {days:3}).ok && !fbCalls.some(c=>/\/hy\/acon\.json/.test(c.u)), "(v28b) 「승인 없이 3일」 = 계정 켜기와 따로 (계정은 안 켜짐)");
-r = post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11"}); ok(r.ok && r.tok, "승인 없이 기간 = 바로");
+r = post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11"}); ok(r.ok && r.tok, "승인 없이 기간 = 바로"); let dsP = r.ds;
 T("acctOpen", {days:0}); ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad12"}).wait, "기간 끝 = 다시 승인");
 // 기기 빼기
 fbCalls.length = 0; ok(T("acctDev", {uid:toto.uid, dk:"devAAA1"}).ok && fbCalls.some(c=>/\/kdev\/k_\w+\/devAAA1\.json/.test(c.u) && c.m === "delete"), "선생님 기기 내보내기 → /kdev 지움");
@@ -110,13 +113,13 @@ ok(post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:ds2}).err === "gone",
 // 비밀번호
 ok(T("acctPw", {uid:toto.uid, pw:"111111"}).err === "badpw" && T("acctPw", {uid:toto.uid, pw:"123456"}).err === "badpw", "쉬운 비밀번호 막기");
 ok(T("acctPw", {uid:toto.uid, pw:"482913"}).ok, "새 비밀번호");
-ok(post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7"}).err === "pw" && post({type:"acctLogin", id:"toto", pw:"482913", dev:"kidPhone7"}).tok, "새 비밀번호로만 들어감");
+ok(post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7", ds:dsK}).err === "pw" && (r = post({type:"acctLogin", id:"toto", pw:"482913", dev:"kidPhone7", ds:dsK})).tok, "새 비밀번호로만 들어감"); dsK = r.ds;
 ok(T("acctList").list.find(x=>x.id === "toto").pk === "바꿈", "목록 = 바꿈 (값은 안 보임)");
-ok(T("acctPw", {uid:toto.uid, birth:1}).ok && post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7"}).tok, "생일로 되돌리기 (선생님이 생일을 다시 안 넣어도)");
+ok(T("acctPw", {uid:toto.uid, birth:1}).ok && (r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"kidPhone7", ds:dsK})).tok, "생일로 되돌리기 (선생님이 생일을 다시 안 넣어도)"); dsK = r.ds;
 // 아이디·이름
 ok(T("acctEdit", {uid:toto.uid, id:"byul"}).err === "dupid", "같은 아이디로 못 바꿈");
-ok(T("acctEdit", {uid:toto.uid, id:"totoa"}).ok && post({type:"acctLogin", id:"totoa", pw:"150309", dev:"kidPhone7"}).tok, "아이디 바꾸기 → 새 아이디로 로그인");
-r = post({type:"acctLogin", id:"totoa", pw:"150309", dev:"kidPhone7"}); const ds7 = r.ds;
+ok(T("acctEdit", {uid:toto.uid, id:"totoa"}).ok && (r = post({type:"acctLogin", id:"totoa", pw:"150309", dev:"kidPhone7", ds:dsK})).tok, "아이디 바꾸기 → 새 아이디로 로그인"); dsK = r.ds;
+r = post({type:"acctLogin", id:"totoa", pw:"150309", dev:"kidPhone7", ds:dsK}); const ds7 = r.ds;
 ok(post({type:"acctName", uid:toto.uid, dev:"kidPhone7", ds:ds7, name:"별사탕"}).err === "dup", "아이 이름 바꾸기: 같은 반에 있는 이름 = 막힘");
 ok(post({type:"acctName", uid:toto.uid, dev:"kidPhone7", ds:ds7, name:"선생님"}).err === "bad", "선생님 같은 이름 막힘");
 r = post({type:"acctName", uid:toto.uid, dev:"kidPhone7", ds:ds7, name:"토토로"}); ok(r.ok && r.n === "토토로" && T("acctList").list.find(x=>x.uid === toto.uid).n === "토토로", "다른 이름 = 됨 (계정에 적힘)");
@@ -129,7 +132,7 @@ ok(T("acctMake", {list:[{rid:"r10", n:"토토로", t:"사자반", id:"totoz", bd
 // 모르는 아이디 여러 번
 for (let k = 0; k < 60; k++) post({type:"acctLogin", id:"zzz" + "abcdefghij"[k % 10], pw:"123456", dev:"evil0001"});
 ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11"}).err === "wait", "모르는 아이디 10분에 60번 → 잠깐 막기");
-NOW += 601000; ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11"}).tok, "10분 뒤 다시");
+NOW += 601000; ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11", ds:dsP}).tok, "10분 뒤 다시");
 ok(post({type:"check", tk:"TK"}).v >= 27, "서버 v27 이상");
 // (v27b) Firebase 쓰기가 안 되면 「됐어요」라고 하지 않음
 r = T("acctList"); ok(r.fb && r.fb.sec === true && r.fb.code === 200 && r.fb.on === true && !("FB_SECRET" in r.fb) && JSON.stringify(r).indexOf("SECRET123") < 0, "선생님 목록 = Firebase 열쇠 있음·켜짐 (열쇠 값은 안 보냄)");

@@ -94,7 +94,7 @@ function stNow(){ if(BASE) return "town"; const on=id=>{ const e=$(id); return !
   if(on("scRaid")) return "class";
   try{ if((typeof G!=="undefined" && G.running) || on("scVs") || on("scVsOver") || on("scOver") || on("scPause")) return "run"; }catch(e){}
   return on("scStudy") ? "d30" : "home"; }
-async function onPut(force){ if(document.hidden || !can()) return; const a=acct(), s=stNow(), now=Date.now(); if(!force && s===ON.last && now-ON.at<60000) return;
+async function onPut(force){ if(document.hidden || !can()) return; try{ if(window.HY_TAB && HY_TAB.off()) return; }catch(e){}   /* (v751) 쉬는 탭은 친구 상태를 안 씀 */ const a=acct(), s=stNow(), now=Date.now(); if(!force && s===ON.last && now-ON.at<60000) return;
   ON.last=s; ON.at=now; const x=teamNow(a.t)||{}, v={n:nm(a.n), s, at:now, f:myFace()}; if(x.n) v.tn=String(x.n).slice(0,12);
   const r=await fb("/kchat/on/"+a.uid, "PUT", v); if(!r.ok) ON.at=now-45000; }   /* 못 쓰면 15초 뒤 다시 */
 function onGone(){ const a=acct(); if(!a || !ON.last) return; ON.last=""; ON.at=0; try{ fetch(FBU+"/kchat/on/"+a.uid+"/at.json?auth="+encodeURIComponent(a.tok), {method:"PUT", body:"0", keepalive:true, headers:{"Content-Type":"application/json"}}).catch(()=>{}); }catch(e){} }
