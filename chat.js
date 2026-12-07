@@ -85,7 +85,7 @@ function need(){ if((S.open || S.W.length) && can()) listen(); else stopListen()
 /* 안 읽은 수 — 닫혀 있을 때 30초마다 마지막 글 10개만 (첫 화면이 보일 때만) */
 function count(){ const a=acct(); if(!a){ S.un=0; badge(); return; } const k=S.open ? "" : seen(), H=hidden();
   S.un=S.open ? 0 : Object.keys(S.msgs).filter(id=>id>k && S.msgs[id] && S.msgs[id].u!==a.uid && !H[S.msgs[id].u]).length; badge(); }
-async function peek(){ if(S.open || S.W.length || document.hidden || !can()) return; const hb=$("hycBtn"); if(!hb || !hb.offsetParent) return;   /* (v751) 💬 단추가 보일 때(첫 화면)만 — Daily 30·달리기 중엔 안 읽음 */ newDay(); const r=await fb("/kchat/a/"+S.day, "GET", null, Q+"10"); if(r.ok){ const d=r.v||{}; Object.keys(d).forEach(k=>{ if(d[k]) S.msgs[k]=d[k]; }); count(); } }
+async function peek(){ if(S.open || S.W.length || document.hidden || !can()) return; const hb=$("hycBtn"); if(!(hb && hb.offsetParent) && !S.sp) return;   /* (v751) 💬 단추가 보일 때(첫 화면 캡슐 · 쉬는 화면 단추 · Daily 30 지도 칩)만 — 달리기·문제 푸는 중엔 안 읽음 */ newDay(); const r=await fb("/kchat/a/"+S.day, "GET", null, Q+"10"); if(r.ok){ const d=r.v||{}; Object.keys(d).forEach(k=>{ if(d[k]) S.msgs[k]=d[k]; }); count(); preview(); } }
 
 /* ── (v751) 👫 친구 상태 — 사용자: 「아이들이 무슨 상태인지 체크도 · 온라인-데일리30중 · 마이타운중」 → 시안 A(얼굴 줄) ── */
 const ON_ST={town:["🏝","My Town","#3fd28a"], d30:["📚","Daily 30","#ffb84a"], run:["🏃","달리기","#5ab8ff"], class:["🎮","수업 게임","#ff7ab6"], home:["🏠","쉬는 중","#b9aee0"]}, ON_ORD=["town","d30","run","class","home"], ON_TTL=150000;
@@ -199,6 +199,19 @@ const CSS=`
 #hyc .pc small{font-size:10.5px;color:var(--c);font-weight:900;white-space:nowrap}
 #hyc .m .n em{font-style:normal;font-size:11px;font-weight:900;margin-left:5px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08)}
 #scSetup .townTag.hycTown{background:#d9ffe9;color:#0d5a32}
+#hycFab{position:fixed;left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:7;width:58px;height:58px;border-radius:50%;border:3px solid #ffe58a;background:linear-gradient(180deg,#6a52c4,#2c2062);display:grid;place-items:center;font-size:27px;padding:0;box-shadow:0 4px 0 #1a1238,0 6px 18px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hycFab:active{transform:translateY(2px)}
+#hycFab .bd,#hycChip .bd{position:absolute;top:-6px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#ff3b5c;color:#fff;font:900 12px/21px "Pretendard",sans-serif;box-shadow:0 0 0 2px #1a1238}
+#hycFab .bd[hidden],#hycChip .bd[hidden]{display:none}
+#sbChips #hycChip{margin-left:auto;position:relative;display:inline-flex;align-items:center;gap:4px;border:2px solid #ffe58a;background:linear-gradient(180deg,#6a52c4,#2c2062);color:#fff3c4;font-weight:900;box-shadow:0 2px 0 #1a1238;cursor:pointer}
+#sbChips #hycChip .bd{position:static;box-shadow:none;margin-left:2px}
+#hycTip{position:fixed;z-index:7;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 28px));padding:7px 12px 7px 7px;background:#f4f0ff;color:#231a3a;box-shadow:0 6px 18px rgba(0,0,0,.45);font:600 14.5px/1.3 "Pretendard","Noto Sans KR",sans-serif;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#hycTip.tF{border-radius:18px 18px 18px 4px}#hycTip.tC{z-index:9;border-radius:18px 4px 18px 18px;transform:translateY(-6px)}   /* Daily 30 화면(scStudy)은 z 8 */
+#hycTip.on{opacity:1;transform:none}
+#hycTip i{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #8f7be0;background-color:#3d6db3}
+#hycTip div{min-width:0}#hycTip b{display:block;font-size:12px;color:#7a5bd8;font-weight:900}
+#hycTip span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#hycTip{transition:none;transform:none}}
 #hycBtn{position:relative;width:42px;height:42px;border-radius:50%;border:2px solid #ffe58a;background:linear-gradient(180deg,#6a52c4,#2c2062);display:grid;place-items:center;font-size:21px;box-shadow:0 2px 0 #1a1238;padding:0;flex:none;cursor:pointer}
 #hycBtn .bd{position:absolute;top:-6px;right:-8px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff3b5c;color:#fff;font:900 11.5px/19px "Pretendard",sans-serif;box-shadow:0 0 0 2px #1a1238}
 #hycBtn .bd[hidden]{display:none}
@@ -256,14 +269,42 @@ function paint(){ const d=$("hyc"); if(!d) return; const a=acct(); if(!a) return
 function open(){ if(!can()){ const a=acct(); toast(a ? "💬 채팅은 초등·중등 친구들이 해요" : "🔑 로그인하면 친구들과 채팅해요"); return false; }
   const d=build(); S.open=true; newDay(); d.classList.add("on"); d.classList.toggle("pro", !jget("hyeng_chat_ok", 0)); paint(); draw(true); need(); count();
   paintOn(); onPut(); onGet().then(()=>{ paintOn(); draw(); }); clearInterval(S.ot); S.ot=setInterval(()=>{ if(!S.open || document.hidden) return; onGet().then(()=>{ paintOn(); draw(); }); }, 15000);
-  try{ if(window.Pop && Pop.close) Pop.close(); }catch(e){} tone(660,.06); return true; }
-function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); S.open=false; clearInterval(S.ot); S.ot=0; S.pend=null; need(); count(); }
+  try{ if(window.Pop && Pop.close) Pop.close(); }catch(e){} tone(660,.06); tipOff(); place(); return true; }
+function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
+
+/* ── (v751) 💬 첫 화면 밖에서도 — 사용자: 「채팅이 나가야만 보이면 너무 메인 화면만 보는 거 아닐까?」 · 「달리기랑 데일리30 하는 중엔 못 하게 · 데일리30 스테이지 선택 창에서 나오면 좋겠는데 위치가 거기만 다른 곳」
+   쉬는 화면(무엇을 할까요? · 랭킹 · 달리기 결과) = 왼쪽 아래 떠 있는 💬(#hycFab · My Town 「말하기」와 같은 쪽) · Daily 30 지도(스테이지 고르기) = 위 칩 줄 오른쪽 「💬 채팅」(#hycChip)
+   없음 = 첫 화면(캡슐 💬) · 달리는 중 · 멈춤 · Daily 30 문제 푸는 중 · 수업 게임 · 2인 대결 · 창·시트가 덮을 때 · My Town(자기 단추)
+   새 말 = 4초 미리보기(#hycTip · 누를 수 없음 — 밑의 단추를 가리지 않게) · 빨간 수는 숨어 있는 동안 안 읽고 나오면 바로 다시 셈 */
+function spot(){ if(BASE || !can()) return ""; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
+  if(on("scStart") || on("scRaid") || on("scVs") || on("scVsOver") || on("scPause") || S.open) return "";
+  try{ if(typeof G!=="undefined" && G.running) return ""; }catch(e){}
+  if(document.querySelector(".sheet.on, .modal.on, #acctUI.on, #acIdle")) return "";
+  if(on("scStudy")){ const L=$("stLesson"), C=$("sbChips"); return (!L || L.style.display==="none") && C && C.offsetParent ? "chip" : ""; }
+  return (on("scSetup") || on("scRank") || on("scOver")) ? "fab" : ""; }
+function place(){ const k=spot(); let f=$("hycFab"), c=$("hycChip");
+  if(k!=="fab" && f) f.remove(); if(k!=="chip" && c) c.remove(); if(!k){ tipOff(); S.sp=""; return; } css();
+  if(k==="fab"){ if(!f){ f=document.createElement("button"); f.id="hycFab"; f.type="button"; f.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; f.addEventListener("click", e=>{ e.stopPropagation(); open(); }); document.body.appendChild(f); }
+    let lift=0; const R=document.querySelector("#scOver.on .resBar"); if(R && R.offsetParent){ const r=R.getBoundingClientRect(); if(r.left<86 && r.bottom>innerHeight-90) lift=Math.max(0, innerHeight-r.top+10-18); }
+    f.style.bottom=lift ? "calc(env(safe-area-inset-bottom,0px) + "+(18+lift)+"px)" : ""; }
+  if(k==="chip"){ const C=$("sbChips"); if(!c || c.parentNode!==C){ if(c) c.remove(); c=document.createElement("button"); c.id="hycChip"; c.type="button"; c.className="sbChip"; c.innerHTML='💬 채팅<b class="bd" hidden>0</b>'; c.addEventListener("click", e=>{ e.stopPropagation(); open(); }); C.appendChild(c); } }
+  const was=S.sp; S.sp=k; if(!was) peek(); badge(); }
+function tipOff(){ const t=$("hycTip"); if(t) t.classList.remove("on"); }
+function tip(v){ const k=S.sp, b=k==="fab" ? $("hycFab") : k==="chip" ? $("hycChip") : null; if(!b || !v) return; css(); let t=$("hycTip"); if(!t){ t=document.createElement("div"); t.id="hycTip"; t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
+  const o=onOf(v.u), s=o ? ON_ST[o.s] : null; t.innerHTML='<i style="'+face(v.f)+'"></i><div><b>'+esc(nm(v.n))+(s ? ' · '+s[0]+' '+s[1] : '')+'</b><span>'+esc(v.m)+'</span></div>';
+  const r=b.getBoundingClientRect(); t.className=k==='fab' ? 'tF' : 'tC'; t.style.left=t.style.right=t.style.top=t.style.bottom="";
+  if(k==="fab"){ t.style.left=Math.max(12, r.left)+"px"; t.style.bottom=(innerHeight-r.top+10)+"px"; } else { t.style.right=Math.max(12, innerWidth-r.right)+"px"; t.style.top=(r.bottom+8)+"px"; }
+  requestAnimationFrame(()=>t.classList.add("on")); clearTimeout(S.tt); S.tt=setTimeout(tipOff, 4000); tone(990,.05); }
+/* 새 말 미리보기 — 안 읽은 것 중 가장 새것 · 5분 안 · 한 번만 (켤 때 이미 있던 말은 안 띄움) */
+function preview(){ if(!S.sp) return; const a=acct(); if(!a) return; const H=hidden(), k=seen(), now=Date.now();
+  const ids=Object.keys(S.msgs).sort().filter(id=>id>k && S.msgs[id] && S.msgs[id].u!==a.uid && !H[S.msgs[id].u]); const last=ids[ids.length-1];
+  if(S.pv===undefined){ S.pv=last||""; return; } if(!last || last<=S.pv) return; S.pv=last; const v=S.msgs[last]; if(now-(+v.at||0)<5*60000) tip(v); }
 
 /* ── 첫 화면 왼쪽 위 캡슐 단추 (acct.js Chip 이 부름) ── */
 function mount(w){ let b=$("hycBtn"); if(!w || !can()){ if(b) b.remove(); const a=w && acct(); if(a && a.t && !teamNow(a.t) && !S.tg){ S.tg=1; teamGet(a.t).then(()=>{ S.tg=0; if(can() && w.isConnected) mount(w); }); } return; } css();
   if(!b){ b=document.createElement("button"); b.id="hycBtn"; b.type="button"; b.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; b.addEventListener("click", e=>{ e.stopPropagation(); open(); }); }
   if(b.parentNode!==w) w.appendChild(b); badge(); }
-function badge(){ const b=$("hycBtn"); if(!b) return; const n=S.un, el=b.querySelector(".bd"); el.hidden=!n; el.textContent=n>9 ? "9+" : String(n); b.classList.toggle("ngt", night());
+function badge(){ const n=S.un; ["hycFab","hycChip"].forEach(id=>{ const x=$(id), e=x && x.querySelector(".bd"); if(e){ e.hidden=!n; e.textContent=n>9 ? "9+" : String(n); } }); const b=$("hycBtn"); if(!b) return; const el=b.querySelector(".bd"); el.hidden=!n; el.textContent=n>9 ? "9+" : String(n); b.classList.toggle("ngt", night());
   b.setAttribute("aria-label", "학원 친구들 채팅"+(n?" · 안 읽은 말 "+n+"개":"")+(night()?" · 밤에는 쉬어요":"")); }
 
 /* 마을(My Town) — 마을에 있는 동안 듣고 새 글마다 cb(v, id) (말풍선 · 아래 띠) */
@@ -273,11 +314,12 @@ function unwatch(cb){ S.W=S.W.filter(f=>f!==cb); need(); }
 /* 켤 때: 반 정보 받아 두기(유치부인지) → 단추 · 30초마다 안 읽은 수 */
 async function boot(){ const a=acct(); await padCfg(); if(a && a.t) await teamGet(a.t); try{ const w=$("topPl"); if(w) mount(w); }catch(e){} peek();
   clearInterval(S.ut); S.ut=setInterval(()=>{ try{ const w=$("topPl"); if(w) mount(w); }catch(e){} peek(); badge(); }, 30000);
+  clearInterval(S.plt); S.plt=setInterval(()=>{ if(!document.hidden) place(); }, 1000); place();
   onPut(true); clearInterval(S.wt); S.wt=setInterval(()=>{ onPut(); townTag(); }, 15000);
   clearInterval(S.pct); S.pct=setInterval(()=>{ if(isPad()) padCfg().then(()=>{ try{ const w=$("topPl"); if(w) mount(w); }catch(e){} }); }, 5*60000); }
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ peek(); onPut(true); } else onGone(); });
 window.addEventListener("pagehide", onGone);
 document.addEventListener("click", e=>{ if(e.target && e.target.closest && e.target.closest("#btnGo, #btnBack")) setTimeout(()=>{ onPut(); townTag(); }, 400); }, true);
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ()=>setTimeout(boot, 900)); else setTimeout(boot, 900);
-window.HYCHAT={can, kinder, open, close, isOpen:()=>S.open, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg};
+window.HYCHAT={can, kinder, open, close, isOpen:()=>S.open, spot, place, preview, peek, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg};
 })();
