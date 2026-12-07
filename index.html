@@ -23495,17 +23495,25 @@ const Gift = {
   async recv(){ if(TEST_STAGE) return 0; let me=null; try{ me=Kid.me(); if(Kid.guest() || (Kid.shared() && !Kid.ownerMode())) return 0; if(Kid.teacher() && !me.teacher) return 0; }catch(e){ return 0; } if(!me || !me.id) return 0;
     let all=null; try{ await FB.ready(); all=await FB.get("/hy/gift/"+this.sid(me.id)); }catch(e){ return 0; } if(!all || typeof all!=="object") return 0;
     let done={}; try{ done=JSON.parse(localStorage.getItem(this.DONE))||{}; }catch(e){}
-    const S={g:0, i:0, st:0, dx:0, from:{}};
-    Object.keys(all).forEach(k=>{ const v=all[k]; if(!v || typeof v!=="object") return; if(!done[k]){ done[k]=Date.now();
-        /* (v722) 보안 점검: 선물 칸은 아직 누구나 쓸 수 있어서(v723 에서 막음) 한 번에 받는 양을 줄임 — 한 개 💎1000 · 점수 1만(💎500) · 한 번에 모두 💎2000 까지 */
-        const room=Math.max(0, 2000-S.g);
-        if(v.g>0 && room){ const g=Math.min(1000, room, v.g|0); Wallet.addGems(g, "🎁 수업 보석 ("+String(v.from||"공용 패드").slice(0,14)+")"); S.g+=g; }
-        if(v.p>0 && S.g<2000) S.g+=Wallet.addPts(Math.min(10000, (2000-S.g)*GEM.PER, v.p|0));
-        if(v.i) String(v.i).split(",").forEach(id=>{ if(id && !Wallet.owns(id)){ Wallet.give(id); S.i++; } });
-        if(v.st){ try{ const o=JSON.parse(v.st); Object.keys(o).forEach(kk=>{ const a=kk.split("|"), n=+a[1]; if(!a[0] || !(n>0)) return; if((o[kk]|0)>Study.lv(a[0],n)){ Study.setLv(a[0],n,Math.min(4,o[kk]|0)); S.st++; } }); }catch(e){} }
-        if(v.dx) String(v.dx).split(",").forEach(en=>{ if(en && Dex.add(en, true)) S.dx++; });
-        if(v.from) S.from[String(v.from).slice(0,14)]=1; }
-      try{ FB.set("/hy/gift/"+this.sid(me.id)+"/"+k, null); }catch(e){} });
+    const S={g:0, i:0, st:0, dx:0, from:{}}, sid=this.sid(me.id);
+    /* (v751) 💎 한 번에 받는 양(💎2000)을 넘는 것은 버리지 않고 서버에 남겨 다음에 (1분마다) — 예전엔 넘친 것까지 지워서
+       공용 패드로만 오래 한 아이가 계정으로 처음 받을 때 💎 가 사라질 수 있었음 (사용자 12-07 「보석 옮겨지는 거 꼼꼼히」)
+       남는 게 있으면: 남은 몫을 정해진 새 칸(<id>_r)에 먼저 쓰고(규칙: 한 칸 💎500 · 점수 1만 이하) → 된 뒤에만 받고 원래 칸 지움 · 못 쓰면 아무것도 안 받고 그대로 둠
+       (못 쓴 것이 나중에 FB 재전송으로 들어가도 칸 이름이 같아 덮어쓸 뿐 = 두 번 받기 없음) */
+    for(const k of Object.keys(all)){ const v=all[k]; if(!v || typeof v!=="object") continue; const path="/hy/gift/"+sid+"/"+k;
+      if(done[k]){ try{ FB.set(path, null); }catch(e){} continue; }
+      const room=Math.max(0, 2000-S.g); if(v.g>0 && !room) continue;   /* 이번 몫이 찼음 → 손대지 않고 다음에 */
+      const g=v.g>0 ? Math.min(1000, room, v.g|0) : 0, r2=Math.max(0, room-g), pp=v.p>0 ? Math.min(10000, r2*GEM.PER, v.p|0) : 0;
+      let left=null; if((v.g|0)>g) left={g:(v.g|0)-g}; if((v.p|0)>pp) left=Object.assign(left||{}, {p:(v.p|0)-pp});
+      if(left){ let w=false; try{ w=await FB.set(path+"_r", Object.assign({at:+v.at||Date.now(), from:String(v.from||"").slice(0,20), n:String(v.n||"").slice(0,12)}, left)); }catch(e){ w=false; } if(w===false) continue; }
+      done[k]=Date.now();
+      if(g){ Wallet.addGems(g, "🎁 수업 보석 ("+String(v.from||"공용 패드").slice(0,14)+")"); S.g+=g; }
+      if(pp>0) S.g+=Wallet.addPts(pp);
+      if(v.i) String(v.i).split(",").forEach(id=>{ if(id && !Wallet.owns(id)){ Wallet.give(id); S.i++; } });
+      if(v.st){ try{ const o=JSON.parse(v.st); Object.keys(o).forEach(kk=>{ const a=kk.split("|"), n=+a[1]; if(!a[0] || !(n>0)) return; if((o[kk]|0)>Study.lv(a[0],n)){ Study.setLv(a[0],n,Math.min(4,o[kk]|0)); S.st++; } }); }catch(e){} }
+      if(v.dx) String(v.dx).split(",").forEach(en=>{ if(en && Dex.add(en, true)) S.dx++; });
+      if(v.from) S.from[String(v.from).slice(0,14)]=1;
+      try{ FB.set(path, null); }catch(e){} }
     const nd={}; Object.keys(done).sort((a,b)=>done[b]-done[a]).slice(0,300).forEach(k=>nd[k]=done[k]); try{ localStorage.setItem(this.DONE, JSON.stringify(nd)); }catch(e){}
     if(S.g||S.i||S.st||S.dx) this.show(S); return S.g; },
   show(S){ const el=$("actNote"); if(!el) return; const L=[];

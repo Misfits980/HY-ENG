@@ -410,6 +410,8 @@ const Acct = {
     const mv=await this.moveIn(a, srv, sEmpty); if(mv && mv.applied) return mv;
     /* (v749) 🏫 학원 패드에 앞 친구 기록이 남아 있으면(나가기가 끊김) 묻지 않고 선생님께 맡김 — 패드 기록은 이 아이 것이 아님 */
     if(padOf() && !this.empty()){ if(!(await this.park("pad"))){ this.parkFail(); return {err:"park"}; } HYSYNC.wipe(); }
+    /* (v751) 계정도 이 기기도 비었으면 예전 ☁️ 백업(/hy/acct/<명단 번호> · 계정 전 자기 기기가 3분마다 올리던 것)으로 시작 — 기기를 잃었거나 새 기기로 처음 로그인한 아이 */
+    const ci=await this.cloudIn(a, srv, sEmpty); if(ci && (ci.applied || ci.err)) return ci;
     const lEmpty=this.empty();
     if(lEmpty){ if(srv){ this.apply(srv, "load"); return {applied:1}; } const r=await this.put(1); return r.ok ? {ok:1} : {err:r.err}; }
     if(auto && !srv){ const r=await this.put(1); return r.ok ? {ok:1, auto:1} : {err:r.err}; }   /* (v744 · C8) 로그인 뒤 이 기기로 해 온 것 · 서버는 비어 있음 → 묻지 않고 올림 (「인터넷이 되면 저절로 해요」) */
@@ -440,6 +442,18 @@ const Acct = {
       done(); try{ sessionStorage.setItem("hyeng_acct_why", "pad"); }catch(e){} setTimeout(()=>location.reload(), 400); return {applied:1}; }
     const t=JSON.stringify(data), body=Object.assign(HYSYNC.body(a, {data, h:HYSYNC.hash(t)}, 0, msm), {why:"pad", from:String(d.from||"").slice(0,20)});
     const pk=await this.fb("/kacct/"+a.uid+"/park/pad_"+Date.now().toString(36), "PUT", body); if(pk.ok) done(); return null; },
+  /* (v751) 예전 ☁️ 백업으로 시작 — 계정·기기 둘 다 비었을 때만(잃을 것 없음) · 백업도 비었으면 안 함 */
+  async cloudIn(a, srv, sEmpty){ if(!sEmpty || !this.empty() || !a || !a.rid) return null; let d=null; try{ d=await Cloud.get(a.rid); }catch(e){ return null; } if(!d || !d.d) return null;
+    const sm=d.sm||{}; if(d.sm && !(sm.g|0) && !(sm.e|0) && !(sm.st|0) && !(sm.dx|0)) return null;
+    let data=null; try{ data=Move.unpack(a.rid, (JSON.parse(d.d)||{}).data||{}); }catch(e){ return null; } if(!data || !Object.keys(data).length) return null;
+    HYSYNC.write(data); this.bind(a); const r=await this.put(((srv && srv.rev)|0)+1); if(!r.ok){ HYSYNC.wipe(); return {err:r.err||"put"}; }
+    try{ sessionStorage.setItem("hyeng_acct_why", "cloud"); }catch(e){} setTimeout(()=>location.reload(), 400); return {applied:1}; },
+  /* (v751) 🏫 다 했어요인데 서버가 이 기기를 막음(저장 못 함) — 패드는 비워야 하니 그 아이 기록을 공개 맡김 칸(/hy/move/<명단 번호>)에 두고 감
+     → 그 아이가 다음에 로그인하면 moveIn 이 계정이 비었으면 그걸로 · 아니면 📦 선생님 맡김(why pad) · 아직 안 가져간 다른 맡김이 있으면 덮지 않음 */
+  async stash(a){ if(!a || !a.rid || this.empty()) return false; let sid=""; try{ sid=Gift.sid(a.rid); }catch(e){ return false; }
+    try{ await FB.ready(); const cur=await FB.get("/hy/move/"+sid); if(cur && cur.d && !cur.done) return false; const P=padOf();
+      const data=HYSYNC.pack(), body={at:Date.now(), from:"🏫 "+String((P && P.n) || "학원 패드").slice(0,18), n:String(a.n||"").slice(0,12), v:GAME_VER, d:JSON.stringify({hyeng:GAME_VER, data})};
+      const r=await FB.set("/hy/move/"+sid, body); return r!==false; }catch(e){ return false; } },
   /* 로그인 · 승인 기다림 */
   async login(id, pw){ const P=padOf(), o={type:"acctLogin", id, pw, dev:Online.dev(), n:devName()}; if(P) o.pad=P.ps;   /* (v749) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
     const r=await this.call(o); if(r && r.ok && r.tok) this.won(r); return r; },
@@ -455,12 +469,13 @@ const Acct = {
   /* (v749) 🚪 다 했어요 (학원 패드) — 서버에 저장 ✅ 확인 → 이 아이 기기 목록에서 패드 빼기 → 패드 비우기 · 저장이 안 되면 나가지 않음 */
   async padOut(auto){ if(!this.on()) return {ok:1}; const a=this.get();
     const ok=await this.save(true); if(!ok && this.on() && this.bad!==2) return {err:"save"};
+    let st=false; if(!ok){ st=this.stP ? await this.stP : await this.stash(a); }   /* (v751) 저장 못 하고 나가는 경우(서버가 막음 · 선생님이 기기를 뺌) = 기록을 /hy/move 에 맡겨 두고 · 못 맡기면 패드에 둠(다음 로그인 때 📦) */
     if(this.on()){ try{ await this.call({type:"acctOut", uid:a.uid, dev:a.dk, ds:a.ds}); }catch(e){} }
     this.forget(a.id); const s=this.sum();
     try{ const c=jget(PADL,null), f=CH.indexOf(myChar()), x=c && (c.list||[]).find(y=>y.id===a.id); if(x && f>=0 && x.f!==f){ x.f=f; jset(PADL, c); } }catch(e){}   /* 얼굴 목록에도 바로 내 캐릭터 */
-    HYSYNC.wipe(); ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}
+    if(ok || st) HYSYNC.wipe(); ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}
     try{ sessionStorage.setItem("hyeng_acct_bye", JSON.stringify({n:a.n, c:myChar(), g:s.g|0, st:s.st|0, auto:auto?1:0})); }catch(e){}
-    return {ok:1}; },
+    this.stP=null; return {ok:1, kept:ok ? 0 : st ? 1 : 2}; },   /* kept 1 = 선생님 맡김 칸에 · 2 = 패드에 둠 */
   won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); if(padOf()) setTimeout(()=>{ try{ Idle.start(); }catch(e){} }, 0); },
   wait(id, pid){ return this.call({type:"acctWait", id, pid}); },
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
@@ -471,7 +486,8 @@ const Acct = {
     HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 · 계정 칸만 지움 */
     ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });   /* (v744) 선생님 조치 처리 표시도 계정 것 */ try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게
     setTimeout(()=>location.reload(), 300); return {ok:1}; },
-  kicked(msg){ const a=this.get(); jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast(msg || ("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요")); }catch(e){}
+  kicked(msg){ const a=this.get(); if(padOf() && a && !this.stP){ this.stP=this.stash(a).then(ok=>{ if(ok){ try{ HYSYNC.wipe(); }catch(e){} } return ok; }); }   /* (v751) 🏫 학원 패드 = 그 아이 기록을 /hy/move 에 맡기고 비움 (다음 아이 계정 📦 에 잘못 들어가지 않게) · 못 맡기면 예전처럼 둠 */
+    jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast(msg || ("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요")); }catch(e){}
     /* (v745 · 1차 점검 C15) 새로 켜지 않아도 바로 게스트로 — 첫 화면이면 로그인 화면 · 하는 중이면 첫 화면에 돌아올 때 */
     try{ this.acon=true; this.bad=0; Pop.close(); Lock.set(true); Chip.draw(); if(this.home()) UI.open(padOf() ? "pad" : this.list().length ? "who" : "home"); else this.kickUI=1; }catch(e){} },
   /* (v745 · C15) 로그아웃하려는데 서버가 이 기기를 뺐음(gone) · 계속 막음(deny) — 올릴 수 없으니 기록은 이 기기에 두고 로그아웃 (다음 아이는 「이 기기 기록 맞아요?」로 가름) */
@@ -666,7 +682,7 @@ const UI={
   /* (v749) 👋 다 했어요 화면 — 저장 → 패드 비우기 → 3초 뒤 다음 친구 (저장이 안 되면 나가지 않음) */
   async bye(auto){ const a=Acct.get(); if(!a) return; this.open("bye"); $$("acByeFace").setAttribute("style", face(myChar())); $$("acByeT").textContent=(auto?"⏰ ":"👋 ")+a.n+", 잘 했어요!";
     const s=Acct.sum(); $$("acByeS").innerHTML='<span>💎 '+(s.g|0).toLocaleString()+'</span><span>⭐ Stage '+(s.st|0)+'</span><span>📖 '+(s.dx|0)+'</span>'; $$("acByeB").style.display="none"; $$("acByeH").textContent="☁️ 저장하는 중…";
-    const r=await Acct.padOut(auto); if(r && r.ok){ $$("acByeH").textContent="☁️ 저장했어요 ✅ · 3초 뒤에 다음 친구"; [784,988,1175].forEach((f,i)=>this.T.push(setTimeout(()=>tone(f,.3,"triangle",.05), i*110))); this.T.push(setTimeout(()=>location.reload(), 3000)); return; }
+    const r=await Acct.padOut(auto); if(r && r.ok){ $$("acByeH").textContent=r.kept ? "📦 선생님께 맡겨 뒀어요 · 3초 뒤에 다음 친구" : "☁️ 저장했어요 ✅ · 3초 뒤에 다음 친구"; [784,988,1175].forEach((f,i)=>this.T.push(setTimeout(()=>tone(f,.3,"triangle",.05), i*110))); this.T.push(setTimeout(()=>location.reload(), 3000)); return; }
     $$("acByeH").textContent="⚠️ 저장이 안 돼서 아직 안 나갔어요 — 인터넷을 확인해요"; $$("acByeB").style.display=""; },
   drawWho(){ const L=Acct.list(); $$("acPpl").innerHTML=L.map(x=>'<button type="button" data-who="'+esc(x.id)+'"><i style="'+face(x.c)+'"></i><b>'+esc(x.n)+'</b><small>'+esc(x.id)+'</small></button>').join(""); },
   drawId(){ const v=this.idv; $$("acIdT").style.fontSize=(v.length>8 ? Math.max(24, Math.round(40*8.5/v.length)) : 40)+"px";   /* (v742) 9~12글자는 판 안에 들어가게 줄임 */ $$("acIdT").innerHTML=(v ? v.split("").map((c,i)=>'<span class="acGt'+(i===v.length-1?' nw':'')+'">'+c+'</span>').join("") : '<span class="ph">toto</span>')+'<i class="caret"></i>'; $$("acIdNext").disabled=v.length<3; },
@@ -922,7 +938,7 @@ window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acc
 
 /* ───────────── 켜기 ───────────── */
 function start(){ try{ const why=sessionStorage.getItem("hyeng_acct_why"); if(why){ sessionStorage.removeItem("hyeng_acct_why"); const a=Acct.get();
-      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
+      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
       if(t) setTimeout(()=>{ try{ hyToast(t); }catch(e){} }, 1200); } }catch(e){}
   Lock.wrap(); if(location.hash==="#acctlock"){ try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(Acct.locked()) Lock.say("town"); }, 1400); }
   /* (v749) My Town 에서 10분 안 만져서 돌아옴 → 바로 「다 했어요」 */
