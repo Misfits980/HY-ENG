@@ -97,7 +97,9 @@ async def login(pg, acct_id="toto", bd="150309"):
         try: s = await ui(pg)
         except Exception: s = "nav"   # 새로 켜지는 중
         if s in ("wel", "mine", "wait"): break
-        if s == "" and await pg.evaluate("()=>!!Acct.on() && !!localStorage.getItem('hyeng_acct_sync')"): break   # 받아 와서 새로 켜짐
+        try: done = s == "" and await pg.evaluate("()=>typeof Acct!=='undefined' && !!Acct.on() && !!localStorage.getItem('hyeng_acct_sync')")
+        except Exception: done = False   # (v751) 새로 켜지는 순간(acct.js 가 아직 안 실림)엔 다음 바퀴
+        if done: break   # 받아 와서 새로 켜짐
         await pg.wait_for_timeout(400)
     if s == "wel":
         await pg.wait_for_timeout(600); await pg.click('#acctUI [data-s=wel] [data-go=done]'); await pg.wait_for_timeout(500)
