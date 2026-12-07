@@ -273,20 +273,19 @@ function open(){ if(!can()){ const a=acct(); toast(a ? "💬 채팅은 초등·�
 function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
 
 /* ── (v751) 💬 첫 화면 밖에서도 — 사용자: 「채팅이 나가야만 보이면 너무 메인 화면만 보는 거 아닐까?」 · 「달리기랑 데일리30 하는 중엔 못 하게 · 데일리30 스테이지 선택 창에서 나오면 좋겠는데 위치가 거기만 다른 곳」
-   쉬는 화면(무엇을 할까요? · 랭킹 · 달리기 결과) = 왼쪽 아래 떠 있는 💬(#hycFab · My Town 「말하기」와 같은 쪽) · Daily 30 지도(스테이지 고르기) = 위 칩 줄 오른쪽 「💬 채팅」(#hycChip)
-   없음 = 첫 화면(캡슐 💬) · 달리는 중 · 멈춤 · Daily 30 문제 푸는 중 · 수업 게임 · 2인 대결 · 창·시트가 덮을 때 · My Town(자기 단추)
+   (12-07 「결과 창은 두 개 다 치워야겠다」 → 달리기 결과엔 없음) 쉬는 화면(무엇을 할까요? · 랭킹) = 왼쪽 아래 떠 있는 💬(#hycFab · My Town 「말하기」와 같은 쪽) · Daily 30 지도(스테이지 고르기) = 위 칩 줄 오른쪽 「💬 채팅」(#hycChip)
+   없음 = 첫 화면(캡슐 💬) · 달리기 결과 · 달리는 중 · 멈춤 · Daily 30 문제 푸는 중 · 수업 게임 · 2인 대결 · 창·시트가 덮을 때 · My Town(자기 단추)
    새 말 = 4초 미리보기(#hycTip · 누를 수 없음 — 밑의 단추를 가리지 않게) · 빨간 수는 숨어 있는 동안 안 읽고 나오면 바로 다시 셈 */
 function spot(){ if(BASE || !can()) return ""; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
   if(on("scStart") || on("scRaid") || on("scVs") || on("scVsOver") || on("scPause") || S.open) return "";
   try{ if(typeof G!=="undefined" && G.running) return ""; }catch(e){}
   if(document.querySelector(".sheet.on, .modal.on, #acctUI.on, #acIdle")) return "";
   if(on("scStudy")){ const L=$("stLesson"), C=$("sbChips"); return (!L || L.style.display==="none") && C && C.offsetParent ? "chip" : ""; }
-  return (on("scSetup") || on("scRank") || on("scOver")) ? "fab" : ""; }
+  return (on("scSetup") || on("scRank")) ? "fab" : ""; }
 function place(){ const k=spot(); let f=$("hycFab"), c=$("hycChip");
   if(k!=="fab" && f) f.remove(); if(k!=="chip" && c) c.remove(); if(!k){ tipOff(); S.sp=""; return; } css();
   if(k==="fab"){ if(!f){ f=document.createElement("button"); f.id="hycFab"; f.type="button"; f.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; f.addEventListener("click", e=>{ e.stopPropagation(); open(); }); document.body.appendChild(f); }
-    let lift=0; const R=document.querySelector("#scOver.on .resBar"); if(R && R.offsetParent){ const r=R.getBoundingClientRect(); if(r.left<86 && r.bottom>innerHeight-90) lift=Math.max(0, innerHeight-r.top+10-18); }
-    f.style.bottom=lift ? "calc(env(safe-area-inset-bottom,0px) + "+(18+lift)+"px)" : ""; }
+  }
   if(k==="chip"){ const C=$("sbChips"); if(!c || c.parentNode!==C){ if(c) c.remove(); c=document.createElement("button"); c.id="hycChip"; c.type="button"; c.className="sbChip"; c.innerHTML='💬 채팅<b class="bd" hidden>0</b>'; c.addEventListener("click", e=>{ e.stopPropagation(); open(); }); C.appendChild(c); } }
   const was=S.sp; S.sp=k; if(!was) peek(); badge(); }
 function tipOff(){ const t=$("hycTip"); if(t) t.classList.remove("on"); }

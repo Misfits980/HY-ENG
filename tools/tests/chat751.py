@@ -8,7 +8,7 @@
    ⑥ 규칙 흉내: 남의 칸 못 씀 · 정해진 상태(s) 말고는 못 씀
    ⑦ 선생님 관리 → 👥 아이 계정 → 🏫 학원 패드 보기 → 💬 학원 패드에서 채팅 켜기/끄기 = /hy/acon/pc
    ⑧ 자판 A: 금테 판(모서리 수정·반짝이 없음) · 패드 키 사이 12px 이상 · 넘침 없음
-   ⑨ 첫 화면 밖 💬: 무엇을 할까요? = 왼쪽 아래 떠 있는 단추 · Daily 30 지도 = 위 칩 줄 「💬 채팅」 · 문제 푸는 중·달리는 중·첫 화면(캡슐) = 없음 · 누르면 채팅 창
+   ⑨ 첫 화면 밖 💬: 무엇을 할까요? = 왼쪽 아래 떠 있는 단추 · Daily 30 지도 = 위 칩 줄 「💬 채팅」 · 문제 푸는 중·달리는 중·달리기 결과·첫 화면(캡슐) = 없음 · 누르면 채팅 창
    ⑩ 쉬는 화면에서 친구가 새로 말하면 4초 미리보기(누를 수 없음) + 빨간 수"""
 import asyncio, sys, os, subprocess, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -99,6 +99,7 @@ async def main():
             ok(await A.evaluate("()=>{ HYCHAT.place(); return HYCHAT.spot()==='' && !document.getElementById('hycFab') && !!document.getElementById('hycBtn'); }"), "⑨ 첫 화면 = 캡슐 💬 만 (떠 있는 단추 없음)")
             await A.click("#btnGo"); await A.wait_for_timeout(900)
             ok(await A.evaluate("()=>{ G.running=true; HYCHAT.place(); const r=HYCHAT.spot()==='' && !document.getElementById('hycFab'); G.running=false; HYCHAT.place(); return r && !!document.getElementById('hycFab'); }"), "⑨ 달리는 중 = 💬 없음 → 끝나면 다시")
+            ok(await A.evaluate("()=>{ show('scOver'); HYCHAT.place(); const r=HYCHAT.spot()==='' && !document.getElementById('hycFab'); document.getElementById('scOver').classList.remove('on'); show('scSetup'); HYCHAT.place(); return r; }"), "⑨ 달리기 결과 = 💬 없음 (사용자: 결과 창은 치우기)")
             # ── ⑤ 숨기면 at=0 → 다시 ──
             await A.evaluate("()=>{ Object.defineProperty(document, 'hidden', {configurable:true, get:()=>true}); document.dispatchEvent(new Event('visibilitychange')); }"); await A.wait_for_timeout(800)
             ok((kon().get(ua) or {}).get("at") == 0, "⑤ 화면 숨기면 내 상태 at=0 (%s)" % (kon().get(ua) or {}).get("at"))
