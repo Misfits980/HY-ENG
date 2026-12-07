@@ -23723,8 +23723,11 @@ const HyBoss = {
   plainN(n){ return String(n==null?"":n).replace(/^👤\s*/,"").trim(); },
   /* 같은 이름 — 똑같거나, 예전에 시트 이름이 9글자에서 잘린 것(「패트와 매트(패」 = 「패트와 매트(패트)」) */
   sameN(a, b){ a=this.plainN(a).toLowerCase(); b=this.plainN(b).toLowerCase(); if(!a || !b) return false; if(a===b) return true; const s=a.length<b.length?a:b, l=a.length<b.length?b:a; return s.length>=8 && l.indexOf(s)===0; },
-  dupNoClass(){ const T=this.teams(), K=this.kids(), cls=Object.keys(K).filter(k=>T[K[k].t]);
-    return Object.keys(K).filter(k=>!T[K[k].t] && cls.some(c=>this.sameN(K[c].n, K[k].n))); },
+  /* (v751) 사용자(12-07) 「영어선생님은 나니까 그런 거고 이제 고쳐야지 · 보석 보낼 때랑 이런 곳에 아직 흔적처럼 남았어」 → 선생님 이름 줄(영어선생님 …)도 같은 「겹친 줄」로 봄
+     = 이름 고르기·반 대항·보석 보내기에서 안 보이고 👥 명단 「🧹 정리하기」에서 빠짐 (반이 있어도) */
+  staffKids(){ const K=this.kids(); return Object.keys(K).filter(k=>HY_STAFF_NAME.test(this.plainN(K[k].n))); },
+  dupNoClass(){ const T=this.teams(), K=this.kids(), cls=Object.keys(K).filter(k=>T[K[k].t] && !HY_STAFF_NAME.test(this.plainN(K[k].n)));
+    return Object.keys(K).filter(k=>HY_STAFF_NAME.test(this.plainN(K[k].n)) || (!T[K[k].t] && cls.some(c=>this.sameN(K[c].n, K[k].n)))); },
   nowT(){ const n=(this.R && this.R.now)||null; return n && n.t && this.teams()[n.t] && Date.now() < (n.until||0) ? n.t : null; },
   /* 이번 주 보스(B) · 지난주 보스(P) 계산 — 설정 /hy/boss {v:2, on, from(시작 월요일), team, split, max:{id:{t:체력}}, dead:{id:{t:{at,by}}}} */
   mk(i, wk, idOver){ const C=this.C, TS=C.test && C.test.wk===wk && (!idOver || /t\d*$/.test(idOver)), L=TS ? BOSS_TEST : BOSS_LINE[i%BOSS_LINE.length], round=Math.floor(i/BOSS_LINE.length), per=Math.round(L.per*(1+0.2*round)*(C.hpx>0 ? C.hpx : 1)), T=this.teams(), K=this.kids();   /* (v312) C.hpx = 선생님 체력 배율 */
@@ -29193,7 +29196,7 @@ const Admin = (function(){
       +'<div class="adNowB">'+Object.keys(T).map(t=>'<button class="mini'+(t===nt?' go':'')+'" data-ad="nowSet" data-t="'+esc(t)+'">'+esc((T[t].e||"")+" "+T[t].n)+'</button>').join('')+(nt?'<button class="mini warn" data-ad="nowOff">■ 수업 끝</button>':'')+'</div></section>' : '';
     /* (v365) 같은 아이가 두 번(👤 붙은 이름 · 반 없음에 같은 이름) → 맨 위 「🧹 정리하기」 · 반 없음 칸에 「모두 빼기」 */
     const nDup = Object.keys(K).filter(k=>/^👤/.test(String(K[k].n||""))).length + HyBoss.dupNoClass().length;
-    const cleanBar = nDup ? '<div class="adCard dyWarn"><b>⚠️ 같은 아이가 두 번 들어가 있어요 ('+nDup+'명)</b><p>👤 가 붙은 이름은 떼고, 반 있는 아이와 이름이 같은 「반 없음」 아이는 빼요 (기록은 이름으로 이어져요). <button class="mini go" data-ad="rsClean">🧹 정리하기</button></p></div>' : '';
+    const SK=HyBoss.staffKids(), cleanBar = nDup ? '<div class="adCard dyWarn"><b>⚠️ 겹친 줄이 있어요 ('+nDup+'개)</b><p>👤 가 붙은 이름은 떼고, 반 있는 아이와 이름이 같은 「반 없음」 아이'+(SK.length ? '와 선생님 이름 줄(<b>'+SK.map(k=>esc(HyBoss.plainN(K[k].n))).join(' · ')+'</b>)' : '')+'은 빼요 (기록은 이름으로 이어져요). <button class="mini go" data-ad="rsClean">🧹 정리하기</button></p></div>' : '';
     const PK=HyBoss.padKids(), padBar = PK.length ? '<div class="adCard dyWarn"><b>📱 공용 패드 이름이 아이처럼 들어가 있어요 ('+PK.length+'개)</b><p>'+PK.map(k=>esc(HyBoss.plainN(K[k].n))).join(' · ')+' — 패드 이름은 명단에 없어도 돼요 (패드에서 아이 이름을 고르면 그 아이 기록으로 가요). <button class="mini go" data-ad="padClean">🧹 모두 빼기</button></p></div>' : '';   // (v387)
     const nSel=Object.keys(sel).filter(k=>sel[k] && K[k]).length;
     const selBar = selMode ? '<div class="adSelBar"><b>'+nSel+'명 골랐어요</b><button class="mini" data-ad="selAll">'+(q?'찾은 아이 모두':'모두')+'</button>'+[10,30,50].map(n=>'<button class="mini go" data-ad="selGem" data-n="'+n+'"'+(nSel?'':' disabled')+'>💎+'+n+'</button>').join('')+'<button class="mini" data-ad="selMode">취소</button></div>' : '';
@@ -29201,7 +29204,7 @@ const Admin = (function(){
     if(ph && kCls!=="all" && grp.indexOf(kCls)<0) kCls="all";
     const chips = ph && grp.length>1 ? '<div class="kCls">'+[["all","전체",Object.keys(K).length]].concat(grp.map(t=>[t, t==="_" ? "❔ 반 없음" : ((T[t].e||"")+" "+T[t].n).trim(), Object.keys(K).filter(k=>t==="_" ? !T[K[k].t] : K[k].t===t).length])).map(x=>'<button class="mini'+(x[0]===kCls?' on':'')+'" data-ad="kCls" data-t="'+esc(x[0])+'">'+esc(x[1])+' <b>'+x[2]+'</b></button>').join('')+'</div>' : '';
     const lh = newBar + padBar + cleanBar + chips + (grp.length ? grp.filter(t=>!ph || kCls==="all" || t===kCls).map(t=>{ const ks=kidsOf(t); if(q && !ks.length) return '';
-        return '<section class="adCard adTm"><h3>'+(t==="_" ? '❔ 반 없음' : esc((T[t].e||"")+" "+T[t].n))+'<small>'+ks.length+'명</small>'+(t!=="_" ? '<span class="adTmBtns"><button class="mini" data-ad="teGrp" data-t="'+esc(t)+'" title="팀 대항전 구분 — 누르면 바뀜">'+esc(Cup.grName(Cup.grpT(t)))+'</button><button class="mini" data-ad="teRn" data-t="'+esc(t)+'">✏️</button><button class="mini warn" data-ad="teDel" data-t="'+esc(t)+'">지우기</button></span>' : (ks.length ? '<span class="adTmBtns"><button class="mini warn" data-ad="nocAll" data-t="_">모두 빼기</button></span>' : ''))+'</h3>'
+        return '<section class="adCard adTm"><h3>'+(t==="_" ? '❔ 반 없음' : esc((T[t].e||"")+" "+T[t].n))+'<small>'+ks.length+'명</small>'+(t!=="_" ? '<span class="adTmBtns"><button class="mini" data-ad="teGrp" data-t="'+esc(t)+'" title="팀 대항전 구분 — 누르면 바뀜">'+esc(Cup.grName(Cup.grpT(t)))+'</button><button class="mini" data-ad="teRn" data-t="'+esc(t)+'">✏️</button><button class="mini warn" data-ad="teDel" data-t="'+esc(t)+'">지우기</button></span>' : (ks.length ? '<span class="adTmBtns"><button class="mini warn" data-ad="nocAll" data-t="_">모두 빼기</button></span>' : ''))+'</h3>'+(t==="_" && ks.length ? '<p class="adSmall">반이 없으면 계정을 못 만들고 💎 보내기에도 안 나와요 · 다른 아이와 같은 아이(예전 기기가 만든 실제 이름 줄 등)면 「모두 빼기」 (되돌리기 있어요)</p>' : '')
           +'<div class="adKids'+(ph?' kList':'')+'">'+(ks.length ? ks.map(chip).join('') : '<span class="adSmall">아직 없어요 — 위 ➕ 반·아이 넣기</span>')+'</div>'
           +'</section>'; }).join('')+(q && !grp.some(t=>kidsOf(t).length) ? '<p class="adSmall">「'+esc(kQ)+'」 아이가 없어요</p>' : '')
       : '<p class="adSmall">아직 반이 없어요 — 위 <b>➕ 반·아이 넣기</b>에서 반을 만들어요</p>') + selBar;
@@ -29215,6 +29218,7 @@ const Admin = (function(){
           +(L2.length>120 ? '<p class="adSmall">'+(L2.length-120)+'명 더 — 위에서 찾아요</p>' : '')+(q && !L2.length ? '<p class="adSmall">「'+esc(tmQ)+'」 게임 이름이 없어요 — 아래 붙여 넣기로 넣어요</p>' : '');
       if(N._h!==nh){ N._h=nh; N.innerHTML=nh; } } }
   function tmPut(names, t){ if(!t) return msg("먼저 반을 만들어요", false); const K=HyBoss.kids(); let n0=0, mv=0;
+    { const st=(names||[]).filter(n=>HY_STAFF_NAME.test(HyBoss.plainN(n))); names=(names||[]).filter(n=>!HY_STAFF_NAME.test(HyBoss.plainN(n))); if(st.length && !names.length) return msg("「"+st.join(", ")+"」 — 선생님 이름은 아이 명단에 안 넣어요", false); }   /* (v751) 선생님 이름 줄이 아이 명단에 들어가 보석 보내기·이름 고르기에 남던 것 */
     names.forEach(n=>{ n=HyBoss.plainN(n).slice(0,10);   /* (v365) 👤 떼고 */ if(!n) return; const ex=Object.keys(K).find(k=>HyBoss.plainN(K[k].n).toLowerCase()===n.toLowerCase());
       if(ex){ if(HyBoss.plainN(K[ex].n)!==K[ex].n) FB.update("/hy/roster/k/"+ex, {n}); if(K[ex].t!==t){ FB.update("/hy/roster/k/"+ex, {t}); mv++; } } else { FB.set("/hy/roster/k/"+FB.id(), {n, t}); n0++; } });
     const T=HyBoss.teams(); msg((T[t] ? (T[t].e||"")+" "+T[t].n+" — " : "")+(n0 ? n0+"명 넣었어요" : "")+(mv ? (n0?" · ":"")+mv+"명 옮겼어요" : "")+(!n0 && !mv ? "이미 들어 있어요" : ""), true); }
@@ -29271,8 +29275,12 @@ const Admin = (function(){
   /* (v361) 사용자: 「반·아이 넣기」 목록에 구글 시트 아이들이 많이 없음 — 예전엔 「기기별 이름」(기기마다 마지막 이름 하나)만 써서,
      공용 패드를 같이 쓰는 아이·이름을 바꾼 아이가 빠지고 👤김지후·김지후 처럼 겹쳤다 → 시트 여러 탭(주간 체크·주간 리포트·오늘의 30·진도표·기기별 이름)의 아이 이름을 모두 모아
      👤 떼고 · 공용 패드(🏫·한양…·…패드)·PLAYER·플레이어 N 빼고 · 한 번씩 */
+  /* (v751) 보석·공지 보낼 아이 = 반이 있는 명단 아이(👤 뗀 이름) — 겹친 줄·선생님 이름 빼고 · 명단이 비었으면 예전처럼 시트 이름 */
+  function rosterKids(){ let K={}, T={}; try{ K=HyBoss.kids()||{}; T=HyBoss.teams()||{}; }catch(e){} const dup={}; try{ HyBoss.dupNoClass().forEach(k=>{ dup[k]=1; }); }catch(e){}
+    return [...new Set(Object.keys(K).filter(k=>T[K[k].t] && !dup[k] && !HyBoss.padN(K[k].n)).map(k=>HyBoss.plainN(K[k].n)).filter(n=>n && !HY_STAFF_NAME.test(n)))]; }
+  function sendKids(){ const ns=rosterKids(); return (ns.length ? ns : repKids()).sort((a,b)=>a.localeCompare(b)); }
   function repKids(){ const d=(rep && rep.d)||{}, out=[], seen={};
-    const add=n=>{ n=String(n==null?"":n).replace(/^👤\s*/,"").trim(); if(!n || n.length>20) return; if(/^(PLAYER|아이|이름|학생)$/i.test(n) || /^🏫|^플레이어\s*\d*$|^한양|패드$/.test(n)) return;
+    const add=n=>{ n=String(n==null?"":n).replace(/^👤\s*/,"").trim(); if(!n || n.length>20) return; if(/^(PLAYER|아이|이름|학생)$/i.test(n) || /^🏫|^플레이어\s*\d*$|^한양|패드$/.test(n) || HY_STAFF_NAME.test(n)) return;   /* (v751) 선생님 이름은 아이로 안 넣음 */
       const k=n.toLowerCase(); if(seen[k]) return; seen[k]=1; out.push(n); };
     ["week","weekly","today","prog"].forEach(t=>{ (Array.isArray(d[t]) ? d[t] : []).forEach((r,i)=>{ if(i===0 && /아이|이름/.test(String(r && r[0]))) return; add(r && r[0]); }); });
     (Array.isArray(d.nicks) ? d.nicks : []).forEach(add);
@@ -29297,7 +29305,7 @@ const Admin = (function(){
         +'<button class="mini go" data-ad="copyGs">📋 새 Code.gs 복사</button><textarea id="adGsTxt" rows="3" style="display:none;margin-top:8px" readonly></textarea>'
       : '<p class="adSmall">아직 기록이 없어요 — 아이들이 v563 이상에서 한 판 하면 쌓여요</p>'));
     if(!TW.L.length) return card('🏝 My Town (반 전체)', '<p class="adSmall">아직 기록이 없어요 — 아이들이 한 판 하면 시트 「마을 현황」 탭에 쌓여요</p>');
-    const L=TW.L.slice().sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+    const SK={}; rosterKids().forEach(n=>{ SK[townKey(n)]=1; }); const L=TW.L.filter(r=>!Object.keys(SK).length || SK[townKey(r.n)]).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));   /* (v751) 명단(반 있는 아이)에 있는 아이만 — 시험 이름·예전 줄은 흔적이라 뺌 */
     return card('🏝 My Town (반 전체) · '+L.length+'명', '<div class="adTbl"><table class="kidSum"><tr><th>아이</th><th>🪙</th><th>🪱</th><th>🏦 코인</th><th>강화</th><th>마지막</th></tr>'
       +L.map(r=>'<tr><td>'+esc(String(r.n).replace(/^👤\s*/,""))+(r.tag?' <small>'+esc(r.tag)+'</small>':'')+'</td><td class="town">'+twv(r.coin)+'</td><td class="town">'+twv(r.bait)+'</td><td class="town">'+twv(r.bank)+'</td><td><small>'+twv(r.tup)+'</small></td><td><small>'+twv(r.at)+'</small></td></tr>').join('')+'</table></div>',
       '시트 「마을 현황」 탭 · 아이마다 마지막 판 기준 · 💎 는 게임과 같은 지갑이라 아이 현황에서'); }
@@ -29391,7 +29399,7 @@ const Admin = (function(){
     if(srv && srv.v>0 && srv.v<15) return card(T, '<p class="adSmall">아이마다 랭킹 단계를 정하려면 <b>새 Code.gs (v15)</b> 를 붙여 넣어 주세요 — ⚙️ 「📋 새 Code.gs 복사」 → Apps Script 에 붙여 넣기 → 배포 관리 → 새 버전</p>');
     if(tagL==null){ loadTags(); return card(T, '<p class="adSmall">'+(tagBusy?'불러오는 중…':'<button class="mini" data-ad="tagLoad">불러오기</button>')+'</p>'); }
     if(tagL==="old") return card(T, '<p class="adSmall">서버(Code.gs)가 옛날 것이에요 — 새 Code.gs 를 붙여 넣어 주세요</p>');
-    const kids=tagL.filter(x=>Number(x.tag)>=6 && x.dev && !/안 씀/.test((x.nick||"")+(x.memo||""))).sort((a,b)=>String(a.nick||a.first).localeCompare(String(b.nick||b.first),"ko"));
+    const kids=tagL.filter(x=>Number(x.tag)>=6 && x.dev && !/안 씀/.test((x.nick||"")+(x.memo||"")) && !HY_STAFF_NAME.test((x.nick||"")+" "+(x.first||""))).sort((a,b)=>String(a.nick||a.first).localeCompare(String(b.nick||b.first),"ko"));
     const q=rlvQ.trim().toLowerCase(), L=kids.filter(x=>!q || x.tag.indexOf(q.replace(/^#/,""))>=0 || ((x.nick||"")+" "+(x.first||"")).toLowerCase().indexOf(q)>=0);
     const nSet=kids.filter(x=>x.rlv && x.rlv!=="자동").length, sel=Object.keys(rlvSel).filter(k=>rlvSel[k]);
     const opt=(v, auto)=>RLV.map(o=>'<option value="'+o+'"'+(((v||"자동")===o)?' selected':'')+'>'+(o==="자동" ? '자동'+(auto?' ('+esc(auto)+')':'') : o==="빼기" ? '🚫 랭킹 빼기' : o)+'</option>').join('');
@@ -29564,8 +29572,8 @@ const Admin = (function(){
     let h=bare ? '' : srvLine()+setupCard();
     h+=card('누구에게', '<div class="adSeg" id="adWhoSeg">'+[["all","모두"],["nick","이름"],["dev","기기 코드"]].map(([k,t],i)=>'<button type="button" data-ad="who" data-k="'+k+'" class="'+(i===1?'on':'')+'">'+t+'</button>').join('')+'</div>'
       +'<div class="adPinRow" id="adWhoRow"><input id="adWho" list="adWhoList" maxlength="30" placeholder="게임 이름 (예: SEOWON)" autocomplete="off"><button class="mini" data-ad="whoMe">이 기기</button></div>'
-      +'<datalist id="adWhoList">'+repKids().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><p class="adSmall">게임에 적은 이름(닉네임) 그대로 · 아래 이름을 눌러도 돼요</p>'
-      +(()=>{ const K=HyBoss.kids(), ns=[...new Set(Object.keys(K).map(k=>String(K[k].n)).concat(repKids()))].sort((a,b)=>a.localeCompare(b)).slice(0,80);   /* (v341) 이름을 치지 않고 눌러서 */
+      +'<datalist id="adWhoList">'+sendKids().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><p class="adSmall">게임 이름 그대로 · 아래 이름을 눌러도 돼요</p>'
+      +(()=>{ const ns=sendKids().slice(0,80);   /* (v341) 이름을 치지 않고 눌러서 · (v751) 반 있는 명단 아이만 (예전 닉네임·반 없는 줄·선생님 이름 = 흔적이라 뺌) */
         return ns.length ? '<div class="adKids adWhoPick">'+ns.map(n=>'<button class="adKid" data-ad="whoPick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>' : ''; })());
     h+=card('무엇을', '<select id="adKind">'+KINDS.map(k=>'<option value="'+k[0]+'">'+k[1]+'</option>').join('')+'</select>'
       +'<div class="adPinRow"><input id="adVal" list="adValList" maxlength="40" placeholder="'+KINDS[0][2]+'" autocomplete="off"></div>'
@@ -29631,7 +29639,7 @@ const Admin = (function(){
       it('📌', '숙제 「'+esc(c.title||Study.label(c.set))+'」 '+(late?'마감이 지났어요':'오늘 마감'), (c.team && HyBoss.teams()[c.team] ? esc(HyBoss.tName(c.team))+' · ' : '')+(late?'끄거나 새 숙제를 내요 (마감 3일 뒤엔 아이 화면에서 저절로 사라져요)':'오늘까지예요'), go('숙제','exam','adHwSet')); }); }catch(e){}
     /* 👥 명단 정리 — 공용 패드 이름 · 같은 아이 두 번 */
     const PK=HyBoss.padKids(), K=HyBoss.kids(); if(PK.length) it('📱', '명단에 공용 패드 이름이 '+PK.length+'개 있어요', nm(PK.map(k=>HyBoss.plainN(K[k].n)))+' — 아이가 아니라 패드라서 빼는 게 좋아요', '<button class="mini go" data-ad="padClean">🧹 빼기</button>');
-    const nDup=Object.keys(K).filter(k=>/^👤/.test(String(K[k].n||""))).length + HyBoss.dupNoClass().length; if(nDup) it('👥', '같은 아이가 두 번 들어가 있어요 ('+nDup+'명)', '👤 붙은 이름 · 반 없음에 같은 이름', '<button class="mini go" data-ad="rsClean">🧹 정리</button>');
+    const nDup=Object.keys(K).filter(k=>/^👤/.test(String(K[k].n||""))).length + HyBoss.dupNoClass().length; if(nDup) it('👥', '명단에 겹친 줄이 있어요 ('+nDup+'개)', '👤 붙은 이름 · 반 없음에 같은 이름'+(HyBoss.staffKids().length ? ' · 선생님 이름 줄' : ''), '<button class="mini go" data-ad="rsClean">🧹 정리</button>');
     /* (v735) 😴 이번 주 아직 안 들어온 아이 → 🏠 오늘 「🚨 챙길 아이」가 아이마다 까닭과 함께 (명단에 없는 시트 이름만 여기) */
     try{ const wd=(new Date(Date.now()+HyBoss.KST).getUTCDay()+6)%7, KN={}; Object.keys(HyBoss.kids()).forEach(k=>{ KN[HyBoss.nkey(HyBoss.kids()[k].n)]=1; }); if(D && wd>=2){ const R=(D.weekly||[]).filter(r=>r[0] && r[0]!=="아이" && !/^🏫/.test(r[0]) && !HyBoss.padN(r[0]) && !KN[HyBoss.nkey(r[0])] && !(parseFloat(r[1])>0)).map(r=>String(r[0]).trim());
       if(R.length) it('😴', '명단에 없는 아이 중 이번 주 안 들어온 아이 '+R.length+'명', nm(R)+' — 👥 아이들 → 🏫 반 관리에서 반에 넣으면 🚨 챙길 아이에 나와요', go('반 관리','class','a2Mgr')); } }catch(e){}
