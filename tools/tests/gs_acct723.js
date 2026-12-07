@@ -90,7 +90,7 @@ ok(post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:"x" + ds1.slice(1)}).
 r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1"}); ok(r.ok && r.wait && !r.tok, "(v33) 기기 코드만(비밀값 없음) = 승인 기다림 — 기기 코드는 공개 자리에 있음");
 r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1", ds:"x" + ds1.slice(1)}); ok(r.ok && r.wait && !r.tok, "(v33) 비밀값이 틀려도 = 승인 기다림");
 r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devAAA1", ds:ds1}); ok(r.ok && r.tok && !r.wait, "승인된 기기(기기 코드 + 비밀값) = 다음부터 바로");
-ok(post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:ds1}).err === "gone", "다시 로그인하면 옛 기기 비밀값은 끝 (새 값)");
+ok(r.ds === ds1 && post({type:"acctRenew", uid:toto.uid, dev:"devAAA1", ds:ds1}).ok, "(v33) 아는 기기가 다시 로그인 = 같은 비밀값 (답만 끊겨도 다시 들어감)");
 const ds2 = r.ds;
 // 거절
 r = post({type:"acctLogin", id:"toto", pw:"150309", dev:"devBBB2"}); T("acctApprove", {uid:toto.uid, pid:r.pid, yes:0}); ok(post({type:"acctWait", id:"toto", pid:r.pid}).err === "no", "선생님 「아니에요」 → 거절");
@@ -131,8 +131,12 @@ ok(post({type:"acctLogin", id:"totoa", pw:"150309", dev:"kidPhone7"}).err === "c
 ok(T("acctMake", {list:[{rid:"r10", n:"토토로", t:"사자반", id:"totoz", bd:"150101"}]}).res[0].ok, "졸업한 아이 이름(토토로)은 같은 반에서 다시 쓸 수 있음");
 // 모르는 아이디 여러 번
 for (let k = 0; k < 60; k++) post({type:"acctLogin", id:"zzz" + "abcdefghij"[k % 10], pw:"123456", dev:"evil0001"});
-ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11"}).err === "wait", "모르는 아이디 10분에 60번 → 잠깐 막기");
-NOW += 601000; ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11", ds:dsP}).tok, "10분 뒤 다시");
+ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"evil0001"}).err === "wait", "(v33) 모르는 아이디 10분에 30번 넘게 보낸 기기 → 그 기기만 잠깐 막기");
+ok((r = post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11", ds:dsP})).tok, "(v33) 다른 기기의 맞는 아이디·비밀번호는 그대로 들어감 (학원 전체가 막히지 않음)"); dsP = r.ds;
+for (let k = 0; k < 300; k++) post({type:"acctLogin", id:"zzz" + "abcdefghij"[k % 10], pw:"123456", dev:"ev" + String(k).padStart(4, "0")});
+ok(post({type:"acctLogin", id:"nobody", pw:"123456", dev:"ev9999x"}).err === "wait", "(v33) 기기를 바꿔 가며 300번 넘게 = 「없는 아이디」 답만 늦춤 (wait)");
+ok((r = post({type:"acctLogin", id:"byul", pw:"150309", dev:"newPad11", ds:dsP})).tok, "(v33) 그래도 맞는 아이디·비밀번호는 들어감"); dsP = r.ds;
+NOW += 601000; ok(post({type:"acctLogin", id:"byul", pw:"150309", dev:"evil0001"}).err !== "wait", "10분 뒤 다시");
 ok(post({type:"check", tk:"TK"}).v >= 27, "서버 v27 이상");
 // (v27b) Firebase 쓰기가 안 되면 「됐어요」라고 하지 않음
 r = T("acctList"); ok(r.fb && r.fb.sec === true && r.fb.code === 200 && r.fb.on === true && !("FB_SECRET" in r.fb) && JSON.stringify(r).indexOf("SECRET123") < 0, "선생님 목록 = Firebase 열쇠 있음·켜짐 (열쇠 값은 안 보냄)");

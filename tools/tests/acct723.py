@@ -94,10 +94,18 @@ async def main():
             await ap.screenshot(path=OUT + "acct723_pw.png")
             await pin(ap, "309")
             tg = json.dumps(db()["tags"], ensure_ascii=False); ok("토토" in tg, "(이 기기는 예전부터 토토 기기 — 태그 칸에 있음)")
+            # (v751 · 서버 v33) 태그(기기 코드)는 공개 자리에 있어서 믿지 않음 → 예전 기기도 처음엔 선생님 승인 (「승인 없이 N일」 동안만 바로)
             for _ in range(20):
-                if await ui(ap) == "mine": break
+                if await ui(ap) == "wait": break
                 await ap.wait_for_timeout(400)
-            ok(await ui(ap) == "mine", "예전부터 쓰던 기기(태그) = 승인 없이 → 포털 → 「이 기기에 있던 기록 · 토토 기록 맞아요?」")
+            ok(await ui(ap) == "wait", "(v33) 예전부터 쓰던 기기(태그)도 처음 로그인 = 선생님 승인 기다림")
+            def _gs(o): return json.loads(http("POST", "/gs", json.dumps(dict({"key": "HYENG", "tk": "TK"}, **o)))[1])
+            me = [x for x in _gs({"type": "acctList"}).get("list", []) if x.get("id") == "toto"]
+            if me and me[0].get("pend"): _gs({"type": "acctApprove", "uid": me[0]["uid"], "pid": me[0]["pend"][0]["pid"], "yes": 1})
+            for _ in range(30):
+                if await ui(ap) == "mine": break
+                await ap.wait_for_timeout(500)
+            ok(await ui(ap) == "mine", "선생님 승인 → 포털 → 「이 기기에 있던 기록 · 토토 기록 맞아요?」")
             t = await ap.evaluate("()=>document.getElementById('acCmp').innerText"); ok("777" in t and "아직 비어" in t, "이 기기 💎777 · 계정은 비어 있음"); await ap.screenshot(path=OUT + "acct723_mine.png")
             await ap.click("#acctUI [data-mine=mine]")
             for _ in range(20):

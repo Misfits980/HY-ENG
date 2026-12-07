@@ -1210,8 +1210,11 @@ function acFbChk_(){ const P = PropertiesService.getScriptProperties(), sec = (S
   try { const r = UrlFetchApp.fetch(db + "/hy/acon.json?auth=" + encodeURIComponent(sec), {muteHttpExceptions:true}), c = r.getResponseCode(); let on = false;
     if (c === 200){ try { const v = JSON.parse(r.getContentText()); on = !!(v && v.on); } catch(e){} } return {sec:true, code:c, on:on}; } catch(e){ return {sec:true, code:"err", on:false}; } }
 function acDk_(v){ const s = String(v || "").replace(/[^a-z0-9]/gi, "").slice(0, 32); return s.length >= 6 ? s : ""; }
-function acBad_(){ try { const c = CacheService.getScriptCache(), n = (+(c.get("ac_bad") || 0)) + 1; c.put("ac_bad", String(n), 600); return n; } catch(e){ return 0; } }
-function acBadWait_(){ try { return (+(CacheService.getScriptCache().get("ac_bad") || 0)) >= 60; } catch(e){ return false; } }
+/* (v33 · 1차 점검 audit_c_login_global_wait) 없는 아이디 — 예전엔 학원 전체 한 칸(ac_bad)을 세서, 누가 공개 주소로 60번 보내면 모든 아이(맞는 아이디·생일도)가 10분 못 들어감
+   → 기기마다 셈(10분에 30번 넘으면 그 기기만 잠깐) · 전체 칸은 「없는 아이디」 답만 늦춤(300번 넘으면 noid 대신 wait) · 있는 아이디는 비밀번호 잠금(5번 5분 · 10번 선생님)이 따로 막음 */
+function acBad_(dk){ try { const c = CacheService.getScriptCache(), k = "ac_bad_" + (acDk_(dk) || "x"), n = (+(c.get(k) || 0)) + 1, g = (+(c.get("ac_bad") || 0)) + 1; c.put(k, String(n), 600); c.put("ac_bad", String(g), 600); return g; } catch(e){ return 0; } }
+function acBadWait_(dk){ try { return (+(CacheService.getScriptCache().get("ac_bad_" + (acDk_(dk) || "x")) || 0)) >= 30; } catch(e){ return false; } }
+function acNoid_(dk){ return json_({ok:false, err:acBad_(dk) >= 300 ? "wait" : "noid"}); }
 /* 예전부터 그 아이 기기 = 「태그」 탭에서 이 기기 코드가 있는 줄의 이름(처음 이름·지금 이름)이 계정 게임 이름과 같음 */
 /* (v33 · 1차 점검 audit_c_known_dev_no_secret) 기기 코드는 공개 자리(/hy/acct 백업 dev · /hy/day/d<기기> · /hy/move …)에 적혀 있어 비밀이 아님
    → 예전엔 「태그 탭에 이 기기 코드 + 같은 이름」이면 승인 없이 들어갔음 = 남의 기기 코드·아이디·생일만 알면 다른 집에서 그 아이로 들어감
@@ -1255,13 +1258,15 @@ const AC_PAD_MAX = 40;
 function acPads_(){ const o = acJ_(PropertiesService.getScriptProperties().getProperty("ACCT_PADS"), {}); return o && typeof o === "object" ? o : {}; }
 function acPadsPut_(o){ PropertiesService.getScriptProperties().setProperty("ACCT_PADS", JSON.stringify(o)); }
 function acPadOk_(dk, ps){ dk = acDk_(dk); ps = String(ps || ""); if (!dk || !/^[0-9a-f]{32}$/.test(ps)) return null; const p = acPads_()[dk]; return p && p.hs === hex_("hyeng-ps:" + ps) ? p : null; }
+/* (v33) 아는 기기가 다시 로그인 = 비밀값을 바꾸지 않음 (답만 끊겨도 그 기기가 가진 값으로 다시 들어감) · 쓴 때(u)만 · /kdev 는 다시 켬 */
+function acDevKeep_(a, dk, ds){ const x = a.devs.find(v=>v && v.dk === dk); if (x) x.u = Date.now(); acFb_("/kdev/" + a.uid + "/" + dk, true); return String(ds); }
 function acDevOk_(a, dk, ds){ return a.devs.some(x=>x && x.dk === dk && x.hs === hex_("hyeng-ds:" + String(ds || ""))); }
 /* 아이 쪽 (선생님 열쇠 없음) */
 function acct_(d){
-  if (d.type === "acctLogin"){ if (acBadWait_()) return json_({ok:false, err:"wait"});
+  if (d.type === "acctLogin"){ if (acBadWait_(d.dev)) return json_({ok:false, err:"wait"});
     const id = String(d.id || "").trim().toLowerCase(), pw = String(d.pw || "").toLowerCase(), dk = acDk_(d.dev);
-    if (!AC_ID_RE.test(id) || !AC_PW_RE.test(pw) || !dk){ acBad_(); return json_({ok:false, err:"noid"}); }
-    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "id", id); if (i < 0){ acBad_(); return json_({ok:false, err:"noid"}); }
+    if (!AC_ID_RE.test(id) || !AC_PW_RE.test(pw) || !dk) return acNoid_(d.dev);
+    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "id", id); if (i < 0) return acNoid_(dk);
       const r = rows[i], a = acObj_(r), now = Date.now();
       if (a.st === "closed") return json_({ok:false, err:"closed"});
       if (a.fails >= 10) return json_({ok:false, err:"tlock"});
@@ -1274,7 +1279,8 @@ function acct_(d){
       if (ap) a.pend = a.pend.filter(x=>x !== ap);
       const pad = d.pad ? acPadOk_(dk, d.pad) : null;   /* (v32) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
       /* (v33) 아는 기기 = 기기 코드(dk) + 그 기기만 가진 비밀값(ds)이 맞을 때만 (예전엔 dk 만 봄 → 공개된 기기 코드로 승인 없이 들어감) */
-      if (ap || pad || acDevOk_(a, dk, d.ds) || acTrusted_(a, dk)){ const ds = acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }
+      const known = !pad && acDevOk_(a, dk, d.ds);
+      if (ap || pad || known || acTrusted_(a, dk)){ const ds = known ? acDevKeep_(a, dk, d.ds) : acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }
       a.pend = a.pend.filter(x=>x && x.dk !== dk && now - (x.at || 0) < 864e5); const pid = acRnd_(20);
       a.pend.push({pid:pid, dk:dk, n:txt_(d.n, 30) || "기기", at:now, st:"w"}); while (a.pend.length > AC_PEND_MAX) a.pend.shift();
       acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, wait:true, pid:pid, acct:{id:a.id, n:a.n}}); }); }
