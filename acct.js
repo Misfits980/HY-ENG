@@ -341,9 +341,11 @@ const Acct = {
   body(c, rev){ return HYSYNC.body(this.get(), c, rev, this.sum()); },   /* c = HYSYNC.cur() — main.h = 보낸 묶음 해시 (답만 끊겼을 때 「내 것」인지 알아보는 데 씀) */
   /* 서버 기록을 이 기기에 넣고 새로 켬 */
   apply(m, why){ const a=this.get(); if(!a || !m || !m.d) return false;
-    HYSYNC.wipe(); HYSYNC.write(HYSYNC.unpack(m));   /* (v744) 기기 칸은 그대로 · 조치 처리 표시는 합침 */
-    this.bind(a); HYSYNC.mark(a, m.rev|0, HYSYNC.cur().h, m.sm);
-    try{ sessionStorage.setItem("hyeng_acct_why", why||""); sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){}
+    HYSYNC.wipe(); const bad=HYSYNC.write(HYSYNC.unpack(m));   /* (v744) 기기 칸은 그대로 · 조치 처리 표시는 합침 */
+    this.bind(a); HYSYNC.mark(a, m.rev|0, bad ? "part" : HYSYNC.cur().h, m.sm);
+    /* (v751 · 1차 점검 C storage_fail_silent) 저장 공간이 꽉 차 몇 칸을 못 넣음 → 「다 못 받음」(part) — 이 기기는 서버에 올리지 않음(빠진 기록으로 다른 기기 것을 지우지 않게) · 띠·알림 */
+    if(bad){ const S=jget(AS,{}); S.part=1; jset(AS, S); try{ HYFULL.bar(); }catch(e){} }
+    try{ sessionStorage.setItem("hyeng_acct_why", bad ? "part" : (why||"")); sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){}
     setTimeout(()=>location.reload(), 500); return true; },
   /* 이 기기를 계정 아이로 — 예전 「나는 누구?」가 저절로 안 묻게 (명단 아이 · 게임 이름) */
   bind(a){ try{ if(a.rid) localStorage.setItem("hyeng_me", JSON.stringify({id:a.rid, at:Date.now(), t:a.t||"", acct:1})); }catch(e){}
@@ -358,7 +360,8 @@ const Acct = {
     const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(c, rev)); if(r.ok) HYSYNC.mark(a, rev, c.h, sm); return r; },
   busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
-  async save(force){ if(this.busy || !this.on()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
+  async save(force){ if(this.busy || !this.on()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }
+    if(S.part){ this.partWarn(); return false; }   /* (v751) 계정 기록을 다 못 받은 기기 = 올리지 않음 */   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
     let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad===1 && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
     this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
     try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok){ this.bad=this.badOf(rv.err); return false; } this.bad=0; const sr=rv.v|0;
@@ -372,7 +375,7 @@ const Acct = {
   /* (v745 · C9) 화면을 내리거나 탭을 닫을 때 — rev 를 묻지 않고 PUT 하나(keepalive · rev = 마지막으로 맞춘 rev + 1)로 보냄: 페이지가 내려가는 중에도 나감
      그새 다른 기기가 저장했으면 규칙(C7 · rev+1 만)이 거절 → 다시 켤 때 받아 오기/맡기기 · 답이 끊겨도 「보내는 중 {rev, h}」 으로 다음에 「내 것」으로 앎(C4)
      묶음이 크면(60KB 넘음 = keepalive 한도) 예전처럼 save() */
-  leave(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || HYSYNC.same(S)) return;
+  leave(){ if(!this.on()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || S.part || HYSYNC.same(S)) return;
     const c=HYSYNC.cur(); if(this.kpH===c.h) return;
     const tk=a.tok && Date.now()<(a.exp||0)-60000 ? a.tok : "", b=this.base(), rev=(S.rev|0)+1, sm=this.sum();
     let txt="", n=1e9; try{ txt=JSON.stringify(this.body(c, rev)); n=new TextEncoder().encode(txt).length; }catch(e){}
@@ -391,8 +394,12 @@ const Acct = {
     const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok || !m.v) return;
     if(changed && !(await this.park("conflict"))){ this.pend=1; this.parkFail(); return; }   /* (v745 · C10) 맡기기가 끊기면 지우지 않음 — 다음에 첫 화면에서 다시 */
     this.apply(m.v, changed ? "conflict" : "pull"); },
+  /* (v751) 다 못 받은 기기 알림 (1분에 한 번까지) */
+  partWarn(){ try{ HYFULL.bar(); }catch(e){} if(Date.now()-(this.pwAt||0)<60000) return; this.pwAt=Date.now(); try{ hyToast("⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요"); }catch(e){} },
   /* 켤 때 · 첫 화면에 돌아올 때 */
   async check(){ if(!this.on() || this.busy) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
+    /* (v751) 다 못 받은 기기: 이 탭에서 한 번만 다시 받아 봄(자리가 났으면 정상으로) · 아니면 알림만 */
+    if(S.part){ let tried=""; try{ tried=sessionStorage.getItem("hyeng_acct_ptry")||""; }catch(e){} if(this.home() && !tried){ try{ sessionStorage.setItem("hyeng_acct_ptry","1"); }catch(e){} const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(m.ok && m.v && m.v.d){ this.apply(m.v, "pull"); return; } } this.partWarn(); return; }
     this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!this.on()) return; this.bad=rv.ok ? 0 : this.badOf(rv.err); Chip.paint(); if(!rv.ok) return;
     if((rv.v|0)!==(S.rev|0)){ if(!(await HYSYNC.own(this.fb.bind(this), a, S, rv.v|0))) return this.conflict(rv.v|0, !HYSYNC.same(S)); S=jget(AS,{}); }
     if(this.home()){ try{ sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){} }
@@ -412,9 +419,9 @@ const Acct = {
     if(padOf() && !this.empty()){ if(!(await this.park("pad"))){ this.parkFail(); return {err:"park"}; } HYSYNC.wipe(); }
     /* (v751) 계정도 이 기기도 비었으면 예전 ☁️ 백업(/hy/acct/<명단 번호> · 계정 전 자기 기기가 3분마다 올리던 것)으로 시작 — 기기를 잃었거나 새 기기로 처음 로그인한 아이 */
     const ci=await this.cloudIn(a, srv, sEmpty); if(ci && (ci.applied || ci.err)) return ci;
-    const lEmpty=this.empty();
-    if(lEmpty){ if(srv){ this.apply(srv, "load"); return {applied:1}; } const r=await this.put(1); return r.ok ? {ok:1} : {err:r.err}; }
-    if(auto && !srv){ const r=await this.put(1); return r.ok ? {ok:1, auto:1} : {err:r.err}; }   /* (v744 · C8) 로그인 뒤 이 기기로 해 온 것 · 서버는 비어 있음 → 묻지 않고 올림 (「인터넷이 되면 저절로 해요」) */
+    const lEmpty=this.empty(), gift=()=>setTimeout(()=>{ try{ Gift.recv(); }catch(e){} }, 1200);   /* (v751) 새로 켜지 않는 길(올리기)도 기다리던 수업 선물을 바로 받음 — 예전엔 첫 화면에 다시 올 때(1분에 한 번)까지 기다림 */
+    if(lEmpty){ if(srv){ this.apply(srv, "load"); return {applied:1}; } this.bind(a); const r=await this.put(1); if(r.ok) gift(); return r.ok ? {ok:1} : {err:r.err}; }   /* (v751) 빈 기기·빈 계정도 이 아이로 묶음(명단 번호 → 선물·태그) */
+    if(auto && !srv){ this.bind(a); const r=await this.put(1); if(r.ok) gift(); return r.ok ? {ok:1, auto:1} : {err:r.err}; }   /* (v744 · C8) 로그인 뒤 이 기기로 해 온 것 · 서버는 비어 있음 → 묻지 않고 올림 (「인터넷이 되면 저절로 해요」) */
     const pick=await UI.mine(a, this.sum(), srv ? sm : null);
     if(pick==="later") return {later:1};
     if(pick==="mine"){
@@ -468,7 +475,7 @@ const Acct = {
     this.fcBusy=1; this.fcAt=Date.now(); try{ const r=await this.call({type:"acctFace", uid:a.uid, dev:a.dk, ds:a.ds, f}); if(r && r.ok){ const b=this.get(); if(b && b.uid===a.uid) jset(AK, Object.assign({}, b, {f})); } }finally{ this.fcBusy=0; } },
   /* (v749) 🚪 다 했어요 (학원 패드) — 서버에 저장 ✅ 확인 → 이 아이 기기 목록에서 패드 빼기 → 패드 비우기 · 저장이 안 되면 나가지 않음 */
   async padOut(auto){ if(!this.on()) return {ok:1}; const a=this.get();
-    const ok=await this.save(true); if(!ok && this.on() && this.bad!==2) return {err:"save"};
+    const ok=await this.save(true), part=!!jget(AS,{}).part; if(!ok && this.on() && this.bad!==2 && !part) return {err:"save"};   /* part(저장 공간 꽉 참) = 올릴 수 없음 → 맡기고 나감 */
     let st=false; if(!ok){ st=this.stP ? await this.stP : await this.stash(a); }   /* (v751) 저장 못 하고 나가는 경우(서버가 막음 · 선생님이 기기를 뺌) = 기록을 /hy/move 에 맡겨 두고 · 못 맡기면 패드에 둠(다음 로그인 때 📦) */
     if(this.on()){ try{ await this.call({type:"acctOut", uid:a.uid, dev:a.dk, ds:a.ds}); }catch(e){} }
     this.forget(a.id); const s=this.sum();
@@ -938,7 +945,7 @@ window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acc
 
 /* ───────────── 켜기 ───────────── */
 function start(){ try{ const why=sessionStorage.getItem("hyeng_acct_why"); if(why){ sessionStorage.removeItem("hyeng_acct_why"); const a=Acct.get();
-      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
+      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", part:"⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
       if(t) setTimeout(()=>{ try{ hyToast(t); }catch(e){} }, 1200); } }catch(e){}
   Lock.wrap(); if(location.hash==="#acctlock"){ try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(Acct.locked()) Lock.say("town"); }, 1400); }
   /* (v749) My Town 에서 10분 안 만져서 돌아옴 → 바로 「다 했어요」 */

@@ -170,3 +170,20 @@
     addEventListener("pagehide", ()=>nmFlush()); }catch(e){}
   window.GUARD=GD;
 })();
+/* (v751) 💾 저장 공간이 꽉 참 알리기 — 사용자(12-07) 「우리 이제 서버로 돌아가는 거라 확인 꼼꼼히」 · 1차 점검 B(audit_b_save_fail_silent) · C(audit_c_storage_fail_silent)
+   같은 주소(misfits980.github.io)의 다른 기록 등으로 localStorage 가 꽉 차면 게임 저장이 말없이 실패해 💎·공부 기록이 사라졌음 →
+   setItem 이 QuotaExceededError 를 내면(던지는 건 그대로 · 부르는 쪽 처리 그대로) 화면 위에 빨간 띠 · 켤 때 2KB 시험 쓰기로 미리 알아챔 · window.HY_FULL
+   (계정 기록을 받다 못 넣은 칸이 있으면 acct.js 가 「다 못 받음」으로 적고 서버에 올리지 않음) */
+(function(){ try{
+  const LS=window.localStorage, P=Storage.prototype; if(!LS || P.__hyFull) return; P.__hyFull=1; const o=P.setItem;
+  const isQ=e=>!!e && (e.name==="QuotaExceededError" || e.name==="NS_ERROR_DOM_QUOTA_REACHED" || e.code===22 || e.code===1014 || /quota/i.test(String(e.message||"")));
+  let shown=0;
+  function bar(){ window.HY_FULL=1; if(shown) return; shown=1; const go=()=>{ if(!document.body){ setTimeout(go, 300); return; } if(document.getElementById("hyFull")) return;
+      const b=document.createElement("div"); b.id="hyFull"; b.setAttribute("role","alert");
+      b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;width:max-content;max-width:min(560px,calc(100vw - 20px));padding:9px 14px;border-radius:14px;background:#b3261e;color:#fff;font:800 14px/1.35 'Pretendard','Noto Sans KR',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:center;cursor:pointer";
+      b.textContent="⚠️ 이 기기 저장 공간이 꽉 찼어요 — 💎·공부 기록이 저장되지 않아요 · 선생님께 말해 줘요";
+      b.onclick=()=>{ b.style.display="none"; setTimeout(()=>{ b.style.display=""; }, 60000); }; document.body.appendChild(b); }; go(); }
+  P.setItem=function(k, v){ try{ return o.call(this, k, v); }catch(e){ if(this===LS && isQ(e)) bar(); throw e; } };
+  try{ o.call(LS, "_hyq", "x".repeat(2048)); LS.removeItem("_hyq"); }catch(e){ if(isQ(e)) bar(); }
+  window.HYFULL={bar, isQ};
+}catch(e){} })();
