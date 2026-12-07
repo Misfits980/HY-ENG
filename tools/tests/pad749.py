@@ -45,7 +45,7 @@ async def main():
             br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})
             ctx = await br.new_context(viewport={"width": 820, "height": 1180}, has_touch=True); P = await ctx.new_page()
             P.on("pageerror", lambda e: errs.append("P " + str(e)))
-            await P.add_init_script("window.HY_FB_LOCAL=1; window.HY_CHAT_POLL=1;"); await boot(P); await wire(P)
+            await P.add_init_script("window.HY_FB_LOCAL=1; window.HY_CHAT_POLL=1; window.HY_CHAT_NIGHT=false;"); await boot(P); await wire(P)
             # ── ① 예전 공용 패드 (이름 「한양패드1」 · 🧸 주인 새싹이 · 주인 💎 777 · 다른 아이 수업 칸 @r1) ──
             await P.evaluate("""(R)=>FB.ready().then(()=>Promise.all([FB.set('/hy/roster', R), FB.set('/hy/acon', {on:1})])).then(()=>{
                 localStorage.setItem('hyeng_nick','한양패드1'); localStorage.setItem('hyeng_tag','0003');

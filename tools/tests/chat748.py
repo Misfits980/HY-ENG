@@ -39,7 +39,7 @@ async def wire(pg):
 async def device(br, errs, tag, w=390, h=844):
     ctx = await br.new_context(viewport={"width": w, "height": h}, is_mobile=w < 700, has_touch=True); pg = await ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(tag + " " + str(e)))
-    await pg.add_init_script("window.HY_FB_LOCAL=1; window.HY_CHAT_POLL=1;"); await boot(pg); await wire(pg)
+    await pg.add_init_script("window.HY_FB_LOCAL=1; window.HY_CHAT_POLL=1; window.HY_CHAT_NIGHT=false;   /* 밤 10시~아침 7시엔 채팅이 쉼 — 시험은 시각과 상관없이 */"); await boot(pg); await wire(pg)
     await pg.evaluate("""(R)=>FB.ready().then(()=>Promise.all([FB.set('/hy/roster', R), FB.set('/hy/acon', {on:1})]))""", ROSTER)
     await pg.reload(); await pg.wait_for_timeout(2200)
     return ctx, pg
@@ -200,7 +200,7 @@ async def main():
             br3 = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"], proxy={"server": "http://127.0.0.1:9"})
             hctx = await br3.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); H = await hctx.new_page(); H.on("pageerror", lambda e: errs.append("H " + str(e)))
             acc = await A.evaluate("()=>localStorage.getItem('hyeng_acct')")
-            await H.add_init_script("window.HY_CHAT_POLL=1"); await boot(H); await wire(H)
+            await H.add_init_script("window.HY_CHAT_POLL=1; window.HY_CHAT_NIGHT=false;"); await boot(H); await wire(H)
             await H.evaluate("(a)=>{ localStorage.setItem('hyeng_acct', a); localStorage.setItem('hyeng_chat_ok','1'); localStorage.setItem('hyeng_chat_team', JSON.stringify({t:'t1', at:Date.now(), v:{n:'돌고래반', e:'🐬'}})); localStorage.setItem('hyeng_proto_code', JSON.stringify('TOTO1')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); window.HY_CHAT_POLL=1; }", acc)
             await H.goto(ORIGIN + "proto/house.html")
             for _ in range(60):
