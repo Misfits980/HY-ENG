@@ -54,7 +54,7 @@ async def main():
                 ok(r.get("tok") and not r.get("wait"), "① 이 기기에서 로그아웃 → 다시 로그인 = 승인 없이 바로 %s" % r)
                 L2 = await K.safe(ap, "()=>JSON.parse(localStorage.getItem('hyeng_acct_list')||'[]')", [])
                 a2 = await K.safe(ap, "()=>Acct.get()", {})
-                ok(L2 and a2 and L2[0].get("ds") == a2.get("ds") and a2.get("ds") != a.get("ds"), "① 새로 받은 비밀값으로 바뀜 (옛 값은 끝)")
+                ok(L2 and a2 and L2[0].get("ds") == a2.get("ds") == a.get("ds"), "① 같은 비밀값 그대로 (답만 끊겨도 다시 들어감)")
                 # ② 비밀값 없는 옛 목록 = 승인 기다림
                 await ap.evaluate("()=>Acct.logout()"); await ap.wait_for_timeout(2500)
                 await ap.evaluate("()=>{ const L=JSON.parse(localStorage.getItem('hyeng_acct_list')||'[]'); L.forEach(x=>{ delete x.ds; delete x.dk; }); localStorage.setItem('hyeng_acct_list', JSON.stringify(L)); }")
