@@ -95,10 +95,13 @@ async def main():
             await settle(P, 800); await P.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
             st = await P.evaluate("()=>({on:Acct.on(), nick:localStorage.getItem('hyeng_nick'), done:!!document.querySelector('#topPl #acDone'), list:Acct.list().length, idle:HYPAD.Idle.on})")
             ok(st["on"] and st["nick"] == "토토" and st["done"] and st["list"] == 0 and st["idle"], "③ 로그인 · 캡슐에 「🚪 다 했어요」 · 계정 목록에 안 남음 · 10분 시계 켜짐 %s" % st)
+            await P.wait_for_timeout(1200)
+            ok(not await P.evaluate("()=>!!document.getElementById('hycBtn') || HYCHAT.can()"), "③ (v751) 학원 패드 채팅 = 기본 끔 (선생님이 안 켜면 💬 없음)")
+            await P.evaluate("()=>FB.update('/hy/acon', {pc:1}).then(()=>HYCHAT.padCfg()).then(()=>HYCHAT.mount(document.getElementById('topPl')))")
             for _ in range(10):
                 if await P.evaluate("()=>!!document.getElementById('hycBtn')"): break
                 await P.wait_for_timeout(300)
-            ok(await P.evaluate("()=>!!document.querySelector('#topPl #hycBtn') && HYCHAT.can()"), "③ (v751) 학원 패드 얼굴 로그인 뒤 캡슐에 💬 (새로고침·boot 없이 — 반 정보 HyBoss)")
+            ok(await P.evaluate("()=>!!document.querySelector('#topPl #hycBtn') && HYCHAT.can()"), "③ (v751) 선생님이 켜면(/hy/acon/pc) 캡슐에 💬 · 새로고침·boot 없이 (반 정보 HyBoss)")
             await P.screenshot(path=OUTD + "start_820.png")
             L = gs({"type": "acctList", "tk": "TK"}).get("list") or []; T = next(x for x in L if x["id"] == "toto")
             ok(any("한양패드1" in d["n"] for d in T["devs"]), "③ 토토 기기 목록 = 🏫 한양패드1")
