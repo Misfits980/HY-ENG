@@ -41,9 +41,10 @@ function clean(s){ s=String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+
   m=m.replace(/(https?:\/\/|www\.)\S*|\S+\.(com|net|kr|co|me|io|gg|app)\b\S*|\S+@\S+/gi, ()=>{ bad=true; return "***"; });
   m=m.replace(/(카톡|카카오|인스타|insta|틱톡|tiktok|디코|discord)\s*(아이디|id|:)?\s*[a-z0-9_.]{3,}/gi, x=>{ bad=true; return x.replace(/[a-z0-9_.]{3,}$/i, "***"); });
   return {m, bad}; }
-/* 반 구분 — 게임 Teams.grpT 와 같은 뜻(반의 g · 없으면 이름으로 짐작) · 반 이름 */
+/* 반 구분 — 게임 Teams.grpT 와 같은 뜻(반의 g · 없으면 이름으로 짐작) · 반 이름
+   (v751) HyBoss 는 index 의 const 라 window.HyBoss 로는 안 보임 → typeof 로 · 켤 때 로그인 전이던 기기(학원 패드 · 처음 로그인)는 mount 가 반 정보를 받아 온 뒤 💬 */
 const TEAM={};
-function teamNow(t){ if(!t) return null; if(TEAM[t]) return TEAM[t]; try{ const x=window.HyBoss && HyBoss.teams && HyBoss.teams()[t]; if(x) return TEAM[t]=x; }catch(e){} const c=jget("hyeng_chat_team", null); if(c && c.t===t && c.v) return TEAM[t]=c.v; return null; }
+function teamNow(t){ if(!t) return null; if(TEAM[t]) return TEAM[t]; try{ const HB=typeof HyBoss!=="undefined" ? HyBoss : window.HyBoss, x=HB && HB.teams && HB.teams()[t]; if(x) return TEAM[t]=x; }catch(e){} const c=jget("hyeng_chat_team", null); if(c && c.t===t && c.v) return TEAM[t]=c.v; return null; }
 async function teamGet(t){ const x=teamNow(t); if(x) return x; if(!t) return null; try{ const r=await fetch(FBU+"/hy/roster/t/"+encodeURIComponent(t)+".json", {cache:"no-store"}); const v=r.ok ? await r.json() : null; if(v && typeof v==="object"){ TEAM[t]=v; jset("hyeng_chat_team", {t, at:Date.now(), v}); return v; } }catch(e){} return null; }
 const grpOf=x=>!x ? "e" : (x.g==="k"||x.g==="e"||x.g==="m") ? x.g : YOUNG.test(String(x.e||"")+" "+String(x.n||"")) ? "k" : "e";
 function kinder(){ const a=acct(); if(!a) return false; const x=teamNow(a.t); return x ? grpOf(x)==="k" : false; }
@@ -79,7 +80,7 @@ function need(){ if((S.open || S.W.length) && can()) listen(); else stopListen()
 /* 안 읽은 수 — 닫혀 있을 때 30초마다 마지막 글 10개만 (첫 화면이 보일 때만) */
 function count(){ const a=acct(); if(!a){ S.un=0; badge(); return; } const k=S.open ? "" : seen(), H=hidden();
   S.un=S.open ? 0 : Object.keys(S.msgs).filter(id=>id>k && S.msgs[id] && S.msgs[id].u!==a.uid && !H[S.msgs[id].u]).length; badge(); }
-async function peek(){ if(S.open || S.W.length || document.hidden || !can()) return; newDay(); const r=await fb("/kchat/a/"+S.day, "GET", null, Q+"10"); if(r.ok){ const d=r.v||{}; Object.keys(d).forEach(k=>{ if(d[k]) S.msgs[k]=d[k]; }); count(); } }
+async function peek(){ if(S.open || S.W.length || document.hidden || !can()) return; const hb=$("hycBtn"); if(!hb || !hb.offsetParent) return;   /* (v751) 💬 단추가 보일 때(첫 화면)만 — Daily 30·달리기 중엔 안 읽음 */ newDay(); const r=await fb("/kchat/a/"+S.day, "GET", null, Q+"10"); if(r.ok){ const d=r.v||{}; Object.keys(d).forEach(k=>{ if(d[k]) S.msgs[k]=d[k]; }); count(); } }
 
 /* ── 보내기 ── */
 function toast(t){ try{ if(window.hyToast) return hyToast(t); }catch(e){} const n=$("hycNote"); if(n){ n.innerHTML=t; n.classList.add("on"); clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove("on"), 1800); } }
@@ -214,7 +215,7 @@ function open(){ if(!can()){ const a=acct(); toast(a ? "💬 채팅은 초등·�
 function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); S.open=false; S.pend=null; need(); count(); }
 
 /* ── 첫 화면 왼쪽 위 캡슐 단추 (acct.js Chip 이 부름) ── */
-function mount(w){ let b=$("hycBtn"); if(!w || !can()){ if(b) b.remove(); return; } css();
+function mount(w){ let b=$("hycBtn"); if(!w || !can()){ if(b) b.remove(); const a=w && acct(); if(a && a.t && !teamNow(a.t) && !S.tg){ S.tg=1; teamGet(a.t).then(()=>{ S.tg=0; if(can() && w.isConnected) mount(w); }); } return; } css();
   if(!b){ b=document.createElement("button"); b.id="hycBtn"; b.type="button"; b.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; b.addEventListener("click", e=>{ e.stopPropagation(); open(); }); }
   if(b.parentNode!==w) w.appendChild(b); badge(); }
 function badge(){ const b=$("hycBtn"); if(!b) return; const n=S.un, el=b.querySelector(".bd"); el.hidden=!n; el.textContent=n>9 ? "9+" : String(n); b.classList.toggle("ngt", night());
