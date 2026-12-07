@@ -30650,6 +30650,8 @@ const ShopUI = {
   },
   act(a, id, slot){
     if(a==="pzarm" || a==="pzbuy"){ Prize.act(a, id); return; }   // (v364)
+    /* (v751 · 1차 점검 audit_b_prize_race) 🎁 진짜 상품 「사는 중…」(서버 답 기다림) 동안 다른 것을 사면, 답이 온 뒤 상품 값을 가진 만큼만 깎아 공짜가 생기던 것 → 그동안 다른 사기는 잠깐 막음 */
+    try{ if(Prize._busy && /buy$/.test(a)){ $("shopMsg").textContent="🎁 상품을 사는 중이에요 — 잠깐만 기다려 줘요"; try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; } }catch(e){}
     if(a.charAt(0)==="g"){                                                    // 달리기·정답·동료·칭호 (한정판 포함)
       const L={fx:TRAILS, hit:HITS, pet:PETS, title:TITLES}[slot]||[], o=L.filter(x=>x.id===id)[0]; if(!o) return;
       if(a==="garm"){ if(Wallet.gems()<o.price){ $("shopMsg").textContent="보석이 "+(o.price-Wallet.gems())+"개 더 필요해요"; try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; }
