@@ -91,7 +91,7 @@ async def main():
             ok(g5["g"] == 650 and not gift, "⑤ 패드 토토 = 서버 💎550 + 수업 선물 💎100 = 💎650 · 서버 선물 칸 지움 %s · 선물 %s" % (g5, gift))
             await P.evaluate("()=>Wallet.addGems(25, '패드에서')"); await P.wait_for_timeout(300)
             await P.click('#acDone'); await P.wait_for_timeout(300); await P.click('#acPop [data-pop=bye]'); await P.wait_for_timeout(1500)
-            s = srv(U); ok(s["g"] == 675 and s["e"] == 755, "⑤ 다 했어요 → 서버 💎675 (550+100+25 · 받은 기록 755) %s" % s)
+            s = srv(U); ok(s["g"] == 675 and s["e"] == 775, "⑤ 다 했어요 → 서버 💎675 (550+100+25 · 받은 기록 650+100+25 = 775) %s" % s)
             await P.wait_for_timeout(3200); await settle(P, 800); await wait_ui(P, ("pad",), 20)
             ok(not await P.evaluate("()=>localStorage.getItem('hyeng_wallet_v1')") and not await P.evaluate("()=>Acct.on()"), "⑤ 패드 비움 (토토 💎 기록 없음)")
             # ── ⑥ 다음 친구 별 + 쌓인 수업 선물 💎3000 ──

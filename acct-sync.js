@@ -47,7 +47,7 @@
         if(r.status===401) return {ok:false, err:"deny"}; if(!r.ok) return {ok:false, err:"http"+r.status}; return {ok:true, v:await r.json()}; }catch(e){ return {ok:false, err:"net"}; } },
     sm(S){ const o=Object.assign({}, (S && S.sm) || {}); try{ const W=JSON.parse(localStorage.getItem("hyeng_wallet_v1")||"null"); if(W){ o.g=W.gems|0; o.e=W.earned|0; } }catch(e){} return o; },
     pend(){ try{ return sessionStorage.getItem("hyeng_acct_pend")==="1"; }catch(e){ return false; } },
-    async save(){ if(this.busy || this.pend()) return false; const a=this.acct(); let S=jget(AS,{}); if(!a || S.uid!==a.uid) return false;
+    async save(){ if(this.busy || this.pend()) return false; const a=this.acct(); let S=jget(AS,{}); if(!a || S.uid!==a.uid || S.part) return false;   /* (v751) part = 저장 공간이 꽉 차 계정 기록을 다 못 받은 기기 → 올리지 않음 */
       let c=cur(); if(S.hv===HV && c.h===S.h) return true; if(S.hv!==HV && same(S)){ mark(a, S.rev, c.h, S.sm); return true; }   // 옛 해시 → 새 해시로만 (안 바뀜)
       this.busy=true;
       try{ const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok) return false; const sr=rv.v|0;
@@ -58,7 +58,7 @@
         return r.ok; }
       finally{ this.busy=false; } },
     /* (v745 · C9) 화면을 내릴 때·떠날 때 — rev 를 묻지 않고 keepalive PUT 하나 (rev = 마지막 맞춘 rev + 1 · 겹치면 규칙이 거절) · 60KB 넘으면 save() */
-    leave(){ if(this.pend()) return; const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || same(S)) return;
+    leave(){ if(this.pend()) return; const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || S.part || same(S)) return;
       const c=cur(); if(this.kpH===c.h) return; const rev=(S.rev|0)+1, sm=this.sm(S);
       let txt="", n=1e9; try{ txt=JSON.stringify(body(a, c, rev, sm)); n=new TextEncoder().encode(txt).length; }catch(e){}
       if(!txt || n>60000){ this.save(); return; }
@@ -66,7 +66,7 @@
       const end=ok=>{ this.kpH=""; if(ok){ const S2=jget(AS,{}); if(S2.uid===a.uid && (S2.rev|0)===rev-1) mark(a, rev, c.h, sm); } };
       try{ fetch(FBU+"/kacct/"+a.uid+"/main.json?auth="+encodeURIComponent(a.tok), {method:"PUT", keepalive:true, headers:{"Content-Type":"application/json"}, body:txt}).then(r=>end(r.ok), ()=>end(false)); }catch(e){ this.kpH=""; this.save(); } },
     /* 켤 때 · 다시 보일 때: 다른 기기가 저장했으면 — 여기서 바뀐 게 없으면 받아 오고 새로 켬 · 바뀌었으면 게임으로 돌아갈 때 정함(맡김은 게임 쪽 한 곳에서만) */
-    async check(){ const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || this.busy) return;
+    async check(){ const a=this.acct(); const S=jget(AS,{}); if(!a || S.uid!==a.uid || this.busy || S.part) return;
       const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!rv.ok || (rv.v|0)===(S.rev|0)) return;
       if(await own(this.fb.bind(this), a, S, rv.v|0)) return;
       if(!same(S)){ try{ sessionStorage.setItem("hyeng_acct_pend","1"); }catch(e){} return; }
