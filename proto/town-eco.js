@@ -42,7 +42,7 @@ const TECO=(()=>{
   /* 게임(관리 화면·시트)이 읽는 요약 — 게임 Kid.k 와 같은 열쇠 */
   const kk=k=>{ try{ if(WAL.on) return k; const id=String((PAD.kid||{}).id||"_guest").replace(/[^\w-]/g,"").slice(0,24); return k+"@"+id; }catch(e){ return k; } };
   let sumT=0;
-  function sum(){ clearTimeout(sumT); sumT=setTimeout(()=>{ try{ const b=bankV(); localStorage.setItem(kk("hyeng_town_sum"), JSON.stringify({coin, bait, bank:Math.floor(b.sv+b.lk), gbank:Math.floor(b.gm), tup:upTxt(), at:Date.now()})); }catch(e){} }, 200); }
+  function sum(){ clearTimeout(sumT); sumT=setTimeout(()=>{ try{ const b=bankV(); localStorage.setItem(kk("hyeng_town_sum"), JSON.stringify({coin, bait, bank:Math.floor(b.sv+b.lk), tup:upTxt(), at:Date.now()}));   /* (v751) 💎 는 게임 지갑 하나 — 「은행 보석」 칸 없음 */ }catch(e){} }, 200); }
   /* 공부 보상 받기 — 게임이 넣어 둔 미끼 (Daily 30 한 판 🪱5 · 달리기 15단계 🪱3) */
   function inbox(){ try{ const K2=kk("hyeng_town_inbox"), o=JSON.parse(localStorage.getItem(K2)||"null"); if(!o) return; localStorage.removeItem(K2);
       const b=o.bait|0; if(b>0){ const before=bait; setBait(bait+b); const got=bait-before; toast(got>0 ? "📚 공부 선물! 🪱 미끼 +"+got+(got<b?"<br><small>미끼는 "+BAIT_MAX+"개까지 가질 수 있어요</small>":"") : "📚 공부 선물 🪱 — 미끼가 벌써 가득이에요 ("+BAIT_MAX+"개)<br><small>낚시로 미끼를 쓰고 나서 또 공부해요</small>", 2600); } }catch(e){} }
@@ -85,8 +85,8 @@ const TECO=(()=>{
   const nextIn=t0=>{ const ms=MON-((T()-t0)%MON); return Math.max(1, Math.ceil(ms/864e5)); };
   function deposit(k, n){ n=n|0; if(n<=0) return false; if(!srvOK()){ needSrv(()=>deposit(k, n)); return false; } settle();
     reCoin(); const B0=JSON.stringify(BK);
-    if(k==="gm"){ const cur=BK.gm.reduce((s,x)=>s+x.a,0); if(cur+n>GM_MAX){ toast("💎 보석 적금은 💎"+GM_MAX+" 까지예요", 1800); return false; } if(gems<n){ toast("💎 가 모자라요",1500); return false; } BK.gm.push({a:n, t:T()}); }
-    else { if(coin<n){ toast("🪙 가 모자라요",1500); return false; } if(k==="sv"){ if(!BK.sv){ BK.st=T(); BK.svm=n; } BK.sv+=n; } else BK.lk.push({a:n, t:T()}); }
+    if(k==="gm") return false;   /* (v751) 💎 보석 적금 없앰 — 💎 는 게임 지갑 하나 */
+    { if(coin<n){ toast("🪙 가 모자라요",1500); return false; } if(k==="sv"){ if(!BK.sv){ BK.st=T(); BK.svm=n; } BK.sv+=n; } else BK.lk.push({a:n, t:T()}); }
     if(!bsaveOK()){ BK=JSON.parse(B0); bsave(); bfail(); return false; }
     if(k==="gm"){ gems-=n; saveBag(); } else setCoin(coin-n);
     tEvS("bank"); try{ SND.pop(); }catch(e){} toast("🏦 "+PRODUCT[k].nm+" <b>"+(k==="gm"?"💎 ":"🪙 ")+fmt(n)+"</b> 넣었어요", 1800); return true; }
@@ -261,8 +261,6 @@ const TECO=(()=>{
       body='<div class="teRow"><i>🐷</i><span><b>자유 저금 <span class="teC">🪙 '+fmt(b.sv)+'</span></b><small>한 달마다 2% 이자 (복리 · 한 달 내내 넣어 둔 만큼) · 언제든 넣고 빼요'+(BK.sv?' · 다음 이자까지 '+nextIn(BK.st)+'일':'')+'</small></span><span class="r"><button class="go" data-dep="sv">넣기</button><button data-wd="sv" '+(BK.sv?'':'disabled')+'>찾기</button></span></div>'
         +'<div class="teRow"><i>📅</i><span><b>한 달 적금 · 5%</b><small>넣으면 한 달 묶여요 · 한 달 지나면 <b>5%</b> · 찾아서 다시 넣으면 또 5% · 중간에 찾으면 이자 없음</small></span><span class="r"><button class="go" data-dep="lk">넣기</button></span></div>'
         +BK.lk.map((x,i)=>{ const m=months(x.t); return '<div class="teRow" style="margin-left:24px"><i>📅</i><span><b class="teC">🪙 '+fmt(val(x,PRODUCT.lk.r))+'</b><small>넣은 돈 🪙'+fmt(x.a)+' · '+(m<1?'⏳ '+nextIn(x.t)+'일 뒤 5% 이자':'🎉 이자 받았어요 · 찾아서 다시 넣으면 또 5%')+'</small></span><span class="r"><button data-wd="lk" data-i="'+i+'">찾기</button></span></div>'; }).join("")
-        +'<div class="teRow"><i>💎</i><span><b>보석 적금 · 1%</b><small>한 달 묶여요 · 💎'+GM_MAX+' 까지 · 💎100 넣으면 한 달에 💎1</small></span><span class="r"><button class="go" data-dep="gm">넣기</button></span></div>'
-        +BK.gm.map((x,i)=>{ const m=months(x.t); return '<div class="teRow" style="margin-left:24px"><i>💎</i><span><b class="teG">💎 '+fmt(val(x,PRODUCT.gm.r))+'</b><small>넣은 💎'+x.a+' · '+(m<1?'⏳ '+nextIn(x.t)+'일 뒤부터 이자':'🎉 '+m+'달째')+'</small></span><span class="r"><button data-wd="gm" data-i="'+i+'">찾기</button></span></div>'; }).join("")
         +'<div class="teNote">이자는 한 달(30일)마다 붙어요 · '+(srvOK()?'시간은 마을 서버 시계로 재요':'📡 서버 시계를 못 받아서 은행이 잠깐 쉬어요 (인터넷 연결 뒤에 다시)')+'</div>';
     }
     d.querySelector(".lb").innerHTML=hd("🏦 마을 은행","환전 · 저금 · 적금")+top+body; d.classList.add("on");
@@ -291,11 +289,15 @@ const TECO=(()=>{
   /* Mia 「공부 먼저!」 — 오늘 공부를 안 하고 마을에 오면 하루 한 번 (막지는 않음 · 사용자: 에너지 같은 강제는 빼자) */
   function nudge(){ try{ if(store("hyeng_proto_nudge")===day()) return; if(studyToday()>0) return; if(tut.s<TUT.length-1) return; if(!(window.ISLE && place===ISLE.PLC)) return;
       store("hyeng_proto_nudge", day()); toast("👩‍🌾 <b>Mia</b>: 오늘 📚 <b>Daily 30</b> 한 판 하면<br>🪱 미끼 5개 + 🏦 은행에서 💎 더 바꿀 수 있어요!", 4200); }catch(e){} }
-  function init(){ hud(); sum(); inbox(); settle(); mkLoad(); setTimeout(nudge, 5000); setInterval(nudge, 15000); }   /* (v563 QA) 방에서 시작한 아이도 섬에 오면 */
+  /* (v751) 사용자(12-07) 「마이타운 다이아랑 워드게이트 다이아를 통합으로 · 시트에선 다이아가 두 개로 보여 · 마을 코인은 나두고」
+     → 🏦 💎 보석 적금(은행 보석)을 없앰 · 넣어 둔 💎 는 이자까지 지갑으로 한 번 돌려줌 (은행 기록이 저장된 것을 확인한 뒤에만) · 🪙 저금·적금은 그대로 */
+  function gmBack(){ if(!BK.gm.length) return 0; const B0=JSON.stringify(BK), n=BK.gm.reduce((s,x)=>s+val(x, PRODUCT.gm.r), 0); BK.gm=[];
+    if(!bsaveOK()){ BK=JSON.parse(B0); return 0; } if(n>0){ gems+=n; saveBag(); setTimeout(()=>toast("🏦 💎 보석 적금은 이제 없어요 — 넣어 둔 <b>💎 "+fmt(n)+"</b> 을 돌려받았어요", 3200), 1500); } return n; }
+  function init(){ try{ gmBack(); }catch(e){} hud(); sum(); inbox(); settle(); mkLoad(); setTimeout(nudge, 5000); setInterval(nudge, 15000); }   /* (v563 QA) 방에서 시작한 아이도 섬에 오면 */
   addEventListener("pageshow", ()=>{ try{ inbox(); }catch(e){} });
   return {K, cost, tierOf, cTxt, cHtml, coins, setCoin, addCoin, can, pay2, lack, hud, sum, inbox, rate, sellRate, limit, left, studyToday, buyGem, sellGem,
     deposit, withdraw, bankV, settle, BK:()=>BK, UPS, UP_COST, lv, upgrade, rodPow, farmBonus, mkLoad, mkF, sold, FEE, trainFee, payTrain, trainRight,
-    LIMITED, limNow, isLim, BUILD, bdLoad, bdTot, donate, build, labels, tick, openBank, openUpg, openBuild, init, BAIT_MAX, srvOK, T, MON, kk, big};
+    LIMITED, limNow, isLim, BUILD, bdLoad, bdTot, donate, build, labels, tick, openBank, openUpg, openBuild, init, gmBack, BAIT_MAX, srvOK, T, MON, kk, big};
 })();
 setTimeout(()=>{ try{ TECO.init(); }catch(e){ console.warn(e); } }, 300);
 window.TECO=TECO;   /* (v563 QA) town-fac 가 window.TECO 로 찾음 — const 는 window 에 안 붙어서 🏗 공사가 안 보였음 */

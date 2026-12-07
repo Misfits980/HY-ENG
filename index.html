@@ -22416,7 +22416,7 @@ const Wallet = (function(){
 })();
 /* (v563) 🏝 My Town 과 주고받는 칸 — 사용자: "미끼는 공부해서 · 선생님이 아이들 보석과 마을 돈을 관리 화면·시트에서"
    · 받은 편지함 Kid.k("hyeng_town_inbox") = {bait:n} — 게임이 더하고, My Town 이 열 때 가져감 (미끼는 My Town 에서 20개까지)
-   · 마을 요약 Kid.k("hyeng_town_sum") = {coin, bait, bank, gbank, tup, at} — My Town 이 적고, 게임은 읽기만 (없을 수 있음)
+   · 마을 요약 Kid.k("hyeng_town_sum") = {coin, bait, bank, tup, at} ((v751) gbank 없앰) — My Town 이 적고, 게임은 읽기만 (없을 수 있음)
    공용 패드에서 이름을 고른 아이는 Kid.k 로 따로 칸 */
 const Town = {
   IN:"hyeng_town_inbox", SUM:"hyeng_town_sum", BAIT_MAX:20, BAIT_STUDY:5, BAIT_RUN:3, RUN_STAGE:15,
@@ -22429,7 +22429,7 @@ const Town = {
   sum(){ try{ const o=JSON.parse(localStorage.getItem(this.k(this.SUM))); return (o && typeof o==="object" && !Array.isArray(o)) ? o : null; }catch(e){ return null; } },
   /* 시트 줄에 붙이는 칸 — 마을 요약이 없으면 빈 칸(옛 기기·My Town 을 안 연 아이) */
   fields(){ const s=this.sum(); if(!s) return {}; const n=v=>{ v=Math.round(Number(v)); return isFinite(v) && v>0 ? Math.min(v, 1e7) : 0; };
-    return {coin:n(s.coin), bait:n(s.bait), bank:n(s.bank), gbank:n(s.gbank), tup:String(s.tup==null?"":s.tup).slice(0,40)}; },
+    return {coin:n(s.coin), bait:n(s.bait), bank:n(s.bank), tup:String(s.tup==null?"":s.tup).slice(0,40)}; },   /* (v751) 💎 「은행 보석」 칸 없음 — 💎 는 게임 지갑 하나 */
   baitHtml(n){ return n>0 ? '<div class="stGem bait">🪱 +'+n+' <small>'+(townOpen() ? 'My Town 미끼' : '미끼 · 새 마을에서 써요')+'</small></div>' : n<0 ? '<div class="stGem bait full">🪱 미끼 가득! <small>My Town 에서 낚시해요</small></div>' : ''; },
   /* 받을 만큼 넣고 화면에 보일 수 — 넣을 게 있었는데 편지함이 가득이면 -1 */
   give(n){ const got=this.bait(n); return got>0 ? got : (n>0 && this.inbox()>=this.BAIT_MAX ? -1 : 0); }
@@ -29156,7 +29156,7 @@ const Admin = (function(){
       +S(ex && ex.sc!=null ? ex.sc+'점' : '-', '📝 최근 시험', ex && ex.sc!=null ? (ex.sc>=80?'ok':ex.sc>=50?'mid':'no') : '')
       +S(W && W[11] ? esc(W[11]) : '-', '지난주보다')
       +'</div>';
-    { const tw=townRows(D).by[townKey(x.n)]; if(tw) h+='<p class="adSmall">🏝 💎 <b>'+twv(tw[3])+'</b> · 🪙 <b>'+twv(tw[5])+'</b> · 🪱 <b>'+twv(tw[6])+'</b> · 🏦 <b>'+twv(tw[7])+'</b> 코인 · 💎'+twv(tw[8])+(String(tw[9]||"").trim()?' · '+twv(tw[9]):'')+' <small>('+twv(tw[2])+')</small></p>'; }   /* (v563) */
+    { const tw=townRows(D).by[townKey(x.n)]; if(tw) h+='<p class="adSmall">🏝 🪙 <b>'+twv(tw.coin)+'</b> · 🪱 <b>'+twv(tw.bait)+'</b> · 🏦 <b>'+twv(tw.bank)+'</b> 코인'+(String(tw.tup||"").trim()?' · '+twv(tw.tup):'')+' <small>('+twv(tw.at)+')</small></p>'; }   /* (v563) */
     if(W && W[10]) h+='<p class="adSmall">📕 자주 틀린 단어: <b>'+esc(W[10])+'</b></p>';
     if(W && W[12]) h+='<div class="adKidTxt"><span>💬 '+esc(pmOf(W))+'</span><button class="mini" data-ad="kdCopy" data-k="'+esc(k)+'">학부모 문자 복사</button></div>';
     if(!W && !C) h+='<p class="adSmall">'+(rep ? '시트에 「'+esc(x.n)+'」 줄이 없어요 — 명단 이름을 게임 이름과 같게 하면 기록이 붙어요' : '시트 기록을 불러오는 중…')+'</p>';
@@ -29281,21 +29281,26 @@ const Admin = (function(){
     if(!w.length){ try{ w=Stats.topMiss(15).map(m=>m.en).filter(en=>Study.word(en)); }catch(e){} } return w.slice(0, n||10); }
   /* (v563) 🏝 마을 현황 — 서버 v8 report.town (시트 「마을 현황」 탭: 아이 한 줄) · 이름은 👤·띄어쓰기 떼고 소문자로 맞춤 */
   const townKey=n=>String(n==null?"":n).replace(/^(👤\s*)+/,"").replace(/\s+/g,"").toLowerCase();
-  function townRows(D){ const T=(D && Array.isArray(D.town)) ? D.town.filter(r=>r && r[0] && String(r[0]).trim()!=="아이") : [], by={};
-    T.forEach(r=>{ const k=townKey(r[0]); if(k && !by[k]) by[k]=r; }); return {L:T, by}; }
+  /* (v751) 사용자 「시트에선 다이아가 두 개로 보여 · 마을 코인은 나두고」 — 💎 는 게임 지갑 하나라 마을 칸에서 뺌 (서버 v33 「마을 현황」 = 아이·태그·마지막·코인·미끼·은행 코인·강화·버전)
+     머리 줄 이름으로 읽음 → 예전 시트(보석·모은 보석·은행 보석 칸이 있던 것)도 · 새 시트도 같은 자리에 · 같은 아이 줄이 둘이면 마지막에 한 줄 */
+  const TOWN_H0=["아이","태그","마지막","보석","모은 보석","코인","미끼","은행 코인","은행 보석","강화","버전"];
+  function townRows(D){ const A=(D && Array.isArray(D.town)) ? D.town : [], H=(A.find(r=>r && String(r[0]).trim()==="아이")||TOWN_H0).map(v=>String(v).trim()), by={};
+    const pk=(r,n)=>{ const i=H.indexOf(n); return i>=0 && r[i]!=null ? r[i] : ""; };
+    const T=A.filter(r=>r && r[0] && String(r[0]).trim()!=="아이").map(r=>({n:r[0], tag:pk(r,"태그"), at:pk(r,"마지막"), coin:pk(r,"코인"), bait:pk(r,"미끼"), bank:pk(r,"은행 코인"), tup:pk(r,"강화"), ver:pk(r,"버전")}));
+    T.forEach(r=>{ const k=townKey(r.n); if(k && (!by[k] || String(r.at||"")>String(by[k].at||""))) by[k]=r; }); return {L:Object.keys(by).map(k=>by[k]), by}; }
   const twv=v=>{ const t=String(v==null?"":v).trim(); return t==="" ? '—' : esc(t); };
   function townTds(r){ if(!r) return '<td class="town">—</td><td class="town">—</td><td class="town">—</td>';
-    const bk=[String(r[7]||"").trim(), String(r[8]||"").trim()]; return '<td class="town">'+twv(r[5])+'</td><td class="town">'+twv(r[6])+'</td><td class="town">'+(bk[0]||bk[1] ? twv(bk[0])+(bk[1] && bk[1]!=="0" ? ' · 💎'+esc(bk[1]) : '') : '—')+'</td>'; }
+    return '<td class="town">'+twv(r.coin)+'</td><td class="town">'+twv(r.bait)+'</td><td class="town">'+twv(r.bank)+'</td>'; }
   function townClassCard(D){ const TW=townRows(D);
-    if(!D || !Array.isArray(D.town)) return card('🏝 보석 · My Town (반 전체)', (srv && srv.v>0 && srv.v<8 ? '<p class="adSmall">서버(Code.gs)를 <b>v8</b> 로 바꾸면 아이마다 💎 보석 · 🪙 코인 · 🪱 미끼 · 🏦 은행이 여기와 시트 「마을 현황」 탭에 나와요 (지금 v'+(srv.v|0)+')</p>'
+    if(!D || !Array.isArray(D.town)) return card('🏝 My Town (반 전체)', (srv && srv.v>0 && srv.v<8 ? '<p class="adSmall">서버(Code.gs)를 <b>v8</b> 이상으로 바꾸면 아이마다 🪙 코인 · 🪱 미끼 · 🏦 은행이 여기와 시트 「마을 현황」 탭에 나와요 (지금 v'+(srv.v|0)+')</p>'
         +'<ol class="adSteps"><li>아래 <b>📋 새 Code.gs 복사</b></li><li>구글 시트 → <b>확장 프로그램 → Apps Script</b> → Code.gs 글을 모두 지우고 붙여 넣기 → 💾 저장</li><li><b>배포 → 배포 관리 → ✏️ → 버전: 새 버전 → 배포</b> (「새 배포」는 누르지 마세요)</li></ol>'
         +'<button class="mini go" data-ad="copyGs">📋 새 Code.gs 복사</button><textarea id="adGsTxt" rows="3" style="display:none;margin-top:8px" readonly></textarea>'
       : '<p class="adSmall">아직 기록이 없어요 — 아이들이 v563 이상에서 한 판 하면 쌓여요</p>'));
-    if(!TW.L.length) return card('🏝 보석 · My Town (반 전체)', '<p class="adSmall">아직 기록이 없어요 — 아이들이 한 판 하면 시트 「마을 현황」 탭에 쌓여요</p>');
-    const L=TW.L.slice().sort((a,b)=>String(b[2]||"").localeCompare(String(a[2]||"")));
-    return card('🏝 보석 · My Town (반 전체) · '+L.length+'명', '<div class="adTbl"><table class="kidSum"><tr><th>아이</th><th>💎</th><th>모은 💎</th><th>🪙</th><th>🪱</th><th>🏦 코인</th><th>🏦 💎</th><th>강화</th><th>마지막</th></tr>'
-      +L.map(r=>'<tr><td>'+esc(String(r[0]).replace(/^👤\s*/,""))+(r[1]?' <small>'+esc(r[1])+'</small>':'')+'</td><td class="town">'+twv(r[3])+'</td><td class="town">'+twv(r[4])+'</td><td class="town">'+twv(r[5])+'</td><td class="town">'+twv(r[6])+'</td><td class="town">'+twv(r[7])+'</td><td class="town">'+twv(r[8])+'</td><td><small>'+twv(r[9])+'</small></td><td><small>'+twv(r[2])+'</small></td></tr>').join('')+'</table></div>',
-      '시트 「마을 현황」 탭 · 아이마다 마지막 판 기준'); }
+    if(!TW.L.length) return card('🏝 My Town (반 전체)', '<p class="adSmall">아직 기록이 없어요 — 아이들이 한 판 하면 시트 「마을 현황」 탭에 쌓여요</p>');
+    const L=TW.L.slice().sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+    return card('🏝 My Town (반 전체) · '+L.length+'명', '<div class="adTbl"><table class="kidSum"><tr><th>아이</th><th>🪙</th><th>🪱</th><th>🏦 코인</th><th>강화</th><th>마지막</th></tr>'
+      +L.map(r=>'<tr><td>'+esc(String(r.n).replace(/^👤\s*/,""))+(r.tag?' <small>'+esc(r.tag)+'</small>':'')+'</td><td class="town">'+twv(r.coin)+'</td><td class="town">'+twv(r.bait)+'</td><td class="town">'+twv(r.bank)+'</td><td><small>'+twv(r.tup)+'</small></td><td><small>'+twv(r.at)+'</small></td></tr>').join('')+'</table></div>',
+      '시트 「마을 현황」 탭 · 아이마다 마지막 판 기준 · 💎 는 게임과 같은 지갑이라 아이 현황에서'); }
   const cellCls=v=>/^✅/.test(v)?'ok':/^🔸/.test(v)?'mid':/^❌/.test(v)?'no':/^⭐/.test(v)?'we':'';
   function klass(){
     if(!Online.on()) return card('📋 우리 반', '<p class="adSmall">온라인 기록이 꺼져 있어요</p>');
@@ -29440,7 +29445,7 @@ const Admin = (function(){
   function townCard(log){ const S=Town.sum(), inb=Town.inbox(), TL=(log||[]).filter(r=>/^🏝/.test(String(r[2]||""))).slice(-10).reverse();
     const n=v=>{ v=Math.round(Number(v)); return isFinite(v) ? v.toLocaleString() : '—'; };
     const body = S ? '<div class="adStats">'+stat('🪙 '+n(S.coin),'코인')+stat('🪱 '+n(S.bait),'미끼'+(inb?' · 받을 것 +'+inb:''))+stat('🏦 '+n(S.bank),'은행 코인')
-        +stat('🏦 💎'+n(S.gbank),'은행 보석')+stat(esc(String(S.tup||'—')).slice(0,40)||'—','강화','tup')+stat(S.at?when(S.at):'—','마지막 저장')+'</div>'
+        +stat(esc(String(S.tup||'—')).slice(0,40)||'—','강화','tup')+stat(S.at?when(S.at):'—','마지막 저장')+'</div>'
       : '<p class="adSmall">아직 My Town 기록이 없어요 (이 기기에서 My Town 을 한 번 열면 생겨요)'+(inb?' · 받을 미끼 🪱 '+inb:'')+'</p>';
     return card('🏝 My Town', body+(TL.length ? '<div class="adLog adTownLog">'+TL.map(r=>'<div><i>'+when(r[0])+'</i><span>'+esc(r[2])+'</span><b class="'+(r[1]<0?'m':'p')+'">'+(r[1]>0?'+':'')+r[1]+'</b><u>'+r[3]+'</u></div>').join('')+'</div>' : '<p class="adSmall">보석 기록에 🏝 마을 줄이 아직 없어요</p>'), '이 기기 · 🏝 보석 기록 최근 10줄'); }
   function dev(){
@@ -30017,7 +30022,7 @@ const Admin = (function(){
       h+='<div class="a2Box"><div class="a2BoxH">📌 숙제 · '+E(c.title||Study.label(c.set))+'<small>'+(dl ? '마감 '+dl : '')+'</small></div>'
         +(m.hw.done==null ? '<p class="adSmall">숙제 기록 불러오는 중…</p>' : '<i class="a2Bar'+(fin?' g':'')+'"><u style="width:'+pc+'%"></u></i><div class="a2BoxR"><span>'+(m.hw.done|0)+' / '+m.hw.tot+(fin?' · ✓ 다 했어요':'')+'</span>'+(fin ? '' : (m.dn && /숙제/.test(m.dn.w||"") ? '<span class="a2Stamp">✓ 보냄 '+HyDay.hm(m.dn.t)+'</span>' : '')+'<button class="mini" type="button" data-ad="v2Hw" data-k="'+E(k)+'">📌 숙제 알림 문자</button>')+'</div>')+'</div>'; }
     if(m.miss.length) h+='<div class="a2Box"><div class="a2BoxH">📕 자주 틀린 단어<small>이번 주</small></div><div class="adWords">'+m.miss.slice(0,8).map(w=>'<span>'+E(w)+'</span>').join('')+'</div></div>';
-    { const D=rep && rep.d ? canonRep(rep.d) : {}, tw=townRows(D).by[townKey(x.n)]; if(tw) h+='<p class="adSmall">🏝 💎 <b>'+twv(tw[3])+'</b> · 🪙 <b>'+twv(tw[5])+'</b> · 🪱 <b>'+twv(tw[6])+'</b> · 🏦 <b>'+twv(tw[7])+'</b> 코인 · 💎'+twv(tw[8])+(String(tw[9]||"").trim()?' · '+twv(tw[9]):'')+' <small>('+twv(tw[2])+')</small></p>'; }
+    { const D=rep && rep.d ? canonRep(rep.d) : {}, tw=townRows(D).by[townKey(x.n)]; if(tw) h+='<p class="adSmall">🏝 🪙 <b>'+twv(tw.coin)+'</b> · 🪱 <b>'+twv(tw.bait)+'</b> · 🏦 <b>'+twv(tw.bank)+'</b> 코인'+(String(tw.tup||"").trim()?' · '+twv(tw.tup):'')+' <small>('+twv(tw.at)+')</small></p>'; }
     { const nudge=m.R.some(r=>r.k==="abs"||r.k==="few"), pt=nudge ? v2Txt(k, "pm") : W && W[12] ? pmOf(W) : "";
       if(pt) h+='<div class="adKidTxt"><span>💬 '+(nudge ? '<b>들어와 주세요 안내</b> · ' : '')+E(pt)+'</span>'+(m.dn && /학부모/.test(m.dn.w||"") ? '<span class="a2Stamp">✓ 복사함 '+HyDay.hm(m.dn.t)+'</span>' : '')+'<button class="mini" type="button" data-ad="'+(nudge?'v2Pm':'v2Wk')+'" data-k="'+E(k)+'">학부모 문자 복사</button></div>'; }
     if(!W && !m.C) h+='<p class="adSmall">'+(rep ? '시트에 「'+E(x.n)+'」 줄이 없어요 — 명단 이름을 게임 이름과 같게 하면 기록이 붙어요' : '시트 기록을 불러오는 중…')+'</p>';

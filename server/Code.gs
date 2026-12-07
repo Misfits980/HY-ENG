@@ -15,7 +15,7 @@
      POST type:"tag" (기기·이름 → 태그) · 선생님 type:"tagMe"/"tagSet"(태그를 새 기기로 옮기기)/"tags"(목록)
      scores·구매·이름 탭 맨 끝에 '태그' 칸 · 랭킹은 태그로 묶음(같은 이름이 둘이어도 안 섞임, 이름을 바꿔도 한 줄)
    - (v563 · 서버 v8) 🏝 My Town — scores 탭 맨 끝에 코인·미끼·은행 코인·은행 보석·강화 칸 · 플레이(초)는 한 줄 3600(1시간)까지
-     '마을 현황' 탭 = 아이 한 줄(태그, 없으면 👤 뗀 이름) — 판 기록이 올 때마다 보석·모은 보석·마을 돈을 고쳐 씀 · 관리 화면 「📋 우리 반」에도 (report.town)
+     '마을 현황' 탭 = 아이 한 줄(태그, 없으면 👤 뗀 이름) — 판 기록이 올 때마다 마을 돈을 고쳐 씀 ((v751) 💎 칸은 뺌 — 💎 는 「아이 현황」) · 관리 화면 「📋 우리 반」에도 (report.town)
    - (v667 · 서버 v23) 🔥 오늘의 대결 — GET board=1 답에 today(오늘 올린 점수 순위 · 오늘의 상) · me.today · fresh=1 이면 새로 셈
      📊 선생님 랭킹 통계 — POST type:"report" 답의 rk (이번 주 · 지난주 · 이번 달 · 지난달: 하루 1등 · 주 1등 · 한 날 · 푼 문제)
    - (v698 · 서버 v25) 🤝 짝 퀘스트 — 월요일마다 지난 2주 오늘의 30 을 한 아이들을 둘씩 짝(홀수면 마지막은 셋) · 이번 주 둘이 끝낸 Stage 합(마을 칸 · 하루에 같은 칸은 1) · 정해진 응원 말 3개(「짝 응원」 탭)
@@ -52,7 +52,10 @@ const NEW9 = {cn:1, cf:1, cs:1, rep:1, rvo:1, rvn:1, sp:1};                     
 const NUM_MAX = {score:10000000, secs:3600};                         // (v563) 플레이(초) 한 줄 1시간까지 — 탭을 뒤로 보내 둔 시간이 846분으로 쌓이던 것
 /* (v563) 🏝 마을 현황 탭 — 아이 한 줄 (태그 → 없으면 👤 뗀 이름) · 판 기록이 올 때마다 고쳐 씀 */
 const TOWN_SHEET = "마을 현황";
-const TOWN_COLS = [["nick","아이"], ["tag","태그"], ["at","마지막"], ["gems","보석"], ["earned","모은 보석"], ["coin","코인"], ["bait","미끼"], ["bank","은행 코인"], ["gbank","은행 보석"], ["tup","강화"], ["ver","버전"]];
+/* (v751 · 서버 v33) 사용자(12-07) 「마이타운 다이아랑 워드게이트 다이아를 통합으로 · 시트에선 다이아가 두 개로 보여 · 마을 코인은 나두고」
+   💎 는 게임 지갑 하나(마을도 같은 지갑 · v559) → 💎 는 「아이 현황」 탭에서만 · 이 탭은 마을 것(🪙 코인 · 🪱 미끼 · 🏦 은행 코인 · 강화)만
+   (예전 머리 줄이면 처음 한 번 새 칸으로 다시 씀 · 이름이 같은 아이의 태그 없는 옛 줄은 태그 있는 줄이 있으면 뺌) · 🏦 보석 적금(은행 보석)은 마을 은행에서 없앰 */
+const TOWN_COLS = [["nick","아이"], ["tag","태그"], ["at","마지막"], ["coin","코인"], ["bait","미끼"], ["bank","은행 코인"], ["tup","강화"], ["ver","버전"]];
 const TOWN_KEEP = {coin:1, bait:1, bank:1, gbank:1, tup:1};          // 옛 게임 줄(이 칸이 없음)은 전에 적힌 값을 그대로 둠
 /* 구매 탭 열 순서 */
 const BUY_SHEET = "구매";
@@ -77,7 +80,8 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 32;  // (v749) 32 = 🏫 학원 패드 얼굴 로그인(선생님이 패드 등록 acctPadReg · 반→얼굴 목록 acctPadKids · 등록 패드는 처음 기기 승인 없이 · 다 했어요 acctOut) · 얼굴 칸(f) acctFace
+const SERVER_V = 33;  // (v751) 33 = 🔐 아는 기기도 기기 비밀(ds)을 봄 · 태그(예전 기기) 믿기는 「승인 없이 N일」 동안만 — 1차 점검 audit_c_known_dev_no_secret
+// (v749) 32 = 🏫 학원 패드 얼굴 로그인(선생님이 패드 등록 acctPadReg · 반→얼굴 목록 acctPadKids · 등록 패드는 처음 기기 승인 없이 · 다 했어요 acctOut) · 얼굴 칸(f) acctFace
 // (v748) 31  // (v748) 31 = 💬 학원 친구들 채팅(선생님 보기 chatGet · 지우기 chatDel · 시트 「채팅 YYYY-MM」 1시간마다 chatArc · 7일 뒤 Firebase 에서 지움) · 비밀번호 영어+숫자 6~12 · 아이 스스로 바꾸기 acctMyPw (유치부 빼고)
 //  // (v745) 30 = 선생님이 승인한 기기는 앱을 닫았다 다시 로그인해도 바로 들어감(C12) · 출입증을 새로 받으면 그 기기 「쓴 때」(7번째 기기 때 가장 오래 안 쓴 기기 빼기 · C15) · (v744) 29 = 📦 맡긴 기록 보기·되살리기(acctPark·acctParkUse·acctParkDel) · 선생님 조치를 같은 아이(태그) 다른 기기에 다시 안 줌 · (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
 //  // (v603) 12 = 📚 공부 점수 = 스테이지 점수 + 푼 문제 · (v602) 11 = 랭킹은 「내 단계」보다 쉬운 판 빼기 · board 에 나(me: 순위·어제보다·바로 위 친구) · (v601) 10 = 🔥 실시간 랭킹(board=1: 이번 주 공부 점수 · 이번 주 모은 단어 · 달리기 · 어제보다 ▲▼) · 📚 공부 랭킹(diff=study) · 단어 수집 「이번 주」 = 이번 주에 모은 수 · (v600) 9 = 오늘의 30 카드 칸(단어 카드·끝까지 본 카드·카드 평균 초) · 다시 푼 판 · 「마이타운 시간」 탭 (type "mt")
@@ -298,12 +302,31 @@ function townSheet_(){
   const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(TOWN_SHEET);
   if (!sh){ sh = ss.insertSheet(TOWN_SHEET); sh.setFrozenRows(1); }
+  townMigrate_(sh);
   if (sh.getRange(1, TOWN_COLS.length).getValue() === ""){
     sh.getRange(1, 1, 1, TOWN_COLS.length).setValues([TOWN_COLS.map(c=>c[1])]).setFontWeight("bold");
     sh.getRange("B:B").setNumberFormat("@");                         // #0006 의 0 이 안 없어지게
   }
   return sh;
 }
+/* (v751 · 서버 v33) 예전 머리 줄(보석·모은 보석·은행 보석이 있던 것) → 새 칸으로 한 번 다시 씀 (머리 이름으로 옮김 · 남는 칸은 지움)
+   · 태그 없는 옛 줄인데 같은 이름에 태그 있는 줄이 있으면 뺌 (예전 기기 줄 — 💎 가 4·32 처럼 따로 보이던 것) */
+function townMigrate_(sh){
+  const lc = sh.getLastColumn(); if (lc < 1) return false;
+  const head = sh.getRange(1, 1, 1, lc).getValues()[0].map(v=>String(v).trim());
+  if (!head[0]) return false;
+  const want = TOWN_COLS.map(c=>c[1]);
+  if (head.length === want.length && want.every((h, i)=>head[i] === h)) return false;
+  if (head.indexOf("보석") < 0 && head.indexOf("모은 보석") < 0 && head.indexOf("은행 보석") < 0) return false;   // 모르는 머리 줄은 건드리지 않음
+  const last = sh.getLastRow(), rows = last >= 2 ? sh.getRange(2, 1, last - 1, lc).getValues() : [];
+  const ix = want.map(h=>head.indexOf(h)), it = head.indexOf("태그"), inn = head.indexOf("아이");
+  const tagged = {}; rows.forEach(r=>{ if (String(r[it] || "").trim()) tagged[plain_(r[inn]).toUpperCase()] = 1; });
+  const keep = rows.filter(r=>String(r[inn] || "").trim() && (String(r[it] || "").trim() || !tagged[plain_(r[inn]).toUpperCase()]));
+  const out = keep.map(r=>ix.map(j=>j >= 0 ? r[j] : ""));
+  sh.getRange(1, 1, Math.max(1, last), lc).clearContent();
+  sh.getRange(1, 1, 1, want.length).setValues([want]).setFontWeight("bold");
+  if (out.length){ sh.getRange(2, 2, out.length, 1).setNumberFormat("@"); sh.getRange(2, 1, out.length, want.length).setValues(out); sh.getRange(2, 3, out.length, 1).setNumberFormat("yyyy-mm-dd hh:mm"); }
+  return true; }
 /* 판 기록 한 줄 → 그 아이 줄을 고침 (없으면 새 줄). doPost 의 잠금 안에서 부름
    찾기: 태그가 있으면 같은 태그 줄 → 없으면 같은 이름이면서 태그가 빈 줄(그 줄에 태그를 붙임) · 태그가 없으면 같은 이름이면서 태그가 빈 줄 */
 function townUpsert_(d, when){
@@ -323,7 +346,6 @@ function townUpsert_(d, when){
     if (k === "ver")  return txt_(d.ver, 20) || old[i];
     if (k === "tup")  return has_(d, k) ? txt_(d.tup, 60) : old[i];
     if (TOWN_KEEP[k] && !has_(d, k)) return old[i];                  // 옛 게임 — 마을 칸은 전에 적힌 그대로
-    if (k === "gems" || k === "earned"){ if (!has_(d, k)) return old[i]; }
     return num_(d[k], 10000000);
   });
   const at = hit >= 0 ? hit + 2 : last + 1;
@@ -1191,8 +1213,11 @@ function acDk_(v){ const s = String(v || "").replace(/[^a-z0-9]/gi, "").slice(0,
 function acBad_(){ try { const c = CacheService.getScriptCache(), n = (+(c.get("ac_bad") || 0)) + 1; c.put("ac_bad", String(n), 600); return n; } catch(e){ return 0; } }
 function acBadWait_(){ try { return (+(CacheService.getScriptCache().get("ac_bad") || 0)) >= 60; } catch(e){ return false; } }
 /* 예전부터 그 아이 기기 = 「태그」 탭에서 이 기기 코드가 있는 줄의 이름(처음 이름·지금 이름)이 계정 게임 이름과 같음 */
+/* (v33 · 1차 점검 audit_c_known_dev_no_secret) 기기 코드는 공개 자리(/hy/acct 백업 dev · /hy/day/d<기기> · /hy/move …)에 적혀 있어 비밀이 아님
+   → 예전엔 「태그 탭에 이 기기 코드 + 같은 이름」이면 승인 없이 들어갔음 = 남의 기기 코드·아이디·생일만 알면 다른 집에서 그 아이로 들어감
+   → 이제는 선생님이 「승인 없이 N일」을 켠 동안만 (그 밖엔 처음 기기 = 선생님 승인) */
 function acTrusted_(a, dk){ try { const until = +(PropertiesService.getScriptProperties().getProperty("ACCT_OPEN") || 0); if (until > Date.now()) return true; } catch(e){}
-  try { const n = acNk_(a.n); if (!n) return false; return tagRows_(tagSheet_()).some(r=>devs_(r[1]).indexOf(dk) >= 0 && (acNk_(plain_(r[3])) === n || acNk_(plain_(r[2])) === n)); } catch(e){ return false; } }
+  return false; }
 /* 기기 넣기 (최대 6대 · 넘으면 가장 오래 안 쓴 기기 빼기) → 새 기기 비밀값 ds (기기에만 · 서버엔 SHA-256) */
 function acDevAdd_(a, dk, n){ const ds = acRnd_(32), now = Date.now(); a.devs = a.devs.filter(x=>x && x.dk !== dk);
   a.devs.push({dk:dk, n:txt_(n, 30) || "기기", at:now, u:now, hs:hex_("hyeng-ds:" + ds)});
@@ -1248,7 +1273,8 @@ function acct_(d){
       const ap = a.pend.find(x=>x && x.dk === dk && x.st === "ok" && now - (x.at || 0) < 864e5);
       if (ap) a.pend = a.pend.filter(x=>x !== ap);
       const pad = d.pad ? acPadOk_(dk, d.pad) : null;   /* (v32) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
-      if (ap || pad || a.devs.some(x=>x && x.dk === dk) || acTrusted_(a, dk)){ const ds = acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }
+      /* (v33) 아는 기기 = 기기 코드(dk) + 그 기기만 가진 비밀값(ds)이 맞을 때만 (예전엔 dk 만 봄 → 공개된 기기 코드로 승인 없이 들어감) */
+      if (ap || pad || acDevOk_(a, dk, d.ds) || acTrusted_(a, dk)){ const ds = acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }
       a.pend = a.pend.filter(x=>x && x.dk !== dk && now - (x.at || 0) < 864e5); const pid = acRnd_(20);
       a.pend.push({pid:pid, dk:dk, n:txt_(d.n, 30) || "기기", at:now, st:"w"}); while (a.pend.length > AC_PEND_MAX) a.pend.shift();
       acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, wait:true, pid:pid, acct:{id:a.id, n:a.n}}); }); }
@@ -1470,6 +1496,6 @@ function report_(){
     learn: (function(){ try { return learn_(); } catch(err){ return null; } })(),
     rk:    (function(){ try { return rstat_(); } catch(err){ return {err:String(err).slice(0, 120)}; } })(),   // (v667) 📊 랭킹 통계 (주·월: 하루 1등 · 한 날 · 푼 문제)
     use:   (function(){ try { return use_(); } catch(err){ return null; } })(),       // (v654) 🎮 모드별 사용 시간   // (v650) 🧠 며칠 뒤에도 기억하나
-    town:  g(TOWN_SHEET, "A1:K300")   // (v563) 🏝 마을 현황 — 머리 줄(아이·태그·마지막·보석·모은 보석·코인·미끼·은행 코인·은행 보석·강화·버전) + 아이마다 한 줄
+    town:  g(TOWN_SHEET, "A1:K300")   // (v563) 🏝 마을 현황 — 머리 줄((v751) 아이·태그·마지막·코인·미끼·은행 코인·강화·버전 · 옛 시트는 보석 칸이 더 있음 → 관리 화면은 머리 이름으로 읽음) + 아이마다 한 줄
   };
 }

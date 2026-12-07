@@ -61,9 +61,12 @@ async def main():
         r=await A.evaluate("()=>{ const c0=TECO.coins(); TECO.sellGem(5); return [TECO.coins()-c0, TECO.sellRate()*5, HOUSE.gems()]; }")
         ok(r[0]==r[1] and r[2]==20, f"② 💎→🪙 70% {r}")
         # 저금·적금
-        r=await A.evaluate("""()=>{ TECO.setCoin(2000); gems=300; saveBag(); TECO.deposit('sv',1000); TECO.deposit('lk',500); const g1=TECO.deposit('gm',150), g2=TECO.deposit('gm',100);
-            const B=TECO.BK(); B.st-=TECO.MON*2; B.lk[0].t-=TECO.MON*1+1000; B.gm[0].t-=TECO.MON+1000; TECO.settle(); const v=TECO.bankV(); return [B.sv, v.lk, v.gm, g1, g2, TECO.coins(), HOUSE.gems()]; }""")
-        ok(r[0]==1040 and r[1]==525 and r[2]==152 and r[3] and not r[4] and r[5]==500 and r[6]==150, f"② 🐷 2% 두 달 복리 1000→1040 · 📅 5% 525 · 💎 1% 152(반올림) · 보석 적금 200 넘으면 안 됨 {r}")
+        r=await A.evaluate("""()=>{ TECO.setCoin(2000); gems=300; saveBag(); TECO.deposit('sv',1000); TECO.deposit('lk',500); const g1=TECO.deposit('gm',150);
+            const B=TECO.BK(); B.st-=TECO.MON*2; B.lk[0].t-=TECO.MON*1+1000; TECO.settle(); const v=TECO.bankV(); return [B.sv, v.lk, v.gm, g1, TECO.coins(), HOUSE.gems(), !!document.querySelector('[data-dep=gm]')]; }""")
+        ok(r[0]==1040 and r[1]==525 and r[2]==0 and not r[3] and r[4]==500 and r[5]==300, f"② 🐷 2% 두 달 복리 1000→1040 · 📅 5% 525 · (v751) 💎 보석 적금은 없음(넣기 안 됨 · 💎 그대로) {r}")
+        # (v751) 예전에 넣어 둔 💎 보석 적금 = 이자까지 지갑으로 한 번 돌려줌
+        r=await A.evaluate("""()=>{ const B=TECO.BK(); B.gm.push({a:150, t:TECO.T()-TECO.MON-1000}); B.gm.push({a:50, t:TECO.T()}); const g0=HOUSE.gems(); const n=TECO.gmBack(), n2=TECO.gmBack(); return [n, n2, HOUSE.gems()-g0, TECO.BK().gm.length, JSON.parse(localStorage.getItem('hyeng_proto_bank')).gm.length, JSON.parse(localStorage.getItem('hyeng_wallet_v1')).gems===HOUSE.gems()]; }""")
+        ok(r==[202,0,202,0,0,True], f"② (v751) 예전 💎 적금 150(한 달 · 1%)+50 → 💎 202 돌려받음 · 두 번은 안 줌 · 게임 지갑에도 {r}")
         r=await A.evaluate("()=>{ TECO.deposit('lk',100); const c0=TECO.coins(); const B=TECO.BK(); const n=TECO.withdraw('lk', B.lk.length-1); return [n, TECO.coins()-c0]; }")
         ok(r==[100,100], f"② 한 달 전에 찾으면 이자 없이 원금만 {r}")
         # (v563 QA) 돈 구멍 막기
