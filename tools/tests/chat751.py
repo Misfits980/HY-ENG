@@ -7,7 +7,9 @@
    ⑤ 2.5분 지난 상태는 안 보임 · 화면을 숨기면 at=0 → 다시 보이면 다시 씀
    ⑥ 규칙 흉내: 남의 칸 못 씀 · 정해진 상태(s) 말고는 못 씀
    ⑦ 선생님 관리 → 👥 아이 계정 → 🏫 학원 패드 보기 → 💬 학원 패드에서 채팅 켜기/끄기 = /hy/acon/pc
-   ⑧ 자판 A: 금테 판(모서리 수정·반짝이 없음) · 패드 키 사이 12px 이상 · 넘침 없음"""
+   ⑧ 자판 A: 금테 판(모서리 수정·반짝이 없음) · 패드 키 사이 12px 이상 · 넘침 없음
+   ⑨ 첫 화면 밖 💬: 무엇을 할까요? = 왼쪽 아래 떠 있는 단추 · Daily 30 지도 = 위 칩 줄 「💬 채팅」 · 문제 푸는 중·달리는 중·첫 화면(캡슐) = 없음 · 누르면 채팅 창
+   ⑩ 쉬는 화면에서 친구가 새로 말하면 4초 미리보기(누를 수 없음) + 빨간 수"""
 import asyncio, sys, os, subprocess, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -74,6 +76,29 @@ async def main():
             await A.screenshot(path=OUTD + "a_menu.png")
             fr = await A.evaluate("()=>HYCHAT.friends().map(v=>v.n+':'+v.s)")
             ok("하늘:town" in fr and not any("옛친구" in x for x in fr) and "별:home" in fr, "⑤ 친구 목록 = 2.5분 안만 %s" % fr)
+            # ── ⑨ 첫 화면 밖 💬 ──
+            sp = await A.evaluate("()=>{ HYCHAT.place(); const f=document.getElementById('hycFab'); const r=f&&f.getBoundingClientRect(); return {s:HYCHAT.spot(), fab:!!(r&&r.width>40), x:r?Math.round(r.left):-1, y:r?Math.round(innerHeight-r.bottom):-1, chip:!!document.getElementById('hycChip')}; }")
+            ok(sp["s"] == "fab" and sp["fab"] and sp["x"] < 40 and sp["y"] < 40 and not sp["chip"], "⑨ 무엇을 할까요? = 왼쪽 아래 떠 있는 💬 %s" % sp)
+            await A.evaluate("()=>{ const s=Study.load(); s.book='g34'; try{ Study.save(s); }catch(e){} StudyUI.open(); }"); await A.wait_for_timeout(1500)
+            sp = await A.evaluate("()=>{ HYCHAT.place(); const c=document.getElementById('hycChip'); return {s:HYCHAT.spot(), chip:!!(c&&c.offsetParent), inRow:!!(c&&c.parentNode&&c.parentNode.id==='sbChips'), fab:!!document.getElementById('hycFab')}; }")
+            ok(sp["s"] == "chip" and sp["chip"] and sp["inRow"] and not sp["fab"], "⑨ Daily 30 지도 = 위 칩 줄 「💬 채팅」 (떠 있는 단추 없음) %s" % sp)
+            await A.screenshot(path=OUTD + "a_d30chip.png")
+            # ── ⑩ 미리보기 ──
+            await A.evaluate("()=>HYCHAT.peek()"); await A.wait_for_timeout(500)
+            await B.wait_for_timeout(3200); await B.evaluate("()=>HYCHAT.send('Daily 30 다 하면 섬에서 만나!')"); await A.wait_for_timeout(600)
+            await A.evaluate("()=>HYCHAT.peek()"); await A.wait_for_timeout(500)
+            tp_ = await A.evaluate("()=>{ const t=document.getElementById('hycTip'), c=document.getElementById('hycChip'); return {on:!!(t&&t.classList.contains('on')), t:t?t.innerText:'', pe:t?getComputedStyle(t).pointerEvents:'', bd:c?(c.querySelector('.bd').hidden?'':c.querySelector('.bd').textContent):''}; }")
+            ok(tp_["on"] and "섬에서 만나" in tp_["t"] and "별" in tp_["t"] and tp_["pe"] == "none" and tp_["bd"] not in ("", "0"), "⑩ 새 말 4초 미리보기(누를 수 없음) + 칩 빨간 수 %s" % tp_)
+            await A.screenshot(path=OUTD + "a_tip.png")
+            await A.click("#hycChip"); await A.wait_for_timeout(700)
+            ok(await A.evaluate("()=>HYCHAT.isOpen() && !document.getElementById('hycChip') && !(document.getElementById('hycTip')||{classList:{contains:()=>false}}).classList.contains('on')"), "⑨ 칩 누르면 채팅 창 (칩·미리보기는 치움)")
+            await A.evaluate("()=>HYCHAT.close()"); await A.wait_for_timeout(300)
+            await A.evaluate("()=>StudyUI.start(0,false)"); await A.wait_for_timeout(1500)
+            ok(await A.evaluate("()=>{ HYCHAT.place(); return HYCHAT.spot()==='' && !document.getElementById('hycChip') && !document.getElementById('hycFab'); }"), "⑨ Daily 30 문제 푸는 중 = 💬 없음")
+            await A.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} show('scStart'); }"); await A.wait_for_timeout(600)
+            ok(await A.evaluate("()=>{ HYCHAT.place(); return HYCHAT.spot()==='' && !document.getElementById('hycFab') && !!document.getElementById('hycBtn'); }"), "⑨ 첫 화면 = 캡슐 💬 만 (떠 있는 단추 없음)")
+            await A.click("#btnGo"); await A.wait_for_timeout(900)
+            ok(await A.evaluate("()=>{ G.running=true; HYCHAT.place(); const r=HYCHAT.spot()==='' && !document.getElementById('hycFab'); G.running=false; HYCHAT.place(); return r && !!document.getElementById('hycFab'); }"), "⑨ 달리는 중 = 💬 없음 → 끝나면 다시")
             # ── ⑤ 숨기면 at=0 → 다시 ──
             await A.evaluate("()=>{ Object.defineProperty(document, 'hidden', {configurable:true, get:()=>true}); document.dispatchEvent(new Event('visibilitychange')); }"); await A.wait_for_timeout(800)
             ok((kon().get(ua) or {}).get("at") == 0, "⑤ 화면 숨기면 내 상태 at=0 (%s)" % (kon().get(ua) or {}).get("at"))
