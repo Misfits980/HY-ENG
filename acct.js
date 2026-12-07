@@ -650,7 +650,7 @@ const UI={
     S.style.setProperty("--k", r.k+"px"); S.style.setProperty("--kg", r.g+"px");
     let shown=false; if(F){ const lh=Math.min(room.h, H*(land ? .36 : .3)); if(lh<84) F.style.display="none"; else { F.style.width=Math.floor(Math.min(room.w*.92, lh*1024/679))+"px"; shown=true; } }
     S.classList.toggle("mid", !land && !shown && room.h>120); },   /* 로고 없는 세로 화면(비밀번호 바꾸기 등) = 가운데로 모음 · 자판과 글 사이 빈 칸 없게 */
-  open(n){ if(!Acct.on() && !Acct.usable()) return; this.build(); document.body.classList.add("acOpen"); this.el.classList.add("on"); this.show(n||"home"); },
+  open(n){ if(!Acct.on() && !Acct.usable()) return; this.build(); try{ if(window.HYCHAT && HYCHAT.isOpen()) HYCHAT.close(); }catch(e){}   /* (v751) 💬 창이 같은 높이(9000)라 위에 남아 👋 다 했어요·로그인 화면을 가리던 것 */ document.body.classList.add("acOpen"); this.el.classList.add("on"); this.show(n||"home"); },
   close(){ if(!this.el) return; this.el.classList.remove("on","go"); document.body.classList.remove("acOpen"); this.T.forEach(clearTimeout); this.T=[]; },
   skip(){ if(padOf() && !Acct.on()) return; try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
   /* (v749) 🏫 학원 패드 얼굴 — 반 칩(지금 수업 반 먼저) · 얼굴(고른 캐릭터) + 게임 이름 · 누르면 비밀번호만 */
