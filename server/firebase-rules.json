@@ -335,6 +335,29 @@
             }
           }
         }
+      },
+      "on": {
+        ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('kdev').child(auth.uid).child(auth.dk).val() === true",
+          ".validate": "newData.hasChildren(['n','s','at']) && newData.child('at').isNumber() && newData.child('at').val() <= now + 120000",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+          },
+          "tn": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "f": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().matches(/^(home|d30|run|town|class)$/)"
+          },
+          "at": {},
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

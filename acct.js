@@ -77,30 +77,24 @@ body.acOpen{overflow:hidden}
    UI.fitKb() 가 화면마다 한 칸 크기 --k · 사이 --kg 를 정함 · 7칸 그리드(abc 순서 그대로) · 숫자 줄은 10칸 · 남는 높이는 로고 · 가로 화면 = 왼쪽 정보 / 오른쪽 자판 */
 #acctUI .acPk,#acctUI .acKb{display:grid;grid-template-columns:repeat(7,var(--k,46px));grid-auto-rows:calc(var(--k,46px)*.96);gap:var(--kg,6px);justify-content:center;flex:0 0 auto;width:auto;max-width:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #acctUI .acPk .dg{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--kg,6px)}
-/* (v751) 🪨 마법 돌 자판 — 사용자: 「키보드 외관이 안 이쁜데」 → 시안 B(섬 디딤돌) 「조금 더 꾸며서」
-   글자 = 돌 위에 떠 있는 빛 글자 · 보라 돌 3가지 번갈아 · 숫자 = 금빛 돌 · 금테 돌판(acTray) + 모서리 수정 · 「✦ 비밀 주문 ✦」 · 누르면 돌이 빛나고 글자가 톡 */
+/* (v751) 🪨 마법 돌 자판 — 사용자: 「키보드 외관이 안 이쁜데」 → 시안 B(섬 디딤돌) 「조금 더 꾸며서」 → 「왜 이리 갑갑해 보이지」 → 「A 금테 판」(여유)
+   글자 = 돌 위에 떠 있는 빛 글자 · 보라 돌 한 가지 · 숫자 = 금빛 돌 · 얇은 금테 판(acTray) · 「✦ 비밀 주문 ✦」 · 사이 = 칸의 24%(패드) · 누르면 돌이 빛나고 글자가 톡 */
 #acctUI .acTray{position:relative;flex:0 0 auto;padding:calc(var(--kg,6px)*2.2) calc(var(--kg,6px)*2) calc(var(--kg,6px)*2.4);border-radius:calc(var(--k,46px)*.38);
-  background:radial-gradient(120% 60% at 50% 0%,rgba(150,95,255,.28),rgba(150,95,255,0) 60%),linear-gradient(180deg,#2c2160 0%,#1b1440 55%,#120d2e 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 2px #120d2e,0 0 0 3px #d8a640,0 0 0 5px #6b4a12,0 0 0 7px #241848,0 16px 34px rgba(0,0,0,.6),0 0 46px rgba(150,90,255,.28)}
-#acctUI .acTray>.cr{position:absolute;width:calc(var(--k,46px)*.34);height:calc(var(--k,46px)*.34);transform:rotate(45deg);border-radius:4px;background:linear-gradient(135deg,#e9d2ff 0%,#a66bff 45%,#5b22c9 100%);border:2px solid #f1c45a;box-shadow:0 0 0 2px #2a1650,0 0 12px rgba(190,130,255,.9);z-index:2;pointer-events:none}
-#acctUI .acTray>.tl{left:calc(var(--k,46px)*-.14);top:calc(var(--k,46px)*-.14)}#acctUI .acTray>.tr{right:calc(var(--k,46px)*-.14);top:calc(var(--k,46px)*-.14)}#acctUI .acTray>.bl{left:calc(var(--k,46px)*-.14);bottom:calc(var(--k,46px)*-.14)}#acctUI .acTray>.br{right:calc(var(--k,46px)*-.14);bottom:calc(var(--k,46px)*-.14)}
+  background:linear-gradient(180deg,rgba(40,28,92,.62),rgba(16,11,42,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 2px rgba(222,172,70,.9),0 14px 30px rgba(0,0,0,.4)}
 #acctUI .acTray>.ttl{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);padding:calc(var(--k,46px)*.07) calc(var(--k,46px)*.38);border-radius:99px;background:linear-gradient(180deg,#ffe58a,#c98a10);border:2px solid #2a1650;color:#3a2000;font:900 max(11px,calc(var(--k,46px)*.2)) var(--font,sans-serif);white-space:nowrap;box-shadow:0 3px 0 #2a1650;z-index:2;pointer-events:none}
-#acctUI .acTray>.spk{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(220,180,255,.9);opacity:.85;pointer-events:none;animation:acSpk 2.6s ease-in-out infinite}
-@keyframes acSpk{50%{opacity:.25;transform:scale(.6)}}
 #acctUI .acPk button,#acctUI .acKb button{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;max-width:none;margin:0;padding:0;border:0;border-radius:0;
-  background:url(assets/ui/stone-p0.webp) 50% 100%/112% auto no-repeat;box-shadow:none;color:#fff8e6;font-family:"Lilita One",var(--font,sans-serif);font-size:calc(var(--k,46px)*.56);line-height:1;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
-#acctUI .acPk>button:nth-of-type(3n+2),#acctUI .acKb>button:nth-of-type(3n+2){background-image:url(assets/ui/stone-p1.webp)}
-#acctUI .acPk>button:nth-of-type(3n),#acctUI .acKb>button:nth-of-type(3n){background-image:url(assets/ui/stone-p2.webp)}
-#acctUI .acPk button::before,#acctUI .acKb button::before{content:"";position:absolute;left:50%;top:42%;width:62%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(40,14,90,.7) 0,rgba(40,14,90,.35) 50%,rgba(40,14,90,0) 72%);pointer-events:none}
-#acctUI .acPk button b,#acctUI .acKb button b{position:relative;z-index:1;font-weight:400;transform:translateY(-14%);transition:transform .12s;pointer-events:none;
+  background:url(assets/ui/stone-p0.webp) 50% 100%/104% auto no-repeat;box-shadow:none;color:#fff8e6;font-family:"Lilita One",var(--font,sans-serif);font-size:calc(var(--k,46px)*.47);line-height:1;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
+#acctUI .acS.nar .acPk>button:not(.g):not(.go),#acctUI .acS.nar .acKb>button:not(.w){font-size:calc(var(--k,46px)*.56)}
+#acctUI .acPk button::before,#acctUI .acKb button::before{content:"";position:absolute;left:50%;top:42%;width:62%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(40,14,90,.5) 0,rgba(40,14,90,0) 70%);pointer-events:none}
+#acctUI .acPk button b,#acctUI .acKb button b{position:relative;z-index:1;font-weight:400;transform:translateY(-6%);transition:transform .12s;pointer-events:none;
   text-shadow:0 2px 0 #2a1150,1.5px 0 0 #2a1150,-1.5px 0 0 #2a1150,0 -1.5px 0 #2a1150,0 0 calc(var(--k,46px)*.16) rgba(205,150,255,.95),0 0 calc(var(--k,46px)*.32) rgba(150,90,255,.7)}
-#acctUI .acPk .dg button{background-image:url(assets/ui/stone-y0.webp);background-size:118% auto;font-size:calc(var(--k,46px)*.46)}
-#acctUI .acPk .dg button:nth-child(3n+2){background-image:url(assets/ui/stone-y1.webp)}#acctUI .acPk .dg button:nth-child(3n){background-image:url(assets/ui/stone-y2.webp)}
+#acctUI .acPk .dg button{background-image:url(assets/ui/stone-y0.webp);background-size:100% auto;font-size:calc(var(--k,46px)*.46)}
+#acctUI .acS.nar .acPk .dg button{font-size:calc(var(--k,46px)*.48)}
 #acctUI .acPk .dg button b{color:#fffbe8;text-shadow:0 2px 0 #5a2a00,1.5px 0 0 #5a2a00,-1.5px 0 0 #5a2a00,0 -1.5px 0 #5a2a00,0 0 calc(var(--k,46px)*.14) rgba(255,190,80,.95)}
-#acctUI .acPk .dg button::before{background:radial-gradient(circle,rgba(90,40,0,.55) 0,rgba(90,40,0,.25) 50%,rgba(90,40,0,0) 72%)}
+#acctUI .acPk .dg button::before{background:radial-gradient(circle,rgba(90,40,0,.45) 0,rgba(90,40,0,0) 70%)}
 #acctUI .acPk button:active,#acctUI .acKb button:active{transform:translateY(2px);filter:drop-shadow(0 0 calc(var(--k,46px)*.18) rgba(210,160,255,1)) brightness(1.2)}
-#acctUI .acPk button:active b,#acctUI .acKb button:active b{transform:translateY(-24%) scale(1.12)}
-#acctUI .acPk>button.g,#acctUI .acKb>button.w{grid-column:span 2;background:url(assets/ui/ui-wide.webp) center/100% 100% no-repeat;font:900 max(12px,calc(var(--k,46px)*.27))/1.15 var(--font,sans-serif);color:#fff3c4}
+#acctUI .acPk button:active b,#acctUI .acKb button:active b{transform:translateY(-16%) scale(1.12)}
+#acctUI .acPk>button.g,#acctUI .acKb>button.w{grid-column:span 2;background:rgba(130,90,230,.2);box-shadow:inset 0 0 0 1.5px rgba(214,186,255,.42);border-radius:calc(var(--k,46px)*.3);font:900 max(12px,calc(var(--k,46px)*.27))/1.15 var(--font,sans-serif);color:#efe4ff}
 #acctUI .acPk .g::before,#acctUI .acKb .w::before,#acctUI .acPk .go::before{display:none}
 #acctUI .acPk .g b,#acctUI .acKb .w b,#acctUI .acPk .go b{transform:none;font-weight:900;text-shadow:0 2px 0 #1a1238}
 #acctUI .acPk>button.go{grid-column:span 5;gap:calc(var(--k,46px)*.14);border-radius:calc(var(--k,46px)*.3);font:900 max(15px,calc(var(--k,46px)*.38)) var(--font,sans-serif);color:#3a2300;
@@ -108,20 +102,22 @@ body.acOpen{overflow:hidden}
 #acctUI .acPk .go b{text-shadow:0 1px 0 rgba(255,255,255,.6)}
 #acctUI .acPk .go i{flex:0 0 auto;width:calc(var(--k,46px)*.46);height:calc(var(--k,46px)*.46);border-radius:50%;background:radial-gradient(circle,#fff 0,#e3c4ff 25%,#9b5cff 55%,#4b1aa8 80%);box-shadow:0 0 0 2px #6a3f00,0 0 12px rgba(170,110,255,.9);pointer-events:none}
 #acctUI .acPk .go:active{filter:brightness(1.1);transform:translateY(3px)}
-#acctUI .acPk .go:disabled{filter:grayscale(.85);opacity:.55;box-shadow:0 2px 0 #6a5a30}
+#acctUI .acPk .go:disabled{filter:none;opacity:1;background:rgba(255,214,110,.08);box-shadow:inset 0 0 0 2px rgba(255,214,110,.4);color:rgba(255,236,190,.6)}
+#acctUI .acPk .go:disabled i{opacity:.4;box-shadow:none}#acctUI .acPk .go:disabled b{text-shadow:none}
 #acctUI .acPk .go.rdy{animation:acGoRdy 1.3s ease-in-out infinite}
 #acctUI .acPk .go.rdy i{animation:acOrb 1.3s ease-in-out infinite}
 @keyframes acOrb{50%{box-shadow:0 0 0 2px #6a3f00,0 0 20px rgba(200,150,255,1);transform:scale(1.12)}}
 #acctUI.kbx .acIn{max-width:none}
 #acctUI [data-s=pw] .acWho i,#acctUI [data-s=cp] .acWho i{width:clamp(30px,calc(var(--k,46px)*.72),56px);height:clamp(30px,calc(var(--k,46px)*.72),56px)}
 #acctUI [data-s=pw] .acWho,#acctUI [data-s=cp] .acWho{font-size:clamp(14px,calc(var(--k,46px)*.3),22px)}
+#acctUI [data-s=pw] .acMsg,#acctUI [data-s=cp] .acMsg{margin-top:4px}
 #acctUI .acS.land{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;justify-items:center;column-gap:clamp(16px,3vw,44px);row-gap:10px}
 #acctUI .acS.land>*{grid-column:1}
 #acctUI .acS.land>.acTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:16px;right:16px;width:auto}
 #acctUI .acS.land>.acTray{grid-column:2;grid-row:1/span 9;align-self:center}
 #acctUI .acS.land>.grow{display:none}
 #acctUI .acS.nar{padding-left:9px;padding-right:9px}#acctUI .acS.nar .acTray{padding-left:calc(var(--kg,6px)*1.1);padding-right:calc(var(--kg,6px)*1.1)}
-#acctUI .acS.mid{justify-content:center}#acctUI .acS.mid>.grow{flex:0 0 14px}#acctUI .acS.mid>.acTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;width:auto}
+#acctUI .acS.mid{justify-content:center}#acctUI .acS.mid>.grow{flex:0 0 clamp(14px,3.2vh,44px)}#acctUI .acS.mid>.acTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;width:auto}
 @keyframes acGoRdy{50%{box-shadow:0 4px 0 #b8741f,0 0 18px rgba(255,214,90,.9)}}
 #acctUI .acGems .acSl{position:relative;display:block}
 #acctUI .acGems .acSl .acDm{width:clamp(20px,calc(var(--k,46px)*.62),46px);height:auto}
@@ -137,7 +133,7 @@ body.acOpen{overflow:hidden}
 #acctUI .acStp b.cur{background:linear-gradient(180deg,#ffd970,#f2a93a);color:#3a2300}
 #acctUI .acRule{font-size:12.5px;color:#b9aee0;font-weight:700;text-align:center;line-height:1.5;min-height:18px}
 #acctUI .acCpT{margin-top:8px}
-@media (prefers-reduced-motion:reduce){#acctUI .acPk .go.rdy,#acctUI .acPk .go.rdy i,#acctUI .acTray>.spk{animation:none}#acctUI .acKpop{transition:none}}
+@media (prefers-reduced-motion:reduce){#acctUI .acPk .go.rdy,#acctUI .acPk .go.rdy i{animation:none}#acctUI .acKpop{transition:none}}
 #acctUI .acKeys button:active{transform:translateY(3px);filter:brightness(1.25) drop-shadow(0 0 12px rgba(190,140,255,.95))}
 #acctUI .acPpl{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap;margin-top:6px}
 #acctUI .acPpl button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#fff;padding:6px;border-radius:16px}
@@ -575,7 +571,7 @@ const DM='<svg class="acDm" viewBox="0 0 60 80" aria-hidden="true"><path class="
 /* (v751) 7칸 그리드: 숫자 10칸 한 줄 · a~g · h~n · o~u · v~z + ⌫(2칸) · 👁(2칸) + 들어가기(5칸) = 6줄 (abc 순서는 그대로) */
 const KB_ABC="abcdefghijklmnopqrstuvwxyz".split("");
 const KBK=c=>'<button type="button" data-k="'+c+'" aria-label="'+c+'"><b>'+c+'</b></button>';
-const TRAY=(t, inner)=>'<div class="acTray"><span class="cr tl"></span><span class="cr tr"></span><span class="cr bl"></span><span class="cr br"></span><span class="ttl">✦ '+t+' ✦</span>'+[[6,28],[94,20],[3,68],[97,62],[50,99]].map(([x,y],i)=>'<span class="spk" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+(i*.5)+'s"></span>').join("")+inner+'</div>';
+const TRAY=(t, inner)=>'<div class="acTray"><span class="ttl">✦ '+t+' ✦</span>'+inner+'</div>';
 const PKH=go=>'<div class="dg">'+"1234567890".split("").map(KBK).join("")+'</div>'+KB_ABC.map(KBK).join("")
   +'<button type="button" class="g" data-k="del" aria-label="지우기 (꾹 = 다 지우기)"><b>⌫ 지우기</b></button><button type="button" class="g" data-k="peek" aria-label="꾹 누르는 동안 비밀번호 보기"><b>👁 꾹 보기</b></button><button type="button" class="go" data-k="go" disabled><i></i><b>'+go+'</b></button>';
 const SLOTS=()=>Array.from({length:12}, ()=>'<span class="acSl">'+DM+'<b></b></span>').join("");
@@ -634,7 +630,7 @@ const UI={
     d.querySelectorAll(".acS").forEach(s=>{ const on=s.dataset.s===n; if(on && this.cur!==n){ s.style.setProperty("--dx",(24*dir)+"px"); s.getBoundingClientRect(); } else if(s.classList.contains("on")) s.style.setProperty("--dx",(-24*dir)+"px"); s.classList.toggle("on", on); });
     this.cur=n; d.classList.toggle("kbx", /^(pw|cp|id|pad)$/.test(n)); if(n==="id") this.drawId(); if(n==="pw") this.resetPw(); if(n==="cp") this.cpReset(); if(n==="who") this.drawWho(); if(n==="pad") this.drawPad(); this.fitKb(); },
   /* (v751) ⌨️ 자판 크기 계산 — 화면 폭·높이에서 한 칸 크기(--k)를 구함 · 세로 = 자판 아래쪽 · 남는 높이만큼 로고(모자라면 숨김) · 가로(폭 > 높이×1.12) = 오른쪽 자판 · 왼쪽 정보
-     칸 = 30~84px · 사이 = 칸의 12%(4~9px) · 줄 수 = 비밀번호 6줄(숫자 · abc 4줄 · 👁+들어가기) / 아이디 4줄 */
+     칸 = 30~66px · 사이 = 칸의 24%(휴대폰 17% · 5~16px) · 자판 폭 600px 까지 · 높이는 남는 곳의 62%(휴대폰은 다) · 남는 높이면 가운데(mid) · 줄 수 = 비밀번호 6줄(숫자 · abc 4줄 · 👁+들어가기) / 아이디 4줄 */
   fitKb(){ const n=this.cur; if(!this.el || !/^(pw|cp|id)$/.test(n)) return; const S=this.q('[data-s="'+n+'"]'), K0=S && S.querySelector(n==="id" ? ".acKb" : ".acPk"); if(!K0) return; const K=K0.closest(".acTray")||K0;
     const W=S.clientWidth||innerWidth, H=S.clientHeight||innerHeight; if(!W || !H) return; const land=W>H*1.12, rows=n==="id" ? 4 : 6;
     S.classList.toggle("land", land); const F=S.querySelector(".acFloat"); if(F){ F.style.display=""; F.style.width=""; }
@@ -643,13 +639,13 @@ const UI={
     /* 돌판(acTray) 여백 = 옆 2×(사이×2)+테두리 · 위아래 사이×4.6+테두리 · 「비밀 주문」 이름표가 위로 조금 나옴 */
     const nar=!land && W<500; S.classList.toggle("nar", nar);   /* 휴대폰 = 화면·돌판 옆 여백을 줄여 돌을 크게 */
     const px=nar ? 2.2 : 4, KW=(k,g)=>7*k+6*g+px*g+14, KH=(k,g)=>rows*k*.96+(rows-1)*g+4.6*g+14+k*.12;
-    const fit=(aw, ah)=>{ let g=6, k=46; for(let i=0;i<3;i++){ k=Math.min((aw-(6+px)*g-14)/7, (ah-(rows+3.6)*g-14)/(rows*.96+.12)); k=Math.max(30, Math.min(84, k)); g=Math.round(Math.max(4, Math.min(9, k*.12))); } return {k:Math.floor(k), g}; };
+    const tight=nar || H<500, gr=tight ? .17 : .24, fit=(aw, ah)=>{ let g=8, k=46; for(let i=0;i<4;i++){ k=Math.min((aw-(6+px)*g-14)/7, (ah-(rows+3.6)*g-14)/(rows*.96+.12)); k=Math.max(30, Math.min(66, k)); g=Math.round(Math.max(5, Math.min(16, k*gr))); } return {k:Math.floor(k), g}; };
     let r, room;
-    if(land){ const th=top ? top.offsetHeight+10 : 0; r=fit((W-32)*.58, H-pt-pb-th-6); const kw=KW(r.k, r.g), lw=W-32-kw-Math.min(44, Math.max(16, W*.03)); room={h:H-pt-pb-th-others-cnt*gap-8, w:lw}; }
-    else { const fixed=pt+pb+others+cnt*gap+gap; r=fit(Math.min(W-(nar ? 18 : 32), 780), H-fixed-8); const kh=KH(r.k, r.g); room={h:H-fixed-kh-12, w:W-32}; }
+    if(land){ const th=top ? top.offsetHeight+10 : 0; r=fit(Math.min((W-32)*.56, 600), (H-pt-pb-th-6)*(tight ? 1 : .9)); const kw=KW(r.k, r.g), lw=W-32-kw-Math.min(44, Math.max(16, W*.03)); room={h:H-pt-pb-th-others-cnt*gap-8, w:lw}; }
+    else { const fixed=pt+pb+others+cnt*gap+gap; r=fit(Math.min(W-(nar ? 18 : 32), 600), (H-fixed-8)*(nar ? 1 : .62)); const kh=KH(r.k, r.g); room={h:H-fixed-kh-12, w:W-32}; }
     S.style.setProperty("--k", r.k+"px"); S.style.setProperty("--kg", r.g+"px");
-    let shown=false; if(F){ const lh=Math.min(room.h, H*(land ? .36 : .3)); if(lh<84) F.style.display="none"; else { F.style.width=Math.floor(Math.min(room.w*.92, lh*1024/679))+"px"; shown=true; } }
-    S.classList.toggle("mid", !land && !shown && room.h>120); },   /* 로고 없는 세로 화면(비밀번호 바꾸기 등) = 가운데로 모음 · 자판과 글 사이 빈 칸 없게 */
+    let shown=0; if(F){ const lh=Math.min(room.h*.8, H*(land ? .34 : .24)); if(lh<84) F.style.display="none"; else { const fw=Math.floor(Math.min(room.w*.92, lh*1024/679)); F.style.width=fw+"px"; shown=fw*679/1024; } }
+    S.classList.toggle("mid", !land && room.h-shown>40); },   /* 세로 화면에서 높이가 남으면 = 가운데로 모음 · 자판과 글 사이 빈 칸 없게 (로고 있어도) */
   open(n){ if(!Acct.on() && !Acct.usable()) return; this.build(); try{ if(window.HYCHAT && HYCHAT.isOpen()) HYCHAT.close(); }catch(e){}   /* (v751) 💬 창이 같은 높이(9000)라 위에 남아 👋 다 했어요·로그인 화면을 가리던 것 */ document.body.classList.add("acOpen"); this.el.classList.add("on"); this.show(n||"home"); },
   close(){ if(!this.el) return; this.el.classList.remove("on","go"); document.body.classList.remove("acOpen"); this.T.forEach(clearTimeout); this.T=[]; },
   skip(){ if(padOf() && !Acct.on()) return; try{ sessionStorage.setItem(SKIPK,"1"); }catch(e){} this.close(); Chip.draw(); },
@@ -840,7 +836,7 @@ const AdmA={
     return h; },
   /* (v749) 🏫 학원 패드 목록 (등록은 그 패드의 관리 화면에서) · 지우기 = 그 패드 얼굴 로그인 꺼짐 */
   padHtml(){ const P=this.pads; if(!P) return '<div class="acBar"><button class="mini" data-acx="pads">🏫 학원 패드 보기</button></div>';
-    return '<div class="acPads"><b>🏫 학원 패드 '+P.length+'대</b> <small class="adSmall">등록 = 그 패드에서 관리 화면 → 🧸 이 패드 → 「학원 패드로 등록」</small>'+(P.length ? P.map(x=>'<div class="kv"><span>'+esc(x.n)+'</span><small class="adSmall">'+(x.u ? "마지막 "+new Date(x.u).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}) : "")+'</small><button class="mini warn" data-acx="padDel" data-dk="'+esc(x.dk)+'">'+(this.sure==="pad"+x.dk?"한 번 더 → 지우기":"지우기")+'</button></div>').join("") : '<p class="adSmall">아직 없어요</p>')+'</div>'; },
+    return '<div class="acPads"><b>🏫 학원 패드 '+P.length+'대</b> <small class="adSmall">등록 = 그 패드에서 관리 화면 → 🧸 이 패드 → 「학원 패드로 등록」</small>'+'<div class="kv"><span>💬 학원 패드에서 채팅</span><small class="adSmall">'+(this.pc===null ? "못 읽었어요" : this.pc ? "켜짐 · 초등·중등 아이" : "꺼짐 · 아이 개인 기기에서만")+'</small><button class="mini'+(this.pc?' warn':'')+'" data-acx="padChat">'+(this.pc ? "끄기" : "켜기")+'</button></div>'+(P.length ? P.map(x=>'<div class="kv"><span>'+esc(x.n)+'</span><small class="adSmall">'+(x.u ? "마지막 "+new Date(x.u).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}) : "")+'</small><button class="mini warn" data-acx="padDel" data-dk="'+esc(x.dk)+'">'+(this.sure==="pad"+x.dk?"한 번 더 → 지우기":"지우기")+'</button></div>').join("") : '<p class="adSmall">아직 없어요</p>')+'</div>'; },
   fbWhy(c){ c=String(c); return c==="nosec" ? "시트 서버에 Firebase 열쇠(FB_SECRET)가 없어서 계정을 켤 수 없어요 — Apps Script ⚙ 프로젝트 설정 → 스크립트 속성에 FB_SECRET 을 넣어 주세요 (값은 아무에게도 보내지 마세요)"
       : c==="401" ? "시트 서버의 Firebase 열쇠(FB_SECRET)가 안 맞아요 — Firebase 콘솔의 데이터베이스 비밀번호를 다시 복사해 스크립트 속성 FB_SECRET 에 넣어 주세요"
       : "시트 서버가 Firebase 에 쓰지 못했어요 ("+c+") — 잠시 뒤 다시"; },
@@ -879,7 +875,9 @@ const AdmA={
         return '<div class="kv"><span>'+esc(n)+'</span><input data-mki="'+esc(k)+'" value="'+esc(sug)+'" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="아이디"><input data-mkb="'+esc(k)+'" value="'+esc(this.mk[k]?this.mk[k].bd:"")+'" inputmode="numeric" maxlength="6" placeholder="생일 6자리" type="password"></div>'; }).join("")
       +'<button class="mini go" data-acx="mkgo">계정 만들기</button></div>'; },
   async act(a, b){ const u=b.dataset.u, P={uid:u, tk:this.tk}; let r=null;
-    if(a==="pads"){ r=await Acct.call({type:"acctPadList", tk:this.tk}); this.pads=r && r.ok ? (r.list||[]) : null; if(!this.pads){ this.note="⚠️ 학원 패드 목록을 못 불러왔어요 (서버 v32?)"; } this.paint(); return; }
+    if(a==="pads"){ r=await Acct.call({type:"acctPadList", tk:this.tk}); this.pads=r && r.ok ? (r.list||[]) : null; try{ await FB.ready(); const v=await FB.get("/hy/acon/pc"); this.pc=(v===1 || v===true); }catch(e){ this.pc=null; } if(!this.pads){ this.note="⚠️ 학원 패드 목록을 못 불러왔어요 (서버 v32?)"; } this.paint(); return; }
+    /* (v751) 🏫 학원 패드 채팅 켜기/끄기 — /hy/acon/pc (1 = 켬 · 기본 끔) · 패드는 켤 때·5분마다 읽음 */
+    if(a==="padChat"){ const nv=this.pc ? 0 : 1; try{ await FB.ready(); await FB.update("/hy/acon", {pc:nv}); this.pc=!!nv; this.note=nv ? "💬 학원 패드에서도 채팅이 열려요 (패드는 5분 안에 · 다음 친구부터 바로)" : "💬 학원 패드 채팅을 껐어요"; }catch(e){ this.note="⚠️ 바꾸지 못했어요 · 인터넷 확인"; } this.paint(); return; }
     if(a==="padDel"){ const dk=b.dataset.dk; if(this.sure!=="pad"+dk){ this.sure="pad"+dk; this.paint(); return; } this.sure=""; r=await Acct.call({type:"acctPadDel", tk:this.tk, dk}); if(r && r.ok) this.pads=(this.pads||[]).filter(x=>x.dk!==dk); this.paint(); return; }
     const done=(rr, ok)=>{ if(rr && rr.ok){ this.note=ok; this.load(); } else if(rr && rr.err==="badid" && /^[a-z]{9,12}$/.test(String(((document.getElementById("acE_id")||{}).value)||"").trim().toLowerCase())){ this.note="⚠️ 시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요"; this.paint(); } else { this.note="⚠️ "+({badid:"아이디는 영어 소문자 3~12글자예요",dupid:"이미 있는 아이디예요",dupname:"같은 반에 같은 이름이 있어요",badname:"이 이름은 쓸 수 없어요",badpw:"영어·숫자 6~12글자 · 쉬운 것(같은 글자·123456)·아이디·생일은 안 돼요",fb:"시트 서버가 Firebase 에 쓰지 못했어요 (FB_SECRET 확인)"}[rr&&rr.err]||"안 됐어요 ("+((rr&&rr.err)||"인터넷")+")"); this.paint(); } };
     if(a==="re"){ this.L=null; this.err=""; this.note=""; this.paint(); this.load(); return; }

@@ -30,6 +30,10 @@ function allow(p, method, a){ if (a && a.admin) return true; const P = parts(p);
   if (P[0] === "kdev"){ return method === "GET" && !!(a && !a.bad && a.uid === P[1]); }
   /* (v748) 💬 /kchat — 로그인한 기기만 · a 읽기/새 글만 쓰기(지우기 못 함) · r 은 아이가 못 읽음 · rep 은 내 uid 칸만 */
   if (P[0] === "kchat"){ const dev = !!(a && !a.bad && a.uid && getAt("kdev/" + a.uid + "/" + a.dk) === true); if (!dev) return false;
+    if (P[1] === "on"){ if (method === "GET") return P.length <= 3;   /* (v751) 👫 친구 상태: 로그인 기기 읽기 · 내 uid 칸만 쓰기 */
+      if (P[2] !== a.uid || method === "DELETE") return P[2] === a.uid; let w = null; try { w = JSON.parse(allow.body || "null"); } catch(e){ return false; }
+      if (P.length === 4) return P[3] === "at" && typeof w === "number";
+      return P.length === 3 && !!w && typeof w.n === "string" && w.n.length > 0 && w.n.length <= 12 && /^(home|d30|run|town|class)$/.test(w.s || "") && typeof w.at === "number" && Object.keys(w).every(k=>["n","tn","f","s","at"].indexOf(k) >= 0); }
     if (method === "GET") return P[1] === "a" && /^20\d{6}$/.test(P[2] || "");
     if (method === "DELETE") return false;
     let v = null; try { v = JSON.parse(allow.body || "null"); } catch(e){ return false; }
