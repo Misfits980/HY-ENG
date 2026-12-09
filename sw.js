@@ -1,6 +1,6 @@
 /* HY ENG 서비스워커 — 게임 파일을 캐시해 두 번째부터는 오프라인에서도 실행됩니다.
    게임을 수정한 뒤에는 아래 VERSION 숫자를 꼭 올리세요. 그래야 새 버전이 반영됩니다. */
-const VERSION = "hyeng-v751";
+const VERSION = "hyeng-v752";
 /* (v322) 그림(assets/)은 버전마다 다시 받지 않게 이름이 고정된 캐시에 따로 둔다 — 업데이트마다 그림 130개(약 22MB)를 다시 받았다.
    그림 파일을 '같은 이름으로' 새로 바꿨을 때만 아래 숫자를 올리세요 (새 이름의 그림은 그냥 올리면 됨). */
 const ART = "hyeng-art-v1";
@@ -96,15 +96,37 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
 
 /* (v322) 설치할 때 HTTP 캐시(깃허브 페이지 max-age 10분)를 건너뛰고 서버에서 새로 받는다 (cache:'reload').
    예전엔 새 버전 캐시에 옛 data/*.json 이 그대로 들어가서, 업데이트해도 단어·대화 자료가 옛것이었다 */
-const fresh = u => new Request(u, {cache: "reload"});
+const fresh = u => new Request(u, {cache: "no-cache"});   /* (v752) reload → no-cache: 늘 서버에 「바뀌었나」 물어봄(옛것이 들어갈 일은 그대로 없음) · 안 바뀌었으면 짧은 답(304)으로 끝 — 처음 켤 때 화면이 막 받은 index.html(3.8MB)·three.min.js 를 또 받지 않음 */
+/* (v752) 🐢 새 버전마다 기기 한 대가 약 6MB(gzip)를 다시 받았다 — index.html(3.8MB) 을 「./」·「./index.html」 두 번 + 안 바뀐 three.min.js·자료(data/*.json)까지 전부.
+   학원에서 패드 여러 대가 같이 켜면 와이파이가 막혀 「모험 준비 중」에서 오래 멈춤(사용자 12-09) →
+   ① index.html 은 한 번만 받아 「./」에도 넣음 ② 저장해 둔 파일 내용이 아래 HASH(내용 지문)와 같으면 다시 받지 않고 그대로 옮김.
+   HASH 는 tools/swhash.py 가 채움(배포 전에 꼭) — HASH_FOR 가 VERSION 과 다르면(깜빡) 예전처럼 전부 새로 받음 · 지문이 다르면 새로 받음(틀린 파일이 남을 일 없음) */
+/* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
+const HASH_FOR = "hyeng-v752";
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gram.json":"db784a793382693f","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/rdst.json":"83e96006c7cd93eb","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"55ffa3dbbd846310","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+/* HASH:end */
+const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
+const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
+async function same(u) {
+  try {
+    if (HASH_FOR !== VERSION) return null;
+    const h = HASH[rel(u)]; if (!h || !self.crypto || !crypto.subtle) return null;
+    const hit = await caches.match(bare(u)); if (!hit || !hit.ok) return null;
+    const d = hex(await crypto.subtle.digest("SHA-256", await hit.clone().arrayBuffer())).slice(0, 16);
+    return d === h ? hit : null;
+  } catch (e) { return null; }
+}
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION), art = await caches.open(ART);
-    await c.addAll(CORE.map(fresh));
+    const need = [];
+    for (const u of CORE) { if (u === "./") continue; const r = await same(u); if (r) await c.put(u, r); else need.push(u); }
+    await c.addAll(need.map(fresh));
+    const ix = await c.match("./index.html"); if (ix) await c.put("./", ix);   /* (v752) 「./」 = index.html (두 번 받지 않음) */
     for (const url of OPTIONAL) {
       try {
         if (isArt(url)) { if (!(await art.match(url))) await art.add(url); }   // 그림은 이미 있으면 건너뜀 · (v337) QA: 그림은 이름이 안 바뀌니 보통 요청 (첫 방문에 첫 화면이 받은 그림을 또 받던 것 — 39MB)
-        else await c.add(fresh(url));
+        else { const r = await same(url); if (r) await c.put(url, r); else await c.add(fresh(url)); }
       } catch (err) {}
     }
     self.skipWaiting();
@@ -142,23 +164,28 @@ self.addEventListener("fetch", e => {
   /* (v322) data/*.json(단어·대화 자료)도 인터넷이 되면 새로 받는다 (바뀐 게 없으면 서버가 짧게 '그대로'라고만 답함). 안 되면 저장해 둔 것 */
   if (isPage || (url.origin === self.location.origin && isData(e.request.url))) {
     e.respondWith((async () => {
+      /* (v337) QA: 켤 때마다 index.html 을 통째로 다시 받고(no-store) 기다리는 시간 제한이 없어 느린 학원 와이파이에서 첫 화면이 늦었다
+         → 바뀌었는지만 묻고(no-cache · 안 바뀌면 짧은 답) · 오래 걸리면 저장해 둔 것을 먼저 보여 줌 (받던 것은 끝까지 받아 저장)
+         (v752) 🐢 「모험 준비 중」에서 멈춤 — 예전 3초 기다림은 서버의 「첫 답(머리)」만 봤다. 머리는 금방 오고 몸(3.8MB)이 느리거나 받다가 끊기면
+         저장해 둔 화면이 있는데도 끝없이 기다렸다 → 이제 「끝까지 다 받았는지」로 고름: 화면 3초 · 자료 6초 안에 다 못 받으면 저장해 둔 것 */
+      const got = fetch(e.request, {cache: "no-cache"}).then(res => {
+        if (!res || !res.ok) return {res, all: Promise.resolve(false)};
+        const keep = res.clone();
+        const all = keep.clone().arrayBuffer().then(() => caches.open(VERSION).then(c => c.put(e.request, keep)).then(() => true, () => true));   // 끝까지 받음 → 저장 (res 는 그대로 줄 수 있게 남음)
+        return {res, all};
+      });
       try {
-        /* (v337) QA: 켤 때마다 index.html(약 570KB)을 통째로 다시 받고(no-store) 기다리는 시간 제한이 없어 느린 학원 와이파이에서 첫 화면이 늦었다
-           → 바뀌었는지만 묻고(no-cache · 안 바뀌면 짧은 답) · 화면은 6초 넘게 걸리면 저장해 둔 것을 먼저 보여 줌 (받던 것은 끝까지 받아 저장) */
-        const net = fetch(e.request, {cache: "no-cache"}).then(res => {
-          if (res && res.ok) { const cp = res.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)).catch(() => {}); }
-          return res; });
-        if (isPage) {
-          const hit = await own(e.request, "./index.html");
-          if (hit) {
-            const slow = new Promise(r => setTimeout(() => r(null), 3000));   /* (v677) 6초 → 3초: 와이파이가 느리면 저장해 둔 화면 먼저 (새 버전은 받아 두고 다음에) */
-            const won = await Promise.race([net.then(r => (r && r.ok) ? r : "bad", () => "bad"), slow]);   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 화면 */
-            if (won && won !== "bad") return won;
-            if (!won) e.waitUntil(net.catch(() => {}));
-            return hit;
-          }
+        const hit = isPage ? await own(e.request, "./index.html") : await own(e.request);
+        if (hit) {
+          const slow = new Promise(r => setTimeout(() => r(null), isPage ? 3000 : 6000));   /* (v677) 6초 → 3초 · (v752) 「다 받을 때까지」 3초 · 자료 6초 */
+          const won = await Promise.race([got.then(g => (g.res && g.res.ok) ? g.all.then(() => g.res) : "bad", () => "bad"), slow]);   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 것 */
+          if (won && won !== "bad") return won;
+          if (!won) e.waitUntil(got.then(g => g.all).catch(() => {}));
+          return hit;
         }
-        return await net;
+        const g = await got;   // 저장해 둔 게 없으면(처음 · 지워짐) 받는 대로 바로 보여 줌 (화면이 조금씩 뜨게)
+        e.waitUntil(g.all.catch(() => {}));
+        return g.res;
       } catch (err) {
         const hit = await own(e.request);
         if (hit) return hit;

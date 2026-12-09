@@ -1,0 +1,153 @@
+"""(v752) ⏳ 「모험 준비 중」에서 멈춤 — 사용자(12-09) 「아이들 중에 모험 준비 중에서 멈추는 애들이 있어」
+   진짜 서버(slowsrv.py · localhost)로 느린/끊긴 와이파이를 흉내 내고 서비스 워커도 진짜로 돌린다 (가짜 3D 엔진).
+   ① 처음 켬 · index.html 이 받다가 끊김 → 막대가 움직이고(wait) · 「인터넷이 느려서」 안내 · 🔄 다시 켜기 · 오류 기록 「켜기 멈춤: 게임 파일(index.html)을 다 못 받음」
+   ② three.min.js 가 안 옴 → 🔄 다시 켜기 · 기록 「3D 엔진(three.min.js)을 못 받음」
+   ③ 빛 번짐 스크립트 하나가 안 옴 → 기다리지 않고 시작 (예전: 계속 멈춤)
+   ④ 서비스 워커가 있는 패드 · index.html 이 느림/끊김 → 저장해 둔 화면으로 몇 초 안에 시작 (예전: 서버 첫 답만 보고 계속 기다림)
+   ⑤ 새 버전 설치 = 안 바뀐 파일은 다시 안 받음(지문 HASH) · index.html 은 한 번만 · 새 캐시에 「./」도
+   ⑥ 저절로 계속 새로 켜지면 기록 「다시 켜기 반복」
+   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check)"""
+import asyncio, json, os, socket, subprocess, sys, time
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.abspath(os.path.join(HERE, "..", ".."))
+FAKE = os.path.join(HERE, "fake_three.js")
+OUTD = os.path.join(HERE, "out"); os.makedirs(OUTD, exist_ok=True)
+CTL = os.path.join(OUTD, "load752_ctl.json")
+LOG = CTL + ".log"
+
+ST = """()=>{ const L=document.getElementById('loading'), t=document.querySelector('#loading .ldTip'), r=document.getElementById('loadRe');
+  const vis=x=>!!x && getComputedStyle(x).display!=='none' && !x.classList.contains('done');
+  return {ld:vis(L), wait:!!L && L.classList.contains('wait'), tip:t?t.textContent:'', re:!!r && getComputedStyle(r).display!=='none', booted:!!window.__booted,
+    rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck|slow|loop/.test(x.k)).map(x=>x.k+': '+x.m), ver:window.GAME_VER||null,
+    sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}; }"""
+
+
+def free_port():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+def ctl(d):
+    json.dump(d, open(CTL, "w"))
+    try: os.remove(LOG)
+    except Exception: pass
+
+
+def served():
+    try: return open(LOG).read().split()
+    except Exception: return []
+
+
+async def main():
+    bad = []
+    def ok(c, m):
+        print(("OK  " if c else "BAD ") + m, flush=True)
+        if not c: bad.append(m)
+    r = subprocess.run([sys.executable, os.path.join(SITE, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
+    ok(r.returncode == 0, "⑦ sw.js 지문(HASH) = 지금 파일 · " + (r.stdout.strip() or r.stderr.strip())[:80])
+    ctl({}); port = free_port()
+    srv = subprocess.Popen([sys.executable, os.path.join(HERE, "slowsrv.py"), SITE, str(port), CTL, FAKE])
+    time.sleep(0.8)
+    U = "http://127.0.0.1:%d/index.html" % port
+    try:
+        async with async_playwright() as p:
+            br = await p.chromium.launch(args=["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"])
+            async def fresh():
+                cx = await br.new_context(viewport={"width": 820, "height": 1180})
+                await cx.add_init_script("window.HY_BOOT_K=0.25")     # 안내 7·15·25초 → 1.75·3.75·6.25초
+                return cx, await cx.new_page()
+            async def until(pg, f, secs):
+                t0 = time.time(); s = None
+                while time.time() - t0 < secs:
+                    try: s = await pg.evaluate(ST)
+                    except Exception: s = None
+                    if s and f(s): return s, time.time() - t0
+                    await asyncio.sleep(0.25)
+                return s, None
+
+            # ① 처음 켬 · index.html 2MB 에서 끊김
+            ctl({"index.html": {"stall": 2000000}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, _ = await until(pg, lambda s: s["ld"], 6)
+            ok(bool(s) and s["ld"] and s["wait"], "① 끊김: 「모험 준비 중」 막대가 움직임(wait) · " + str(s and s["tip"]))
+            s, t = await until(pg, lambda s: "인터넷이 느려서" in s["tip"], 6)
+            ok(t is not None, "① 끊김: 「인터넷이 느려서 조금 걸려요」 안내 · " + str(s and s["tip"]))
+            s, t = await until(pg, lambda s: s["re"], 6)
+            ok(t is not None and "다시 켜기" in s["tip"], "① 끊김: 🔄 다시 켜기 단추 · " + str(s and s["tip"]))
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") for x in s["rep"]), 8)
+            ok(t is not None and "index.html" in " ".join(s["rep"]), "① 끊김: 오류 기록 「켜기 멈춤 · 게임 파일을 다 못 받음」 · " + str(s and s["rep"])[:160])
+            await cx.close()
+
+            # ② three.min.js 가 안 옴
+            ctl({"three.min.js": {"hang": 1}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 10)
+            ok(t is not None and not s["booted"], "② 3D 엔진 안 옴: 🔄 다시 켜기")
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") for x in s["rep"]), 8)
+            ok(t is not None and "three.min.js" in " ".join(s["rep"]), "② 기록 「3D 엔진(three.min.js)을 못 받음」 · " + str(s and s["rep"])[:140])
+            await cx.close()
+
+            # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
+            ctl({"lib/RenderPass.js": {"hang": 1}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["booted"] and not s["ld"], 20)
+            ok(t is not None, "③ 빛 번짐 하나 안 옴: 기다리지 않고 시작 (%.1f초)" % (t or -1))
+            await cx.close()
+
+            # ④ 서비스 워커가 있는 패드
+            ctl({}); cx, pg = await fresh()
+            await pg.goto(U)
+            for _ in range(60):
+                if await pg.evaluate("()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)"): break
+                await asyncio.sleep(0.5)
+            await asyncio.sleep(2)
+            ok(await pg.evaluate("()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)"), "④ 준비: 서비스 워커 켜짐")
+            keys = await pg.evaluate("async()=>{ const c=await caches.open('hyeng-'+window.GAME_VER); return (await c.keys()).map(r=>new URL(r.url).pathname) }")
+            ok(any(k.endswith("/") for k in keys) and any(k.endswith("/index.html") for k in keys) and any(k.endswith("/acct.js") for k in keys),
+               "④ 준비: 캐시에 「./」·index.html·acct.js (%d칸)" % len(keys))
+            for lab, c in (("끊김", {"index.html": {"stall": 2000000}}), ("느림 160KB/s", {"index.html": {"bps": 160000}})):
+                ctl(c); t0 = time.time()
+                await pg.goto(U, wait_until="commit")
+                s, t = await until(pg, lambda s: s["booted"] and not s["ld"], 14)
+                ok(t is not None and t < 11, "④ 서비스 워커 + index %s → 저장해 둔 화면으로 시작 (%.1f초 · 예전엔 끝없이/25초)" % (lab, t or -1))
+
+            # ⑤ 새 버전 설치 — 안 바뀐 파일은 다시 안 받음
+            ctl({"_new": {"ver": "hyeng-v999", "mark": "<!--v999-->"}})
+            await pg.goto(U)
+            got = False
+            for _ in range(60):
+                if "hyeng-v999" in await pg.evaluate("async()=>(await caches.keys()).join(',')"):
+                    got = True; break
+                await asyncio.sleep(0.5)
+            await asyncio.sleep(3)
+            L = served()
+            ok(got, "⑤ 새 버전 캐시 hyeng-v999 생김")
+            ok(L.count("index.html") == 1, "⑤ index.html 은 한 번만 받음 (화면 + 설치가 같이 씀) · %d번" % L.count("index.html"))
+            same = [f for f in ("acct.js", "acct-sync.js", "guard.js", "chat.js", "emoji-dom.js", "data/bex.json", "data/dex1.json", "versus.html", "manifest.webmanifest") if f in L]
+            ok(not same, "⑤ 안 바뀐 파일(acct.js·guard.js·data/bex.json …)은 다시 안 받음 · 받은 것: " + " ".join(sorted(set(x for x in L if not x.startswith("assets/"))))[:160])
+            v999 = await pg.evaluate("""async()=>{ const c=await caches.open('hyeng-v999'); const K=(await c.keys()).map(r=>new URL(r.url).pathname);
+              const ix=await c.match('./'); const t=ix?await ix.text():''; return {n:K.length, root:K.some(k=>/\\/$/.test(k)), acct:K.some(k=>/acct[.]js$/.test(k)), mark:t.slice(-12)}; }""")
+            ok(v999["n"] >= len(keys) and v999["root"] and v999["acct"] and v999["mark"].endswith("<!--v999-->"),
+               "⑤ 새 캐시가 다 채워짐 (「./」= 새 index · %s)" % json.dumps(v999, ensure_ascii=False))
+            await cx.close()
+
+            # ⑥ 저절로 계속 새로 켜짐
+            ctl({}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="domcontentloaded")
+            for _ in range(4):
+                await pg.reload(wait_until="domcontentloaded"); await asyncio.sleep(0.4)
+            s, t = await until(pg, lambda s: any(x.startswith("loop") for x in s["rep"]), 8)
+            ok(t is not None, "⑥ 1분 반 안에 4번 넘게 새로 켜짐 → 기록 「다시 켜기 반복」 · " + str(s and s["rep"])[:120])
+            await pg.goto("http://127.0.0.1:%d/proto/house.html" % port, wait_until="commit"); await asyncio.sleep(0.5)
+            await pg.goto(U, wait_until="domcontentloaded"); await asyncio.sleep(3.5)
+            s = await pg.evaluate(ST)
+            ok(not any(x.startswith("loop") for x in s["rep"]), "⑥ 마을에 갔다 오기는 안 셈")
+            await cx.close()
+            await br.close()
+    finally:
+        srv.kill()
+    print("\n결과:", "모두 통과" if not bad else "실패 %d개" % len(bad))
+    sys.exit(1 if bad else 0)
+
+asyncio.run(main())

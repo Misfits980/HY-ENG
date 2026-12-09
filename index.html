@@ -204,6 +204,11 @@ body.fever #feverFx{opacity:1;animation:fvP .55s ease-in-out infinite alternate}
   font-weight:900;font-size:clamp(13px,1.8vh,15px);color:#3a2207;background:linear-gradient(180deg,#ffe08a,#f5b93c);
   box-shadow:0 4px 0 #a8661c,0 8px 16px rgba(0,0,0,.35)}
 @keyframes ldFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* (v752) ⏳ 게임 파일을 받는 동안(아직 % 가 없을 때) 막대 속 빛이 왔다 갔다 — 멈춘 게 아니라 받는 중인 게 보이게 */
+#loading.wait .ldBar i{width:28%;animation:ldWait 1.5s ease-in-out infinite;transition:none}
+@keyframes ldWait{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
+#loading .ldTip.slow{color:#ffd58a}
+@media (prefers-reduced-motion:reduce){#loading.wait .ldBar i{animation:none;width:10%}}
 
 /* ── 그림 테두리·로고 — 그림을 다 받은 뒤에만 켠다 (없으면 기존 모양) ── */
 /* ── 설정 화면도 그림 테두리로 (그림을 받은 뒤에만) ── */
@@ -7611,7 +7616,7 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
   <button class="play ghost pauseQuit" id="btnGiveUp">그만하고 결과 보기</button>
 </div></div>
 
-<div id="loading">
+<div id="loading" class="wait">
   <div class="ldIn">
     <img class="ldImg" src="assets/ui/logo.webp" alt="" onload="this.parentNode.classList.add('hasImg')" onerror="this.remove()">
     <div class="ldLogo">HY ENG</div>
@@ -7622,8 +7627,43 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
       <div class="ldTip">처음 한 번만 조금 걸려요</div>
     </div>
     <button class="ldSkip" id="loadSkip">바로 시작하기</button>
+    <button class="ldSkip" id="loadRe" type="button" onclick="location.reload()">🔄 다시 켜기</button>
   </div>
 </div>
+<script>
+/* (v752) ⏳ 켜기 지킴이 — 사용자(12-09) 「아이들 중에 모험 준비 중에서 멈추는 애들이 있어」
+   원인: 게임 파일(index.html 3.8MB)을 끝까지 받아야 시작하는데, 학원 와이파이가 느리거나 받다가 끊기면 「모험 준비 중」 글자만 떠 있고
+   버튼도 % 도 없이 계속 기다렸다 (오류가 아니라 오류 기록에도 안 남음). 3D 엔진(three.min.js)이 안 와도 똑같았다.
+   → 7초: 「인터넷이 느려서 조금 걸려요 · N초」 · 15초: 🔄 다시 켜기 (3D 엔진은 왔는데 빛 번짐 스크립트만 안 오면 그냥 시작)
+   · 25초 넘게 못 켜면 오류 기록 「켜기 멈춤」(어디까지 왔는지) · 늦게라도 켜지면 「느리게 켜짐」(걸린 초) · 1분 반 안에 4번 넘게 다시 켜지면 「다시 켜기 반복」 → err.html */
+(function(){
+  var B=window.HY_BOOT={t0:Date.now(), s:"html", at:{html:0}}, sent={}, tk=null;
+  var $=function(id){ return document.getElementById(id); };
+  var over=function(){ var L=$("loading"); return !L || L.style.display==="none" || L.classList.contains("done"); };
+  var where=function(){ var A=B.at; return A.done!=null ? "끝" : A.art!=null ? "그림 받는 중" : A.boot!=null ? "3D 켜는 중" : A.main==null ? "게임 파일(index.html)을 다 못 받음" : A.ready==null ? "게임 파일 읽는 중" : A.three==null ? "3D 엔진(three.min.js)을 못 받음" : "3D 시작 전"; };
+  var say=function(){ var sec=Math.round((Date.now()-B.t0)/1000), m=where()+" · "+sec+"초";
+    try{ m+=" · 서비스워커 "+(navigator.serviceWorker && navigator.serviceWorker.controller ? "있음" : "없음"); }catch(e){}
+    try{ var c=navigator.connection; if(c && c.effectiveType) m+=" · "+c.effectiveType+(c.downlink?" "+c.downlink+"Mbps":""); }catch(e){}
+    try{ var n=performance.getEntriesByType("navigation")[0]; if(n){ m+=" · "+n.type+(n.transferSize?" "+Math.round(n.transferSize/1024)+"KB":"")+(n.responseStart?" 첫답 "+Math.round(n.responseStart)+"ms":"")+(n.responseEnd?" 다받음 "+Math.round(n.responseEnd)+"ms":""); } }catch(e){}
+    return m; };
+  var rep=function(k, m){ if(sent[k]) return; sent[k]=1; try{ window.GUARD && GUARD.report && GUARD.report(k, m, {at:JSON.stringify(B.at).slice(0,240)}); }catch(e){} };
+  B.mark=function(s){ try{ if(B.at[s]==null) B.at[s]=Date.now()-B.t0; B.s=s; if(s==="done") end(); }catch(e){} };
+  function end(){ try{ clearInterval(tk); var sec=(Date.now()-B.t0)/1000; if(sec>20) rep("slow", "느리게 켜짐 "+Math.round(sec)+"초 · "+say()); }catch(e){} }
+  var K=+window.HY_BOOT_K||1;   /* 시험만: 시간 줄이기 (load752) */
+  function tick(){ if(over()){ clearInterval(tk); return; } var sec=Math.round((Date.now()-B.t0)/1000/K);
+    var t=document.querySelector("#loading .ldTip");
+    if(sec>=7 && t){ t.classList.add("slow"); t.textContent=(sec>=15 && !window.__booted ? "인터넷이 느려요 · 기다리거나 「다시 켜기」를 눌러요" : "인터넷이 느려서 조금 걸려요")+" · "+sec+"초"; }
+    if(sec>=15 && !window.__booted){
+      if(window.THREE && window.__start){ try{ B.mark("nolib"); window.__start(); }catch(e){} return; }   /* 3D 엔진·게임 파일은 다 왔는데 빛 번짐 스크립트만 안 옴 → 빛 번짐 없이 시작 */
+      var r=$("loadRe"); if(r) r.style.display="inline-block"; }
+    if(sec>=25) rep("stuck", "켜기 멈춤: "+say()); }
+  tk=setInterval(tick, 1000*K);
+  /* 다시 켜기 반복 — 계정 받기·새 버전 등으로 저절로 계속 새로 켜지는지 (이 탭에서 「새로 고침」으로 1분 30초 안에 4번 넘게 · 마을↔게임 오가기는 안 셈) */
+  try{ var nt=""; try{ nt=performance.getEntriesByType("navigation")[0].type; }catch(e){}
+    var ss=window.sessionStorage, now=Date.now(), a=JSON.parse(ss.getItem("hyeng_boots")||"[]").filter(function(t){ return now-t<90000; }); if(nt!=="reload") a=[]; a.push(now); ss.setItem("hyeng_boots", JSON.stringify(a.slice(-8)));
+    if(a.length>=4) setTimeout(function(){ var w=""; try{ w=ss.getItem("hyeng_acct_why")||""; }catch(e){} rep("loop", "다시 켜기 반복 "+a.length+"번/90초"+(w?" · 계정 "+w:"")+" · "+say()); }, 3000); }catch(e){}
+})();
+</script>
 <div id="err"><div class="errIn"><div class="errEmo">📡</div><b>게임 그림을 불러오지 못했어요</b><p>인터넷 연결을 확인하고 다시 시작해 주세요.</p><div class="errBtns"><button type="button" onclick="location.reload()">🔄 다시 시작</button></div></div></div>
 
 <script>
@@ -7634,6 +7674,7 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
   var BLOOM = ["shaders/CopyShader.js","shaders/LuminosityHighPassShader.js","postprocessing/EffectComposer.js","postprocessing/RenderPass.js",
     "postprocessing/ShaderPass.js","postprocessing/MaskPass.js","postprocessing/UnrealBloomPass.js"];
   function start(){
+    try{ HY_BOOT.mark("libs"); }catch(e){}
     if(window.__start) window.__start();
     else addEventListener("load", function(){ window.__start && window.__start(); });
   }
@@ -7641,10 +7682,11 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
     var el=document.createElement("script"); el.src=src; el.onload=ok; el.onerror=fail;
     document.head.appendChild(el);
   }
+  /* (v752) 빛 번짐 스크립트 하나가 6초 넘게 안 오면(와이파이 끊김) 기다리지 않고 다음으로 — 예전엔 「모험 준비 중」에서 계속 멈춤 (빛 번짐은 없어도 됨) */
   function chain(list,i,done){ if(i>=list.length) return done();
-    var next=function(){ chain(list,i+1,done); };
-    load("lib/"+list[i].split("/").pop(), next, function(){ load(CDN+list[i], next, function(){ done(); }); }); }
-  function afterThree(){ chain(BLOOM,0,start); }
+    var moved=false, next=function(){ if(moved) return; moved=true; clearTimeout(to); chain(list,i+1,done); }, to=setTimeout(next, 6000);
+    load("lib/"+list[i].split("/").pop(), next, function(){ load(CDN+list[i], next, next); }); }
+  function afterThree(){ try{ HY_BOOT.mark("three"); }catch(e){} chain(BLOOM,0,start); }
   load("three.min.js", afterThree, function(){
     load("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", afterThree, start);
   });
@@ -7652,6 +7694,7 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 </script>
 <script>
 "use strict";
+try{ HY_BOOT.mark("main"); }catch(e){}
 
 /* 그림 파일 자리 — assets/ 아래 갈래별 폴더 (ui · chars · world · traps · boss) */
 function AP(n){
@@ -10595,6 +10638,7 @@ const ArtLoad = {
   tick(){ this.done++; this.render(); if(this.done>=this.total) this.finish(); },
   render(){
     const b=$("loadBar"), t=$("loadText");
+    try{ $("loading").classList.remove("wait"); }catch(e){}   /* (v752) 이제 % 로 보여 줌 */
     const pct=Math.round(100*Math.min(this.done,this.total)/Math.max(1,this.total));
     if(b) b.style.width=pct+"%";
     if(t) t.textContent="모험 준비 중 · "+pct+"%";
@@ -10602,6 +10646,7 @@ const ArtLoad = {
   finish(){
     if(this.finished) return;
     this.finished=true;
+    try{ HY_BOOT.mark("done"); }catch(e){}
     const ov=$("loading");
     if(ov){ ov.classList.add("done"); setTimeout(()=>{ ov.style.display="none"; }, 480); }
     try{ if(!G.running) applyZone(G.zone||0,false); }catch(e){}   // 늦게 온 그림까지 한 번에 반영
@@ -10610,6 +10655,7 @@ const ArtLoad = {
     setTimeout(()=>{ const lz=()=>{ try{ TrapArt.preloadLazy(); }catch(e){} }; if(window.requestIdleCallback) requestIdleCallback(lz, {timeout:4000}); else lz(); }, 6000);
   },
   begin(){
+    try{ HY_BOOT.mark("art"); }catch(e){}
     setTimeout(()=>{ const k=$("loadSkip"); if(k && !this.finished) k.style.display="inline-block"; }, 4000);
     setTimeout(()=>this.finish(), 15000);                          // 아무리 늦어도 15초면 시작
     const k=$("loadSkip"); if(k) k.addEventListener("click",()=>this.finish());
@@ -18046,7 +18092,8 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v751";
+const GAME_VER = "v752";
+try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
 function itemInfo(id){
@@ -31911,9 +31958,13 @@ refreshResume();
 window.__start = function(){
   if(window.__booted) return;
   window.__booted = true;
+  try{ HY_BOOT.mark("boot"); const r=$("loadRe"); if(r) r.style.display="none"; }catch(e){}
+  /* (v752) 안전망 — 3D 를 켜다 오류가 나서 그림 받기(ArtLoad.begin)까지 못 가도 20초 뒤엔 「모험 준비 중」을 걷음 (오류 창은 그대로 위에) */
+  setTimeout(()=>{ try{ if(!ArtLoad.finished) ArtLoad.finish(); }catch(e){} }, 20000);
   if(window.THREE){ boot(); try{ NoGL.hello(); }catch(e){} }   /* (v731) 3D 가 안 되면 안내 한 번 */
   else $("err").style.display="grid";
 };
+try{ HY_BOOT.mark("ready"); }catch(e){}
 if(window.THREE) window.__start();
 
 /* (v253) 긴 창에 위쪽 ✕ — 누르면 그 창의 원래 '닫기'를 누른 것과 같다 (정리 코드 그대로) */

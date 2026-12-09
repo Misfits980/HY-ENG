@@ -15,7 +15,7 @@ h1{font-size:21px;margin:4px 0 2px}.sub{color:var(--sub);font-size:13px;margin-b
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
 .sum div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.sum b{display:block;font-size:24px}.sum span{color:var(--sub);font-size:12.5px}
 .it{background:var(--card);border:2px solid var(--line);border-left:7px solid var(--org);border-radius:14px;padding:10px 12px;margin-bottom:9px}
-.it.crash,.it.fatal{border-left-color:var(--red)}.it.perf{border-left-color:var(--grn)}.it.gl{border-left-color:var(--pur)}
+.it.crash,.it.fatal,.it.stuck,.it.loop{border-left-color:var(--red)}.it.slow{border-left-color:#e0a030}.it.perf{border-left-color:var(--grn)}.it.gl{border-left-color:var(--pur)}
 .it .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.it .n{font-weight:900;font-size:18px;min-width:42px}
 .tag{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--line)}
 .m{font-weight:700;word-break:break-word}.meta{color:var(--sub);font-size:12.5px;margin-top:4px;word-break:break-word}
@@ -36,7 +36,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--sub);font-size:12.5px}
 <div id="list"><div class="empty">불러오는 중…</div></div>
 <script>
 const URLS=["https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"];   // (v722) 우리 서버만
-const KIND={err:"오류",promise:"약속 오류",frame:"프레임 오류",fatal:"멈춤",crash:"튕김",gl:"그래픽 끊김",perf:"렉 → 가볍게",net:"연결"};
+const KIND={err:"오류",promise:"약속 오류",frame:"프레임 오류",fatal:"멈춤",crash:"튕김",gl:"그래픽 끊김",perf:"렉 → 가볍게",net:"연결",stuck:"켜기 멈춤",slow:"느리게 켜짐",loop:"다시 켜기 반복"};   /* (v752) 「모험 준비 중」 지킴이 */
 const md=a=>{ a=a.filter(x=>x!=null && x>=0).sort((x,y)=>x-y); return a.length ? a[Math.floor(a.length/2)] : null; };
 const ms=(v,g,y)=>v==null||v<0 ? '<span class="r">못 닿음</span>' : '<span class="'+(v<=g?'g':v<=y?'y':'r')+'">'+v+'ms</span>';
 function netHtml(N){ if(!N.length) return "";
