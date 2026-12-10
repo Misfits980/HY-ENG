@@ -37,8 +37,12 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     try{ m+=" · 서비스워커 "+(navigator.serviceWorker && navigator.serviceWorker.controller ? "있음" : "없음"); }catch(e){}
     try{ var c=navigator.connection; if(c && c.effectiveType) m+=" · "+c.effectiveType+(c.downlink?" "+c.downlink+"Mbps":""); }catch(e){}
     try{ if(window.GUARD && GUARD.report){ GUARD.report("stuck", m, {at:"css"}); W.rep=1; } }catch(e){}
-    var n=document.createElement("link"); n.rel="stylesheet"; n.href=l.href; n.onload=W.ok; n.onerror=W.bad;
+    /* (0-9 검토) 바꿔 끼우는 <link> 는 media="print" → 다 오면 "all". 사파리(웹킷)는 <head> 의 모양 파일이 「지금 맞는 media」면 스크립트가 넣은 것이어도
+       화면 그리기 · 다음 스크립트를 계속 막음(안내가 안 보임) · 맞지 않는 media 는 안 막음(글꼴 <link> 와 같은 방법). onload 가 안 오는 기기는 1초마다 sheet 로 봄 */
+    var n=document.createElement("link"), on=function(){ try{ n.media="all"; }catch(e){} W.ok(); };
+    n.rel="stylesheet"; n.media="print"; n.href=l.href; n.onload=on; n.onerror=W.bad;
     l.parentNode.insertBefore(n, l.nextSibling); l.onload=l.onerror=null; l.parentNode.removeChild(l); n.id="hyCss"; W.swap=1;
+    var pi=setInterval(function(){ try{ if(W.done || window.HY_CSS_BAD) clearInterval(pi); else if(n.sheet){ clearInterval(pi); on(); } }catch(e){} }, 1000);
   }catch(e){} }, 8000*K);
   try{ var S=navigator.serviceWorker; if(S){ S.addEventListener("message", function(e){ try{ var f=e.data && e.data.hyOld; if(!f) return; (W.old=W.old||[]).push(String(f)); clearTimeout(W.ot);
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });

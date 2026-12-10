@@ -150,7 +150,7 @@ async def main():
             #     지금: 8초(×0.25 = 2초) 뒤 안내 화면 「모양 파일을 받는 중이에요…」 + [🔄 다시](?hyr= 붙여 새로 열기) · 기록 「켜기 멈춤: 모양 파일(css/hy.css)」 · 화면이 그려짐(사진 찍힘)
             CB = """()=>{ const b=document.getElementById('hyCssBox'), r=document.getElementById('hyCssRe');
               return {box:!!b, txt:b?b.textContent:'', re:!!r && getComputedStyle(r).display!=='none', booted:!!window.__booted, url:location.href,
-                css:[...document.styleSheets].some(x=>(x.href||'').indexOf('css/hy.css')>=0), ld:getComputedStyle(document.getElementById('loading')||document.body).position,
+                css:[...document.styleSheets].some(x=>(x.href||'').indexOf('css/hy.css')>=0), med:(document.getElementById('hyCss')||{}).media||'', ld:getComputedStyle(document.getElementById('loading')||document.body).position,
                 rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck/.test(x.k)).map(x=>x.k+': '+x.m)}; }"""
             async def cb(pg, f, secs):
                 t0 = time.time(); s = None
@@ -165,6 +165,7 @@ async def main():
             s, t = await cb(pg, lambda s: s["box"] and s["re"], 10)
             ok(t is not None and "모양 파일을 받는 중" in s["txt"] and "다시" in s["txt"] and not s["booted"],
                "②f 모양 파일 hang: %.1f초 만에 안내 「모양 파일을 받는 중이에요…」 + 🔄 다시 (예전: 흰 화면) · %s" % (t or -1, str(s and s["txt"])[:40]))
+            ok(bool(s) and s["med"] == "print", "②f 바꿔 끼운 <link id=hyCss> 는 media=print (사파리도 화면·스크립트를 안 막음 — 맞는 media 면 웹킷은 스크립트가 넣은 것도 막음) · %s" % (s and s["med"]))
             try: await pg.screenshot(path=os.path.join(OUTD, "load752_2f_css.png"), timeout=6000); shot = True
             except Exception as e: shot = False; print("    사진 못 찍음:", str(e)[:80])
             ok(shot, "②f 모양 파일을 기다리는 동안에도 화면이 그려짐 (사진 찍힘 · out/load752_2f_css.png)")
@@ -180,8 +181,8 @@ async def main():
             await pg.goto(U, wait_until="commit")
             s1, t1 = await cb(pg, lambda s: s["box"], 8)
             s, t = await cb(pg, lambda s: s["booted"] and not s["box"] and s["css"], 25)
-            ok(t1 is not None and t is not None and s["ld"] == "fixed" and "hyr=" not in s["url"],
-               "②f 모양 파일 느림(4초): 안내가 떴다가 → 모양이 오면 걷히고 켜짐 (%.1f초 · 모양 입힘 %s · %s)" % (t or -1, s and s["ld"], str(s and s["rep"])[:80]))
+            ok(t1 is not None and t is not None and s["ld"] == "fixed" and s["med"] == "all" and "hyr=" not in s["url"],
+               "②f 모양 파일 느림(4초): 안내가 떴다가 → 모양이 오면 걷히고 켜짐 (%.1f초 · 모양 입힘 %s · media %s · %s)" % (t or -1, s and s["ld"], s and s["med"], str(s and s["rep"])[:80]))
             await cx.close()
 
             # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
