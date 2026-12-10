@@ -1,6 +1,6 @@
 # 시험지 문제 자료 QA (보기 수·겹침·정답 있음·뜻 겹침·그림 같음·문장에 답 보임)
-import asyncio, sys, json
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
 JS = r"""async (a)=>{ const [set, tyMode, n, seed]=a; const P=Paper; const out={set, tyMode, n, issues:[]}; const I=(t,x)=>out.issues.push([t,x]);

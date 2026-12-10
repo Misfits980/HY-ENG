@@ -1,11 +1,11 @@
 # v552 🔼 다음 학년 도전 — 학년마다 판 끝 1문제 · 뒤 Stage 일수록 어려움 · 점수 밖 · 💎+2 는 한 번만 · 고등 문제 은행
-import asyncio, sys, json
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
-import importlib.util; spec=importlib.util.spec_from_file_location("q","/home/claude/hy-eng/tools/tests/qa_d30.py"); mq=importlib.util.module_from_spec(spec); spec.loader.exec_module(mq)
+import importlib.util; spec=importlib.util.spec_from_file_location("q",os.path.join(os.path.dirname(os.path.abspath(__file__)), "qa_d30.py")); mq=importlib.util.module_from_spec(spec); spec.loader.exec_module(mq)
 R=[]
-def ok(c,m): R.append(bool(c)); print(("✅ " if c else "❌ ")+m)
+def ok(c,m): R.append(bool(c)); print(("OK  ✅ " if c else "BAD ❌ ")+m, flush=True)   # (v753 P0) run_all 이 실패를 보도록 OK/BAD 줄 · 끝에 실패 수만큼 종료 코드
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); errs=[]; pg=await br.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True); pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await boot(pg)
@@ -32,4 +32,6 @@ async def main():
         ok(not errs, f"오류 없음 {errs}")
         await br.close()
     print(f"{sum(R)}/{len(R)}")
+    if not all(R): print("BAD %d" % (len(R)-sum(R))); sys.exit(1)
+    print("ALL OK")
 asyncio.run(main())

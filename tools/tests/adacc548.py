@@ -1,11 +1,11 @@
 # v548 관리 화면 — 카드 접고 펼치기 · 기억 · 모두 펼치기/접기 · 탭 밑판 · 안의 단추
-import asyncio, sys
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
-OUT="/tmp/claude-0/adm/"
+OUT=OUT+"adacc548/"; os.makedirs(OUT, exist_ok=True)   # (v753 P0) 옛 /tmp 자리 대신 tools/tests/out/
 R=[]
-def ok(c,m): R.append(bool(c)); print(("✅ " if c else "❌ ")+m)
+def ok(c,m): R.append(bool(c)); print(("OK  ✅ " if c else "BAD ❌ ")+m, flush=True)   # (v753 P0) run_all 이 실패를 보도록 OK/BAD 줄 · 끝에 실패 수만큼 종료 코드
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); errs=[]
@@ -22,14 +22,17 @@ async def main():
         ok(any(x.startswith('-') and '마을대화' in x for x in st) and any(x.startswith('+') and '오늘한아이' in x for x in st), "처음: 오늘 한 아이 펼침 · 마을 대화 접힘")
         ok(await E("()=>!!document.getElementById('adAccBar')"), "모두 펼치기·접기 줄")
         H=lambda k: E("(k)=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes(k)); return s ? [s.classList.contains('shut'), Math.round(s.getBoundingClientRect().height)] : null; }", k)
+        # (v753 P0) v736 부터 📊 기록 탭이 보기(오늘·주간 …)로 나뉘어 마을 대화 카드는 다른 보기 안(숨김 · 높이 0) → 그 보기 단추를 먼저 누름
+        rv=await E("()=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('마을대화')); const v=s && s.closest('.a2RcV'); if(!v || !v.hidden) return ''; const b=document.querySelector('#adBody .a2RcTop .a2Seg button[data-v='+v.dataset.rv+']'); if(b) b.click(); return v.dataset.rv+(b?'':' (단추 없음)'); }")
+        if rv: await T.wait_for_timeout(300); print("마을 대화 카드가 있는 보기:", rv)
         h0=await H("마을대화")
-        await E("()=>[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('마을대화')).querySelector('h3').click()")
-        await T.wait_for_timeout(160); mid=await H("마을대화")
-        await T.screenshot(path=OUT+"acc_mid.png")
-        await T.wait_for_timeout(700); h1=await H("마을대화")
-        print(h0, mid, h1)
-        ok(not h1[0] and h1[1]>h0[1]+40 and h0[1]<mid[1]<h1[1], f"제목 누르면 촤라락 펼침 (높이 {h0[1]} → {mid[1]} → {h1[1]})")
+        # (v753 P0) 160ms 한 번 재던 것 → 누른 뒤 화면 한 장마다 높이를 모아 「중간 높이가 있었나」(움직임) 봄 — 바쁜 기기에서 첫 장이 늦게 그려져 중간을 놓치던 것
+        hs=await E("""()=>new Promise(res=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('마을대화')); const L=[]; const t0=performance.now();
+            s.querySelector('h3').click(); const f=()=>{ L.push(Math.round(s.getBoundingClientRect().height)); if(performance.now()-t0<1200) requestAnimationFrame(f); else res(L); }; requestAnimationFrame(f); })""")
+        h1=await H("마을대화"); mid=[x for x in hs if h0[1]<x<h1[1]]
         await T.screenshot(path=OUT+"acc_open.png")
+        print(h0, hs[:12], h1)
+        ok(not h1[0] and h1[1]>h0[1]+40 and len(mid)>=1, f"제목 누르면 촤라락 펼침 (높이 {h0[1]} → 중간 {mid[:4]} → {h1[1]})")
         # 안의 단추가 그대로 동작
         await E("()=>Admin._tab('work')"); await T.wait_for_timeout(800)   # (v629) 🖨 종이 줄 = 숙제·시험 맨 위
         await E("()=>document.querySelector('#adBody .adPpTop [data-ad=paper][data-m=lf]').click()"); await T.wait_for_timeout(1200)
@@ -79,4 +82,6 @@ async def main():
         ok(not errs, f"오류 없음 {errs}")
         await br.close()
     print(f"{sum(R)}/{len(R)}")
+    if not all(R): print("BAD %d" % (len(R)-sum(R))); sys.exit(1)
+    print("ALL OK")
 asyncio.run(main())

@@ -1,6 +1,6 @@
 # 시험지 쪽·잘림 QA: python3 tools/tests/paperqa.py ph|pad|tv (책 10권 × 기본/모든 종류 × 30·50문제)
-import asyncio, sys, json
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
 SET = r"""(a)=>{ const [set, tyMode, n, seed]=a, P=Paper, gr=P.gr(set), L=Study.lessons(set);
