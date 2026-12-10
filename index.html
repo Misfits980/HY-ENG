@@ -7563,6 +7563,146 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 "use strict";
 try{ HY_BOOT.mark("main"); }catch(e){}
 
+/* (v753) 📦 HYMOD — 필요할 때 받는 파일 (지시서 0-2: 12-10 실제 크롬에서 깃허브 페이지가 아주 느려 index.html 3.8MB 를 받는 데 4분 반 → 첫 화면 1.5MB 아래로 나눔)
+   관리 화면·시험지·문법 화면·수업 게임은 js/<묶음>.js · css/<묶음>.css 로 옮기고, 첫 화면 코드에는 작은 대역(HYMOD.stub)만 남김.
+   HYMOD.need(k): 그 묶음(먼저 deps)을 받아 넣음 → 약속(Promise). 받은 글의 지문(SHA-256 앞 16자리)이 HY_MODH 와 다르면
+   서비스 워커·브라우저 저장본을 건너뛰고 한 번 더(cache:'reload') → 그래도 다르면 「새 버전」 카드(코드는 안 돎).
+   못 받으면 0.7초·1.4초 쉬고 3번까지 → 「못 받았어요」 카드(다시 해 보기 · 🔄). 0.4초 넘게 걸리면 「📦 준비 중」 작은 표시.
+   넣기: css → <style data-mod>, js → <script> 글(textContent) + //# sourceURL (오류 기록에 파일 이름이 남게).
+   돌다가 오류가 나면(끝의 HYMOD.ran 까지 못 감) 다시 넣지 않음 — const 가 반쯤 만들어진 채라 다시 넣으면 「이미 있음」 오류 → 카드만.
+   HY_MODH_FOR 가 GAME_VER 와 다르면(swhash 를 깜빡 · swcache 시험이 GAME_VER 를 바꿈) 지문은 안 봄.
+   자동 시험(navigator.webdriver)은 메인 스크립트 끝에서 모든 묶음을 document.write 로 바로 넣음(예전처럼 Admin.open() 을 바로 부를 수 있게) ·
+   window.HY_LAZY 면 진짜 나중 받기. 카드 글은 한국어만 · 매일 뜨는 창 아님(받기에 실패했을 때만). */
+/* MODS:start — tools/split753.py 가 고침 (나중 받기 묶음: js · css · deps) */
+const HY_MODS = {};
+/* MODS:end */
+/* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
+const HY_MODH_FOR = "v752";
+const HY_MODH = {};
+/* MODH:end */
+const HYMOD = (function(){
+  const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
+  let pre = false, preK = [], waitN = 0, cardCb = null;
+  const gv = () => { try{ return GAME_VER; }catch(e){ return window.GAME_VER || ""; } };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const hex = b => Array.prototype.map.call(new Uint8Array(b), x => (x < 16 ? "0" : "") + x.toString(16)).join("");
+  async function sha16(buf){ try{ if(!window.crypto || !crypto.subtle) return null; return hex(await crypto.subtle.digest("SHA-256", buf)).slice(0, 16); }catch(e){ return null; } }
+  const want = f => { try{ return HY_MODH_FOR === gv() ? (HY_MODH[f] || null) : null; }catch(e){ return null; } };
+  const abs = f => { try{ return new URL(f, location.href).href; }catch(e){ return f; } };
+  const err = (m, x) => { const e = new Error(m); for(const k in x) e[k] = x[k]; return e; };
+  /* 한 파일 받기 — again 이면 저장본(서비스 워커 · 브라우저) 건너뜀 */
+  async function get(f, again){
+    let r;
+    try{ r = await fetch(again ? f + (f.indexOf("?") < 0 ? "?" : "&") + "hyr=" + Date.now() : f, again ? {cache: "reload"} : {}); }
+    catch(e){ throw err("못 받음 " + f + " · " + (e && e.message || e), {net: 1, f}); }
+    if(!r || !r.ok) throw err("못 받음 " + f + " · " + (r ? r.status : "?"), {net: 1, f});
+    return r.arrayBuffer();
+  }
+  /* 받아서 지문 보기 · 3번까지 (0.7초 · 1.4초 쉬고) → 글 */
+  async function fetchOne(f){
+    let last = null;
+    for(let i = 0; i < 3; i++){
+      if(i) await sleep(i === 1 ? 700 : 1400);
+      try{
+        let buf = await get(f, false); const h = want(f);
+        if(h){ let s = await sha16(buf);
+          if(s && s !== h){ buf = await get(f, true); s = await sha16(buf); if(s && s !== h) throw err("새 버전 " + f + " (지문 다름)", {stale: 1, f}); } }
+        return new TextDecoder("utf-8").decode(buf);
+      }catch(e){ if(e && e.stale) throw e; last = e; }
+    }
+    throw last || err("못 받음 " + f, {net: 1, f});
+  }
+  function put(k, f, text){
+    if(/\.css(\?|$)/.test(f)){ const s = document.createElement("style"); s.setAttribute("data-mod", k); s.textContent = text + "\n/*# sourceURL=" + abs(f) + " */"; document.head.appendChild(s); return; }
+    const s = document.createElement("script"); s.setAttribute("data-mod", k); s.textContent = text + "\n//# sourceURL=" + abs(f); document.head.appendChild(s);
+  }
+  const parsed = () => document.readyState !== "loading" ? Promise.resolve() : new Promise(r => document.addEventListener("DOMContentLoaded", () => r(), {once: true}));
+  /* 받아 넣기만 (화면 표시 없음) — deps 먼저 */
+  function load(k){
+    if(done[k]) return Promise.resolve(true);
+    if(broke[k]) return Promise.reject(broke[k]);
+    if(busy[k]) return busy[k];
+    const m = M[k];
+    if(!m) return Promise.reject(err("모르는 묶음 " + k, {run: 1}));
+    const t0 = Date.now();
+    const p = busy[k] = (async () => {
+      for(const d of (m.deps || [])) await load(d);
+      if(pre && preK.indexOf(k) >= 0){ await parsed(); if(ran[k]){ done[k] = 1; return true; } throw (broke[k] = err("미리 넣은 " + (m.js || k) + " 이 안 돎", {run: 1, f: m.js})); }
+      const fs = [m.css, m.js].filter(Boolean);
+      const tx = await Promise.all(fs.map(fetchOne));
+      if(done[k]) return true;
+      fs.forEach((f, i) => put(k, f, tx[i]));
+      if(m.js && !ran[k]) throw (broke[k] = err("돌다가 오류 " + m.js, {run: 1, f: m.js}));
+      done[k] = 1; log.push({k, ms: Date.now() - t0}); return true;
+    })();
+    p.then(() => { busy[k] = null; }, e => { busy[k] = null; log.push({k, ms: Date.now() - t0, e: String(e && e.message || e)}); });
+    return p;
+  }
+  /* 📦 준비 중 (작은 표시 · 누르기 안 막음) */
+  function wait(on){
+    waitN = Math.max(0, waitN + (on ? 1 : -1));
+    let w = document.getElementById("hyModWait");
+    if(waitN && !w){ w = document.createElement("div"); w.id = "hyModWait"; w.setAttribute("role", "status");
+      w.setAttribute("style", "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100001;pointer-events:none;background:#fff8ea;color:#3b2433;border:3px solid #3b2433;border-radius:999px;box-shadow:0 3px 0 #3b2433;padding:8px 16px;font:800 15px system-ui,sans-serif;white-space:nowrap");
+      w.textContent = "📦 준비 중…"; document.body.appendChild(w); }
+    if(!waitN && w) w.remove();
+  }
+  /* 카드 — 못 받음 · 새 버전 · 돌다가 오류. cb(true)=다시 해 보기 · cb(false)=닫기 */
+  function card(k, e, cb){
+    const why = e && e.stale ? "new" : e && e.run ? "run" : "net";
+    try{ window.GUARD && GUARD.report && GUARD.report("mod", (why === "new" ? "새 버전 지문 다름 " : why === "run" ? "묶음 오류 " : "못 받음 ") + k + " · " + String(e && e.message || e).slice(0, 160), {f: String(e && e.f || "")}); }catch(x){}
+    close(false);
+    const T = {net: ["📡", "아직 못 받았어요", "인터넷이 느린 것 같아요. 다시 해 볼까요?"],
+               new: ["🆕", "새 버전이 나왔어요", "다시 켜면 새 버전으로 바뀌어요. 모은 것은 그대로예요."],
+               run: ["🛠️", "여는 중에 문제가 생겼어요", "다시 켜면 대부분 괜찮아져요. 모은 것은 그대로예요."]}[why];
+    const B = "font:800 16px system-ui,sans-serif;padding:11px 16px;margin:4px;border-radius:14px;border:3px solid #3b2433;box-shadow:0 3px 0 #3b2433;color:#3b2433;";
+    const d = document.createElement("div"); d.id = "hyModCard"; d.setAttribute("data-why", why); d.setAttribute("data-k", k);
+    d.setAttribute("style", "position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:rgba(30,18,40,.45);padding:16px;font-family:system-ui,sans-serif");
+    d.innerHTML = '<div style="background:#fff8ea;border:3px solid #3b2433;border-radius:22px;box-shadow:0 5px 0 #3b2433;padding:18px 16px;max-width:340px;text-align:center;color:#3b2433">' +
+      '<div style="font-size:42px">' + T[0] + '</div><b style="font-size:19px">' + T[1] + '</b><p style="margin:8px 0 12px;font-size:15px;color:#6b5a4e">' + T[2] + '</p>' +
+      (why === "net" ? '<button type="button" id="hyModAgain" style="' + B + 'background:#7bd389">다시 해 보기</button>' : '') +
+      '<button type="button" id="hyModRe" style="' + B + 'background:' + (why === "net" ? "#ffe08a" : "#7bd389") + '">🔄 다시 켜기</button>' +
+      '<button type="button" id="hyModX" style="' + B + 'background:#fff">닫기</button></div>';
+    document.body.appendChild(d); cardCb = cb || null;
+    const a = d.querySelector("#hyModAgain"); if(a) a.onclick = () => close(true);
+    d.querySelector("#hyModRe").onclick = () => location.reload();
+    d.querySelector("#hyModX").onclick = () => close(false);
+  }
+  function close(again){ const d = document.getElementById("hyModCard"); if(d) d.remove(); const cb = cardCb; cardCb = null; if(cb) try{ cb(again); }catch(e){} }
+  /* 받아 넣기 + 화면 표시. quiet = 표시·카드 없음(미리 받기) */
+  function need(k, o){
+    o = o || {};
+    if(done[k]) return Promise.resolve(true);
+    return new Promise((ok, no) => {
+      let tm = 0;
+      const go = () => {
+        if(!o.quiet) tm = setTimeout(() => { tm = -1; wait(true); }, 400);
+        load(k).then(v => { end(); ok(v); }, e => {
+          end();
+          if(o.quiet) return no(e);
+          card(k, e, again => { if(again && !broke[k]) go(); else no(err("AbortError · " + k + " 닫음", {name: "AbortError", quiet: 1})); });
+        });
+      };
+      const end = () => { if(tm === -1) wait(false); else clearTimeout(tm); tm = 0; };
+      go();
+    });
+  }
+  /* 대역 — var X = HYMOD.stub("묶음", "X", {바로 읽는 값·빈 함수}, ["받고 다시 부를 메서드"]) */
+  function stub(k, name, obj, later){
+    const s = obj || {};
+    (later || []).forEach(f => { s[f] = function(){ const a = arguments; return need(k).then(() => { const r = window[name]; if(!r || r === s || typeof r[f] !== "function") throw err("대역만 있음 " + name + "." + f, {run: 1}); return r[f].apply(r, a); }); }; });
+    try{ Object.defineProperty(s, "__hyStub", {value: k}); }catch(e){}
+    return s;
+  }
+  function order(){ const out = [], seen = {}; const add = k => { if(seen[k] || !M[k]) return; seen[k] = 1; (M[k].deps || []).forEach(add); out.push(k); }; Object.keys(M).forEach(add); return out; }
+  function tags(){ return order().map(k => (M[k].css ? '<link rel="stylesheet" data-mod="' + k + '" href="' + M[k].css + '">' : "") + (M[k].js ? '<script data-mod="' + k + '" src="' + M[k].js + '"><\/script>' : "")).join(""); }
+  return {M, done, log, need, load, get: fetchOne, put, card, stub, order, tags, sha16,
+    warm(k){ return need(k, {quiet: 1}).catch(() => false); },
+    ran(k){ ran[k] = 1; done[k] = 1; },
+    preload(){ pre = true; preK = order(); },
+    get pre(){ return pre; }};
+})();
+
 /* 그림 파일 자리 — assets/ 아래 갈래별 폴더 (ui · chars · world · traps · boss) */
 function AP(n){
   const b=String(n).replace(/\.(webp|png|jpg)$/,"");
@@ -31855,6 +31995,9 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").then(function(r){ swReg=r; lastChk=Date.now(); try{ r.update(); }catch(e){} }).catch(function(){});
   });
 }
+/* (v753) 🧪 자동 시험(navigator.webdriver)은 나눈 묶음(HY_MODS)을 여기서 바로 넣음 — 예전처럼 Admin.open() 등을 곧바로 부를 수 있게(시험 410개 그대로).
+   document.write 라 이 스크립트 바로 뒤(acct-sync.js 앞)에 deps 차례대로 들어감 · 진짜 나중 받기 길은 window.HY_LAZY=1 시험(split753 · tour738)으로 봄 */
+try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
 <script src="acct.js"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->

@@ -10,7 +10,10 @@ try:
     if not getattr(_HyPage, "_hy_nav", False):
         _hy_goto, _hy_reload = _HyPage.goto, _HyPage.reload
         async def _goto(self, url, **kw):
-            kw.setdefault("timeout", 120000); return await _hy_goto(self, url, **kw)
+            kw.setdefault("timeout", 120000)
+            if os.environ.get("HY_LAZY") and not getattr(self, "_hy_lazy", False):   # (v753) 📦 HY_LAZY=1 → 나눈 묶음을 미리 넣지 않음(진짜 나중 받기 길)
+                self._hy_lazy = True; await self.add_init_script("window.HY_LAZY=1;")
+            return await _hy_goto(self, url, **kw)
         async def _reload(self, **kw):
             kw.setdefault("timeout", 120000); return await _hy_reload(self, **kw)
         _HyPage.goto, _HyPage.reload, _HyPage._hy_nav = _goto, _reload, True
