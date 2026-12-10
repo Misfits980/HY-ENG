@@ -52,7 +52,9 @@ async def main():
     U = "http://127.0.0.1:%d/index.html" % port
     try:
         async with async_playwright() as p:
-            br = await p.chromium.launch(args=["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"])
+            # 바깥(Firebase·구글 시트 등)으로는 절대 안 나가게: 없는 프록시 + localhost 만 바로 (서비스 워커 요청까지 막힘 · 이 시험은 ?qa=1 이 아님)
+            br = await p.chromium.launch(args=["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"],
+                                         proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"})
             async def fresh():
                 cx = await br.new_context(viewport={"width": 820, "height": 1180})
                 await cx.add_init_script("window.HY_BOOT_K=0.25")     # 안내 7·15·25초 → 1.75·3.75·6.25초

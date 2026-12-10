@@ -66,7 +66,8 @@ async def main():
             return [o, window.HY_QA_LOG.length, window.HY_QA_LOG.filter(x=>x[1].indexOf('rooms/x')>=0).length]; }""", [FBU, GASU])
         await pg.wait_for_timeout(400)
         w = [x for x in NET if x[0] != "GET" or x[2]]
-        ok(not w and len([x for x in NET if x[0] == "GET"]) == 2, f"② 쓰기·조치(act=1)·beacon = 서버로 0번 · 읽기(GET) 2번은 진짜 {NET}")
+        # (v752) 게임이 켜진 지 3.6초쯤 스스로 읽는 것(hy/exam/open · roster · boss · hw/cur)이 이 사이에 끼면 실패하던 것(바쁠 때만) → 시험이 한 읽기(board)만 셈
+        ok(not w and len([x for x in NET if x[0] == "GET" and ("board" in x[1] or "QA700" in x[1])]) == 2, f"② 쓰기·조치(act=1)·beacon = 서버로 0번 · 읽기(GET) 2번은 진짜 {NET}")
         o = r[0]
         ok(o["put"] == {"a": 1} and "name" in (o["post"] or {}) and isinstance(o["sv"], (int, float)) and o["gas"].get("qa") == 1 and o["act"].get("ok") and o["beacon"] is True and r[1] >= 6 and r[2] == 1,
            f"② 가짜 성공 답 (PUT=그대로 · POST={{name}} · .sv=시각 · 시트={{qa:1}}) · 기록 {r[1]}(게임이 쓴 것 포함) · 한 번 부르면 한 줄 {r[2]}")
