@@ -6064,7 +6064,7 @@ function titleZone(){
   }catch(e){}
 }
 function startGame(){ if(NoGL.on){ if(G.race) throw new Error("NoGL");   /* (v731) 교실 배틀 경주 = 대신 화면 */ NoGL.say("run"); return; }
-  if(!HYMOD.done.run) return startGame._w || (startGame._w = HYMOD.need("run").then(()=>{ startGame._w=null; startGame(); }, ()=>{ startGame._w=null; }));   /* (v753) 0-2g: 함정·바위·문지기(js/run.js)를 먼저 받음 · 받는 동안 또 눌러도 한 번만(그때 고른 값으로) · 카드를 닫으면 그대로 */
+  if(!HYMOD.done.run) return startGame._w || (startGame._w = HYMOD.need("run").then(()=>{ startGame._w=null; return startGame(); }, ()=>{ startGame._w=null; }));   /* (v753 0-9) 받은 뒤 startGame 이 오류면 이 약속이 실패로 끝남 → 「이어서 하기」가 설정 화면으로 (아래 runBack) · (v753) 0-2g: 함정·바위·문지기(js/run.js)를 먼저 받음 · 받는 동안 또 눌러도 한 번만(그때 고른 값으로) · 카드를 닫으면 그대로 */
   Later.reset(); try{ SFX.keep(!(Perf.on && Perf.exp.noka)); }catch(e){}
   try{ localStorage.setItem("hyeng_last_kind","run"); }catch(e){}
   G.words = G._nextWords || null; G._nextWords = null;      // (v226) Daily 30 → 이 Stage 단어로 달리기 (한 판만)
@@ -6913,13 +6913,15 @@ $("btnResume").addEventListener("click",()=>{
     G.char = (CHARACTERS.filter(c=>c.id===st.char)[0] && Unlock.has(st.char)) ? st.char : "hero";
     Voice.on = st.voice!==false;
     G.picture = st.picture!==false;
-    startGame();
-  }catch(err){
-    console.error(err);                             // 멈추지 말고 설정 화면으로 우회
-    show("scSetup"); laneNote(); goStep(0);
-    const el=$("stepTitle"); if(el) el.textContent="설정을 다시 골라주세요";
-  }
+    const p=startGame();
+    if(p && typeof p.then==="function") p.then(null, runBack);   /* (v753 0-9) 달리기 파일(js/run.js)을 받은 뒤 돈 startGame 의 오류도 같은 길로 (예전엔 처리 안 된 약속 오류로 끝나 첫 화면에 그대로) */
+  }catch(err){ runBack(err); }
 });
+function runBack(err){
+  try{ console.error(err); }catch(e){}            // 멈추지 말고 설정 화면으로 우회
+  try{ show("scSetup"); laneNote(); goStep(0);
+    const el=$("stepTitle"); if(el) el.textContent="설정을 다시 골라주세요"; }catch(e){}
+}
 
 /* =====================================================================
    📚 Daily 30 — 달리기가 아닌 공부 (v212, 듀오링고 느낌)

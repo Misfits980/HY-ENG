@@ -666,6 +666,21 @@ async def run_mods(ctx):
     ok(r["v0"] is False and r["v"] and r["run"] and r["pl"] == 2 and r["stub"] == "" and len(RH.get("js/run.js", [])) == 1 and "e" not in r, "⑳ 2인용(VS.start 두 번) → js/run.js 한 번 받고 두 사람으로 시작 %s" % r)
     ok(not real_errs(errs), "⑳ 오류 없음(2인용) %s" % errs[:3])
     await pg.close()
+    # ㉒ (0-9) 「이어서 하기」 — 나중 받기 길: js/run.js 를 받은 뒤 startGame 이 오류 → 설정 화면 「설정을 다시 골라주세요」 (예전엔 .then 안의 오류가 처리 안 된 약속 오류 → 첫 화면에 그대로)
+    errs = []; RH.clear(); MODE.clear(); MODE["js/run.js"] = "slow"
+    pg = await lazy_page(ctx, errs)
+    r = await pg.evaluate("""async()=>{ const un=[]; addEventListener('unhandledrejection', e=>un.push(String(e.reason && e.reason.message || e.reason)));
+        LastSetup.save({rule:'normal', diff:'normal', mode:'mix', set:'elem', char:'hero', voice:false, picture:true}); try{ localStorage.setItem('hyeng_last_kind','run'); }catch(e){} refreshResume();
+        const b=document.getElementById('btnResume'); b.dataset.kind='run'; const vis=getComputedStyle(b).display!=='none';
+        const o=Later.reset; Later.reset=function(){ Later.reset=o; throw new Error('boom0-9'); };   // 받은 뒤 다시 부른 startGame 이 맨 앞에서 오류
+        b.click(); const d0=!!HYMOD.done.run;
+        for(let i=0;i<60 && !document.getElementById('scSetup').classList.contains('on');i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,300));
+        return {vis, d0, done:!!HYMOD.done.run, setup:document.getElementById('scSetup').classList.contains('on'), start:document.getElementById('scStart').classList.contains('on'),
+          title:(document.getElementById('stepTitle')||{}).textContent||'', run:G.running, un, prom:((window.GUARD&&GUARD.sent)||[]).filter(x=>x.k==='promise').map(x=>x.m)}; }""")
+    ok(r["vis"] and r["d0"] is False and r["done"] and r["setup"] and not r["start"] and r["title"] == "설정을 다시 골라주세요" and not r["run"] and len(RH.get("js/run.js", [])) == 1,
+       "㉒ 「이어서 하기」 · run.js 를 받은 뒤 startGame 오류 → 설정 화면 「설정을 다시 골라주세요」 %s" % {k: r[k] for k in ("d0", "done", "setup", "start", "title", "run")})
+    ok(r["un"] == [] and not any("boom0-9" in m for m in r["prom"]), "㉒ 처리 안 된 약속 오류 없음(같은 길로 처리) %s %s" % (r["un"], r["prom"]))
+    await pg.close()
     # ㉑ 교실 달리기 레이스 — 선생님(미리 넣기) · 아이(나중 받기)
     errs = []; RH.clear(); MODE.clear()
     T = await ctx.new_page(); T.on("pageerror", lambda e: errs.append("T " + str(e))); await T.route("**/*", myroute)
