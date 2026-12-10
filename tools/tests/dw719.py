@@ -45,7 +45,9 @@ async def main():
         ok(not r["dupE"], f"① 혼자 퍼즐 그림 겹침 없음 {r['dupE'][:4]}")
         ok(r["five"] and r["first"]=="cat,dog,bird", f"① 단어 칸 다섯 · 앞 순서 그대로(같이 하기 번호) {r['first']}")
         # ② 메뉴
-        t=await pg.evaluate("()=>[...document.querySelectorAll('#mgUI .puSeg button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
+        # (v753 P0) v741 부터 메뉴가 넘치는 화면에서는 .puTight 로 단추 속 학년 글자(<small class="dwSg">)를 숨김 → innerText 에 학년이 빠져 실패하던 것.
+        #   학년 글자가 단추에 들어 있는지는 textContent 로 봄 (보이는지는 화면 크기에 따름 · 넓은 화면은 보임)
+        t=await pg.evaluate("()=>[...document.querySelectorAll('#mgUI .puSeg button')].map(b=>b.textContent.replace(/\\s+/g,' ').trim())")
         ok(len(t)==3 and "유아" in t[0] and "초3-4" in t[1] and "초5-6" in t[2], f"② 단계 단추 학년 {t}")
         over=await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#mgUI .puSeg button')]; return b.some(x=>x.scrollWidth>x.clientWidth+1 || x.getBoundingClientRect().right>innerWidth); }")
         ok(not over, "② 단추 글 안 넘침")
