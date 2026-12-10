@@ -467,7 +467,7 @@ body.night #tint{display:block}   /* (v414) 밤 = 화면 가장자리가 어둑�
 #drawer.yard .row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 #drawer.yard .card.on{border-color:var(--leafD);background:#eaffdf;box-shadow:0 3px 0 var(--leafD)}
 #drawer.yard .yHint{margin:2px 2px 0;font-size:12px;color:var(--sub)}
-#drawer.yard .yFarm{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#f4ead6;border:2px solid var(--line)} #drawer.yard .yFn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0} #drawer.yard .yFn b{font-size:16px} #drawer.yard .yFn small{font-size:12px;color:var(--sub)} #drawer.yard .yFmax{font:800 13px var(--kr);color:#8a5a00}   /* (v580) 🌱 밭 일구기 */
+#drawer.yard .yFarm{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#f4ead6;border:2px solid var(--line)} #drawer.yard .yFn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0} #drawer.yard .yFn b{font-size:16px} #drawer.yard .yFn small{font-size:12px;color:var(--sub)}   /* (v580) 🌱 밭 일구기 */
 #drawer.yard .avRow{margin:0 0 6px} #drawer.yard .avRow h4{margin:0 0 4px;font-size:13px;color:var(--sub);font-weight:400}
 
 /* (v417) 🧸 주인 패드 — 수업 모드 아이 */
@@ -658,7 +658,6 @@ window.HY_DEVK=function(){ let n="", t="", f="", ap=false; try{ n=(localStorage.
   ["pointerdown","keydown","touchstart","wheel"].forEach(ev=>document.addEventListener(ev, ()=>{ last=Date.now(); }, {capture:true, passive:true}));
   setInterval(async ()=>{ const lim=+(window.HY_PAD_IDLE||600000); if(gone || Date.now()-last<lim) return; gone=true; try{ await HYSYNC.lite.save(); }catch(e){} location.href="../index.html?padbye=1"; }, 5000); })();</script>
 <script src="../emoji-dom.js"></script>   <!-- (v684) 🪙 학원 PC·옛 패드가 못 그리는 새 이모지 → 그림 -->
-<script>/* (v608) 새 섬 5판 켜짐 여부를 먼저 (isle-map5.js 와 같은 규칙) — 밭이 텃밭 섬으로 이사 */ window.ISLE_V5_EARLY=(()=>{ try{ const q=location.search; if(/[?&]v5=0/.test(q)) return false; if(/[?&]v5=1/.test(q)) return true; return localStorage.getItem("hyeng_isle_v5")!=="0"; }catch(e){ return true; } })() && (()=>{ const i=new URLSearchParams(location.search).get("isle"); return i==="1" || (i!=="0" && !navigator.webdriver); })();   /* (v610) 새 섬 = 기본 · 섬이 켜진 때만 (isle.js ON 과 같은 조건) */</script>
 <script>
 /* (v577) 화면 높이 — 아이폰 홈 화면 앱(iOS 26)은 innerHeight 가 기기 화면보다 짧게 잡혀 맨 아래가 빈 띠로 남음 → 그때만 기기 화면 높이(APPH) */
 let APPH=0;
@@ -1372,8 +1371,7 @@ let plotN = store("hyeng_proto_plotn") || 6;
 /* (v580) 사용자: 「밭은 공용 밭도 있고 마당에 자유롭게 땅을 가꾸게 해 줘」 — 밭 자리 = 아이가 정함 (꾸미기 → 🌱 밭 일구기)
    · plotN = 가질 수 있는 밭 칸 수(🪙 로 늘림) · PLOTS = 지금 일군 칸 [x,z] (저장 hyeng_proto_plotxy · 없으면 예전 자리 앞 plotN 칸) */
 /* (v608) 🌾 새 섬 5판(?v5=1): 밭 = 텃밭 섬 「내 밭」 → 마당 칸 자리는 화면 밖(가짜 자리 · 저장 안 함) · 칸 수 = plotN 그대로 · 작물(plots) 그대로 */
-const PLOTV5=!!window.ISLE_V5_EARLY;
-const PLOTS=(()=>{ if(PLOTV5) return Array.from({length:plotN},(_,i)=>[-500-i,-500]); const v=store("hyeng_proto_plotxy"); if(Array.isArray(v) && v.every(c=>Array.isArray(c) && c.length===2)) return v.slice(0,plotN).map(c=>[c[0]|0,c[1]|0]); return PDEF.slice(0, plotN); })();
+const PLOTS=Array.from({length:plotN},(_,i)=>[-500-i,-500]);   /* (v608) 내 밭 = 텃밭 섬 「내 밭」 — 마당 밖 자리(그리기만 하고 안 보임) · (v753) 옛 섬 v4 마당 밭 자리(hyeng_proto_plotxy)는 친구 마당 fp 로만 읽음 */
 const LAND_MAX=LAND[LAND.length-1].n;
 const at=(L,x,z)=>L.findIndex(t=>t[0]===x&&t[1]===z);
 function yardBlocked(x,z){ return isWater(x,z) || isHouse(x,z) || isStall(x,z) || TREES.some(t=>t[0]===x&&t[1]===z) || at(PLOTS,x,z)>=0 || (x===BENCH[0]&&z===BENCH[1]) || (x===POT[0]&&z===POT[1]) || at(ROCKS,x,z)>=0 || yBlk(x,z) || PARC.some(p=>p.sign[0]===x&&p.sign[1]===z && !(yd && yd.pc[PARC.indexOf(p)])); }
@@ -1628,7 +1626,7 @@ function yHouseColors(){ const H=scene.userData.houseObj; if(!H) return; const h
   if(houseDoor) houseDoor.traverse(m=>{ if(m.isMesh && m.userData.door) m.material=M(HXC.d[hx.d|0]); }); H.traverse(m=>{ if(m.userData.shutter) m.material=M(HXC.d[hx.d|0]); }); try{ kkHouse(); }catch(e){} dirty=true; }
 function yMoveFixedTo(s, x, z){ const P=yFixedXY(s); P[0]=x; P[1]=z; const o=yFixedObj(s); o.position.set(x+0.5,0,z+0.5); dirty=true; }
 /* 저장 · 불러오기 */
-function yData(){ return {v:1, fp:(PLOTV5 ? (store("hyeng_proto_plotxy")||[]) : (yPStash||PLOTS)).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
+function yData(){ return {v:1, fp:(store("hyeng_proto_plotxy")||[]).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
 function ySave(){ if(visiting) return; store("hyeng_proto_yard", Object.assign(yData(), {s:ystock, gp:ownGP})); try{ pubSoon(); checkStamps(); }catch(e){} }
 function yLoad(d){ yplaced.splice(0).forEach(p=>p.obj.parent && p.obj.parent.remove(p.obj));
   yd={p:[], g:{}, pc:[0,0,0], db:{}, hx:{r:0,w:0,d:0}}; if(d){ yd.g=Object.assign({}, d.g||{}); yd.pc=(d.pc||[0,0,0]).slice(0,3).map(v=>v?1:0); while(yd.pc.length<3) yd.pc.push(0); yd.db=Object.assign({}, d.db||{}); yd.hx=Object.assign({r:0,w:0,d:0}, d.hx||{}); yd.wd=d.wd||""; yd.wl=d.wl||""; yd.sb=d.sb||""; yd.m6=d.m6|0; yd.ws=Array.isArray(d.ws)&&d.ws.length===2?d.ws.slice():null; yd.gc=d.gc|0; yd.pl=d.pl|0; yd.gr=d.gr|0; }
@@ -1694,7 +1692,7 @@ function yGuideSteps(){ const n=Object.keys(yd.db).length; if(n===0 && !yd.gc){ 
   const N=YG.need;
   return [{k:"clean", t:"🧹 마당 치우기", sub:"잡초·돌·그루터기 "+n+"개 남았어요", ok:!!yd.gc},
     {k:"well", t:"🪣 우물 짓기", sub:"🪣 우물 자리 · 🪨 "+Math.min(mats.stone|0,N.stone)+"/"+N.stone+" · 🪵 "+Math.min(mats.branch|0,N.branch)+"/"+N.branch, ok:wellBuilt()},
-    {k:"plant", t:"🌱 씨앗 심기", sub:PLOTV5 ? "🌾 텃밭 섬 「내 밭」에 심어요" : "밭을 누르고 씨앗을 골라요", ok:!!yd.pl || plots.some(p=>p.s)},
+    {k:"plant", t:"🌱 씨앗 심기", sub:"🌾 텃밭 섬 「내 밭」에 심어요", ok:!!yd.pl || plots.some(p=>p.s)},
     {k:"water", t:"💧 우물로 물 주기", sub:"우물을 누르면 밭에 물이 가요", ok:!!yd.wl}]; }
 function yGuideUpd(force){ if(!ISLE_MODE) return; let el=YG.el; const on=place===PL.yard && !visiting && !edit && yd && !yd.gr && F.st==="idle";
   if(!on){ if(el) el.classList.remove("on"); return; }
@@ -1760,11 +1758,7 @@ function yEditOn(on){ if(!yGrid){ const P=[]; for(let i=0;i<=YN;i++){ P.push(i,0
   const hi=$("drawer").querySelector(".hd .hdI"); if(hi) hi.innerHTML=ic(on?"tree":"box"); placeCamera(); }
 function yDrawInv(){ const tabs='<div class="yTabs">'+[["items","📦 물건"],["farm","🌱 밭 일구기"],["path","🛤 길 칠하기"],["house","🏠 집 색"]].map(([k,t])=>'<button class="chip'+(yTool===k?' on':'')+'" data-yt="'+k+'">'+t+'</button>').join("")+'</div>';
   let h="";
-  if(yTool==="farm" && PLOTV5){ h='<div class="yFarm"><div class="yFn"><b>🌾 밭은 텃밭 섬으로 이사했어요</b><small>심어 둔 작물·칸 수 그대로 · 마을 서쪽 🌾 텃밭 섬 「내 밭」</small></div></div>'; }
-  else if(yTool==="farm"){ const L=LAND.find(l=>l.n>plotN), n=PLOTS.length;
-    h='<div class="yFarm"><div class="yFn"><b>🌱 밭 '+n+' / '+plotN+'칸</b><small>'+(n<plotN?'빈 풀밭을 누르면 밭을 일궈요':'다 일궜어요 · 빈 밭을 누르면 다시 풀밭')+'</small></div>'
-      +(L?'<button class="btn sm2" data-yland="1">➕ 2칸 더 · 🪙'+CO(L.p,"coin").c+'</button>':'<span class="yFmax">🌟 최대 '+LAND_MAX+'칸</span>')+'</div>'
-      +'<p class="yHint">👆 풀밭 = 밭 만들기 · 빈 밭 = 다시 풀밭 (작물이 자라는 밭은 그대로) · 🏝 마을 공용 밭도 있어요</p>'; }
+  if(yTool==="farm"){ h='<div class="yFarm"><div class="yFn"><b>🌾 밭은 텃밭 섬으로 이사했어요</b><small>심어 둔 작물·칸 수 그대로 · 마을 서쪽 🌾 텃밭 섬 「내 밭」</small></div></div>'; }
   if(yTool==="items"){ const L=Object.keys(OUT).filter(id=>ystock[id]>0);
     h='<div class="row">'+L.map(id=>'<button class="card" data-yid="'+id+'"><i>'+OUT[id].ic+'</i><span>'+OUT[id].nm+'</span><em>×'+ystock[id]+'</em></button>').join("")
       +'<button class="card shopC" data-yshop="1"><i>🛒</i><span>가게</span><em>더 사기</em></button></div>'
@@ -1797,29 +1791,11 @@ function yPlaceMenu(){ if(!sel) return; const s=sel, v=new THREE.Vector3(); s.ob
 function yPaintAt(c){ if(!c) return; const [x,z]=c, k=x+","+z; if(isWater(x,z)||isHouse(x,z)||isStall(x,z)||yLocked(x,z)||isRoad(x,z)||at(PLOTS,x,z)>=0) return;
   if(yPaint==="erase"){ if(!yd.g[k]) return; delete yd.g[k]; } else { if(!ownGP.includes(yPaint) || yd.g[k]===yPaint) return; yd.g[k]=yPaint; }
   yDrawGround(); clearTimeout(yPaintAt._t); yPaintAt._t=setTimeout(()=>{ ySave(); tEv("ypath"); }, 600); try{ SND.click(); }catch(e){} }
-/* (v580) 🌱 밭 일구기 — 빈 풀밭 → 밭 · 빈 밭 → 풀밭 */
-function yTillWhy(x,z){ if(x<0||z<0||x>=YN||z>=YN) return "x"; if(yBase(x,z)) return "busy"; if(yItemAt(x,z)) return "busy"; if(yd.g[x+","+z]) return "path";
-  if(Math.abs(x-DOOR[0])+Math.abs(z-DOOR[1])<=1) return "door"; if(hero && x===hero.cx && z===hero.cz) return "me"; if(!yReachOK([[x,z]])) return "block"; return ""; }
 function plotGRebuild(){ setTimeout(()=>{ try{ if(place===PL.yard) drawLabels(); }catch(e){} }, 0); (scene.userData.plotG||[]).forEach(P=>yardG.remove(P)); scene.userData.plotG=PLOTS.map(([x,z])=>{ const P=new THREE.Group(); P.position.set(x+0.5,0,z+0.5); yardG.add(P); return P; }); drawPlots(); try{ yFlowersUpd(); }catch(e){} try{ yGrassUpd && yGrassUpd(); }catch(e){} dirty=true; }
-function savePlotXY(){ if(!PLOTV5) store("hyeng_proto_plotxy", PLOTS); saveFarm(); }
-function yTill(x,z){ const why=yTillWhy(x,z); if(why) return why; PLOTS.push([x,z]); plots.push({s:null}); savePlotXY(); plotGRebuild(); return ""; }
-function yUntill(i){ if(i<0 || i>=PLOTS.length) return "x"; if(plots[i] && plots[i].s) return "crop"; PLOTS.splice(i,1); plots.splice(i,1); savePlotXY(); plotGRebuild(); return ""; }
-function yFarmAt(c){ if(!c) return; const [x,z]=c, i=at(PLOTS,x,z);
-  if(i>=0){ const r=yUntill(i); if(r==="crop") toast("🌱 작물이 자라고 있어요 — 거두고 나서 풀밭으로 돌려요", 1800); else { try{ SND.click(); }catch(e){} toast("🌿 다시 풀밭이 됐어요 ("+PLOTS.length+" / "+plotN+")", 1200); } yDrawInv(); yFarmMarks(); return; }
-  if(PLOTS.length>=plotN){ const L=LAND.find(l=>l.n>plotN); if(L) askLand(); else toast("🌟 밭은 "+LAND_MAX+"칸까지예요 — 빈 밭을 눌러 옮겨요", 1800); return; }
-  const r=yTill(x,z); if(r){ toast({busy:"🚫 여기는 물건·나무·물이 있어요", path:"🛤 길 위에는 밭을 못 만들어요 (길 지우개로 먼저)", door:"🚪 문 앞은 비워 둬요", me:"🙂 내가 서 있는 칸이에요", block:"🚧 여기를 밭으로 하면 길이 막혀요", x:"🚫 마당 밖이에요"}[r]||"🚫 여기는 안 돼요", 1500); return; }
-  try{ SND.pop(); }catch(e){} act("yay"); toast("🌱 밭을 일궜어요! ("+PLOTS.length+" / "+plotN+")", 1200); tEv("ytill"); yDrawInv(); yFarmMarks(); }
-/* 밭 일구기 중 = 빈 풀밭에 옅은 표시 (어디에 만들 수 있는지) */
-function yFarmMarks(){ let G=scene.userData.yFarmG; const on=edit && place===PL.yard && yTool==="farm" && PLOTS.length<plotN;
-  if(!on){ if(G) G.visible=false; dirty=true; return; }
-  if(!G){ G=new THREE.Group(); scene.userData.yFarmG=G; yardG.add(G); }
-  while(G.children.length) G.remove(G.children[0]); const geo=scene.userData.yfmGeo || (scene.userData.yfmGeo=(()=>{ const g=new THREE.PlaneGeometry(0.7,0.7); g.rotateX(-Math.PI/2); return g; })()), mat=scene.userData.yfmMat || (scene.userData.yfmMat=new THREE.MeshBasicMaterial({color:0x8a5a34, transparent:true, opacity:.22, depthWrite:false}));
-  for(let x=0;x<YN;x++) for(let z=0;z<YN;z++){ if(yBase(x,z) || yItemAt(x,z) || yd.g[x+","+z] || Math.abs(x-DOOR[0])+Math.abs(z-DOOR[1])<=1) continue; const m=new THREE.Mesh(geo, mat); m.position.set(x+.5,.02,z+.5); m.raycast=()=>{}; G.add(m); }
-  G.visible=true; dirty=true; }
 function yTapEdit(e){ const c=cellAt(e);
   if(ghost && ghost.y){ if(c){ const [w,d]=ghost.fixed?[1,1]:yFp(ghost.id,ghost.r); ghost.x=Math.min(Math.max(0,c[0]-Math.floor((w-1)/2)),YN-w); ghost.z=Math.min(Math.max(0,c[1]-Math.floor((d-1)/2)),YN-d); yUpdGhost(); } return; }
   if(yTool==="path"){ yPaintAt(c); return; }
-  if(yTool==="farm"){ if(PLOTV5){ toast("🌾 밭은 마을 <b>텃밭 섬</b>으로 이사했어요", 1800); return; } yFarmAt(c); return; }
+  if(yTool==="farm"){ toast("🌾 밭은 마을 <b>텃밭 섬</b>으로 이사했어요", 1800); return; }
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ray.setFromCamera(ndc, camera);
   const H=ray.intersectObjects(yplaced.map(p=>p.obj), true); if(H.length){ ySelect(H[0].object.userData.yp); return; }
   const fx=[{f:"bench"},{f:"pot"}].concat(TREES.map((t,i)=>({f:"tree",i}))).find(s=>ray.intersectObject(yFixedObj(s), true).length);
@@ -1855,8 +1831,7 @@ function yInit(){ yFlowersInit(); yGrassInit(); ystock=Object.assign({flowers:2,
   // 바닥 단추 / 시트 연결
   $("bDeco").onclick=()=>{ if(F.st!=="idle" || visiting) return; setEdit(true); };
   $("inv").addEventListener("click", e=>{ if(place!==PL.yard) return; e.stopImmediatePropagation();
-    const t=e.target.closest("[data-yt]"); if(t){ yTool=t.dataset.yt; cancelGhost(); unselect(); yDrawInv(); try{ yFarmMarks(); }catch(_){} return; }
-    if(e.target.closest("[data-yland]")){ askLand(); return; }
+    const t=e.target.closest("[data-yt]"); if(t){ yTool=t.dataset.yt; cancelGhost(); unselect(); yDrawInv(); return; }
     const sh=e.target.closest("[data-yshop]"); if(sh){ openFurn("yard"); return; }
     const c=e.target.closest("[data-yid]"); if(c){ yTool="items"; yStartGhost(c.dataset.yid, null); return; }
     const g=e.target.closest("[data-gp]"); if(g){ const k=g.dataset.gp; if(k!=="erase" && !ownGP.includes(k)){ ask(GP[k].e+" <b>"+GP[k].nm+"</b> 칠하기<br>"+htmlCO(CO(GP[k].p,"coin"))+" (한 번 사면 계속 칠해요)", ()=>{ if(!payCO(CO(GP[k].p,"coin"))) return; ownGP.push(k); yPaint=k; ySave(); yDrawInv(); say(GP[k].nm); }); return; } yPaint=k; yDrawInv(); if(k!=="erase") say(GP[k].nm); return; }
@@ -2829,7 +2804,7 @@ function vcClean(s){ s=String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\
   m=m.replace(/(https?:\/\/|www\.)\S*|\S+\.(com|net|kr|co|me|io)\b\S*|\S+@\S+/gi, ()=>{ bad=true; return "***"; });   /* 주소·메일 */
   return {m, bad}; }
 const VLN={tree:{}, peers:{}, es:null, poll:0, sendT:0, sent:null, path:"", on:false, g:null, seen:{}, mp:"", mes:null, mpoll:0, msgs:{}, ready:false, lastT:0, rep:[], feed:[], cool:0};
-function vlNetPath(){ return (PL.isle && place===PL.isle ? (window.ISLE_V5 ? "/hy/day/i5" : "/hy/day/il") : "/hy/day/vl")+dayKey().replace(/\D/g,""); }   /* (v608) 새 섬 5판은 방을 따로 (옛 마을 친구와 자리가 달라 엉뚱한 곳에 보이던 것) */   /* (v528) 🏝 섬은 따로 */
+function vlNetPath(){ return (PL.isle && place===PL.isle ? "/hy/day/i5" : "/hy/day/vl")+dayKey().replace(/\D/g,""); }   /* (v608) 새 섬 5판은 방을 따로 (옛 마을 친구와 자리가 달라 엉뚱한 곳에 보이던 것) */   /* (v528) 🏝 섬은 따로 */
 const vlHere=()=>place===PL.village || (PL.isle && place===PL.isle);
 function vcPath(){ return "/hy/day/vc"+dayKey().replace(/\D/g,""); }
 function vlApply(path, data, patch){ const P=String(path||"/").split("/").filter(Boolean), now=performance.now(), T=VLN.tree;
@@ -3416,11 +3391,8 @@ function spend(p){ if(gems<p){ toast("💎 "+(p-gems)+"개 더 있어야 해요"
 /* 땅 */
 function askLand(){ const L=LAND.find(l=>l.n>plotN); if(!L){ toast("🌱 밭을 다 늘렸어요!"); return; } ask("🌱 밭 2칸 늘리기<br><b>"+plotN+" → "+L.n+"칸</b><br>"+htmlCO(CO(L.p,"coin"))+" <small>(가진 🪙 "+TECO.coins()+")</small>", buyLand); }
 function buyLand(){ const L=LAND.find(l=>l.n>plotN); if(!L || !payCO(CO(L.p,"coin"))) return false; plotN=L.n; store("hyeng_proto_plotn", plotN);
-  /* (v580) 새 칸은 바로 일궈 둠 — 예전 밭 자리 → 밭 옆 빈 풀밭 (꾸미기 🌱 에서 옮길 수 있음) */
-  if(PLOTV5){ while(PLOTS.length<plotN){ PLOTS.push([-500-PLOTS.length,-500]); plots.push({s:null}); } saveFarm(); try{ ISLE.fieldDirty(); }catch(e){} act("yay"); toast("🌱 내 밭이 "+plotN+"칸이 됐어요!", 2000); say("field"); return true; }
-  let need=plotN-PLOTS.length; const tryAt=(x,z)=>{ if(need>0 && at(PLOTS,x,z)<0 && !yTillWhy(x,z)){ PLOTS.push([x,z]); plots.push({s:null}); need--; } };
-  PDEF.forEach(([x,z])=>tryAt(x,z)); for(let r=1;r<YN && need>0;r++) PLOTS.slice().forEach(([px,pz])=>{ for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(Math.max(Math.abs(dx),Math.abs(dz))===r) tryAt(px+dx,pz+dz); });
-  savePlotXY(); if(scene.userData.plotG) plotGRebuild(); else drawPlots(); act("yay"); toast("🌱 밭이 "+plotN+"칸이 됐어요!<br><small>✏️ 꾸미기 → 🌱 밭 일구기에서 자리를 바꿔요</small>", 2200); say("field"); try{ if(edit && yTool==="farm"){ yDrawInv(); yFarmMarks(); } }catch(e){} return true; }
+  /* (v608) 새 칸 = 텃밭 섬 「내 밭」 칸 (마당 밖 자리) */
+  while(PLOTS.length<plotN){ PLOTS.push([-500-PLOTS.length,-500]); plots.push({s:null}); } saveFarm(); try{ ISLE.fieldDirty(); }catch(e){} act("yay"); toast("🌱 내 밭이 "+plotN+"칸이 됐어요!", 2000); say("field"); return true; }
 /* 보관 — 냉장고(fr): 물고기·음식·작물 · 물고기가 안 상함 | 보관함(ch): 물고기 빼고 무엇이든 */
 const STO_UP={fr:[[10,0],[20,15],[30,30]], ch:[[10,0],[20,10],[40,25]]}, BAG_UP=[[40,30]];
 let sto = store("hyeng_proto_sto") || {fr:{cap:10, m:{}, f:[]}, ch:{cap:10, m:{}, f:[]}};
@@ -4163,7 +4135,7 @@ function drawInv(){ if(place===PL.yard && edit){ yDrawInv(); return; } const L=O
     +(visiting?'':'<button class="card tipC" disabled><i>👆</i><span>놓인 가구를 누르면 📦 넣기</span></button>'+(placed.some(p=>!ITEMS[p.id].special)||wplaced.some(p=>!ITEMS[p.id].special)?'<button class="card allIn" data-allin="1"><i>🧹</i><span>이 방 다 넣기</span><em>창고로</em></button>':'')); }
 function allIn(){ let n=0; placed.slice().forEach(p=>{ if(ITEMS[p.id].special) return; removePlaced(p); stock[p.id]=(stock[p.id]|0)+1; n++; }); wplaced.slice().forEach(p=>{ if(ITEMS[p.id].special) return; removeWall(p); stock[p.id]=(stock[p.id]|0)+1; n++; });
   unselect(); drawInv(); saveRoom(); toast("🧹 가구 "+n+"개를 📦 창고에 넣었어요<br><small>🪜 계단 · 🚪 옆방 문 · 📚 단어 책장은 그대로</small>", 2400); return n; }
-function setEdit(on){ if(edit===on && !on) return; cancelGhost(); unselect(); if(on && hero && hero.seat && hero.seat.y) yStand(); edit=on; setTimeout(()=>{ try{ yFarmMarks(); }catch(e){} }, 0); $("drawer").classList.toggle("on", on); document.querySelector(".bar.bot").style.visibility=on?"hidden":"visible"; gridLines.visible=on && place!==PL.yard; if(place===PL.yard || !on) yEditOn(on && place===PL.yard); drawInv(); dirty=true; }
+function setEdit(on){ if(edit===on && !on) return; cancelGhost(); unselect(); if(on && hero && hero.seat && hero.seat.y) yStand(); edit=on; $("drawer").classList.toggle("on", on); document.querySelector(".bar.bot").style.visibility=on?"hidden":"visible"; gridLines.visible=on && place!==PL.yard; if(place===PL.yard || !on) yEditOn(on && place===PL.yard); drawInv(); dirty=true; }
 function firstFree(id, r){ for(let z=0;z<RN;z++) for(let x=0;x<RN;x++) if(fits(id,x,z,r)) return [x,z]; return null; }
 function visWalls(){ return walls.filter(w=>w.visible).map(w=>w.userData.side); }
 function startWallGhost(id, from){ const V=visWalls(); let side=from?from.side:V[0], s=from?from.s:-1;
@@ -4593,7 +4565,7 @@ const LBL_DEF={
   yvisit:()=>[{k:"house", ic:"🚪", t:"친구 집", p:[1.5,1.25,3.0], act:yVisitHouse}, {k:"gate", ic:"🏠", t:"나가기", p:[Y_GATE[0]+0.5,1.55,Y_GATE[1]+0.5], act:leaveVisit}],
   yard:()=>[{k:"house", ic:"🚪", t:"집", p:[1.5,1.25,3.0], act:enterHouse}, {k:"pond", ic:"🎣", t:"낚시", p:[7.5,0.45,6.5], r:3.1, act:()=>{ const b=PS.filter(o=>o.st==="swim").sort((x,y)=>y.rad-x.rad)[0]; b ? fishTap(7,6,b.g.position.x,b.g.position.z) : fishTap(7,6); }},
     {k:"shop", ic:"🏪", t:"가게", p:[7,2.15,1.5], r:2.8, act:goShop, show:()=>!ISLE_MODE}, {k:"bench", ic:"🛠", t:"만들기", p:[BENCH[0]+0.5,1.15,BENCH[1]+0.5], act:()=>useTile(BENCH[0],BENCH[1],()=>openCraft("craft"))},
-    {k:"pot", ic:"🍳", t:"요리", p:[POT[0]+0.5,1.0,POT[1]+0.5], act:()=>useTile(POT[0],POT[1],()=>openCraft("cook"))}, ...(PLOTV5?[]:[{k:"farm", ic:"🌱", t:"밭", p:(()=>{ if(!PLOTS.length) return [2.5,0.45,6.0]; let x=0,z=0; PLOTS.forEach(c=>{ x+=c[0]; z+=c[1]; }); return [x/PLOTS.length+0.5,0.45,z/PLOTS.length+0.5]; })(), r:2.2, act:farmGo, show:()=>PLOTS.length>0}]),
+    {k:"pot", ic:"🍳", t:"요리", p:[POT[0]+0.5,1.0,POT[1]+0.5], act:()=>useTile(POT[0],POT[1],()=>openCraft("cook"))},
     {k:"wspot", ic:"🪣", t:"우물 자리", p:YG.wsp, r:3, act:()=>{ const w=yWS(); if(w) useTile(w[0],w[1],yWellAsk); }, show:()=>ISLE_MODE && !visiting && !!yWS()},
     {k:"gate", ic:"🏘", t:"마을", p:[Y_GATE[0]+0.5,1.55,Y_GATE[1]+0.5], act:yardToVillage}].concat(PARC.map((P,i)=>({k:"parc"+i, ic:"🌱", t:"새 땅", p:[P.sign[0]+0.5,1.45,P.sign[1]+0.5], act:()=>useTile(P.sign[0],P.sign[1],()=>yParcAsk(i)), show:()=>!(yd && yd.pc[i])}))),
   village:()=>[{k:"gate", ic:"🌳", t:"마당", p:[V_GATE[0]+0.5,1.85,V_GATE[1]+0.5], act:villageToYard}, {k:"east", ic:"⛏", t:"광산", p:[V_EAST[0]+0.5,1.85,V_EAST[1]+0.5], act:villageToMine}, {k:"tower", ic:"🗼", t:"타워", p:[TW_AT[0]+1,4.3,TW_AT[1]+1], r:3.4, act:()=>towerGo()},
@@ -4601,7 +4573,7 @@ const LBL_DEF={
   mine:()=>[{k:"gate", ic:"🏘", t:"마을", p:[M_GATE[0]+0.5,1.85,M_GATE[1]+0.5], act:mineToVillage}]
 };
 let LBL=[]; const LBL_NEAR={yard:1, yvisit:1, village:1, mine:1}, LBL_HUD={};
-function farmGo(){ if(PLOTV5){ try{ if(place===PL.isle){ ISLE.goField(); return; } }catch(e){} toast("🌾 밭은 마을 <b>텃밭 섬</b>에 있어요 — 「내 밭」으로 가요", 2200); return; } if(!PLOTS.length){ toast("🌱 밭이 없어요 — ✏️ 꾸미기 → 🌱 밭 일구기로 만들어요", 2200); return; } let i=plots.findIndex((p,j)=>j<plotN && plotStage(p)==="ripe"); if(i<0) i=plots.findIndex((p,j)=>j<plotN && !p.s); if(i<0) i=0; useTile(PLOTS[i][0],PLOTS[i][1],()=>onPlot(i)); }
+function farmGo(){ try{ if(place===PL.isle){ ISLE.goField(); return; } }catch(e){} toast("🌾 밭은 마을 <b>텃밭 섬</b>에 있어요 — 「내 밭」으로 가요", 2200); }   /* (v753) 밭 = 텃밭 섬 「내 밭」 (옛 섬 마당 밭 가기는 지움) */
 function drawLabels(){ const box=$("tls"); box.innerHTML="";
   LBL=(LBL_DEF[place.key]||(()=>[]))().map(d=>{ const el=document.createElement("button"); el.className="tl"+(d.sign?" sg":""); el.dataset.k=d.k; el.innerHTML='<i>'+d.ic+'</i>'+d.t;
     el.onclick=e=>{ e.stopPropagation(); if(F.st!=="idle" || trip.busy) return; d.act(); }; box.appendChild(el); return {d, el, v:new THREE.Vector3()}; });
@@ -4884,7 +4856,7 @@ function loopBody(now){
   if(!dirty){ fT+=dt; if(fT>1){ $("fps").textContent="멈춤 — 안 그림"; fT=0; fN=0; } return; }
   if(skyDome.visible) skyDome.position.copy(camera.position); if(scene.fog){ FOG.near=camD+place.N*1.3; FOG.far=FOG.near+95; }   /* (v434) */
   /* (v608) 새 섬 5판 = 섬이 커서 멀리까지 다 그리면 그리기 횟수가 넘침 → 먼 곳은 안개로 흐리고 카메라 끝을 당김 (패드 속도) */
-  if(window.ISLE_V5){ const v5i=PL.isle && place===PL.isle && !!scene.fog; if(v5i){ const cd=camera.position.distanceTo(camC), lv2=PLV()>=2; FOG.near=cd+(lv2?24:34); FOG.far=FOG.near+(lv2?34:46); const cf=FOG.far+6; if(Math.abs(camera.far-cf)>2){ camera.far=cf; camera.updateProjectionMatrix(); } window._v5far=1; } else if(window._v5far && camera.far<300){ window._v5far=0; camera.far=300; camera.updateProjectionMatrix(); } }
+  { const v5i=PL.isle && place===PL.isle && !!scene.fog; if(v5i){ const cd=camera.position.distanceTo(camC), lv2=PLV()>=2; FOG.near=cd+(lv2?24:34); FOG.far=FOG.near+(lv2?34:46); const cf=FOG.far+6; if(Math.abs(camera.far-cf)>2){ camera.far=cf; camera.updateProjectionMatrix(); } window._v5far=1; } else if(window._v5far && camera.far<300){ window._v5far=0; camera.far=300; camera.updateProjectionMatrix(); } }
   TOON.draw(); dirty=false; updLabels();   /* (v520) 툰 + 테두리 */
   try{ GUARD.frame(rawMs); }catch(e){}   /* (v623) 🐢 3초 평균 25fps 아래면 한 단계 가볍게 */
   fN++; fT+=dt; if(fT>=1){ $("fps").textContent=Math.round(fN/fT)+" fps"; fN=0; fT=0; }

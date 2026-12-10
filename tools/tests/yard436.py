@@ -28,7 +28,8 @@ async def main():
         ok(r[0] == 512 and r[1] and r[2] == 14 * 14 * 2 and 60 < r[3] < r[2], f"① 잔디 512 · 풀포기 {r[2]}개 중 빈 칸만 보임 {r[3]}")
         r = await E("""()=>{ const G=yardG.getObjectByName('yGrass'); const cnt=(x,z)=>{ const m=new THREE.Matrix4(), s=new THREE.Vector3(), q=new THREE.Quaternion(), v=new THREE.Vector3(); let n=0; G.userData.L.forEach((L,i)=>{ if(L[0]===x&&L[1]===z){ G.getMatrixAt(i,m); m.decompose(v,q,s); if(s.x>0.01) n++; } }); return n; };
             const a=cnt(5,3); const p=yAdd('lamp',5,3,0,0); yFlowersUpd(); const b=cnt(5,3); yRemove(p); yFlowersUpd(); const c=cnt(5,3); yd.g['5,3']='dirt'; yDrawGround(); const d=cnt(5,3); delete yd.g['5,3']; yDrawGround();
-            return [a,b,c,d, cnt(1,5), cnt(12,3)]; }""")
+            PLOTS.push([1,5]); yFlowersUpd(); const e=cnt(1,5); PLOTS.pop(); yFlowersUpd();   /* (v753) 내 밭은 텃밭 섬(마당 밖) — 마당에 밭 칸이 있을 때(친구 마당)를 잠깐 만들어 봄 */
+            return [a,b,c,d, e, cnt(12,3)]; }""")
         ok(r[0] == 2 and r[1] == 0 and r[2] == 2 and r[3] == 0 and r[4] == 0 and r[5] == 0, f"풀포기: 물건 놓으면 숨음 · 치우면 다시 · 길 칠하면 숨음 · 밭·안 연 땅엔 없음 {r}")
         r = await E("""()=>{ const I=ywG.children.filter(m=>m.isInstancedMesh); return [I.length, I.some(m=>m.geometry===yGeo.tuft), I[0] && I[0].geometry.type, ywG.children.filter(m=>m.isMesh && !m.isInstancedMesh && m.material.transparent && m.material.opacity<0.3).length, ywG.userData.noFade]; }""")
         ok(r[0] == 3 and not r[1] and r[2] == "IcosahedronGeometry" and r[3] == 3 and r[4], f"② 안 연 땅 = 덤불·긴 풀·들꽃 (원뿔 없음) · 진한 땅 3곳 {r}")

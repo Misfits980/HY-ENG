@@ -92,12 +92,12 @@ const ISLE=(()=>{
       const edge=t>.82, key=edge ? (rnd()<.7?"tree_single_A":"trees_A_small") : TR[Math.floor(rnd()*TR.length)]; kk("isle",key,x,z,{s:1.1,ry:rnd()*6,chunk,col:.5}); busy.push([x,z,.9]); TREES.push([x,z]); } }
   function bridge(x1,z1,x2,z2,bw){ bw=bw||1.5; const hw=bw/2+.01, dx=x2-x1, dz=z2-z1, L=Math.hypot(dx,dz), a=Math.atan2(dx,dz); const B=new THREE.Group(); B.position.set(x1+OX,0,z1+OZ); B.rotation.y=a; G.add(B);
     /* (v613) 새 섬: 판·난간은 물 위만(+땅 쪽 0.7) · 양 끝 = 나무 발판 + 흙 자리 — 땅 위로 난간이 나와 이음새가 어색하던 것 (사용자 사진 6) */
-    let s0=0, s1=L; if(MAP.v5){ const onL=d=>{ const x=x1+dx*d/L, z=z1+dz*d/L; return ISL.some(I=>inIsle(I,x,z,0)); }; let a0=null, a1=null; for(let d=0;d<=L;d+=.2){ if(!onL(d)){ if(a0==null) a0=d; a1=d; } } if(a0!=null){ s0=Math.max(0,a0-.7); s1=Math.min(L,a1+.7); } }
+    let s0=0, s1=L; { const onL=d=>{ const x=x1+dx*d/L, z=z1+dz*d/L; return ISL.some(I=>inIsle(I,x,z,0)); }; let a0=null, a1=null; for(let d=0;d<=L;d+=.2){ if(!onL(d)){ if(a0==null) a0=d; a1=d; } } if(a0!=null){ s0=Math.max(0,a0-.7); s1=Math.min(L,a1+.7); } }
     const SL=s1-s0, n=Math.max(2,Math.round(SL/0.46)); for(let i=0;i<n;i++){ const pl=new THREE.Mesh(new THREE.BoxGeometry(bw,.11,.42), MC(i%2?0xb07a4a:0x9a6a40)); pl.position.set(0,.025,s0+i*(SL/n)+.2); pl.receiveShadow=true; B.add(pl); }
     for(let i=0;i<=n;i+=3){ [-hw,hw].forEach(s=>{ const po=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.8,6), MC(0x7a4f2c)); po.position.set(s,.1,s0+i*(SL/n)); B.add(po); }); }
     [-hw,hw].forEach(s=>{ const rl=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,SL), MC(0x7a4f2c)); rl.position.set(s,.42,s0+SL/2); B.add(rl); });
     if(bw>2.2) for(let i=1;i<n-1;i+=4){ const d=new THREE.Mesh(new THREE.BoxGeometry(.12,.012,.9), MC(0xffd85a)); d.position.set(0,.085,s0+i*(SL/n)+.2); B.add(d); }   /* 넓은 다리 = 가운데 노란 점선 */
-    if(MAP.v5 && (s0>0 || s1<L)) [[s0,-1],[s1,1]].forEach(([ss,sd])=>{ const lp=new THREE.Mesh(new THREE.BoxGeometry(bw+.5,.09,.9), MC(0x8a5a34)); lp.position.set(0,.02,ss+sd*.25); lp.receiveShadow=true; B.add(lp);
+    if(s0>0 || s1<L) [[s0,-1],[s1,1]].forEach(([ss,sd])=>{ const lp=new THREE.Mesh(new THREE.BoxGeometry(bw+.5,.09,.9), MC(0x8a5a34)); lp.position.set(0,.02,ss+sd*.25); lp.receiveShadow=true; B.add(lp);
       [-1,1].forEach(q=>{ const po=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.95,8), MC(0x6a4430)); po.position.set(q*(hw+.12),.3,ss); B.add(po); const cap=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6), MC(0xffd23f)); cap.position.set(q*(hw+.12),.82,ss); B.add(cap); });
       const t2=ss/L; LANDS.push([x1+dx*t2, z1+dz*t2]); });   /* (v616) 발판 앞 둥근 흙 자리 뺌 — 사용자: 「동그라미 같은 게 생긴 건?」 (길이 발판까지 이어지니 필요 없음) */
     bridges.push([x1+OX,z1+OZ,x2+OX,z2+OZ,Math.max(1.0,bw/2-.15)]); }   /* 걷기 폭 넉넉히 (비스듬한 다리가 계단처럼 끊기지 않게) */
@@ -284,9 +284,9 @@ const ISLE=(()=>{
   const ROAD=0xe6d6b0, ROADE=0xc4ab7e, LANE=0xdcbf86, LANEE=0xbf9f6a, ASPH=0x6b7280, ASPHE=0xe9e3d6;
   function roadP(P,w,col,edge){ const UPL=geo_("upl",()=>{ const g=new THREE.PlaneGeometry(1,1); g.rotateX(-Math.PI/2); return g; }), UCI=geo_("uci",()=>{ const g=new THREE.CircleGeometry(.5,18); g.rotateX(-Math.PI/2); return g; });
     const Q=MAP.cr(P,8); for(let i=1;i<Q.length;i++){ const a=Q[i-1], b=Q[i], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1e-3) continue; const ry=Math.atan2(b[0]-a[0],b[1]-a[1]), mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2;
-      const AS=col===ASPH, yE=MAP.v5?(AS?.004:.003):.009, yC=MAP.v5?(AS?.018:.011):.013;   /* 흙길은 아스팔트보다 아래 (흙길이 큰길에서 시작하는 곳이 깨지던 것 — 사용자 사진 2) */   /* (v613) 새 섬: 가장자리와 길 높이 차를 넓힘 — 길끼리 만나는 곳에서 밝은 테두리가 아스팔트를 뚫고 깨져 보이던 것 */
+      const AS=col===ASPH, yE=AS?.004:.003, yC=AS?.018:.011;   /* 흙길은 아스팔트보다 아래 (흙길이 큰길에서 시작하는 곳이 깨지던 것 — 사용자 사진 2) */   /* (v613) 새 섬: 가장자리와 길 높이 차를 넓힘 — 길끼리 만나는 곳에서 밝은 테두리가 아스팔트를 뚫고 깨져 보이던 것 */
       prim(UPL, edge, mx,yE,mz,{ry, sx:w+.34, sz:L+.02, flat:1}); prim(UPL, col, mx,yC,mz,{ry, sx:w, sz:L+.02, flat:1}); paved.push([a[0],a[1],b[0],b[1],w/2]); }
-    Q.forEach((p,i)=>{ if(i%2 && i!==Q.length-1) return; prim(UCI, edge, p[0],MAP.v5?(col===ASPH?.0035:.0025):.008,p[1],{sx:w+.34,sz:w+.34,flat:1}); prim(UCI, col, p[0],MAP.v5?(col===ASPH?.0175:.0105):.012,p[1],{sx:w,sz:w,flat:1}); }); return Q; }
+    Q.forEach((p,i)=>{ if(i%2 && i!==Q.length-1) return; prim(UCI, edge, p[0],col===ASPH?.0035:.0025,p[1],{sx:w+.34,sz:w+.34,flat:1}); prim(UCI, col, p[0],col===ASPH?.0175:.0105,p[1],{sx:w,sz:w,flat:1}); }); return Q; }
   /* 이름 있는 길 입구 — 나무 아치 + 이름판 (잠긴 길 = 🚧 공사 중 울타리) */
   function signTex(txt, bg, w){ const c=document.createElement("canvas"); c.width=w||512; c.height=128; const g=c.getContext("2d"); g.fillStyle=bg||"#fffdf7"; g.strokeStyle="#3b2433"; g.lineWidth=10;
     g.beginPath(); g.roundRect ? g.roundRect(8,10,c.width-16,108,54) : g.rect(8,10,c.width-16,108); g.fill(); g.stroke(); g.fillStyle="#3b2433"; g.font="bold 58px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,c.width/2,68);
@@ -377,19 +377,17 @@ const ISLE=(()=>{
     if(G.userData.built) return; G.userData.built=1; SIGNS=[];
     const sea=new THREE.Mesh(new THREE.CircleGeometry(400,48), new THREE.MeshStandardMaterial({color:LIN(0x6cc0dc), roughness:.35})); sea.material.userData.noSnow=1; sea.rotation.x=-Math.PI/2; sea.position.set(OX,-0.76,OZ); sea.receiveShadow=true; G.add(sea); G.userData.sea=sea;
     /* (v536) 사용자: "마을은 이쁘게 다시 만들어 줘야 해" → 하나로 이어진 큰 섬 (ISLE_MAP 설계도) — 광장 · 굽은 돌길 · 시장 거리 · 숲속 호수 · 언덕 학교 · 곶 타워 · 산 아래 광산 · 풍차 밭 · 공원 · 이름 있는 동네 길 */
-    const LK=LKD, Sx=MAP.spots; const C=land(MAP.island.cx,MAP.island.cz,Math.max(MAP.island.ax,MAP.island.az),MAP.island.s,MAP.v5?[]:[LK],true);
+    const LK=LKD, Sx=MAP.spots; const C=land(MAP.island.cx,MAP.island.cz,Math.max(MAP.island.ax,MAP.island.az),MAP.island.s,[],true);
     /* (v607~) 새 섬 5판 — 둘레 섬 · 다리 · 부서진 다리 */
     const ISX=[]; (MAP.isles||[]).forEach(I=>{ const L_=land(I.cx,I.cz,I.R,I.s,I.lake?[LK]:[]); L_.k=I.k; ISX.push(L_); });
     (MAP.links||[]).forEach(b=>{ bridge(b[0],b[1],b[2],b[3],b[4]); const ux=(b[2]-b[0]), uz=(b[3]-b[1]), l=Math.hypot(ux,uz)||1; for(let t=0;t<=3;t+=.8){ busy.push([b[0]-ux/l*t,b[1]-uz/l*t,(b[4]||1.5)*.7+.8]); busy.push([b[2]+ux/l*t,b[3]+uz/l*t,(b[4]||1.5)*.7+.8]); } });
     (MAP.broken||[]).forEach(b=>{ const dx=b[2]-b[0], dz=b[3]-b[1]; [[0,.28],[.72,1]].forEach(([t0,t1])=>{ const B=new THREE.Group(); B.position.set(b[0]+dx*t0+OX,0,b[1]+dz*t0+OZ); B.rotation.y=Math.atan2(dx,dz); G.add(B); const L_=Math.hypot(dx,dz)*(t1-t0); for(let i=0;i<L_/.46;i++){ const pl=new THREE.Mesh(new THREE.BoxGeometry(1.5,.11,.42), MC(i%2?0x9a7a5a:0x7a5a40)); pl.position.set((i%3-1)*.05,.02-(i%5)*.01,i*.46+.2); pl.rotation.z=(i%4-1.5)*.04; B.add(pl); } }); });
     const HN=hoodCount();
     /* (v550) 🗺 구역 — 바닥 색(부드러운 모양) · 입구 문 + 이름판 · 🚧 빈 자리 팻말 */
-    { const ZL=[]; (MAP.zones||[]).forEach(Z=>{ const P=Z.poly, Q=MAP.cr(P.concat([P[0],P[1]]),6).slice(6*1, 6*(P.length+1)), cx=P.reduce((a,p)=>a+p[0],0)/P.length, cz=P.reduce((a,p)=>a+p[1],0)/P.length;
+    { (MAP.zones||[]).forEach(Z=>{ const P=Z.poly, cx=P.reduce((a,p)=>a+p[0],0)/P.length, cz=P.reduce((a,p)=>a+p[1],0)/P.length;
       /* (v576) 점검: 공사장 3곳에 기둥+「새 구역 준비 중」 팻말이 공사장(town-eco site)과 겹침(기둥이 글씨를 뚫음) → 팻말은 공사장 게이지판이 맡음 · 여기는 울타리 막기(아이가 울타리 위에 서던 것)만 */
       if(Z.free){ busy.push([cx,cz,7]); const R=3.25; for(let t=-R;t<=R+.01;t+=.5){ [[t,-R],[t,R],[-R,t],[R,t]].forEach(([u,v])=>cols.push([cx+u+OX,cz+v+OZ,.5])); } SPOT["free_"+Z.k]=[cx+OX,1.6,cz+OZ]; return; }
-      if(MAP.v5){ /* (v613) 새 섬: 구역 바닥 색 없음 — 반듯한 색 판이 땅을 가르는 것처럼 보이던 것 (구역 = 문·이름판으로) */ }
-      else { const sh=new THREE.Shape(); Q.forEach((q,i)=>i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1])); if(MAP.inPoly(LK[0],LK[1],P)){ const hp=new THREE.Path(); for(let k=0;k<=40;k++){ const a=k/40*6.2832; const x=LK[0]+Math.cos(a)*(LK[2]+1.6), z=LK[1]+Math.sin(a)*(LK[3]+1.6); k?hp.lineTo(x,-z):hp.moveTo(x,-z); } sh.holes.push(hp); }
-      const g=new THREE.ShapeGeometry(sh,2); g.rotateX(-Math.PI/2); g.translate(0,ZL.length*.0004,0);   /* (v575) 점검: 구역끼리 겹친 곳 계단 깨짐 → 구역마다 한 겹씩 */ ZL.push({g, col:new THREE.Color(GRASS).lerp(new THREE.Color(Z.c),.42).getHex()}); g.dispose; }
+      /* (v613) 새 섬: 구역 바닥 색 없음 — 반듯한 색 판이 땅을 가르는 것처럼 보이던 것 (구역 = 문·이름판으로) · (v753) 옛 섬 v4 구역 바닥 색 지움 */
       if(Z.gate){ const [gx,gz]=Z.gate; let L=Math.hypot(gx,gz)||1, fx=gx/L, fz=gz/L;   /* (v608) 다리 끝 문 = 다리 방향 (비스듬한 다리에서 문이 틀어져 기둥이 물에 섬) */
         (MAP.links||[]).forEach(b=>{ [[b[0],b[1]],[b[2],b[3]]].forEach(([ex,ez])=>{ if(Math.hypot(ex-gx,ez-gz)<4){ const dl=Math.hypot(b[2]-b[0],b[3]-b[1])||1; fx=(b[2]-b[0])/dl; fz=(b[3]-b[1])/dl; } }); });
         const px=-fz, pz=fx, W2=2.5;
@@ -413,17 +411,17 @@ const ISLE=(()=>{
           [0,Math.PI].forEach(t=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.62), mat), fr=bry+t; m.position.set(gx+Math.sin(fr)*.056+OX,2.08,gz+Math.cos(fr)*.056+OZ); m.rotation.y=fr; G.add(m); });
           for(let i=0;i<7;i++){ const t=-1+i/3, x=gx+px*2.3*t, z=gz+pz*2.3*t, y=2.42-(1-t*t)*.18; prim(geo_("gfF",()=>new THREE.SphereGeometry(.09,10,8)), i%2?0xfffdf7:0xff4d4d, x,y,z); } }
         const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(Z.nm, "#"+new THREE.Color(Z.c).lerp(new THREE.Color(0xffffff),.35).getHexString(), 512), depthWrite:false})); sp.scale.set(3.4,.85,1); sp.position.set(gx+OX,3.25,gz+OZ); sp.renderOrder=2; G.add(sp); SIGNS.push(sp); } });
-      if(ZL.length){ const zm=vcMerge(ZL, new THREE.MeshStandardMaterial({vertexColors:true, roughness:.95, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2}));   /* (v572) 구역 바닥색이 땅과 겹쳐 줄무늬 */ zm.castShadow=false; zm.position.set(OX,.005,OZ); G.add(zm); } }
+    }
     /* 🎓 캠퍼스 마당 (학교·도서관·박물관이 봄) */
     if(Sx.campus){ disc(Sx.campus[0],Sx.campus[1],5.6,STONE); roadP([MAP.roads.school.p[MAP.roads.school.p.length-1], Sx.campus], 2.2, ROAD, ROADE); }
     // 길
     disc(0,0,MAP.plaza.r,STONE);
     const JUNC=[]; Object.entries(MAP.roads).forEach(([k,r])=>{ if(r.asph){ JUNC.push([r.p[0][0],r.p[0][1],k], [r.p[r.p.length-1][0],r.p[r.p.length-1][1],k]); } }); ((MAP.city||{}).cross||[]).forEach(c=>JUNC.push([c[0],c[1],"*"])); JUNC.push([0,0,"*"]);
     /* (v615) 사용자: 「안 이어지게 만들어야 해?」 — 길 끝이 다리 발판 앞에서 끊겨 풀밭이 비던 것 → 가까운(9칸) 다리 발판까지 길을 늘림 */
-    const ROADS2={}; Object.entries(MAP.roads).forEach(([k,r])=>{ const p=r.p.map(q=>q.slice()); if(MAP.v5) [0,1].forEach(e=>{ const q=e?p[p.length-1]:p[0]; let best=null, bd=9; LANDS.forEach(Lp=>{ const d=Math.hypot(Lp[0]-q[0],Lp[1]-q[1]); if(d<bd){ bd=d; best=Lp; } }); if(best && bd>.4){ if(e) p.push(best.slice()); else p.unshift(best.slice()); } }); ROADS2[k]=Object.assign({}, r, {p}); });
+    const ROADS2={}; Object.entries(MAP.roads).forEach(([k,r])=>{ const p=r.p.map(q=>q.slice()); [0,1].forEach(e=>{ const q=e?p[p.length-1]:p[0]; let best=null, bd=9; LANDS.forEach(Lp=>{ const d=Math.hypot(Lp[0]-q[0],Lp[1]-q[1]); if(d<bd){ bd=d; best=Lp; } }); if(best && bd>.4){ if(e) p.push(best.slice()); else p.unshift(best.slice()); } }); ROADS2[k]=Object.assign({}, r, {p}); });
     Object.entries(ROADS2).forEach(([k,r])=>{ if(r.lane){ roadP(r.p, r.w, LANE, LANEE); return; } if(!r.asph){ roadP(r.p, r.w, ROAD, ROADE); return; } const Q=roadP(r.p, r.w, ASPH, ASPHE);   /* (v607~) 큰길 = 회색 아스팔트 + 노란 점선 + 넓은 인도 */
-      const DSH=geo_("dash",()=>{ const g=new THREE.PlaneGeometry(.14,.9); g.rotateX(-Math.PI/2); return g; }); const L_=MAP.arc(Q); for(let s=1.2;s<L_[L_.length-1]-1;s+=2.2){ const A=MAP.at(Q,L_,s); if(MAP.v5 && JUNC.some(j=>j[2]!==k && Math.hypot(j[0]-A.x,j[1]-A.z)<(j[2]==="*"&&j[0]===0&&j[1]===0?9:3.2))) continue;   /* (v613) 길 만나는 곳엔 점선 X */
-        prim(DSH, 0xffd85a, A.x,MAP.v5?.024:.016,A.z,{ry:Math.atan2(A.tx,A.tz), flat:1}); } });
+      const DSH=geo_("dash",()=>{ const g=new THREE.PlaneGeometry(.14,.9); g.rotateX(-Math.PI/2); return g; }); const L_=MAP.arc(Q); for(let s=1.2;s<L_[L_.length-1]-1;s+=2.2){ const A=MAP.at(Q,L_,s); if(JUNC.some(j=>j[2]!==k && Math.hypot(j[0]-A.x,j[1]-A.z)<(j[2]==="*"&&j[0]===0&&j[1]===0?9:3.2))) continue;   /* (v613) 길 만나는 곳엔 점선 X */
+        prim(DSH, 0xffd85a, A.x,.024,A.z,{ry:Math.atan2(A.tx,A.tz), flat:1}); } });
     MAP.hoods.forEach((h,i)=>{ if(i<HN) roadP(h.p, 1.5, LANE, LANEE); else { const Q=MAP.cr(h.p,8); const UPL=geo_("upl",()=>null); for(let j=1;j<Q.length;j++){ const a=Q[j-1], b=Q[j], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(j%2) prim(UPL, 0xd4bd8a, (a[0]+b[0])/2,.006,(a[1]+b[1])/2,{ry:Math.atan2(b[0]-a[0],b[1]-a[1]), sx:1.2, sz:L*.9, flat:1}); paved.push([a[0],a[1],b[0],b[1],.75]); }
         MAP.hoodLots(h,i).forEach(L=>busy.push([L.x,L.z,1.4])); } });   /* 잠긴 길도 자리는 비워 둠 (나무 X) */
     // ⛲ 광장 — 큰 분수 · 벤치 · 가로등
@@ -432,7 +430,7 @@ const ISLE=(()=>{
     [-112,-67,22,67,112,157,-157].forEach(d=>{ const a=d*Math.PI/180, x=Math.cos(a)*5.35, z=Math.sin(a)*5.35; if(!onPave(x,z,.3)) kk("city","streetlight",x,z,{s:1,chunk:"m",col:.2}); });
     [[-150,3.6],[135,3.6],[-30,3.6]].forEach(([d,r])=>{ const a=d*Math.PI/180; kk("city","bench",Math.cos(a)*r,Math.sin(a)*r,{s:.9,ry:-a-Math.PI/2,chunk:"m",col:.45}); });
     /* (v749) 🪧 광장 이정표 — 사용자: 오락실 다듬기 · 광장에서는 멀리 있는 🕹 오락실(놀이 섬)이 안 보임(안개) → 화살표 판(오락실 = 금색 맨 위) · 누르면 HY폰 지도(걸어가기·기차) */
-    if(MAP.v5){ const ZS=["park","lake","adv","farm"].map(k=>(MAP.zones||[]).find(z=>z.k===k && z.gate)).filter(Boolean);
+    { const ZS=["park","lake","adv","farm"].map(k=>(MAP.zones||[]).find(z=>z.k===k && z.gate)).filter(Boolean);
       const onRoad=(x,z,m)=>paved.some(p=>{ if(p.length!==5) return false; const [ax,az,bx,bz,w]=p, dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });   /* 광장 돌바닥(원)은 괜찮음 · 길 위만 피함 */
       const far_=(x,z)=>Math.hypot(x-Sx.board[0],z-Sx.board[1])>2.2 && (!Sx.goal || Math.hypot(x-Sx.goal[0],z-Sx.goal[1])>2.2) && !LAMPS.some(l=>Math.hypot(l[0]-x,l[1]-z)<1.4);
       let at=null; for(const r of [6.5,6.0,7.0]){ for(let d=0; d<=80 && !at; d+=8) for(const sg of [-1,1]){ const A=(-12+sg*d)*Math.PI/180, x=Math.cos(A)*r, z=Math.sin(A)*r; if(!onRoad(x,z,.5) && far_(x,z)){ at=[x,z]; break; } } if(at) break; }   /* 놀이 섬 쪽(동쪽)부터 */
@@ -1087,7 +1085,6 @@ const ISLE=(()=>{
     (SPOT.fg||[]).forEach(f=>{ const F_=(typeof COOKX!=="undefined" && COOKX.FG[f.k])||{ic:"🍄", t:"줍기"}; L.push({k:"fg_"+f.k, ic:F_.ic, t:F_.t, p:f.p, r:2.4, act:()=>{ try{ COOKX.forage(f.k); }catch(e){} }}); });
     if(SPOT.sea) L.push({k:"sea", ic:"🌊", t:"바다 낚시", p:SPOT.sea, r:3, act:()=>fishSea()});
     if(SPOT.lake) L.push({k:"lake", ic:"🎣", t:"같이 낚시", p:SPOT.lake, r:3.2, act:()=>{ if(shoreHere()){ fishHere(); return; } const e=SPOT.dockEnd; if(e && !blocked(e[0],e[1])) walkTo(e[0], e[1], ()=>fishHere()); else { const L=lake(); fishTap(Math.floor(L.x), Math.floor(L.z), L.x, L.z); } }});   /* (v745) 물가에 있으면 그 자리에서 · 아니면 부두 끝으로 가서 */
-    if(SPOT.farm && !MAP.fields) L.push({k:"farm", ic:"🌱", t:"내 밭 가기 (마당)", p:SPOT.farm, r:4.5, act:()=>tripTo("yard")});
     if(MAP.fields && SPOT.fields){ const fd=myFd(); SPOT.fields.forEach(f=>{ if(f.id===fd) L.push({k:"myfield", ic:"🌱", t:"내 밭", p:f.p, r:3.2, act:()=>goField()}); else if(f.n) L.push({k:"fd"+f.id, ic:"🌿", t:f.n+"의 밭", p:f.p, r:2.4, act:()=>toast("🌱 <b>"+esc(f.n)+"</b>의 밭이에요", 1400)}); else if(fd==null && myHouse) L.push({k:"fd"+f.id, ic:"🌱", t:"빈 밭", p:f.p, r:2.2, act:()=>claimField(MAP.fields.slots[f.id])}); }); }
     if(SPOT.school) L.push({k:"school", ic:"🏫", t:"학교 · 공부하기", p:SPOT.school, r:3.4, act:()=>ask("🏫 공부하러 갈까요?<br><small>Daily 30 을 하면 🪱 미끼를 받아요</small>", ()=>{ location.href="../index.html"; })});
     if(SPOT.tower) L.push({k:"tower", ic:"🗼", t:"하늘 타워", p:SPOT.tower, r:3.6, act:()=>towerAsk()});
