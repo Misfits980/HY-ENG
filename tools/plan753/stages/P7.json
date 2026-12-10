@@ -1,0 +1,374 @@
+{
+ "stage": "P7",
+ "summary": "P7은 서버 두 곳(Firebase 규칙, 구글 시트 Apps Script)의 파일만 고칩니다. 콘솔에 게시하거나 배포하는 일은 사람이 합니다.\n7-1: 새 칸(지금 접속 /hy/now, 선생님 말 /hy/msg, 채팅 둘이 방·편지·쉬기, 블록 팡·카트 순위, 꾸러미)의 규칙 초안을 만들었습니다. 노드로 만든 규칙 판정기 시제품으로 103가지 경우를 돌려 보니 모두 기대대로 나왔습니다. 옛 앱(v752)도 같이 돌도록 규칙을 두 단계로 나눕니다. 단계 A는 지금 올리고, 단계 B(큰 방도 3초 간격 꼭 지키기)는 2주 뒤에 올립니다.\n가짜 서버의 규칙 흉내를 손으로 적지 않고, 진짜 규칙 파일을 그대로 읽는 판정기(fbrules.js)를 시험 도구로 넣습니다. 그러면 '조용히 401(쓰기 거부)'이 시험에서 바로 잡힙니다. 이 판정기는 P1보다 먼저 만들기를 권합니다.\n7-2: 시트 서버 v34에 넣을 것은 관리 기록 칸(4주 흐름·지금 Stage·지난주 정답률·이번 주 틀린 단어), 선생님 말 💎+5(서버만 만들고 하루 한도), 학부모 문자 ✓ 표시 나누기, 학원 패드 채팅 스위치 고침, P4 채팅 서버입니다. 새 종류를 더하기만 하므로 옛 게임도 그대로 돕니다. 서버 시험(gs_*.js) 18개는 한 번 돌리는 데 1.35초 걸립니다.\n7-3: /hy 아래에서 누구나 쓸 수 있는 칸을 21줄 표로 정리했습니다. 가장 위험한 것은 💎 선물(/hy/gift)과 명단 통째 덮어쓰기입니다. 닫는 순서는 ① 선생님 출입증부터 ⑥ 읽기 닫기까지입니다.\n7-4: 올리는 순서는 규칙 게시(플레이그라운드 22개 확인) → Apps Script 새 버전 → 트리거 → v753 태그 → main 입니다.\n코드를 읽다가 찾은 버그: 학원 패드 채팅 스위치(/hy/acon/pc)는 규칙에 칸이 없어 서버에 저장되지 않는데, 화면에는 「켰어요」가 뜹니다(코드로 봄 · 판정기로 확인).",
+ "now": [
+  {
+   "fact": "/hy 는 읽기를 누구나 할 수 있습니다(.read true). 위에서 true 이면 아래 칸에서 막을 수 없어서, 명단 /hy/roster/k 의 이름과 /hy/acct·/hy/move 의 기록 통째도 주소만 알면 누구나 읽습니다. 쓰기는 칸마다 따로 정합니다.",
+   "where": "server/firebase-rules.json:36-37"
+  },
+  {
+   "fact": "명단(/hy/roster)은 통째로 .write true 입니다. 선생님 화면 말고 아이 기기도 저절로 새 줄(k/<id>)과 상품 사기(pz)를 씁니다.",
+   "where": "server/firebase-rules.json:38-40 · index.html:23474(내 명단 줄 만들기) · 24048 · 23643 · 30602(FB.once pz)"
+  },
+  {
+   "fact": "💎 선물 칸(/hy/gift)은 누구나 씁니다(한 번에 g ≤ 500 · 횟수 제한 없음). 만드는 곳은 Gift.send 이고, 아이는 받은 뒤 지웁니다. 판정기로 「로그인 없이 💎500 쓰기 = 허락」을 확인했습니다.",
+   "where": "server/firebase-rules.json:174-181 · index.html:23535 · 23551 · 23563"
+  },
+  {
+   "fact": "/hy/move 와 /hy/acct 는 d 가 400만 글자 미만이면 누구나 덮어씁니다. 예전 공용 패드 옮기기·졸업과 예전 기록 맡기기에 씁니다.",
+   "where": "server/firebase-rules.json:182-193 · index.html:23580 · 23608 · 23628 · 23659 · acct.js:452 · 469"
+  },
+  {
+   "fact": "/hy/acon 은 규칙에 칸이 없습니다. 선생님 기기가 FB.update('/hy/acon',{pc})로 학원 패드 채팅을 켜면 401 로 거부됩니다. 그런데 FB 쓰기 도우미(send)는 401 이어도 오류를 던지지 않고 false 만 돌려주고, 이 반환값을 보지 않아 화면에는 「켰어요」가 뜹니다. 또 Code.gs 의 acctOn 은 acFb_ 로 /hy/acon 통째를 덮어쓰기(PUT)하거나 지워서 pc 칸도 같이 지웁니다.",
+   "where": "acct.js:909 · index.html:23357 FB.send · server/Code.gs:1399 acctOn · :1173 acFb_"
+  },
+  {
+   "fact": "하루 기록과 놀이 칸은 모두 /hy/day/$d/$k 아래에 있고 .write true 입니다. 검사는 vc 로 시작하는 칸만 합니다. 오락실 방·순위(frW·mgg 등), My Town 자리(i5·il·vl), 서버 시계(ck), 오류 기록(er)도 여기를 씁니다.",
+   "where": "server/firebase-rules.json:85-104 · proto/mg-core.js:309 · proto/mg-fruit.js:22-25 · 147 · proto/house.html:2592 · 2785 · 2839 · guard.js:90"
+  },
+  {
+   "fact": "계정 출입증은 Firebase 옛 방식 토큰(FB_SECRET 서명 · d={uid, dk} · 7일)입니다. 규칙은 auth.uid 와 /kdev/<uid>/<dk> 를 봅니다. 새 /hy 칸도 이 출입증으로 '자기 칸만'을 지킬 수 있습니다(chat.js:60 fb() 가 ?auth=출입증 을 붙이는 방식과 같음).",
+   "where": "server/Code.gs:1167 acTok_ · 1251 acWin_ · chat.js:60 · acct.js:329"
+  },
+  {
+   "fact": "익명 Firebase 로그인(FB_API_KEY)은 비어 있어 꺼져 있습니다. v419 때 만든 '로그인한 기기만' 규칙 초안 firebase-rules-auth.json 은 쓰지 않고, /kacct·/kchat 도 들어 있지 않은 옛 초안입니다.",
+   "where": "index.html:23277 FB_API_KEY · server/firebase-rules-auth.json"
+  },
+  {
+   "fact": "채팅 v752 는 PUT /kchat/a/<날>/<id> 로 글을 쓰고 3초 간격은 화면에서만 지킵니다. 규칙에 3초 칸(last)이 없습니다. 그래서 새 규칙이 last 를 꼭 요구하면 옛 앱 채팅이 막힙니다.",
+   "where": "chat.js:124 · server/firebase-rules.json:283-338"
+  },
+  {
+   "fact": "서버 판은 SERVER_V 33 입니다. 게임 요청 종류는 doPost 한 줄 목록에 있는 것만 선생님 쪽(teacher_)으로 갑니다. 모르는 종류는 err:'type' 으로 답하므로, 새 종류를 더해도 옛 서버와 옛 게임이 깨지지 않습니다.",
+   "where": "server/Code.gs:83 · :134 · :135"
+  },
+  {
+   "fact": "관리 기록에 쓰는 rstat_ 는 이미 이번 주·지난주·이번 달·지난달마다 아이별 한 날·푼 문제·정답률(ok)을 셉니다. 그래서 지난주 정답률은 이미 있습니다(per[1].rows[].ok). 읽는 줄도 지난달 시작 주(4주 넘게 전)부터라, 4주 흐름과 지금 Stage 는 같은 돌기 안에서 거의 공짜로 더할 수 있습니다.",
+   "where": "server/Code.gs:715-747 rstat_ · :1486 report_"
+  },
+  {
+   "fact": "학부모 문자의 「✓ 복사함」 시각은 이 기기의 오늘 localStorage 에만 남습니다(V2K). 문자 글 자체는 시트 「주간 리포트」 탭(수식)에서 읽습니다.",
+   "where": "index.html:29934-29935 v2/v2Put · 30097 v2Copy · server/Code.gs:1494 report_.weekly"
+  },
+  {
+   "fact": "채팅 시트 저장(chatArc_)은 1시간마다 7일 치 날마다 a·r·rep 를 통째로 다시 읽습니다. 시트 칸에 「방」이 이미 있습니다(지금은 늘 '학원 친구들').",
+   "where": "server/Code.gs:1342 CH_COLS · 1353-1366 chatArc_ · 1350 chDayData_"
+  },
+  {
+   "fact": "가짜 서버(fake_acct_srv.js)의 규칙 흉내는 손으로 적었습니다. /kacct·/kdev·/kchat 만 막고, /hy 는 모두 허락합니다. PATCH 는 합치지 않고 통째로 바꾸며, .sv 와 쿼리도 흉내 내지 않습니다. 이 가짜 서버를 쓰는 시험은 33개이고, 그중 24개가 FAST 에 있습니다.",
+   "where": "tools/tests/fake_acct_srv.js:28 allow · :46 okMain · :56 fb · :67 UrlFetchApp"
+  },
+  {
+   "fact": "gs 시험의 가짜 UrlFetchApp 은 주소가 '.json?auth=…(&shallow=true)' 로 끝날 때만 받습니다. 그래서 chatArc 를 새 글만 읽는 쿼리(orderBy/startAt)로 바꾸면 gs_chat748 가 401 로 깨집니다. 가짜를 함께 넓혀야 합니다.",
+   "where": "tools/tests/gs_chat748.js:32 · tools/tests/gs_pad749.js:29"
+  },
+  {
+   "fact": "규칙이 콘솔에 안 들어가 있으면 쓰기가 401 로 조용히 버려집니다(v354 때 겪음). 관리 화면에는 /hy/day 시험 쓰기(probe)만 있고, 새 칸이 들어갔는지 확인하는 길은 없습니다.",
+   "where": "index.html:25345-25349 HyDay.probe"
+  },
+  {
+   "fact": "서버 시험 gs_*.js 는 18개이고 run_all.py FAST 목록 밖에 따로 있습니다(node 로만 돌림).",
+   "where": "tools/tests/gs_*.js · tools/tests/run_all.py:19"
+  }
+ ],
+ "steps": [
+  {
+   "id": "7-1a",
+   "title": "규칙 판정기 + 규칙 시험 + 가짜 서버가 진짜 규칙 파일을 읽게 (P1 앞으로 당기기 권함)",
+   "what": "① tools/tests/fbrules.js 를 새로 만듭니다. plan/P7/fbrules_proto.js 를 옮기면 됩니다. 판정 규칙은 이렇습니다: 읽기 = 뿌리부터 그 칸까지 .read 가 하나라도 true · 쓰기 = 그 칸이나 그 위 .write 가 true · 검사 = 뿌리부터 그 칸까지, 그리고 새로 쓴 값 아래의 .validate(값이 null 이면 안 봄) · $와일드카드 · PUT / PATCH(여러 경로를 한 번에) / DELETE · {.sv:timestamp} 와 increment · 글자 함수 matches·beginsWith·contains·replace(모두 바꿈) · 식 오류는 거부. ② tools/tests/gs_rules753.js 를 새로 만듭니다. plan/P7/rules_cases.js 를 옮기되 server/firebase-rules.json 과 단계 B 파일을 직접 읽게 합니다. 지금 칸이 그대로인지(kacct rev+1 · kchat a/r/rep/on · hy vc · lot2 · build · gift · acon)와 새 칸을 합쳐 140개쯤 봅니다. ③ fake_acct_srv.js 를 고칩니다: :28 allow() 와 :46 okMain() 대신 fbrules 의 read/write 를 쓰고, :56 fb() 의 PATCH 를 합치기로 바꾸고, .sv 처리를 넣고, 쿼리(orderBy=\"$key\" · startAt · endAt · limitToLast · shallow)를 받게 하고, 이벤트 스트림은 503 으로 답합니다(폴링으로 돌게). 환경 변수 FAKE_RULES=old 이면 예전 흉내로 돌아가게 둡니다(깨진 시험을 하나씩 비교하려고). ④ 가짜 서버를 쓰는 33개 시험을 바꾸기 전과 후로 돌려 결과가 같은지 봅니다.",
+   "files": [
+    "tools/tests/fbrules.js (새)",
+    "tools/tests/gs_rules753.js (새)",
+    "tools/tests/fake_acct_srv.js"
+   ],
+   "functions": [
+    "fake_acct_srv.js allow() · okMain() · fb() · UrlFetchApp.fetch(가짜)",
+    "fbrules.load().read/write (새)"
+   ],
+   "tests_new": [
+    "gs_rules753.js (node · 규칙 표 140개쯤 · 1초 안)"
+   ],
+   "tests_extend": [
+    "acct723 · acct726 · acct727 · acct742 · chat748 · chat751 · gem751 · pad749 · sec751 · who732",
+    "audit_c_* 가짜 서버 쓰는 23개 (acct_mine_stuck · acct_no_move_ask · acon_offline_unlock · acts_double_dev · approve_lost_relogin · bind_before_ask · chip_gone_reopen · first_fail_nosave · guest_nick_bind · kicked_dev_stuck · known_dev_no_secret · leave_nosave · login_global_wait · lost_ack_selfpark · no_pull_on_resume · pack_device_keys · pad_other_shared · park_fail_wipe · park_no_restore · rev_race_lost · storage_fail_silent · town_no_acct_save · two_tab_stale)"
+   ],
+   "est_hours": 3.5,
+   "est_tokens_k": 180,
+   "split": "하위 1 = fbrules.js + gs_rules753.js (노드만 · 약 1.5시간). 하위 2 = 하위 1 이 끝난 뒤 fake_acct_srv.js 를 바꾸고 33개를 HY_WORKERS=2 로 전후 돌림. chat748 한 번이 94초였으므로 30~50분 걸림. 깨진 것은 FAKE_RULES=old 와 비교합니다.",
+   "risks": "판정기의 해석이 실제 Firebase 와 다를 수 있습니다(다중 경로 PATCH 의 newData · .sv 와 now 가 같은지 · 아래 칸 .write 를 안 보는 것). 그래서 사람이 플레이그라운드 22개(plan/P7/playground_checks.tsv)로 확인합니다. 예전 손흉내가 허락하던 것에 기대던 시험이 깨질 수 있는데, 지금 /hy 는 시험에서 거의 HY_FB_LOCAL(기기 안 흉내)이라 영향은 작을 것입니다(짐작)."
+  },
+  {
+   "id": "7-1b",
+   "title": "server/firebase-rules.json v753 (단계 A) + 단계 B 파일",
+   "what": "plan/P7/rules753_draft.json 의 새 칸을 server/firebase-rules.json 에 넣습니다(build_draft.py 가 만든 그대로 · 칸 이름은 (안)). 넣을 칸은 이렇습니다. /hy/now/$k: 로그인한 아이 자기 칸만 · 칸 n t r w m d q tot ok ng h x{w,a,k} p f sc li at · 모르는 칸 거부 · 지우기 허락. /hy/msg/$k/$id: 만들기는 Code.gs 만 · 받은 아이는 지우기만. /hy/rv/$v: 'r753' 만 씀(관리 화면이 규칙이 들어갔는지 확인). /hy/day/$d/$k 검사에 블록 팡·카트 순위 줄(bpD·bpW·bpM·kt1~3 + D·W·M·A: 집 코드 · n ≤12 · s 0~9999999 · at)을 덧붙임. /hy/isle/pack/$s: by/$c 는 넣기만 하고 줄이기·지우기는 거부 · done 은 한 번만. /kchat: a 의 쓰기에 🔇 쉬기를 더하고 3초 간격(last)은 단계 A 라 아직 안 쓴 앱도 허락 · d·dr·dk·dl(둘이 방 · 둘 다 좋아요 · 둘만 읽기) · m·mr(편지 100자 · 거르기 정규식 · 받은 아이만 읽기·지우기) · cu(집 코드 주인 · 처음 쓴 아이) · last(3초) · mute(내 것만 읽기) · cfg(로그인 읽기 · 쓰기는 Code.gs). 단계 B 는 server/firebase-rules-753b.json(새)에 둡니다: /kchat/a 도 3초를 꼭 지키고 큰 방 거르기 정규식을 넣음. 칸 이름은 P1·P4·P6 구현이 끝난 뒤 한 번에 맞추고, 그때 gs_rules753 를 다시 돌립니다. 단어 손님은 규칙이 필요 없습니다(내 기기·/kacct 기록). 친구 섬에 보이게 할 때만 /hy/life/h/<코드>.wg 에 크기 검사 한 줄을 더합니다. 녹음은 ⑤ 기본(저장소 파일)이면 규칙이 없습니다. Firebase 를 고르면 /hy/ph/$s 에 쓰기 칸 없이 Code.gs 만 씁니다.",
+   "files": [
+    "server/firebase-rules.json",
+    "server/firebase-rules-753b.json (새)"
+   ],
+   "functions": [
+    "(규칙) hy.now · hy.msg · hy.rv · hy.day.$d.$k(.validate) · hy.isle.pack · kchat.a(.write) · kchat.d/dr/dk/dl/m/mr/cu/last/mute/cfg"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "gs_rules753.js (칸 이름 확정 뒤 · 단계 A/B 둘 다)"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 90,
+   "split": "하위 1 명이 합니다. P1·P4·P6 의 칸 이름이 정해진 뒤에(그 단계 하위가 이 파일에 직접 손대지 말고 P7 에 이름만 넘김) 합니다.",
+   "risks": "규칙 파일은 15KB 에서 29KB 로 커집니다(한도 256KB 안). /hy 는 읽기가 누구나라서 /hy/now·/hy/msg 도 누구나 읽습니다. 그래서 개인정보 칸은 $other false 로 막습니다. 단계 A 에서는 last 를 일부러 안 쓰는 조작 앱이 3초 간격을 건너뛸 수 있습니다(2주 한정)."
+  },
+  {
+   "id": "7-1c",
+   "title": "규칙 걸림(401) 훑기 — 브라우저 시험 하나 (FAST)",
+   "what": "tools/tests/rules753.py 를 새로 만듭니다. fake_acct_srv 로 Firebase 전부(/hy · /kchat · /kacct · /kdev)를 판정기를 거쳐 보냅니다(HY_FB_LOCAL 을 쓰지 않음). 로그인 아이 A·B 와 선생님으로 다음을 해 봅니다: Daily 30 Stage 하나(지금 접속 줄 쓰기 · 나가면 지움) → My Town 들어갔다 나오기 → 채팅 큰 방·편지·둘이 방 → 블록 팡 한 판 순위 → 꾸러미 넣기 → 관리 화면 🟢 지금 접속 · 💬 말 보내기(Code.gs nowMsg) → 아이가 받고 지움. 기대 결과: 401 이 7-3 표에서 이미 아는 것 말고는 0 개. 끝에 401 목록을 출력합니다. 죽은 프록시를 쓰고 서비스 워커는 막습니다.",
+   "files": [
+    "tools/tests/rules753.py (새)",
+    "tools/tests/run_all.py (FAST 에 넣기)"
+   ],
+   "functions": [
+    "(시험) wire 를 acct723.wire 에서 넓힘 — /hy 도 fake 로"
+   ],
+   "tests_new": [
+    "rules753.py"
+   ],
+   "tests_extend": [],
+   "est_hours": 2.5,
+   "est_tokens_k": 140,
+   "split": "하위 1 명이 맡고 P1·P4·P6 기능이 들어간 뒤 P7 끝에 합니다. 브라우저 시험이라 한 번에 하나만 돌립니다.",
+   "risks": "게임 기능이 다 들어가야 끝까지 볼 수 있습니다. 가짜 서버가 이벤트 스트림을 못 주니 폴링으로 돌아 느릴 수 있습니다(시험 한계 120~200초 · 짐작)."
+  },
+  {
+   "id": "7-2a",
+   "title": "Code.gs v34 ① 관리 기록 칸 · 선생님 말 · 학부모 문자 ✓ · /hy/acon 고침 · 출입증 r",
+   "what": "① SERVER_V 를 34 로 올리고(:83) 바로 아래에 주석 한 줄을 답니다. doPost 목록(:134)에 \"nowMsg\",\"pmMark\",\"chatCfg\",\"chatMute\",\"chatRep\",\"chatRepOk\" 를 더합니다. ② rstat_(:715)의 같은 줄 돌기 안에서 아이마다 다음을 모읍니다: st = 가장 최근 오늘의 30 줄의 [단어장(set), 단계(stage), 때] · w4 = 이번 주를 포함한 4주 [한 날, 푼 문제, 정답률%, 끝까지 푼 판] · mw = 이번 주 틀린 단어(miss 칸) 많은 것 5개 · t = 반(계정 탭의 tag→t · chUsers_ :1349 와 같은 읽기 한 번). 이것을 out.w4={ws:[4주 시작 날], rows:[{n,g,tag,t,w,st,mw}]} 로 내보냅니다. 예전 out.per 는 그대로 둡니다(옛 관리 화면이 안 깨지게). 지난주 정답률은 이미 있는 per[1].rows[].ok 이고 w4 에도 같이 넣습니다. ③ teacher_(:1072)에 nowMsg 를 넣습니다: 받는 값 {uid(/^k_\\w{6,40}$/ · 계정 탭에 있는 아이), e(clap|tip|hand|moon), g(0|5)} · 같은 아이는 60초에 1번 · 💎는 한 아이 하루 3번(💎15)까지(CacheService · 정할 것) · acFb_ 로 /hy/msg/<uid>/<id>={e,g,at,by:'t'} 를 씀. ④ pmMark {k, on}: 스크립트 속성 PM_MARK 에 이번 주와 지난주만 {주:{아이:시각}} 으로 남기고, report_(:1486) 답에 pm 으로 줍니다. ⑤ acFbPatch_ 를 새로 만듭니다(acFb_ :1173 옆 · method patch). acctOn(:1399)은 PATCH {on,at} 로 바꾸고, 끌 때는 {on:null, at:null} 로 보내 pc 를 지우지 않습니다. ⑥ acTok_(:1167)의 d 에 r(명단 번호)을 더합니다. 이번에는 규칙이 쓰지 않고 7-3 ③을 준비해 둡니다. acWin_(:1251)과 로그인 경로에서 a.rid 를 넘깁니다. 시트 칸(COLS)은 바꾸지 않습니다.",
+   "files": [
+    "server/Code.gs"
+   ],
+   "functions": [
+    "SERVER_V(:83)",
+    "doPost(:121 · 목록 :134)",
+    "rstat_(:715)",
+    "report_(:1486)",
+    "teacher_(:1072) nowMsg · pmMark",
+    "acTok_(:1167) · acWin_(:1251)",
+    "acFb_(:1173) + acFbPatch_(새)",
+    "acctT_ acctOn(:1399)"
+   ],
+   "tests_new": [
+    "gs_srv753.js — w4·st·mw·t 모양 · 예전 per 그대로 · nowMsg 한도(60초·하루 3번)와 나쁜 uid·e 막기 · pmMark 주 넘김 · acctOn 뒤 pc 남음 · 출입증 d.r · 열쇠 없으면 badkey"
+   ],
+   "tests_extend": [
+    "gs_today667.js (rk.per 그대로)",
+    "gs_pad749.js (acctOn PATCH)",
+    "gs_acct723.js (출입증 d 에 r · 예전 uid·dk 그대로)"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 170,
+   "split": "Code.gs 는 한 번에 한 하위만 고칩니다(7-2a → 7-2b 차례로 · 같은 파일 충돌을 피하려고). 시험 gs_srv753 은 다른 하위가 먼저 써 두어도 됩니다.",
+   "risks": "report_ 가 느려질 수 있습니다. 계정 탭을 한 번 더 읽지만 줄 돌기는 같으므로 늘어나는 것은 작을 것입니다(짐작). 실제 Apps Script 시간은 사람이 배포한 뒤 관리 화면에서 봅니다. 💎 를 주는 새 길이므로 하루 한도를 꼭 둡니다(사용자 원칙: 보석을 많이 주는 새 보상 금지)."
+  },
+  {
+   "id": "7-2b",
+   "title": "Code.gs v34 ② 채팅 서버 (P4 api_contract 그대로 · P4 에서 하면 P7 은 확인만)",
+   "what": "chatT_(:1372)에 다음을 넣습니다. chatCfg {cl?, pc?}: acFbPatch_ 로 /kchat/cfg 를 쓰고, pc 는 /hy/acon/pc 에도 같이 씁니다(v751·752 패드가 읽음). chatMute {uid, min:10|'day'|0}: /kchat/mute/<uid> = 끝 시각(오늘이면 한국 자정). chatRep: 7일 안에 처리 안 한 🚩. chatRepOk {day,key,how}: /kchat/rok. chatGet: kind a(기본 · 지금과 똑같음) | d | m. chatDel: kind·pair·to. chatArc_(:1353)는 다음처럼 바꿉니다: 날마다 통째로 읽던 것을 새 글만(orderBy=\"$key\"&startAt=마지막 id) 읽기 · 둘이 방은 /kchat/dl 을 한 번 읽고 바뀐 방만 · 편지 /kchat/m · 시트 「채팅 YYYY-MM」의 방 칸(👫 토토·콩콩 / 📮 토토→콩콩) · 7일 지난 것은 shallow 로 찾아 지움 · 같은 1시간 트리거에서 /hy/now 의 6시간 지난 줄과 /hy/msg 의 3일 지난 것을 지움. chFbKeys_(:1345)와 acFbGet_(:1176)에 쿼리를 붙이는 길을 만듭니다. 공용 가짜 tools/tests/gs_fake.js(시트 · PATCH · 쿼리 · .sv)를 만들고, gs_chat748.js:32 와 gs_pad749.js:29 의 가짜 UrlFetchApp 정규식을 넓힙니다.",
+   "files": [
+    "server/Code.gs",
+    "tools/tests/gs_fake.js (새)",
+    "tools/tests/gs_chat748.js",
+    "tools/tests/gs_pad749.js"
+   ],
+   "functions": [
+    "chatT_(:1372) chatCfg · chatMute · chatRep · chatRepOk · chatGet · chatDel",
+    "chatArc_(:1353) · chDayData_(:1350) · chFbKeys_(:1345) · acFbGet_(:1176)",
+    "chatArcRun(:1367) (청소 더함)"
+   ],
+   "tests_new": [
+    "gs_chat753.js — 쉬기 시각(10분·오늘) · cfg 병합(pc 두 곳) · 🚩 목록과 처리 · 둘이 방·편지 시트 줄(방 칸) · 두 번 돌려도 같은 줄이 안 늘어남 · 새 글만 읽음(UrlFetch 수) · 7일 지움 · /hy/now 6시간 · /hy/msg 3일 청소"
+   ],
+   "tests_extend": [
+    "gs_chat748.js (가짜 쿼리 · 기존 33개 그대로 통과)",
+    "gs_pad749.js"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 220,
+   "split": "P4 단계 하위가 클라이언트(chat.js)와 같이 만들기를 권합니다(시험 chat753 이 진짜 Code.gs 로 돌기 때문). 그렇게 하면 P7 은 이 칸들이 7-2a 와 합쳐졌는지만 확인합니다(0.5시간 · 30k).",
+   "risks": "1시간마다 UrlFetch 가 둘이 방 수만큼 늡니다(방 30개면 60번쯤 → 하루 1,440번 · 무료 한도 20,000 안 · 짐작). 트리거 한 번 시간도 늘어납니다(10~20초 · 짐작)."
+  },
+  {
+   "id": "7-2c",
+   "title": "SERVER_V 34 마무리 · 옛 게임과 같이 돌기 확인 · gs 전부",
+   "what": "Code.gs 머리 주석(:1~24)에 v34 한 줄을 넣습니다. 옛 게임과 같이 도는지 셋을 확인합니다: ① 예전 종류의 요청·답 칸이 그대로인지(새 칸만 더함) ② 시트 COLS 가 그대로인지 ③ 관리 화면은 srv.v>=34 일 때만 새 칸을 보여 주는지(P1 이 함 · 옛 서버면 「서버를 v34 로」 안내를 한 곳에 한 번만 · 1-7 버그와 같이). 그다음 gs_*.js 를 전부 돌립니다(지금 18개 + 새 gs_rules753·gs_srv753·gs_chat753 = 21개 · 2초 안).",
+   "files": [
+    "server/Code.gs",
+    "tools/tests/gs_*.js"
+   ],
+   "functions": [
+    "(머리 주석) · 모든 doPost 종류"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "gs_*.js 전부 (for f in tools/tests/gs_*.js; do node $f; done)"
+   ],
+   "est_hours": 0.5,
+   "est_tokens_k": 30,
+   "split": "책임자나 하위 1 명이 합니다.",
+   "risks": "시간 트리거는 '저장한 최신 코드'로 도는 것으로 압니다(짐작 · 문서로 확인 필요). 그렇다면 붙여 넣고 저장하는 순간 배포 전이라도 새 chatArc 가 돕니다. 그래서 7-4 ② 를 한 번에 끝내야 합니다."
+  },
+  {
+   "id": "7-3",
+   "title": "/hy 아래 누구나 쓰기 칸 표 + 닫는 순서 (표만 · 바로 닫지 않음)",
+   "what": "plan/P7/open_write_table.tsv(21줄: 경로 · 지금 규칙 · 누가 씀(파일:줄) · 위험 · 닫는 방법 · 순서)를 보고서(tools/audit/BIG753_<날짜>.md)의 한 절로 옮깁니다. 닫는 순서는 이렇습니다. ① 선생님만 쓰는 칸(gift · roster 대부분 · boss · exam open/hist · hw/cur · pads): Code.gs 가 선생님 열쇠를 확인한 뒤 선생님 출입증(tch:true · acTok_ 와 같은 꼴)을 주고, 규칙은 auth.tch === true. 아이 쪽 영향이 없어 가장 먼저 할 수 있습니다(다음 버전). ② 출입증에 명단 번호 r 넣기(이번 v753 에 미리 · 7일이면 모두 바뀜). ③ 명단 번호 칸(dmg · exam/res · hw/res · cheer · day/<날>/<아이>)은 auth.r === $k. ④ My Town 집 코드 칸(life · isle · day 의 코드 칸)은 집 코드 주인 표를 1~2주 채운 뒤. ⑤ 예전 공용 패드 칸(move · acct · pads · life/sv)은 계정 없는 아이가 0명이 되면 칸째 뺌(⑥). ⑥ 읽기 닫기(/hy .read 를 칸마다로) · raids/battle. 단계마다 '출입증을 붙이는 앱 먼저 → 1주 이상 오류 기록 보기 → 규칙 게시' 순서입니다. /hy/acon 은 닫기가 아니라 버그라서 이번에 7-2a·7-2b 로 고칩니다.",
+   "files": [
+    "tools/audit/BIG753_<날짜>.md (보고서 절)"
+   ],
+   "functions": [],
+   "tests_new": [],
+   "tests_extend": [
+    "gs_rules753.js 에 「지금 열린 칸」을 '알고 있음'으로 적어 둠(gift · roster · move · acct)"
+   ],
+   "est_hours": 1,
+   "est_tokens_k": 50,
+   "split": "책임자가 보고서를 쓸 때 합니다.",
+   "risks": "/hy/roster/k 의 실제 아이 이름이 누구나 읽을 수 있습니다. 이번에는 표에만 적습니다(⑦ 기본)."
+  },
+  {
+   "id": "7-4",
+   "title": "올리는 순서 (보고서 끝 · 사람이 함)",
+   "what": "① Firebase 콘솔 → Realtime Database → 규칙에 server/firebase-rules.json(단계 A)을 붙여 넣고 → 규칙 플레이그라운드에서 plan/P7/playground_checks.tsv 22개를 확인 → 게시. 관리 화면 ⚙️ 서버 카드에서 '규칙 r753 ✓'(/hy/rv/r753 시험 쓰기)를 봅니다. 예전 규칙(v752 파일)은 되돌리기용으로 git 에 있습니다. ② Apps Script 편집기에 Code.gs 를 붙여 넣고 저장 → 배포 관리 → ✏️ → 버전 「새 버전」 → 배포(배포 ID 그대로 · 「새 배포」 아님) → 관리 화면에서 '시트 서버 v34 ✓'. ③ chatSetup 트리거: 이미 켜져 있으면 새 코드로 돌고, 새 권한도 묻지 않습니다(새 서비스를 안 씀 · 짐작). 꺼져 있으면 편집기에서 chatSetup 을 실행해 권한을 허락합니다(사용자). ④ git 태그 v753 push → jsDelivr 미러(P0-1)가 @v753 을 받는지 확인. ⑤ main push. ⑥ 2주 뒤 v752 이하 기기가 0 이면 단계 B(server/firebase-rules-753b.json)를 게시합니다. 비밀 값(FB_SECRET · ADMIN_KEY · ACCT_PEPPER · ADMIN_DEV · 스크립트 속성)은 「있다」고만 쓰고, 새로 필요한 비밀은 없습니다.",
+   "files": [
+    "tools/audit/BIG753_<날짜>.md (보고서 끝)"
+   ],
+   "functions": [],
+   "tests_new": [],
+   "tests_extend": [],
+   "est_hours": 0.5,
+   "est_tokens_k": 25,
+   "split": "책임자가 합니다.",
+   "risks": "main 을 규칙보다 먼저 올리면 새 칸 쓰기가 조용히 401 로 버려집니다(v354). 태그보다 main 을 먼저 올리면 jsDelivr 가 404 를 내고 깃허브로만 받아 느립니다(동작은 함)."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P7-srvcard",
+   "title": "관리 ⚙️ 설정 → 🔌 서버 연결 카드 (올리는 순서 확인용 · P1 의 ⚙️ 설정 시안과 합칠 것)",
+   "sizes": [
+    "390x844",
+    "1366x900",
+    "820x1180"
+   ],
+   "current_how": "python 에서 import sys; sys.path.insert(0,'/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P1'); from p1_admin_open import admin_page → async with admin_page(390, 844, 'set') as pg: await pg.screenshot(path=…/cur/P7/srv_390.png) (PC 는 admin_page(1366, 900, 'set'), 패드는 admin_page(820, 1180, 'set')). 그러면 ⚙️ 설정 · 「🔑 서버 열쇠」 칸이 열리고, 위에서부터 「📱 선생님 기기 연결」·「🔑 선생님 열쇠」 카드가 보이는 화면이 지금 화면입니다. 서버 판은 도우미의 SRV 가 v:33 으로 흉내 냅니다(새 화면은 Notice.fetch=()=>Promise.resolve({v:34,notices:[]}) 로).",
+   "new_desc": "「🔑 서버 열쇠」 칸 맨 위에 「🔌 서버 연결」 카드 하나를 둡니다. 줄 4개에 ✓(초록) 또는 ⚠️(노랑)를 붙입니다. ① 「Firebase 규칙 v753 ✓ · 확인 14:02」(⚠️ 일 때: 「규칙이 아직 예전이에요 — 콘솔 → 규칙 → 붙여 넣기 → 게시」) ② 「시트 서버 v34 ✓」(⚠️ 일 때: 「v33 — Apps Script 배포 관리 → ✏️ → 새 버전」) ③ 「⏰ 채팅·편지 1시간마다 시트 저장 켜짐 · 마지막 13:00」 ④ 「🔐 아이 출입증(서버 비밀) 연결 ✓」. 그 아래 작은 회색 글 「규칙 단계 A (옛 앱 같이) · 단계 B 는 12-24 쯤」과 접힌 「올리는 순서 ①규칙 ②Apps Script ③트리거 ④태그 ⑤main」. PC(1366)에서는 왼쪽 세로 탭 + 오른쪽 넓은 칸에 카드 두 개가 나란히, 휴대폰에서는 한 줄로 쌓습니다. 아이 이름은 나오지 않습니다."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "서버 시험 gs_*.js 전부(지금 18개) 한 번 도는 시간",
+   "how": "for f in tools/tests/gs_*.js; do node $f; done (파일마다 시간 · node v22) → plan/P7/gs_run.txt 와 gs_gs_*.log",
+   "result": "모두 통과(rc=0 · 확인 줄 OK 359개 · BAD 0). 모두 합쳐 1.35초(파일 하나 0.04~0.08초)"
+  },
+  {
+   "what": "v753 규칙 초안이 맞게 허락·거부하는지",
+   "how": "plan/P7/fbrules_proto.js(규칙 판정기 시제품) + rules_cases.js 로 지금 규칙 13개 · 초안 A 45개 · 단계 B 45개 경우를 봄(진짜 Firebase 아님)",
+   "result": "ALL OK 103/103 · 0.04초 (plan/P7/rules_cases.out.txt)"
+  },
+  {
+   "what": "지금 규칙의 빈틈과 버그 재현",
+   "how": "같은 판정기에 지금 server/firebase-rules.json 을 넣음",
+   "result": "/hy/acon {pc:1} 선생님 기기 쓰기(로그인 없음) = 거부 → 학원 패드 채팅 스위치가 서버에 안 남음 · 로그인 없이 /hy/gift 💎500 = 허락 · /hy/move 아무나 덮기 = 허락 · /hy/now·/hy/msg = 거부(칸 없음 → 새 앱만 먼저 나가면 조용히 401)"
+  },
+  {
+   "what": "가짜 서버를 쓰는 브라우저 시험 하나의 시간 (판정기로 바꾼 뒤 다시 돌릴 33개를 어림하려고)",
+   "how": "HY_CHAT_NIGHT=false python3 tools/tests/chat748.py 한 번(다른 담당과 같이 돌던 때)",
+   "result": "94초 · ALL OK → 33개면 2개씩 30~50분쯤(어림)"
+  },
+  {
+   "what": "규칙 파일 크기",
+   "how": "build_draft.py 출력",
+   "result": "지금 15,371B → 초안 A 29,064B · 단계 B 29,528B (Firebase 한도 256KB 안)"
+  },
+  {
+   "what": "게임 코드의 Firebase 부르는 곳",
+   "how": "plan/P7/fbwrites.py (index.html · acct.js · chat.js · proto/*.js 의 FB.set/update/push/inc/once/clock/get/listen 첫 인자) → fbcalls.json · My Town 의 NET 은 grep 으로 따로",
+   "result": "FB 도우미 부름 217곳 · 그중 쓰기 157곳(raids·battle 포함). /hy 쓰기 칸 종류는 open_write_table.tsv 21줄로 묶음"
+  },
+  {
+   "what": "지금 접속(/hy/now) 부하 (P1 계산을 다시 돌림)",
+   "how": "python3 plan/P1/now_size.py (계산 · 실제 Firebase 아님)",
+   "result": "한 줄 99~203B · 40명·6시간·선생님 기기 2대 = 하루 19.4MB (무료 360MB 의 5.4%). P7 몫(1시간마다 /hy/now 청소 읽기)은 하루 0.2MB 쯤(어림). chatArc 를 새 글만 읽게 하면 하루 9.48MB → 0.31MB (P4 load_est.json)"
+  }
+ ],
+ "questions": [
+  {
+   "q": "⑦ /hy 보안 닫기를 이번에 같이 할까요, 다음에 할까요?",
+   "default": "이번에는 순서표만 만듭니다. 다만 학원 패드 채팅 스위치(/hy/acon/pc)는 닫기가 아니라 버그라서 이번에 Code.gs 로 고칩니다. 가장 위험한 💎 선물(/hy/gift)과 명단은 다음 버전(v754)에 ① 선생님 출입증으로 가장 먼저 닫습니다.",
+   "why": "닫으려면 아이·선생님 앱이 출입증을 붙여서 먼저 나가 있어야 합니다. 그래서 한 버전 안에 규칙까지 바꾸면 옛 앱이 막힙니다."
+  },
+  {
+   "q": "⑤ 파닉스 녹음은 어디에 둘까요?",
+   "default": "저장소 파일 audio/ph/* 로 둡니다. 그러면 규칙도 Code.gs 도 필요 없습니다. Firebase 를 고르면 /hy/ph/<소리> 에 Code.gs(선생님 열쇠)만 쓰고, 67개 × 10KB ≈ 0.7MB 를 기기마다 처음 한 번 받습니다.",
+   "why": "Firebase 로 하면 규칙 칸과 Code.gs 종류(phSave)가 늘고, 하루 다운로드도 늘어납니다."
+  },
+  {
+   "q": "🟢 지금 접속(/hy/now)에 계정 없는 아이(예전 공용 패드)도 보여야 하나요?",
+   "default": "계정 있는 아이만 보입니다(규칙 = 로그인한 아이 자기 칸만). 계정 없는 아이는 👥 계정 관리의 「계정 없음」 표시로 봅니다.",
+   "why": "로그인 없이 쓰게 열면 누구나 남의 줄을 덮을 수 있습니다. 반대로 계정만 받으면 계정 없는 아이가 화면에서 빠집니다."
+  },
+  {
+   "q": "선생님 💬 정해진 말에 붙는 💎+5 를 하루에 몇 번까지 줄까요?",
+   "default": "한 아이에게 하루 3번(💎15)까지, 같은 아이에게는 1분에 1번까지 줍니다. 💎 없는 말(👏💡🙋🌙)은 1분에 1번만 지킵니다.",
+   "why": "사용자 원칙이 '보석을 많이 주는 새 보상 금지'입니다. 서버(Code.gs)가 한도를 지켜야 조작된 앱으로도 못 늘립니다."
+  },
+  {
+   "q": "학부모 문자의 「✓ 복사함」 시각을 선생님 기기끼리 나눌까요?",
+   "default": "나눕니다. Code.gs pmMark 로 이번 주와 지난주만 스크립트 속성에 남깁니다.",
+   "why": "지금은 이 기기의 오늘에만 남아서 PC 와 휴대폰을 같이 쓰면 남은 수가 안 맞습니다."
+  },
+  {
+   "q": "편지·둘이 방 글을 시트에 둘 때 탭을 따로 만들까요?",
+   "default": "같은 「채팅 YYYY-MM」 탭에 두고 「방」 칸에 👫 토토·콩콩 / 📮 토토→콩콩 으로 구별합니다(P4 계약과 같음).",
+   "why": "지시서는 '편지 시트'라고 했고, P4 는 같은 탭으로 정했습니다. 탭을 나누면 Code.gs 와 시험이 조금 늘어납니다."
+  },
+  {
+   "q": "채팅 규칙 단계 B(큰 방도 3초 간격 꼭 지키기 · 거르기 정규식)는 언제 올릴까요?",
+   "default": "v753 을 올리고 2주 뒤에 올립니다. v752 이하 기기가 0 일 때(오류 기록과 친구 상태의 버전으로 확인)입니다.",
+   "why": "단계 B 를 바로 올리면 아직 새 버전을 안 받은 아이의 채팅이 막힙니다(v752 는 last 를 안 씀)."
+  },
+  {
+   "q": "규칙 판정기(7-1a)를 P1 앞으로 당길까요?",
+   "default": "당깁니다. P0 끝이나 P1 시작 전에 만듭니다.",
+   "why": "P1·P4·P6 이 새 칸을 쓸 때 시험에서 바로 401 을 잡을 수 있습니다. 끝에 몰아서 하면 고칠 곳이 한꺼번에 나옵니다."
+  },
+  {
+   "q": "출입증(토큰)에 명단 번호 r 을 이번에 미리 넣을까요?",
+   "default": "넣습니다. 이번에는 쓰지 않고, 다음 '자기 칸만' 닫기를 준비해 둡니다.",
+   "why": "출입증은 7일마다 새로 나옵니다. 미리 넣어 두면 닫을 때 기다릴 필요가 없습니다."
+  },
+  {
+   "q": "수업 중 채팅 잠금을 규칙(서버)으로도 막을까요?",
+   "default": "화면에서만 막습니다. 🔇 쉬기(mute)만 규칙으로도 막습니다.",
+   "why": "규칙으로 막으려면 출입증에 반을 넣어야 하는데, 반이 바뀌면 7일 동안 틀립니다. 또 수업 반 표시(/hy/roster/now)는 지금 누구나 바꿀 수 있습니다."
+  },
+  {
+   "q": "⑧ Firebase 요금제",
+   "default": "무료 그대로 갑니다. P7 몫(청소 읽기 0.2MB/일 · chatArc 9.48 → 0.31MB/일)은 오히려 줄입니다. 전체 합(P1·P3·P4·P6)이 한도의 70% 를 넘으면 말합니다.",
+   "why": "지시서 ⑧"
+  }
+ ],
+ "rule_risks": [
+  "진짜 서버에 쓰지 않습니다. 규칙은 판정기와 가짜 서버로만 보고, 플레이그라운드 확인·게시·Apps Script 배포·트리거 권한은 사람이 합니다. 시험 계정 하나는 별명으로 선생님이 만듭니다.",
+  "비밀 값(FB_SECRET · ADMIN_KEY · ACCT_PEPPER · ADMIN_DEV · 스크립트 속성)은 「있다」고만 씁니다. fake 의 'TESTSECRET'·'SECRET' 은 시험용 가짜입니다. 새로 필요한 비밀은 없습니다.",
+  "/hy 는 읽기가 누구나이고 아래에서 못 막습니다. 그래서 /hy/now·/hy/msg 에 실명이나 자유 글이 들어가지 않게 $other false 로 칸을 막습니다(n 은 게임 이름 · x 는 막힌 단어와 고른 답만).",
+  "💎 를 주는 새 길(/hy/msg)은 Code.gs 만 만들고 하루 한도를 둡니다. 이것이 '보석을 많이 주는 새 보상 금지'에 걸리지 않게 하는 장치입니다.",
+  "규칙 게시 전에 새 앱(main)이 나가면 새 칸 쓰기가 조용히 401 이 됩니다(v354). 순서를 ① 규칙 → ② Code.gs → ④ 태그 → ⑤ main 으로 지키고, 관리 화면의 /hy/rv 확인을 둡니다.",
+  "채팅 단계 A 에는 3초 간격 빈틈이 있습니다(last 를 안 쓰는 조작 앱). 2주 한정이고, 단계 B 에서 닫습니다.",
+  "판정기는 실제 Firebase 를 흉내 낸 것이라 다를 수 있습니다(다중 경로 PATCH 의 newData · .sv 와 now · 아래 칸 .write). 그래서 플레이그라운드 22개를 사람이 꼭 확인합니다.",
+  "Firebase 규칙 정규식에는 뒤보기((?<=))를 쓰지 않습니다. 거르기 정규식은 P4 의 rules_regex_draft.txt 를 그대로 씁니다.",
+  "아이 실명: /hy/roster/k 에 실명이 공개로 읽히는 문제는 이번에는 표에만 적습니다(⑦). 시험·시안에는 지어낸 별명만 씁니다(토토·콩콩·마루…).",
+  "Code.gs 를 고치면 gs_*.js 를 모두 돌립니다(지시서 3절). gs_chat748·gs_pad749 의 가짜 UrlFetchApp 이 쿼리를 401 로 막으므로 같이 넓혀야 합니다.",
+  "Apps Script 시간 트리거는 저장한 최신 코드로 돈다고 압니다(짐작). 붙여 넣기·저장·새 버전 배포를 한 번에 해야 합니다.",
+  "main push · 태그 push · 규칙 게시 · 배포는 하지 않습니다(책임자와 사람).",
+  "꾸러미(/hy/isle/pack)는 줄이기·지우기는 막지만, 다른 아이 칸 덮어쓰기는 지금 /hy/isle 처럼 열려 있습니다(로그인 없음 → 7-3 ④).",
+  "집 코드 주인(/kchat/cu)은 처음 쓴 아이가 차지합니다. 남의 코드를 먼저 차지할 수 있지만, 둘이 방은 양쪽 「좋아요」가 있어야 열리므로 피해는 작습니다. 화면 이름은 글의 n 대신 계정 친구 목록에서 보여 주기를 권합니다(P4)."
+ ],
+ "notes_for_lead": "1) 꼭 볼 버그(코드로 봄 · 판정기로 확인): 학원 패드 채팅 스위치 /hy/acon/pc 는 규칙에 칸이 없어 선생님 기기 쓰기가 401 입니다. 그런데 FB.send 가 false 만 돌려주고 acct.js:909 가 그것을 안 봐서 「켰어요」가 뜹니다. 게다가 Code.gs acctOn(:1399)은 /hy/acon 을 통째로 덮어써 pc 를 지웁니다. 7-2a(acctOn PATCH)와 7-2b(chatCfg 가 /hy/acon/pc 와 /kchat/cfg 를 같이 씀)로 고칩니다. P4 의 /kchat/cfg 계약과 맞습니다.\n2) 판정기(fbrules.js)를 P1 앞으로 당기길 권합니다. 지금 가짜 서버는 /hy 를 모두 허락해서, 새 /hy 칸의 '조용히 401'을 시험이 못 잡습니다.\n3) Code.gs 는 P1(관리 기록 · nowMsg · pmMark) · P4(채팅 서버) · P2(D 입력 검사) · P5(⑤ 를 Firebase 로 고르면)가 모두 고치는 파일입니다. 한 번에 한 하위만 손대게 하고, 칸 이름은 P7 이 규칙 파일에 한 번에 모으세요(각 단계는 칸 이름만 넘김).\n4) 규칙 칸 이름은 모두 (안)입니다: /hy/now(P1 now_size.py 칸 + r) · /kchat/*(P4 api_contract.json) · 블록 팡 bpD/bpW/bpM · 카트 kt1~3W… · 꾸러미 pack/sw·se·nw(P6). 이름이 바뀌면 plan/P7/build_draft.py 만 고치고 rules_cases.js 를 다시 돌리면 됩니다.\n5) 새 칸(둘이 방·편지)은 옛 앱이 쓰지 않으므로 처음부터 3초 간격을 꼭 지킵니다. 옛 앱이 쓰는 큰 방(/kchat/a)만 단계 A/B 로 나눕니다.\n6) 만든 파일은 모두 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P7/ 안에 있습니다:\n- 판정기와 시험: fbrules_proto.js · rules_cases.js · rules_cases.out.txt\n- 규칙 초안: build_draft.py · rules753_draft.json · rules753_phaseB.json\n- 표: open_write_table.tsv(7-3) · playground_checks.tsv(7-4 ①)\n- 측정 기록: gs_run.txt · gs_gs_*.log · chat748_run.log · fbwrites.py · fbcalls.json\n저장소는 고치지 않았습니다(git status 깨끗). chat748.py 를 한 번 돌려 git 이 무시하는 tools/tests/out/chat748/ 에 사진이 다시 써졌습니다.\n7) 예상 시간: P7 자체는 13시간쯤입니다(7-1a 3.5 · 7-1b 1.5 · 7-1c 2.5 · 7-2a 3 · 7-2c 0.5 · 7-3 1 · 7-4 0.5). 7-2b 채팅 서버(4시간)는 P4 에서 하면 P7 은 확인 0.5시간입니다. 가짜 서버를 쓰는 시험 33개를 다시 돌리는 데 30~50분이 더 듭니다."
+}

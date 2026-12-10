@@ -1,0 +1,23 @@
+경로	지금 규칙(server/firebase-rules.json)	누가 씀 (코드 줄 · 코드로 봄)	위험	닫는 방법(안)	순서
+/hy/gift/<아이>/<id>	.write true · g ≤ 500💎 · p ≤ 10000	선생님 관리 화면 Gift.send (index.html:23535) · 아이는 받고 지움 (index.html:23551·23563)	높음: 누구나 아무 아이에게 💎500 선물을 몇 번이고 만들 수 있음	만들기 = 선생님 출입증(Code.gs 가 만든 선생님 토큰 · tch) 또는 Code.gs giftSend 만 · 지우기 = 아무나(!newData.exists())	①
+/hy/roster (k · t · now · fav · pz · pzoff · clog · hwl · bd · live)	.write true (통째)	선생님(index.html:30248~30320 · 29270 · 30359 · 30399 · 26569 · 25627 · 27129 TV) · 아이 기기가 저절로 새 줄 k/<id> (index.html:23474 · 24048 · 23643) · 아이 상품 사기 pz/<상>/<아이> (index.html:30602 FB.once)	높음: 명단(반·이름) 통째 지우기·바꾸기 가능	선생님 토큰만 · 예외 k/$id = 새로 만들기만(!data.exists() · n ≤ 10) · pz/$p/$k = 한 번만	①
+/hy/boss · /hy/boss/max · sp · dead	.write true	선생님 보스 만들기(index.html:23959~23990) · 아이 기기 최대 체력·쓰러짐 기록(index.html:23805·23806·23812 once)	중간: 보스를 아무나 바꿈	선생님 토큰 · max/$b · sp/$b · dead/$b/$t 는 한 번만(firebase-rules-auth.json 초안과 같음)	①
+/hy/exam/open · /hy/exam/hist	.write true	선생님 시험 열기(index.html:25222~25227)	중간	선생님 토큰만	①
+/hy/hw/cur	.write true	선생님 숙제 내기(index.html:25586)	중간	선생님 토큰만	①
+/hy/pads/<기기>	.write true · k ≤ 40 · n ≤ 12	예전 공용 패드 주인(index.html:23588 · 23611 · 23645 · 30452~30453)	중간(예전 공용 패드)	선생님 토큰 · 계정 없는 아이 0명이 되면 칸째 빼기(정할 것 ⑥)	① 또는 ⑤
+/hy/acon	규칙 없음(쓰기 거부)	선생님 기기 FB.update("/hy/acon",{pc}) (acct.js:909) → 지금 401 · Code.gs acctOn 은 비밀로 PUT(Code.gs:1399 · pc 를 지움)	버그: 학원 패드 채팅 스위치가 서버에 안 남음	Code.gs 로 옮김(chatCfg → /hy/acon/pc + /kchat/cfg/pc PATCH) · acctOn 은 PATCH	이번(v753)
+/hy/dmg/<보스>/<아이>	.write true · d ≤ 100000	아이 보스 깎기 FB.inc (index.html:23854 · 23871 · 23901 · 23912 · 23939 · 23944)	중간: 남의 데미지 바꾸기	로그인 아이 + 자기 명단 번호($k = /kmap/<uid>/r)	③
+/hy/exam/res/<시험>/<아이>	점수 한 번만 · n ≤ 10	아이(index.html:25146~25158) · 선생님(25228)	낮음	로그인 + 자기 칸 · 선생님 토큰	③
+/hy/hw/res/<숙제>/<아이>	.write true · n ≤ 10	아이(index.html:25483 · 25517)	낮음	로그인 + 자기 칸	③
+/hy/cheer/<받는>/<날>/<id>	한 번만 · e ≤ 4 · f ≤ 10	아이 응원(index.html:26094)	낮음	로그인 + fid = 내 명단 번호	③
+/hy/day/<날>/<아이> (+ tl)	.write true (vc 만 검사)	아이 하루 기록 HyDay.add FB.inc (index.html:25341 · 25344)	중간: 남의 오늘 기록 바꾸기 → 관리 화면 숫자	로그인 + 자기 칸 · 계정 없는 아이는 d<기기> 칸만	④
+/hy/day/i5·il·vl<날>/<코드> (My Town 자리)	.write true	아이 My Town (proto/house.html:2839 vlNetPath)	낮음	로그인 + 자기 집 코드(/kmap/<uid>/c)	④
+/hy/day/vc<날>	검사 있음(c · n · m ≤ 40 · 선생님 이름 막음)	마을 대화(옛 · 게스트) (index.html:25286 · proto/house.html:2841)	중간: 아무나 마을 말	P4 4-6 에 따라 줄 하나로 합치면 빼기	④
+/hy/day/tw·mg?·fr?·bp?·kt?<…>/<코드> (놀이 순위·방)	.write true (bp·kt 는 v753 검사)	오락실·타워 (proto/house.html:2785 · mg-core.js:309 · mg-grid.js:276 · mg-fruit.js:147)	낮음: 가짜 1등	로그인 + 자기 코드 · 방은 로그인 누구나	④
+/hy/day/ck<날>/<코드>	.write true	서버 시계 재기 .sv timestamp (proto/house.html:2592 · P2 2-1 도 같은 꼴 쓸 것)	없음	그대로(누구나 · 값은 숫자만 검사 추가)	④
+/hy/day/er<날>	.write true	guard.js 오류 기록 POST (guard.js:90)	낮음: 가짜 오류 많이	그대로 + 크기 검사(m ≤ 300)	④
+/hy/life/h · req · fr · lk · gb · tag · kid · sv	h·req·fr·lk = true · gb·tag·kid = 한 번만 · sv = true(d < 300000)	My Town 집·친구·방명록 (proto/house.html:3656~3772 · 740)	중간: 남의 집 덮어쓰기 · 친구 끊기	로그인 + 자기 집 코드(/kmap/<uid>/c · 처음 쓴 아이 = 주인 /kchat/cu 와 같은 꼴)	④
+/hy/isle/lot2 · ft · ox · tr · goal · mail · museum · mkt · build (+ v753 pack)	대부분 .write true(크기 검사)	My Town 놀이·우편·박물관·시장·공사 (proto/isle.js:186 · isle-play.js:61·103·160 · town-fac.js:191·253·367 · town-eco.js:125·152)	낮음~중간	로그인 + 자기 집 코드 칸만 · museum · lot2 는 한 번만 그대로	④
+/hy/move/<아이> · /hy/acct/<아이>	.write true · d < 4,000,000	예전 공용 패드 옮기기·졸업 (index.html:23580 · 23608 · 23628 · acct.js:452 · 469) · 예전 기록 맡기기 (index.html:23659)	높음: 남의 기록 통째 덮기 · 읽기도 누구나(기록 통째)	계정 없는 아이 0명 → 칸째 빼기(정할 것 ⑥) · 그 전엔 그대로	⑤
+(읽기) /hy 통째	.read true (위에서 true 면 아래에서 못 막음)	모두	명단 /hy/roster/k 에 실제 아이 이름 · /hy/acct · /hy/move 에 기록 통째 — 주소만 알면 누구나 읽음	/hy .read 를 아래 칸마다로 내리고 명단·기록은 로그인/선생님만 (공용 패드 끝난 뒤)	⑥
+(/hy 밖) /raids/<방> · /battle/<방>	4자리 방이면 누구나 읽기·쓰기	수업 게임(index.html:23405~23407 · 27122~28903)	낮음: 수업 중 장난	선생님 토큰 = 방 만들기 · 아이 = p/<나> 만 (firebase-rules-auth.json 초안 참고)	⑥

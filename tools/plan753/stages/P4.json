@@ -1,0 +1,543 @@
+{
+ "stage": "P4",
+ "summary": "P4 는 v748~v751 채팅(chat.js 한 파일 · /kchat)에 일곱 가지를 더합니다. 수업 중 잠금, 아이별 쉬기, 🚩 알린 말 처리, 친구 둘이 방, 🧩 문장 만들기와 스티커 한 세트, 편지 자유 쓰기, My Town 띠·안 읽은 수·유치부/게스트 말풍선입니다.\n먼저 서버 쪽(규칙 /kchat 새 칸 · Code.gs 선생님 기능 · 가짜 서버 흉내)을 만들어 시험의 바탕으로 삼습니다. 그다음 채팅 화면(chat.js · 새 chat-kit.js · 관리 💬)과 My Town(house.html · town-fac.js · isle-hud.js)을 두 담당이 나눠 맡습니다.\n코드를 열어 보니 고쳐야 할 것이 함께 나왔습니다(코드로 봄). ① 학원 패드 채팅 스위치(/hy/acon/pc)는 지금 규칙에 쓰기 칸이 없어서, 진짜 서버에서는 저장이 안 되는데도 화면에는 「켜요」로 나옵니다. ② 🙈 숨긴 친구의 말이 My Town 말풍선에는 그대로 보입니다. ③ 우체국 정해진 문장에 「생일 축하해!」가 있습니다. ④ 실시간 연결이 끊기면 4초마다 40개를 하루 끝까지 다시 읽습니다. ⑤ Apps Script 가 1시간마다 7일 치 채팅을 통째로 다시 읽습니다.\n하루 다운로드를 짐작해 보면(아이 40명) 지금 약 48MB입니다. 새 기능을 넣고 읽는 횟수를 줄이면 약 13MB(무료 한도 360MB의 4%)가 됩니다.\n규칙 거르기 초안은 기기 거르기와 2만 글로 맞춰 보았고, 기기가 통과시킨 글을 규칙이 막는 경우는 0건이었습니다.\n시안은 6장(잠금 · 둘이 방 · 문장 만들기 · 편지 · 관리 🚩 · 마을 띠)입니다. 지금 화면으로 가는 길은 plan/P4/probe_*.py 로 실제로 열어 확인했습니다.\n예상은 약 23시간(두 담당이 같이 돌면 벽시계로 약 13시간) · 약 215만 토큰입니다.",
+ "now": [
+  {
+   "fact": "채팅 전체가 한 파일입니다(41KB · sw.js CORE · 게임 첫 화면 index.html:32033 과 My Town house.html:654 둘 다 실음). 내보내는 것: can · kinder · open · close · send · watch · unwatch · mount · badge · clean · night · ON · onPut · onGet · friends · townTag · padCfg 등",
+   "where": "chat.js:12-14, chat.js:323 (window.HYCHAT)"
+  },
+  {
+   "fact": "60자(MAX)와 3초(GAP)는 기기에서만 지킵니다. 규칙에는 60자만 있고 3초·거르기는 없습니다",
+   "where": "chat.js:23 · send() chat.js:116-126 · server/firebase-rules.json:283-364"
+  },
+  {
+   "fact": "거르기 clean(): 나쁜 말 BAD 65개(글자만 모아 찾음 → 띄어 써도 잡음) · 숫자 4개 이상 · 링크·메일 · 카톡·인스타 아이디 → ***. 걸리면 b=1 이고, 원래 글은 /kchat/r/<날>/<id> 에 남습니다(아이는 못 읽음)",
+   "where": "chat.js:18, chat.js:38-45, chat.js:125"
+  },
+  {
+   "fact": "can() = 로그인 계정 + (학원 패드면 S.pc) + 반 정보가 있음 + 유치부 아님. 유치부 판단 kinder() = 반 g==='k' 이거나 반 이름에 유치·새싹 등이 들어감",
+   "where": "chat.js:52-55"
+  },
+  {
+   "fact": "학원 패드 채팅 스위치: 패드는 /hy/acon/pc 를 켤 때와 5분마다 읽습니다. 선생님 쪽(acct.js padChat)은 FB.update('/hy/acon',{pc}) 로 쓰는데, 규칙 /hy 아래에 acon 쓰기 칸이 없어 진짜 서버에서는 401 이 납니다. FB.send 는 401 이면 조용히 false 를 돌려주므로 화면에는 「켜요」가 뜹니다(코드로 봄 · 진짜 콘솔 규칙은 확인 필요). 가짜 서버는 /hy 를 모두 허락해서 chat751 ⑦ 이 통과합니다",
+   "where": "chat.js:57 padCfg · acct.js:909 padChat · index.html:23357-23358 FB.send · server/firebase-rules.json /hy(acon 없음) · tools/tests/fake_acct_srv.js:42"
+  },
+  {
+   "fact": "listen(): EventSource(/kchat/a/<날> limitToLast=40)로 실시간을 듣습니다. readyState 2(끊김 확정) · cancel · auth_revoked 가 오면 dead() 로 4초마다 40개 읽기로 내려앉고, 날이 바뀌거나 창을 닫았다 열 때까지 실시간으로 돌아가지 않습니다(마을에서는 계속 4초 읽기)",
+   "where": "chat.js:75-84"
+  },
+  {
+   "fact": "peek(): 💬 단추가 보이는 동안 30초마다 마지막 10개를 읽어 안 읽은 수를 셉니다. boot 에서 30초 · 1초(place) · 15초(onPut·townTag) · 5분(padCfg) 타이머가 돕니다",
+   "where": "chat.js:88, chat.js:314-318"
+  },
+  {
+   "fact": "친구 상태: onPut 은 /kchat/on/<uid> 에 1분마다(바뀌면 바로) 씁니다. onGet 은 /kchat/on 을 통째로 15초마다 읽습니다(창이 열렸을 때 · 「무엇을 할까요?」 townTag). 2.5분이 지난 상태는 안 보입니다",
+   "where": "chat.js:91-112, chat.js:271"
+  },
+  {
+   "fact": "🙈 숨기기 = localStorage hyeng_chat_hide[uid] (계정 묶음에 실림 · acct-sync.js SKIP 아님). 창 목록 · 빨간 수 · 미리보기 · 친구 줄에서는 빠집니다. 하지만 got() 가 마을 콜백(S.W)에 숨긴 친구 글도 넘겨서 My Town 말풍선·아래 띠에는 보입니다. 되돌리기 기능은 없는데, 토스트는 「다시 보려면 선생님께」라고 합니다",
+   "where": "chat.js:65, chat.js:68-69, chat.js:247 · proto/house.html:2906-2907 vcHy"
+  },
+  {
+   "fact": "🚩 알리기 = /kchat/rep/<날>/<id>/<내 uid> = 시각입니다. 선생님은 chatGet 의 rep 수(목록 안 「🚩 신고 n」 글자)로만 봅니다. 처리 표시 · 맨 위 모아 보기 · 쉬기 기능은 없습니다",
+   "where": "chat.js:127 report · server/Code.gs:1373-1377 chatGet · index.html:25303-25310 HyChatT.html"
+  },
+  {
+   "fact": "HyBoss.nowT() = /hy/roster/now {t, at, until} 의 반이 명단에 있고 지금 < until 이면 그 반입니다. 선생님 ⚔️ 수업 반 칩(nowCls) · nowSet/nowOff 가 쓰고, 3시간 뒤 저절로 풀립니다(■ 수업 끝 = null). 아이 기기는 HyBoss.refresh(켤 때·화면이 돌아올 때 · 15초에 한 번)로만 읽어서 늦을 수 있습니다. /hy/roster 는 규칙상 누구나 쓰기입니다. My Town 에는 HyBoss 가 없습니다",
+   "where": "index.html:23778 nowT · index.html:30393-30400 nowCls · index.html:30280 nowSet · index.html:30282 nowOff · index.html:23735 refresh · server/firebase-rules.json /hy/roster .write true"
+  },
+  {
+   "fact": "아이 토큰에는 {uid, dk} 만 들어 있습니다(반 없음). 그래서 규칙은 아이의 반을 몰라 수업 잠금을 규칙으로 막을 수 없습니다. 쉬기(uid 별)는 규칙으로 막을 수 있습니다",
+   "where": "server/Code.gs:1167-1170 acTok_"
+  },
+  {
+   "fact": "규칙 /kchat: a(로그인 기기 읽기 · 새 글만 · u=나 · n 선생님 이름 막기 · m≤60 · at ±10분 · $other 거절) · r(원래 글) · rep(내 uid 칸) · on(친구 상태). 거르기 .matches · 3초 · 쉬기 · 둘이 방 · 편지 칸은 없습니다",
+   "where": "server/firebase-rules.json:283-364"
+  },
+  {
+   "fact": "Code.gs 채팅: 선생님 chatGet · chatDel · chatArc · chatSetup. 새 종류는 :134 teacher 목록에 넣어야 teacher_→chatT_ 로 갑니다. 시트 「채팅 YYYY-MM」 CH_COLS 10칸이고 9번째 「방」 칸이 이미 있습니다. 7일 지난 날은 지웁니다. chatArc_ 는 1시간마다 7일 치 a·r·rep 를 통째로 다시 읽습니다(새 글만 읽지 않음). acFbGet_ 은 쿼리 문자열을 못 받습니다",
+   "where": "server/Code.gs:134, :1093, :1335-1382 (chatArc_ :1353 · chDayData_ :1350 · CH_COLS :1342) · :1176 acFbGet_ · SERVER_V :83 = 33"
+  },
+  {
+   "fact": "관리 💬 채팅 = HyChatT(🎯 기록 → RV 「💬 채팅」 · 옆에 HyVc 마을 대화)입니다. 날짜 ◀▶ · 전체/⚠️ 거른 말/🚩 신고 거르기 · 🗑 지우기 · 📄 지금 시트로 · ⏰ 1시간마다 켜기가 있습니다. act() 는 index.html:30247 에서 부릅니다",
+   "where": "index.html:25292-25330 HyChatT · :25268 HyVc · :29967 RV · :29991 recPane chat · :30247"
+  },
+  {
+   "fact": "My Town 마을 대화: 로그인한 초등·중등(HYC)은 HYCHAT.watch(vcHy)로 /kchat/a 를 듣고, 옛 줄(/hy/day/vc · VLN.mes)은 닫습니다. 유치부·게스트는 /hy/day/vc 만 듣습니다. 그래서 두 쪽이 서로의 말풍선을 못 봅니다. 유치부·게스트 대화 칸은 자유 글(30자)도 쓸 수 있습니다",
+   "where": "proto/house.html:2903-2908 (HYC · vcOpen · vcHy · vcHyOn) · :2853-2862 vlNetStart · :2828-2837 VC_QUICK·VC_EMO·vcClean · :2909 vcSay · :2841 vcPath"
+  },
+  {
+   "fact": "아래 띠 #vcFeed 글씨는 13px 이고 패드용 크기가 없습니다. 💬 말하기(#ihChat)에 빨간 수 모양(#ihChat u CSS)은 있지만 채우는 코드가 없습니다(:166 은 ihMenu 만 채움). 패드 미디어(:95-102)는 ihChat 을 1.25배로만 키웁니다",
+   "where": "proto/house.html:513, :515, :518 · proto/isle-hud.js:17, :34, :100, :128, :166, :171"
+  },
+  {
+   "fact": "My Town 친구 목록 = /hy/life/fr/<내 집 코드>/<친구 집 코드> {n, g(태그), at} 입니다(수락 때 양쪽에 씀 · 누구나 쓰기). 집 코드는 hyeng_proto_code 입니다. 계정 uid 와 집 코드를 잇는 곳이 없습니다(/hy/life/h 에도 uid 없음). 친구 화면은 drawFr 이고 「🏠 놀러 가기」 단추가 있습니다",
+   "where": "proto/house.html:3619 myCode · :3663 publish · :3666 loadSocial · :3676 drawFr · :3702-3705 accept"
+  },
+  {
+   "fact": "Daily 30 에서 연 단어 = localStorage hyeng_study_v1(공용 패드 아이는 Kid.k 로 @이름)의 .seen{en:1} · .sd{en:'YYYY-MM-DD'} 입니다. 주제는 DEX_ALBUMS(animal·food·play·place …)에 있고, 그림 단어 677개는 ISLE_WORDS [en, ko, 이모지, 단계]입니다(재 보니 동물 56 · 음식 57 · 장소 42 · 놀이 37 · 집 61)",
+   "where": "index.html:19908 Study.see · :18423-18426 Study load · :22975 DEX_ALBUMS · :18580 topicOf · proto/isle-words.js:2 ISLE_WORDS · index.html:23498 Kid.k"
+  },
+  {
+   "fact": "스티커가 다섯 곳에 따로 있습니다. 채팅 EMO 12 · 마을 대화 VC_EMO 8 · 💌 응원 컵 Cup.EM 6(Cup.send 가 이 목록으로 검사 · 규칙 /hy/cheer e≤4글자) · 타워 이모트 TW_EMO 6 · 방명록 STK 8(/hy/life/gb e≤4) · 우체국 편지 STK 8. 우체국은 번호로 저장해서 순서를 바꾸면 예전 편지 그림이 바뀝니다",
+   "where": "chat.js:22 · proto/house.html:2829 · index.html:26009, :26093 · proto/house.html:2820-2824 · proto/house.html:3673 · proto/town-fac.js:206"
+  },
+  {
+   "fact": "📮 우체국: 정해진 문장 SENT 12개 → 낱말 조각 맞추기 → 스티커·간식 → /hy/isle/mail/<받는 집 코드>/m<t>_<내 코드> {f,n,s,st,g,t} (누구나 읽기·쓰기). 하루 3통 · 같은 친구 1통 · 보내면 payC(1)=🪙+5(C5=5). 받는 사람은 섬 이웃(ISLE.SRV)과 마을 사람입니다. 받은 편지에 ✏️ 답장이 있습니다. SENT[7] = 「Happy birthday! / 생일 축하해!」라서 아이 화면에 「생일」이 나옵니다",
+   "where": "proto/town-fac.js:23 (C5·payC) · :204-256 (SENT :205 · STK :206 · loadMail :211 · openPost :215 · readMail :223 · friends :228 · writeTo :230 · buildSent :240 · pickStk :246 · send :250)"
+  },
+  {
+   "fact": "게임 → My Town 받은 칸(hyeng_town_inbox)은 미끼(bait)만 옮깁니다. 게임 화면에서 🪙 를 줄 길이 없습니다",
+   "where": "index.html:22468-22490 Town · proto/town-eco.js:47 inbox()"
+  },
+  {
+   "fact": "가짜 서버 규칙 흉내는 kacct·kdev·kchat(a·r·rep·on)만 합니다. 그 밖의 /hy 는 다 허락하고, PATCH 를 PUT 처럼 덮어쓰며, GET 쿼리(limitToLast·startAt·orderBy)는 무시합니다. UrlFetchApp 흉내 정규식은 ?auth= 뒤 쿼리를 못 나눕니다. .sv timestamp 도 없습니다",
+   "where": "tools/tests/fake_acct_srv.js:27-43 allow · :56-60 fb · ctx.UrlFetchApp"
+  },
+  {
+   "fact": "채팅 시험은 chat748(①~⑨ · ⑨ My Town 은 진짜 3D) · chat751(①~⑩) · pad749 · gs_chat748.js 입니다. FAST 에 chat748·chat751·pad749 가 있고 gs_*.js(18개)는 따로 돌립니다. 스티커·편지·마을 대화를 건드리는 시험: cup399 · cup401 · town544(우체국) · fix732 · town473 · isle528 · house410 · hud696 · isle535 · town684",
+   "where": "tools/tests/run_all.py:19 FAST · tools/tests/chat748.py · chat751.py · pad749.py · gs_chat748.js"
+  },
+  {
+   "fact": "harness 에서 채팅 창은 가짜 계정(hyeng_acct · hyeng_chat_team · hyeng_chat_ok)만 넣으면 서버 없이 열립니다(390·820 확인). My Town 은 가짜 3D 로는 오류 3개(MAT is not defined 등)로 안 뜹니다. HY_REAL3D=1 과 swiftshader 가 있어야 섬·우체국까지 열립니다(확인)",
+   "where": "plan/P4/probe_chat.py · probe_town.py · probe_admin.py (scratchpad/b753/plan/P4)"
+  }
+ ],
+ "steps": [
+  {
+   "id": "P4-A",
+   "title": "서버 바탕 — 규칙 /kchat 새 칸 · Code.gs 선생님 기능 · 가짜 서버 흉내 (4-7 + 4-1·4-2·4-3·4-5 서버 쪽)",
+   "what": "① server/firebase-rules.json /kchat 에 초안(plan/P4/rules_kchat_draft.json)을 넣습니다. a 의 m 에 거르기 .matches(plan/P4/rules_regex_draft.txt · 313자)를 더합니다. last/<uid>(3초 · .sv timestamp · 처음엔 「last 가 없으면 통과」하는 느슨한 식) · mute/<uid>(Code.gs 만 씀) · cfg(Code.gs 만) · rok(Code.gs 만) · cu/<집코드>(처음 쓴 주인만) · dk/<pair>/<uid>(둘 다 true 여야 둘이 방 글) · d/<pair>/<id> · dr · dl/<받는uid>/<pair> · m/<받는uid>/<id>(100자) · mr 를 넣습니다. pair 식은 'k_a~k_b' 이고 상대 uid 는 $pair.replace(auth.uid,'').replace('~','') 로 구합니다. ② Code.gs: :134 teacher 목록에 chatCfg·chatMute·chatRep·chatRepOk 를 더하고 chatT_ 에 구현합니다. chatGet 은 kind a|d|m 과 cfg·mute·rok 를 함께 돌려줍니다. chatDel 은 kind 를 받게 합니다. chatArc_ 는 날마다 orderBy $key startAt 으로 새 글만 읽게 하고, 지우는 날은 shallow 로 봅니다. 둘이 방·편지도 같은 시트에 쓰고(방 칸 = 👫 이름·이름 / 📮 이름→이름) 7일이 지나면 지웁니다. acFbGet_(path, qs) 에 쿼리를 넣고, SERVER_V 34 는 P1·P7 과 같은 번호로 맞춥니다. ③ fake_acct_srv.js: 위 길을 모두 흉내 냅니다. PATCH 여러 길 합치기 · .sv timestamp · 3초 · 거르기 정규식은 firebase-rules.json 에서 그대로 읽어 JS RegExp 로 씁니다. GET 쿼리(orderBy $key · limitToLast · startAt · shallow)와 UrlFetchApp 의 &쿼리를 처리합니다. 응답 바이트를 길별로 적는 기록 GET /log 도 만듭니다. ④ 플레이그라운드에서 볼 것 목록(사람용)을 씁니다. 이 단계 결과(api_contract.json 모양)가 나머지 단계의 약속입니다.",
+   "files": [
+    "server/firebase-rules.json",
+    "server/Code.gs",
+    "tools/tests/fake_acct_srv.js",
+    "tools/tests/gs_chat753.js (새)",
+    "tools/tests/rules753.py (새) + tools/tests/rules753.js (새)",
+    "tools/tests/gs_chat748.js"
+   ],
+   "functions": [
+    "Code.gs chatT_ (:1372) · chatArc_ (:1353) · chDayData_ (:1350) · acFbGet_ (:1176) · 새 chatCfg_ · chatMute_ · chatRep_ · chatRepOk_ · :134 목록",
+    "fake_acct_srv.js allow() (:28) · fb() (:56) · UrlFetchApp.fetch · 새 patch()/sv()/query()/log"
+   ],
+   "tests_new": [
+    "gs_chat753.js ① chatCfg(cl·pc 병합 · 열쇠 없으면 못 함) ② chatMute 10분·오늘(한국 자정)·0=풀기 ③ chatRep(7일 · 큰 방·둘이 방·편지 키) → chatRepOk 뒤 목록에서 빠짐 ④ chatGet kind d·m ⑤ chatArc = 새 글만 읽음(읽은 바이트) · 둘이 방·편지 줄 · 두 번 돌려도 줄 안 늘어남 · 7일 지난 것 지움 ⑥ 옛 게임 글(새 칸 없음) 그대로 됨",
+    "rules753.py(node 부름) ① 규칙 m 정규식 = chat.js clean() 2만 글에서 거짓 막힘 0 ② 거르기 없이 보낸 나쁜 글 막힘 ③ 새 길 읽기·쓰기 표(남의 둘이 방 401 · 남의 편지함 401 · 쉬는 중 401 · 3초 안 401 · dk 한쪽만이면 401) ④ 가짜 서버와 규칙 파일이 같은 정규식"
+   ],
+   "tests_extend": [
+    "gs_chat748.js (chatArc 바뀐 읽기 · 시트 줄 그대로)",
+    "tools/tests/gs_*.js 18개 모두 (Code.gs 고침 = 지시서 필수)"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 260,
+   "split": "서버 담당 한 명이 server/* · fake_acct_srv.js · gs_*.js 만 맡습니다(다른 담당과 파일이 안 겹침). P4-B 와 같이 시작하고, plan/P4/api_contract.json 을 약속으로 씁니다.",
+   "risks": "진짜 규칙 문법(.replace · newData.parent() · now · {6,40})은 가짜 서버로만 흉내 낼 수 있습니다 → 「규칙 플레이그라운드에서 볼 것」 목록이 꼭 필요합니다. /kchat/a 에 새 칸을 넣으면 규칙을 올리기 전 v753 글이 모두 401 이 납니다($other false) → 넣지 않습니다. 3초 규칙을 바로 엄격하게 하면 v752 기기는 못 보냅니다 → 느슨한 식으로 시작합니다. Code.gs 34 는 P1(관리 기록 칸)·P7 과 한 번에 올려야 합니다."
+  },
+  {
+   "id": "P4-B",
+   "title": "채팅 바탕 정리 — 부하 줄이기 · 새 API · chat-kit.js 나누기",
+   "what": "chat.js 를 고칩니다. ① peek: 30초마다 limitToLast=1 만 읽고, 키가 바뀌었을 때만 10개를 읽습니다. ② 실시간이 끊기면 10초마다 startAt(마지막 키) 새 글만 읽고, 1분 뒤 EventSource 를 다시 엽니다. ③ onGet 15초 → 창 열림 30초 · townTag 60초 · onPut 은 print=silent 로 응답 0B 로 합니다. ④ 처음 40개 → 30개로 줄이고 첫 poll 겹침을 뺍니다. ⑤ fb() 에 PATCH(/kchat 여러 길 + last .sv)를 넣고, 보내기는 a/… 와 last/<uid> 를 한 번에 씁니다. ⑥ 새 API(api_contract.json): HY_STK · cfg()(/kchat/cfg + /hy/roster/now · 60초 캐시 · FB 있으면 FB.get) · locked() · muted() · canRead() · onBadge(fn) · kit()(chat-kit.js 를 한 번만 받기) · clean(s, max). ⑦ got() 에서 숨긴 친구 글은 S.W(마을) 콜백에도 안 넘깁니다. ⑧ chat-kit.js(새 · 문장 만들기 단어표·둘이 방·편지 화면)를 sw.js OPTIONAL 과 HASH(tools/swhash.py)에 넣습니다. 새 길이 401 이면(규칙을 아직 안 올림) 새 단추를 조용히 숨깁니다.",
+   "files": [
+    "chat.js",
+    "chat-kit.js (새)",
+    "sw.js",
+    "tools/swhash.py"
+   ],
+   "functions": [
+    "peek (:88) · listen (:75) · stopListen (:83) · onPut (:97) · onGet (:101) · townTag (:109) · fb (:60) · send (:116) · got (:68) · badge (:306) · clean (:38) · open (:269) · boot (:314) · 새 cfg · locked · muted · canRead · onBadge · kit"
+   ],
+   "tests_new": [
+    "chat753.py ① 부하: 가짜 서버 /log 로 2명 2분 — 첫 화면 peek 는 글 1개(새 글이 오면 10개) · 실시간 끊김(가짜 cancel) 뒤 startAt 새 글만 · 1분 안 실시간 다시 · 친구 상태 읽기 횟수 절반 이하"
+   ],
+   "tests_extend": [
+    "chat748 (③ 보내기 = PATCH · ④ 3초 · ⑨ 마을)",
+    "chat751 (⑤ 상태 쓰기 타이밍 · ⑩ 미리보기)"
+   ],
+   "est_hours": 2,
+   "est_tokens_k": 180,
+   "split": "채팅 화면 담당(C)이 맡습니다. P4-A 와 같이 돌고, API 이름은 api_contract.json 그대로 씁니다.",
+   "risks": "P0-1(sw.js jsDelivr) · P0-2(index.html 나누기)와 sw.js·swhash 가 겹칩니다 → P0 이 끝난 뒤의 sw.js 위에서 작업합니다. EventSource 다시 열기가 겹쳐 두 줄이 되지 않게 합니다(연결 수)."
+  },
+  {
+   "id": "P4-C",
+   "title": "4-1 🧑‍🏫 수업 중 잠금 + 선생님 스위치(학원 패드 스위치 고침)",
+   "what": "locked() = cfg.cl!==0 이고, /hy/roster/now.t === 내 acct().t 이며, 지금 < until 일 때입니다. 잠기면 💬 창 대신 잠금 카드(반 이름 · 몇 시까지)를 보여 주고, 보내기·스티커·🧩 를 막고, 빨간 수·4초 미리보기를 안 띄우고, 캡슐 💬 에 🔒 를 붙입니다. 마을에서는 남의 말풍선만 보이고 내 보내기는 막습니다(정할 것 Q3 · Q4). 선생님 쪽: 관리 💬 맨 위 설정 줄에 「🧑‍🏫 수업 중 채팅 잠금 [켜짐]」과 지금 잠긴 반을 보여 주고, Code.gs chatCfg 로 /kchat/cfg 에 씁니다. acct.js padChat(:909)도 FB.update('/hy/acon') 대신 chatCfg{pc} 로 바꿉니다(진짜 서버 401 고침). 패드는 /kchat/cfg/pc 를 먼저 보고, 없으면 예전 /hy/acon/pc 를 봅니다. ⚔️ 수업 「지금 수업 반」 줄에도 「💬 이 반 채팅 잠김 · ■ 수업 끝 누르면 풀려요」 한 줄을 넣습니다(P1 화면 위).",
+   "files": [
+    "chat.js",
+    "index.html (HyChatT :25292~ · nowBar :29239 · nowPane :29701 — P0-2 뒤 옮겨졌으면 grep 'const HyChatT')",
+    "acct.js",
+    "proto/house.html"
+   ],
+   "functions": [
+    "chat.js locked · open (:269) · send (:116) · badge (:306) · mount (:303) · preview (:298) · padCfg (:57) · can (:55)",
+    "acct.js act('padChat') (:909) · act('pads') (:907)",
+    "index.html HyChatT.html/act (:25302 · :25318)",
+    "house.html vcOpen (:2904) · vcSay (:2909)"
+   ],
+   "tests_new": [
+    "chat753.py ② ROSTER now={t:t1, until:+1h} → 토토(돌고래반) 잠금 카드 · 보내기 막힘 · 빨간 수·미리보기 없음 · 별사탕(다른 반)은 됨 · now=null → 1분(캐시) 안에 풀림 ③ 선생님 스위치 끔(chatCfg cl=0) → 잠금 없음"
+   ],
+   "tests_extend": [
+    "chat751 ⑦ (학원 패드 스위치 = chatCfg · /kchat/cfg/pc · 예전 /hy/acon/pc 도 읽음)",
+    "pad749 (학원 패드 채팅 켜짐 판단)"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 140,
+   "split": "채팅 화면 담당(C)이 맡습니다. house.html 두 줄(vcOpen·vcSay 잠금)은 My Town 담당(T)에게 넘깁니다.",
+   "risks": "선생님이 ■ 수업 끝을 안 누르면 3시간 동안 잠깁니다(Q4). /hy/roster/now 는 누구나 쓸 수 있어 잠금은 기기에서만 지켜집니다(규칙으로 못 막음 · P7-3 표에 적기). 첫 화면에 「매일 뜨는 창」이 생기지 않게, 잠금 안내는 💬 를 눌렀을 때만 보여 줍니다."
+  },
+  {
+   "id": "P4-D",
+   "title": "4-2 🔇 아이별 쉬기 · 🚩 알린 말 맨 위 · 🙈 숨기기 확인",
+   "what": "아이 쪽: muted()(/kchat/mute/<나> · 열 때와 보내기 전 · 60초 캐시)가 켜져 있으면 「🔇 선생님이 채팅을 잠깐 쉬게 했어요 · 3:40 까지」를 보여 주고 보내기를 막습니다(규칙도 막음). report() 키를 큰 방 id / 'd~pair~id' / 'm~to~id' 로 늘립니다. 🙈: got() 숨김 거르기(P4-B), house.html vcHy 숨김, 📜 약속 카드에 「🙈 숨긴 친구 n명 · 다시 보기」를 넣고 토스트 글을 바꿉니다. 선생님 쪽(HyChatT): 맨 위에 빨간 카드 「🚩 알린 말 n · 아직 안 봄」(Code.gs chatRep · 7일 · 큰 방·둘이 방·편지)을 두고 [✓ 괜찮아요][🗑 지우기][🔇 10분][🔇 오늘] 단추를 답니다(chatRepOk/chatDel/chatMute). 처리한 것은 흐린 「처리함」으로 접습니다. 목록 줄마다 🔇 를 달고, 쉬는 아이에게 「🔇 3:40 까지 · 풀기」를 붙입니다. P1 맨 위 상태 줄용으로 HyChatT.repN() 를 내보냅니다.",
+   "files": [
+    "chat.js",
+    "index.html (HyChatT)",
+    "proto/house.html"
+   ],
+   "functions": [
+    "chat.js muted · report (:127) · build 약속 카드 (:233-235) · pb hide (:247) · got (:68) · send (:116)",
+    "index.html HyChatT.html/act/load · 새 HyChatT.rep()/repN()",
+    "house.html vcHy (:2906)"
+   ],
+   "tests_new": [
+    "chat753.py ④ 선생님 chatMute 10분 → 별사탕 「3:40 까지」 · 보내기 막힘 · 규칙 흉내로 직접 PUT 도 401 · 풀기 → 됨 ⑤ 🚩 → 관리 💬 맨 위 카드 1 → ✓ 괜찮아요 → 처리함으로 · 🗑 → 아이 목록에서도 사라짐 ⑥ 🙈 숨긴 친구 말 = 창·빨간 수·마을 콜백(HOUSE.vcHy 흉내) 모두 없음 · 약속 카드에서 다시 보기"
+   ],
+   "tests_extend": [
+    "chat748 ⑤ ⑥ (신고·숨기기 · 관리 카드 글)",
+    "adm735 · tour738 (관리 💬 화면 바뀜)"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 230,
+   "split": "채팅 화면 담당(C)이 맡고, Code.gs 부분은 서버 담당(S, P4-A)이 맡습니다. house.html vcHy 한 곳은 T 에게 넘깁니다.",
+   "risks": "관리 화면은 P1 이 크게 바꿉니다 → HyChatT 안 내용만 바꾸고 자리(탭·두 칸)는 P1 을 따릅니다. 쉬는 아이에게 까닭을 보일지는 Q7 로 묻습니다."
+  },
+  {
+   "id": "P4-E",
+   "title": "4-4 🌟 스티커 한 세트 · 🧩 문장 만들기 · 🐣 유치부 = 스티커·정해진 말",
+   "what": "① HY_STK 20개를 만듭니다(우체국 STK 8개 순서 그대로 앞 · 기본 목록 Q13). chat.js 😀 판은 스티커 판으로 바꿉니다(누르면 바로 보냄). m 이 HY_STK 하나와 똑같으면 말풍선 없이 56px 로 그립니다(새 칸 없음). Cup.EM · TW_EMO · VC_EMO · 방명록 STK · 우체국 STK 를 모두 HY_STK 에서 가져옵니다(Cup 은 index.html 끝에서 chat.js 가 실리므로 쓸 때 읽게 getter 로). ② chat-kit.js 문장 만들기: 틀 5개(I like ___ · Let's go to the ___ · Let's play ___ · I have a ___ · Look at the ___!)마다 주제 단어표를 둡니다(ISLE_WORDS 에서 도구로 뽑고, 복수·관사 손질표를 붙임 · 약 150개). hyeng_study_v1.seen 과 겹치는 것만 조각으로 쓰고, 나머지는 🔒「Daily 30 에서 열면 생겨요」로 보여 줍니다. 미리보기 🔊(TTS 만) · 보내기 m='I like pizza 🍕'. 하루 첫 새 문장만 🪙+5 입니다: 게임에서는 hyeng_town_inbox.coin, My Town 에서는 TECO.addCoin. town-eco.js inbox() 가 coin 도 받게 합니다. ③ 유치부: canRead() 로 마을에서 /kchat/a 를 듣고, house.html 말하기 판은 글 칸 없이 스티커 + VC_QUICK 만 둡니다 → HYCHAT.sendK. 첫 화면 💬 는 그대로 없습니다(Q5).",
+   "files": [
+    "chat.js",
+    "chat-kit.js",
+    "index.html (Cup :26008-26100 · Town :22468)",
+    "proto/house.html (TW_EMO :2820 · VC_EMO :2829 · STK :3673 · vcOpen :2904 · vcPane 마크업)",
+    "proto/town-fac.js (STK :206)",
+    "proto/town-eco.js (inbox :47)",
+    "tools/chatwords.py (새 · 단어표 뽑기 도구)"
+   ],
+   "functions": [
+    "chat.js build (:222 · em 판) · draw (:257) · send · 새 sendK · HY_STK",
+    "chat-kit.js 새 sent()·words()·frames()",
+    "index.html Cup.EM/Cup.send (:26093)",
+    "house.html twEmote (:2821) · vcSay (:2909) · stickerAsk (:3768)",
+    "town-eco.js inbox (:47)"
+   ],
+   "tests_new": [
+    "chat753.py ⑦ 스티커 다섯 곳 = 같은 목록(Cup.EM ⊂ HY_STK · 우체국 앞 8개 순서 그대로) · 큰 스티커 그림 ⑧ 문장 만들기: 연 단어(가짜 seen)만 조각 · 안 연 것 🔒 · 보낸 글 = 「I like pizza 🍕」 · 하루 첫 새 문장만 hyeng_town_inbox.coin +5 · 같은 문장 또는 둘째 문장 = 없음 · 만들 수 있는 문장 전부가 허용 목록 안(「생일」·이상한 관사 없음)",
+    "town753.py(진짜 3D) ① 유치부(새싹반) 섬 💬 말하기 = 글 칸 없음 · 스티커·정해진 말 → /kchat/a"
+   ],
+   "tests_extend": [
+    "cup399 · cup401 (응원 이모지 목록)",
+    "house410 (방명록 스티커)",
+    "chat748 ⑦ (유치부 첫 화면 💬 없음 그대로)",
+    "town473 (마을 대화)"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 300,
+   "split": "chat.js · chat-kit.js · index.html 은 C, house.html · town-fac.js · town-eco.js 는 T 가 맡습니다. 단어표 도구는 C 가 먼저 만들고 hy-eng-word-check 방식으로 그림·뜻을 한 번 봅니다.",
+   "risks": "보석 금지 → 🪙 조금만 줍니다(하루 1번). 이모지는 옛 PC·옛 패드에서 깨지지 않는 2018년 전 것만 씁니다(emoji-dom.js 목록 밖). /hy/cheer·/hy/life/gb 규칙 e≤4글자를 넘는 이모지(🧑‍🏫 등)는 넣지 않습니다. index.html 은 3.8MB 라 grep·sed 범위로만 엽니다."
+  },
+  {
+   "id": "P4-F",
+   "title": "4-3 👫 친구 둘이 방 (My Town 친구끼리 · 7일)",
+   "what": "chat.js/chat-kit.js: 창 머리의 🎒 줄을 탭 두 개 [🎒 학원 친구들][👫 둘이 방 n]으로 바꿉니다. 친구 목록은 GET /hy/life/fr/<내 집 코드> 로 가져오고, /kchat/cu/<코드> 로 uid 를 찾습니다(내 코드는 켤 때 한 번 cu 에 등록). 서로 친구면 dk/<pair>/<나>=true 를 저절로 씁니다(Q2). 방을 열면 /kchat/d/<pair> limitToLast=30 을 열려 있는 동안만 실시간으로 듣습니다. 보내기는 PATCH(d/<pair>/<id> + last/<나> + dl/<상대>/<pair> + 걸렸으면 dr)입니다. 안 읽은 수는 peek 때 /kchat/dl/<나>(60초)로 셉니다. 7일 지난 글은 안 보입니다. 친구 상태 얼굴을 누르면 「👫 둘이 이야기하기」가 나옵니다. house.html drawFr 의 👫 내 친구 줄에는 「💬 둘이」 단추를 달아 HYCHAT.openDM(code) 를 부릅니다. 관리 💬 에는 「👫 둘이 방」 탭(chatGet kind d)을 둡니다.",
+   "files": [
+    "chat.js",
+    "chat-kit.js",
+    "proto/house.html (drawFr :3676)",
+    "index.html (HyChatT 탭)"
+   ],
+   "functions": [
+    "chat-kit.js 새 rooms()·openDM()·dmSend()·dmListen()·friends2()·claimCode()",
+    "chat.js peek (:88 · dl 같이) · badge · paintOn (:105) 얼굴 누르기 (:248)",
+    "house.html drawFr (:3676) · frRow"
+   ],
+   "tests_new": [
+    "chat753.py ⑨ 토토·별사탕(서로 /hy/life/fr) → 👫 탭에 별사탕 → 보내기 → 별사탕 💬 빨간 수 1 → 열면 0 · 콩콩(친구 아님)은 목록에 없고 직접 써도 401(dk 흉내) · 몽글 토큰으로 /kchat/d/<토토~별사탕> 읽기 401 · 선생님 chatGet kind d 에 보임 · 7일 지난 글 안 보임(가짜 시각)"
+   ],
+   "tests_extend": [
+    "chat751 ② (친구 상태 얼굴 줄 누르기)"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 380,
+   "split": "C 가 맡고, drawFr 단추 한 곳은 T 에게 넘깁니다. 서버 쪽은 P4-A 에서 끝냅니다.",
+   "risks": "/hy/life/fr 는 누구나 쓸 수 있어서 「친구끼리만」은 dk 두 쪽 동의로만 지킵니다(완전하지 않음 → P7-3 표). 집 코드가 바뀌면(adoptCode) cu 를 다시 등록해야 합니다. 둘이 방 실시간은 열려 있을 때만 들어서 연결 수가 늘지 않게 합니다."
+  },
+  {
+   "id": "P4-G",
+   "title": "4-5 📮 편지 자유 쓰기 · 답장 · 선생님 📮 편지 · 시트",
+   "what": "town-fac.js writeTo(:230)에서 받는 사람을 고른 뒤 두 갈래를 보여 줍니다. [✏️ 내 말로 쓰기 · 100자](계정 있는 초등·중등 · 상대도 계정 있음 · HYCHAT.can())와 [🧩 영어 문장 만들기](지금 것 · 🪙+5 그대로 · Q10)입니다. 새 writeFree: 글 칸 100자 · 세는 수 · 스티커 8 · 간식 → HYCHAT.mailSend(toUid, m, st, 내 코드) → /kchat/m/<받는uid>/<id>(걸렸으면 mr). 하루 3통 · 같은 친구 1통은 두 갈래를 합쳐 셉니다. loadMail(:211)은 예전 /hy/isle/mail 과 HYCHAT.mailGet() 을 합칩니다. readMail(:223)은 자유 편지를 그대로 보여 주고(🔊 는 영어만), ✏️ 답장은 writeTo({c,n,u}) 로 갑니다. 받는 사람 목록(:228)에 /hy/life/fr 친구도 넣습니다. SENT[7] 「Happy birthday!/생일 축하해!」는 바꿉니다(Q15). 관리 💬 에 「📮 편지」 탭(chatGet kind m)을 두고, 시트는 P4-A chatArc 가 씁니다.",
+   "files": [
+    "proto/town-fac.js",
+    "chat.js",
+    "chat-kit.js",
+    "index.html (HyChatT 📮 탭)"
+   ],
+   "functions": [
+    "town-fac.js writeTo (:230) · 새 writeFree/sendFree · loadMail (:211) · readMail (:223) · friends (:228) · drawInbox (:219) · SENT (:205) · send (:250)",
+    "chat.js 새 mailSend · mailGet · clean(s,100)"
+   ],
+   "tests_new": [
+    "town753.py(진짜 3D) ② 토토 → 별사탕 ✏️ 자유 편지(101자는 100에서 자름 · 나쁜 말 *** · 원래 글 mr) → 별사탕 받은 편지 = 자유 글 · ✏️ 답장 → 토토 받음 · 하루 3통 두 갈래 합침 · 선생님 chatGet kind m · 게스트·유치부는 ✏️ 갈래 없음"
+   ],
+   "tests_extend": [
+    "town544 (우체국)",
+    "fix732"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 280,
+   "split": "T 가 맡고, chat.js mailSend/mailGet 은 C 가 P4-B 때 만들어 둡니다(약속 API).",
+   "risks": "town-fac.js 91KB · house.html 748KB 는 grep·sed 범위로만 엽니다. 편지는 7일이 지나면 서버에서 지워지므로, 읽은 편지는 기기에 30통 남깁니다(Q12). 「생일」 글자를 빼는 것은 꼭 지킬 것입니다."
+  },
+  {
+   "id": "P4-H",
+   "title": "4-6 마을 띠 글씨 · 💬 말하기 안 읽은 수 · 유치부·게스트 말풍선",
+   "what": "house.html: #vcFeed·.vcB 를 패드(min-width 700 · min-height 700)에서 17px · 띠 폭 min(56vw,520px)로 키우고, 휴대폰은 14px 로 합니다. isle-hud.js ihChat(:128)과 #bChat 에 <u hidden> 을 넣고 HYCHAT.onBadge 로 채웁니다(로그인 아이). 게스트는 /hy/day/vc 의 새 글 수로 채웁니다. vcHyOn(:2908)은 유치부(canRead)도 HYCHAT 한 줄로 듣게 합니다. 게스트를 위해서는 로그인 아이가 마을에 있는 동안 스티커·정해진 말·문장 만들기만 /hy/day/vc 에 {c,n,m,at} 로 복사합니다(자유 글은 공개 줄에 안 남김 · Q6). 게스트가 섬에 있을 때만(자리 i.g=1) 로그인 아이가 /hy/day/vc 마지막 6줄을 6초마다 읽습니다. 연결 수(EventSource)는 늘지 않습니다.",
+   "files": [
+    "proto/house.html",
+    "proto/isle-hud.js",
+    "chat.js"
+   ],
+   "functions": [
+    "house.html CSS (:513 · :515 · :518) · vcHyOn (:2908) · vcHy (:2906) · vlNetStart (:2853) · vcGot (:2850) · vcSay (:2909) · vcFeed (:2892)",
+    "isle-hud.js ihChat 마크업 (:128) · 패드 미디어 (:95-102)",
+    "chat.js need (:84) · canRead · onBadge"
+   ],
+   "tests_new": [
+    "town753.py ③ 패드 820 띠 글씨 ≥16px · 휴대폰 ≥14px ④ 💬 말하기 빨간 수(새 글 2 → 2 · 열면 0) ⑤ 유치부 계정 섬 = 초등 글 말풍선 보임 · EventSource 수 그대로 ⑥ 게스트 = 초등 스티커 말풍선 보임 · 초등 자유 글은 /hy/day/vc 에 없음 ⑦ 숨긴 친구 말풍선·띠 없음"
+   ],
+   "tests_extend": [
+    "chat748 ⑨ (마을 이어짐)",
+    "town473 · isle528 · hud696 · isle535 · town684 (HUD 💬 · 마을 대화)"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 250,
+   "split": "T 가 맡습니다. 3D 시험은 HY_REAL3D(무거움 · 한 번에 하나)로 돌립니다.",
+   "risks": "P2-3(알고 있는 작은 것)에 같은 세 가지가 있습니다 → P4-6 에서 고치고 P2 표에는 「P4 에서」로 적습니다. 옛 아이패드 768×1024 도 패드 미디어에 걸려 글씨가 커지므로 띠가 조이스틱·점프 단추를 가리지 않는지 봅니다(화면 8가지). 공개 /hy 에 아이 자유 글을 복사하지 않습니다."
+  },
+  {
+   "id": "P4-I",
+   "title": "마무리 — 부하 숫자 재기 · 화면 사진 · FAST · 회귀",
+   "what": "가짜 서버 /log 로 2명 10분 대본(첫 화면 · 창 열기 · 마을 · 둘이 방 · 편지)의 길별 바이트를 잽니다. plan/P4/load_est.py 의 짐작과 맞춰 하루 MB 를 고치고(목표 360MB 의 10% 아래), 보고서 표에 넣습니다. 바뀐 화면 사진을 찍습니다(390 · 820 · 768 옛 아이패드 · 1366 관리). FAST 에 chat753 · rules753 · town753(무거움)을 넣습니다. 회귀: chat748 · chat751 · pad749 · cup399 · cup401 · town544 · town473 · hud696 · adm735 · tour738 · gs_*.js 전부. 「규칙 플레이그라운드에서 볼 것」과 올리는 순서 메모를 P7 에 넘깁니다.",
+   "files": [
+    "tools/tests/run_all.py",
+    "tools/tests/chat753.py",
+    "tools/tests/town753.py",
+    "tools/tests/rules753.py"
+   ],
+   "functions": [
+    "run_all.py FAST 목록 (:19)"
+   ],
+   "tests_new": [
+    "chat753 ⑩ 부하 기록(2명 10분 · 길별 바이트 → 하루 추정 출력)"
+   ],
+   "tests_extend": [
+    "chat748 · chat751 · pad749 · cup399 · cup401 · town544 · town473 · hud696 · adm735 · tour738 · gs_*.js 전부"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 130,
+   "split": "반박·점검 담당(R)이 규칙↔기기 거르기 · 화면 8가지 · 사파리 15 금지 문법(grep :has · color-mix · structuredClone · (?<= · .at( )를 봅니다. 숫자 재기는 C 가 합니다.",
+   "risks": "CPU 4개 · 담당 둘이 같이 돕니다 → 3D 시험은 한 번에 하나만 돌리고, 같이 돌 때만 실패하면 혼자 다시 돌려 「흔들림」으로 나눕니다."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P4-M1",
+   "title": "🧑‍🏫 수업 중 잠금 — 아이 채팅 창 · 첫 화면 💬",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P4/probe_chat.py 를 그대로 쓰면 됩니다(python3 probe_chat.py 390 844 / 820 1180 → cur/P4/chat_<w>.png). 순서: from mockkit import * ; sys.path 에 scratchpad/b753/plan/P4 를 넣고 from probe_chat import BEFORE, MSGS → async with game(w, h, before=BEFORE) as pg (가짜 계정 토토 · 반 t1 돌고래반 · hyeng_chat_ok=1 · HY_CHAT_NIGHT=false · HY_CHAT_POLL=1) → wait 1500 → snap(첫 화면 · 왼쪽 위 캡슐 #topPl 안 #hycBtn 💬) → pg.evaluate(\"()=>{ const a=document.getElementById('acctUI'); if(a) a.classList.remove('on'); HYCHAT.ON.list={k_bbbbbbbbbbbb:{n:'별사탕',tn:'돌고래반',f:2,s:'town',at:Date.now()}}; HYCHAT.open(); }\") → pg.evaluate(MSGS)(글 5개) → snap = 지금 창. 새 화면: inject(pg, html, css, into='#hyc .box', pos='beforeend') 로 #hycList 자리를 덮는 카드(position:absolute · top 은 .pz 아래)를 넣고, css '#hyc .qk{display:none} #hyc .in{opacity:.45} #hyc .pz{display:none}' 를 줍니다. 첫 화면 🔒 는 into='#hycBtn', pos='beforeend' 로 작은 배지를 넣습니다.",
+   "new_desc": "채팅 창: 머리(💬 채팅 · 토토 · 돌고래반 · ✕)는 그대로입니다. 🎒 학원 친구들 줄 아래 친구 얼굴 줄은 숨깁니다. 가운데에 큰 카드(보라 바탕 · 금테 · 둥근 26px)를 둡니다: 🧑‍🏫 큰 그림(64px) / 「지금은 수업 시간이에요」(22px 굵게) / 「🐬 돌고래반 수업 중 · 4:30 에 다시 열려요」 / 작은 글 「수업이 끝나면 친구들 말을 다 볼 수 있어요」. 빠른 말 칩은 없습니다. 아래 글 칸은 회색 「🔒 수업 중이에요」이고 보내기는 흐리게 꺼집니다. 첫 화면 캡슐 💬 단추 오른쪽 아래에는 빨간 수 대신 작은 🔒(노란 동그라미)가 붙습니다. 패드 820 은 왼쪽 440 판 안에 같은 카드가 들어갑니다."
+  },
+  {
+   "id": "P4-M2",
+   "title": "👫 친구 둘이 방 — 방 탭 · 친구 목록 · 둘이 대화",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "P4-M1 과 같습니다(game + BEFORE → HYCHAT.ON.list 두 명 {k_bbbbbbbbbbbb 별사탕 s:'town', k_cccccccccccc 콩콩 s:'d30'} → HYCHAT.open() → MSGS). 지금 화면 = 🎒 학원 친구들 줄 하나 + 「지금 접속한 친구 2명」 얼굴 줄 + 큰 방 글. 새 화면은 세 장입니다. ① inject(into='#hyc .rm', pos='afterend') 로 탭 줄을 넣고 css '#hyc .rm{display:none}' ② 친구 목록: into='#hycList', pos='afterbegin' 에 목록을 넣고 css '#hyc .list>.m{display:none}' ③ 둘이 대화: 같은 자리에 민트 말풍선 목록.",
+   "new_desc": "① 🎒 줄 자리에 탭 둘: [🎒 학원 친구들](노랑 · 고름) [👫 둘이 방 ①](보라 · 빨간 1). ② 👫 를 누르면 목록이 나옵니다. 줄마다 얼굴 · 이름 · 상태 · 마지막 말: 별사탕 「🏝 My Town · 내 집 놀러 와! · 3분 전」 빨간 1 / 콩콩 「📚 Daily 30 · 아직 말 없음」 / 몽글 「👫 둘이 방 열기」 단추. 맨 아래 작은 글: 「My Town 친구끼리만 · 7일 뒤 사라져요 · 🛡 선생님이 안전하게 지켜 줘요」. ③ 별사탕을 누르면 머리 줄이 「◀ 👫 별사탕 · 돌고래반」(민트 #3fd2b0 띠)이 됩니다. 말풍선: 별사탕(민트) 「내 집 놀러 와!」 · 나(노랑) 「좋아 🎣 낚시하고 갈게」 · 별사탕 큰 스티커 🌈(말풍선 없이 56px) · 아래 빠른 말 · 🧩 · 😀 · 글 칸은 그대로입니다. 패드 820 은 440 판 안에 들어갑니다."
+  },
+  {
+   "id": "P4-M3",
+   "title": "🧩 문장 만들기 · 🌟 스티커 한 세트",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "P4-M1 과 같습니다(창 열기 + MSGS). 지금 이모지 판은 pg.evaluate(\"()=>document.querySelector('#hyc [data-c=emo]').click()\")로 열고 snap 합니다(12개 이모지 줄). 새 화면: ① 🧩 판 inject(into='#hyc .box', pos='beforeend') 를 아래에서 올라오는 판(position:absolute; left:0; right:0; bottom:76px; height:45%)으로 넣고, 글 칸 줄 왼쪽에 🧩 단추는 into='#hyc .in', pos='afterbegin' 로 넣습니다. ② 스티커 판은 css '#hyc .em{display:none}' 뒤 같은 자리에 5×4 판. ③ 큰 스티커 글: pg.evaluate 로 HYCHAT._apply('/', {...}, true) 에 m:'🌈' 글을 하나 더 넣고, css 로 '.m[data-id=..] .bb' 를 56px · 바탕 없음으로 시안을 만듭니다.",
+   "new_desc": "글 칸 줄: [🧩][😀][친구들에게 말해요…][보내기]. 🧩 판(크림색 · 위 둥근 24px): 제목 「🧩 영어 문장 만들기」 · 오른쪽 작은 칩 「오늘 첫 새 문장 🪙+5」. 틀 칩 5개(가로로 밀기): [I like ___](노랑 · 고름) [Let's go to the ___] [Let's play ___] [I have a ___] [Look at the ___!]. 단어 조각 3×2(그림 위 · 영어 아래 · 64px 칸): 🍕 pizza · 🍦 ice cream · 🍎 apples · 🍪 cookies · 🔒(흐림) · 🔒 — 🔒 칸 아래 작게 「Daily 30 에서 열면 생겨요」. 미리보기 띠: 「I like 🍕 pizza!」 + 🔊 + [보내기]. 😀 판 = 스티커 20개 5×4: 🌟💖🌈🐶🍦 / 🎉🌸⚽👍👏 / 👋😆😍😮😢 / 🔥💪⭐🐟❤️ — 누르면 바로 보내고, 목록에는 말풍선 없이 56px 로 보입니다."
+  },
+  {
+   "id": "P4-M4",
+   "title": "📮 편지 자유 쓰기 — My Town 우체국 (쓰기 · 받은 편지 답장)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "My Town 은 가짜 3D 로는 안 뜹니다 → plan/P4/probe_town.py 를 씁니다(HY_REAL3D=1 · chromium.launch(proxy=DEAD, args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']) · mockkit.game 은 args 를 못 받아 직접 띄움). 순서: init script PREP(가짜 계정 + hyeng_proto_code 'TOTO1' · hyeng_nick 토토 · hyeng_dev dTOTO1 · hyeng_me {id:'kTOTO1',t:'t1'}) → harness.boot(pg) → goto ORIGIN+'proto/house.html?isle=1' → window.HOUSE && window.TFAC 까지 기다림 → pg.evaluate(\"()=>{ tut.s=99; tutSave(); ISLE.enter(); }\") → HOUSE.place()==='isle' && !HOUSE.trip().busy 까지(250ms × 200) → pg.evaluate(\"()=>TFAC.openPost('out')\") → 1.5초 → snap(누구에게 보낼까요? · 마을 사람 4) / TFAC.openPost('in') → snap(받은 편지). 새 화면: pg.evaluate 로 document.getElementById('tfPoB').innerHTML 을 시안 HTML 로 바꾸고 snap.",
+   "new_desc": "「✉️ 별사탕 에게」 아래 큰 카드 둘: [✏️ 내 말로 쓰기 — 한글·영어 100자까지 · 🛡 선생님도 볼 수 있어요](크림 · 갈색 테) [🧩 영어 문장 만들기 — 🪙+5 · 낱말 조각](노랑). ✏️ 를 누르면 「To. 별사탕」 편지지(크림색 줄무늬 · 3줄 글 칸)에 「안녕! 오늘 너네 집 정원 정말 예뻤어 🌸 다음엔 같이 낚시하자」가 있고, 오른쪽 아래 「38/100」, 스티커 줄 8개(🌟💖🌈🐶🍦🎉🌸⚽ · 고른 것 테두리), 🎁 간식 줄(있을 때), 큰 [📮 보내기]가 있습니다. 받은 편지: 「From. 콩콩 ✏️」 카드 · 스티커 🌈 · 자유 글 「내일 광장에서 OX 퀴즈 같이 하자!」 · 단추 [✏️ 답장] [📬 목록] (🔊 듣기는 영어 편지만). 패드 820 은 같은 판을 더 크게(글 18px) 보여 줍니다."
+  },
+  {
+   "id": "P4-M5",
+   "title": "관리 💬 — 🚩 알린 말 맨 위 · 🔇 쉬기 · 잠금/학원 패드 스위치 · 방 탭",
+   "sizes": [
+    "1366x900",
+    "390x844"
+   ],
+   "current_how": "plan/P4/probe_admin.py 를 그대로 씁니다(python3 probe_admin.py 1366 900 → cur/P4/admin_chat_1366.png 확인함). 순서: game(w, h, before=BEFORE)(sessionStorage hyeng_admin_ok=지금 · hyeng_admin_tk='TK' · hyeng_admin_tab='rec' · localStorage hyeng_teacher_dev='1' · hyeng_fb_local={hy:{roster:명단(토토·별사탕·콩콩 · 돌고래반·고래반·새싹반)}}) → Admin.open() → '#shAdmin [data-ad=tab][data-t=rec]' 누르기 → '#shAdmin [data-ad=v2Rv][data-v=chat]' 누르기 → FILL(HyChatT.L 에 지어낸 글 4개 · 거른 말 2 · 신고 2 → HyChatT.paint()) → #adCh 로 scrollIntoView → snap. 390 은 os.environ['HY_ADM_PH']='1' 을 넣고 돌려 휴대폰 관리(아래 탭 5개)로 엽니다. P1 의 새 관리 시안이 먼저 나오면 그 💬 자리 위에 얹습니다. 새 화면: inject(pg, html, css, into='#adCh', pos='afterbegin').",
+   "new_desc": "💬 아이들 채팅 카드 맨 위 ① 설정 줄(어두운 칸 · 스위치 둘): 「🧑‍🏫 수업 중 채팅 잠금 [켜짐 ●]  지금 🐬 돌고래반 잠김 · 4:30 까지」 「🏫 학원 패드 채팅 [꺼짐 ○]」. ② 빨간 테 카드 「🚩 알린 말 2 · 아직 안 봄」, 줄마다: 12/10 13:35 · 콩콩(고래반 · kong) · 「야 *** 졌다」 · 원래 글(작게 · 분홍) · 🚩 2명 알림 · 단추 [✓ 괜찮아요] [🗑 지우기] [🔇 10분] [🔇 오늘]. 아래 흐린 「처리함 3 ▾」 접힘. ③ 탭 [💬 큰 방 4] [👫 둘이 방 3] [📮 편지 2]. ④ 목록 줄 오른쪽에 🗑 옆 🔇. 쉬는 아이 이름 옆에는 「🔇 3:40 까지 · 풀기」 칩. PC 1366: 왼쪽 💬 카드 · 오른쪽 마을 대화 카드(지금과 같은 두 칸). 휴대폰 390: ①②③④ 차례로 한 줄씩, 단추는 두 줄로 줄바꿈(48px 높이)."
+  },
+  {
+   "id": "P4-M6",
+   "title": "My Town — 띠 글씨(패드) · 💬 말하기 빨간 수 · 🐣 유치부 말하기 판",
+   "sizes": [
+    "820x1180",
+    "390x844"
+   ],
+   "current_how": "plan/P4/probe_town.py 로 섬까지 갑니다(P4-M4 와 같음 · 이미 cur/P4/town_feed_390.png 확인). 띠: pg.evaluate(\"()=>{ const V=HOUSE.VLN; V.on=true; V.feed=[]; HOUSE.vcHy({u:'k_bbbbbbbbbbbb', n:'별사탕', c:'BYUL1', m:'낚시터에서 만나!', at:Date.now()}); HOUSE.vcHy({u:'k_cccccccccccc', n:'콩콩', c:'KONG1', m:\\\"Let's go fishing!\\\", at:Date.now()}); }\") → snap(아래 띠 · 왼쪽 💬 말하기 #ihChat). 유치부 지금 화면: PREP 의 hyeng_chat_team 을 {t:'t9', at:Date.now(), v:{n:'새싹반', e:'🌱', g:'k'}}, hyeng_acct.t='t9' 로 바꿔 띄우면 HYCHAT.can() 이 false → 섬에서 pg.evaluate(\"()=>HOUSE.vcOpen()\") = 예전 마을 대화 판(#vcPane · 글 칸 있음). 새 화면: 띠는 css 로 '#vcFeed div{font-size:17px} #vcFeed{width:min(56vw,520px)}' · 빨간 수는 inject(into='#ihChat', pos='beforeend', html='<u style=\"...\">2</u>') · 유치부 판은 '#vcPane' 안 내용을 시안 HTML 로 바꿉니다.",
+   "new_desc": "패드 820: 아래 띠 글씨 17px · 줄 높이 넉넉히 · 띠 폭 최대 520 · 머리 위 말풍선 17px. 💬 말하기 단추 오른쪽 위에 빨간 수 「2」(흰 테). 휴대폰 390: 띠 14px. 유치부(새싹반) 💬 말하기 판: 위에 「🐣 스티커와 정해진 말로 이야기해요」 · 큰 스티커 20개(5×4 · 칸 56px) · 정해진 말 칩 8개(영어 + 작은 한글: Hi! 👋 안녕 / Let's play! 같이 놀자 / Follow me! 따라와 / Good job! 👍 잘했어 / Thank you! 고마워 …) · 글 칸·보내기 단추 없음."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "채팅 하루 다운로드(아이 40명 · 쓰는 모습은 짐작 값)",
+   "how": "plan/P4/load_est.py — 글 JSON 바이트는 실제로 재고, 횟수는 chat.js 주기(코드로 봄) × 짐작 사용 시간으로 곱함(요청 하나 덧붙음 400B · 실시간 끊긴 아이 10% 짐작) → load_est.json",
+   "result": "지금 약 48.3MB/일(360MB 의 13.4%). 큰 것부터: 실시간 끊긴 뒤 4초 40개 읽기 18.6 · 친구 상태 통째 15초 11.4 · Apps Script chatArc 1시간마다 7일 통째 9.5 · peek 30초 10개 4.5 · 처음 40개 2.4 · onPut 1.3 · 새 글 실시간 0.6. 제안(P4-B 줄이기 + 새 기능 넣음) 뒤 약 13.2MB/일(3.7%)입니다. 새 기능 몫: 잠금 0.46 · 둘이 방 1.1 · 편지 0.23 · cfg 0.21."
+  },
+  {
+   "what": "글 한 개 크기",
+   "how": "load_est.py 가 실제 모양의 JSON 을 UTF-8 바이트로 잼",
+   "result": "큰 방 글(키 포함) 184B · 60자 글 317B · 친구 상태 1명 89B · 둘이 방 글 115B · 편지 202B · /hy/roster/now 61B · 둘이 방 알림 75B"
+  },
+  {
+   "what": "규칙 거르기 초안이 기기 거르기보다 넓지 않은지",
+   "how": "plan/P4/rules_regex_check.js — chat.js 의 BAD·clean() 을 그대로 꺼내 2만 개 섞은 글(한글·영어·숫자·링크·나쁜 말 변형)을 clean 한 뒤 규칙 초안 정규식에 넣어 봄",
+   "result": "기기가 통과시킨 글을 규칙이 막은 것 0건(2만 중). 거르기 없이 보낸 나쁜 글 74개 중 68개를 막았습니다. 못 막은 6개(「씨 발」「시1발」「f u c k」「ㅅ ㅂ」「카톡 아이디 abc12」「insta:qwe_1」)는 기기 거르기만 잡습니다. 정규식 길이 313자(rules_regex_draft.txt)."
+  },
+  {
+   "what": "/kchat 규칙 초안 크기",
+   "how": "plan/P4/rules_kchat_draft.json 을 만들어 JSON 으로 읽어 봄",
+   "result": "8.3KB · JSON 정상(진짜 Firebase 문법은 플레이그라운드에서 확인해야 함)"
+  },
+  {
+   "what": "지금 화면으로 가는 길(시안 담당용)",
+   "how": "plan/P4/probe_chat.py(390·820) · probe_admin.py(1366) · probe_town.py(390 · HY_REAL3D=1 + swiftshader) — 바깥 연결 막은 브라우저 · 가짜 계정",
+   "result": "채팅 창(글 5개) · 꾹 메뉴 · 관리 💬(글 4개 · 거른 말 2 · 신고 2) · 섬 + 아래 띠 + 💬 말하기 · 우체국 쓰기·받은 편지가 모두 열렸고 페이지 오류는 0이었습니다. 가짜 3D My Town 은 오류 3개('MAT is not defined' 등)로 안 뜹니다. 사진은 scratchpad/b753/cur/P4/*.png 8장입니다."
+  }
+ ],
+ "questions": [
+  {
+   "q": "(정할 것 ④) 친구 둘이 채팅을 넣을까요?",
+   "default": "넣음 · 정해진 말·스티커·자유 입력 모두 · 선생님이 볼 수 있음(관리 💬 → 👫 둘이 방 · 시트에도)",
+   "why": "4-3 전체가 이 답에 걸려 있습니다."
+  },
+  {
+   "q": "둘이 방은 어떻게 열릴까요?",
+   "default": "서로 My Town 친구(친구 요청을 수락한 사이)면 바로 열림 · 「같이 할래요?」 묻는 창 없음",
+   "why": "My Town 친구 목록(/hy/life/fr)은 규칙상 누구나 쓸 수 있습니다. 그래서 두 아이 기기가 각자 「좋아요」 표시(dk)를 해야만 글을 쓰게 합니다. 묻는 창을 넣으면 더 안전하지만 한 단계가 늘어납니다."
+  },
+  {
+   "q": "🧑‍🏫 수업 중 잠금은 무엇을 막을까요?",
+   "default": "💬 창 대신 「수업 중」 카드(읽기·보내기 모두 쉼) · 빨간 수·미리보기 안 띄움 · My Town 에서는 남의 말풍선만 보이고 내 보내기는 막힘",
+   "why": "「채팅 잠금」이 보내기만 막는 것인지, 읽기까지 막는 것인지가 지시서에 없습니다."
+  },
+  {
+   "q": "수업 중 잠금은 언제까지인가요?",
+   "default": "「지금 수업 반」(⚔️ 수업에서 반 칩 · /hy/roster/now) 그대로 — 3시간 또는 선생님이 ■ 수업 끝을 누를 때까지. 관리 화면에 「💬 이 반 채팅 잠김 · ■ 수업 끝 누르면 풀려요」를 보여 줌",
+   "why": "■ 수업 끝을 깜빡하면 수업이 끝난 뒤에도 최대 3시간 동안 집에서 채팅이 잠깁니다. 잠금만 1시간 30분으로 줄일 수도 있습니다."
+  },
+  {
+   "q": "🐣 유치부 채팅은 어디까지 열까요?",
+   "default": "My Town 섬에서만 — 초등 아이 말풍선 보기 + 스티커·정해진 말 보내기(같은 학원 방 줄) · 첫 화면 💬 창은 지금처럼 없음",
+   "why": "v748 에서는 「유치부 제외」였는데, 4-4·4-6 은 유치부도 스티커·정해진 말을 쓰고 말풍선을 보게 합니다. 첫 화면 창까지 열지 정해야 합니다."
+  },
+  {
+   "q": "게스트(로그인 안 한 아이)는 초등 아이 말풍선을 어떻게 볼까요?",
+   "default": "초등·중등 아이 말 중 스티커·정해진 말·문장 만들기만 공개 마을 줄(/hy/day/vc)에 복사 · 자유 글은 복사하지 않음 · 게스트가 섬에 있을 때만 서로 읽음",
+   "why": "게스트는 로그인 토큰이 없어 /kchat 을 못 읽습니다. /hy 는 누구나 읽을 수 있는 곳이라 자유 글을 거기에 남기면 공개가 됩니다."
+  },
+  {
+   "q": "🔇 쉬는 아이에게 까닭을 보일까요?",
+   "default": "「🔇 선생님이 채팅을 잠깐 쉬게 했어요 · 3:40 까지」",
+   "why": "「지금은 채팅이 쉬어요」만 보여서 까닭을 숨길 수도 있습니다."
+  },
+  {
+   "q": "🙈 숨긴 친구를 아이가 스스로 다시 볼 수 있게 할까요?",
+   "default": "네 — 📜 약속 카드에 「🙈 숨긴 친구 n명 · 다시 보기」",
+   "why": "지금 토스트는 「다시 보려면 선생님께」인데, 선생님 쪽에는 되돌리는 기능이 없습니다."
+  },
+  {
+   "q": "🧩 문장 만들기 보상과 틀은 무엇으로 할까요?",
+   "default": "하루 첫 새 문장만 🪙+5(💎 없음). 틀 5개: I like ___ · Let's go to the ___ · Let's play ___ · I have a ___ · Look at the ___! · 조각 = Daily 30 에서 연 그림 단어(안 연 것은 🔒)",
+   "why": "「🪙 조금」의 양과 문장 틀을 정해야 단어표(약 150개)를 만들 수 있습니다."
+  },
+  {
+   "q": "편지 보상은 어떻게 할까요?",
+   "default": "✏️ 내 말로 쓰기 = 보상 없음 · 🧩 영어 문장 편지 = 지금처럼 payC(1) = 🪙+5",
+   "why": "지시서의 「영어 한 줄 = 🪙+1」이 지금 보상(1번 = 🪙5)을 뜻하는지, 🪙 1개를 뜻하는지 분명하지 않습니다."
+  },
+  {
+   "q": "편지 하루 수와 보관은 어떻게 할까요?",
+   "default": "하루 3통(두 갈래 합쳐) · 같은 친구 하루 1통 그대로 · 서버는 7일(시트에는 계속) · 읽은 편지는 기기에 30통 남김",
+   "why": "자유 편지는 /kchat 에 두고 7일 뒤 지웁니다. 그래서 오래된 편지를 기기에 남길지 정해야 합니다."
+  },
+  {
+   "q": "스티커 한 세트 20개를 이 목록으로 할까요?",
+   "default": "🌟💖🌈🐶🍦🎉🌸⚽ 👍👏👋😆😍😮😢 🔥💪⭐🐟❤️ (예전 편지 스티커 8개를 같은 순서로 앞에 둠 → 예전 편지 그림 안 바뀜 · 타워 이모트 😱 → 😮 · 채팅 😀🥲⚔️🏠 빠짐)",
+   "why": "다섯 곳(채팅 · 마을 · 응원 컵 · 타워 · 방명록)을 한 세트로 합치면 빠지는 이모지가 생깁니다."
+  },
+  {
+   "q": "선생님 스위치(수업 중 잠금 · 학원 패드 채팅)는 어디에 저장할까요?",
+   "default": "Code.gs(선생님 열쇠) → /kchat/cfg — 서버 v34 필요. 그전에는 기본값(잠금 켬 · 학원 패드 끔)으로 돕니다",
+   "why": "지금 학원 패드 스위치(/hy/acon/pc)는 규칙에 쓰기 칸이 없어 진짜 서버에 저장이 안 되는 것으로 보입니다(코드로 봄). 규칙에 /hy/acon/pc·cl 쓰기를 열면 쉽지만, 그러면 아이도 바꿀 수 있습니다."
+  },
+  {
+   "q": "우체국 정해진 문장 「Happy birthday! / 생일 축하해!」를 바꿔도 될까요?",
+   "default": "「You make me happy! / 너 덕분에 기뻐!」로 바꿈(같은 번호라 예전 편지도 새 문장으로 보임)",
+   "why": "아이 화면에 「생일」 글자를 쓰지 말라는 원칙에 걸립니다(proto/town-fac.js:205)."
+  },
+  {
+   "q": "(정할 것 ⑧) Firebase 요금제는 무료 그대로 갈까요?",
+   "default": "무료 그대로 — 채팅은 줄이고 나서 하루 약 13MB(한도의 4%)로 짐작 · 70% 넘으면 말씀드림",
+   "why": "P4 는 새 길(둘이 방·편지·잠금)을 더하므로 부하 숫자를 함께 봐야 합니다."
+  },
+  {
+   "q": "3초 간격 규칙은 언제 올릴까요?",
+   "default": "v753 게임이 퍼진 며칠 뒤 · 처음에는 「아직 v753 을 안 쓴 아이는 통과」하는 느슨한 식, 다음 버전에서 엄격하게",
+   "why": "v752 이하 기기는 3초 표시(last)를 안 써서, 엄격한 규칙을 바로 올리면 그 기기에서는 「보낼 수 없어요」가 납니다."
+  }
+ ],
+ "rule_risks": [
+  "진짜 서버에 쓰지 않기: 모든 시험은 fake_acct_srv.js 만 씁니다. 규칙 게시 · Apps Script 배포 · chatSetup 트리거는 사람이 합니다. 서버 파일은 고치고 「올리는 순서」만 적습니다(① /kchat 새 칸 규칙 ② Code.gs v34 새 버전 ③ 며칠 뒤 3초 규칙 엄격하게).",
+  "「생일」 글자: proto/town-fac.js:205 SENT[7] 「Happy birthday! / 생일 축하해!」가 이미 아이 화면(우체국)에 나옵니다 → P4-G 에서 바꿉니다(Q15). 새 문장 만들기 단어표에도 birthday 를 넣지 않습니다.",
+  "보석을 많이 주는 새 보상 금지: 문장 만들기·편지는 🪙(하루 첫 1번 +5)만 주고 💎 는 없습니다.",
+  "매일 뜨는 공지 창 금지: 수업 잠금·쉬기 안내는 💬 를 눌렀을 때만 보입니다. 둘이 방은 묻는 창 없이(Q2) 엽니다.",
+  "운·뽑기 금지: 스티커는 고르기만 합니다(뽑기·무작위 보상 없음).",
+  "음성 인식 금지: 문장 만들기·편지는 🔊 듣기(기기 읽어 주기)만 씁니다.",
+  "사파리 15: 새 CSS·JS 에 :has() · color-mix() · structuredClone · (?<=) · Array.at 을 쓰지 않습니다(chat.js 는 지금 깨끗함 · index.html:1301 관리 CSS 의 :has 는 예전 것이고 P1 몫). EventSource · textarea maxlength · enterkeyhint 는 사파리 15 에서 됩니다.",
+  "아이 실명: chat748·pad749 의 ROSTER 가 「김토토·이별·박새싹」을 씁니다(예전 것). 새 시험(chat753·town753·gs_chat753)과 시안은 토토·별사탕·콩콩·몽글·뭉치만 씁니다.",
+  "비밀 값: Code.gs 의 FB_SECRET · ADMIN_KEY 는 스크립트 속성에 「있다」고만 적고, 가짜 서버 값(TESTSECRET · TK)만 씁니다.",
+  "/kchat/a 글에 새 칸(k 등)을 넣지 않습니다 — 규칙이 $other 를 거절해서, 규칙을 올리기 전 v753 글이 모두 401 이 됩니다.",
+  "새 길(/kchat/d·dk·dl·m·cu·mute·cfg·last)은 규칙을 올리기 전에는 401 입니다 → 기기는 새 단추를 조용히 숨기고 「선생님이 서버 규칙을 올리면 열려요」로 견딥니다(v354 처럼 조용한 401 로 기능이 사라지지 않게 시험에서 401 경우를 꼭 봄).",
+  "공개 /hy 에 아이 자유 글을 남기지 않습니다(게스트용 복사는 스티커·정해진 말만).",
+  "연결 수가 늘지 않게: 유치부는 예전 마을 줄 대신 학원 방 한 줄을 듣습니다. 둘이 방 실시간은 열려 있을 때만입니다. 게스트 줄 읽기는 게스트가 있을 때만 6초 읽기입니다.",
+  "/hy/roster/now · /hy/life/fr 는 누구나 쓰기라서 수업 잠금·친구 판단은 기기에서만 지켜집니다 → P7-3 보안 표에 적습니다(바로 닫지 않음).",
+  "Code.gs 를 고치므로 tools/tests/gs_*.js 18개를 모두 돌립니다. SERVER_V 34 는 P1·P7 과 한 번에 맞춥니다.",
+  "git: 커밋·push·stash 는 하지 않습니다(책임자). 계획 단계에서는 저장소 파일을 하나도 고치지 않았습니다(git status 깨끗함 확인)."
+ ],
+ "notes_for_lead": "1) 다른 단계와 겹치는 것\n- P0-2: index.html 을 나누면 HyChatT(index.html:25292) · Cup(:26008) · Town(:22468) · DEX_ALBUMS(:22975)가 다른 파일로 옮겨질 수 있습니다. P4 담당에게 「줄 번호 대신 grep 'const HyChatT'」로 찾으라고 했습니다.\n- P0-1: sw.js · tools/swhash.py 가 P4-B(chat-kit.js 를 OPTIONAL·HASH 에 넣기)와 겹칩니다.\n- P1:\n  - 관리 💬 화면 자리(왼쪽 세로 탭 · 두 칸)는 P1 을 따르고, P4 는 HyChatT 안 내용만 만듭니다.\n  - P1 맨 위 상태 줄에 🚩 수를 넣을 수 있게 HyChatT.repN() 를 내보냅니다.\n  - P1-1 의 /hy/now 와 /kchat/on 을 합칠지는 P1 이 정합니다. 채팅 쪽 기본은 「따로 둠」입니다. 선생님 기기는 토큰이 없어 /kchat/on 을 못 읽으니 P1 에는 /hy/now 가 따로 필요합니다. 합치면 onPut 1.3MB/일을 줄일 수 있습니다.\n  - Code.gs SERVER_V 34 는 P1(관리 기록 칸) · P4(chatCfg·chatMute·chatRep·chatRepOk·chatGet kind·chatArc) · P7 이 한 번에 올립니다.\n- P2-3 「알고 있는 작은 것」 중 「My Town 채팅 띠 글씨 · 💬 말하기 안 읽은 수 · 유치부·게스트 말풍선」은 P4-6(P4-H)에서 고칩니다 → P2 표에는 「P4 에서」로 적어 주세요.\n- P7-1: /kchat 규칙은 P4-A 가 씁니다(초안 plan/P4/rules_kchat_draft.json). P7 은 합치기 · 플레이그라운드 목록 · 올리는 순서를 맡습니다.\n\n2) 계획 중 찾은 버그(코드로 봄 · 진짜 서버에서는 확인 못 함)\n- ① v751 학원 패드 채팅 스위치: acct.js:909 가 FB.update('/hy/acon',{pc}) 로 쓰는데, server/firebase-rules.json 에 /hy/acon 쓰기 칸이 없습니다. FB.send(index.html:23358)는 401 이면 조용히 false 를 돌려주므로 화면에는 「켜요」가 뜨지만 저장이 안 됩니다. 가짜 서버는 /hy 를 다 허락해서 chat751 ⑦ 이 통과합니다. 콘솔에 올라간 규칙이 저장소와 다르면 아닐 수도 있습니다. P4-C 에서 Code.gs chatCfg 로 옮깁니다.\n- ② 🙈 숨긴 친구 말이 My Town 말풍선·띠에 보입니다(chat.js:68 got 이 S.W 콜백에 거르지 않고 넘김).\n- ③ 「생일 축하해!」(town-fac.js:205).\n- ④ 실시간이 끊기면 하루 끝까지 4초마다 40개를 읽습니다(chat.js:79-82).\n- ⑤ chatArc_ 가 1시간마다 7일 치를 통째로 읽습니다(Code.gs:1353 · 약 9.5MB/일 짐작).\n\n3) 시험 환경 메모\n- My Town 시안·시험은 진짜 3D 가 있어야 합니다. HY_REAL3D=1 에 chromium args ['--use-gl=swiftshader','--enable-unsafe-swiftshader'] 를 줘야 하고, 가짜 3D 에서는 house.html 이 'MAT is not defined' 로 안 뜹니다.\n- mockkit.game() 은 args 를 못 받으므로 plan/P4/probe_town.py 처럼 직접 띄워야 합니다.\n- 관리 화면은 sessionStorage 를 켜기 전에(before) 넣어야 열립니다. 켠 뒤 넣으면 비밀번호 창이 뜹니다.\n\n4) 담당 나누기\n- 약속 파일: plan/P4/api_contract.json (Firebase 길 · Code.gs 새 종류 · HYCHAT 새 API).\n- 서버 S(P4-A)와 채팅 C(P4-B)가 먼저 같이 돕니다. 그다음 C(4-1·4-2·4-3·4-4 채팅 쪽)와 My Town T(4-4 마을 쪽·4-5·4-6)가 같이 돕니다. 반박·점검 R 이 단계마다 붙습니다.\n- 건드리는 파일: chat.js · chat-kit.js(새) · index.html(HyChatT·Cup) · acct.js(padChat) · proto/house.html · proto/town-fac.js · proto/isle-hud.js · proto/town-eco.js · server/firebase-rules.json · server/Code.gs · tools/tests/fake_acct_srv.js\n- 새 시험: chat753.py(가벼움) · town753.py(무거움) · rules753.py(+ .js) · gs_chat753.js\n\n5) 예상\n- 합계 약 23시간 · 215만 토큰입니다. 두 담당이 같이 돌면 벽시계로 약 13시간입니다.\n- 가장 큰 것은 둘이 방(4시간)입니다. 정할 것 ④가 「안 넣음」이면 4시간 · 38만 토큰이 빠지고, 규칙·Code.gs 도 줄어듭니다.\n\n6) 계획 단계 파일\n- 저장소는 손대지 않았습니다(git status 깨끗함).\n- 만든 것: scratchpad/b753/plan/P4/(probe_chat.py · probe_admin.py · probe_town.py · load_est.py/.json · rules_regex_check.js · rules_regex_draft.txt · rules_kchat_draft.json · api_contract.json)\n- 지금 화면 사진: scratchpad/b753/cur/P4/*.png 8장"
+}

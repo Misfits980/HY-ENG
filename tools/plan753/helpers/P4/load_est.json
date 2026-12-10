@@ -1,0 +1,132 @@
+{
+ "sizes": {
+  "msg": 184,
+  "msg60": 317,
+  "on1": 89,
+  "dm": 115,
+  "letter": 202,
+  "rosterNow": 61,
+  "dlidx": 75
+ },
+ "assume": {
+  "K": 40,
+  "MSGS": 300,
+  "LIS": 10,
+  "IDLE_MIN": 25,
+  "SETUP_MIN": 8,
+  "OPEN_MIN": 10,
+  "OPENS": 5,
+  "TOWN_MIN": 30,
+  "TOWN_IN": 2,
+  "ES_DEAD": 0.1,
+  "DMS": 150,
+  "LETTERS": 60,
+  "OVH": 400
+ },
+ "cur": [
+  {
+   "name": "peek 안 읽은 수(30초 · 10개)",
+   "mb": 4.48,
+   "note": "chat.js:88 peek · boot 30초"
+  },
+  {
+   "name": "onPut 내 상태 쓰기(응답)",
+   "mb": 1.27,
+   "note": "chat.js:97 · 15초마다 부르고 1분마다만 씀"
+  },
+  {
+   "name": "onGet 친구 상태 통째(15초)",
+   "mb": 11.4,
+   "note": "chat.js:101 · open 15초 · townTag"
+  },
+  {
+   "name": "처음 40개(창 · 마을)",
+   "mb": 2.4,
+   "note": "chat.js:77 limitToLast=40 + 첫 poll 한 번 더"
+  },
+  {
+   "name": "새 글 실시간 받기",
+   "mb": 0.64,
+   "note": "글 × 듣는 기기"
+  },
+  {
+   "name": "끊긴 뒤 4초 읽기(40개)",
+   "mb": 18.62,
+   "note": "chat.js:79·82 · 끊기면 날이 바뀔 때까지 4초 읽기"
+  },
+  {
+   "name": "학원 패드 /hy/acon/pc 5분",
+   "mb": 0.05,
+   "note": "chat.js:318 · 학원 패드만(4명 중 1명 짐작)"
+  }
+ ],
+ "cur_arc": {
+  "name": "Apps Script chatArc 1시간마다 7일 통째",
+  "mb": 9.48,
+  "note": "Code.gs:1353 chatArc_ · chDayData_ 날마다 a·r·rep"
+ },
+ "cur_total": 48.34,
+ "new": [
+  {
+   "name": "peek → 마지막 글 키만(shallow X · limitToLast=1) + 바뀌었을 때만 10개",
+   "mb": 2.06,
+   "note": "제안: 1개 읽고 키가 바뀌면 10개"
+  },
+  {
+   "name": "onPut (그대로)",
+   "mb": 1.27,
+   "note": "print=silent 쓰면 응답 0B → 제안"
+  },
+  {
+   "name": "onGet 15초 → 30초 · 창 열림만 · townTag 60초",
+   "mb": 4.44,
+   "note": "제안"
+  },
+  {
+   "name": "처음 40개 → 30개 · 첫 poll 빼기",
+   "mb": 1.66,
+   "note": "제안"
+  },
+  {
+   "name": "새 글 실시간 받기 (그대로)",
+   "mb": 0.64,
+   "note": ""
+  },
+  {
+   "name": "끊긴 뒤: 10초마다 startAt 마지막 키(새 글만) · 1분 뒤 실시간 다시",
+   "mb": 0.74,
+   "note": "제안"
+  },
+  {
+   "name": "🔒 수업 잠금 /hy/roster/now (열 때 · 보낼 때 1분 캐시)",
+   "mb": 0.46,
+   "note": "4-1"
+  },
+  {
+   "name": "👫 둘이 방 목록 /kchat/dl/<나> (peek 때 · 60초)",
+   "mb": 0.62,
+   "note": "4-3"
+  },
+  {
+   "name": "👫 둘이 방 열 때 30개 + 실시간",
+   "mb": 0.51,
+   "note": "4-3 (방 하나 = 둘)"
+  },
+  {
+   "name": "📮 편지 받은 함 /kchat/m/<나> (우체국·마을 들어갈 때)",
+   "mb": 0.23,
+   "note": "4-5"
+  },
+  {
+   "name": "⚙️ /kchat/cfg(잠금·패드) 5분",
+   "mb": 0.21,
+   "note": "4-1 · 모든 기기"
+  }
+ ],
+ "new_arc": {
+  "name": "Apps Script chatArc — 새 글만(startAt) + 지울 날만 shallow",
+  "mb": 0.31,
+  "note": "제안 · 둘이 방·편지도 시트로"
+ },
+ "new_total": 13.15
+}

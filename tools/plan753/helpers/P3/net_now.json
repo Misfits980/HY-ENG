@@ -1,0 +1,116 @@
+{
+ "vlnPath": "/hy/day/i520261210",
+ "idle": {
+  "sec": 9.0,
+  "puts": 4,
+  "perSec": 0.44
+ },
+ "joyBox": {
+  "cx": 84,
+  "cy": 1090,
+  "w": 128
+ },
+ "walk": {
+  "sec": 8.5,
+  "puts": 7,
+  "perSec": 0.82,
+  "bodySample": [
+   "[97.51,168.32,3.08,\"walk\",1796878498025]",
+   "[97.8,167.31,2.54,\"walk\",1796878499297]",
+   "[98.62,166.64,1.9,\"walk\",1796878500521]"
+  ],
+  "bodyLen": [
+   40,
+   39,
+   39,
+   40,
+   40,
+   41,
+   42
+  ]
+ },
+ "lat_cpu1": {
+  "tag": "cpu1",
+  "rafMs": 210.4,
+  "press": [
+   119.4,
+   76.3,
+   115.8,
+   74.3,
+   119.3
+  ],
+  "rel": [
+   {
+    "stopMs": 25.1,
+    "slide": 0,
+    "camMs": 1867,
+    "frames": 24
+   },
+   {
+    "stopMs": 226.4,
+    "slide": 0,
+    "camMs": 2230,
+    "frames": 22
+   },
+   {
+    "stopMs": 175.9,
+    "slide": 0,
+    "camMs": 1860,
+    "frames": 24
+   },
+   {
+    "stopMs": 78.6,
+    "slide": 0,
+    "camMs": 2070,
+    "frames": 22
+   },
+   {
+    "stopMs": 200.1,
+    "slide": 0,
+    "camMs": 2051,
+    "frames": 13
+   }
+  ]
+ },
+ "lat_cpu4": {
+  "tag": "cpu4",
+  "rafMs": 238.7,
+  "press": [
+   223.9,
+   211.4,
+   238.5,
+   199.3
+  ],
+  "rel": [
+   {
+    "stopMs": 65.2,
+    "slide": 0,
+    "camMs": 2337,
+    "frames": 19
+   },
+   {
+    "stopMs": 37.5,
+    "slide": 0,
+    "camMs": 1527,
+    "frames": 20
+   },
+   {
+    "stopMs": 284.1,
+    "slide": 0,
+    "camMs": 2355,
+    "frames": 20
+   },
+   {
+    "stopMs": 131.8,
+    "slide": 0,
+    "camMs": 2198,
+    "frames": 12
+   }
+  ]
+ },
+ "key_ko_W": 0.0,
+ "key_en_w": 0.782,
+ "key_ArrowUp": 0.782,
+ "key_blur_keepsWalking": 1.564,
+ "errs": []
+}

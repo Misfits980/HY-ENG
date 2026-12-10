@@ -1,0 +1,42 @@
+[
+ {
+  "longN": 9,
+  "longMs": 2018,
+  "maxLong": 796,
+  "at": {
+   "html": 0,
+   "main": 689,
+   "ready": 1052,
+   "three": 1122,
+   "libs": 1790,
+   "boot": 1790,
+   "art": 1881,
+   "done": 2808
+  },
+  "dcl": 2756,
+  "load": 4038,
+  "heapMB": 15.2,
+  "readyS": 4.19,
+  "errs": []
+ },
+ {
+  "longN": 11,
+  "longMs": 2263,
+  "maxLong": 750,
+  "at": {
+   "html": 0,
+   "main": 812,
+   "ready": 1043,
+   "three": 1084,
+   "libs": 1863,
+   "boot": 1864,
+   "art": 2076,
+   "done": 2962
+  },
+  "dcl": 2685,
+  "load": 4051,
+  "heapMB": 15.2,
+  "readyS": 4.25,
+  "errs": []
+ }
+]

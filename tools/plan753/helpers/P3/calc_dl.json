@@ -1,0 +1,135 @@
+{
+ "bytes": {
+  "old": 86,
+  "new": 97,
+  "new1": 94,
+  "zoneInt": 76,
+  "overhead_guess": 30
+ },
+ "same_place_15": [
+  {
+   "walk": 0.5,
+   "old_MB": 191.8,
+   "old_payloadOnly_MB": 142.2,
+   "new_MB": 118.3,
+   "new1_MB": 115.5,
+   "newZoneInt_sameCell_MB": 98.7
+  },
+  {
+   "walk": 0.7,
+   "old_MB": 256.0,
+   "old_payloadOnly_MB": 189.8,
+   "new_MB": 161.5,
+   "new1_MB": 157.7,
+   "newZoneInt_sameCell_MB": 134.8
+  },
+  {
+   "walk": 1.0,
+   "old_MB": 352.4,
+   "old_payloadOnly_MB": 261.2,
+   "new_MB": 226.3,
+   "new1_MB": 221.0,
+   "newZoneInt_sameCell_MB": 188.9
+  }
+ ],
+ "same_place_15_walk15perSec": 75.1,
+ "put_reply_body_MB_15kids_walk50": {
+  "old": 4.4,
+  "new_silent": 0.0
+ },
+ "poll_fallback_per_kid_MB_h_15": 6.5,
+ "record_bytes": 239,
+ "spread_15_voronoi": {
+  "recvShare_zones": 0.26,
+  "recvShare_zones_arcadePause": 0.225,
+  "writesPerSend": 1.13
+ },
+ "key_spot_zone": {
+  "plaza": [
+   "plaza",
+   [
+    "plaza"
+   ]
+  ],
+  "arcade": [
+   "park",
+   [
+    "park"
+   ]
+  ],
+  "home_w": [
+   "hoodW",
+   [
+    "hoodW"
+   ]
+  ],
+  "home_e": [
+   "hoodE",
+   [
+    "hoodE"
+   ]
+  ],
+  "lake": [
+   "lake",
+   [
+    "lake"
+   ]
+  ],
+  "farm": [
+   "farm",
+   [
+    "farm"
+   ]
+  ],
+  "market": [
+   "north",
+   [
+    "north",
+    "plaza"
+   ]
+  ],
+  "mine": [
+   "mine",
+   [
+    "mine"
+   ]
+  ],
+  "vil": [
+   "vil",
+   [
+    "vil"
+   ]
+  ]
+ },
+ "spread_15": {
+  "recvShare_singlePath": 1.0,
+  "recvShare_zones": 0.403,
+  "recvShare_zones_arcadePause": 0.352,
+  "writesPerSend": 1.7
+ },
+ "spread_15_MB_voronoi": {
+  "new_zones_arcadePause": 22.2
+ },
+ "spread_15_MB": {
+  "old_singlePath": 191.8,
+  "new_singlePath": 118.3,
+  "new_zones": 39.8,
+  "new_zones_arcadePause": 34.8
+ },
+ "spread_30": {
+  "recvShare_singlePath": 1.0,
+  "recvShare_zones": 0.382,
+  "recvShare_zones_arcadePause": 0.332,
+  "writesPerSend": 1.69
+ },
+ "spread_30_MB": {
+  "old_singlePath": 767.3,
+  "new_singlePath": 473.2,
+  "new_zones_arcadePause": 131.1
+ },
+ "day_guess_MB": {
+  "old": 315.0,
+  "new_zones": 57.0,
+  "new_singlePath": 194.0
+ }
+}

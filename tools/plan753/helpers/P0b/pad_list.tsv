@@ -1,0 +1,12 @@
+차례	묶음	위치	크기(짐작)	지우기 전에 볼 것
+1	🧸 패드 주인 자동(padAutoOwner) · 주인 표(PAD_OWN0 — 진짜 아이 이름 들어 있음: 보고·시험에 옮기지 말 것)	index.html:23636~23645 · 부르는 곳 31340 · /hy/pads 지우기 23588·23611	1.5KB	시험 own421(5곳)
+1	설정 「패드 주인」 단추(padList · padOwn · padNone · cloudPick 의 공용 막기)	index.html:30450~30453	3.4KB	설정 화면 시안 필요 없음(단추만 빠짐)
+2	My Town 공용 패드 칸 나누기 PAD(ns · skey · padSave · padDump · padPush · 당겨오기) · /hy/life/sv/<아이>	proto/house.html:715~752 · HY_DEVK 638~645(shared)	5.8KB	시험 fix732(PAD.ns·padPush) · 공용 패드 기기의 hyeng_proto_@<아이>_ 키(아이 기록) — 계정으로 옮겨졌는지 먼저(acct-sync)
+2	My Town 「누가 할까요?」(openWho · #hWho 단추)	proto/house.html:4736~4762 · proto/isle.js:1000(openWho(true))	4.3KB
+3	이름 고르기 창 KidPick(open · tchForm · newForm · addNew · 클릭 두 개)	index.html:24016~24070	9.3KB	⚠ 공용 패드 말고도 씀: 레이드 「누구?」 index.html:27147 · 보스 카드 [data-kidpick] 22230 · 24009~24010(tch·find) · 24291 · 시험지 25136~25137 · 가게 30595 · 설정 cloudPick 30450 · acct.js:594(잠금 감싸기) → 각각 계정 이름으로 바꾼 뒤
+4	Kid.shared() 42곳 → 늘 false 로 바꾼 뒤 가지 정리	index.html: 16198 16456 18041 18055 20369 20370 20374 21640 22364 23542 23613 23638 23651 23652 23663 23882 23885 23998 24028 24029 24062 24065 25110 25137 25333 25657 25907 25974 26052 26091 26096 26965 27080 27098 29045 29492 30243 30450 31245 31268 31275 31692 · acct.js 1곳 · house.html 1곳	약 8~12KB	Kid.k(base)=base+"@<아이>" (index.html Kid.k) — 공용 패드 저장 키가 「@아이」로 갈라져 있음 → 그 기록이 계정에 옮겨졌는지 먼저 · Kid.guest/ownerMode/owner/setOwner/confirm(「OO 맞아요?」)/padT 도 같이
+4	수업 보석 선물 Gift(공용 패드 → 아이)	index.html:23526~(const Gift · add 23528 · flush · recv) · /hy/gift	3~5KB	recv 는 계정 아이도 받음(v751 💎 몫) → 보내는 쪽(add)만 공용 패드
+5	공용 태그 #0001~#0005	server/Code.gs:79 TAG_PADS · :931 · :986 · Use 시트 pad 칸(233~293) · index.html:29469~29470 · 31239~31241(설명)	서버 · 화면 글 몇 줄	서버는 옛 기록 호환이라 맨 마지막 · gs_use654.js
+5	규칙 /hy/pads · /hy/life/sv	server/firebase-rules.json:168~173 · sv 159 근처	규칙 2칸	P7 보안 순서표(7-3)와 같이 닫기
+6	시험 정리	acct727 · audit_a_gram_pad_stars · audit_a_pad_resume_noask · audit_b_gram_pad_key · audit_b_pad_idle_reward · audit_b_pad_noname_boss · audit_b_owner_pad_rank_me · audit_b_title_daily_pad · audit_c_guest_nick_bind · audit_c_pad_other_shared · audit_c_pad_use_time · cup401 · dup365 · fix672 · fix699 · gl555 · hint481 · ko533 · own421 · pad356 · pad417 · qa337 · qa_d30 · race351 · raid407 · today667 · up552 · who476 · who477 · who478 · who732 · fix732 · roster751 · swreload · pad749(일부)	약 35개 파일	계정 시험(acct7xx · pad749 학원 패드)이 같은 자리를 덮는지 확인
+합계	index.html 약 35~45KB · house.html 약 12KB · 서버·규칙 조금 · 시험 35개 안팎(짐작)

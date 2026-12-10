@@ -1,0 +1,122 @@
+[
+ {
+  "file": "index.html",
+  "line": 16835,
+  "name": "_spikes",
+  "head": "},"
+ },
+ {
+  "file": "index.html",
+  "line": 19904,
+  "name": "_gx",
+  "head": "estMin, dayTick, townTick, townN, townK, week, gradeOf, isKid, relSense, xQ, xHas, storyFor, readDone, readQs, buildExam"
+ },
+ {
+  "file": "index.html",
+  "line": 19904,
+  "name": "_strict",
+  "head": "estMin, dayTick, townTick, townN, townK, week, gradeOf, isKid, relSense, xQ, xHas, storyFor, readDone, readQs, buildExam"
+ },
+ {
+  "file": "index.html",
+  "line": 19904,
+  "name": "_cz",
+  "head": "estMin, dayTick, townTick, townN, townK, week, gradeOf, isKid, relSense, xQ, xHas, storyFor, readDone, readQs, buildExam"
+ },
+ {
+  "file": "index.html",
+  "line": 19904,
+  "name": "_err",
+  "head": "estMin, dayTick, townTick, townN, townK, week, gradeOf, isKid, relSense, xQ, xHas, storyFor, readDone, readQs, buildExam"
+ },
+ {
+  "file": "index.html",
+  "line": 21482,
+  "name": "toDex",
+  "head": "return n ? '<div class=\"stDexAdd\">🏃 달리기에서 이 단어를 맞히면 📖 도감 카드가 모여요 <b>(새 카드 '+n+'장 기다리는 중)</b></div>' : ''; },"
+ },
+ {
+  "file": "index.html",
+  "line": 21483,
+  "name": "dexHtml",
+  "head": "toDex(){ let n=0, first=null; Object.keys(this.okW).forEach(en=>{ let k=false; try{ k=Dex.add(en,true) || Dex.open(en); "
+ },
+ {
+  "file": "index.html",
+  "line": 23151,
+  "name": "pageDone",
+  "head": "page(b,p){ return list(b).slice(p*PAGE,(p+1)*PAGE); },"
+ },
+ {
+  "file": "index.html",
+  "line": 23197,
+  "name": "lineDone",
+  "head": "line(a,i){ return a.words.slice(i*5,i*5+5); },"
+ },
+ {
+  "file": "index.html",
+  "line": 23205,
+  "name": "rowDone",
+  "head": "col(a,b,c){ return this.board(a,b).slice(0,5).map(L=>L[c]).filter(Boolean); },"
+ },
+ {
+  "file": "index.html",
+  "line": 23206,
+  "name": "colDone",
+  "head": "rowDone(a,b,r){ const L=this.line(a,b*5+r); return L.length>0 && L.every(w=>this.opened(w.en)); },"
+ },
+ {
+  "file": "index.html",
+  "line": 26878,
+  "name": "bossHtml",
+  "head": "screen(){ try{ Lob4.unlock(); }catch(e){} show(\"scRaid\"); $(\"scRaid\").className=\"screen on \"+(this.role===\"host\"?\"rdHost"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4901,
+  "name": "PADX",
+  "head": "window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy,"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4901,
+  "name": "yPaintK",
+  "head": "window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy,"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4901,
+  "name": "ySel",
+  "head": "window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy,"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4901,
+  "name": "yUpd",
+  "head": "window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy,"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4901,
+  "name": "setEditY",
+  "head": "window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy,"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4902,
+  "name": "setCrown",
+  "head": "sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mre"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 4902,
+  "name": "setAv",
+  "head": "sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mre"
+ },
+ {
+  "file": "proto/mg-sport.js",
+  "line": 452,
+  "name": "laneThrow",
+  "head": "lanes:LANES, SKILL, botAim, laneThrow:(i,x,vx,vz)=>throwLane(LANES[i],x,vx,vz), get rp(){ return BW.rp; }, get shk(){ re"
+ }
+]

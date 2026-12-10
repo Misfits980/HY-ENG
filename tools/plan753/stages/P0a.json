@@ -1,0 +1,508 @@
+{
+ "stage": "P0a",
+ "summary": "0-1 미러: 서비스 워커(sw.js)가 새 버전을 설치할 때와 저장본이 없을 때, 깃허브 페이지가 2.5초 안에 파일을 다 주지 못하면 jsDelivr(@v753 태그)에서도 받습니다. 내용 지문(HASH)이 맞는 쪽만 저장해서 틀린 파일은 들어갈 수 없습니다. 태그가 없거나 jsDelivr가 404·403을 주면 그 서비스 워커가 도는 동안 미러를 끄고 지금처럼 깃허브만 씁니다.\n큰 위험이 하나 있습니다. jsDelivr는 깃허브 저장소를 50MB까지만 받는데, 우리 저장소는 248MB(압축해도 122MB)입니다. 그래서 .gitattributes 에 tools·assets·audio·docs 를 빼라고(export-ignore) 적어야 합니다. 이렇게 하면 17.6MB(압축 6.3MB)가 됩니다. jsDelivr가 이 설정을 따르는지는 태그를 올린 뒤 사람이 주소 하나를 열어 확인해야 합니다(짐작).\n0-2 나누기: index.html(3,705KB · gzip 1,163KB)을 기계로 재서 덩어리 표를 만들었습니다. 단어 자료(WORD_BANK·COURSE·COURSE_KO·DEX)는 「같이 받는 파일」(js/words.js)로 옮깁니다. 관리 화면·시험지·문법 화면·수업 게임(레이드 포함)은 「필요할 때 받는 파일」(js/*.js·css/*.css)로 옮기고, 첫 화면 코드에는 작은 대역(stub)을 남겨 부르는 곳은 거의 고치지 않습니다.\n흉내로 잰 숫자: 위 덩어리만 옮기면 약 2.2MB·689KB, CSS까지 밖으로 옮기면 약 1.64MB·556KB입니다. 목표인 1.5MB·500KB 아래로 가려면 달리기의 함정·바위·문지기도 나중에 받아야 합니다(약 1.43MB·489KB, 위험 큼). 이것은 질문으로 올렸습니다.\n지금 첫 화면까지 걸리는 시간(CPU 4배 느리게, 2번 잼)은 4.19초·4.25초입니다.",
+ "now": [
+  {
+   "fact": "서비스 워커 버전 · 그림·발음 캐시 이름 고정 (ART·AUDIO)",
+   "where": "sw.js:3 VERSION=\"hyeng-v752\" · :6 ART · :8 AUDIO"
+  },
+  {
+   "fact": "CORE 15개(./ · index · three.min.js · guard·acct·acct-sync·chat·emoji-dom · lib 7개) · OPTIONAL = versus·html2canvas·data/*.json 12개·assets 그림. data/gcard·hsq·ppx·sva.json 은 목록에 없음(지문도 없음)",
+   "where": "sw.js:27-41 CORE · :42-95 OPTIONAL"
+  },
+  {
+   "fact": "설치 = CORE 는 same()(저장본 지문이 HASH 와 같으면 그대로 옮김) 아니면 c.addAll(fresh) 로 한꺼번에(하나라도 실패하면 설치 실패) · 「./」= index 복사 · OPTIONAL 은 하나씩 차례로 · 그림은 ART 캐시. 시간 제한이 없음",
+   "where": "sw.js:119-134 install · :110-118 same() · :99 fresh()(cache:no-cache)"
+  },
+  {
+   "fact": "HASH 블록은 swhash.py 가 씀 · HASH_FOR 가 VERSION 과 다르면 지문을 안 씀(전부 새로 받음)",
+   "where": "sw.js:104-107 · tools/swhash.py lists()(16-25: CORE·OPTIONAL 정규식) · compute()(33-44: assets·「./」 뺌) · block()(47-51) · main()(54-71, --check)"
+  },
+  {
+   "fact": "화면(HTML)·data/*.json 길: 저장본이 있으면 「다 받았는지」로 3초(자료 6초) 경주 → 늦으면 저장본 · 저장본이 없으면 받는 대로 바로 줌(스트리밍). 그림·스크립트는 저장본 먼저 · 없으면 받아 VERSION/ART 캐시에. cdn.jsdelivr.net 은 페이지 요청 필터에 이미 들어 있음",
+   "where": "sw.js:150-222 fetch · :163 isPage · :165-196 · :178 own() · :207-221 일반 길 · :158 다른 주소 필터"
+  },
+  {
+   "fact": "느린 서버 흉내: 경로마다 hdr·bps·stall·hang · _new 는 sw.js VERSION·HASH_FOR·index 지문을 바꾸고 index 끝에 표시를 붙임 · 한 서버(한 주소)뿐 · CORS 머리 없음 · .css 형식 없음",
+   "where": "tools/tests/slowsrv.py:1-47"
+  },
+  {
+   "fact": "load752 = ①끊김 안내·🔄·기록 ②three 안 옴 ③빛 번짐 하나 안 옴 ④SW 있음+느림/끊김 → 저장본 ⑤새 버전 = 안 바뀐 파일은 다시 안 받음 ⑥다시 켜기 반복 ⑦swhash --check · 브라우저는 죽은 프록시 + host-resolver-rules",
+   "where": "tools/tests/load752.py:56-57 · :71-148"
+  },
+  {
+   "fact": "켜기 지킴이(HY_BOOT): mark()로 html→main→ready→three→libs→boot→art→done 단계 · where() 가 어디서 멈췄는지 · 7초 안내 · 15초 🔄 다시 켜기 · 25초 「켜기 멈춤」 · 20초 넘게 켜지면 「느리게 켜짐」 · 90초 안에 4번 넘게 새로 켜지면 「다시 켜기 반복」",
+   "where": "index.html:7633-7666 (B.mark 7650 · where 7643 · tick 7653-7659 · HY_BOOT_K 7652)"
+  },
+  {
+   "fact": "3D 엔진·빛 번짐 부르기: three.min.js → 실패면 cdnjs · 빛 번짐 7개는 하나에 6초 넘으면 건너뜀",
+   "where": "index.html:7669-7694 (chain 7687 · afterThree 7689)"
+  },
+  {
+   "fact": "index.html 구조: 머리 1-42(guard.js·emoji-dom.js) · CSS 43-7147(827.4KB · gzip 191.9KB) · body HTML 7148-7632(32.7KB) · HY_BOOT 7633-7666 · 메인 스크립트 7695-32030(\"use strict\" · 2,835KB · gzip 957KB) · 끝에 acct-sync.js·acct.js·chat.js",
+   "where": "index.html:43 <style> · 7147 </style> · 7695 <script> · 32030 </script> · 32031-32033"
+  },
+  {
+   "fact": "단어 자료: WORD_BANK 7713-9000(123KB) + AUTO-WORDS push 9002-9004(77KB, sync.py 가 씀) · KO_ADD·koAdd·EMO_DROP·forEach 9008-9048 · COURSE·READING·PH_WORLDS·PHONICS 9169-9503 · COURSE_KO 는 Study 함수 안 18483(29.5KB, AUTO-KO 표시) · DEX_BASE·DEX_ALBUMS·DEX_ADD 22972-23104(AUTO-ALBUM 23060-23078). 이 자료는 메인 스크립트의 다른 이름을 쓰지 않음(기계로 확인) → 먼저 도는 파일로 옮겨도 됨",
+   "where": "index.html:7713 · 9001-9007 · 9008-9050 · 9169-9503 · 18482-18486 · 22972-23104"
+  },
+  {
+   "fact": "tools/words/sync.py 가 index.html 의 AUTO-WORDS·AUTO-KO·AUTO-ALBUM·COURSE 블록을 다시 씀(HTML 상수 15줄) · run_all 기본 검사가 sync.py --check 를 돌림",
+   "where": "tools/words/sync.py:15 · render()(29-70) · main()(72-85) · tools/tests/run_all.py:87-88"
+  },
+  {
+   "fact": "관리 화면(Admin)은 즉시 실행 함수(IIFE) 하나에 들어 있음(254.7KB). 밖에서 부르는 곳은 5줄이고 모두 try 로 감쌈. 공개 함수 = open·close·redraw·isOn·_srv·_pMsg·_tab·paintRaid. 들어가는 길 = 버전 글씨 2초 누르기(30529-30537) · 주소 ?admin(30538). 켤 때 도는 타이머는 없음",
+   "where": "index.html:29051-30542 · return 30539 · 밖 25486·25581(HyHW)·26560(Cls.back)·27310(Board)·29049(HyBoss.onChange)"
+  },
+  {
+   "fact": "시험지(Paper)는 24310-25094(Object.assign 포함 131.8KB). 부르는 곳: HyExam 선생님 칸 Paper.open(25217) · HyHW.slip(25526-25531, try 없이 Paper.lightBtn·printLabel·fit 등) · GramUI 가 Paper.gmMis(24939, 6줄짜리 순수 함수)를 씀(21886)",
+   "where": "index.html:24310-25094 · 25217 · 25526-25531 · 21886 · 24939"
+  },
+  {
+   "fact": "수업 게임 묶음 26104-29041(436KB): BossLive·Arena·RaidStage·Raid·RaidTut·TvCast·RaidJoin·freeRoom·Board·BoardTV·BoardPad·MiniG·MG·B3·FlagRun·RunRace·Battle. 첫 화면 코드가 이 안의 것을 바로 읽는 곳: Raid.esc(HTML 글자 바꾸기, 66줄) · Raid.role/Battle.role(HY_NETTAG 25636-25642 · safeNow 31994-31995 typeof) · 그리기 반복의 Board.o·B3.R·BoardPad.room(15373, try 없음) · RaidJoin.open(16244·22229·acct.js:591) · Board.setup(16248) · RunRace.frame/done(15424·18091) · WeekBoss.open(18170·22232·25956·25997)",
+   "where": "index.html:26104-29041 · Raid.esc 정의 26641 · 15373 · 25636-25642 · 31988-31999"
+  },
+  {
+   "fact": "주간 보스(WeekBoss 24081-24307)는 열리면 RaidStage·BossLive 를 씀. 첫 화면 배지(banner 24295)는 Raid.esc 와 HyBoss 만 씀. banner 는 show('scStart')(18169)·18202·setInterval(24306)에서 부름",
+   "where": "index.html:24081-24307 · 24295 · 24305-24307"
+  },
+  {
+   "fact": "문법·생활영어 화면 GramUI(21793-22034)·LifeUI(22081-22210)=55KB. 그런데 Daily 30 쪽이 GramUI 의 도구를 씀: GNote.card→GramUI.ruleCard(21775, try 뒤 대체 글) · Life.opts→GramUI.shuf(22050, try 없음) · GramUI.start(22216·25480) · GramUI.mode(25644)",
+   "where": "index.html:21775 · 21878 ruleCard · 21798 shuf · 22050 · 22213-22217 · 25480 · 25644"
+  },
+  {
+   "fact": "Daily 30(Study·StudyUI·StoryQ…) 482KB 는 밖에서 283줄이 바로 부름 → 이번에 나누기엔 위험이 너무 큼",
+   "where": "index.html:18423-21688 (분석 refs.py)"
+  },
+  {
+   "fact": "시험 공용 route: 깃허브 주소를 저장소 파일로 돌려주고 바깥 주소는 막음 → 새 js/·css/ 파일도 그대로 나감. 시험 284개가 boot() 를 쓰고 126개는 직접 goto 함. Admin 을 쓰는 시험 54개 · Battle 34개 · Paper 22개 · HyBoss 77개",
+   "where": "tools/tests/harness.py:23-34 route · 38-47 boot"
+  },
+  {
+   "fact": "이미 navigator.webdriver 로 시험 때만 다르게 하는 선례가 있음(교실 배틀 보물 상자)",
+   "where": "index.html:28610 Battle.CHEST"
+  },
+  {
+   "fact": "perf738 은 브라우저를 죽은 프록시 없이 띄움(BRIEF 규칙과 다름) · 첫 화면 = scStart.on 까지 걸린 초(readyS) · CPU 4배 느리게",
+   "where": "tools/tests/perf738.py:41 p.chromium.launch() · :47-49"
+  },
+  {
+   "fact": "run_all 기본 검사가 index.html 안 <script> 의 문법만 봄(node new Function). 새 js/*.js 는 검사 안 됨",
+   "where": "tools/tests/run_all.py:79-83 basic_checks"
+  },
+  {
+   "fact": "index.html 글을 직접 읽는 시험·도구: qa337(Admin 안 글자) · bd713(Firebase 경로를 소스에서 찾음 → 수업 묶음) · v6test(index.html 만 복사) · audit_a_vhear_son · fix706 · spread374 · town406 · swcache(GAME_VER) / 도구: words/sync.py · basic/build.py · basic/v6.py · wordcheck.py · pic_audit.py · gram_mid651.py · check_gram.py · talk/checkb.py",
+   "where": "tools/tests/qa337.py:95 · bd713.py:35 · v6test.py:21 · tools/*.py"
+  },
+  {
+   "fact": "서비스 워커를 node 로 가짜 self·caches·fetch 에 넣어 도는지 보는 시험이 있음 → 새 sw.js 코드도 이 가짜 환경에서 문법·흐름이 맞아야 함",
+   "where": "tools/tests/sw360.py:6-24"
+  }
+ ],
+ "steps": [
+  {
+   "id": "0-1a",
+   "title": "sw.js 미러(jsDelivr @태그) 받기 + 지문 확인",
+   "what": "① HASH 블록 안에 const TAG=\"v753\"(swhash 가 VERSION 에서 만듦)와 MIRROR=\"https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@\" 를 넣는다. MIRROR 도 swhash 칸 밖의 한 줄로 두어 시험이 바꿀 수 있게 한다.\n② 새 함수 6개.\n- ctype(r): 확장자로 형식을 고름. html=text/html;charset=utf-8 · js=application/javascript · json · css · webmanifest=application/manifest+json · png.\n- sha16(buf): SHA-256 앞 16자리.\n- mirrorOn(r): 미러를 써도 되는지. mirrorDead 아님 · TAG 있음 · HASH_FOR===VERSION · HASH[r] 있음 · crypto.subtle 있음.\n- fromMirror(r, signal): fetch(MIRROR+TAG+'/'+r, {mode:'cors', credentials:'omit', signal}) → 404·403 이면 mirrorDead=true 하고 null · 그 밖의 실패도 null · arrayBuffer 지문이 HASH[r] 와 다르면 null · 맞으면 new Response(buf, {status:200, headers:{'Content-Type':ctype(r), 'X-HY-From':'mirror'}}).\n- firstOk(list): 사파리 15 에서도 되게 Promise.any 대신 직접 만든 「먼저 성공한 것」.\n- pull(u, wait=2500): 깃허브는 new Request(u,{cache:'no-cache', signal:A}) 로 바로 시작하고 res.clone().arrayBuffer() 로 다 받을 때까지 기다림. 깃허브가 실패하거나 wait 가 지날 때까지 못 끝내면 fromMirror 시작. 먼저 다 받은 쪽(미러는 지문이 맞을 때만)을 돌려주고 진 쪽은 abort. 깃허브가 먼저 다 받으면 미러는 아예 안 부름.\n③ install: CORE 는 Promise.all(same(u)||pull(u)) 뒤 c.put. 하나라도 둘 다 실패하면 throw(지금처럼 설치 실패. 넣어 둔 것은 다음 설치 때 same() 로 다시 씀). index → 「./」 복사는 그대로. OPTIONAL 의 그림 아닌 것은 4개씩 같이 받고 실패는 건너뜀. 그림은 지금 그대로.\n④ fetch 길: 화면·자료에서 저장본이 있을 때는 바꾸지 않음(3초/6초 경주). 저장본이 없고 mirrorOn 이면 pull 경주로 받고, 미러가 이기면 text/html Response 로 새로 만들어 VERSION 캐시(./index.html·./)에 넣음. 미러가 안 되면 지금처럼 got 스트리밍. 일반 길(js·css)도 저장본이 없고 HASH 에 있으면 pull.\n⑤ LAZY 목록(설치는 안 하고 지문만): data/gcard·hsq·ppx·sva.json. 0-2 의 관리·시험지 파일도 여기 들어감.\n⑥ swhash.py: lists() 가 LAZY 도 읽음 · block() 이 TAG 도 씀 · --check 는 TAG==VERSION 번호까지 봄.\n⑦ 새 .gitattributes: tools/ assets/ audio/ docs/ export-ignore(jsDelivr 50MB 한도 때문).",
+   "files": [
+    "sw.js",
+    "tools/swhash.py",
+    ".gitattributes"
+   ],
+   "functions": [
+    "sw.js install 처리(119-134)",
+    "sw.js fetch 처리(150-222)",
+    "same()(110-118)",
+    "fresh()(99)",
+    "HASH 블록(104-107)",
+    "새: pull · fromMirror · mirrorOn · firstOk · sha16 · ctype · mirrorDead",
+    "swhash.py lists() · compute() · block() · main()"
+   ],
+   "tests_new": [
+    "tools/tests/mirror753.py (0-1b 에서 만듦)"
+   ],
+   "tests_extend": [
+    "tools/tests/sw360.py — node 가짜 환경에서 pull(): 깃허브가 먼저 끝나면 미러 0번 · 깃허브가 실패하면 바로 미러 · 미러 지문이 틀리면 안 씀 · 404 뒤 mirrorDead",
+    "tools/tests/load752.py ⑦ — swhash --check 가 TAG 까지 확인"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 220,
+   "split": "하위 에이전트 1명(sw.js·swhash·.gitattributes). sw.js 는 21KB 라 통째로 읽고 고쳐도 된다. 끝나면 0-1b 에이전트가 같은 가지에서 시험을 만든다(동시에 하지 말 것 — 같은 sw.js).",
+   "risks": "사파리 15: AbortSignal.timeout(사파리 16)·Promise.any 에 기대지 말 것(직접 만든 firstOk). crypto.subtle 은 https/localhost 에서만 됨 — 없으면 미러를 끔. c.addAll 이 「전부 아니면 하나도 안 넣기」였는데 하나씩 put 으로 바뀜 → 실패한 설치가 반쯤 찬 캐시를 남긴다(같은 이름이라 다음 설치 때 same() 으로 다시 써서 오히려 좋음. 하지만 activate 전에는 쓰이지 않는지 확인). 깃허브 응답은 지금처럼 지문을 보지 않고 받는다(지금 동작 그대로). 미러만 지문을 본다."
+  },
+  {
+   "id": "0-1b",
+   "title": "느린 서버 + 두 번째 서버(가짜 미러) 시험",
+   "what": "① slowsrv.py: 5번째 인자 --mirror(미러 모드)를 더한다.\n- 경로 gh/<아무거나>@<태그>/<rel> 을 저장소 파일로 돌려줌.\n- Access-Control-Allow-Origin:* 를 늘 붙임.\n- .html 은 text/plain 으로 줌(jsDelivr 흉내).\n- ctl: bad=1(내용 끝에 <!--bad-->) · all404=1(태그 없음) · hdr/bps/stall 그대로.\n- _new 가 있으면 깃허브 서버와 같은 표시를 붙임.\n- 깃허브 서버의 sw.js 는 ctl `_mirror` 값으로 MIRROR 줄을 늘 바꿔 줌 → 시험에서 진짜 jsDelivr 로 나가는 일 0. _new 에서는 TAG 도 v999 로 바꿈. .css 형식도 더함.\n② 새 mirror753.py(load752 처럼 죽은 프록시 + host-resolver-rules · HY_BOOT_K=0.25):\n- ⑧ SW 있음 · 새 버전 v999 · 깃허브 index.html 20KB/s · 미러 정상 → 12초 안에 hyeng-v999 캐시가 다 차고, index 끝이 <!--v999--> 이고, X-HY-From=mirror 이고, 미러 로그에 index.html 이 있음.\n- ⑨ 미러 bad · 깃허브 보통 → 새 캐시는 깃허브 것(X-HY-From 없음).\n- ⑩ 미러 all404 → 미러 요청은 한 번뿐 · 깃허브로 설치됨.\n- ⑪ SW 있음 · 캐시만 지움 · 깃허브 index stall · 미러 정상 → booted · document.contentType=='text/html' · 15초 안.\n- ⑫ HASH_FOR≠VERSION 흉내(sw.js 를 고쳐 줌) → 미러 요청 0번.\n③ load752 ⑤의 「안 바뀐 파일」 목록에 0-2 새 파일을 더할 자리를 남김.",
+   "files": [
+    "tools/tests/slowsrv.py",
+    "tools/tests/mirror753.py(새)",
+    "tools/tests/load752.py",
+    "tools/tests/run_all.py(FAST += mirror753)"
+   ],
+   "functions": [
+    "slowsrv H.do_GET",
+    "mirror753 main · until() · served()"
+   ],
+   "tests_new": [
+    "mirror753.py ⑧~⑫"
+   ],
+   "tests_extend": [
+    "load752.py(TAG·MIRROR 줄이 바뀌어도 ①~⑦ 그대로 통과)",
+    "sw360.py"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 200,
+   "split": "하위 에이전트 1명. 브라우저 시험은 한 번에 하나(CPU 4개를 다른 담당과 나눠 씀). mirror753 한 번에 3~4분으로 잡음.",
+   "risks": "두 서버는 주소(포트)가 달라 CORS 가 필요함 — 빠지면 SW fetch 가 opaque 가 되어 지문을 못 봄(그러면 미러를 안 쓰니 안전하지만 시험 ⑧이 실패). 진짜 jsDelivr 는 이 컴퓨터에서 못 열어 가짜 미러로만 확인됨 → 태그를 올린 뒤 사람이 확인(notes 참고). 흔들림 막기: 시간 기준은 넉넉히(12·15초)."
+  },
+  {
+   "id": "0-2a",
+   "title": "나누기 바탕: 옮기기 도구 · 필요할 때 받기(HYMOD) · 시험용 「다 미리 넣기」",
+   "what": "① tools/split753.py(한 번 쓰는 옮기기 도구, 기록으로 남김). 줄 번호 대신 「const Admin = (function(){」~「})();」 처럼 이름표로 시작·끝을 찾아 덩어리를 js/<묶음>.js 로 옮김.\n- 옮긴 파일 첫 줄은 \"use strict\".\n- 대역(stub)이 있는 이름만 const→var 로 바꿈(var 는 다른 스크립트에서 다시 선언해도 오류 없음).\n- CSS 는 cssmod 방식(그 묶음 JS 에만 나오는 class/id 로 된 규칙)으로 css/<묶음>.css 로 옮김.\n- 같은 도구를 다시 돌려도 결과가 같게. 다른 단계의 계획이 index.html 줄 번호를 쓰므로 이름표 방식이 중요함.\n② 메인 스크립트 맨 앞(7697 HY_BOOT.mark(\"main\") 바로 뒤)에 HYMOD 를 넣음.\n- need(k): deps 먼저 → fetch(f)(SW 저장본) → 지문을 HY_MODH[f] 와 비교 → 다르면 {cache:'reload'}로 한 번 더 → 그래도 다르면 「새 버전」 카드 · 실패는 0.7초·1.4초 쉬고 3번까지 → css 는 <style data-mod>, js 는 <script> 에 textContent + //# sourceURL=f 로 넣음 · done[k]=1.\n- card(k,e): 못 받음 카드. GUARD.report('mod', …) 로 err.html 에도 남김.\n- 0.4초 넘게 걸리면 「📦 준비 중」 작은 카드.\n- HY_MODH_FOR 가 GAME_VER 와 다르면 지문을 안 봄(swhash 깜빡했을 때 · swcache 시험이 GAME_VER 를 바꿀 때).\n③ 대역 자리: var 로 선언하고, 밖에서 바로 읽는 값(null·빈 함수)과 「받은 뒤 진짜를 다시 부르는」 함수만 둠. 예: open:()=>HYMOD.need('admin').then(()=>Admin.open()).\n④ 시험용 미리 넣기: 메인 스크립트 끝에서 navigator.webdriver && !window.HY_LAZY 이면 document.write 로 모듈 <link>·<script src> 를 원래 자리(acct-sync.js 앞)에 넣음 → 410개 시험이 지금처럼 Admin.open() 을 바로 부를 수 있음. 진짜 나중 받기 길은 HY_LAZY=1 시험으로만 봄.\n⑤ swhash.py: index.html 에 /* MODH:start */ const HY_MODH_FOR, HY_MODH={…} /* MODH:end */ 를 먼저 쓰고 그다음 sw.js HASH 를 계산(차례 중요) · --check 도 MODH 를 봄.\n⑥ tools/gamesrc.py: read() = index.html + js/*.js + css/*.css 를 이어 붙인 글.\n⑦ run_all 기본 검사에 더할 것: js/*.js 문법(node new Function) · swhash --check · tools/modcheck.py.\n⑧ tools/modcheck.py: 첫 화면 코드에서 「모듈 이름.멤버」를 모아 대역에 그 멤버가 있는지 봄. 없으면 실패 → 나중에 누가 새로 불러도 잡힘.",
+   "files": [
+    "tools/split753.py(새)",
+    "tools/gamesrc.py(새)",
+    "tools/modcheck.py(새)",
+    "tools/swhash.py",
+    "index.html(HYMOD·대역 자리·MODH 블록·끝의 미리 넣기)",
+    "tools/tests/run_all.py"
+   ],
+   "functions": [
+    "HYMOD.need · get · put · card · done",
+    "swhash.py main() 에 MODH 쓰기",
+    "run_all.py basic_checks()"
+   ],
+   "tests_new": [
+    "tools/tests/split753.py 뼈대(0-2f 에서 채움)"
+   ],
+   "tests_extend": [
+    "run_all.py 기본 검사(js 문법 · swhash --check · modcheck)"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 300,
+   "split": "하위 에이전트 1명(다음 단계 모두가 이 도구를 씀). index.html 을 Edit 로 크게 고치지 말고 파이썬으로만(3.8MB). 끝나면 FAST 의 가벼운 것 몇 개(admin395 · battletest · study3)로 미리 넣기가 지금과 같은지 확인.",
+   "risks": "script.textContent 로 넣은 코드는 오류 줄 번호가 sourceURL 로 보임(guard.js 기록 확인). document.write 는 파싱 중에만 됨 → 메인 스크립트 맨 끝 최상위에서만. 모듈이 중간에 오류가 나면 const 가 TDZ 로 남아 다시 넣을 수 없음 → 받기 실패(네트워크)만 다시 시도, 실행 오류는 카드만 보여 줌. MODH 를 index.html 에 쓰므로 swhash 를 한 번에 두 파일 고치는 순서(MODH → HASH)를 꼭 지킴."
+  },
+  {
+   "id": "0-2b",
+   "title": "단어 자료 → js/words.js (같이 받는 파일)",
+   "what": "① 옮길 것: 7713-9050(WORD_BANK·AUTO-WORDS·KO_ADD·koAdd·EMO_DROP·forEach) · 9169-9503(COURSE·COURSE.mv0/mv1/jl·Object.assign(COURSE)·READING·PH_WORLDS·PHONICS·PH_ORDER) · 18483 의 const COURSE_KO(Study 함수 밖, 맨 위로. 18485-18486 은 Study 에 남김) · 22972-23104(DEX_BASE·DEX_ALBUMS·DEX_ADD·AUTO-ALBUM).\n② 파일 맨 끝에 try{ HY_BOOT.mark('words') }catch(e){}.\n③ index.html: <head> 에 <link rel=preload as=script href=js/words.js> 를 넣고, 메인 <script> 바로 앞에 <script src=js/words.js onerror=\"window.HY_WORDS_BAD=1\"> 를 넣음.\n④ HY_BOOT where() 에 A.words==null → 「단어 파일(js/words.js)을 다 못 받음」 · HY_WORDS_BAD 면 바로 🔄 + 기록.\n⑤ sw.js CORE 에 ./js/words.js.\n⑥ 도구를 새 파일로: tools/words/sync.py(HTML → js/words.js, 겹침 검사는 gamesrc) · basic/build.py · basic/v6.py · wordcheck.py(--html 기본) · pic_audit.py · gram_mid651.py · check_gram.py · talk/checkb.py → gamesrc.read() 로 읽기.\n⑦ 시험: v6test 는 js/ 도 복사 · datacheck 등 소스를 읽는 시험 확인.",
+   "files": [
+    "js/words.js(새)",
+    "index.html",
+    "sw.js",
+    "tools/words/sync.py",
+    "tools/basic/build.py",
+    "tools/basic/v6.py",
+    "tools/wordcheck.py",
+    "tools/pic_audit.py",
+    "tools/gram_mid651.py",
+    "tools/check_gram.py",
+    "tools/talk/checkb.py",
+    "tools/tests/v6test.py"
+   ],
+   "functions": [
+    "HY_BOOT where()·tick()",
+    "Study 안 COURSE_KO 둘레(18482-18486)",
+    "sync.py render()·main()"
+   ],
+   "tests_new": [
+    "split753.py ①: js/words.js 가 안 오면 🔄 · 기록 「단어 파일」"
+   ],
+   "tests_extend": [
+    "load752.py: 새 경우 「js/words.js hang → 🔄·기록」 · ⑤ 안 바뀐 파일에 js/words.js",
+    "v6test.py",
+    "run_all basic(sync.py --check 가 words.js 를 봄)"
+   ],
+   "est_hours": 2,
+   "est_tokens_k": 200,
+   "split": "하위 에이전트 1명(0-2a 바로 뒤). 도구 8개는 같은 고침(gamesrc.read) → 한 사람이 끝까지.",
+   "risks": "words.js 가 첫 방문에 따로 한 번 더 받는 파일이 됨(깃허브 작은 요청도 10초 → 미리 받기(preload)로 index 와 같이 받게). 파일 순서가 바뀜(자료가 메인보다 먼저 돎) — 의존이 없음을 기계로 확인했지만 KO_ADD 를 쓰는 Study(18485)는 뒤에 돌아서 괜찮음. 사람이 단어를 손으로 고칠 곳이 바뀜 → README·sync.py 도움말 고치기."
+  },
+  {
+   "id": "0-2c",
+   "title": "관리 화면·시험지·문법 화면 → js/admin.js · js/paper.js · js/gramui.js (+css)",
+   "what": "① admin: Admin 29051-30542 + 선생님 도구 HyVc·HyChatT(25268-25327) · RosterMiss·StgPick(25409-25455) → js/admin.js + css/admin.css(약 55KB). deps=['cls','paper']. 버전 글씨 2초 누르기(30529-30537)와 ?admin(30538)은 첫 화면 코드로 옮겨 HYMOD.need('admin').then(()=>Admin.open()) 로. 대역 Admin={isOn:sessionStorage 'hyeng_admin_ok' 가 10분 안이면 true(지금 동작과 같게), open/_tab → 받고 다시 부름, close/redraw/paintRaid → 빈 함수}. 선생님 기기(Kid.teacher())는 첫 화면 8초 뒤 쉬는 틈에 미리 받기.\n② paper: 24308-25094 → js/paper.js + css/paper.css(27KB). Paper.gmMis(24939, 6줄)는 첫 화면 Gram.mis 로 옮기고 Paper.gmMis=Gram.mis. 대역 Paper={open → 받고 부름}. HyHW.slip(25526) 맨 앞에 if(!HYMOD.done.paper) return HYMOD.need('paper').then(()=>this.slip(id)).\n③ gramui: GramUI 21793-22034 · LifeUI 22081-22210 → js/gramui.js + css/gramui.css(22KB). 첫 화면에 남길 도구(Daily 30 이 씀): ruleCard·discCard·exRow·hl·E·plain·shuf → 새 GramCard 로 옮기고 GramUI 가 그것을 부름. 대역 GramUI={mode:null, key(){}, click → 받고 부름, start → 받고 부름, ruleCard:GramCard.ruleCard, shuf:GramCard.shuf} · LifeUI 도 같게.\n④ sw.js: admin·paper 는 LAZY(아이 기기는 설치 때 안 받음), gramui 는 OPTIONAL.",
+   "files": [
+    "js/admin.js(새)",
+    "css/admin.css(새)",
+    "js/paper.js(새)",
+    "css/paper.css(새)",
+    "js/gramui.js(새)",
+    "css/gramui.css(새)",
+    "index.html",
+    "sw.js",
+    "tools/tests/qa337.py",
+    "tools/tests/bd713.py"
+   ],
+   "functions": [
+    "Admin(IIFE)·return 30539",
+    "버전 글씨 길게 누르기 30529-30537",
+    "Paper.open·gmMis",
+    "HyHW.slip(25521-25531)",
+    "GramUI.ruleCard·shuf·start·click·key",
+    "GNote.card(21775)",
+    "Life.opts(22050)",
+    "_stClick(22211-22265)"
+   ],
+   "tests_new": [
+    "split753.py ②: HY_LAZY=1 → 처음엔 typeof Admin.open 이 대역 · 버전 글씨 2초 → js/admin.js·js/class.js·js/paper.js 를 받고 관리 화면이 뜸 · ③ js/admin.js 길을 한 번 끊으면 다시 받아 열림 · 3번 끊으면 카드+🔄 · ④ admin.js 내용을 바꿔 주면 「새 버전」 카드(코드는 안 돎)"
+   ],
+   "tests_extend": [
+    "qa337.py·bd713.py·town406.py·fix706.py·spread374.py·audit_a_vhear_son.py → gamesrc.read()",
+    "adm735·adm728·admin395·tour738(관리 탭 전부)은 미리 넣기로 그대로 + tour738 을 HY_LAZY=1 로 한 번",
+    "paper629·pp679·pp720·pdf674(시험지)",
+    "gram626·gram651·life626·life539(문법·생활)"
+   ],
+   "est_hours": 3.5,
+   "est_tokens_k": 350,
+   "split": "하위 에이전트 1명이 split753.py 로 셋을 차례로 옮긴다(index.html 을 둘이 같이 고치면 부딪힘). 옮긴 뒤 시험 확인은 2명이 나눠도 됨(관리 / 시험지·문법).",
+   "risks": "CSS 규칙 순서가 바뀜(모듈 CSS 가 핵심 CSS 뒤로) → 같은 세기의 규칙이면 이기는 쪽이 바뀔 수 있음 → 관리 6탭 × 390·820·1366 · 시험지 미리보기 · 문법 화면 사진을 전후로 비교. Admin 은 P1(관리 리뉴얼)에서 크게 고칠 곳 → 0-2 가 먼저 big753 에 합쳐져야 P1 이 js/admin.js 에서 일함. PIN 해시·시트 주소가 js/admin.js 로 옮겨 갈 뿐 공개 범위는 같음(보고에는 값을 적지 않음)."
+  },
+  {
+   "id": "0-2d",
+   "title": "수업 게임 묶음 → js/class.js (+css/class.css)",
+   "what": "① 옮길 것: 26104-29041(BossLive·Arena·RaidStage·BtRace·Cls·Lob4·Raid·RaidTut·TvCast·RaidJoin·freeRoom·Board·BoardTV·BoardPad·MiniG·MG·B3·FlagRun·RunRace·Battle·클릭 처리 26196·26629·27010·27068·27139·29035) + css/class.css(약 163KB). sw.js OPTIONAL.\n② 첫 화면에 새 hyEsc(t)를 넣음(Raid.esc 26641 과 똑같이). 대역 Raid={role:null, room:null, esc:hyEsc, now:()=>Date.now(), drawHost(){}, drawKid(){}} → Raid.esc 66곳은 고치지 않아도 됨.\n③ 대역 값: Battle={role:null, join·reopen·setChar → 받고 부름, chRow:()=>''} · Board={o:null, setup → 받고 부름} · BoardTV={cfg:null, room:null} · BoardPad={room:null} · B3={R:null} · RunRace={frame(){}, done(){}} · RaidJoin={open → 받고 부름} · BossLive={on:()=>false} · RaidStage·Cls·Lob4·TvCast·TvRoom·LiveRoom=빈 대역(modcheck 가 멤버를 맞춤).\n④ 주간 보스(WeekBoss)는 첫 화면에 남기고 open() 맨 앞에 if(!HYMOD.done.cls) return HYMOD.need('cls').then(()=>this.open(...arguments)). banner 는 그대로.\n⑤ 첫 화면에서 바로 읽는 곳은 대역 덕에 고칠 필요 없음: 15373 그리기 반복 · HY_NETTAG 25636-25642 · safeNow 31994-31995(typeof 그대로 됨).",
+   "files": [
+    "js/class.js(새)",
+    "css/class.css(새)",
+    "index.html",
+    "sw.js",
+    "acct.js(591 RaidJoin.open — 대역이라 고칠 필요 없음 · 확인만)"
+   ],
+   "functions": [
+    "Raid.esc→hyEsc",
+    "WeekBoss.open(24084)",
+    "loopBody 15373",
+    "HY_NETTAG(25636)",
+    "safeNow(31988)",
+    "menu 'join'(16244)·Board.setup(16248)·[data-raidjoin](22229)"
+   ],
+   "tests_new": [
+    "split753.py ⑤: HY_LAZY=1 → 메뉴 「수업 게임 들어가기」 → js/class.js 를 받고 RaidJoin 창 · ⑥ 주간 보스 배지 누르기 → 받은 뒤 보스 화면 · ⑦ 첫 화면 30초 동안 ReferenceError 0"
+   ],
+   "tests_extend": [
+    "battletest·raidtest·raid2test·classtest·board424·board428·board440·tv433·tv447·bt657·rdpad666·btpad665·bd668·bd713·cls656·cls738·lob738·flagtest·wbtest·weektest·boss392·raid392(미리 넣기로 그대로 통과)",
+    "perf738.py(HY_LAZY=1 로 재고 배틀·레이드 전에 await HYMOD.need('cls'))"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 400,
+   "split": "하위 에이전트 1명(옮기기·대역), 그 뒤 시험 확인 2명(레이드·배틀 / 보드·TV). 0-2c 가 끝난 뒤(같은 index.html).",
+   "risks": "수업 중 새 버전이 깔리면 옛 화면이 새 class.js 를 받을 수 있음 → MODH 지문으로 막고 「새 버전」 카드(아이가 🔄 한 번). 아이가 수업 게임에 들어갈 때 SW 저장본이 없으면(첫 방문) 받는 시간만큼 늦음 → 「⚔️ 수업 게임 준비 중」 카드. 레이드·배틀 기기 이름표(HY_NETTAG)는 대역으로 빈 값 → 기록에 빈칸이 생길 수 있음(받은 뒤엔 정상)."
+  },
+  {
+   "id": "0-2e",
+   "title": "남은 CSS → css/hy.css (같이 받는 파일)",
+   "what": "① 0-2c·0-2d 뒤 남은 핵심 CSS(약 560KB · gzip 약 134KB)를 css/hy.css 로 옮김. <head> 에 <link rel=stylesheet href=css/hy.css onerror=\"window.HY_CSS_BAD=1\">(guard.js·emoji-dom.js 바로 뒤) · <style> 자리는 비움.\n② HY_BOOT: HY_CSS_BAD 거나 getComputedStyle($('loading')).position!=='fixed' 이면 곧바로 🔄 + 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」.\n③ sw.js CORE 에 ./css/hy.css.\n④ 첫 화면이 그려지는 때는 지금과 같거나 빠름. 지금도 830KB CSS 가 HTML 맨 앞이라 다 받아야 로딩 화면이 뜨는데, 이제는 HTML 과 같이(병렬로) 받음.",
+   "files": [
+    "css/hy.css(새)",
+    "index.html",
+    "sw.js"
+   ],
+   "functions": [
+    "HY_BOOT where()·tick()"
+   ],
+   "tests_new": [
+    "split753.py ⑧: css/hy.css 404 → 🔄·기록 「모양 파일」"
+   ],
+   "tests_extend": [
+    "load752.py ⑤(안 바뀐 파일에 css/hy.css)",
+    "sw677.py(첫 화면 글꼴 링크가 막지 않음 — 새 link 와 같이)",
+    "screens·uitest·fixedscan·ipadtest(화면 사진 비교)"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 250,
+   "split": "하위 에이전트 1명. 화면 사진 비교는 tour738 전후(8가지 크기)로.",
+   "risks": "CSS 파일이 받다가 멈추면(끊김) 흰 화면 — 지금도 HTML 의 CSS 부분에서 끊기면 같음(load752 ①은 2MB 에서 끊음 → 숫자를 바꿔 CSS 파일 자체 hang 도 시험). 화면 사진에 작은 차이가 나면 규칙 순서부터 의심."
+  },
+  {
+   "id": "0-2f",
+   "title": "시험 · 전후 숫자 · FAST",
+   "what": "① split753.py 를 채움.\n- index.html 크기·gzip 출력(목표 비교).\n- HY_LAZY=1 경로 ①~⑧.\n- 모든 js/·css/ 가 sw.js 목록과 MODH 에 있음.\n- 모듈마다 「밖에서 부르는 이름 ⊂ 대역」(modcheck).\n② perf738.py: 브라우저를 죽은 프록시로 띄움(규칙) · HY_LAZY=1 init · admin/battle/raid 앞에 await HYMOD.need. readyS·longMs·main/ready 표시를 전후로(지금 4.19/4.25초).\n③ tour738 을 HY_LAZY=1 로 한 번 더(관리 탭 전부).\n④ FAST 전체: HY_WORKERS=2 HY_HEAVY=1 run_all.py + mirror753 + load752. 실패하면 혼자 다시.\n⑤ 첫 방문에 받는 양(index+words+css) · 새 버전 때 다시 받는 양(어느 파일이 바뀌었나)을 slowsrv 로그로 셈.",
+   "files": [
+    "tools/tests/split753.py",
+    "tools/tests/perf738.py",
+    "tools/tests/tour738.py(HY_LAZY 옵션)",
+    "tools/tests/run_all.py(FAST += split753, mirror753)"
+   ],
+   "functions": [
+    "perf738 main()",
+    "split753 main()"
+   ],
+   "tests_new": [
+    "split753.py"
+   ],
+   "tests_extend": [
+    "perf738.py",
+    "tour738.py",
+    "run_all.py FAST"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 250,
+   "split": "하위 에이전트 1명. FAST 전체는 다른 담당과 겹치지 않을 때 2~3시간 한 번.",
+   "risks": "미리 넣기(webdriver) 때문에 FAST 가 다 통과해도 진짜 나중 받기 길이 깨질 수 있음 → split753·tour738(HY_LAZY) 이 그 길을 지킴. 흔들림이 새로 보이면 「같이 돌 때만」으로 따로 적기."
+  },
+  {
+   "id": "0-2g",
+   "title": "(선택 · 질문 ④) 달리기 함정·바위·문지기 → js/run.js",
+   "what": "§9 함정 12052-14094 · §10 바위 14095-14378 · §BOSS 16602-17536(약 218KB)을 startGame() 때 받기.\n- startGame 맨 앞에 if(!HYMOD.done.run) return HYMOD.need('run').then(()=>startGame()).\n- 대역 Hazards={clear(){}, update(){}, list:[], _glowTex:null} · Boss·Chapter·TrapTip·Rocks 등은 modcheck 로 맞춤.\n- 첫 화면 문(Attract)이 함정 코드를 쓰는지 먼저 확인.\n- 이것까지 하면 약 1.43MB · gzip 약 489KB(흉내).",
+   "files": [
+    "js/run.js(새)",
+    "index.html",
+    "sw.js"
+   ],
+   "functions": [
+    "startGame(17560)",
+    "onResize(10539·10555 Hazards.clear)",
+    "loopBody(15371-15442)",
+    "spawnSet(11673)",
+    "judge(11921)",
+    "Attract(14760)"
+   ],
+   "tests_new": [
+    "split753.py ⑨: HY_LAZY=1 로 달리기 시작 → js/run.js 를 받고 판이 돎"
+   ],
+   "tests_extend": [
+    "runfix·shortrun·stagetest·bosstest·slimetest·zone371·gate370·tower 시험들 · runsweep(SLOW)"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 400,
+   "split": "하위 에이전트 1명. 0-2f 숫자를 본 뒤 질문 ④ 답에 따라.",
+   "risks": "달리기 코드는 그리기 반복·판정·첫 화면 연출과 얽혀 있음(Hazards 를 밖에서 54줄이 부름) → 대역이 빠진 멤버 하나로 첫 화면 오류가 남. 계획의 두 배가 넘으면 멈추고 숫자만 보고."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P0a-m1",
+   "title": "아이 화면: 「📦 준비 중」 카드와 「못 받음」 카드 (문법 화면·수업 게임을 처음 열 때)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "from harness import *; br=await p.chromium.launch(proxy={\"server\":\"http://127.0.0.1:9\",\"bypass\":\"127.0.0.1,localhost\"}); ctx=await br.new_context(viewport={\"width\":390,\"height\":844}, service_workers=\"block\"); pg=await ctx.new_page(); await boot(pg); await pg.evaluate(\"()=>{ try{ Voice.speak=()=>{}; }catch(e){} StudyUI.open(); }\"); await pg.wait_for_timeout(1500); await pg.screenshot(path='.../cur/P0a/m1_390.png') — 820x1180 도 같은 순서(Daily 30 길 화면이 바탕)",
+   "new_desc": "화면 가운데 위쪽, 바탕은 살짝 어둡게. 둥근 흰 카드(폭 300px · 패드 360px) 하나를 띄운다.\n① 준비 중(받는 데 0.4초 넘을 때만): 큰 📦 · 「문법 화면 준비 중…」 · 작은 글 「처음 한 번만 조금 걸려요」 · 점 세 개가 움직이는 막대. 단추는 없음.\n② 못 받음: 📡 · 「이 화면을 못 받았어요」 · 「인터넷을 확인하고 다시 눌러요」 · 단추 [🔄 다시](주황 · 48px 높이) [닫기](회색).\n③ 새 버전: ✨ · 「새 버전이 왔어요」 · 「한 번만 다시 켜 주세요」 · [🔄 다시 켜기].\n이름이 들어가는 칸이 있으면 별명 예시 「토토」."
+  },
+  {
+   "id": "P0a-m2",
+   "title": "선생님 관리 화면을 처음 열 때 「🔧 관리 화면 준비 중」과 「못 받음」",
+   "sizes": [
+    "1366x900",
+    "390x844"
+   ],
+   "current_how": "from harness import *; br=await p.chromium.launch(proxy={\"server\":\"http://127.0.0.1:9\",\"bypass\":\"127.0.0.1,localhost\"}); ctx=await br.new_context(viewport={\"width\":1366,\"height\":900}, service_workers=\"block\"); pg=await ctx.new_page(); await boot(pg); await pg.evaluate(\"()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); Admin.open(); Admin._tab('now'); }\"); await pg.wait_for_timeout(2500); await pg.screenshot(path='.../cur/P0a/m2_1366.png') — 390x844 도 같은 순서(perf738.py 55-56줄과 같음)",
+   "new_desc": "관리 창(#shAdmin)의 머리 줄(🔧 선생님 관리 · 선생님 전용 · ✕)은 지금처럼 바로 뜬다. 본문 자리에는 회색 뼈대 카드 3장(줄 무늬가 반짝이며 움직임)과 가운데 글 「🔧 관리 화면 준비 중… (이 기기에서 처음 한 번)」을 둔다.\n못 받으면 본문에 빨간 테두리 카드: 「📡 관리 화면 파일을 못 받았어요 · 학원 인터넷이 느릴 수 있어요」 [🔄 다시] · 작은 글 「js/admin.js · 3번 시도」.\n새 버전이면: 「✨ 새 버전(v753)이 왔어요 — 🔄 다시 켜기」."
+  },
+  {
+   "id": "P0a-m3",
+   "title": "아이 패드: 수업 게임 들어가기 창에서 「⚔️ 수업 게임 준비 중」",
+   "sizes": [
+    "820x1180",
+    "390x844"
+   ],
+   "current_how": "from harness import *; br=await p.chromium.launch(proxy={\"server\":\"http://127.0.0.1:9\",\"bypass\":\"127.0.0.1,localhost\"}); ctx=await br.new_context(viewport={\"width\":820,\"height\":1180}, service_workers=\"block\"); pg=await ctx.new_page(); await boot(pg); await pg.evaluate(\"()=>{ RaidJoin.open(); }\"); await pg.wait_for_timeout(800); await pg.screenshot(path='.../cur/P0a/m3_820.png')",
+   "new_desc": "지금의 입장 창(rdJoin) 모양을 그대로 쓰되, 번호 칸 대신 「⚔️ 수업 게임 준비 중…」 · 작은 글 「선생님 화면에 나온 번호는 잠깐 뒤에 넣어요」 · 움직이는 막대를 보여 준다. 다 받으면 바로 지금의 번호 칸이 나온다.\n못 받으면 m1 ②와 같은 카드: [🔄 다시] [닫기]."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "index.html 크기",
+   "how": "wc -c · wc -l · gzip -6/-9 -c | wc -c",
+   "result": "3,793,899바이트 · 32,035줄 · gzip -9 1,190,267B(약 1,163KB) · gzip -6 1,195,682B(깃허브 페이지에 가까운 값)"
+  },
+  {
+   "what": "index.html 덩어리 표(줄 범위 · KB · gzip KB)",
+   "how": "plan/P0a/regions.py → regions.txt (KB=1024 · 덩어리마다 따로 gzip -9)",
+   "result": "CSS 43-7147 827.4/191.9 · 머리+body+켜기 ~42/14 · WORD_BANK 7713-9000 123.1/34.8 · WORD_BANK push(AUTO) 9001-9007 77.5/22.1 · KO_ADD 등 9008-9168 15.5/7.3 · COURSE·READING·PH_WORLDS 9169-9503 54.7/25.6 · §6 SCENE 76.0/27.3 · §9 함정 12052-14094 136.9/41.0 · §11 플레이어·루프·소리·HUD 148.5/52.7 · §BOSS 16602-17536 66.1/22.6 · VS·gameOver·NEWS 76.5/28.6 · Study 18423-19912 228.9/86.0(COURSE_KO 29.5) · StudyUI 20147-21688 223.6/72.9 · 문법·생활 21689-22210 73.6/24.5 · DEX 22975-23104 48.5/18.1 · Dex·FB·Kid·HyBoss 130.7/44.6 · WeekBoss 31.2/11.5 · Paper 24308-25094 131.8/46.5 · HyExam 26.0/9.5 · 선생님·숙제·미션 25263-26103 116.9/40.4 · 레이드 묶음 26104-27167 150.5/53.6 · 수업판 27168-29041 285.4/97.9 · Admin 29051-30542 254.7/81.4 · 랭킹·온라인 87.5/29.9"
+  },
+  {
+   "what": "CSS 를 묶음별로 나누면",
+   "how": "plan/P0a/cssmod.py — 규칙의 class/id 가 그 묶음 JS 에만 나오면 그 묶음 것(body HTML·첫 화면 JS 에 나오면 핵심)",
+   "result": "관리 55KB · 수업(레이드 포함) 163KB · 시험지 27KB · 문법 화면 22KB · 핵심 약 492KB(규칙) + 주석·빈칸 약 68KB"
+  },
+  {
+   "what": "밖에서 바로 부르는 곳(대역이 필요한 곳)",
+   "how": "plan/P0a/refs.py groups.json·groups2.json (덩어리 밖 JS 7695-32030 에서 이름이 나오는 줄 · try/typeof 같이 셈)",
+   "result": "Admin 5줄(모두 try) · Paper 6(2줄 try 없음) · 문법 화면 15 · 선생님 도구 11 · 수업판만 50 · 레이드 묶음 158(그중 Raid.esc 66) · 주간 보스 8 · 함정 54 · 문지기 묶음 57 · Daily30 283(이번엔 안 나눔)"
+  },
+  {
+   "what": "나누기 흉내 — 남는 index.html",
+   "how": "plan/P0a/sim.py (저장소는 안 고침 · 줄 범위와 모듈 CSS 규칙을 빼고 크기·gzip -9 · 대역·HYMOD 몇 KB 는 안 셈)",
+   "result": "지금 3705/1163KB → 자료만 3365/1045 → +관리·시험지·문법·수업판 2383/745 → +레이드 2205/689(S2', 주간 보스는 남김) → +CSS 전부 밖 1645/556(S3'') → +달리기 함정·바위·문지기 1426/489(S4'). 참고: Daily30 까지 옮기는 경우 1543/484(CSS 안)"
+  },
+  {
+   "what": "JS 주석 몫(0-3 참고)",
+   "how": "plan/P0a/cmt.py·cmt2.py(간단한 토큰 읽기 · 어림)",
+   "result": "메인 JS 2,835KB 중 주석 약 427KB(15%) · 주석을 빼면 gzip 957→764KB(약 193KB 줄어듦) — 0-3 담당과 나눌 숫자"
+  },
+  {
+   "what": "저장소 크기(jsDelivr 50MB 한도)",
+   "how": "git ls-files | du -b 폴더별 · git archive --format=tar(.gz) HEAD (전체 / tools·assets·audio·docs 뺀 것)",
+   "result": "git 파일 14,687개 · 248.4MB(tools 173.8 · assets 47.7 · audio 10.2 · data 8.7 · index 3.6 · proto 2.1) · 전체 tar.gz 122.3MB → 한도를 넘음. tools/assets/audio/docs 를 빼면 파일 73개 · tar 17.6MB · tar.gz 6.3MB"
+  },
+  {
+   "what": "jsDelivr 제약(웹에서 찾음)",
+   "how": "WebSearch·WebFetch: https://raw.githubusercontent.com/jsdelivr/data.jsdelivr.com/HEAD/README.md · https://raw.githubusercontent.com/jsdelivr/jsdelivr/master/Terms%20of%20Use.md · https://github.com/jsdelivr/jsdelivr",
+   "result": "깃허브 패키지는 50MB 넘으면 지원 안 함(넘으면 403) · 한 파일 최대 크기·파일 수·패키지 크기 한도가 있음(숫자는 공개 안 됨 → 한 파일 20MB 쯤으로 짐작) · 저장소 파일 수는 권장 10,000(자주 받는 것) · 소프트 한도 100,000 · HTML 은 text/plain 으로 줌(그래서 우리가 text/html 로 새로 만듦) · CORS 는 Access-Control-Allow-Origin:*(짐작 · 널리 알려짐) · @태그 파일은 오래(사실상 영구) 저장하고, 태그를 옮겨도 옛것을 줄 수 있음(짐작 · 지문이 막아 줌) · export-ignore 를 따르는지는 확인 못 함(짐작: 깃허브 압축본을 받는다면 따름)"
+  },
+  {
+   "what": "첫 화면까지(perf738 의 start 만 · 지금 v752)",
+   "how": "plan/P0a/first753.py — perf738 과 같은 재기(CPU 4배 느리게 · harness route · 가짜 3D · 서비스 워커 막음)에 죽은 프록시를 더함 · 2번",
+   "result": "readyS 4.19초 / 4.25초 · 긴 작업 합 2,018 / 2,263ms(가장 긴 것 796 / 750ms) · HY_BOOT.at: main 689 / 812ms · ready 1,052 / 1,043ms · three 1,122 / 1,084 · done 2,808 / 2,962ms · JS 메모리 15.2MB · 오류 0 (결과 plan/P0a/first753_v752.json)"
+  }
+ ],
+ "questions": [
+  {
+   "q": "jsDelivr 50MB 한도 때문에 저장소에 .gitattributes 를 더해 tools/ assets/ audio/ docs/ 를 「압축본에서 빼기(export-ignore)」로 해도 될까요? (깃허브의 「ZIP 다운로드」에도 이 폴더가 빠집니다)",
+   "default": "넣음. 태그 v753 을 올린 뒤 사람이 https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@v753/sw.js 를 한 번 열어 200 이 나오는지 봄. 403 이면 미러는 저절로 꺼지고 깃허브만 씀",
+   "why": "저장소가 248MB(압축 122MB)라 그대로면 jsDelivr 가 403 을 줘서 미러가 전혀 동작하지 않음. 빼면 17.6MB"
+  },
+  {
+   "q": "export-ignore 를 해도 jsDelivr 가 403 을 주면, 게임 파일만 담은 작은 미러 저장소(예: HY-ENG-cdn)를 따로 둘까요?",
+   "default": "이번엔 안 함(미러가 꺼져도 지금과 같음) · 403 이 나오면 다음에 정함",
+   "why": "jsDelivr 가 압축본(export-ignore)을 쓰는지는 이 컴퓨터에서 확인할 수 없음(짐작)"
+  },
+  {
+   "q": "미러를 언제 시작할까요? 깃허브가 2.5초 안에 다 못 주면 / 처음부터 둘 다",
+   "default": "2.5초(깃허브가 빠르면 미러는 안 부름)",
+   "why": "처음부터 둘 다 받으면 학원 와이파이 데이터가 두 배가 됨"
+  },
+  {
+   "q": "index.html 1.5MB·gzip 500KB 목표: 기본 단계(자료·관리·시험지·문법·수업 게임·CSS 밖으로)까지 하면 약 1.64MB·556KB입니다. 목표 아래로 가려면 달리기의 함정·바위·문지기도 나중에 받아야 합니다(약 1.43MB·489KB · 위험 큼). 어디까지 할까요?",
+   "default": "기본 단계 + 0-3 정리 뒤 숫자를 재 보고, 그래도 넘으면 0-2g(달리기)를 시도. 시험 실패가 늘거나 계획의 두 배가 넘으면 되돌리고 숫자만 보고",
+   "why": "달리기 코드는 그리기 반복·판정과 얽혀 있어 대역이 하나만 빠져도 첫 화면 오류가 남"
+  },
+  {
+   "q": "핵심 CSS(약 560KB)를 css/hy.css 로 빼도 될까요?",
+   "default": "뺌(HTML 과 같이 받아 첫 화면이 그려지는 때는 지금과 같거나 빠름 · 안 오면 🔄·기록)",
+   "why": "지금도 CSS 830KB 를 HTML 맨 앞에서 다 받아야 로딩 화면이 뜸. 파일로 빼면 버전이 바뀌어도 CSS 가 그대로면 다시 안 받음"
+  },
+  {
+   "q": "관리 화면·시험지 파일을 아이 기기도 미리 받아 둘까요? (서비스 워커 OPTIONAL) 아니면 선생님이 열 때만 받을까요? (LAZY)",
+   "default": "관리·시험지 = 열 때만(LAZY · 선생님 기기는 첫 화면 8초 뒤 미리) · 수업 게임·문법 화면 = 미리(OPTIONAL)",
+   "why": "관리 화면은 P1 에서 버전마다 바뀌어 아이 패드 수십 대가 매번 약 81KB(gzip)를 다시 받게 됨"
+  },
+  {
+   "q": "시험은 기본으로 「모듈 다 미리 넣기」(navigator.webdriver 일 때)로 돌리고, 진짜 나중 받기 길은 split753·tour738(HY_LAZY=1)로만 볼까요?",
+   "default": "예(시험 410개를 안 고쳐도 됨 · Battle.CHEST 와 같은 방식)",
+   "why": "Admin.open() 다음 줄에서 바로 Admin._tab() 을 부르는 시험이 많음(Admin 54개 · Battle 34개 · Paper 22개)"
+  },
+  {
+   "q": "perf738.py 가 죽은 프록시 없이 브라우저를 띄웁니다(규칙과 다름). 0-2f 에서 고쳐도 될까요?",
+   "default": "고침(route 가 바깥을 막고 있어 숫자는 그대로)",
+   "why": "BRIEF 의 「Playwright 는 반드시 죽은 프록시」 규칙"
+  }
+ ],
+ "rule_risks": [
+  "진짜 jsDelivr 는 이 컴퓨터에서 못 엶 → 모든 시험은 로컬 가짜 미러(slowsrv --mirror)로만. 시험에서 SW 가 진짜 cdn.jsdelivr.net 으로 나가지 않게 slowsrv 가 sw.js 의 MIRROR 줄을 늘 로컬 주소로 바꿔 주고, 브라우저는 죽은 프록시와 host-resolver-rules 로 띄운다",
+  "git 태그 v753 을 올리는 것은 사람이 함(P7 ④ · main 보다 먼저 · 옮기지 않기). 에이전트는 태그를 만들지도 push 하지도 않음. .gitattributes 는 저장소 파일이라 고쳐도 되지만 ZIP 다운로드에 영향이 있어 질문으로 올림",
+  "perf738.py:41 이 죽은 프록시 없이 브라우저를 띄움 → 그대로 돌리면 규칙 위반. 이번 측정은 따로 만든 first753.py(죽은 프록시)로 함 · 0-2f 에서 perf738 을 고침",
+  "사파리 15: 새 sw.js·HYMOD 는 Promise.any·AbortSignal.timeout·structuredClone·Array.at 을 쓰지 않음(직접 만든 firstOk · setTimeout+abort) · 새 CSS(로딩·못 받음 카드)는 :has()·color-mix() 를 쓰지 않음 · crypto.subtle 은 https/localhost 에서만 → 없으면 지문을 안 보고 미러를 끔",
+  "아이 화면 글: 「준비 중」·「못 받았어요」·「새 버전이 왔어요」 카드는 받기가 늦거나 실패할 때만 뜸(매일 뜨는 공지 창 아님) · 「생일」 같은 금지 글자 없음",
+  "옮기는 코드(Admin 의 PIN 해시·시트 주소 · PAD_OWN0 같은 주석의 아이 이름)는 새 파일로 그대로 옮겨질 뿐. 보고·시안·시험 출력에는 값이나 실명을 적지 않음(별명만)",
+  "CSS 규칙 순서가 바뀌어 화면이 달라질 수 있음 → tour738 8가지 크기 전후 사진 비교. 시안에 없던 큰 화면 변경이 나오면 멈추고 묻기",
+  "다른 단계(P1 관리 리뉴얼 · P2 버그 · P0b 정리 등)의 계획은 index.html 줄 번호 기준임 → 0-2 뒤에는 js/admin.js · js/class.js 등으로 옮겨 감(이름으로 다시 찾기)",
+  "git: 계획 단계에서 커밋·push·stash 없음 · 저장소 파일은 하나도 고치지 않음(git status 깨끗함을 확인)"
+ ],
+ "notes_for_lead": "계획 메모·측정 스크립트와 결과는 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P0a/ 에 있습니다.\n- regions.py·regions.txt: 덩어리 표\n- sim.py·sim_all.txt: 나누기 흉내\n- cssmod.py: CSS 를 묶음별로 나누기\n- refs.py: 밖에서 부르는 곳 세기\n- cmt2.py: 주석 몫\n- first753.py·first753_v752.json: 첫 화면까지 시간(지금 4.19/4.25초)\n\n꼭 알아야 할 것 다섯 가지:\n① jsDelivr 50MB 한도. 저장소가 248MB(압축 122MB)라 .gitattributes(export-ignore)가 없으면 미러가 전혀 동작하지 않습니다. 태그 커밋에 .gitattributes 가 들어 있어야 합니다. 올린 뒤 https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@v753/sw.js 가 200 인지 사람이 확인합니다(403 이면 SW 가 미러를 저절로 끄니 해는 없음).\n② 미러가 돕는 곳은 「SW 가 있는 기기의 새 버전 설치」와 「저장본이 빠진 파일」입니다. 서비스 워커가 없는 첫 방문은 지시서대로 그대로입니다.\n③ 0-2 는 0-1 뒤에 합니다. 둘 다 sw.js·swhash.py 를 고치고, 0-2 는 swhash 가 index.html 에 MODH 를 먼저 쓰고 그다음 sw.js HASH 를 쓰는 차례를 더합니다.\n④ 0-2 를 big753 에 합친 뒤에는 관리 화면 코드가 js/admin.js, 수업 게임이 js/class.js, 단어 자료가 js/words.js 에 있습니다. P1(관리 리뉴얼)·P2·P4 담당은 줄 번호가 아니라 이름으로 찾아야 하고, tools/words/sync.py 같은 단어 도구는 js/words.js 를 씁니다.\n⑤ 0-3(P0b 정리)과 숫자가 겹칩니다. JS 주석이 약 427KB(gzip 약 193KB)라, 정리에서 주석 덩어리를 얼마나 빼느냐에 따라 1.5MB 목표에 닿는지가 달라집니다.\n\n대역(stub) 방식은 첫 화면 코드에 var 로 대역을 두고, 모듈 파일이 같은 이름을 var 로 다시 선언해 바꿔 끼우는 것입니다. 이 덕분에 부르는 곳(Raid.esc 66곳 등)을 거의 안 고치고, typeof 검사(safeNow)도 그대로 됩니다. 시험은 navigator.webdriver 일 때 모듈을 미리 넣는 방식이라 410개 시험을 고치지 않아도 됩니다(Battle.CHEST 선례). 대신 진짜 나중 받기 길은 split753·tour738(HY_LAZY=1)만 지키므로, FAST 통과만 보고 끝내면 안 됩니다.\n\n예상 합계(0-2g 제외): 하위 에이전트 약 22시간(FAST 전체 2~3시간 포함) · 약 2,170K 토큰. 0-2g 를 하면 +4시간 · +400K 입니다."
+}

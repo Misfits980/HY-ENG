@@ -1,0 +1,471 @@
+{
+ "stage": "P0b",
+ "summary": "0-3(안 쓰는 코드)과 0-4(My Town 가볍게)의 계획이에요. 저장소는 한 글자도 고치지 않았고, 표·측정 스크립트·결과는 plan/P0b/ 폴더에만 두었어요.\n0-3: 표를 만들어 보니 「확실히 안 쓰는 것」은 생각보다 적어요. 저택 탈출 이름 2곳, sw.js 목록의 안 쓰는 그림 11개(약 274KB), 옛 섬 v4(?v5=0 · 약 12~15KB), 안 부르는 함수·메서드 약 4.5KB, 안 쓰는 CSS 후보(38KB 중 확인되는 만큼)예요. 지워도 index.html 은 20~40KB(1% 안팎)만 줄어요. 큰 크기 줄이기는 0-2(나누기)에서 해야 해요.\n예전 공용 패드 묶음은 지우지 않아요. 위치 목록과 6단계 지울 순서만 적었어요. 다 지우면 index.html 은 약 35~45KB, house.html 은 약 12KB, 시험은 35개 안팎이 줄 거예요(짐작).\n0-4: 바꿀 일은 넷이에요. ① 옛 기기(가볍게 2단계 이상)에서 친구와 섬 위의 나를 낮은 도형으로 그리고, 6칸 넘게 먼 친구는 테두리를 빼요. ② go() 한 곳에서 지금 없는 곳을 장면에서 떼어요. ③ 가림 검사와 이름표는 아무것도 안 움직이면 건너뛰어요(0.5초·1초마다는 무조건 함). ④ 오락실 파일(643KB)은 오락실에 들어갈 때 받고, 섬이 뜬 뒤 쉬는 틈에 미리 받아요. 받기에 실패하면 「다시」 카드가 나와요. ?lite=0 이면 모두 꺼져요.\n옛 아이패드 흉내로 지금 숫자를 쟀어요. 친구 10명이면 그리기 107→233번, 삼각형 19만→37만 개, 한 프레임 JS 32→42ms예요. 페이지 안에서 바꿔 본 시험에서는 친구 삼각형 −63%, 가림·이름표 시간 −66%, 받는 JS −30%가 나왔어요. 장면 떼기는 들쭉날쭉해서 세 번씩 다시 재고 정해요.",
+ "now": [
+  {
+   "fact": "마을·섬 친구(VLN)는 0.25초마다 위치를 쓰고 가까운 20명을 그림(2단계 10명 · 3단계 6명). 친구 모습은 보통 도형 buildAvatar 로 만들고, 낮은 도형(buildAvatarLo)은 쓰지 않음",
+   "where": "proto/house.html:2838 VLN · 2867 vlSend · 2870 vlTick · 2872 near.slice(PLV()) · 2875 buildAvatar · 2880 lerp"
+  },
+  {
+   "fact": "낮은 도형 스위치가 이미 있음: GEO_LO 가 켜진 동안 rbox·cyl·sph 조각 수를 줄임(삼각형 약 ⅓). 쓰는 곳은 컬러팡 옛 기기(mg-card.js:113) 하나뿐",
+   "where": "proto/house.html:832~835 GEO_LO·buildAvatarLo · 836 rbox · 851 cyl · 852 sph"
+  },
+  {
+   "fact": "아바타 테두리 = 뒤집은 껍데기 조각(tp(...,ol) → userData.ol). avBake 로 합친 뒤에도 합친 조각에 userData.ol=true 가 남음. 화면 전체 테두리(TOON.edge)는 1단계부터 이미 꺼짐",
+   "where": "proto/house.html:1998 tp() · 2079 ol 그림자 끔 · 2091~2109 avBake(mm.userData.ol) · 795 TOON.edge · 4875 perfApply"
+  },
+  {
+   "fact": "내 아바타는 makeHero() 하나에서 만듦(옷 바꾸기 openAv/closeAv 때 다시 만듦). 섬에 들어가고 나가는(go) 때는 다시 만들지 않음. 사진관은 자기 아바타를 따로 보통 도형으로 만듦",
+   "where": "proto/house.html:2997 makeHero · 3000 buildAvatar(av) · 4224~4228 openAv/closeAv · proto/town-fac.js:389 openPhoto · 402 buildAvatar"
+  },
+  {
+   "fact": "가볍게 단계 = GUARD.lv(0~3 · localStorage hyeng_perf_lv · 3초 평균 40ms 넘으면 한 단계 올림). 옛 아이패드(사파리 15 이하 OLDDEV)는 처음부터 2단계. ?perf=0 이면 0단계",
+   "where": "guard.js:120~131 · proto/house.html:760 PLV · 763 OLDDEV · 764 PERF_FLOOR · 709 LOW"
+  },
+  {
+   "fact": "go()는 장소를 바꿀 때 visible 만 끔(roomG·yardG·villageG·mineG·towerG·ISLE.G). 장면에서는 떼지 않아서, 그릴 때마다 숨은 묶음까지 행렬 계산을 함(섬에 있을 때 1,673개)",
+   "where": "proto/house.html:4139 go() · 4143 [...].forEach(g=>g.visible=g===place.g) · 882·1357·2151·2209·2260 scene.add · proto/isle.js:14 ISLE.G"
+  },
+  {
+   "fact": "visible 을 '지금 여기인지'로 보는 코드가 있음 → 떼더라도 visible 은 그대로 맞춰야 함",
+   "where": "proto/house.html:1348 roomTick(!roomG.visible) · 3544 라디오 · 4565 updOcclude(!g.visible) · proto/isle-vil.js:182 · proto/isle-guest.js:71"
+  },
+  {
+   "fact": "TOON.scan 은 30프레임마다 scene 전체를 훑어 새 재질을 툰으로 바꿈 → 뗐던 묶음을 다시 붙이면 첫 0.5초는 툰이 아닐 수 있음(붙일 때 TOON.scan(g) 필요)",
+   "where": "proto/house.html:4821 근처 T.draw(++T.n%30===1 → T.scan()) · T.scan(root)"
+  },
+  {
+   "fact": "가림 검사는 0.1초마다 나·말 거는 NPC 쪽 광선 2~3개를 쏨(섬은 격자 OCC). 이름표(updLabels)는 그린 프레임마다 모든 이름표를 화면 좌표로 바꾸고 겹침을 계산. 둘 다 아무것도 안 움직여도 돎",
+   "where": "proto/house.html:4527 occRc·occT · 4531 OCC · 4565~4573 updOcclude · 4611 LBL · 4613 drawLabels · 4620~4640 updLabels · 4878 loopBody(4885 vlTick · TOON.draw 뒤 updLabels)"
+  },
+  {
+   "fact": "오락실 9개 파일(mg-ui·arena·grid·card-art·card·draw·fruit·c4·sport = 642,922B)을 house.html 이 처음부터 <script> 로 모두 받음. 게임은 MG.reg 로 붙음",
+   "where": "proto/house.html:4921~4930 · proto/mg-core.js:15 reg · 각 파일 끝 MG.reg(mg-arena.js:1139 · mg-grid.js:476 · mg-card.js:570 · mg-draw.js:595 · mg-fruit.js:233 · mg-c4.js:278 · mg-sport.js:454)"
+  },
+  {
+   "fact": "섬이 게임 집을 지을 때와 이름표를 붙일 때 GM[k](게임 코드)가 있어야 함 → 나중에 받으려면 mg-core 에 이름·아이콘 표(META)가 있어야 함. 들어가기 = lobby(k) → enter(k)",
+   "where": "proto/mg-core.js:216 GATES · 221 build(GM[g.k]) · 302 labels(d.ic·d.nm) · 196 lobby · 146 enter · 454 내보내기 · proto/isle.js:913 MG.build · 1098 MG.labels · proto/house.html:3599 HY_NETTAG(MG.GM[k].nm)"
+  },
+  {
+   "fact": "게임 파일은 모두 (function(){…})() 로 싸여 있어 받는 차례만 맞추면 됨: mg-ui(window.PUI)가 먼저, 컬러팡은 mg-card-art(window.CPA)가 먼저. PUI 는 오락실 게임만 씀(SHOPUI 와 다름)",
+   "where": "proto/mg-ui.js:8·194 · proto/mg-card-art.js(window.CPA) · proto/mg-arena.js:7"
+  },
+  {
+   "fact": "FAST 시험 36개가 MG.GM·MG.enter·MG.lobby·PUI·CPA·CPF 를 페이지가 켜지자마자 바로 씀 → 나중에 받기를 하면 시험 쪽 대비가 필요함",
+   "where": "tools/tests: arc718 arena598 arena599 arena730 arena731 arena747c arena750 bowl638 bowl729 bowl731 bowlco731 c4637 card634 cook747 cp740 draw635 dw719 dw740 fix732 fix732b fix741 fruit636 grid594 grid595 grid736 house404 house409 life539 mg590 mgnet714 nm721 shopin572 shopui584 town544 town684 ui687"
+  },
+  {
+   "fact": "mtperf.py 는 죽은 프록시 없이 브라우저를 띄움(지킬 것과 부딪힘). TOON 은 const 라 window.TOON 으로 감싸지 않아 'TOON.draw(그리기)' 시간이 잡히지 않음. 친구 넣기 기능도 없음. perf738·tour738·lite714 도 프록시 없음",
+   "where": "tools/tests/mtperf.py:62 launch · WRAP wrapO(window.TOON,…) · tools/tests/perf738.py:41 · tour738.py:40 · lite714.py:26"
+  },
+  {
+   "fact": "옛 아이패드 흉내 lite714 는 아바타 그림·그리기 수를 확인함 → 섬 위 낮은 도형 나를 넣으면 기대값을 다시 봐야 함",
+   "where": "tools/tests/lite714.py:53(섬 그리기 140 아래) · 74(나 30번 이하) · 80~96(아바타 합침·그림 같음)"
+  },
+  {
+   "fact": "하늘 타워 친구(TWN)도 같은 buildAvatar 로 그림(이번 범위 밖 · 한 줄로 같이 바꿀 수 있음)",
+   "where": "proto/house.html:2783 TWN · 2810 buildAvatar"
+  },
+  {
+   "fact": "저택 탈출 코드는 v738 에 이미 빠졌음. 남은 것은 Use 이름표 NM.esc 와 주석 한 줄. 시트 칸 「저택 탈출(분)」은 옛 기록용",
+   "where": "index.html:28606 · 25633 · 26560 · server/Code.gs:219 · tools/tests/gs_use654.js:34"
+  },
+  {
+   "fact": "옛 섬 v4 는 ?v5=0(기기에 기억)으로만 켜짐. ISLE_MAP 은 window.ISLE_MAP5 가 있으면 그것을 씀. 옛 섬에서만 도는 FAST 시험 3개(farm580·yguide586·polish576) + yqa580. 친구 방 경로 /hy/day/il",
+   "where": "proto/isle-map5.js:9~13 · proto/isle-map.js:4 · tools/tests/run_all.py:47·52 V4_ONLY · harness.py:29~30 HY_V4 · proto/house.html:2839 vlNetPath · 1376 PLOTV5"
+  },
+  {
+   "fact": "sw.js OPTIONAL 에 있는데 부르는 곳이 없는 그림 11개(동적 이름까지 확인): rv-chest 3 · sign-day 3 · ic-target · ic-sleep · stone-g1 · stone-y1 · world-ice",
+   "where": "sw.js:58~61 · 64 · 79 · index.html:7700 AP() · 19913~19914 IC_EMO/ic() · 4714~4730 stone CSS"
+  },
+  {
+   "fact": "Kenney 모델 suburb·food·holiday·blasterx(약 2.65MB)는 저장소에만 있음. sw 목록에 없고 KK.load 도 안 함 → 아이 기기 영향 0",
+   "where": "assets/town/kk · tools/kk/README.md:8~11 · KK.load: proto/isle.js:1002 · house.html:876·4794·4814·4856·4866 · mg-arena.js:392"
+  },
+  {
+   "fact": "예전 공용 패드 묶음 위치(지우지 않음)",
+   "where": "index.html:23418 Kid(shared 23423) · 23526 Gift · 23636~23645 PAD_OWN0·padAutoOwner · 24016~24070 KidPick · 30450~30453 설정 패드 주인 · 31340 · Kid.shared() 42곳 · proto/house.html:638 HY_DEVK · 715~752 PAD·padPush · 4736~4762 openWho · proto/isle.js:1000 · server/Code.gs:79 TAG_PADS · firebase-rules.json:168 pads"
+  },
+  {
+   "fact": "rpg.html(254KB 「수정 왕국 모험 시험판」)은 어디에서도 링크가 없음. 🎤 따라 말하기(Speak · v650)는 지금도 새 단어 카드에 보임(사용자 원칙과 부딪힘)",
+   "where": "rpg.html · index.html:19916 Speak · 20774 · 21149~21150"
+  },
+  {
+   "fact": "주석은 고루 퍼져 있음: /* */ 약 403KB + // 약 90KB. 1.2KB 넘는 덩어리는 7개(9.8KB)뿐 → 손으로 지울 큰 덩어리가 없음",
+   "where": "index.html 전체(재기: plan/P0b 에서 정규식으로)"
+  }
+ ],
+ "steps": [
+  {
+   "id": "P0b-1",
+   "title": "0-3 안 쓰는 코드 표 확정 (지우기 전)",
+   "what": "plan/P0b 의 dead_scan.py · dead_methods.py · css_scan.py · sw_assets.py 를 tools/deadscan753.py 하나로 합쳐 저장소에 넣어요(읽기만 하는 도구). 동적 이름 걸러내기를 더해요: CSS 'sk-'·'lv-'·'ar-'·'t-'·'g-' 같은 접두 + 문자열을 이어 붙인 것, AP() 접두, ic() 이름표, TrapArt.names. 후보마다 grep 으로 data-*·Object.assign·tools/tests·server 까지 한 번 더 봐요. 결과 표(위치·줄 수·부르는 곳 0개 근거·분류 5가지)를 big753 보고서(tools/audit/BIG753_<날짜>.md)의 0-3 절에 붙여요. 출발점은 plan/P0b/dead_table.tsv 와 pad_list.tsv 예요.",
+   "files": [
+    "tools/deadscan753.py(새로)",
+    "tools/audit/BIG753_<날짜>.md(0-3 절)"
+   ],
+   "functions": [],
+   "tests_new": [
+    "deadscan753.py 자체가 「확실히 안 씀」 목록을 다시 만들어 보고 0개인지 확인(지운 뒤) — FAST 에는 안 넣음(도구)"
+   ],
+   "tests_extend": [],
+   "est_hours": 1.5,
+   "est_tokens_k": 150,
+   "split": "하위 에이전트 1명(읽기만). CSS 후보 417개는 둘로 나눠(앞·뒤 반) 2명이 같이 봐도 됨",
+   "risks": "문자열로 만든 클래스·아이디를 놓치면 화면이 깨짐 → CSS 는 「동적 접두 없음 + 시험 tour738 화면 전후 같음」인 것만 지움. index.html 3.8MB 라 통째로 읽지 말고 grep·줄 범위만"
+  },
+  {
+   "id": "P0b-2",
+   "title": "0-3 확실히 안 쓰는 것 지우기 (작은 것)",
+   "what": "① 저택 탈출 이름: index.html:26560 NM 의 esc:\"🏚 저택 탈출\" 를 빼고, 25633 주석에서 「esc 저택 탈출 ·」을 뺌. server/Code.gs:219 시트 칸은 남김(옛 기록). ② sw.js OPTIONAL 에서 그림 11개를 뺌: 58~61 rv-chest-open/sleep/empty · sign-day/-ready/-done · ic-target · ic-sleep, 64 stone-g1 · stone-y1, 79 world-ice. 그다음 python3 tools/swhash.py 를 돌림. 그림 파일을 지울지는 정할 것. ③ 안 부르는 함수·메서드: index.html:9835 CH2_END · 11128 limb · 16548 refreshQualTiles · 16591 syncCharRow · 21482 toDex(+dexHtml 확인) · 23151 pageDone · 23197 lineDone · 23205 rowDone · 23206 colDone · 26878 bossHtml, proto/house.html:1050 tickers · 1521 yIT · 2004 TORSO_PTS · 2005 HIP_PTS · 2633 twSideUpd · 3918 nearestWater, HOUSE 내보내기 4901~4902 의 PADX·yPaintK·ySel·yUpd·setEditY·setCrown·setAv, mg-sport.js:452 laneThrow. 하나씩 지우고 node 로 문법을 검사함. ④ P0b-1 에서 확인된 CSS 규칙. ⑤ 지운 코드를 설명하던 주석. 마지막에 줄어든 KB·줄 수를 잼(wc -c/-l 전후).",
+   "files": [
+    "index.html",
+    "proto/house.html",
+    "proto/mg-sport.js",
+    "sw.js",
+    "tools/swhash.py(돌리기만)"
+   ],
+   "functions": [
+    "Use(NM)",
+    "Quality·refreshQualTiles",
+    "syncCharRow",
+    "limb",
+    "twSideUpd",
+    "nearestWater",
+    "window.HOUSE 내보내기"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "run_all.py 기본 검사(index.html 스크립트 문법 · GAME_VER=sw VERSION)",
+    "tour738(CSS 지운 뒤 화면 전후)",
+    "load752(sw 목록 바뀜)",
+    "swreload"
+   ],
+   "est_hours": 2,
+   "est_tokens_k": 180,
+   "split": "1명: ①②③ · 1명: ④ CSS(P0b-1 결과 받아서). 같은 index.html 을 고치므로 차례대로(①②③ 끝 → ④)",
+   "risks": "sw 목록에서 뺀 그림을 옛 화면이 부르면 404 → 지우기 전에 grep 한 번 더. swhash 를 빠뜨리면 HASH_FOR 가 안 맞아 모두 다시 받음(배포 전 P8 에서 다시 돎)"
+  },
+  {
+   "id": "P0b-3",
+   "title": "0-3 옛 섬 v4 지우기 (시험을 먼저 옮긴 뒤)",
+   "what": "① 시험 먼저: run_all.py:47 V4_ONLY 의 farm580 · yguide586 · polish576(FAST) · yqa580 에서 새 섬에서도 뜻이 있는 검사(지도 🚀 텔포 규칙 · 우물 · 놀이터 등)만 HY_V5 로 옮기고, 마당 밭(옛 섬 전용) 검사는 뺌. harness.py:29~30 HY_V4 와 run_all.py:52 를 지움. isle608qa 의 v5=0 비교 부분도 정리. ② 코드: proto/isle-map.js 4판 설계도(7.7KB)를 「window.ISLE_MAP5 를 그대로 ISLE_MAP 으로」 한두 줄로 줄임(window.ISLE_MAP 을 쓰는 곳은 home-life.js:75 · isle-day.js:31 · isle-hud.js:146~148 — 이름은 그대로 둠). isle-map5.js:9~13 의 ?v5=0 스위치를 빼고 늘 켬(hyeng_isle_v5 키는 읽지 않음). house.html:661 ISLE_V5_EARLY · 1376 PLOTV5 를 true 로 고정하고, 옛 가지(1377·1633·1699·1765·1806·1824·3427·4604·4612)와 마당 밭 yFarmAt(1809)·yFarmMarks(1815)를 정리. 2839 vlNetPath 의 /hy/day/il 을 지움. isle.js MAP.v5 10곳(95·100·287·289·380·390·423·425·426·435)은 v5 쪽만 남김. ③ 두 시간이 넘으면 멈추고 「시험 전용」으로 남겨 둠(정할 것).",
+   "files": [
+    "proto/isle-map.js",
+    "proto/isle-map5.js",
+    "proto/isle.js",
+    "proto/house.html",
+    "tools/tests/run_all.py",
+    "tools/tests/harness.py",
+    "tools/tests/farm580.py",
+    "tools/tests/yguide586.py",
+    "tools/tests/polish576.py",
+    "tools/tests/yqa580.py",
+    "tools/tests/isle608qa.py"
+   ],
+   "functions": [
+    "ISLE_MAP",
+    "ISLE_V5",
+    "PLOTV5",
+    "yFarmAt",
+    "yFarmMarks",
+    "vlNetPath",
+    "savePlotXY",
+    "farmGo",
+    "yData"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "farm580·yguide586·polish576 → 새 섬(HY_V5)으로",
+    "isle607v5",
+    "isle608qa",
+    "isle521(흔들림 — 혼자 다시)",
+    "town473(친구 방 경로)",
+    "arcade749",
+    "cook747",
+    "fish745~747",
+    "winter747"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 260,
+   "split": "1명: 시험 옮기기(farm580·yguide586·polish576·yqa580) → 끝나면 1명: 코드 정리(isle-map·isle.js·house.html). 같은 house.html 을 P0b-4~6 도 고치므로 이 단계를 먼저 끝내고 합침",
+   "risks": "마당 밭은 옛 섬에서만 쓰지만, 섬 없이 여는 시험(?isle=0 · 웹드라이버 기본)에서도 PLOTV5 가 true 라 영향이 없는지 town406·town434 로 확인. 섬 지도를 그리는 시험(vil587·day697·polish575)이 ISLE_MAP 모양에 기대는지 봄"
+  },
+  {
+   "id": "P0b-4",
+   "title": "0-4 ?lite 스위치 + 친구·나 낮은 도형 + 먼 친구 테두리 빼기",
+   "what": "house.html:760 PLV 옆에 LITE 를 둠: ?lite=0 → localStorage hyeng_lite='0'(기억) · ?lite=1 → 지움 · 기본 켬. LO=()=>LITE && PLV()>=2. ① vlTick(2875): c 를 만들 때 (LO()?buildAvatarLo:buildAvatar) 를 쓰고 c.lo=LO() 를 적어 둠. 단계가 바뀌어 c.lo 가 LO() 와 다르면 그 친구를 다시 만듦(2873 의 지우기 코드 재사용 + avFree). ② 먼 친구 테두리: 2880 줄 반복에서 LO() 일 때 나와의 거리가 6칸 넘으면 c.olL(처음 한 번 traverse 로 모은 userData.ol 조각)을 visible=false, 5.5칸 안으로 오면 다시 true(0.5칸 여유 · 바뀔 때만 손댐). ③ 나: makeHero(2997)가 heroLo()=LO() && PL.isle && place===PL.isle && !avOpen 일 때 낮은 도형으로 만들고 hero.lo 를 적음. heroLoSync() = hero.lo!==heroLo() 이면 makeHero(). 부르는 곳: go() 끝(4143 콜백 안) · openAv(4227) · closeAv(4228) · perfApply(4875). 사진관(town-fac.js:402)은 자기 아바타라 그대로. ④ 하늘 타워 친구(2810)도 같은 규칙(정할 것).",
+   "files": [
+    "proto/house.html"
+   ],
+   "functions": [
+    "PLV",
+    "LITE(새)",
+    "vlTick",
+    "makeHero",
+    "heroLoSync(새)",
+    "openAv",
+    "closeAv",
+    "perfApply",
+    "buildAvatarLo"
+   ],
+   "tests_new": [
+    "mtlite753.py ①~③(아래 P0b-8 에서 함께 만듦)"
+   ],
+   "tests_extend": [
+    "lite714(아바타 그림·그리기 수 기대값 — 섬 위 나 낮은 도형)",
+    "town473(친구 이름표·보임)",
+    "chat748(마을 말풍선이 낮은 도형 친구 머리 위에)"
+   ],
+   "est_hours": 2,
+   "est_tokens_k": 150,
+   "split": "1명(house.html 한 파일 · P0b-5·6 과 같은 파일이라 한 사람이 차례대로 해도 됨)",
+   "risks": "낮은 도형으로 바꿔도 avBake 가 그대로 돌아야 함(GEO_LO 는 도형 열쇠 '|L' 로 따로 저장됨 — 메모리 두 벌). 말풍선·이름표(c.tag)는 다시 만들 때 옮겨 붙여야 함(vlTick 2876 이 c.nm 이 바뀔 때만 붙이므로 c.nm='' 로 비워 두기). 옷장(avOpen)에서 섬 배경 위 내가 낮은 도형이면 안 됨"
+  },
+  {
+   "id": "P0b-5",
+   "title": "0-4 go() 한 곳에서 지금 없는 곳 장면에서 떼기",
+   "what": "house.html:4143 의 forEach(g=>g.visible=g===place.g) 를 placeShow(g,on) 로 바꿈: g.visible=on 은 그대로 두고(visible 을 보는 코드가 있으므로), LITE 일 때 on 이면 붙이고(g.parent 없으면 scene.add(g) + TOON.scan(g) 바로) off 면 떼어요(g.parent===scene 이면 scene.remove(g)). 대상은 roomG·yardG·villageG·mineG·towerG·ISLE.G 예요(shop-in.js:10 shopIn G 는 그대로). 처음 켤 때(4584 makeHero 근처)도 한 번 불러 지금 아닌 곳을 뗌. 0-4 의 숫자 기준(아래 측정)을 못 넘으면 넣지 않아요.",
+   "files": [
+    "proto/house.html"
+   ],
+   "functions": [
+    "go",
+    "placeShow(새)",
+    "TOON.scan",
+    "ISLE.show"
+   ],
+   "tests_new": [
+    "mtlite753 ④: 섬에 있을 때 scene.children 에 roomG·yardG·villageG·mineG·towerG 없음 · 집에 들어가면 ISLE.G 없음 · 돌아오면 다시 있고 툰 재질(userData.toon) · ?lite=0 이면 모두 붙어 있음"
+   ],
+   "tests_extend": [
+    "town406·town434·house404·house409(방·마당·마을 오가기)",
+    "tower422·tower435(타워)",
+    "isle607v5",
+    "fix741"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 90,
+   "split": "1명",
+   "risks": "떼어 둔 묶음의 물건 위치(matrixWorld)를 다른 곳에서 읽는 코드가 있으면 낡은 값이 나옴. 그래서 scene.getObjectByName · getWorldPosition · 'scene.traverse' 쓰는 곳을 grep 으로 확인해요(house.html scene.add/remove 17곳). 붙일 때 TOON.scan 을 빠뜨리면 첫 0.5초가 툰이 아님"
+  },
+  {
+   "id": "P0b-6",
+   "title": "0-4 가림 검사 · 이름표 = 안 움직이면 건너뜀",
+   "what": "updOcclude(4565)는 occT 0.1초 검사 다음에 sig 를 만들어요: 카메라 위치·회전, 나(hero.g.position), talkN 위치를 0.001 단위로. sig 가 지난번과 같고 지난 실제 검사에서 0.5초가 안 지났으면 false 를 돌려줘요. updLabels(4620)도 sig 를 만들어요: 카메라 matrixWorld, 나의 위치, innerWidth·VH(), LBL.length, lblBump. sig 가 같고 1초가 안 지났으면 건너뛰어요. drawLabels(4613)와 'hot' 을 바꾸는 곳은 lblBump++ 로 바로 다시 그리게 해요. 둘 다 LITE 일 때만 적용해요.",
+   "files": [
+    "proto/house.html"
+   ],
+   "functions": [
+    "updOcclude",
+    "updLabels",
+    "drawLabels",
+    "HGHOST.chk"
+   ],
+   "tests_new": [
+    "mtlite753 ⑤: 가만히 있을 때 1초 동안 updOcclude 실제 검사 ≤3번 · updLabels 실제 계산 ≤2번 · 나를 1칸 움직이면 다음 프레임에 이름표 자리가 바뀜 · 안내(hot) 켜면 바로 보임"
+   ],
+   "tests_extend": [
+    "lite714 ②(가림 결과 같음)",
+    "arcade749(가까운 게임 집 단추 — LBL near)",
+    "isle528·isle535(이름표)",
+    "ui687"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 90,
+   "split": "1명",
+   "risks": "isle-hud.js:283 tick 이 LBL[].near 와 style.display 를 읽음 → 건너뛰는 동안에도 값이 남아 있어 괜찮음(코드로 봄). 창 크기가 바뀌는 순간, 글자가 바뀌는 이름표(❗ 표시 등)는 1초 늦을 수 있음 → hot·글자 바뀜은 lblBump"
+  },
+  {
+   "id": "P0b-7",
+   "title": "0-4 오락실 게임 파일 나중에 받기 + 미리 받기 + 「다시」 카드",
+   "what": "① mg-core.js 에 META 를 둠: {arena:{ic:'💦',nm:'물총 아레나',f:['mg-ui','mg-arena']}, grid:{…,f:['mg-ui','mg-grid']}, card:{…,f:['mg-ui','mg-card-art','mg-card']}, draw, fruit, c4:{f:['mg-ui','mg-c4']}, bowl:{f:['mg-ui','mg-sport']}}. 이름·아이콘은 각 MG.reg 와 똑같이. ② need(k)는 Promise 예요: 파일을 차례로 <script src> 로 넣고 같은 파일은 한 번만 받아요. 실패하면 reject 하고, 다음에 다시 시도할 수 있게 지워 둬요. ③ build(221)·labels(302)는 GM[g.k]||META[g.k] 를 써요. lobby(196)는 GM[k] 가 없으면 「🎮 ○○ 준비 중…」 카드(#mgLob 의 .bx 모양)를 띄우고 need(k).then(()=>lobby(k)) 로 가요. 실패하면 「📶 게임을 못 받았어요 · 🔄 다시 · ◀ 섬으로」 카드예요. ④ house.html:4921~4930 에서 mg-core.js 만 남기고 나머지 9줄을 지움. ⑤ 미리 받기: 섬 첫 장면이 뜨고 15초 뒤 setTimeout 로 시작해요(사파리 15 에는 requestIdleCallback 이 없음). navigator.connection.saveData 가 아니고 MG.on 이 아닐 때 파일 하나씩 fetch 만 해요(실행 안 함 → 서비스 워커·HTTP 캐시가 채워짐). ⑥ 시험 대비: navigator.webdriver 이고 ?mglazy=1 이 없거나, ?lite=0 이면 처음부터 다 받음(예전처럼 · 시험 36개 그대로). ⑦ MG.need·MG.META 를 내보냄.",
+   "files": [
+    "proto/mg-core.js",
+    "proto/house.html"
+   ],
+   "functions": [
+    "MG.reg",
+    "MG.build",
+    "MG.labels",
+    "MG.lobby",
+    "MG.enter",
+    "MG.need(새)",
+    "MG.META(새)",
+    "MG.prefetch(새)",
+    "HY_NETTAG"
+   ],
+   "tests_new": [
+    "mglazy753.py(FAST · HY_REAL3D · 죽은 프록시 · ?isle=1&v5=1&mglazy=1): ① 섬까지 받은 js 에 mg-arena 등 9개 없음 · 게임 집 7채·이름표 7개는 있음 ② 7게임 각각 문 앞 → 준비 중 카드 → 로비/메뉴 → 한 판 시작 → 나가기 ③ META[k].nm·ic === GM[k].nm·ic ④ mg-fruit.js 를 route 로 503 → 「다시」 카드 → 503 을 풀고 「🔄 다시」 → 로비 ⑤ 15초 뒤 미리 받기가 9개를 fetch(실행 안 함 — window.PUI 없음) ⑥ ?lite=0 = 처음부터 9개"
+   ],
+   "tests_extend": [
+    "arcade749(문 앞 단추·🪙 남은 판)",
+    "mgnet714(같이 하기 방)",
+    "mg715~718",
+    "card634",
+    "fruit636",
+    "c4637",
+    "bowl638",
+    "draw635",
+    "grid594"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 220,
+   "split": "1명: mg-core.js(META·need·lobby 카드·prefetch) · 1명: mglazy753.py 시험 + 기존 오락실 시험 돌리기. 카드 모양은 시안(P0b-m1) 그대로",
+   "risks": "게임 파일이 처음 실행될 때 섬 쪽 값(store·dayKey·TECO·hero)을 읽으면 늦게 받아도 괜찮은지 확인(IIFE 안에서 MG·THREE 만 바로 씀 — 코드로 봄). 같이 하기 초대로 바로 들어가는 길이 있으면 그 길도 need 를 거쳐야 함. 서비스 워커에 proto 파일이 없어서(sw.js CORE/OPTIONAL 에 없음) 오프라인 첫 입장은 실패 → 「다시」 카드가 맞는 동작. 시험 36개는 webdriver 기본 = 예전처럼이라 그대로 두지만, 나중에 받는 길은 mglazy753 만 봄"
+  },
+  {
+   "id": "P0b-8",
+   "title": "0-4 재기 도구(mtperf 넓히기) · 전후 숫자 · 10% 기준 판정",
+   "what": "① tools/tests/mtperf.py: launch 에 proxy={'server':'http://127.0.0.1:9','bypass':'127.0.0.1,localhost'} 를 넣음(perf738·tour738·lite714 도 같이). WRAP 의 window.TOON → TOON(전역 const)으로 고쳐 그리기 시간을 잡음. scene.updateMatrixWorld 도 감싸서 잼. --friends N(기본 0): plan/P0b/mt10.py 의 FRIENDS 코드(NET.get(VLN.path) 바꾸기 + 0.25초마다 vlApply)로 2~9칸에 N명을 넣음. --q '&lite=0' 으로 주소 붙이기. --rep 3: 같은 것을 세 번 재서 가운데 값. 결과 JSON 에 friendDraws·friendTri·jsKB 를 넣음. ② 전후 재기(혼자 돌릴 때만): 옛 기기 old · 친구 0/10 · lite=0(전) / 기본(후) · 각 3번. ③ 판정: 낮은 도형+테두리 = 친구 삼각형 10% 넘게 줄면 넣음 · 건너뛰기 = updOcclude+updLabels ms · 장면 떼기 = updateMatrixWorld+renderer.render ms · 나중 받기 = 섬까지 받은 JS KB. 10% 안 되는 것은 코드를 빼고 보고서에 「안 넣음」으로 적음. ④ mtlite753.py(FAST): P0b-4~6 의 ①~⑤ 를 확인 + ?lite=0 이면 예전과 같음.",
+   "files": [
+    "tools/tests/mtperf.py",
+    "tools/tests/perf738.py",
+    "tools/tests/tour738.py",
+    "tools/tests/lite714.py",
+    "tools/tests/mtlite753.py(새로)",
+    "tools/tests/mglazy753.py(새로 · P0b-7)",
+    "tools/tests/run_all.py(FAST 에 mtlite753 · mglazy753)"
+   ],
+   "functions": [
+    "mtperf WRAP/UNWRAP/DRAWS",
+    "FRIENDS(새)"
+   ],
+   "tests_new": [
+    "mtlite753.py",
+    "mglazy753.py"
+   ],
+   "tests_extend": [
+    "mtperf.py(--friends · --rep · 프록시)",
+    "lite714"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 160,
+   "split": "1명(브라우저 재기는 한 번에 하나만 · 다른 무거운 시험과 겹치지 않게)",
+   "risks": "swiftshader + CPU 4배라 한 번 잰 값이 30%까지 흔들림(이번에 잰 친구 0명 JS 32ms/39ms). 그래서 세 번 재고 가운데 값을 씀. fps 는 판정에 쓰지 않음. 실제 옛 아이패드 숫자는 「못 본 것」으로 적음"
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P0b-m1",
+   "title": "오락실 게임 「준비 중」 카드 · 「못 받았어요 — 다시」 카드",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "768x1024"
+   ],
+   "current_how": "브라우저: p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'127.0.0.1,localhost'}, args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']) · HY_REAL3D=1 · new_context(viewport, has_touch=True, is_mobile=폭<700, service_workers='block') · route: tools/tests/fakefb.fake. 순서: goto(ORIGIN+'proto/house.html?isle=1&v5=1') → evaluate(\"()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAAR1')); localStorage.setItem('hyeng_nick','콩콩'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }\") → reload → 2.6초 → evaluate('()=>HOUSE.exitRoom()') → HOUSE.place()==='isle' && !HOUSE.trip().busy 가 될 때까지 0.25초마다 → evaluate('()=>{ HOUSE.setWx(false); tShift=0; }') → 지금 화면 1: evaluate(\"()=>{ const d=MG.DOOR.fruit; TFAC.warp(d[0], d[1]+1.2); }\") → 0.8초 → 캡처(문 앞 「🍉 과일 합치기」 상황 단추). 지금 화면 2: evaluate(\"()=>MG.lobby('fruit')\") → 0.6초 → 캡처(지금 로비 카드 #mgLob .bx).",
+   "new_desc": "새 화면 1 「준비 중」(지금 로비 카드 자리 · 같은 .bx 틀 · 가운데): 윗줄 「🍉 과일 합치기」, 큰 글씨 「게임 준비 중…」, 점 세 개가 차례로 깜빡임, 아래 작은 글씨 「처음 한 번만 받아요」. 보통은 1초 안에 사라지고 지금 로비로 바뀜. 새 화면 2 「실패」(같은 자리): 📶 그림, 「게임을 못 받았어요」, 작은 글씨 「인터넷이 약해요 · 조금 뒤에 다시 눌러 봐요」, 큰 단추 「🔄 다시」(주황 · 48px 넘게), 작은 단추 「◀ 섬으로」. 영어·운·보석 없음. 별명 예: 콩콩. 휴대폰 390 에서는 카드 폭 92% · 패드는 지금 로비 카드 폭 그대로."
+  },
+  {
+   "id": "P0b-m2",
+   "title": "옛 아이패드 · 친구 10명 — 낮은 도형 + 6칸 넘게 먼 친구 테두리 없음 (전후 비교)",
+   "sizes": [
+    "768x1024",
+    "820x1180"
+   ],
+   "current_how": "plan/P0b/mt10.py 를 그대로 따라 함(저장소 안 고침): 죽은 프록시 + swiftshader 브라우저 · new_context(viewport 768x1024, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block', user_agent=사파리 15 아이패드 OLDUA) · init_script 로 hardwareConcurrency=4 · route=fakefb.fake · goto(ORIGIN+'proto/house.html?isle=1') → localStorage(hyeng_proto_code 'MT753' · hyeng_nick '토토' · hyeng_proto_tut {s:99} · hyeng_isle_v5 '1') → reload → HOUSE·ISLE·renderer.info.render.frame>2 를 기다림 → 섬이 아니면 ISLE.enter() → 4초 → mt10.py 의 FRIENDS(10) 문자열로 evaluate(친구 10명 · 별명 토토·별사탕·콩콩·몽글·뭉치·젤리·쿠키·마루·포포·방울) → 4초 → 캡처(지금). 패드 820x1180 은 같은 순서에서 user_agent 를 빼고 ?isle=1&perf=0 대신 GUARD.setLevel(2) 로 2단계 흉내.",
+   "new_desc": "같은 자리·같은 카메라에서 mt10.py 의 EXP_A 문자열(친구를 GEO_LO 로 다시 만듦 + 6칸 넘는 친구 테두리 숨김)을 evaluate → 3.5초 → 캡처. 지금/새로를 나란히 둠. 친구 얼굴을 확대한 조각 두 장을 아래에 붙임(가까운 친구 = 테두리 있음 · 먼 친구 = 테두리 없음). 글자 표시: 「친구 삼각형 18만 → 6.7만 (−63%)」(이번에 잰 값 · 실제 넣은 뒤 다시 잼). 아이 화면 글자는 바뀌지 않음."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "지금 My Town 섬 — 친구 0명 vs 10명 (옛 아이패드 흉내)",
+   "how": "plan/P0b/mt10.py now: 사파리 15 UA · 768x1024 · 화소 2 · 코어 4 · CPU 4배 느리게 · swiftshader · 죽은 프록시 · 가짜 Firebase · 시작 자리(벚꽃길 내 집 앞) · 3초 창 · 친구는 NET.get 바꾸기 + 0.25초마다 vlApply 로 2~8.75칸에 넣고 걸게 함",
+   "result": "가볍게 단계 [2, 화소 1, 그림자 끔, 테두리 끔] · 그리기 107 → 233번(+126 = 친구 한 명 12.6번) · 삼각형 189,991 → 370,719(친구 180,728 = 한 명 약 1.8만) · 한 프레임 JS 평균 32.2 → 41.6ms(p95 47 → 123) · 가림 검사 6.2 → 8.6ms · 그리기(renderer.render) 18.2 → 24.1ms · 이름표 2.8 → 2.3ms · 오류 0 · 68초 걸림"
+  },
+  {
+   "what": "실험 A — 친구 낮은 도형 + 6칸 넘는 친구 테두리 숨김 (페이지 안에서만 덮어씀)",
+   "how": "mt10.py exp · HY_EXP=1 · buildAvatar 를 GEO_LO=true 로 감싸 친구를 다시 만들고 0.2초마다 거리 6 넘는 친구의 userData.ol 조각을 숨김",
+   "result": "친구 삼각형 180,728 → 67,275(−63%) · 전체 삼각형 366,062 → 247,952(−32%) · 그리기 230 → 221 · 친구 그리기 126 → 120(먼 친구 4명 테두리만 빠짐) · JS 평균 51.7 → 42.2ms(이 한 번은 흔들림이 커서 참고만)"
+  },
+  {
+   "what": "실험 B — 가림 검사 0.5초 · 이름표 1초 (안 움직이면 건너뜀)",
+   "how": "A 위에 updOcclude·updLabels 를 sig(카메라·나 위치) 비교로 감쌈",
+   "result": "가림 검사 9.21 → 3.11ms/프레임 · 이름표 1.58 → 0.62ms · 한 프레임 JS 평균 42.2 → 33.4ms(−21%)"
+  },
+  {
+   "what": "실험 C — 지금 없는 곳(방·마당·옛 마을·광산·타워) 장면에서 떼기",
+   "how": "A+B 위에 scene.remove(roomG·yardG·villageG·mineG·towerG)",
+   "result": "뗀 물건 1,673개 · renderer.render 25.2 → 21.3ms(−15%) 이지만 같은 창에서 가림 검사가 3.1 → 8.3ms 로 흔들려 판정 못 함 → P0b-8 에서 updateMatrixWorld 를 따로 감싸 세 번 재기"
+  },
+  {
+   "what": "오락실 파일을 안 받으면 (나중 받기 흉내)",
+   "how": "mt10.py HY_ONLYBOOT · HY_NOMG=1(mg-core 빼고 mg-*.js 9개를 빈 글로 돌려줌) 두 번 vs 그대로 두 번 · 첫 프레임까지",
+   "result": "섬까지 받은 JS 2,110KB → 1,467KB(−643KB · −30%) · 첫 프레임 2.38/2.80초 vs 2.99/2.39초, 스크립트 시간 1.13/1.31초 vs 1.41/1.19초 → 이 흉내에서는 시간 차이가 흔들림 안에 묻힘(재 보려면 3번씩)"
+  },
+  {
+   "what": "안 쓰는 코드 크기 (0-3)",
+   "how": "plan/P0b/sw_assets.py · dead_scan.py · dead_methods.py · css_scan.py(읽기만) + grep",
+   "result": "sw 목록 안 쓰는 그림 11개 약 274KB · 안 부르는 0칸 함수·상수 10개 약 2.5KB · 안 부르는 메서드 약 20개 약 2KB · CSS 후보 417규칙 약 38KB(동적 이름 확인 전) · 옛 섬 v4 약 12~15KB · 주석 /* */ 403KB + // 90KB(지울 큰 덩어리 없음) · rpg.html 254KB(링크 없음) · Kenney 안 쓰는 모델 2.65MB(기기 영향 0)"
+  }
+ ],
+ "questions": [
+  {
+   "q": "⑥ 예전 공용 패드 코드(KidPick · Kid.shared 42곳 · padAutoOwner · /hy/pads · openWho · PAD.ns padPush · 공용 태그)는 이번에 목록과 지울 순서만 쓰고 지우지 않을까요?",
+   "default": "이번엔 목록과 순서만(계정 없는 아이가 0명이 되면 지움)",
+   "why": "아직 계정 없는 아이가 있어요. 그리고 KidPick 은 레이드 「누구?」·보스 카드·시험지·가게에서도 써서, 그 길을 먼저 계정 이름으로 바꿔야 해요"
+  },
+  {
+   "q": "옛 섬 v4(?v5=0)를 지울 때, 옛 섬에서만 도는 시험 4개(farm580 · yguide586 · polish576 · yqa580)는 새 섬에서도 뜻이 있는 검사만 옮기고 나머지(마당 밭)는 빼도 될까요?",
+   "default": "새 섬에서 뜻 있는 검사만 옮기고 마당 밭 검사는 뺌 · 2시간 넘게 걸리면 이번엔 v4 를 「시험 전용」으로 남김",
+   "why": "v4 는 아이 기기에서 v610 부터 안 쓰지만, FAST 시험 3개가 v4 로 돌아요"
+  },
+  {
+   "q": "안 쓰는 그림 11개(약 274KB · 오늘 상자 rv-chest · 하루 팻말 sign-day · world-ice 등)를 sw.js 목록에서 뺄 때, 그림 파일도 저장소에서 지울까요?",
+   "default": "목록에서 빼고 파일도 지움(git 기록에는 남음)",
+   "why": "새 기기가 처음 설치할 때 274KB 를 덜 받아요. 파일을 남기면 다음에 또 후보로 나와요"
+  },
+  {
+   "q": "Kenney 모델 묶음 suburb · food · holiday · blasterx(약 2.65MB · 게임에서 안 받음)는 남겨 둘까요?",
+   "default": "남김(나중 후보 · 아이 기기엔 영향 없음)",
+   "why": "README 에 「아직 안 씀 — 후보」로 적혀 있어요. 물총 장애물 등으로 쓸 수 있어요"
+  },
+  {
+   "q": "rpg.html(254KB · 「수정 왕국 모험 시험판」 · 어디에서도 링크 없음 · 마지막으로 손댄 때 v667)을 지울까요?",
+   "default": "남김(사용자가 지우라고 하면 지움)",
+   "why": "링크는 없지만, 즐겨찾기로 여는 시험판일 수 있어요"
+  },
+  {
+   "q": "🎤 따라 말하기(음성 인식 · v650)가 지금도 새 단어 카드에 보여요. 「음성 인식 넣지 마」 원칙과 부딪히는데 이번에 꺼 둘까요?",
+   "default": "그대로 두고 표에 「원칙과 부딪힘」으로만 적음(답에 따라 끔)",
+   "why": "새로 넣는 것은 아니지만 원칙과 맞지 않아요. 끄면 아이 화면이 바뀌어요"
+  },
+  {
+   "q": "설명 주석(약 490KB · 고루 퍼져 있음)은 지운 코드를 설명하던 것만 지우고 나머지는 둘까요?",
+   "default": "지운 코드 설명만 지움 · 크기는 0-2(나누기)에서 줄임",
+   "why": "주석은 예전 결정을 적어 둔 기록이에요. 지울 만한 큰 덩어리(1.2KB 넘는 것)는 7개뿐이에요"
+  },
+  {
+   "q": "?lite=0 을 기기에 기억할까요?",
+   "default": "기억함(localStorage hyeng_lite) · ?lite=1 로 되돌림",
+   "why": "선생님이 아이패드에서 My Town 을 게임 첫 화면에서 열면 주소를 붙이기 어려워요. 한 번 넣으면 계속 꺼져 있어야 비교하기 쉬워요"
+  },
+  {
+   "q": "화면에 안 보이는 가볍게(장면 떼기 · 가림·이름표 건너뛰기 · 오락실 나중 받기)는 모든 기기에 넣고, 보이는 것(낮은 도형 · 먼 친구 테두리)만 옛 기기(가볍게 2단계 이상)에 넣을까요?",
+   "default": "그렇게 함(지시서 「옛 기기에서만 바꿈」은 보이는 것에만 적용)",
+   "why": "안 보이는 것은 새 기기에도 손해가 없어요. 오락실 나중 받기는 처음 켜는 시간도 줄여요"
+  },
+  {
+   "q": "오락실 미리 받기는 섬이 뜨고 15초 뒤부터 7게임 파일(약 640KB)을 하나씩 받을까요?",
+   "default": "15초 뒤 · 한 파일씩 · 받기만 하고 실행은 안 함 · 데이터 절약 모드면 안 함",
+   "why": "오락실 문 앞에서 기다리지 않게 하려는 거예요. 학원 와이파이가 막히지 않게 한 번에 하나씩 받아요"
+  },
+  {
+   "q": "하늘 타워에서 보이는 친구(TWN)도 섬 친구처럼 옛 기기에서 낮은 도형으로 할까요?",
+   "default": "예(같은 규칙 한 줄 · 효과는 mtperf 로 같이 잼)",
+   "why": "타워도 친구가 많으면 무거워요. 바꾸는 곳은 house.html:2810 한 줄이에요"
+  }
+ ],
+ "rule_risks": [
+  "재기 도구 mtperf.py · perf738.py · tour738.py · lite714.py 는 지금 죽은 프록시 없이 브라우저를 띄워요(지킬 것 위반) → P0b-8 에서 고친 뒤에만 써요. 이번 계획 측정은 프록시를 넣은 복사본(plan/P0b/mt10.py)으로만 했어요",
+  "측정하는 동안 agent-proxy 가 android.clients.google.com 연결 하나를 막았어요. 내 브라우저는 죽은 프록시로 띄웠으니 다른 크롬(MCP 가 띄운 것)으로 짐작해요. 거절됐으니 바깥으로 나간 것은 없어요",
+  "index.html:23637 PAD_OWN0 에 진짜 아이 이름이 있어요 → 표·시안·시험에는 옮기지 않아요(pad_list.tsv 에도 이름은 안 적음). 공용 패드를 지울 때도 이름을 보고서에 쓰지 않아요",
+  "사파리 15: 미리 받기에 requestIdleCallback 을 쓰면 안 돼요(사파리 15 에 없음) → setTimeout. 새 코드에 Array.at · structuredClone · :has() · (?<=) 금지(sig 만들 때 toFixed·join 만)",
+  "오락실 카드: 게임 속 영어 금지 → 「준비 중 / 못 받았어요 / 다시」는 한국어만. 보석·운 보상 없음",
+  "sw.js 목록을 고치면 배포 전에 python3 tools/swhash.py 필수(P8). 그림 파일 지우기는 저장소 안에서만(저장소 밖은 안 지움)",
+  "server/Code.gs 는 0-3 에서 안 건드려요(저택 탈출 시트 칸 · TAG_PADS 는 옛 기록 호환). 건드리게 되면 gs_*.js 를 모두 돌려야 해요",
+  "git 커밋·push·stash 는 하위 에이전트가 하지 않아요(책임자가 함)"
+ ],
+ "notes_for_lead": "계획 폴더: /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P0b/\n- dead_table.tsv(0-3 표 출발점) · pad_list.tsv(공용 패드 위치·지울 순서 · 아이 이름 없음)\n- mt10.py(옛 아이패드 흉내 · 친구 N명 넣기 FRIENDS · 실험 EXP_A/B/C · 죽은 프록시) + 결과 mt10_now.json / mt10_exp.json(+png) / mt10_base1·2 · nomg1·2.json\n- dead_scan.py · dead_methods.py · css_scan.py · sw_assets.py(읽기만 하는 스캔)\n저장소는 git status 가 깨끗한 것을 확인했어요(측정 때 PYTHONDONTWRITEBYTECODE=1 · 결과는 계획 폴더에만 씀).\n알아 둘 것:\n1) 0-3 으로 줄어드는 크기는 작아요(index.html 20~40KB · 1% 안팎). 첫 화면 크기 목표(1.5MB)는 0-2 가 맡아야 해요. 보고서에 이 점을 솔직하게 적는 것이 좋겠어요.\n2) 0-4 효과는 네 가지 모두 10% 를 넘을 것 같아요. 다만 장면 떼기(C)는 한 번 잰 값이 흔들려서 P0b-8 의 세 번 재기로 판정해야 해요. 오락실 나중 받기는 「받은 JS −30%」로는 분명하지만, 켜는 시간 차이는 흉내에서 보이지 않았어요.\n3) 오락실 나중 받기는 시험 36개가 MG.GM 을 바로 써요. 그래서 webdriver 에서는 ?mglazy=1 이 없으면 예전처럼 다 받는 방식을 제안했어요. 대신 새 시험 mglazy753 이 7게임의 새 길을 다 지나가요.\n4) P0b-3(옛 섬 v4)·P0b-4~6 은 모두 proto/house.html 을 고쳐요. 차례(3 → 4 → 5 → 6 → 7)로 하거나 한 사람이 이어서 하는 것이 안전해요. 다른 단계(P3-1 친구 움직임 · P6 타워)도 vlTick·vlSend·TW 를 고치니 합칠 때 겹침을 조심해야 해요.\n5) 예상 합계는 하위 에이전트 약 16.5시간 · 약 1,300k 토큰이에요(index.html·house.html 이 커서 grep·줄 범위로만 읽는다는 가정).\n6) mtperf.py 의 WRAP 은 window.TOON(const 라 undefined)을 감싸서, 지금까지 'TOON.draw(그리기)' 칸이 비어 있었어요. 고치는 일은 P0b-8 에 넣었어요."
+}

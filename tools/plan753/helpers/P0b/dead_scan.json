@@ -1,0 +1,82 @@
+[
+ {
+  "file": "index.html",
+  "line": 9835,
+  "name": "CH2_END",
+  "lines": 1,
+  "bytes": 65,
+  "head": "const CH2_END = 80;                                  // 2장 끝"
+ },
+ {
+  "file": "index.html",
+  "line": 11128,
+  "name": "limb",
+  "lines": 8,
+  "bytes": 395,
+  "head": "function limb(g,x,y,w,h,mat,key){"
+ },
+ {
+  "file": "index.html",
+  "line": 16548,
+  "name": "refreshQualTiles",
+  "lines": 6,
+  "bytes": 186,
+  "head": "function refreshQualTiles(){"
+ },
+ {
+  "file": "index.html",
+  "line": 16591,
+  "name": "syncCharRow",
+  "lines": 6,
+  "bytes": 479,
+  "head": "function syncCharRow(){ const row=$(\"selChar\"); if(!row) return;"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 1050,
+  "name": "tickers",
+  "lines": 82,
+  "bytes": 12829,
+  "head": "const tickers=[];   // 방 물건 중 계속 움직이는 것 (선풍기·어항·벽시계 …) — obj.userData.tick(dt) 가 true 면 다시 그림"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 1521,
+  "name": "yIT",
+  "lines": 1,
+  "bytes": 23,
+  "head": "const yIT=id=>OUT[id];"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 2004,
+  "name": "TORSO_PTS",
+  "lines": 1,
+  "bytes": 150,
+  "head": "const TORSO_PTS=[[0.001,-0.155],[0.17,-0.155],[0.198,-0.125],[0.2,-0.06],[0.19,0.0],[0.193,0.05],[0.185,0.1],[0.15,0.14],[0.09,0.158],[0.001"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 2005,
+  "name": "HIP_PTS",
+  "lines": 1,
+  "bytes": 101,
+  "head": "const HIP_PTS=[[0.001,-0.055],[0.165,-0.055],[0.185,-0.03],[0.188,0.02],[0.178,0.06],[0.001,0.062]];"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 2633,
+  "name": "twSideUpd",
+  "lines": 3,
+  "bytes": 488,
+  "head": "function twSideUpd(){ const dx=TW.p.x-TWC, dz=TW.p.z-TWC, ax=Math.abs(dx), az=Math.abs(dz), cur=TW.side;"
+ },
+ {
+  "file": "proto/house.html",
+  "line": 3918,
+  "name": "nearestWater",
+  "lines": 1,
+  "bytes": 229,
+  "head": "function nearestWater(x,z, px,pz){ let best=null, bd=1e9; for(let a=POND.x0;a<=POND.x1;a++) for(let b=POND.z0;b<=POND.z1;b++){ const d=(a-x)"
+ }
+]

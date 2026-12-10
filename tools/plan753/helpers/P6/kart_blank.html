@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kart blank track fps</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff}canvas{display:block;width:100%;height:100%}#hud{position:fixed;left:8px;top:8px;font:700 16px sans-serif;color:#fff;text-shadow:0 1px 2px #000}</style>
+</head><body><canvas id="cv"></canvas><div id="hud"></div>
+<script src="three.min.js"></script>
+<script>
+/* 꼬마 카트 빈 트랙 — fps 재기용(계획 단계 · 저장소 밖)
+   ?pr=1 (픽셀 비율) · ?sh=0|1 (그림자) · ?k=6 (카트 수) · ?deco=1 (나무·타이어 더미 instanced) · ?toon=1 (MeshToon) · ?aa=1 */
+const Q=new URLSearchParams(location.search), PR=+(Q.get('pr')||1), SH=Q.get('sh')==='1', NK=+(Q.get('k')||6), DECO=Q.get('deco')!=='0', TOONM=Q.get('toon')!=='0', AA=Q.get('aa')!=='0';
+const cv=document.getElementById('cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv, antialias:AA, powerPreference:'high-performance'});
+renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false); renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=SH;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8fd3ff); scene.fog=new THREE.Fog(0x8fd3ff, 40, 90);
+const cam=new THREE.PerspectiveCamera(60, innerWidth/innerHeight, .1, 120);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6a8a5a, .75));
+const sun=new THREE.DirectionalLight(0xffffff, .8); sun.position.set(20,40,10); scene.add(sun);
+if(SH){ sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120}); }
+const grad=(()=>{ const t=new THREE.DataTexture(new Uint8Array([110,185,255]),3,1,THREE.LuminanceFormat); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; })();
+const M=c=>TOONM ? new THREE.MeshToonMaterial({color:c, gradientMap:grad}) : new THREE.MeshLambertMaterial({color:c});
+// 땅
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160), M(0x7ccf6a)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=SH; scene.add(ground);
+// 트랙(닫힌 곡선) — 섬 모양 고리
+const pts=[]; for(let i=0;i<12;i++){ const a=i/12*Math.PI*2, r=26+Math.sin(a*3)*7; pts.push(new THREE.Vector3(Math.cos(a)*r*1.25, 0, Math.sin(a)*r)); }
+const curve=new THREE.CatmullRomCurve3(pts, true, 'catmullrom', .5); const N=240, W=7;
+function ribbon(off0, off1, y0, y1, mat, vertical){ const pos=[], idx=[]; for(let i=0;i<=N;i++){ const t=i/N, p=curve.getPointAt(t%1), tg=curve.getTangentAt(t%1), nx=-tg.z, nz=tg.x;
+    if(vertical){ pos.push(p.x+nx*off0, y0, p.z+nz*off0, p.x+nx*off0, y1, p.z+nz*off0); } else { pos.push(p.x+nx*off0, y0, p.z+nz*off0, p.x+nx*off1, y0, p.z+nz*off1); }
+    if(i<N){ const a=i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g, mat); m.material.side=THREE.DoubleSide; m.receiveShadow=SH; scene.add(m); return m; }
+ribbon(-W/2, W/2, .02, 0, M(0x6b6f7a));                 // 길
+ribbon(-W/2-.4, -W/2, .03, 0, M(0xffffff)); ribbon(W/2, W/2+.4, .03, 0, M(0xff4d5e));   // 연석
+ribbon(-W/2-.6, 0, 0, .7, M(0xffd23f), true); ribbon(W/2+.6, 0, 0, .7, M(0x3ea2ff), true);   // 벽 (안·밖)
+// 출발선
+{ const p=curve.getPointAt(0), tg=curve.getTangentAt(0); const s=new THREE.Mesh(new THREE.PlaneGeometry(W, .8), M(0xffffff)); s.rotation.x=-Math.PI/2; s.rotation.z=Math.atan2(tg.x, tg.z); s.position.set(p.x,.04,p.z); scene.add(s); }
+// 꾸밈 (instanced) — 나무 60 · 타이어 더미 80 · 🎁 상자 8
+if(DECO){ const tr=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,3,8), M(0x3fa34d), 60), tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.25,1,6), M(0x8a5a34), 60), o=new THREE.Object3D();
+  for(let i=0;i<60;i++){ const a=i/60*Math.PI*2+.03, r=(i%2? 48:12)+Math.sin(i*7)*3; o.position.set(Math.cos(a)*r*1.1, 2, Math.sin(a)*r*.9); o.updateMatrix(); tr.setMatrixAt(i, o.matrix); o.position.y=.5; o.updateMatrix(); tk.setMatrixAt(i, o.matrix); }
+  scene.add(tr, tk);
+  const ti=new THREE.InstancedMesh(new THREE.TorusGeometry(.35,.15,6,10), M(0x2b2233), 80); for(let i=0;i<80;i++){ const t=i/80, p=curve.getPointAt(t), tg=curve.getTangentAt(t), s=i%2?1:-1; o.position.set(p.x-tg.z*s*(W/2+1.2), .15, p.z+tg.x*s*(W/2+1.2)); o.rotation.set(Math.PI/2,0,0); o.updateMatrix(); ti.setMatrixAt(i, o.matrix); } scene.add(ti); }
+const boxes=[]; for(let i=0;i<8;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8), M([0xff5ce1,0xffd23f,0x3dff9a,0x3ea2ff][i%4])); const p=curve.getPointAt((i+.5)/8); b.position.set(p.x, .8, p.z); scene.add(b); boxes.push(b); }
+// 카트 6 (몸·의자·바퀴 4·머리·그림자 원 = 8 조각)
+const karts=[]; const KC=[0xff4d5e,0x3ea2ff,0x3fc46a,0xffd23f,0x9b6bff,0xff7a1a];
+const wG=new THREE.CylinderGeometry(.28,.28,.22,12), bG=new THREE.BoxGeometry(1.1,.4,1.6), hG=new THREE.SphereGeometry(.38,16,12), sG=new THREE.BoxGeometry(.7,.5,.2), blobG=new THREE.CircleGeometry(.9,16);
+const blobM=new THREE.MeshBasicMaterial({color:0, transparent:true, opacity:.3, depthWrite:false});
+for(let i=0;i<NK;i++){ const g=new THREE.Group(); const body=new THREE.Mesh(bG, M(KC[i%6])); body.position.y=.45; body.castShadow=SH; g.add(body);
+  const seat=new THREE.Mesh(sG, M(0x333333)); seat.position.set(0,.85,.45); g.add(seat);
+  const wm=M(0x222222); [[-.6,.28,.55],[.6,.28,.55],[-.6,.28,-.55],[.6,.28,-.55]].forEach(([x,y,z])=>{ const w=new THREE.Mesh(wG, wm); w.rotation.z=Math.PI/2; w.position.set(x,y,z); g.add(w); });
+  const head=new THREE.Mesh(hG, M(0xffe0c0)); head.position.set(0,1.25,.2); head.castShadow=SH; g.add(head);
+  const bl=new THREE.Mesh(blobG, blobM); bl.rotation.x=-Math.PI/2; bl.position.y=.03; g.add(bl);
+  scene.add(g); karts.push({g, t:i*.012, sp:.018+i*.0007, lane:(i%3-1)*1.8}); }
+// 돌리기 + 재기
+const F=[]; let last=performance.now(), jsT=0, jsN=0; window.__F=F; window.__js=()=>({avg:jsT/Math.max(1,jsN), n:jsN});
+window.__reset=()=>{ F.length=0; jsT=0; jsN=0; };
+function loop(now){ const a=performance.now(); const dt=Math.max(0,Math.min(.1,(now-last)/1000)); F.push(now-last); last=now;
+  karts.forEach((k,i)=>{ k.t=(((k.t+k.sp*dt*(1+Math.sin(now/900+i)*.1))%1)+1)%1; const p=curve.getPointAt(k.t), tg=curve.getTangentAt(k.t); k.g.position.set(p.x-tg.z*k.lane, 0, p.z+tg.x*k.lane); k.g.rotation.y=Math.atan2(tg.x, tg.z); k.g.children[2].rotation.x+=dt*10; });
+  boxes.forEach((b,i)=>{ b.rotation.y+=dt*1.5; b.position.y=.8+Math.sin(now/400+i)*.12; });
+  const k0=karts[0], p=k0.g.position, f=new THREE.Vector3(Math.sin(k0.g.rotation.y),0,Math.cos(k0.g.rotation.y));
+  cam.position.set(p.x-f.x*5.5, 3.2, p.z-f.z*5.5); cam.lookAt(p.x+f.x*4, .8, p.z+f.z*4);
+  renderer.render(scene, cam); jsT+=performance.now()-a; jsN++; requestAnimationFrame(loop); }
+addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight, false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+requestAnimationFrame(loop);
+setInterval(()=>{ const n=Math.min(60,F.length), s=F.slice(-n).reduce((a,b)=>a+b,0); document.getElementById('hud').textContent=(n? (1000*n/s).toFixed(1):'-')+' fps · draws '+renderer.info.render.calls+' · tri '+renderer.info.render.triangles; }, 500);
+</script></body></html>

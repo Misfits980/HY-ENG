@@ -1,0 +1,21 @@
+{
+ "fps": 8,
+ "frames": 179,
+ "jumpMax": 0.852,
+ "jumpP95": 0.417,
+ "jumpMean": 0.093,
+ "stepMax": 0.852,
+ "lagMean": 1.661,
+ "lagMax": 3.632,
+ "stillMoveFrames": 61,
+ "snaps": 0,
+ "sent": "old",
+ "track": {
+  "jumpMax": 0.962,
+  "jumpP95": 0.453,
+  "jumpMean": 0.078,
+  "lagMean": 1.197,
+  "lagMax": 3.249
+ },
+ "errs": []
+}

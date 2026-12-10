@@ -1,0 +1,38 @@
+{
+ "old_k6": {
+  "frames": 149,
+  "fps": 18.6,
+  "gapP50": 50,
+  "gapP95": 66.8,
+  "gapMax": 100,
+  "js": 3.06,
+  "draws": 60,
+  "tri": 18422,
+  "pr": 1,
+  "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "name": "old_k6",
+  "q": "pr=1&k=6",
+  "dev": "old",
+  "cpu": 4.0,
+  "secs": 8.0,
+  "errs": []
+ },
+ "old_k6_noaa": {
+  "frames": 201,
+  "fps": 25.2,
+  "gapP50": 33.4,
+  "gapP95": 50,
+  "gapMax": 66.6,
+  "js": 2.82,
+  "draws": 61,
+  "tri": 18434,
+  "pr": 1,
+  "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "name": "old_k6_noaa",
+  "q": "pr=1&k=6&aa=0",
+  "dev": "old",
+  "cpu": 4.0,
+  "secs": 8.0,
+  "errs": []
+ }
+}

@@ -1,0 +1,6642 @@
+{
+"n": 656,
+"zwj": [
+[
+"cook",
+"👨‍🍳"
+],
+[
+"nurse",
+"👩‍⚕️"
+]
+],
+"fe0f": 34,
+"nopic": [
+"bat",
+"bun",
+"dig",
+"dot",
+"fan",
+"fig",
+"fun",
+"fat",
+"gum",
+"golf",
+"jam",
+"jog",
+"jug",
+"log",
+"lid",
+"mop",
+"mat",
+"net",
+"nut",
+"nod",
+"nest",
+"pet",
+"quiz",
+"quit",
+"quilt",
+"quack",
+"rug",
+"sand",
+"top",
+"tap",
+"tent",
+"vet",
+"wet",
+"wig",
+"mix",
+"fix",
+"wax",
+"yes",
+"yak",
+"yell",
+"zip",
+"zigzag",
+"end",
+"elf",
+"in",
+"it",
+"ink",
+"igloo",
+"on",
+"ostrich",
+"up",
+"us",
+"uncle",
+"sat",
+"ran",
+"men",
+"well",
+"tell",
+"test",
+"desk",
+"belt",
+"help",
+"melt",
+"left",
+"neck",
+"hid",
+"hit",
+"him",
+"hill",
+"mill",
+"silk",
+"lift",
+"list",
+"hog",
+"lot",
+"pop",
+"dock",
+"pond",
+"sum",
+"pump",
+"bump",
+"bake",
+"make",
+"wake",
+"rake",
+"name",
+"same",
+"came",
+"gate",
+"late",
+"date",
+"cave",
+"save",
+"gave",
+"safe",
+"case",
+"tape",
+"cape",
+"lane",
+"sale",
+"tale",
+"pale",
+"male",
+"like",
+"bite",
+"site",
+"ride",
+"hide",
+"side",
+"wide",
+"hive",
+"line",
+"dice",
+"time",
+"lime",
+"mile",
+"pile",
+"life",
+"wife",
+"nice",
+"bone",
+"zone",
+"tone",
+"hose",
+"rope",
+"hope",
+"note",
+"vote",
+"pole",
+"mole",
+"joke",
+"robe",
+"code",
+"rode",
+"cute",
+"tube",
+"use",
+"huge",
+"rule",
+"mule",
+"June",
+"dune",
+"block",
+"club",
+"class",
+"flag",
+"flat",
+"flip",
+"flap",
+"plan",
+"plum",
+"plug",
+"slip",
+"slim",
+"brick",
+"brush",
+"crop",
+"crack",
+"drop",
+"from",
+"grab",
+"press",
+"trick",
+"track",
+"skip",
+"skin",
+"smell",
+"smash",
+"snap",
+"snip",
+"spot",
+"stop",
+"stamp",
+"stick",
+"shut",
+"shock",
+"short",
+"wish",
+"rush",
+"cash",
+"mash",
+"chin",
+"chip",
+"chop",
+"cheek",
+"chew",
+"bench",
+"rich",
+"much",
+"catch",
+"match",
+"hatch",
+"fetch",
+"thin",
+"thick",
+"thank",
+"math",
+"path",
+"moth",
+"with",
+"north",
+"south",
+"this",
+"that",
+"then",
+"than",
+"them",
+"they",
+"wheel",
+"when",
+"phone",
+"back",
+"sing",
+"tank",
+"sink",
+"junk",
+"bunk",
+"honk",
+"trunk",
+"skunk",
+"see",
+"free",
+"deep",
+"keep",
+"week",
+"meet",
+"team",
+"east",
+"tail",
+"nail",
+"wait",
+"day",
+"say",
+"way",
+"pay",
+"tray",
+"stay",
+"road",
+"toast",
+"grow",
+"show",
+"blow",
+"crow",
+"flow",
+"food",
+"pool",
+"cool",
+"look",
+"good",
+"hook",
+"took",
+"out",
+"loud",
+"town",
+"down",
+"now",
+"coin",
+"soil",
+"boil",
+"point",
+"noise",
+"joy",
+"enjoy",
+"arm",
+"yard",
+"horn",
+"born",
+"her",
+"sister",
+"first",
+"fur",
+"turn",
+"burn",
+"right",
+"high",
+"fight",
+"tight",
+"sight",
+"bright",
+"lie",
+"die",
+"flies",
+"dry",
+"try",
+"my",
+"why",
+"shy",
+"funny",
+"sunny",
+"lady",
+"glue",
+"true",
+"due",
+"new",
+"few",
+"grew",
+"drew",
+"flew",
+"blew",
+"stew",
+"sauce",
+"cause",
+"fault",
+"autumn",
+"straw",
+"claw",
+"yawn",
+"lawn",
+"hawk",
+"I",
+"a",
+"the",
+"go",
+"is",
+"me",
+"to",
+"you",
+"we",
+"and",
+"here",
+"little",
+"one",
+"said",
+"not",
+"for",
+"come",
+"find",
+"away",
+"where",
+"he",
+"she",
+"are",
+"am",
+"was",
+"have",
+"want",
+"ate",
+"at",
+"into",
+"under",
+"there",
+"what",
+"who",
+"all",
+"no",
+"so",
+"too",
+"did",
+"do",
+"get",
+"be",
+"will",
+"must",
+"went",
+"pretty",
+"our",
+"but",
+"please",
+"soon",
+"his",
+"has",
+"had",
+"of",
+"an",
+"how",
+"by",
+"just",
+"could",
+"every",
+"once",
+"give",
+"take",
+"put",
+"open",
+"know",
+"let",
+"after",
+"again",
+"old",
+"over",
+"some",
+"any",
+"were",
+"as"
+],
+"nopicN": 384,
+"dup": [
+[
+"🥤",
+[
+"cup",
+"drink"
+]
+],
+[
+"👨",
+[
+"dad",
+"man",
+"father"
+]
+],
+[
+"🦈",
+[
+"fin",
+"shark"
+]
+],
+[
+"🦵",
+[
+"kick",
+"leg"
+]
+],
+[
+"💡",
+[
+"lamp",
+"light"
+]
+],
+[
+"👩",
+[
+"mom",
+"mother"
+]
+],
+[
+"🐕",
+[
+"pup",
+"puppy"
+]
+],
+[
+"🪑",
+[
+"sit",
+"chair"
+]
+],
+[
+"➕",
+[
+"add",
+"plus"
+]
+],
+[
+"🥛",
+[
+"milk",
+"glass"
+]
+],
+[
+"🏞️",
+[
+"lake",
+"park"
+]
+],
+[
+"🎮",
+[
+"game",
+"play"
+]
+],
+[
+"🏺",
+[
+"vase",
+"clay"
+]
+],
+[
+"👣",
+[
+"step",
+"feet"
+]
+],
+[
+"🍽️",
+[
+"dish",
+"eat",
+"dinner"
+]
+],
+[
+"🫘",
+[
+"bean",
+"soy"
+]
+],
+[
+"🧹",
+[
+"clean",
+"broom"
+]
+],
+[
+"⛵",
+[
+"sail",
+"boat"
+]
+]
+],
+"img": [
+"rock",
+"chess",
+"seal"
+],
+"lv2": [
+"fin",
+"gas",
+"hen",
+"hut",
+"pin",
+"rat",
+"tag",
+"van",
+"web",
+"band",
+"bill",
+"fog",
+"lock",
+"luck",
+"punch",
+"dive",
+"pine",
+"cone",
+"dome",
+"tune",
+"clip",
+"plus",
+"trap",
+"spin",
+"step",
+"shot",
+"check",
+"chat",
+"chain",
+"bunch",
+"bath",
+"link",
+"donkey",
+"pea",
+"seal",
+"sail",
+"clay",
+"boot",
+"round",
+"owl",
+"oil",
+"soy",
+"tie",
+"spy",
+"clue",
+"pause",
+"dinosaur",
+"saw"
+],
+"all": [
+{
+"en": "bag",
+"ko": "가방",
+"emoji": "🎒",
+"level": 1,
+"sets": [
+"abc:1-1 b",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "bed",
+"ko": "침대",
+"emoji": "🛏️",
+"level": 1,
+"sets": [
+"abc:1-1 b",
+"short:3-1 -en · -ed"
+]
+},
+{
+"en": "bus",
+"ko": "버스",
+"emoji": "🚌",
+"level": 1,
+"sets": [
+"abc:1-1 b",
+"short:6-1 -un · -us"
+]
+},
+{
+"en": "bat",
+"ko": "방망이",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:1-1 b",
+"short:2-1 -at"
+]
+},
+{
+"en": "bug",
+"ko": "벌레",
+"emoji": "🐛",
+"level": 1,
+"sets": [
+"abc:1-1 b",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "bun",
+"ko": "둥근 빵, 틀어 올린 머리",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:1-1 b",
+"short:6-1 -un · -us"
+]
+},
+{
+"en": "cat",
+"ko": "고양이",
+"emoji": "🐱",
+"level": 1,
+"sets": [
+"abc:1-2 c (크)",
+"short:2-1 -at"
+]
+},
+{
+"en": "cup",
+"ko": "컵",
+"emoji": "🥤",
+"level": 1,
+"sets": [
+"abc:1-2 c (크)",
+"short:6-3 -up · -um"
+]
+},
+{
+"en": "cap",
+"ko": "야구모자",
+"emoji": "🧢",
+"level": 1,
+"sets": [
+"abc:1-2 c (크)",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "can",
+"ko": "캔, 깡통",
+"emoji": "🥫",
+"level": 1,
+"sets": [
+"abc:1-2 c (크)",
+"short:2-2 -an",
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "cut",
+"ko": "자르다",
+"emoji": "✂️",
+"level": 1,
+"sets": [
+"abc:1-2 c (크)",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "dog",
+"ko": "개",
+"emoji": "🐶",
+"level": 1,
+"sets": [
+"abc:1-3 d",
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "dad",
+"ko": "아빠",
+"emoji": "👨",
+"level": 1,
+"sets": [
+"abc:1-3 d",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "dig",
+"ko": "파다",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:1-3 d",
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "dot",
+"ko": "점",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:1-3 d",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "duck",
+"ko": "오리",
+"emoji": "🦆",
+"level": 1,
+"sets": [
+"abc:1-3 d",
+"short:6-4 받침 두 개",
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "fan",
+"ko": "선풍기, 팬",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:2-1 f",
+"short:2-2 -an"
+]
+},
+{
+"en": "fox",
+"ko": "여우",
+"emoji": "🦊",
+"level": 1,
+"sets": [
+"abc:2-1 f",
+"abc:7-1 x (끝소리 ks)",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "fig",
+"ko": "무화과",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:2-1 f"
+]
+},
+{
+"en": "fin",
+"ko": "지느러미",
+"emoji": "🦈",
+"level": 2,
+"sets": [
+"abc:2-1 f",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "fun",
+"ko": "재미있는",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:2-1 f",
+"short:6-1 -un · -us"
+]
+},
+{
+"en": "fat",
+"ko": "뚱뚱한",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:2-1 f"
+]
+},
+{
+"en": "gum",
+"ko": "껌",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:2-2 g",
+"short:6-3 -up · -um"
+]
+},
+{
+"en": "gas",
+"ko": "가스, 휘발유",
+"emoji": "⛽",
+"level": 2,
+"sets": [
+"abc:2-2 g"
+]
+},
+{
+"en": "gift",
+"ko": "선물",
+"emoji": "🎁",
+"level": 1,
+"sets": [
+"abc:2-2 g",
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "golf",
+"ko": "골프",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:2-2 g"
+]
+},
+{
+"en": "hat",
+"ko": "모자",
+"emoji": "🎩",
+"level": 1,
+"sets": [
+"abc:2-3 h",
+"short:2-1 -at"
+]
+},
+{
+"en": "hen",
+"ko": "암탉",
+"emoji": "🐔",
+"level": 2,
+"sets": [
+"abc:2-3 h",
+"short:3-1 -en · -ed"
+]
+},
+{
+"en": "hot",
+"ko": "뜨거운",
+"emoji": "🥵",
+"level": 1,
+"sets": [
+"abc:2-3 h",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "hop",
+"ko": "깡충 뛰다",
+"emoji": "🦘",
+"level": 1,
+"sets": [
+"abc:2-3 h",
+"short:5-3 -op · -od"
+]
+},
+{
+"en": "hug",
+"ko": "껴안다",
+"emoji": "🤗",
+"level": 1,
+"sets": [
+"abc:2-3 h",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "hut",
+"ko": "오두막",
+"emoji": "🛖",
+"level": 2,
+"sets": [
+"abc:2-3 h",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "ham",
+"ko": "햄",
+"emoji": "🥓",
+"level": 1,
+"sets": [
+"abc:2-3 h",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "jam",
+"ko": "잼",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:3-1 j",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "jet",
+"ko": "제트기",
+"emoji": "🛩️",
+"level": 1,
+"sets": [
+"abc:3-1 j",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "jog",
+"ko": "조깅하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:3-1 j",
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "jug",
+"ko": "물병, 주전자",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:3-1 j",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "jump",
+"ko": "뛰어오르다",
+"emoji": "🤸",
+"level": 1,
+"sets": [
+"abc:3-1 j",
+"short:6-4 받침 두 개",
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "kid",
+"ko": "아이",
+"emoji": "🧒",
+"level": 1,
+"sets": [
+"abc:3-2 k",
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "kit",
+"ko": "도구 세트",
+"emoji": "🧰",
+"level": 1,
+"sets": [
+"abc:3-2 k",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "kiss",
+"ko": "뽀뽀, 뽀뽀하다",
+"emoji": "😘",
+"level": 1,
+"sets": [
+"abc:3-2 k"
+]
+},
+{
+"en": "kick",
+"ko": "발로 차다",
+"emoji": "🦵",
+"level": 1,
+"sets": [
+"abc:3-2 k"
+]
+},
+{
+"en": "king",
+"ko": "왕",
+"emoji": "🤴",
+"level": 1,
+"sets": [
+"abc:3-2 k",
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "lip",
+"ko": "입술",
+"emoji": "💋",
+"level": 1,
+"sets": [
+"abc:3-3 l",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "leg",
+"ko": "다리",
+"emoji": "🦵",
+"level": 1,
+"sets": [
+"abc:3-3 l",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "log",
+"ko": "통나무",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:3-3 l",
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "lid",
+"ko": "뚜껑",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:3-3 l",
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "lamp",
+"ko": "램프",
+"emoji": "💡",
+"level": 1,
+"sets": [
+"abc:3-3 l",
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "map",
+"ko": "지도",
+"emoji": "🗺️",
+"level": 1,
+"sets": [
+"abc:4-1 m",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "man",
+"ko": "남자",
+"emoji": "👨",
+"level": 1,
+"sets": [
+"abc:4-1 m",
+"short:2-2 -an"
+]
+},
+{
+"en": "mug",
+"ko": "머그컵",
+"emoji": "☕",
+"level": 1,
+"sets": [
+"abc:4-1 m",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "mop",
+"ko": "대걸레",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:4-1 m",
+"short:5-3 -op · -od"
+]
+},
+{
+"en": "mat",
+"ko": "매트",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:4-1 m",
+"short:2-1 -at"
+]
+},
+{
+"en": "mom",
+"ko": "엄마",
+"emoji": "👩",
+"level": 1,
+"sets": [
+"abc:4-1 m"
+]
+},
+{
+"en": "net",
+"ko": "그물",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:4-2 n",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "nut",
+"ko": "견과",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:4-2 n",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "nap",
+"ko": "낮잠",
+"emoji": "💤",
+"level": 1,
+"sets": [
+"abc:4-2 n",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "nod",
+"ko": "고개를 끄덕이다",
+"emoji": "",
+"level": 3,
+"sets": [
+"abc:4-2 n",
+"short:5-3 -op · -od"
+]
+},
+{
+"en": "nest",
+"ko": "둥지",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:4-2 n",
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "pig",
+"ko": "돼지",
+"emoji": "🐷",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "pen",
+"ko": "펜",
+"emoji": "🖊️",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:3-1 -en · -ed"
+]
+},
+{
+"en": "pan",
+"ko": "프라이팬",
+"emoji": "🍳",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:2-2 -an"
+]
+},
+{
+"en": "pot",
+"ko": "냄비",
+"emoji": "🍲",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "pup",
+"ko": "새끼 강아지",
+"emoji": "🐕",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:6-3 -up · -um"
+]
+},
+{
+"en": "pin",
+"ko": "핀",
+"emoji": "📌",
+"level": 2,
+"sets": [
+"abc:4-3 p",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "pet",
+"ko": "애완동물",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:4-3 p",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "quiz",
+"ko": "퀴즈",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:5-1 qu (쿠)"
+]
+},
+{
+"en": "quit",
+"ko": "그만두다",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:5-1 qu (쿠)"
+]
+},
+{
+"en": "quilt",
+"ko": "누비이불",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:5-1 qu (쿠)"
+]
+},
+{
+"en": "quack",
+"ko": "꽥꽥 (오리 소리)",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:5-1 qu (쿠)"
+]
+},
+{
+"en": "rat",
+"ko": "쥐",
+"emoji": "🐀",
+"level": 2,
+"sets": [
+"abc:5-2 r",
+"short:2-1 -at"
+]
+},
+{
+"en": "red",
+"ko": "빨간",
+"emoji": "🟥",
+"level": 1,
+"sets": [
+"abc:5-2 r",
+"short:3-1 -en · -ed",
+"sight:2-1 색 · 크기"
+]
+},
+{
+"en": "rug",
+"ko": "깔개, 러그",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:5-2 r",
+"short:6-2 -ug · -ut"
+]
+},
+{
+"en": "run",
+"ko": "달리다",
+"emoji": "🏃",
+"level": 1,
+"sets": [
+"abc:5-2 r",
+"short:6-1 -un · -us",
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "rock",
+"ko": "바위",
+"emoji": "<img class=\"emj\" src=\"assets/emoji/1faa8.svg\" alt=\"\" draggable=\"false\">",
+"level": 1,
+"sets": [
+"abc:5-2 r",
+"short:5-4 -ock · -ond",
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "sun",
+"ko": "태양",
+"emoji": "☀️",
+"level": 1,
+"sets": [
+"abc:5-3 s",
+"short:6-1 -un · -us"
+]
+},
+{
+"en": "sit",
+"ko": "앉다",
+"emoji": "🪑",
+"level": 1,
+"sets": [
+"abc:5-3 s",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "six",
+"ko": "여섯",
+"emoji": "6️⃣",
+"level": 1,
+"sets": [
+"abc:5-3 s",
+"abc:7-1 x (끝소리 ks)",
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "sad",
+"ko": "슬픈",
+"emoji": "😢",
+"level": 1,
+"sets": [
+"abc:5-3 s"
+]
+},
+{
+"en": "sand",
+"ko": "모래",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:5-3 s",
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "sock",
+"ko": "양말",
+"emoji": "🧦",
+"level": 1,
+"sets": [
+"abc:5-3 s",
+"short:5-4 -ock · -ond",
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "top",
+"ko": "꼭대기",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:6-1 t",
+"short:5-3 -op · -od"
+]
+},
+{
+"en": "ten",
+"ko": "열",
+"emoji": "🔟",
+"level": 1,
+"sets": [
+"abc:6-1 t",
+"short:3-1 -en · -ed"
+]
+},
+{
+"en": "tap",
+"ko": "톡톡 두드리다",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:6-1 t",
+"short:2-3 -ap · -ag · -am"
+]
+},
+{
+"en": "tag",
+"ko": "꼬리표",
+"emoji": "🏷️",
+"level": 2,
+"sets": [
+"abc:6-1 t"
+]
+},
+{
+"en": "tent",
+"ko": "텐트",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:6-1 t",
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "van",
+"ko": "승합차",
+"emoji": "🚐",
+"level": 2,
+"sets": [
+"abc:6-2 v",
+"short:2-2 -an"
+]
+},
+{
+"en": "vet",
+"ko": "수의사",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:6-2 v",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "vest",
+"ko": "조끼",
+"emoji": "🦺",
+"level": 1,
+"sets": [
+"abc:6-2 v",
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "web",
+"ko": "웹, 거미줄",
+"emoji": "🕸️",
+"level": 2,
+"sets": [
+"abc:6-3 w"
+]
+},
+{
+"en": "wet",
+"ko": "젖은",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:6-3 w",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "wig",
+"ko": "가발",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:6-3 w",
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "win",
+"ko": "이기다",
+"emoji": "🏆",
+"level": 1,
+"sets": [
+"abc:6-3 w",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "wind",
+"ko": "바람",
+"emoji": "🌬️",
+"level": 1,
+"sets": [
+"abc:6-3 w",
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "box",
+"ko": "상자",
+"emoji": "📦",
+"level": 1,
+"sets": [
+"abc:7-1 x (끝소리 ks)",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "ox",
+"ko": "황소",
+"emoji": "🐂",
+"level": 1,
+"sets": [
+"abc:7-1 x (끝소리 ks)",
+"short:1-4 o",
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "mix",
+"ko": "섞다",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:7-1 x (끝소리 ks)",
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "fix",
+"ko": "고치다",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:7-1 x (끝소리 ks)",
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "wax",
+"ko": "밀랍, 왁스",
+"emoji": "",
+"level": 3,
+"sets": [
+"abc:7-1 x (끝소리 ks)"
+]
+},
+{
+"en": "yes",
+"ko": "네",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:7-2 y",
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "yak",
+"ko": "야크",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:7-2 y"
+]
+},
+{
+"en": "yell",
+"ko": "소리치다",
+"emoji": "",
+"level": 2,
+"sets": [
+"abc:7-2 y"
+]
+},
+{
+"en": "zip",
+"ko": "지퍼, 지퍼를 잠그다",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:7-3 z",
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "zigzag",
+"ko": "지그재그",
+"emoji": "",
+"level": 1,
+"sets": [
+"abc:7-3 z"
+]
+},
+{
+"en": "zoo",
+"ko": "동물원",
+"emoji": "🦁",
+"level": 1,
+"sets": [
+"abc:7-3 z",
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "apple",
+"ko": "사과",
+"emoji": "🍎",
+"level": 1,
+"sets": [
+"short:1-1 a"
+]
+},
+{
+"en": "ant",
+"ko": "개미",
+"emoji": "🐜",
+"level": 1,
+"sets": [
+"short:1-1 a"
+]
+},
+{
+"en": "add",
+"ko": "더하다",
+"emoji": "➕",
+"level": 1,
+"sets": [
+"short:1-1 a"
+]
+},
+{
+"en": "egg",
+"ko": "달걀",
+"emoji": "🥚",
+"level": 1,
+"sets": [
+"short:1-2 e",
+"short:3-2 -et · -eg"
+]
+},
+{
+"en": "end",
+"ko": "끝, 끝나다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:1-2 e"
+]
+},
+{
+"en": "elf",
+"ko": "요정",
+"emoji": "",
+"level": 3,
+"sets": [
+"short:1-2 e"
+]
+},
+{
+"en": "in",
+"ko": "안에",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-3 i",
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "it",
+"ko": "그것",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-3 i",
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "ink",
+"ko": "잉크",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-3 i",
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "igloo",
+"ko": "이글루, 얼음집",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-3 i"
+]
+},
+{
+"en": "on",
+"ko": "~ 위에",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-4 o",
+"sight:3-3 어디에"
+]
+},
+{
+"en": "octopus",
+"ko": "문어",
+"emoji": "🐙",
+"level": 1,
+"sets": [
+"short:1-4 o"
+]
+},
+{
+"en": "ostrich",
+"ko": "타조",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-4 o"
+]
+},
+{
+"en": "up",
+"ko": "위로",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-5 u",
+"short:6-3 -up · -um",
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "us",
+"ko": "우리를, 우리에게",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-5 u"
+]
+},
+{
+"en": "umbrella",
+"ko": "우산",
+"emoji": "☂️",
+"level": 1,
+"sets": [
+"short:1-5 u"
+]
+},
+{
+"en": "uncle",
+"ko": "삼촌",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:1-5 u"
+]
+},
+{
+"en": "sat",
+"ko": "앉았다 (sit)",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:2-1 -at"
+]
+},
+{
+"en": "ran",
+"ko": "달렸다 (run)",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:2-2 -an",
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "hand",
+"ko": "손",
+"emoji": "✋",
+"level": 1,
+"sets": [
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "band",
+"ko": "밴드, 악단",
+"emoji": "🎸",
+"level": 2,
+"sets": [
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "camp",
+"ko": "캠프",
+"emoji": "⛺",
+"level": 1,
+"sets": [
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "mask",
+"ko": "가면, 마스크",
+"emoji": "🎭",
+"level": 1,
+"sets": [
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "fast",
+"ko": "빠른",
+"emoji": "🐆",
+"level": 1,
+"sets": [
+"short:2-4 받침 두 개"
+]
+},
+{
+"en": "men",
+"ko": "남자들 (man)",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-1 -en · -ed"
+]
+},
+{
+"en": "bell",
+"ko": "종",
+"emoji": "🔔",
+"level": 1,
+"sets": [
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "well",
+"ko": "잘",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-3 -ell · -est",
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "tell",
+"ko": "알려주다",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "test",
+"ko": "시험, 시험해 보다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "best",
+"ko": "최고의",
+"emoji": "🥇",
+"level": 1,
+"sets": [
+"short:3-3 -ell · -est"
+]
+},
+{
+"en": "desk",
+"ko": "책상",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "belt",
+"ko": "허리띠",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "help",
+"ko": "돕다",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-4 받침 두 개",
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "melt",
+"ko": "녹다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "left",
+"ko": "왼쪽의",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "neck",
+"ko": "목",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:3-4 받침 두 개"
+]
+},
+{
+"en": "big",
+"ko": "큰",
+"emoji": "🐘",
+"level": 1,
+"sets": [
+"short:4-1 -ig · -id",
+"sight:2-1 색 · 크기"
+]
+},
+{
+"en": "hid",
+"ko": "숨었다, 숨겼다 (hide)",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:4-1 -ig · -id"
+]
+},
+{
+"en": "hit",
+"ko": "치다, 때리다",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:4-2 -it · -ip · -in"
+]
+},
+{
+"en": "him",
+"ko": "그를, 그에게",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:4-3 -ix · -im · -ill",
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "hill",
+"ko": "언덕",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "mill",
+"ko": "방앗간, 공장",
+"emoji": "",
+"level": 3,
+"sets": [
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "bill",
+"ko": "계산서, 청구서",
+"emoji": "🧾",
+"level": 2,
+"sets": [
+"short:4-3 -ix · -im · -ill"
+]
+},
+{
+"en": "milk",
+"ko": "우유",
+"emoji": "🥛",
+"level": 1,
+"sets": [
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "silk",
+"ko": "비단",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "lift",
+"ko": "들어올리다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "list",
+"ko": "목록",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:4-4 받침 두 개"
+]
+},
+{
+"en": "fog",
+"ko": "안개",
+"emoji": "🌫️",
+"level": 2,
+"sets": [
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "hog",
+"ko": "큰 돼지",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "job",
+"ko": "직업",
+"emoji": "💼",
+"level": 1,
+"sets": [
+"short:5-1 -og · -ob"
+]
+},
+{
+"en": "lot",
+"ko": "많은 양",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:5-2 -ox · -ot"
+]
+},
+{
+"en": "pop",
+"ko": "펑 터지다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:5-3 -op · -od"
+]
+},
+{
+"en": "lock",
+"ko": "잠그다, 자물쇠",
+"emoji": "🔒",
+"level": 2,
+"sets": [
+"short:5-4 -ock · -ond"
+]
+},
+{
+"en": "dock",
+"ko": "부두",
+"emoji": "",
+"level": 3,
+"sets": [
+"short:5-4 -ock · -ond"
+]
+},
+{
+"en": "pond",
+"ko": "연못",
+"emoji": "",
+"level": 1,
+"sets": [
+"short:5-4 -ock · -ond"
+]
+},
+{
+"en": "sum",
+"ko": "합계",
+"emoji": "",
+"level": 3,
+"sets": [
+"short:6-3 -up · -um"
+]
+},
+{
+"en": "luck",
+"ko": "운",
+"emoji": "🍀",
+"level": 2,
+"sets": [
+"short:6-4 받침 두 개"
+]
+},
+{
+"en": "pump",
+"ko": "펌프",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:6-4 받침 두 개"
+]
+},
+{
+"en": "bump",
+"ko": "부딪치다",
+"emoji": "",
+"level": 2,
+"sets": [
+"short:6-4 받침 두 개"
+]
+},
+{
+"en": "lunch",
+"ko": "점심 식사",
+"emoji": "🍱",
+"level": 1,
+"sets": [
+"short:6-4 받침 두 개",
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "punch",
+"ko": "주먹으로 치다",
+"emoji": "👊",
+"level": 2,
+"sets": [
+"short:6-4 받침 두 개",
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "cake",
+"ko": "케이크",
+"emoji": "🍰",
+"level": 1,
+"sets": [
+"long:1-1 -ake"
+]
+},
+{
+"en": "lake",
+"ko": "호수",
+"emoji": "🏞️",
+"level": 1,
+"sets": [
+"long:1-1 -ake"
+]
+},
+{
+"en": "bake",
+"ko": "굽다",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-1 -ake"
+]
+},
+{
+"en": "make",
+"ko": "만들다",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-1 -ake",
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "wake",
+"ko": "깨다",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-1 -ake"
+]
+},
+{
+"en": "rake",
+"ko": "갈퀴",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-1 -ake"
+]
+},
+{
+"en": "name",
+"ko": "이름",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "game",
+"ko": "게임",
+"emoji": "🎮",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "same",
+"ko": "같은",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "came",
+"ko": "왔다 (come)",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-2 -ame · -ate",
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "gate",
+"ko": "대문, 출입구",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "late",
+"ko": "늦은",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "date",
+"ko": "날짜",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-2 -ame · -ate"
+]
+},
+{
+"en": "cave",
+"ko": "동굴",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "wave",
+"ko": "손을 흔들다",
+"emoji": "👋",
+"level": 1,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "save",
+"ko": "구하다, 저축하다",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "gave",
+"ko": "주었다 (give)",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "safe",
+"ko": "안전한",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "vase",
+"ko": "꽃병",
+"emoji": "🏺",
+"level": 1,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "case",
+"ko": "경우, 상자",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-3 -ave · -afe · -ase"
+]
+},
+{
+"en": "tape",
+"ko": "테이프",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "cape",
+"ko": "망토",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "lane",
+"ko": "좁은 길, 차선",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "sale",
+"ko": "판매, 세일",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "tale",
+"ko": "이야기",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "pale",
+"ko": "창백한, 옅은",
+"emoji": "",
+"level": 3,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "male",
+"ko": "남성의",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:1-4 -ape · -ane · -ale"
+]
+},
+{
+"en": "bike",
+"ko": "자전거",
+"emoji": "🚲",
+"level": 1,
+"sets": [
+"long:2-1 -ike · -ite"
+]
+},
+{
+"en": "hike",
+"ko": "하이킹하다",
+"emoji": "🥾",
+"level": 1,
+"sets": [
+"long:2-1 -ike · -ite"
+]
+},
+{
+"en": "like",
+"ko": "좋아하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-1 -ike · -ite",
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "kite",
+"ko": "연",
+"emoji": "🪁",
+"level": 1,
+"sets": [
+"long:2-1 -ike · -ite"
+]
+},
+{
+"en": "bite",
+"ko": "물다",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-1 -ike · -ite"
+]
+},
+{
+"en": "site",
+"ko": "사이트, 장소",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-1 -ike · -ite"
+]
+},
+{
+"en": "ride",
+"ko": "타다",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-2 -ide · -ive",
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "hide",
+"ko": "숨다",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "side",
+"ko": "옆면",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "wide",
+"ko": "넓은",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "five",
+"ko": "다섯",
+"emoji": "5️⃣",
+"level": 1,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "dive",
+"ko": "잠수하다, 뛰어들다",
+"emoji": "🤿",
+"level": 2,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "hive",
+"ko": "벌집",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-2 -ide · -ive"
+]
+},
+{
+"en": "nine",
+"ko": "아홉",
+"emoji": "9️⃣",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "line",
+"ko": "선, 줄",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "pine",
+"ko": "소나무",
+"emoji": "🌲",
+"level": 2,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "fine",
+"ko": "괜찮은, 맑은",
+"emoji": "👌",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "rice",
+"ko": "쌀",
+"emoji": "🍚",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "mice",
+"ko": "생쥐들",
+"emoji": "🐁",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "dice",
+"ko": "주사위",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "ice",
+"ko": "얼음",
+"emoji": "🧊",
+"level": 1,
+"sets": [
+"long:2-3 -ine · -ice"
+]
+},
+{
+"en": "time",
+"ko": "시간",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "lime",
+"ko": "라임",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "mile",
+"ko": "마일",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "pile",
+"ko": "더미",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "life",
+"ko": "삶, 생명",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "wife",
+"ko": "아내",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "nice",
+"ko": "멋진",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:2-4 -ime · -ile · -ife"
+]
+},
+{
+"en": "bone",
+"ko": "뼈",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "cone",
+"ko": "콘",
+"emoji": "🍦",
+"level": 2,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "zone",
+"ko": "구역",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "tone",
+"ko": "어조, 음색",
+"emoji": "",
+"level": 3,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "home",
+"ko": "가정",
+"emoji": "🏡",
+"level": 1,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "dome",
+"ko": "둥근 지붕",
+"emoji": "🕌",
+"level": 2,
+"sets": [
+"long:3-1 -one · -ome"
+]
+},
+{
+"en": "nose",
+"ko": "코",
+"emoji": "👃",
+"level": 1,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "rose",
+"ko": "장미",
+"emoji": "🌹",
+"level": 1,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "hose",
+"ko": "호스",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "rope",
+"ko": "밧줄",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "hope",
+"ko": "바라다",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "note",
+"ko": "메모",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "vote",
+"ko": "투표하다",
+"emoji": "",
+"level": 3,
+"sets": [
+"long:3-2 -ose · -ope · -ote"
+]
+},
+{
+"en": "hole",
+"ko": "구멍",
+"emoji": "🕳️",
+"level": 1,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "pole",
+"ko": "막대, 극",
+"emoji": "",
+"level": 3,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "mole",
+"ko": "두더지",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "joke",
+"ko": "농담",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "robe",
+"ko": "가운, 긴 겉옷",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "code",
+"ko": "암호",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "rode",
+"ko": "탔다 (ride)",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:3-3 -ole · -oke · -obe · -ode"
+]
+},
+{
+"en": "cute",
+"ko": "귀여운",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-1 -ute · -ube · -use · -uge"
+]
+},
+{
+"en": "cube",
+"ko": "정육면체, 큐브",
+"emoji": "🎲",
+"level": 1,
+"sets": [
+"long:4-1 -ute · -ube · -use · -uge"
+]
+},
+{
+"en": "tube",
+"ko": "튜브, 관",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-1 -ute · -ube · -use · -uge"
+]
+},
+{
+"en": "use",
+"ko": "사용하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-1 -ute · -ube · -use · -uge"
+]
+},
+{
+"en": "huge",
+"ko": "거대한",
+"emoji": "",
+"level": 3,
+"sets": [
+"long:4-1 -ute · -ube · -use · -uge"
+]
+},
+{
+"en": "rule",
+"ko": "규칙",
+"emoji": "",
+"level": 2,
+"sets": [
+"long:4-2 -ule · -une"
+]
+},
+{
+"en": "mule",
+"ko": "노새",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-2 -ule · -une"
+]
+},
+{
+"en": "June",
+"ko": "6월",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-2 -ule · -une"
+]
+},
+{
+"en": "tune",
+"ko": "곡조, 조율하다",
+"emoji": "🎵",
+"level": 3,
+"sets": [
+"long:4-2 -ule · -une"
+]
+},
+{
+"en": "dune",
+"ko": "모래 언덕",
+"emoji": "",
+"level": 1,
+"sets": [
+"long:4-2 -ule · -une"
+]
+},
+{
+"en": "black",
+"ko": "검은",
+"emoji": "⬛",
+"level": 1,
+"sets": [
+"digr:1-1 bl · cl",
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "block",
+"ko": "블록",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "clap",
+"ko": "박수 치다",
+"emoji": "👏",
+"level": 1,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "clock",
+"ko": "시계",
+"emoji": "🕐",
+"level": 1,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "club",
+"ko": "동아리",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "class",
+"ko": "수업",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "clip",
+"ko": "클립",
+"emoji": "📎",
+"level": 2,
+"sets": [
+"digr:1-1 bl · cl"
+]
+},
+{
+"en": "flag",
+"ko": "깃발",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "flat",
+"ko": "평평한",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "flip",
+"ko": "뒤집다, 휙 넘기다, 공중제비",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "flap",
+"ko": "펄럭이다, 퍼덕이다",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "glad",
+"ko": "기쁜",
+"emoji": "😊",
+"level": 1,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "glass",
+"ko": "유리, 유리잔",
+"emoji": "🥛",
+"level": 1,
+"sets": [
+"digr:1-2 fl · gl"
+]
+},
+{
+"en": "plan",
+"ko": "계획",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "plum",
+"ko": "자두",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "plus",
+"ko": "더하기, 장점",
+"emoji": "➕",
+"level": 2,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "plug",
+"ko": "플러그, 마개",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "plant",
+"ko": "식물, 심다",
+"emoji": "🪴",
+"level": 1,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "sled",
+"ko": "썰매",
+"emoji": "🛷",
+"level": 1,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "slip",
+"ko": "미끄러지다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "slim",
+"ko": "날씬한, 얇은",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:1-3 pl · sl"
+]
+},
+{
+"en": "brick",
+"ko": "벽돌",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-1 br · cr"
+]
+},
+{
+"en": "brush",
+"ko": "솔",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:2-1 br · cr",
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "crab",
+"ko": "게",
+"emoji": "🦀",
+"level": 1,
+"sets": [
+"digr:2-1 br · cr"
+]
+},
+{
+"en": "crop",
+"ko": "농작물",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:2-1 br · cr"
+]
+},
+{
+"en": "crack",
+"ko": "금, 갈라지다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-1 br · cr"
+]
+},
+{
+"en": "drum",
+"ko": "북",
+"emoji": "🥁",
+"level": 1,
+"sets": [
+"digr:2-2 dr · fr"
+]
+},
+{
+"en": "dress",
+"ko": "원피스",
+"emoji": "👗",
+"level": 1,
+"sets": [
+"digr:2-2 dr · fr"
+]
+},
+{
+"en": "drink",
+"ko": "마시다",
+"emoji": "🥤",
+"level": 1,
+"sets": [
+"digr:2-2 dr · fr",
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "drop",
+"ko": "떨어뜨리다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-2 dr · fr"
+]
+},
+{
+"en": "frog",
+"ko": "개구리",
+"emoji": "🐸",
+"level": 1,
+"sets": [
+"digr:2-2 dr · fr"
+]
+},
+{
+"en": "from",
+"ko": "~에서부터",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:2-2 dr · fr",
+"sight:6-2 how · when"
+]
+},
+{
+"en": "grab",
+"ko": "움켜잡다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "grass",
+"ko": "풀",
+"emoji": "🌿",
+"level": 1,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "press",
+"ko": "누르다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "trip",
+"ko": "여행",
+"emoji": "🧳",
+"level": 1,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "trap",
+"ko": "덫, 함정",
+"emoji": "🪤",
+"level": 2,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "truck",
+"ko": "트럭",
+"emoji": "🚚",
+"level": 1,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "trick",
+"ko": "속임수, 묘기",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "track",
+"ko": "트랙, 경주로",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:2-3 gr · pr · tr"
+]
+},
+{
+"en": "skip",
+"ko": "건너뛰다, 거르다",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "skin",
+"ko": "피부, 껍질",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "smell",
+"ko": "냄새 맡다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "smash",
+"ko": "박살 내다, 대성공",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "snap",
+"ko": "딱 부러뜨리다",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "snack",
+"ko": "간식",
+"emoji": "🍿",
+"level": 1,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "snip",
+"ko": "싹둑 자름, 가위질 한 번",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:3-1 sk · sm · sn"
+]
+},
+{
+"en": "spin",
+"ko": "돌다",
+"emoji": "🌀",
+"level": 2,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "spot",
+"ko": "점, 얼룩",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "spell",
+"ko": "철자를 쓰다",
+"emoji": "🔤",
+"level": 1,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "step",
+"ko": "걸음, 단계",
+"emoji": "👣",
+"level": 2,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "stop",
+"ko": "멈추다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "stamp",
+"ko": "우표",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "stick",
+"ko": "막대기",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "swim",
+"ko": "수영하다",
+"emoji": "🏊",
+"level": 1,
+"sets": [
+"digr:3-2 sp · st · sw"
+]
+},
+{
+"en": "ship",
+"ko": "배",
+"emoji": "🚢",
+"level": 1,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "shop",
+"ko": "상점",
+"emoji": "🏬",
+"level": 1,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "shell",
+"ko": "조개껍데기",
+"emoji": "🐚",
+"level": 1,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "shut",
+"ko": "닫다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "shot",
+"ko": "주사",
+"emoji": "💉",
+"level": 2,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "shock",
+"ko": "충격",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:4-1 sh- (앞)"
+]
+},
+{
+"en": "sheep",
+"ko": "양",
+"emoji": "🐑",
+"level": 1,
+"sets": [
+"digr:4-2 sh- (앞 · 그림)",
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "shark",
+"ko": "상어",
+"emoji": "🦈",
+"level": 1,
+"sets": [
+"digr:4-2 sh- (앞 · 그림)"
+]
+},
+{
+"en": "shirt",
+"ko": "셔츠",
+"emoji": "👕",
+"level": 1,
+"sets": [
+"digr:4-2 sh- (앞 · 그림)",
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "shoe",
+"ko": "신발",
+"emoji": "👟",
+"level": 1,
+"sets": [
+"digr:4-2 sh- (앞 · 그림)"
+]
+},
+{
+"en": "short",
+"ko": "짧은",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:4-2 sh- (앞 · 그림)",
+"vowel2:7-2 or"
+]
+},
+{
+"en": "fish",
+"ko": "물고기",
+"emoji": "🐟",
+"level": 1,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "dish",
+"ko": "접시",
+"emoji": "🍽️",
+"level": 1,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "wish",
+"ko": "소망하다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "rush",
+"ko": "서두르다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "cash",
+"ko": "현금",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "mash",
+"ko": "으깨다",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:4-3 -sh (뒤)"
+]
+},
+{
+"en": "chin",
+"ko": "턱",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chip",
+"ko": "조각, 칩",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chop",
+"ko": "썰다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chess",
+"ko": "체스",
+"emoji": "<img class=\"emj\" src=\"assets/emoji/265f.svg\" alt=\"\" draggable=\"false\">",
+"level": 1,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chick",
+"ko": "병아리",
+"emoji": "🐤",
+"level": 1,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "check",
+"ko": "확인하다",
+"emoji": "✅",
+"level": 2,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chat",
+"ko": "수다 떨다",
+"emoji": "💬",
+"level": 2,
+"sets": [
+"digr:5-1 ch- (앞)"
+]
+},
+{
+"en": "chair",
+"ko": "의자",
+"emoji": "🪑",
+"level": 1,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)"
+]
+},
+{
+"en": "cheese",
+"ko": "치즈",
+"emoji": "🧀",
+"level": 1,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)"
+]
+},
+{
+"en": "cheek",
+"ko": "뺨",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)"
+]
+},
+{
+"en": "chain",
+"ko": "사슬",
+"emoji": "⛓️",
+"level": 2,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)"
+]
+},
+{
+"en": "church",
+"ko": "교회",
+"emoji": "⛪",
+"level": 1,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)"
+]
+},
+{
+"en": "chew",
+"ko": "씹다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-2 ch- (앞 · 그림)",
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "bench",
+"ko": "벤치",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "rich",
+"ko": "부유한, 풍부한",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "much",
+"ko": "많은",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "bunch",
+"ko": "다발, 송이",
+"emoji": "💐",
+"level": 2,
+"sets": [
+"digr:5-3 -ch (뒤)"
+]
+},
+{
+"en": "catch",
+"ko": "잡다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:5-4 -tch"
+]
+},
+{
+"en": "match",
+"ko": "경기",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:5-4 -tch"
+]
+},
+{
+"en": "witch",
+"ko": "마녀",
+"emoji": "🧙",
+"level": 1,
+"sets": [
+"digr:5-4 -tch"
+]
+},
+{
+"en": "hatch",
+"ko": "부화하다, 알에서 깨다",
+"emoji": "",
+"level": 3,
+"sets": [
+"digr:5-4 -tch"
+]
+},
+{
+"en": "fetch",
+"ko": "가서 가져오다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:5-4 -tch"
+]
+},
+{
+"en": "thin",
+"ko": "얇은",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-1 th- (앞)"
+]
+},
+{
+"en": "thick",
+"ko": "두꺼운",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-1 th- (앞)"
+]
+},
+{
+"en": "think",
+"ko": "생각하다",
+"emoji": "🤔",
+"level": 1,
+"sets": [
+"digr:6-1 th- (앞)",
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "thank",
+"ko": "감사하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-1 th- (앞)"
+]
+},
+{
+"en": "three",
+"ko": "셋",
+"emoji": "3️⃣",
+"level": 1,
+"sets": [
+"digr:6-1 th- (앞)",
+"vowel2:1-1 -ee",
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "thumb",
+"ko": "엄지손가락",
+"emoji": "👍",
+"level": 1,
+"sets": [
+"digr:6-1 th- (앞)"
+]
+},
+{
+"en": "bath",
+"ko": "목욕",
+"emoji": "🛁",
+"level": 2,
+"sets": [
+"digr:6-2 -th (뒤)"
+]
+},
+{
+"en": "math",
+"ko": "수학",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-2 -th (뒤)"
+]
+},
+{
+"en": "path",
+"ko": "오솔길",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-2 -th (뒤)"
+]
+},
+{
+"en": "moth",
+"ko": "나방",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-2 -th (뒤)"
+]
+},
+{
+"en": "with",
+"ko": "~와 함께, ~으로",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-2 -th (뒤)",
+"sight:3-3 어디에"
+]
+},
+{
+"en": "tooth",
+"ko": "이빨",
+"emoji": "🦷",
+"level": 1,
+"sets": [
+"digr:6-3 -th (뒤)"
+]
+},
+{
+"en": "teeth",
+"ko": "이, 이빨 (여러 개)",
+"emoji": "😁",
+"level": 1,
+"sets": [
+"digr:6-3 -th (뒤)"
+]
+},
+{
+"en": "mouth",
+"ko": "입",
+"emoji": "👄",
+"level": 1,
+"sets": [
+"digr:6-3 -th (뒤)",
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "north",
+"ko": "북쪽",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-3 -th (뒤)"
+]
+},
+{
+"en": "south",
+"ko": "남쪽",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-3 -th (뒤)"
+]
+},
+{
+"en": "this",
+"ko": "이것, 이",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)",
+"sight:4-1 this · that"
+]
+},
+{
+"en": "that",
+"ko": "저것, 저",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)",
+"sight:4-1 this · that"
+]
+},
+{
+"en": "then",
+"ko": "그 다음에",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-4 th (드 소리)"
+]
+},
+{
+"en": "than",
+"ko": "~보다",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:6-4 th (드 소리)"
+]
+},
+{
+"en": "them",
+"ko": "그들을, 그들에게",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)",
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "they",
+"ko": "그들",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)",
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "mother",
+"ko": "어머니",
+"emoji": "👩",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)"
+]
+},
+{
+"en": "father",
+"ko": "아버지",
+"emoji": "👨",
+"level": 1,
+"sets": [
+"digr:6-4 th (드 소리)"
+]
+},
+{
+"en": "whale",
+"ko": "고래",
+"emoji": "🐋",
+"level": 1,
+"sets": [
+"digr:7-1 wh · ph"
+]
+},
+{
+"en": "wheel",
+"ko": "바퀴",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:7-1 wh · ph"
+]
+},
+{
+"en": "when",
+"ko": "언제",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:7-1 wh · ph",
+"sight:6-2 how · when"
+]
+},
+{
+"en": "white",
+"ko": "하얀",
+"emoji": "⬜",
+"level": 1,
+"sets": [
+"digr:7-1 wh · ph",
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "phone",
+"ko": "전화기",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:7-1 wh · ph"
+]
+},
+{
+"en": "photo",
+"ko": "사진",
+"emoji": "📷",
+"level": 1,
+"sets": [
+"digr:7-1 wh · ph"
+]
+},
+{
+"en": "dolphin",
+"ko": "돌고래",
+"emoji": "🐬",
+"level": 1,
+"sets": [
+"digr:7-1 wh · ph"
+]
+},
+{
+"en": "back",
+"ko": "등",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "ring",
+"ko": "반지",
+"emoji": "💍",
+"level": 1,
+"sets": [
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "sing",
+"ko": "노래하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "song",
+"ko": "노래",
+"emoji": "🎶",
+"level": 1,
+"sets": [
+"digr:7-2 ck · ng"
+]
+},
+{
+"en": "bank",
+"ko": "은행",
+"emoji": "🏦",
+"level": 1,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "tank",
+"ko": "탱크, 물통",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "pink",
+"ko": "분홍의",
+"emoji": "🌸",
+"level": 1,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "sink",
+"ko": "싱크대",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "wink",
+"ko": "윙크하다, 한쪽 눈을 깜빡이다",
+"emoji": "😉",
+"level": 1,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "link",
+"ko": "연결하다",
+"emoji": "🔗",
+"level": 2,
+"sets": [
+"digr:8-1 -ank · -ink"
+]
+},
+{
+"en": "junk",
+"ko": "잡동사니",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "bunk",
+"ko": "이층 침대",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "honk",
+"ko": "빵빵 울리다",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "trunk",
+"ko": "트렁크, 코끼리 코, 나무 줄기",
+"emoji": "",
+"level": 2,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "skunk",
+"ko": "스컹크",
+"emoji": "",
+"level": 1,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "monkey",
+"ko": "원숭이",
+"emoji": "🐵",
+"level": 1,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "donkey",
+"ko": "당나귀",
+"emoji": "🫏",
+"level": 2,
+"sets": [
+"digr:8-2 -unk · -onk"
+]
+},
+{
+"en": "bee",
+"ko": "벌",
+"emoji": "🐝",
+"level": 1,
+"sets": [
+"vowel2:1-1 -ee"
+]
+},
+{
+"en": "see",
+"ko": "보다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:1-1 -ee",
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "tree",
+"ko": "나무",
+"emoji": "🌳",
+"level": 1,
+"sets": [
+"vowel2:1-1 -ee"
+]
+},
+{
+"en": "free",
+"ko": "자유로운",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:1-1 -ee"
+]
+},
+{
+"en": "feet",
+"ko": "발 (두 발)",
+"emoji": "👣",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "seed",
+"ko": "씨앗",
+"emoji": "🌱",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "deep",
+"ko": "깊은",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "keep",
+"ko": "지키다, 계속하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "week",
+"ko": "주",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "meet",
+"ko": "만나다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "green",
+"ko": "초록의",
+"emoji": "🟩",
+"level": 1,
+"sets": [
+"vowel2:1-2 -ee-"
+]
+},
+{
+"en": "sea",
+"ko": "바다",
+"emoji": "🌊",
+"level": 1,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "tea",
+"ko": "차",
+"emoji": "🍵",
+"level": 1,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "pea",
+"ko": "완두콩",
+"emoji": "🫛",
+"level": 2,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "eat",
+"ko": "먹다",
+"emoji": "🍽️",
+"level": 1,
+"sets": [
+"vowel2:1-3 -ea",
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "leaf",
+"ko": "나뭇잎",
+"emoji": "🍃",
+"level": 1,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "team",
+"ko": "팀",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "seat",
+"ko": "좌석, 자리",
+"emoji": "💺",
+"level": 1,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "east",
+"ko": "동쪽",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:1-3 -ea"
+]
+},
+{
+"en": "beach",
+"ko": "해변",
+"emoji": "🏖️",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "peach",
+"ko": "복숭아",
+"emoji": "🍑",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "meat",
+"ko": "고기",
+"emoji": "🍖",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "seal",
+"ko": "물개",
+"emoji": "<img class=\"emj\" src=\"assets/emoji/1f9ad.svg\" alt=\"\" draggable=\"false\">",
+"level": 2,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "bean",
+"ko": "콩",
+"emoji": "🫘",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "clean",
+"ko": "청소하다, 깨끗한",
+"emoji": "🧹",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "dream",
+"ko": "꿈",
+"emoji": "💭",
+"level": 1,
+"sets": [
+"vowel2:1-4 -ea-"
+]
+},
+{
+"en": "rain",
+"ko": "비",
+"emoji": "🌧️",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "tail",
+"ko": "꼬리",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "nail",
+"ko": "못",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "mail",
+"ko": "우편물",
+"emoji": "📬",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "sail",
+"ko": "항해하다",
+"emoji": "⛵",
+"level": 2,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "wait",
+"ko": "기다리다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "train",
+"ko": "기차",
+"emoji": "🚂",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "snail",
+"ko": "달팽이",
+"emoji": "🐌",
+"level": 1,
+"sets": [
+"vowel2:2-1 -ai-"
+]
+},
+{
+"en": "day",
+"ko": "날",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "play",
+"ko": "놀다",
+"emoji": "🎮",
+"level": 1,
+"sets": [
+"vowel2:2-2 -ay",
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "say",
+"ko": "말하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:2-2 -ay",
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "way",
+"ko": "방법, 길",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "pay",
+"ko": "지불하다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "tray",
+"ko": "쟁반",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "clay",
+"ko": "점토",
+"emoji": "🏺",
+"level": 2,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "stay",
+"ko": "머무르다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:2-2 -ay"
+]
+},
+{
+"en": "goat",
+"ko": "염소",
+"emoji": "🐐",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "boat",
+"ko": "보트",
+"emoji": "⛵",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "coat",
+"ko": "외투",
+"emoji": "🧥",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "road",
+"ko": "길",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "soap",
+"ko": "비누",
+"emoji": "🧼",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "loaf",
+"ko": "빵 한 덩이",
+"emoji": "🍞",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "toast",
+"ko": "토스트",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:3-1 -oa-"
+]
+},
+{
+"en": "snow",
+"ko": "눈",
+"emoji": "❄️",
+"level": 1,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "grow",
+"ko": "자라다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "slow",
+"ko": "느린",
+"emoji": "🐢",
+"level": 1,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "bowl",
+"ko": "그릇",
+"emoji": "🥣",
+"level": 1,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "show",
+"ko": "보여 주다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "blow",
+"ko": "불다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "crow",
+"ko": "까마귀",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "flow",
+"ko": "흐르다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:3-2 -ow (오우)"
+]
+},
+{
+"en": "moon",
+"ko": "달",
+"emoji": "🌙",
+"level": 1,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "spoon",
+"ko": "숟가락",
+"emoji": "🥄",
+"level": 1,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "food",
+"ko": "음식",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "pool",
+"ko": "수영장",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "boot",
+"ko": "장화",
+"emoji": "👢",
+"level": 2,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "broom",
+"ko": "빗자루",
+"emoji": "🧹",
+"level": 1,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "cool",
+"ko": "시원한",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:4-1 oo (우-)"
+]
+},
+{
+"en": "book",
+"ko": "책",
+"emoji": "📕",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "look",
+"ko": "보다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)",
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "cook",
+"ko": "요리사",
+"emoji": "👨‍🍳",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "foot",
+"ko": "발",
+"emoji": "🦶",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "wood",
+"ko": "목재, 나무",
+"emoji": "🪵",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "good",
+"ko": "좋은",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)",
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "hook",
+"ko": "갈고리, 고리",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "took",
+"ko": "가져갔다 (take)",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:4-2 oo (우)"
+]
+},
+{
+"en": "house",
+"ko": "집",
+"emoji": "🏠",
+"level": 1,
+"sets": [
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "mouse",
+"ko": "쥐",
+"emoji": "🐭",
+"level": 1,
+"sets": [
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "cloud",
+"ko": "구름",
+"emoji": "☁️",
+"level": 1,
+"sets": [
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "out",
+"ko": "밖에",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:5-1 ou",
+"sight:3-3 어디에"
+]
+},
+{
+"en": "round",
+"ko": "둥근",
+"emoji": "⭕",
+"level": 2,
+"sets": [
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "loud",
+"ko": "시끄러운",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:5-1 ou"
+]
+},
+{
+"en": "cow",
+"ko": "소",
+"emoji": "🐮",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)"
+]
+},
+{
+"en": "owl",
+"ko": "올빼미",
+"emoji": "🦉",
+"level": 2,
+"sets": [
+"vowel2:5-2 ow (아우)"
+]
+},
+{
+"en": "town",
+"ko": "마을",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)"
+]
+},
+{
+"en": "down",
+"ko": "아래로",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)",
+"sight:2-4 find · down · where"
+]
+},
+{
+"en": "crown",
+"ko": "왕관",
+"emoji": "👑",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)"
+]
+},
+{
+"en": "brown",
+"ko": "갈색의",
+"emoji": "🟫",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)",
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "clown",
+"ko": "광대",
+"emoji": "🤡",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)"
+]
+},
+{
+"en": "now",
+"ko": "지금",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:5-2 ow (아우)",
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "coin",
+"ko": "동전",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "oil",
+"ko": "석유, 기름",
+"emoji": "🛢️",
+"level": 2,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "soil",
+"ko": "흙",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "boil",
+"ko": "끓이다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "point",
+"ko": "점수",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "noise",
+"ko": "소음",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:6-1 oi"
+]
+},
+{
+"en": "boy",
+"ko": "소년",
+"emoji": "👦",
+"level": 1,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "toy",
+"ko": "장난감",
+"emoji": "🧸",
+"level": 1,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "joy",
+"ko": "기쁨",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "soy",
+"ko": "콩, 대두",
+"emoji": "🫘",
+"level": 2,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "enjoy",
+"ko": "즐기다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "oyster",
+"ko": "굴",
+"emoji": "🦪",
+"level": 1,
+"sets": [
+"vowel2:6-2 oy"
+]
+},
+{
+"en": "car",
+"ko": "자동차",
+"emoji": "🚗",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "star",
+"ko": "별",
+"emoji": "⭐",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "farm",
+"ko": "농장",
+"emoji": "🚜",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "park",
+"ko": "공원",
+"emoji": "🏞️",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "jar",
+"ko": "병, 단지",
+"emoji": "🫙",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "arm",
+"ko": "팔",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "card",
+"ko": "카드",
+"emoji": "🃏",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "yard",
+"ko": "마당",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:7-1 ar"
+]
+},
+{
+"en": "corn",
+"ko": "옥수수",
+"emoji": "🌽",
+"level": 1,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "fork",
+"ko": "포크",
+"emoji": "🍴",
+"level": 1,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "horn",
+"ko": "뿔, 경적",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "horse",
+"ko": "말",
+"emoji": "🐴",
+"level": 1,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "storm",
+"ko": "폭풍",
+"emoji": "⛈️",
+"level": 1,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "born",
+"ko": "태어난",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:7-2 or"
+]
+},
+{
+"en": "her",
+"ko": "그녀의, 그녀를",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:8-1 er",
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "tiger",
+"ko": "호랑이",
+"emoji": "🐯",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "sister",
+"ko": "여자 형제",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "water",
+"ko": "물",
+"emoji": "💧",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "letter",
+"ko": "편지",
+"emoji": "✉️",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "paper",
+"ko": "종이",
+"emoji": "📄",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "butter",
+"ko": "버터",
+"emoji": "🧈",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "dinner",
+"ko": "저녁 식사",
+"emoji": "🍽️",
+"level": 1,
+"sets": [
+"vowel2:8-1 er"
+]
+},
+{
+"en": "bird",
+"ko": "새",
+"emoji": "🐦",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "girl",
+"ko": "소녀",
+"emoji": "👧",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "first",
+"ko": "첫 번째",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "fur",
+"ko": "털",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "turn",
+"ko": "돌리다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "burn",
+"ko": "태우다, 데다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "nurse",
+"ko": "간호사",
+"emoji": "👩‍⚕️",
+"level": 1,
+"sets": [
+"vowel2:8-2 ir · ur"
+]
+},
+{
+"en": "night",
+"ko": "밤",
+"emoji": "🌃",
+"level": 1,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "light",
+"ko": "빛",
+"emoji": "💡",
+"level": 1,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "right",
+"ko": "오른쪽의",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "high",
+"ko": "높은",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "fight",
+"ko": "다툼, 싸움, 싸우다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "tight",
+"ko": "꽉 끼는",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "sight",
+"ko": "시력, 광경",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "bright",
+"ko": "밝은",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:9-1 igh"
+]
+},
+{
+"en": "pie",
+"ko": "파이",
+"emoji": "🥧",
+"level": 1,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "tie",
+"ko": "넥타이",
+"emoji": "👔",
+"level": 2,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "lie",
+"ko": "눕다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "die",
+"ko": "죽다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "fries",
+"ko": "감자튀김",
+"emoji": "🍟",
+"level": 1,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "flies",
+"ko": "날아가요 (fly)",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:9-2 ie"
+]
+},
+{
+"en": "fly",
+"ko": "날다",
+"emoji": "🕊️",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "cry",
+"ko": "울다",
+"emoji": "😭",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "sky",
+"ko": "하늘",
+"emoji": "🌌",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "dry",
+"ko": "마른",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "try",
+"ko": "해 보다",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "my",
+"ko": "나의",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)",
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "why",
+"ko": "왜",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "shy",
+"ko": "수줍은",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "spy",
+"ko": "스파이",
+"emoji": "🕵️",
+"level": 2,
+"sets": [
+"vowel2:10-1 y (아이)"
+]
+},
+{
+"en": "baby",
+"ko": "아기",
+"emoji": "👶",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "happy",
+"ko": "행복한",
+"emoji": "😄",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "candy",
+"ko": "사탕",
+"emoji": "🍬",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "funny",
+"ko": "웃긴",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)",
+"sight:2-4 find · down · where"
+]
+},
+{
+"en": "sunny",
+"ko": "화창한, 해가 쨍쨍한",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "puppy",
+"ko": "강아지",
+"emoji": "🐕",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "lady",
+"ko": "숙녀",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "party",
+"ko": "파티",
+"emoji": "🎉",
+"level": 1,
+"sets": [
+"vowel2:10-2 y (이)"
+]
+},
+{
+"en": "blue",
+"ko": "파란",
+"emoji": "🟦",
+"level": 1,
+"sets": [
+"vowel2:11-1 ue",
+"sight:2-1 색 · 크기"
+]
+},
+{
+"en": "glue",
+"ko": "풀",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-1 ue"
+]
+},
+{
+"en": "true",
+"ko": "진실한",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:11-1 ue"
+]
+},
+{
+"en": "clue",
+"ko": "단서",
+"emoji": "🔍",
+"level": 2,
+"sets": [
+"vowel2:11-1 ue"
+]
+},
+{
+"en": "due",
+"ko": "~때문인",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:11-1 ue"
+]
+},
+{
+"en": "new",
+"ko": "새로운",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-2 ew",
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "few",
+"ko": "적은",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "grew",
+"ko": "자랐다 (grow)",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "drew",
+"ko": "그렸다 (draw)",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "flew",
+"ko": "날았다 (fly)",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "blew",
+"ko": "불었다 (blow)",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "stew",
+"ko": "스튜, 찌개",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:11-2 ew"
+]
+},
+{
+"en": "sauce",
+"ko": "소스",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "pause",
+"ko": "멈추다",
+"emoji": "⏸️",
+"level": 2,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "cause",
+"ko": "원인, 일으키다",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "fault",
+"ko": "잘못",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "autumn",
+"ko": "가을",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "dinosaur",
+"ko": "공룡",
+"emoji": "🦖",
+"level": 2,
+"sets": [
+"vowel2:12-1 au"
+]
+},
+{
+"en": "saw",
+"ko": "톱",
+"emoji": "🪚",
+"level": 2,
+"sets": [
+"vowel2:12-2 aw",
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "draw",
+"ko": "그리다",
+"emoji": "🎨",
+"level": 1,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "straw",
+"ko": "빨대, 짚",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "paw",
+"ko": "동물의 발",
+"emoji": "🐾",
+"level": 1,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "claw",
+"ko": "발톱, 집게발",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "yawn",
+"ko": "하품",
+"emoji": "",
+"level": 3,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "lawn",
+"ko": "잔디밭",
+"emoji": "",
+"level": 2,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "hawk",
+"ko": "매",
+"emoji": "",
+"level": 1,
+"sets": [
+"vowel2:12-2 aw"
+]
+},
+{
+"en": "I",
+"ko": "나",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "a",
+"ko": "하나의 (이름 앞에 붙는 말)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "the",
+"ko": "그 (정해진 것 앞에 붙는 말)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "go",
+"ko": "가다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-1 I · a · the"
+]
+},
+{
+"en": "is",
+"ko": "~이다, ~있다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "me",
+"ko": "나를, 나에게",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "to",
+"ko": "~에, ~로",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-2 is · it · in"
+]
+},
+{
+"en": "you",
+"ko": "너, 너희",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "we",
+"ko": "우리",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "and",
+"ko": "그리고, ~와",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "here",
+"ko": "여기에",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:1-3 you · we · and"
+]
+},
+{
+"en": "little",
+"ko": "작은",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-1 색 · 크기"
+]
+},
+{
+"en": "yellow",
+"ko": "노란",
+"emoji": "🟨",
+"level": 1,
+"sets": [
+"sight:2-1 색 · 크기"
+]
+},
+{
+"en": "one",
+"ko": "하나",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "two",
+"ko": "둘",
+"emoji": "2️⃣",
+"level": 1,
+"sets": [
+"sight:2-2 수 · 움직임"
+]
+},
+{
+"en": "said",
+"ko": "말했다 (say)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "not",
+"ko": "~아니다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "for",
+"ko": "~을 위해, ~에게",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "come",
+"ko": "오다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-3 help · make · come"
+]
+},
+{
+"en": "find",
+"ko": "찾다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-4 find · down · where"
+]
+},
+{
+"en": "away",
+"ko": "멀리, 떨어져",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-4 find · down · where"
+]
+},
+{
+"en": "where",
+"ko": "어디에",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:2-4 find · down · where"
+]
+},
+{
+"en": "he",
+"ko": "그 (남자)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "she",
+"ko": "그녀 (여자)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "are",
+"ko": "~이다, ~있다 (여럿·you)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "am",
+"ko": "~이다 (I와 함께)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "was",
+"ko": "~였다, ~있었다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-1 he · she · they"
+]
+},
+{
+"en": "have",
+"ko": "가지다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "want",
+"ko": "원하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "ate",
+"ko": "먹었다 (eat)",
+"emoji": "",
+"level": 2,
+"sets": [
+"sight:3-2 have · like · want"
+]
+},
+{
+"en": "at",
+"ko": "~에서, ~을",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-3 어디에"
+]
+},
+{
+"en": "into",
+"ko": "~ 안으로",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-3 어디에"
+]
+},
+{
+"en": "under",
+"ko": "~ 아래에",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:3-3 어디에"
+]
+},
+{
+"en": "there",
+"ko": "거기에, 저기에",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-1 this · that"
+]
+},
+{
+"en": "what",
+"ko": "무엇",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-1 this · that"
+]
+},
+{
+"en": "who",
+"ko": "누구",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-1 this · that"
+]
+},
+{
+"en": "all",
+"ko": "모두, 모든",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-1 this · that"
+]
+},
+{
+"en": "no",
+"ko": "아니오",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "so",
+"ko": "아주, 그래서",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "too",
+"ko": "~도, 너무",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-2 yes · no"
+]
+},
+{
+"en": "did",
+"ko": "했다 (do)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "do",
+"ko": "하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "get",
+"ko": "얻다, 받다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "be",
+"ko": "~이다, ~되다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "will",
+"ko": "~할 것이다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "must",
+"ko": "꼭 ~해야 한다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:4-3 해요"
+]
+},
+{
+"en": "went",
+"ko": "갔다 (go)",
+"emoji": "",
+"level": 2,
+"sets": [
+"sight:5-1 했어요 · 해요"
+]
+},
+{
+"en": "four",
+"ko": "넷",
+"emoji": "4️⃣",
+"level": 1,
+"sets": [
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "pretty",
+"ko": "예쁜",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:5-2 black · four · pretty"
+]
+},
+{
+"en": "our",
+"ko": "우리의",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:5-3 our · but · please"
+]
+},
+{
+"en": "but",
+"ko": "그러나, 하지만",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:5-3 our · but · please"
+]
+},
+{
+"en": "please",
+"ko": "부탁합니다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:5-3 our · but · please"
+]
+},
+{
+"en": "soon",
+"ko": "곧",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:5-3 our · but · please"
+]
+},
+{
+"en": "his",
+"ko": "그의",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "has",
+"ko": "가지고 있다 (he·she)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "had",
+"ko": "가지고 있었다 (have)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "of",
+"ko": "~의",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "an",
+"ko": "하나의 (모음 소리 앞)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-1 his · her · them"
+]
+},
+{
+"en": "how",
+"ko": "어떻게",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "by",
+"ko": "~ 옆에, ~으로",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "just",
+"ko": "딱, 방금",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "could",
+"ko": "~할 수 있었다 (can)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "every",
+"ko": "~마다, 모든",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "once",
+"ko": "한 번, 옛날에",
+"emoji": "",
+"level": 2,
+"sets": [
+"sight:6-2 how · when"
+]
+},
+{
+"en": "give",
+"ko": "주다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "take",
+"ko": "가져가다, 잡다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "put",
+"ko": "놓다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "open",
+"ko": "열다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "walk",
+"ko": "걷다",
+"emoji": "🚶",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "know",
+"ko": "알다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "let",
+"ko": "~하게 하다",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-3 해 봐요"
+]
+},
+{
+"en": "after",
+"ko": "~ 후에",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "again",
+"ko": "다시",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "old",
+"ko": "오래된, 나이 든",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "over",
+"ko": "~ 위로",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "some",
+"ko": "몇몇의",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "any",
+"ko": "어떤",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "were",
+"ko": "~였다, ~있었다 (여럿·you)",
+"emoji": "",
+"level": 1,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+},
+{
+"en": "as",
+"ko": "~처럼, ~만큼",
+"emoji": "",
+"level": 2,
+"sets": [
+"sight:6-4 또 · 다시"
+]
+}
+]
+}

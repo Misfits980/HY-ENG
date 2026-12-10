@@ -1,0 +1,726 @@
+{
+ "stage": "P1",
+ "summary": "관리 화면(Admin · index.html 29051~30540 · 254.7KB) 전체를 읽고, 가짜 명단·가짜 서버로 휴대폰 390 · 패드 820 · PC 1366 에서 탭마다 열어 쟀습니다(저장소는 고치지 않았습니다).\n1-7 버그 넷은 모두 재현했습니다. ① 인터넷이 잠깐 끊겼을 때 「시트 표」에 「서버를 v23/v21/v19/v20 으로」가 4개 뜹니다(서버는 이미 v33). ② 같은 경고가 3~4개 탭에 반복됩니다. ③ 휴대폰에서 표가 118~272px 옆으로 잘립니다. ④ 📊 기록 보기 줄이 4칸 틀에 5개라 「시트 표」가 둘째 줄로 밀립니다. 여기에 v737 의 :has() 고침은 옛 사파리에서 안 됩니다.\n1-1 은 새 작은 파일(now.js)이 맡습니다. 아이 기기가 15~20초마다 /hy/now/<아이> 에 바뀐 칸만 씁니다. 선생님 화면은 관리 창을 연 동안만 듣고, 하루 3~19MB(무료 한도의 1~5%)로 셉니다. /kchat/on 과는 「상태 판단만 하나로 · 길은 둘」을 제안합니다. 까닭은 읽기 권한과 아이끼리의 사생활입니다.\n1-2 의 4주 흐름과 지금 Stage 는 Code.gs 랭킹 통계(rstat_)에 칸만 더하면 됩니다(시트를 더 읽지 않음). 지난주 정답률은 이미 받는 자료(rk.per[1])에 있습니다.\n일은 9단계, 약 38시간 · 180만 토큰입니다. 아이 쪽(now.js)과 버그 고침은 함께 돌리고, 관리 화면 쪽은 같은 파일이라 차례로 합칩니다.\n시안 담당은 plan/P1/p1_admin_open.py 의 admin_page(가로, 세로, 탭, …) 하나로 지금 화면을 바로 열 수 있습니다(검증함).",
+ "now": [
+  {
+   "fact": "관리 화면은 IIFE 하나(Admin)이고, 밖으로 내놓는 것은 open · close · redraw · isOn · _srv · _pMsg · _tab · paintRaid 입니다. ?admin 주소이거나 버전 글씨를 2초 누르면 열립니다.",
+   "where": "index.html:29051-30540 · 30538-30539"
+  },
+  {
+   "fact": "탭: PC·패드 위 7개 (TABS: today·now·class·rec·work·prize·send) + ⚙️(SUBS: key·dev·fix·move). 휴대폰(≤640px · hyeng_admin_ph≠'0')은 아래 5개 (PTABS: today·now·class·rec·more) · 더보기 = work·prize·send·set",
+   "where": "index.html:29071-29081 (PH · PTABS · MORE · TABS · SUBS)"
+  },
+  {
+   "fact": "탭마다 그리는 함수: body() 안의 표. 🏠 todayPane · ⚔️ nowPane · 👥 kidsShell+🏫 반 관리(team)+AcctAdm.card+rlvCard+tagCard · 📊 recPane · 🎁 raid('boss')+townClassCard · 📢 sendPane · 📝 HyHW.pane+HyExam.pane · ⚙️ setPane",
+   "where": "index.html:30113-30123 (body)"
+  },
+  {
+   "fact": "📊 기록 = 보기 5개(RV: 오늘 · 이번 주 · 단어·문법 · 💬 채팅 · 시트 표). 오늘 = HyDay.card + HyDay.timeCard · 이번 주 = recWeek(출석 표 · 반 평균 · 반이 많이 틀린 단어) · 단어·문법 = checkCard · 채팅 = HyChatT + HyVc(마을 대화) · 시트 표 = klass(시트 요약 카드 10여 개)",
+   "where": "index.html:29967 (RV) · 29970 recWeek · 29985 recPane · 29360 klass"
+  },
+  {
+   "fact": "🏠 오늘의 「🚨 챙길 아이」는 kModel() 이 명단 + 시트(weekly·week) + /hy/day 오늘 + 숙제 결과로 까닭(빠짐 · 숙제 · 정답률 75%↓)을 만듭니다. 「지금 하는 중 n명」(a2Live)은 /hy/day 의 마지막 시각(la)이 10분 안인 아이로 셉니다. 실시간이 아닙니다.",
+   "where": "index.html:29944 kModel · 29994-30027 todayPane (30004 a2Live)"
+  },
+  {
+   "fact": "아이 한 명(v735)은 kidSheet() 가 kidV2() 를 휴대폰에서는 덮는 한 장으로, PC·패드에서는 오른쪽 서랍(.adKidSh.wd · 460px)으로 보여 줍니다. PC 1366 에서는 서랍이 표 위를 덮어 숙제·정답률 칸이 가려집니다(사진 out/verify_1366_class_kid.png).",
+   "where": "index.html:29218 kidSheet · 30061 kidV2 · CSS 1214"
+  },
+  {
+   "fact": "⚔️ 수업(v738): 맨 위 📡 열린 방 카드(rmHtml: LiveRoom.list = /hy/roster/live · 남은 시간 · 들어온 아이 · ⏹ 두 번) · 📚 오늘 단어 한 줄 → 아래에서 올라오는 창(반·책·단원, 반마다 localStorage hyeng_now_rng) · 놀이 그림 4개 · ⭐ 즐겨찾기(/hy/roster/fav) + 🕘 최근(localStorage hyeng_admin_recent 4개)은 맨 아래",
+   "where": "index.html:29701 nowPane · 29777 rmHtml · 29738 favHtml · 29807 nowRng · 27128 LiveRoom"
+  },
+  {
+   "fact": "/hy/day/<날>/<아이>/tl 은 이렇게 쌓입니다. 게임은 판이 끝날 때 HyDay.add 가 tl/<r|s|c><시작36진법> = [시작초, 끝초] 를 씁니다. My Town 은 mtLog 가 15초마다 확인해 약 55초마다, 화면을 숨길 때와 pagehide 때 tl/m<시작> 과 n·la·lk='m' 을 PATCH 합니다. 선생님 화면은 HyDay.timeCard(⏰ 언제 했나 · 📊 기록 → 오늘)에서 막대로 보여 주고, 너무 긴 구간(MAXM: 공부 65분 · My Town 180분)은 흐리게 그립니다.",
+   "where": "index.html:25335-25344 HyDay.add · 25364 spans · 25368 MAXM · 25370 timeCard · proto/house.html:3622-3641 mtLog"
+  },
+  {
+   "fact": "/kchat/on/<uid>(친구 상태 · v751)는 로그인한 아이 계정만 씁니다. {n, s(home·d30·run·town·class), at, f, tn} 를 바뀔 때와 1분마다 · 화면이 보일 때만 쓰고, 15초 타이머로 확인하며, pagehide 때 at=0 으로 지웁니다. 규칙상 읽기는 로그인한 아이 기기만 됩니다. 그래서 선생님 기기는 못 읽고, 계정 없는 아이·공용 패드는 못 씁니다.",
+   "where": "chat.js:9 · 93 stNow · 97 onPut · 100 onGone · 317 S.wt · 320 · server/firebase-rules.json kchat.on"
+  },
+  {
+   "fact": "규칙: /hy 전체가 누구나 읽기(.read true)입니다. /hy/day/$d/$k 는 누구나 쓰기입니다. /hy/now · /hy/msg 는 아직 없습니다. /hy/acon 도 규칙 파일에 없는데, 선생님 「학원 패드 채팅」 단추가 FB.update('/hy/acon',{pc}) 로 씁니다. 그래서 실패해도 「켰어요」가 뜰 수 있습니다(코드로 봄 · FB.send 가 오류를 삼킴).",
+   "where": "server/firebase-rules.json (hy 키: roster·boss·dmg·exam·hw·day·cheer·life·pads·gift·move·acct·isle) · acct.js:909 · index.html:23357 FB.send"
+  },
+  {
+   "fact": "Firebase 실시간 연결은 한 화면에 4개까지입니다(MAXES=4). 넘으면 /hy/… 듣기는 6초마다 읽기로 바뀝니다. 선생님 관리 화면은 HyBoss.live 가 이미 /hy/roster · /hy/boss · /hy/dmg/<이번 주> · /hy/dmg/<지난주> 4개를 씁니다. 그래서 /hy/now 를 그냥 들으면 6초마다 통째로 읽게 됩니다(코드로 봄). 쓰기(FB.send)에는 print=silent 가 없어, 쓴 값을 돌려받는 만큼 다운로드가 늡니다.",
+   "where": "index.html:23336 MAXES · 23754-23757 HyBoss.live · 23357 send"
+  },
+  {
+   "fact": "선생님 → 아이 말은 지금 시트 「조치」(actAdd · 선생님 열쇠) → 아이 게임이 켜질 때·첫 화면에 올 때 Acts.poll 로만 갑니다(몇 분 늦음). Firebase 로 바로 가는 길은 /hy/gift(💎 500까지 · 누구나 쓰기)뿐입니다.",
+   "where": "index.html:31348 Acts · 18371 Acts.poll · rules hy.gift"
+  },
+  {
+   "fact": "Code.gs 의 반 기록은 report_() 가 보냅니다. 시트 탭(확인 필요 · 주간 체크 · 오늘의 30 요약 · 주간 리포트 · 틀린 단어 · 수업 기록 · 진도표 · 기기별 이름)에 learn_()(며칠 뒤 기억 · 문법), rstat_()(랭킹 통계 per: 이번 주 · 지난주 · 이번 달 · 지난달 → 아이마다 한 날·푼 문제·정답률·끝낸 판), use_()(모드 사용), 마을 현황을 더합니다. rstat_ 는 이미 「지난달 첫 주 − 28일」부터 줄을 읽으므로, 4주치를 더해도 시트를 더 읽지 않습니다. 단어장 칸(C.set)은 'G5-6 Stage 6-2 ★3' 같은 글입니다.",
+   "where": "server/Code.gs:1486 report_ · 1467 learn_ · 715-750 rstat_ (717 PER) · 263 use_ · index.html:21666 (set 칸)"
+  },
+  {
+   "fact": "지난주 정답률은 이미 report.rk.per[1](지난주) 아이마다 ok% 로 옵니다. 4주 흐름과 「지금 Stage」는 시트에 없습니다. 「주간 체크」의 끝낸 Stage 칸(recWeek 의 stg)이 비면 —로 나옵니다.",
+   "where": "index.html:29379-29385 · 29975 stg"
+  },
+  {
+   "fact": "숙제는 /hy/hw/cur/<id> 이고, 종류는 Stage 범위(set·from·to·goal) 또는 문법(kind 'gram' · set '@gram' — 옛 게임은 모르는 책이라 지나침)입니다. 단어 목록 숙제는 없습니다. 단어 목록으로 판을 만드는 Study.quick(ws)(단어마다 2문제)는 이미 있습니다. 「📌 숙제로 → 숙제·시험」 단추는 탭만 바꾸고 아무것도 채우지 않습니다.",
+   "where": "index.html:25456 HyHW · 25469 @gram · 19886 Study.quick · 29983 recWeek 단추"
+  },
+  {
+   "fact": "학부모 문자: 시트 표 안에 「📋 n명 모두 한 번에 복사」(copyAllTxt)가 있고, 🏠·아이 한 장의 「학부모 문자 복사」는 v2Copy 가 ✓ 시각을 이 기기에 오늘만 기억합니다(v2() 날짜가 바뀌면 지움). 반 칩·남은 수는 없습니다.",
+   "where": "index.html:29430 · 30097 v2Copy · 29934 v2"
+  },
+  {
+   "fact": "☰ 더보기(morePane)의 숫자는 숙제 수 하나뿐입니다. 연결 카드(connCard)는 더보기 맨 아래에 있습니다. 🔐 아이 계정 · 🏆 랭킹 단계 · 🏷 태그 카드는 👥 아이들 맨 아래에, 열쇠·6자리 연결은 ⚙️ 설정 「🔑 서버 열쇠」에 따로 있습니다.",
+   "where": "index.html:30102 morePane · 29928 connCard · 30116 class · 29909 keyPane · 29895 pairCard"
+  },
+  {
+   "fact": "🧹 정리(rsClean · padClean · nocAll)와 반 지우기·아이 빼기는 모두 「한 번 더 누르면 지워요」(5초)로 두 번 눌러야 하고, 지운 뒤 ↩️ 되돌리기가 있습니다(undo kind 'ks'). 같은 「겹친 줄 · 패드 이름」 안내가 🏠 할 일(todo)과 👥 반 관리(team) 두 곳에 나옵니다.",
+   "where": "index.html:30291-30312 · 30313 undo · 29246-29247 · 29688-29689"
+  },
+  {
+   "fact": "학원 패드(v749): 10분 동안 안 만지면 acct.js Idle 이 5초마다 확인하다 10초 세고 저장·나감(UI.bye(true)) · 패드 목록·패드 채팅 켜기는 AdmA.padHtml/act · 「모두 나가게」·게스트 단추는 없음 · 게스트(v726)는 개인 기기에만",
+   "where": "acct.js:818-827 Idle · 841 AdmA · 903-910 padChat · 518 게스트"
+  },
+  {
+   "fact": "1-7 ① 「서버를 vNN 으로」: klass() 의 랭킹 통계(v23) · 며칠 뒤 기억(v19) · 모드 사용(v21) · 문법(v20)이 조건을 「srv && srv.v>=NN 이 아니면 안내」로 씁니다. 그래서 서버 확인이 실패하거나(srv.v=-1) 아직 확인 중(srv=null)이고 예전 기록이 있으면, 새 서버(v33)에도 안내가 뜹니다. acct.js 는 err 'nokey'(열쇠 문제)도 「시트 서버를 v27 로 올려야 써요」로 보여 줍니다.",
+   "where": "index.html:29375 · 29396 · 29404 · 29413 · acct.js:849"
+  },
+  {
+   "fact": "1-7 ② 같은 경고 반복: 서버 연결 줄(srvLine)을 nowPane · klass(시트 연결 전) · keyPane · sendPane · notice/send · connCard 가 각자 넣습니다. 시트 못 불러옴 알림(loadRep)은 30초가 지난 뒤 다시 그릴 때마다 또 뜹니다. 「📌 확인 필요」는 🏠 할 일 · 단어·문법(checkCard) · 시트 표(klass) 세 곳에 나옵니다.",
+   "where": "index.html:29542 srvLine · 29702 · 29362 · 29909 · 29910 · 29930 · 29321 · 29694 · 29801 · 29389"
+  },
+  {
+   "fact": "1-7 ③ 폰 표 잘림: 표(.adTbl)는 옆으로 미는 방식이라 휴대폰에서 칸이 잘려 보입니다. 해당 표: 오늘 한 아이(HyDay.card dyT 8칸), 이번 주 출석(시트 9칸), 아이별 이번 주(13칸), 랭킹 통계, 며칠 뒤 기억, 문법, 최근 수업, 진도표, My Town 반 전체, 랭킹 단계, 태그.",
+   "where": "index.html:25394 · 29370 · 29421 · 29382 · 29401 · 29415 · 29432 · 29434 · 29356 · 29456 · 29468"
+  },
+  {
+   "fact": "1-7 ④ 카테고리바 후보 셋: (가) 📊 기록 보기 줄 .a2Seg 가 4칸 틀(CSS 1285)인데 보기는 5개라(v748 💬 채팅 더함) 「시트 표」가 둘째 줄로 밀립니다(390·820·1366 모두). (나) v737 「위로 땡기면 카테고리바가 올라가」 고침이 html:has(#shAdmin.on)(CSS 1133)인데, :has() 는 사파리 15.4 아래·크롬 105 아래에서 안 됩니다. 그런 기기에서는 뒤 화면이 같이 끌립니다. (다) 「▾ 모두 펼치기 · ▸ 모두 접기」 띠(#adAccBar)를 accAll 이 기록 탭 맨 앞(보기 줄 위)에 넣고 #adBody:has(…)(CSS 1301)로만 숨깁니다. 그래서 옛 브라우저에서는 보기 줄 위에 늘 남고, 카드가 늦게 그려진 뒤 생기면 보기 줄을 밀어냅니다.",
+   "where": "index.html CSS 1285 · 1133 · 1301 · 29967 RV · 30171-30173 accAll"
+  },
+  {
+   "fact": "관리 화면 안 죽은 함수(부르는 곳 0): dash() · kidInfo() · setup() — P0-3 정리 표에 넣을 것",
+   "where": "index.html:29870 · 29192 · 29578"
+  },
+  {
+   "fact": "My Town 에서 쓸 자료: 곳 이름 = isle-hud.js where()(⛲ 광장 · 동네 · 🎣 호수 …) · 곳 바뀜 = house.html go(key) · 내 위치 = hero.g.position − ISLE.OX/OZ · 같은 곳 친구 = VLN.tree(…/i.n) · 섬 지도 = proto/isle-map5.js(15KB · 그림 없는 자료 · ISLE_MAP5) + isle-hud.js mapV5() 가 SVG 로 그림 · 마을 대화 = /hy/day/vc<YYYYMMDD>",
+   "where": "proto/isle-hud.js:144 where · 217 mapV5 · proto/house.html:4139 go · 2838 VLN · proto/isle-map5.js:142"
+  },
+  {
+   "fact": "아이 쪽에서 /hy/now 를 걸 곳: StudyUI.begin(문제 수 · 시작) · show(문제 시작 시각) · result(✓✕) · retryResult(다시 문제에서 또 틀림 = 같은 문제 2번) · close/finish · 달리기 시작 G.running=true · Raid/Battle 아이 들어감 · 아이 id = Kid.me().id(HyDay 와 같음) · house.html = mtId()",
+   "where": "index.html:20555 · 20652 · 21176 · 21334 · 20161 · 21492 · 17602 · 23512 Kid.me · proto/house.html:3623 mtId"
+  },
+  {
+   "fact": "관리 화면을 여는 FAST 시험이 51개입니다(adm735 · adm728 · admin395 · cls738 · tour738 · dup365 · roster751 · hw653 · rank631 · tag404 · acct723 · chat748 · chat751 · adacc548 · today667 · use654 · d650 …). 이 가운데 dup365 · roster751 은 🧹 정리를 「두 번 눌러야」 한다고 가정합니다. tour738 은 #adTabs [data-t] 를 차례로 누릅니다.",
+   "where": "tools/tests/run_all.py FAST · dup365.py:35-38 · roster751.py:48-49 · tour738.py:76-84"
+  },
+  {
+   "fact": "P0-2 계획(plan/P0a)은 관리 화면(JS 254.7KB · CSS 55KB)을 index.html 밖으로 빼서 열 때 받게 합니다. 그래서 P1 은 그 뒤에 시작해야 하고, 줄 번호는 바뀝니다(함수 이름으로 찾기).",
+   "where": "plan/P0a/regions.txt · sim_out.txt"
+  }
+ ],
+ "steps": [
+  {
+   "id": "P1-A",
+   "title": "1-7 버그 넷 먼저 (서버 안내 · 같은 경고 · 폰 표 · 카테고리바)",
+   "what": "① srvNeed(v)=srv&&srv.v>0&&srv.v<v 도우미를 만들고, 마지막으로 안 서버 버전을 기억합니다(localStorage hyeng_admin_srvv). klass 의 4곳(랭킹 통계·며칠 뒤·모드 사용·문법)은 srvNeed 일 때만 「Code.gs 를 vNN 으로」를 띄우고, 확인 중이거나 연결이 안 됐을 때는 「📶 연결되면 보여요」 한 줄만 둡니다. acct.js AdmA.inner 의 'nokey' 는 「선생님 열쇠를 확인해요 (⚙️ 🔌 연결)」로 바꿉니다(v27 글은 'type' 일 때만).\n② 서버 연결 줄(srvLine)은 탭 안에서 빼고, 머리 줄 바로 아래 「⚠️ 한 줄 띠」 하나로 모읍니다(🟢 줄 밑 · 같은 글은 한 번 · ✕ 닫기는 sessionStorage). 자세한 글은 ⚙️ 🔌 연결에만 둡니다. loadRep 실패 알림은 같은 글을 5분 안에 다시 띄우지 않습니다. 「겹친 줄 · 패드 이름」은 👥 정리 카드 한 곳에 두고 🏠 할 일에는 「👥 정리 › n」 한 줄만 남깁니다. 「📌 확인 필요」는 단어·문법 보기 한 곳에 두고 🏠 할 일에는 한 줄만 남깁니다.\n③ tblFit(root) 를 만듭니다. 휴대폰(≤640)에서 6칸 넘는 .adTbl 은 머리 글자를 칸마다 data-h 로 붙이고 .stk 로 바꿉니다. 그러면 줄마다 카드가 되어(첫 칸 = 이름 크게 · 나머지 「머리 값」 2칸 격자) 옆으로 잘리지 않습니다. draw() 끝과 MutationObserver(accAll 이 쓰는 것)에서 부릅니다. PC 는 그대로 둡니다.\n④ .a2Seg 는 보기 수만큼 칸을 둡니다(5칸 · 휴대폰은 한 줄 가로 밀기 · 글자 13px). html:has(#shAdmin.on) 은 open()/close() 가 <html> 에 class adOpen 을 붙였다 떼는 방식으로 바꿉니다. #adBody:has() 대신 accAll 이 「모두 펼치기」 띠를 오늘 보기 칸(.a2RcV[data-rv=today]) 안에만 넣습니다. dvh 앞에는 vh 값을 먼저 씁니다(옛 사파리).",
+   "files": [
+    "index.html (관리 화면 JS·CSS — P0-2 뒤면 나눈 관리 파일)",
+    "acct.js"
+   ],
+   "functions": [
+    "Admin: klass",
+    "srvLine",
+    "nowPane",
+    "sendPane",
+    "notice",
+    "send",
+    "keyPane",
+    "connCard",
+    "loadRep",
+    "todo",
+    "team",
+    "checkCard",
+    "accAll",
+    "open",
+    "close",
+    "recPane",
+    "draw",
+    "(새) srvNeed",
+    "(새) tblFit",
+    "(새) warnStrip",
+    "AdmA.inner (acct.js)"
+   ],
+   "tests_new": [
+    "tools/tests/adm753.py ① — A: 인터넷 끊김 + 예전 반 기록 + v33 → 「v\\d+ (으로|로) (올리|바꾸)」 0개 · B: acctList nokey → 「v27」 없음 · C: 경고 띠가 탭 6개를 돌아도 화면에 1개 · D: 390 에서 .adTbl scrollWidth−clientWidth 0 (오늘 보기 · 시트 표) · E: CSSOM 으로 ':has(' 규칙을 지운 「옛 브라우저」 흉내 → 기록 보기 줄 한 줄(버튼 top 같음) · 「모두 펼치기」 띠는 오늘 보기에만 · 관리 열면 html.adOpen · 닫으면 없음"
+   ],
+   "tests_extend": [
+    "adm735 (오프라인 경우 · 「v23 으로 바꾸면」 없음 확인을 offline 에도)",
+    "adm728 (연결 점·띠)",
+    "adacc548 (모두 펼치기 띠 자리)",
+    "dup365 (안내를 #adTmList .dyWarn 에서 찾는 것 → 새 정리 카드)",
+    "tour738"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 150,
+   "split": "하위 1명. 관리 화면 문자열·CSS 위주라 P1-B(아이 쪽)와 같이 돌려도 됩니다.",
+   "risks": "관리 화면을 여는 FAST 시험 51개가 id·data-ad 이름에 기대므로, 이름은 바꾸지 말고 옮기기만 합니다. 표를 카드 모양으로 바꾸는 것은 ≤640 에서만 합니다(PC 표 시험은 그대로). 경고를 한 곳으로 모으면, 서버가 정말 낡았을 때 안내가 안 보이면 안 됩니다. 그래서 ⚙️ 🔌 연결에는 늘 둡니다."
+  },
+  {
+   "id": "P1-B",
+   "title": "1-1 아이 기기: /hy/now 쓰기 · 선생님 말 받기 (새 파일 now.js)",
+   "what": "새 파일 now.js(약 6KB)를 만들어 index.html 과 proto/house.html 에 chat.js 처럼 붙입니다. sw.js CORE 와 tools/swhash.py 에도 넣습니다.\n- HYNOW.set(part)·mode(). 타이머는 15초 + 0~5초 흔들기(아이마다 흩어지게)이고 화면이 보일 때만 돕니다. 처음 한 번은 PUT 으로 다 쓰고, 그 뒤에는 바뀐 칸만 PATCH 합니다(?print=silent). 모드가 바뀌거나 🆘 가 생기고 풀릴 때는 바로 씁니다(3초 간격). 화면을 숨기거나 pagehide 때는 fetch keepalive 로 DELETE 합니다. 선생님 기기(Kid.teacher), 이름을 안 고른 공용 패드, navigator.webdriver(HYNOW.force 가 없을 때)에서는 쓰지 않습니다. 실패해도 조용히 넘깁니다.\n- 아이 id = Kid.me().id(HyDay·/hy/day 와 같은 id)이고, house.html 은 mtId() 를 씁니다.\n- 한 줄 = {n, t(반), w:'s|r|m|c|h', m:'d30|gram|life|read|ph|exam|hw|quick', d:'G5-6 6-2'(공부)·'Stage 4'(달리기)·'⛲ 광장'(섬), q, tot, ok, ng, h:'1101110111'(최근 10문제), x:{w 단어, a 고른 답, k:2 같은 문제 2번 틀림 | 1 한 문제 60초↑}(막혔을 때만), li(마지막으로 만진 때), p:[x,z](섬만 · 정수), f:[같은 곳 친구 ≤3](섬만), sc(달리기 점수), at}.\n- 걸 곳: StudyUI.begin · show(문제 시작) · result · retryResult(또 틀림 → x.k=2) · 타이머에서 60초 넘게 같은 문제면 x.k=1 · 맞히거나 다음 문제로 가면 x 를 지움 · close/finish → w:'h'. Gram/Life UI 는 시작·끝(m) 만 겁니다. 달리기는 시작(G.running)과 끝(gameOver), 수업 게임은 Raid/Battle 아이 들어감·나감입니다. house.html 은 go() 때 바로, 15초마다(mtLog 타이머 옆) where() · 내 위치 · VLN 가까운 친구 이름을 씁니다.\n- 선생님 말: /hy/msg/<id>/<mid> = {e:'clap|tip|come|bye', g:0|5, at}. 아이는 화면이 보일 때 20초마다 GET 합니다. 받으면 화면 위 작은 띠를 3초 보여 줍니다(「🧑‍🏫 💡 천천히 다시 읽어 봐」 · 문제를 가리지 않게 위쪽). g=5 면 Wallet.addGems(5,'🧑‍🏫 선생님 칭찬')를 하는데, 하루 3번까지만 합니다(이 기기 기록). 받은 줄은 DELETE 합니다.\n- chat.js stNow() 는 HYNOW 가 있으면 HYNOW.mode() 를 씁니다(상태 판단 하나). /kchat/on 은 그대로입니다(친구용 · 60초).\n- server/firebase-rules.json 에 /hy/now/$k(쓰기 true · 칸 이름 목록 · 길이 · at≤now+2분 · $other 거부)와 /hy/msg/$k/$m(e 4가지 · g 0|5 · at 숫자) 초안을 넣습니다. 게시와 가짜 서버 규칙 흉내는 P7 이 맡습니다.",
+   "files": [
+    "now.js (새)",
+    "index.html (<script src=now.js> · StudyUI · GramUI · LifeUI · startGame · gameOver · Raid/Battle 아이 쪽 걸기 · FB.send silent 옵션)",
+    "proto/house.html (<script> · go · 15초 타이머)",
+    "chat.js (stNow)",
+    "sw.js (CORE)",
+    "tools/swhash.py",
+    "server/firebase-rules.json"
+   ],
+   "functions": [
+    "(새) HYNOW.set/mode/tick/flush/gone/msgPoll",
+    "StudyUI.begin",
+    "StudyUI.show",
+    "StudyUI.result",
+    "StudyUI.retryResult",
+    "StudyUI.close",
+    "StudyUI.finish",
+    "startGame / gameOver(달리기)",
+    "Raid·Battle 아이 들어감",
+    "FB.send(print=silent)",
+    "house.html go · mtLog 옆 타이머 · isle-hud where",
+    "chat.js stNow"
+   ],
+   "tests_new": [
+    "tools/tests/now753.py — 아이 기기(HY_FB_LOCAL · HYNOW.force · 죽은 프록시): Daily 30 3문제 → FB.get('/hy/now/<id>') q·tot·ok·ng·h · 처음 틀림 → 다시 문제 또 틀림 → x.k=2·x.w · clock.fast_forward 61초 → x.k=1 · 맞히면 x 없음 · 60초 동안 쓰기 3~4번(FB.send 세기) · 한 줄 JSON ≤260B · visibilitychange hidden / pagehide → 지움 · #0000 선생님 기기 = 안 씀 · 달리기 시작 → w:'r' · /hy/msg 💡 → 띠 글 · g=5 → 💎+5 · 하루 4번째는 💎 없음",
+    "tools/tests/now753_town.py — proto/house.html?isle=1(가짜 3D) → w:'m' · d=곳 이름 · p 정수 2개 · go('yard') 하면 3초 안에 d 바뀜"
+   ],
+   "tests_extend": [
+    "chat751 (친구 상태 s 그대로)",
+    "pad749 (학원 패드 로그인 아이 id 로 씀)",
+    "load752 (now.js 가 CORE 에 있어도 켜기)",
+    "mtperf (My Town 15초 계산 전후 JS ms · 10% 넘게 늘면 줄이기)"
+   ],
+   "est_hours": 5,
+   "est_tokens_k": 260,
+   "split": "하위 1명(아이 쪽만 · 관리 화면 안 건드림). P1-A 와 같이 돌립니다. 데이터 모양(위 한 줄)은 P1-C 와 먼저 맞춥니다.",
+   "risks": "옛 아이패드 My Town 무게 때문에 15초 계산은 이미 있는 값만 읽습니다. webdriver 에서 끄지 않으면 다른 시험이 흔들립니다. chat.js 는 P4 도 고치므로 합칠 때 조심합니다. 이름을 안 고른 공용 패드는 안 씁니다(그래서 계정 없는 아이는 이름을 고른 뒤에만 보임). 💎 는 하루 3번 상한입니다(보석 원칙)."
+  },
+  {
+   "id": "P1-C",
+   "title": "1-1 선생님 화면: 🟢 맨 위 한 줄 · 지금 접속 · 한 아이 지금 · My Town 지금",
+   "what": "새 모듈 HyNowT(관리 파일 · HyChatT 옆):\n- 관리 화면이 열린 동안만(open~close) FB.listen('/hy/now') 합니다. 60초 넘게 소식이 없는 줄은 셈에서 뺍니다. FB.listen 에 우선 옵션(prio)을 더해 /hy/now 는 실시간 연결을 지키고, 대신 /hy/dmg/<지난주> 를 6초 읽기로 내립니다(MAXES 4 · HyBoss.live 가 이미 4개 씀).\n- 🟢 한 줄은 .adTop 안 머리 줄 밑에 둡니다(모든 탭 · 휴대폰·패드·PC). 「🟢 지금 6명 · 📖 2 · 🏡 3 · 🏃 1 · 🆘 1 ›」 이고, 아무도 없으면 「⚪ 지금 0명 · 마지막 14:52 콩콩」입니다. 받을 때만 0.5초씩 묶어서 다시 그립니다. 🏠 오늘의 a2Live 는 뺍니다. 수업 방이 열려 있으면 오른쪽에 「⚔️ 수업 중 2:14」를 둡니다(P1-E).\n- 지금 접속 화면: 휴대폰은 아래에서 올라오는 한 장(adKidSh 방식), PC·패드는 오른쪽 칸입니다(P1-H 전까지는 서랍). 칩은 [전체 · 🆘 · 📖 · 🏡 · 🏃 · 💤] 입니다. 🆘 는 맨 위 빨강(단어 · 고른 답 · 몇 초째)으로 둡니다. 📖 는 Grade·Stage·몇 번째/30·최근 10 ✓✕, 🏡 는 곳·누구와, 🏃 는 Stage·점수를 보여 줍니다. 💤 는 li 가 2분 넘으면 흐리게 합니다. 노랑은 오늘 공부 0(HyDay.D 오늘 s 없음)이면서 My Town 30분 이상(HyDay.spans 의 m 합)인 아이입니다.\n- 한 아이 지금: 줄을 누르면 kidSheet 맨 위에 「지금」 칸을 둡니다. 30칸 격자(h + q/tot), 🆘 지금 문제, 💬 정해진 말 4개(👏 잘하고 있어! · 💡 천천히 다시 읽어 봐 · 🙋 선생님한테 와 볼래? · 🌙 오늘은 여기까지!)와 「💎+5 같이」 토글(기본 끔)이 있고, 보내면 /hy/msg 에 쓴 뒤 「✓ 💡 보냄 14:58」을 보여 줍니다. ⏰ 오늘 시간 막대는 HyDay.timeCard 에서 한 아이 막대를 HyDay.bar(x) 로 뽑아 씁니다. 그 밑의 「이번 주 ›」가 지금의 kidV2 입니다.\n- 🏡 My Town 지금: 처음 열 때 proto/isle-map5.js 를 받아, mapV5 의 섬·큰길·다리·광장만 SVG 로 그립니다. 그 위에 아이 점(p · 겹치면 숫자 묶음)을 찍고, 곳마다 목록과 「💬 마을 대화 방금」 3줄(/hy/day/vc<날> 마지막 3개)을 둡니다. 지도를 못 받으면 목록만 보여 줍니다.",
+   "files": [
+    "index.html (관리 · FB.listen 옵션 · HyDay.bar)",
+    "proto/isle-map5.js (읽기만 · 관리 화면이 받음)"
+   ],
+   "functions": [
+    "(새) HyNowT.listen/stop/html/top/kid/town/send",
+    "Admin.open",
+    "Admin.close",
+    "Admin.draw (머리 줄)",
+    "Admin.kidSheet",
+    "Admin.todayPane (a2Live 빼기)",
+    "Admin.act (nowOpen · nowMsg · nowChip)",
+    "FB.listen (prio)",
+    "(새) HyDay.bar"
+   ],
+   "tests_new": [
+    "tools/tests/adm753.py ② — 가짜 /hy/now 8줄(공부 2 · 섬 3 · 달리기 1 · 🆘 1 · 💤 li 3분 1 · at 70초 전 1) → 🟢 글 「지금 6명 · 📖 2 · 🏡 3 · 🏃 1 · 🆘 1」 · 지금 접속 맨 위 🆘 · 💤 흐림 class · 노랑 1(오늘 s 0 + tl m 42분) · 한 아이 30칸 ✓10 ✕3 · 💡 보내기 → /hy/msg/<id> 한 줄 e:'tip' g 없음 · 💎 켜면 g:5 · My Town 점 3 · 관리 닫으면 FB.stat().paths 에 /hy/now 없음 · 주간 보스 켜짐에서도 /hy/now 는 poll 아님 · 390/820/1366 옆 넘침 0"
+   ],
+   "tests_extend": [
+    "adm735 (지금 하는 중 줄 → 🟢 줄)",
+    "adm728 (머리 줄 높이 · 아래 탭)",
+    "tour738 (관리 탭 전부)",
+    "chat748 (기록 → 💬 채팅 그대로)"
+   ],
+   "est_hours": 6,
+   "est_tokens_k": 300,
+   "split": "하위 1명(관리 화면). 가짜 /hy/now 로 P1-B 와 같은 때 시작할 수 있고, 합치기는 P1-A 다음입니다.",
+   "risks": "FB 연결 4개 한도 때문에 /hy/now 가 6초 읽기로 떨어지면 다운로드가 오히려 늡니다. 시험으로 꼭 확인합니다. 휴대폰 머리 줄이 40px 늘어 화면이 좁아지므로 한 줄 · 14px 로 둡니다. 지도 파일 15KB 는 열 때 한 번만 받습니다. /hy 는 누구나 읽기라서 /hy/now 에 들어가는 단어·고른 답도 공개 자료가 됩니다(P7-3 표에 넣기)."
+  },
+  {
+   "id": "P1-D",
+   "title": "1-2 📊 기록: 반 4주 흐름 · 출석 표(지금 Stage · 지난주 정답률) · 많이 틀린 단어 → 숙제",
+   "what": "Code.gs rstat_ 에 out.wk 를 더합니다. 4주 시작 날(w3..w0)과 아이마다 {n, tag, real, days[4], q[4], ok[4], st} 이고, st 는 가장 최근 Daily 30 판의 단어장 칸 C.set 입니다. 이미 읽는 줄로 계산하므로 시트 읽기는 늘지 않습니다. 예전 per 4개는 그대로 둡니다(랭킹 통계 단추 수 그대로). SERVER_V 34 와 gs 전부는 P7 이 맡습니다.\n관리 recWeek 위에 「📈 반 4주 흐름」을 둡니다. 반 칩은 그대로이고, 주마다 들어온 날 평균 막대 + 정답률 선(SVG) + 판 수 작은 글자, 지난주보다 ▲▼ 를 보여 줍니다. 이름 → 반은 명단 nkey 로 맞춥니다.\n출석 표에는 「지금 Stage」(wk.st → 없으면 /hy/now d → 없으면 주간 체크 끝낸 Stage)와 정답률 옆 지난주(rk.per[1]) 화살표를 넣습니다. 빠짐 빨강과 반 평균 줄은 그대로입니다. 📕 많이 틀린 단어의 단추는 「📌 이 단어로 숙제」로 바꿔 P1-F 한 장을 엽니다.\n서버 v34 전(rk.wk 없음)에는 이번 주·지난주 2묶음만 그리고, 「서버를 v34」 글은 띄우지 않습니다(1-7 원칙 · ⚙️ 연결에만 한 줄).",
+   "files": [
+    "server/Code.gs",
+    "index.html (관리)"
+   ],
+   "functions": [
+    "rstat_ (Code.gs)",
+    "recWeek",
+    "recPane",
+    "kModel (st · 지난주 정답률 붙이기)",
+    "(새) wk4Html"
+   ],
+   "tests_new": [
+    "tools/tests/gs_rstat753.js — 가짜 시트 5주 줄 → wk 4칸 days·q·ok · st = 가장 최근 판 · per 4개 그대로 · 아이 이름·태그",
+    "tools/tests/adm753.py ③ — rk.wk 있음 → 4묶음 · 3반만 고르면 3반 아이만 · 없음 → 2묶음 + 'v34' 글 없음 · 출석 표 Stage 칸 'G5-6 6-2' · 390 넘침 0"
+   ],
+   "tests_extend": [
+    "gs_today667.js (rk 모양)",
+    "today667 (랭킹 통계 화면 단추 4개 그대로)",
+    "adm735 (이번 주 표)",
+    "gs_* 전부 (Code.gs)"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 190,
+   "split": "하위 2명 가능 — Code.gs 1명(gs 시험 전부 돌림) · 관리 화면 1명(가짜 rk.wk 로 먼저)",
+   "risks": "Code.gs 를 고치면 gs_*.js 를 모두 돌려야 합니다. rk.per 에 넣으면 랭킹 통계 단추가 늘어나므로 wk 는 따로 둡니다. 이름 맞추기가 어긋나면(공용 패드 이름 등) 반 평균이 틀어집니다. HyBoss.padN 이름은 뺍니다."
+  },
+  {
+   "id": "P1-E",
+   "title": "1-3 ⚔️ 수업: ⭐ 저장한 범위 칩 · ● 진행 중 띠 · 🔁 최근 수업 다시",
+   "what": "📚 오늘 단어 한 줄(a3Sc) 아래에 ⭐ 범위 칩을 둡니다. /hy/roster/rng/<id> {nm, set, f, t, at} 이고 8개까지입니다. 「＋ 지금 범위 저장」이 있고, 길게 누르면 빼기 + ↩️ 되돌리기입니다. 칩을 누르면 adNowSet/From/To 를 채우고 nowRng 의 sync 를 부릅니다.\n● 진행 중: rmHtml 을 맨 위 한 줄 띠로 접습니다. 「● 진행 중 · 🏫 교실 배틀 · 방 4321 · 2:14 · 들어온 아이 12/14 · ■ 끝내기」이고, 누르면 지금 카드(아이 · 💎 · 안 들어온 아이)를 펼칩니다. 끝내기는 두 번 그대로입니다. 🟢 맨 위 한 줄에도 「⚔️ 수업 중 2:14」가 나옵니다(모든 탭).\n🔁 최근 수업 다시: recents()(이 기기 4개)와 ⭐ 즐겨찾기를 놀이 그림 바로 아래 한 줄로 옮깁니다. 「🔁 🏫 G5-6 6단원 배틀 5분 · 어제」를 누르면 startCfg 로 바로 방을 엽니다.",
+   "files": [
+    "index.html (관리)"
+   ],
+   "functions": [
+    "nowPane",
+    "rmHtml",
+    "paintRemote",
+    "favHtml",
+    "paintFav",
+    "nowRng",
+    "recents",
+    "act (새 rngSave · rngGo · rngDel · rmOpen)"
+   ],
+   "tests_new": [
+    "tools/tests/adm753.py ④ — 범위 저장 → 칩 → 누르면 adNowSet/From/To 바뀜 · 다른 탭(같은 HY_FB_LOCAL)에서도 보임 · 진행 중 띠 남은 시간 · ■ 한 번은 안 끝남 · 최근 다시 → Battle.host 설정 그대로 · 390/820 넘침 0"
+   ],
+   "tests_extend": [
+    "cls738 (그림 4개 · 창 · 넘침)",
+    "admin395 (📡 리모컨 · .adFavC.fav · 🕘 · ⭐ 되돌리기)",
+    "lob738"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 130,
+   "split": "하위 1명 (P1-C 합친 뒤)",
+   "risks": "admin395 의 선택자(#adRemote · .adFavC.fav · data-ad 이름)를 지킵니다. /hy/roster 는 아이 기기도 15초마다 읽으므로 범위 칩은 작게(8개 · 한 줄 80B) 둡니다. 파티 보드(BoardTV)는 LiveRoom 에 없으니 진행 중 띠에 안 나옴 → 필요하면 BoardTV 도 LiveRoom.put(코드로 봄)."
+  },
+  {
+   "id": "P1-F",
+   "title": "1-4 📌 틀린 단어 숙제 · 💬 학부모 문자 한꺼번에 · ☰ 상태 숫자 · ⚙️ 설정 한 곳",
+   "what": "(가) 📌 틀린 단어로 숙제: 아래에서 올라오는 한 장(a3Sh 모양)입니다. 반, 단어 8개(recWeek 의 반이 많이 틀린 단어 · ✕ 로 빼기), 방식 「🔁 두 번 맞히기」, 마감(내일/금요일/다음 주 월)이 미리 채워져 있고 「📌 3반에 숙제 내기」만 누르면 됩니다. → /hy/hw/cur/<id> {kind:'words', set:'@words', ws, goal:2, due, title:'틀린 단어 8개', team, on, at}.\n아이 쪽 HyHW 에 isW/liveW 를 더합니다. Daily 30 지도 칩 「📌 단어 숙제 0/8」 + 「다음: 단어 숙제」를 누르면 Study.quick(ws) 판(16문제)이 열립니다. /hy/hw/res/<id>/<아이> {n, done = 두 번 다 맞힌 단어 수, tot 8} 이고, 선생님 숙제 표(rows/table)는 그대로 씁니다. 옛 게임은 '@words' 를 모르는 책으로 보고 지나칩니다(@gram 과 같은 방법).\n(나) 💬 이번 주 학부모 문자 한꺼번에: 한 장입니다. 반 칩, 아이마다 글(pMsg · 빠짐이면 v2Txt), 복사하면 「✓ 14:02」, 「남은 3명 / 5명」, 「📋 남은 사람 모두 복사」가 있습니다. 이번 주(월요일 열쇠) 동안 이 기기에 기억합니다.\n(다) ☰ 더보기 숫자: 숙제·시험(숙제 n · 열린 시험 n) · 보상(안 받은 보상 n · 줄 상품 n — todo 의 셈 재사용) · 보내기(보이는 공지 n) · 설정(승인 대기 n · 연결 문제 ●). PC·패드는 위/세로 탭에 작은 숫자로 보여 줍니다.\n(라) ⚙️ 설정 한 곳: SUBS 를 🔌 연결(keyPane + connCard + pairCard) · 🔐 계정(AcctAdm.card) · 🏆 랭킹 단계(rlvCard) · 🏷 태그(tagCard) · 📊 이 기기 · 🛠 고치기 · 💾 옮기기로 바꿉니다. 👥 아이들 탭 아래 세 카드는 빼고, 아이 한 장 kdJump 는 ⚙️ 해당 칸으로 가게 합니다.",
+   "files": [
+    "index.html (관리 · HyHW · StudyUI 지도 칩)"
+   ],
+   "functions": [
+    "recWeek",
+    "act (새 wHwOpen · wHwGo · pmOpen · pmCopy)",
+    "HyHW.norm/mine/card/go/report/rows/pane (isW · liveW)",
+    "StudyUI.path / barUpd (칩)",
+    "morePane",
+    "setPane",
+    "body (class)",
+    "act kdJump",
+    "v2 / (새) pmWeek"
+   ],
+   "tests_new": [
+    "tools/tests/hw753.py — 선생님 한 장 → /hy/hw/cur kind 'words' ws 8 · 3반 아이 지도 칩 「단어 숙제 0/8」 · Study.quick 16문제 SOLVE → res done 8/8 · 4반 아이 안 보임 · 선생님 숙제 표 8/8 · HyHW.live 에 '@words' 넣어도 옛 길(Stage 숙제) 안 깨짐",
+    "tools/tests/adm753.py ⑤ — 문자 한 장: 남은 수 · ✓ 시각 · 다음 주(시계 +7일)면 지움 · 더보기 숫자 4개 · ⚙️ 칩 7개 · 👥 아이들에 랭킹·태그·계정 카드 없음 · kdJump → ⚙️ 🏆"
+   ],
+   "tests_extend": [
+    "hw653",
+    "hw355",
+    "adm728 (더보기)",
+    "adm735 (kdJump)",
+    "rank631 · tag404 (카드 자리)",
+    "acct723 · acct742 · audit_c_approve_lost_relogin (계정 카드 자리)",
+    "tour738"
+   ],
+   "est_hours": 6,
+   "est_tokens_k": 280,
+   "split": "하위 2명 — (가) 숙제(아이 쪽 포함) 1명 · (나)(다)(라) 관리 1명 · 같은 파일이라 책임자가 차례로 합침",
+   "risks": "아이 화면이 조금 바뀝니다(지도 칩 하나 · 시안 P1-4e). /hy/hw/res 규칙은 n 10자입니다. 계정·랭킹·태그 카드를 찾는 시험의 선택자가 많습니다(acct723 등). 숙제 문제 수 16개가 많으면 단어 6개로 줄입니다."
+  },
+  {
+   "id": "P1-G",
+   "title": "1-5 👥 계정 관리: 🧹 한 번에 정리 · 🏫 모두 나가게 · 🙋 게스트 단추 · 계정 없는 아이",
+   "what": "👥 아이들 맨 위에 「👥 명단·계정 정리」 카드를 둡니다.\n- 🧹 겹친 줄 n · 반 없음 n · 선생님 이름 줄 n → 「🧹 한 번에 정리」. rsClean · padClean · nocAll 은 두 번 누르기에서 빼고, 바로 지운 뒤 ↩️ 되돌리기를 10초 보여 줍니다. 반 지우기·아이 빼기는 두 번 그대로입니다.\n- 🔐 계정 없는 아이 n명: AdmA.L 의 rid 를 명단과 맞춥니다. 표 이름 옆에 「🔐 없음」을 붙이고 칩으로 거릅니다. 「＋ 계정 만들기 ›」는 ⚙️ 🔐 로 가고, 🔔 승인 대기 n 도 둡니다.\n🏫 학원 패드 「🚪 모두 나가게」: /hy/acon/out = 시각을 씁니다. 학원 패드만 acct.js Idle 이 30초마다 /hy/acon/out 을 읽고, 로그인 뒤의 값이면 「10초 뒤 저장하고 나가요」(Idle.ask 와 같은 창)를 띄운 뒤 UI.bye(true) 합니다. 저장(park)이 실패하면 나가지 않고 그대로 둡니다.\n🙋 게스트 단추: /hy/acon/gst(없으면 끔)입니다. 켜졌을 때만 학원 패드 로그인 화면(UI 'pad')에 「🙋 게스트로 하기」가 나오고, v726 게스트와 같은 잠금을 씁니다.\n규칙: /hy/acon/{pc,out,gst} 를 server/firebase-rules.json 에 더합니다(지금 없음). 게시는 P7 입니다.",
+   "files": [
+    "index.html (관리)",
+    "acct.js (AdmA · Idle · UI pad)",
+    "server/firebase-rules.json"
+   ],
+   "functions": [
+    "team",
+    "kidsTbl",
+    "act (rsClean · padClean · nocAll · undo)",
+    "AdmA.padHtml",
+    "AdmA.act (새 padOut · gst)",
+    "Idle.tick",
+    "UI (pad 화면)"
+   ],
+   "tests_new": [
+    "tools/tests/acct753.py — fake_acct_srv.js + 죽은 프록시: 학원 패드 로그인(토토) → 선생님 「모두 나가게」 → 40초 안에 저장·나감 · 저장 실패 흉내 → 안 나감 · 게스트 끔 = 단추 없음 · 켬 = 🙋 → 게스트 잠금(My Town·상점 🔒)",
+    "tools/tests/adm753.py ⑥ — 🧹 한 번 → 지워짐 · ↩️ → 다시 · 계정 없는 아이 4명 표시 · 칩"
+   ],
+   "tests_extend": [
+    "dup365 · roster751 (두 번 → 한 번 누르기로)",
+    "pad749",
+    "acct723",
+    "audit_c_kicked_dev_stuck · audit_c_leave_nosave (나가기 저장)"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 200,
+   "split": "하위 1명",
+   "risks": "한 번에 지우면 실수할 수 있으므로 되돌리기가 꼭 있어야 합니다. 하는 중인 아이의 기록을 잃지 않게 저장이 먼저입니다. 규칙이 없으면 조용히 401 이 납니다(v354 때처럼). 그래서 acct753 에서 가짜 서버가 /hy/acon 쓰기를 받는지 봅니다."
+  },
+  {
+   "id": "P1-H",
+   "title": "1-6 PC·가로 패드: 왼쪽 세로 탭 + 두 칸 · 📺 TV 로 크게 · 👏 모두에게 칭찬",
+   "what": "화면 폭 1100 넘음(PC 1366 · 가로 패드 1180×820):\n- .sheetIn.adIn 폭은 최대 1500 입니다. #adTabs 는 왼쪽 세로 레일(84px · 아이콘+글자 · 🏠 숫자)로 바꾸고, tabInd 는 세로로 움직이게 하거나 끕니다.\n- 본문은 두 칸 grid 입니다(왼쪽 목록 minmax(0,1fr) · 오른쪽 440px). 👥 아이들은 표 | 아이 한 명이고, adKidSh 를 겹치는 서랍 대신 오른쪽 칸(.wd2)에 넣어 겹침이 없습니다. 🏠 오늘은 챙길 아이 | 지금 접속, 📊 기록은 보기 | 고른 아이입니다.\n- 1100 아래(세로 패드 820 · 1024)는 지금처럼 둡니다.\n📺 TV 로 크게: 지금 접속 판을 전체 화면으로 크게 보여 줍니다(requestFullscreen · 안 되면 꽉 찬 겹). 이름 · 하는 곳 · 진행 막대만 보이고, 정답률·🆘·틀린 답은 숨깁니다. 「✕ 나가기」가 있습니다.\n👏 모두에게 칭찬: 지금 접속한 아이 모두에게 /hy/msg {e:'clap'} 를 보냅니다(💎 없음 · 5분에 한 번).",
+   "files": [
+    "index.html (관리 CSS · draw · kidSheet · tabInd)"
+   ],
+   "functions": [
+    "draw",
+    "tabInd",
+    "kidSheet (.wd2)",
+    "body",
+    "(새) HyNowT.tv",
+    "(새) HyNowT.praiseAll"
+   ],
+   "tests_new": [
+    "tools/tests/adm753.py ⑦ — 1366×900 · 1180×820: 레일 세로(버튼 left 같음) · 목록 오른쪽 끝 ≤ 그 아이 칸 왼쪽 · 820×1180 · 1024×1180 은 서랍 그대로 · 📺 화면 innerText 에 '%' 와 🆘 없음 · 👏 → /hy/msg 아이 수만큼 · 5분 안 다시 누르면 안 감"
+   ],
+   "tests_extend": [
+    "tour738 (lpad 1180 · tv 1920)",
+    "adm735 (1024 패드 서랍)",
+    "lob738"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 190,
+   "split": "하위 1명 (마지막 · 앞 단계 다 합친 뒤)",
+   "risks": "옛 사파리용으로 dvh·:has 없이 만듭니다. 1024 패드는 adm735 가 서랍을 보는 기준이라 1100 으로 나눕니다. tour738 의 '#adTabs [data-t]' 를 그대로 쓰므로 id 를 유지합니다. 📺 는 아이들이 보는 TV 라서 숨길 것을 꼭 확인합니다."
+  },
+  {
+   "id": "P1-I",
+   "title": "묶기 · 시험 · 사진 · 부하 숫자",
+   "what": "관리 화면을 여는 FAST 시험 51개 + 새 adm753 · now753 · now753_town · hw753 · acct753 · gs_rstat753 를 FAST 에 넣습니다. Code.gs 를 고쳤으므로 gs_*.js 전부(P7 과 같이) 돌리고, tour738 을 4기기로 돌립니다. 관리 화면 사진은 전후로 찍습니다(390 · 820 · 1180×820 · 1366 · 탭마다). /hy/now 부하는 시험에서 센 쓰기 수 × 실제 크기로 하루 다운로드를 다시 셉니다. P0-3 정리 표에 Admin 죽은 함수(dash · kidInfo · setup)를 넘깁니다.",
+   "files": [
+    "tools/tests/run_all.py",
+    "tools/audit/BIG753_*.md (보고 · 책임자)"
+   ],
+   "functions": [],
+   "tests_new": [],
+   "tests_extend": [
+    "관리 묶음 51개 전부",
+    "tour738 phone/pad/lpad/tv"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 120,
+   "split": "책임자 + 하위 1명(시험 돌리기 · HY_WORKERS=2)",
+   "risks": "같이 돌 때만 실패하는 시험은 혼자 다시 돌려 「흔들림」으로 따로 적습니다."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P1-1a",
+   "title": "1-1 🟢 맨 위 한 줄 (모든 탭)",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "import sys; sys.path.insert(0,'/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P1'); from p1_admin_open import admin_page → async with admin_page(W,H,'today') as pg: 찍기. 같은 줄이 모든 탭에 있다는 것을 보이려면 admin_page(W,H,'rec',view='week')도 찍습니다. (도우미가 하는 일: 죽은 프록시 · service_workers block · HY_FB_LOCAL · 시각 2026-11-26 15:00 고정 · 390은 HY_ADM_PH=1 로 boot(아래 탭 5개) · adm735 의 SEED/MOCK(아이 10명 · 지어낸 별명) · sessionStorage hyeng_admin_ok/tk/tab → reload → Notice.fetch v33 → Admin.open() → Admin._tab(t) · FB.mode=()=>'fb' 로 「연결 좋음」.) 새 줄은 inject(pg, html, css, into='#shAdmin .adTop', pos='beforeend') 로 머리 줄 밑에 얹습니다.",
+   "new_desc": "머리 줄(로고 · 연결 좋음 · 🔒 · ✕) 바로 밑에 높이 40px 띠 한 줄을 둡니다: 「🟢 지금 6명 · 📖 2 · 🏡 3 · 🏃 1 · 🆘 1 ›」. 🆘 1 은 진한 빨강 알약(깜빡이지 않음)이고, 띠 전체를 누르면 지금 접속 화면이 열립니다. 휴대폰에서는 🏠 오늘의 예전 「지금 하는 중 2명」 줄이 빠집니다. 수업 방이 열려 있으면 띠 오른쪽에 「⚔️ 수업 중 2:14」가 붙습니다. 패드·PC 에서는 위 탭 줄 위에 같은 띠가 있고, PC 오른쪽 끝에 [👏 모두에게 칭찬] 작은 단추가 있습니다. 아무도 없을 때 모습(「⚪ 지금 0명 · 마지막 14:52 콩콩」 회색)도 작은 그림으로 곁들입니다."
+  },
+  {
+   "id": "P1-1b",
+   "title": "1-1 지금 접속 화면",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'today') — 지금 가장 가까운 것은 🏠 오늘 맨 위 「지금 하는 중 2명 콩콩 · 마루 (10분 안)」 줄(#adBody .a2Live)입니다. 휴대폰 새 화면은 inject(pg, html, css) 로 전체를 덮는 겹(position:fixed)으로, 패드·PC 는 into='#adBody' pos='afterbegin' 으로 오른쪽 칸 흉내를 냅니다.",
+   "new_desc": "휴대폰은 아래에서 올라오는 한 장입니다. 머리 「🟢 지금 접속 6명 · 14:57」 · 칩 [전체 6][🆘 1][📖 공부 2][🏡 My Town 3][🏃 달리기 1][💤 1].\n맨 위 빨간 카드: 「🆘 콩콩 · 🐬 3반 · 📖 G5-6 6-2 · 13/30 · 같은 문제 2번 틀림 — library → 「서점」 골랐어요 · 1분 20초째」 [💡 말 보내기] [›].\n📖 공부: 별사탕 「G5-6 6-2 · 21/30 · ✓✓✕✓✓✓✓✕✓✓」(작은 동그라미 10개) · 토토 「G3-4 2-4 · 8/30 · ✓✓✓✓✓✓✓✓」.\n🏡 My Town: 마루 「⛲ 광장 · 젤리·쿠키와」 · 젤리 「🎣 호수」 · 쿠키 「⛲ 광장」 — 쿠키 줄은 노란 테와 작은 글 「오늘 공부 0 · My Town 42분」.\n🏃 달리기: 포포 「Stage 4 · 12,400점」.\n💤: 방울 「📖 G1-2 · 3/30 · 2분 넘게 손 안 댐」(흐리게 · 투명 0.45).\n패드 820 은 같은 목록을 꽉 찬 화면으로 보여 줍니다. PC 1366 은 1-6 레이아웃 안 오른쪽 칸 440px 이고, 왼쪽은 🏠 오늘(챙길 아이)입니다."
+  },
+  {
+   "id": "P1-1c",
+   "title": "1-1 한 아이 지금",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(390,844,'class',kid='r3') (휴대폰 = 덮는 한 장) · admin_page(820,1180,'class',kid='r3') · admin_page(1366,900,'class',kid='r3') (오른쪽 서랍 460px · 표를 덮음). 새 칸은 inject(pg, html, css, into='#adKidSh', pos='afterbegin') 로 한 장 맨 위(.kshTop 다음)에 넣습니다.",
+   "new_desc": "머리: ← 뒤로 · 콩콩 · 🐬 3반 · 「🟢 지금 📖 Daily 30」.\n「G5-6 · Stage 6-2 · 13번째 / 30」 아래 30칸 격자: ✓ 초록 10 · ✕ 빨강 3 · 지금 칸 노란 테 · 남은 칸 회색.\n🆘 지금 문제 카드: 「library 의 뜻은?」 보기 4개 중 「서점」에 ✕ 두 번 · 「1분 20초째」.\n💬 정해진 말 큰 단추 4개(높이 48px · 2×2): 👏 잘하고 있어! · 💡 천천히 다시 읽어 봐 · 🙋 선생님한테 와 볼래? · 🌙 오늘은 여기까지! · 그 밑에 「💎+5 같이 보내기」 토글(꺼짐). 보낸 뒤에는 단추 밑에 「✓ 💡 보냄 14:58」이 뜹니다.\n⏰ 오늘 한 일 시간 막대: 13시~15시 눈금 · 📚 13:40~14:05(25분) 파랑 · 🏘 14:10~14:30 초록 · 📚 14:45~ 지금(줄무늬 = 하는 중) · 글 「📚 37분 · 🏘 20분」.\n아래에 「이번 주 기록 ›」(지금의 요일 ✓✕ · 숫자 · 학부모 문자)가 접혀 있습니다. 1366 에서는 이 내용이 겹치지 않는 오른쪽 칸(1-6)에 들어갑니다."
+  },
+  {
+   "id": "P1-1d",
+   "title": "1-1 🏡 My Town 지금",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "지금 가장 가까운 화면은 둘입니다. admin_page(W,H,'rec',view='chat')(💬 아이들 채팅 + 💬 마을 대화 카드)와 admin_page(W,H,'rec',view='today')(⏰ 언제 했나 막대)입니다. 섬 지도 그림은 게임 지도와 모양을 같게 하려고 mockkit.game(W,H, path='proto/house.html?isle=1') 를 HY_REAL3D=1 로 켭니다. 그다음 [data-hud=map] 또는 isle-hud 의 지도 타일(TILES 'map')을 눌러 열리는 「🗺 우리 마을 지도」(mapV5 SVG)를 따로 찍어 바탕으로 씁니다. 3D 가 무거우면 page_html 로 ISLE_MAP5 SVG 만 그립니다.",
+   "new_desc": "「🏡 My Town 지금 · 3명」 카드: 위쪽은 섬 지도(게임 지도와 같은 초록 섬 · 큰길 · 다리 · 광장)이고, 아이 점이 3개 있습니다. 점은 얼굴 첫 글자 동그라미 + 이름표입니다. ⛲ 광장에는 마루·쿠키가 겹쳐 「2」 묶음 점, 🎣 호수에는 젤리입니다. 아래 목록은 「⛲ 광장 — 마루 · 쿠키」 「🎣 호수 — 젤리」입니다. 노란 줄 「쿠키 — 오늘 공부 0 · My Town 42분」 옆에 [💬 공부하자 말 보내기]가 있습니다. 「💬 마을 대화 방금」 3줄: 14:56 마루 「같이 낚시 가자!」 · 14:55 쿠키 「👍」 · 14:53 젤리 「Hello!」 + 「전체 보기 ›」. 휴대폰은 지도 높이 220px, PC 는 오른쪽 칸 440px 입니다."
+  },
+  {
+   "id": "P1-1e",
+   "title": "1-1 아이 화면: 선생님 말 받기 (Daily 30 문제 중)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "sys.path.insert(0,'/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753'); from mockkit import game, inject, snap → async with game(W,H) as pg: await pg.evaluate(\"()=>{ StudyUI.open(); StudyUI.book='g34'; StudyUI.set='g34'; StudyUI.path(); StudyUI.start(0,false); }\"); await pg.wait_for_timeout(1500) → 문제 화면을 찍습니다. 새 띠는 inject(pg, html, css) 로 화면 위쪽에 얹습니다.",
+   "new_desc": "문제 화면 맨 위(진행 막대 바로 밑) 가운데에 둥근 띠 하나가 3초 동안 내려옵니다: 「🧑‍🏫 💡 천천히 다시 읽어 봐」(흰 바탕 · 진한 글 · 16px). 문제와 보기는 가리지 않습니다. 💎 가 같이 오면 띠 오른쪽에 「💎+5」 작은 알약이 붙습니다. 3초 뒤 위로 사라지고 소리는 짧은 딩 하나입니다. 같은 띠가 My Town 에서는 화면 위 가운데에 나옵니다(작은 그림). 매일 뜨는 창이 아니고, 선생님이 보낼 때만 나옵니다."
+  },
+  {
+   "id": "P1-2",
+   "title": "1-2 📊 기록: 반 4주 흐름 · 출석 표 · 많이 틀린 단어 → 숙제",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'rec',view='week') (지금 = 보기 줄 5개가 4칸 틀이라 「시트 표」가 둘째 줄 · 반 칩 · 📅 이번 주 출석·공부 표 · 📕 반이 많이 틀린 단어). 새 카드는 inject(pg, html, css, into='#adBody .a2RcV[data-rv=week]', pos='afterbegin')로 넣고, 보기 줄은 into='#adBody .a2RcTop' 를 덮어씁니다.",
+   "new_desc": "보기 줄 한 줄: 오늘 · 이번 주 · 단어·문법 · 💬 채팅 · 시트 표(5칸 · 휴대폰은 한 줄 가로 밀기). 반 칩 [🐬 3반][🦊 4반][전체].\n「📈 반 4주 흐름 · 🐬 3반」: 4묶음(11/3주 · 11/10주 · 11/17주 · 이번 주). 들어온 날 평균 막대 3.1 · 3.4 · 2.8 · 2.2(목까지), 정답률 선 84 · 86 · 83 · 86%, 막대 밑 판 수 작은 글자(41 · 47 · 38 · 29판), 오른쪽 「지난주보다 정답률 ▲3」.\n「📅 이번 주 출석 · 공부」 표: 아이 · 월화수목금(✓ 초록 · ✕ 빨강 · ◌ 오늘) · 지금 Stage(G5-6 6-2) · 정답률(지난주 대비 ▲3 / ▼5 작은 화살표). 반 평균 줄(2.2일 · 86%). 휴대폰에서도 옆으로 잘리지 않습니다.\n「📕 반이 많이 틀린 단어 · 이번 주」: apple 2명 · banana 2명 · because 1명 · library 1명 · enough 1명 · tomorrow 1명 + 큰 단추 [📌 이 단어로 숙제](P1-4a 한 장 열림) · [🏫 이 단어로 배틀]."
+  },
+  {
+   "id": "P1-3",
+   "title": "1-3 ⚔️ 수업: ⭐ 저장한 범위 · ● 진행 중 · 🔁 최근 수업 다시",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'now',room=True) (지금 = 맨 위 📡 열린 방 큰 카드: 🏫 G5-6 6단원 5분 · 방 4321 · ▶ 하는 중 4:14 · ⏹ 끝내기 · 들어온 아이 3 · 😴 안 들어옴 2 · 그 밑 📚 오늘 단어 한 줄 · 놀이 그림 4개 · 맨 아래 ⭐/🕘). 방 없는 모습은 room 없이 찍습니다. 새 띠·칩은 inject(..., into='#adBody .a3Sc', pos='afterend') 와 into='#adRemote' 로 넣습니다.",
+   "new_desc": "맨 위 한 줄 띠: 「● 진행 중 · 🏫 교실 배틀 · 방 4321 · 2:14 남음 · 들어온 아이 12 / 3반 14」 [■ 끝내기]. 띠를 누르면 지금의 큰 카드(아이 이름 · 💎 · 안 들어온 아이)가 펼쳐집니다.\n📚 오늘 단어 한 줄(🐬 3반 · G5-6 · 6단원 · 30개) 바로 아래 「⭐ 저장한 범위」 칩 줄: ⭐ G5-6 6단원 · ⭐ G3-4 2단원 · ⭐ 파닉스 단모음 · [＋ 지금 범위 저장](점선).\n놀이 그림 4개는 그대로입니다.\n그 밑 「🔁 최근 수업 다시」 줄: 🏫 G5-6 6단원 배틀 5분 · 어제 / ⚔️ 레이드 G3-4 · 3일 전 / 🏃 달리기 레이스 3분 · 지난주 — 누르면 바로 방이 열립니다(▶ 표시)."
+  },
+  {
+   "id": "P1-4a",
+   "title": "1-4 📌 틀린 단어로 숙제 (아래에서 올라오는 한 장)",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'rec',view='week')(📕 반이 많이 틀린 단어 카드 · 「📌 숙제로 → 숙제·시험」 단추)와 admin_page(W,H,'work')(지금 숙제 내기 칸: 책 · Stage 범위 · 목표 · 마감)를 찍습니다. 새 한 장은 inject(pg, html, css)(전체 덮는 겹 · 아래 정렬)로 얹습니다. 모양은 ⚔️ 수업의 「📚 오늘 단어 고르기」 창(#a3Sh — admin_page(W,H,'now') 후 document.querySelector('[data-ad=scOpen]').click())과 같게 합니다.",
+   "new_desc": "아래에서 올라오는 한 장(휴대폰 높이 80% · PC 가운데 560px): 머리 「📌 틀린 단어로 숙제」 ✕.\n반 [🐬 3반 ✓] [🦊 4반].\n단어 8개 칩(✕ 로 빼기): apple · banana · because · enough · library · tomorrow · weather · thirsty.\n방식 「🔁 두 번 맞히기 — 단어마다 2문제 · 16문제 · 약 6분」.\n마감 [내일 ✓] [금요일] [다음 주 월].\n큰 노란 단추 「📌 3반에 숙제 내기」. 밑에 작은 글 「아이 Daily 30 지도 맨 위에 📌 단어 숙제로 나와요」."
+  },
+  {
+   "id": "P1-4b",
+   "title": "1-4 💬 이번 주 학부모 문자 한꺼번에",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'rec',view='sheet') 다음 pg.evaluate(\"()=>{ const c=[...document.querySelectorAll('#adBody section.adCard')].find(s=>/학부모 문자/.test((s.querySelector('h3')||{}).textContent||'')); if(c){ if(c.classList.contains('shut')) c.querySelector('h3').click(); setTimeout(()=>c.scrollIntoView({block:'start'}),400); } }\") (지금 = 시트 표 안 「💬 학부모 문자 (이번 주)」 접힌 카드 · 「📋 n명 모두 한 번에 복사」). 🏠 오늘의 「💬 학부모 문자」 단추(admin_page(W,H,'today'))도 같이 찍습니다.",
+   "new_desc": "한 장: 머리 「💬 이번 주 학부모 문자」 · 반 칩 [🐬 3반][🦊 4반] · 「남은 3명 / 5명」. 맨 위 [📋 남은 3명 모두 복사]. 줄마다 이름(토토 · 별사탕 · 콩콩 · 몽글 · 뭉치) + 문자 앞 두 줄(「토토 학생은 이번 주 4일 들어와서 Daily 30을 12번…」) + [복사]. 복사한 줄은 흐리게 내려가고 「✓ 14:02 복사함」이 붙습니다. 안 들어온 아이(뭉치)는 「들어와 주세요 안내」 작은 꼬리표가 있습니다. 아래 작은 글 「이번 주(월~일) 동안 이 기기에 기억해요」."
+  },
+  {
+   "id": "P1-4c",
+   "title": "1-4 ☰ 더보기 상태 숫자 (PC·패드는 탭 숫자)",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "휴대폰: admin_page(390,844,'more') (지금 = 큰 줄 6개 · 숫자는 숙제만). 패드·PC: admin_page(820,1180,'today') · admin_page(1366,900,'today') 의 위 탭 줄(지금 🏠 숫자만). 숫자는 inject 로 각 줄 .moT b 옆 · 탭 버튼 위에 얹습니다.",
+   "new_desc": "휴대폰 더보기 줄마다 오른쪽 숫자 알약: 📝 숙제·시험 「숙제 1 · 끝 1/5」 · 🎁 보상 「안 받은 보상 2 · 줄 상품 1」(주황) · 📢 보내기 「보이는 공지 1」 · ⚙️ 설정 「🔔 승인 대기 1」(빨강 점) · 맨 아래 연결 카드는 ⚙️ 안으로 가서 빠짐. 패드·PC 는 위(세로) 탭 버튼 오른쪽 위에 작은 숫자(📝 1 · 🎁 3 · ⚙️ ●)를 둡니다."
+  },
+  {
+   "id": "P1-4d",
+   "title": "1-4 ⚙️ 설정 한 곳 (연결 · 계정 · 랭킹 단계 · 태그 · 이 기기 · 고치기 · 옮기기)",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'set')(지금 = 위 칩 4개: 🔑 서버 열쇠 · 📊 이 기기 · 🛠 고치기 · 💾 옮기기)와 admin_page(W,H,'class', acct=True) 아래로 내린 화면(지금 🔐 아이 계정 · 🏆 랭킹 단계 · 🏷 태그 카드가 👥 아이들 맨 아래). 내리기: pg.evaluate(\"()=>{ const c=document.getElementById('acAdm'); if(c) c.scrollIntoView({block:'start'}); }\").",
+   "new_desc": "⚙️ 설정 맨 위 칩 7개(두 줄이면 가로 밀기): [🔌 연결 ✓][🔐 계정 🔔1][🏆 랭킹 단계][🏷 태그][📊 이 기기][🛠 고치기][💾 옮기기]. 🔌 연결 카드: 초록 점 3줄 「📊 시트 서버 v33 · 🔥 게임 서버 연결됨 · 🔑 선생님 열쇠 있음」 + 「📱 선생님 기기 2대 (이 기기 ✅ · 휴대폰)」 + [🔢 6자리 코드 만들기]. 👥 아이들 탭 아래에는 계정·랭킹·태그 카드가 없고, 아이 한 장의 「⋯ 더」에 「🏆 랭킹 단계 ›」「🏷 태그 ›」가 ⚙️ 로 갑니다."
+  },
+  {
+   "id": "P1-4e",
+   "title": "1-4 아이 화면: 📌 단어 숙제 칩 (Daily 30 지도)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P1/verify_kidhw.py 와 같은 순서입니다(검증함). 죽은 프록시 · HY_FB_LOCAL · harness.boot → adm735 SEED → FB.set('/hy/hw/cur/hw1/set', Study.BOOKS.g56.sets[0]) → HyBoss.refresh(true) → Kid.set({id:'r2', n:'별사탕', t:'t1', pk:Date.now(), ok:1}) → HyHW.check(true) → StudyUI.set=Study.BOOKS.g56.sets[0]; StudyUI.open() → 지금 = 지도 위 칩 줄 「📌 숙제 0/4 · 🎯 미션 0/3 · 📒 문법 0/3」 + 「📌 다음: 숙제 0/4」. 새 칩은 inject(into='#stPath', pos='afterbegin') 또는 칩 줄 안에 얹습니다.",
+   "new_desc": "칩 줄에 「📌 단어 숙제 0/8」(노란 테) 하나를 더합니다. 그 밑 「📌 다음: 단어 숙제 — 틀린 단어 8개 · 금요일까지」 카드를 누르면 「🔁 두 번 맞히기」 판이 열립니다(지금 Daily 30 문제 모양 그대로 · 16문제). 다 하면 칩이 「📌 단어 숙제 ✓ 8/8」 초록이 됩니다. 한글 소리·보석 큰 보상은 없고, 끝 화면은 지금 「연습」 판과 같습니다."
+  },
+  {
+   "id": "P1-5",
+   "title": "1-5 👥 계정 관리: 🧹 한 번에 정리 · 🏫 모두 나가게 · 🙋 게스트 단추 · 계정 없는 아이",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "admin_page(W,H,'class', mgr=True, acct=True) (지금 = 🏫 반 관리 펼침 안 「⚠️ 겹친 줄이 있어요 (1개) … 🧹 정리하기」(두 번 눌러야 함) · 아래로 내리면 「🔐 아이 계정 6명 · 🔔 새 기기 승인 1 · 반 칩 · 계정 줄 · 🏫 학원 패드 보기」). 학원 패드 목록을 펼치려면 pg.evaluate(\"()=>{ const b=document.querySelector('[data-acx=pads]'); if(b) b.click(); }\") (목록은 가짜가 없어 「못 불러왔어요」 — 새 시안은 inject 로).",
+   "new_desc": "👥 아이들 맨 위 카드 「👥 명단·계정 정리」: 1줄 🧹 「겹친 줄 1 · 반 없음 1 · 선생님 이름 줄 0」 [🧹 한 번에 정리] → 누르면 「✓ 정리했어요 · ↩️ 되돌리기 (10초)」 초록 띠 · 2줄 🔐 「계정 없는 아이 4명: 몽글 · 뭉치 · 포포 · 방울」 [＋ 계정 만들기 ›] · 3줄 🔔 「새 기기 승인 1 (별사탕 · 휴대폰)」 [보기 ›] · 4줄 🏫 「학원 패드 2대 · 지금 로그인: 1층 패드 – 별사탕」 [🚪 모두 나가게](누르면 「패드 2대에 10초 뒤 저장하고 나가라고 보냈어요」) · 5줄 「🙋 게스트 단추 (학원 패드)」 토글 꺼짐 + 작은 글 「켜면 로그인 화면에 🙋 게스트로 하기가 나와요 · 기록은 안 남아요」. 아래 표에서는 계정 없는 아이 이름 옆에 「🔐 없음」 회색 작은 글을 붙이고, 칩 줄에 [🔐 계정 없음 4]를 더합니다."
+  },
+  {
+   "id": "P1-6",
+   "title": "1-6 PC·가로 패드: 왼쪽 세로 탭 + 두 칸 · 📺 TV 로 크게 · 👏 모두에게 칭찬",
+   "sizes": [
+    "1366x900",
+    "1180x820",
+    "820x1180",
+    "390x844"
+   ],
+   "current_how": "admin_page(1366,900,'class',kid='r3') · admin_page(1180,820,'class',kid='r3') (지금 = 위 탭 7개 가로 · 오른쪽 서랍 460px 가 표의 숙제·정답률 칸을 덮음 — 사진 plan/P1/out/verify_1366_class_kid.png) · admin_page(1366,900,'today') (두 칸: 챙길 아이 | 할 일·반별 오늘). 820x1180 · 390x844 는 「바뀌지 않음」 확인용으로 같은 탭을 찍습니다. 📺 TV 모습은 page_html 로 새로 그립니다.",
+   "new_desc": "1366·1180 왼쪽 세로 레일(84px · 아이콘 위 글자 아래): 🏠 오늘(7) · ⚔️ 수업 · 👥 아이들 · 📊 기록 · 📝 숙제·시험 · 🎁 보상 · 📢 보내기 · ⚙️ 설정 · 맨 아래 🔒. 위에 🟢 띠 + 오른쪽 [📺 TV 로 크게][👏 모두에게 칭찬]. 본문 두 칸: 왼쪽 👥 아이들 표(이름 · 오늘 · 이번 주 점 5개 · 숙제 · 정답률 — 잘리지 않음) | 오른쪽 440px 그 아이(콩콩: 🟢 지금 📖 13/30 · 30칸 · 💬 정해진 말 · 이번 주). 둘은 겹치지 않습니다. 820 세로 패드와 390 휴대폰은 지금 그대로입니다. 📺 TV 로 크게: 검은 바탕 전체 화면 · 「🟢 지금 함께 공부 중 6명」 큰 글 · 아이 카드 6장(얼굴 글자 · 이름 · 「📖 Daily 30 13/30」 진행 막대 · 「🏡 광장」) — 정답률·🆘·틀린 답은 없음 · 오른쪽 위 ✕."
+  },
+  {
+   "id": "P1-7",
+   "title": "1-7 버그 넷 전후 (서버 안내 · 같은 경고 · 폰 표 · 카테고리바)",
+   "sizes": [
+    "390x844",
+    "820x1180",
+    "1366x900"
+   ],
+   "current_how": "① admin_page(W,H,'rec',view='sheet',offline=True) → 「서버(Code.gs)를 v23 으로 바꾸면…」 등 4개가 그대로 보입니다(검증: 390 에서 4개). ② 같은 offline 으로 'now' · 'more' 탭도 찍습니다 → 「서버에 연결하지 못했어요」가 탭마다 나옵니다. ③ admin_page(390,844,'rec',view='today') · view='sheet' → 표 오른쪽이 잘립니다(118px · 41px · 272px). ④ admin_page(W,H,'rec',view='week') → 보기 줄 「시트 표」만 둘째 줄입니다. 지금 사진: plan/P1/out/bug_A_rec_sheet.png · cur_390_rec_week_ok.png · crop_820_recbar.png.",
+   "new_desc": "① 같은 offline 에서 랭킹 통계·며칠 뒤 기억·모드 사용·문법 카드에는 「📶 연결되면 보여요 · 마지막 11/26 14:00」 한 줄만 남고 「서버를 vNN」 글은 없습니다. ② 머리 줄 밑에 「⚠️ 시트 서버 연결 안 됨 · 마지막으로 받은 기록 · 다시 확인 ›」 띠가 한 번만 나오고 ✕ 로 닫습니다. 탭 안에는 같은 글이 없습니다. ③ 휴대폰 표는 아이마다 카드가 됩니다(이름 크게 · 「🏃 달리기 2판 · 최고 1,200 · 정답률 83% · 📚 공부 1판 · 마지막 14:15」 2칸 격자). ④ 보기 줄 5개가 한 줄입니다(휴대폰은 가로 밀기 · 「시트 표」 끝이 살짝 보임). 「모두 펼치기 · 접기」 띠는 「오늘」 보기 안에만 있습니다."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "휴대폰·패드·PC 에서 표(.adTbl)가 옆으로 잘리는 폭",
+   "how": "plan/P1/measure_p1.py — harness route + 죽은 프록시 + HY_FB_LOCAL + adm735 가짜 명단 · 탭·보기마다 scrollWidth−clientWidth",
+   "result": "390: 📊 기록 오늘 보기 118px(오늘 한 아이 8칸) · 시트 표 41px(이번 주 출석) · 272px(아이별 이번 주 13칸). 820: 시트 표 36 · 267px. 1366: 시트 표 75px. 화면 전체 옆 넘침은 모든 탭 0."
+  },
+  {
+   "what": "「서버를 vNN 으로」 안내가 새 서버(v33)에서도 나오는지",
+   "how": "plan/P1/measure_p1b.py — 시트 서버 확인 실패(Notice.fetch → null · 인터넷 잠깐 끊김) + 예전에 받은 반 기록(localStorage hyeng_admin_rep) · acctList 가 nokey 로 답함",
+   "result": "시트 표에 4개(v23 랭킹 통계 · v21 모드 사용 · v19 며칠 뒤 · v20 문법)가 나옵니다(사진 out/bug_A_rec_sheet.png). 👥 아이들 「🔐 아이 계정」에 「v27 로 올려야」 1개. 서버가 정상(v33)이고 연결이 될 때는 0개."
+  },
+  {
+   "what": "같은 경고가 몇 탭에 반복되나",
+   "how": "measure_p1.py · measure_p1b.py — .adSrv · .dyWarn · 설정 카드 제목 글을 탭마다 모음",
+   "result": "연결 끊김: 「서버에 연결하지 못했어요」가 ⚔️ 수업 · ☰ 더보기 · 📊 시트 표 3탭. 이 기기 연결 안 됨(badkey): 「⚠️ 이 기기는 아직 선생님 기기로 연결되지 않았어요」가 ⚔️ · ☰ · 📊 시트 표 · ⚙️ 4탭. 서버 확인 중(늦은 답): 「서버 확인 중…」이 📊 시트 표 · ⚔️ 2탭."
+  },
+  {
+   "what": "카테고리바(📊 기록 보기 줄) 모양",
+   "how": "사진 out/cur_390_rec_week_ok.png · crop_820_recbar.png · cur_1366_rec_week_ok.png",
+   "result": "세 크기 모두 5개 중 「시트 표」만 둘째 줄로 밀려 있습니다(4칸 틀). 크롬은 :has() 를 지원해 「모두 펼치기」 띠는 숨어 있습니다. 옛 사파리·옛 크롬에서는 보이고, 그런 기기는 여기서 못 돌립니다(이 컴퓨터에는 크로미움만 있음)."
+  },
+  {
+   "what": "PC 1366 아이 한 명 서랍이 표를 덮는 정도",
+   "how": "plan/P1/verify_open.py — admin_page(1366,900,'class',kid='r3') · #adKidSh 크기",
+   "result": "서랍 폭 460px(.wd)이 오른쪽에 겹쳐 👥 표의 숙제 일부와 정답률 칸이 가려집니다(사진 out/verify_1366_class_kid.png)."
+  },
+  {
+   "what": "/hy/now 한 줄 크기와 선생님 화면 하루 다운로드",
+   "how": "plan/P1/now_size.py — 예시 한 줄 JSON 크기 + SSE 틀(event·path) · 17.5초마다(15~20초) = 한 아이 1시간 206번 · 계산값(실제 Firebase 아님)",
+   "result": "JSON 99~203B(달리기 · 섬 · 공부 · 🆘) · SSE 한 번 151~255B. 지금 15명 · 선생님 화면 5시간 · 기기 1대 = 하루 3.0MB(무료 360MB 의 0.8%) · 30명 · 5시간 · 2대 = 12.1MB(3.4%) · 40명 · 6시간 · 2대 = 19.4MB(5.4%). 아이 쓰기 응답을 print=silent 로 하면 30명 × 1.5시간 4.6MB → 2.8MB(헤더만). 선생님 말 20초마다 읽기 = 30명 × 1.5시간 약 2.4MB. 바뀐 칸만 PATCH 하면 SSE 한 번이 약 100B 로 줄어듭니다(짐작)."
+  },
+  {
+   "what": "선생님 기기 Firebase 실시간 연결 수",
+   "how": "코드 읽기 — FB MAXES · HyBoss.live 듣기 목록",
+   "result": "한도 4개를 HyBoss.live(/hy/roster · /hy/boss · /hy/dmg 이번 주 · 지난주)가 이미 다 씁니다(코드로 봄). /hy/now 를 그냥 더하면 6초마다 통째로 읽기로 떨어집니다(30명이면 약 5KB × 600번/시간 ≈ 3MB/시간 · 계산). 그래서 P1-C 에서 우선 옵션을 넣고, 시험에서 FB.stat() 로 확인합니다."
+  },
+  {
+   "what": "관리 화면에 걸린 시험 수",
+   "how": "run_all.py FAST 와 'Admin.open|_tab' 을 쓰는 시험 파일 대조",
+   "result": "FAST 51개(+ FAST 밖 perf738). 🧹 두 번 누르기를 가정하는 것은 dup365 · roster751 입니다."
+  },
+  {
+   "what": "지금 화면 열기 도우미 검증",
+   "how": "plan/P1/verify_open.py · verify_room.py · verify_off.py · verify_kidhw.py",
+   "result": "390/820/1366 모두 페이지 오류 0입니다. 「연결 좋음」(FB.mode 바꿈) · 🧹 정리 카드 · 🔐 가짜 계정 6명 + 승인 1 · 진행 중 교실 배틀(방 4321 · 4:14 · 들어온 3 · 안 들어옴 2) · offline 안내 4개 · 아이 Daily 30 📌 숙제 칩까지 됐습니다. 사진은 plan/P1/out/*.png(지금 화면 30장)에 있습니다."
+  }
+ ],
+ "questions": [
+  {
+   "q": "/kchat/on(친구 상태)과 /hy/now(선생님용)를 하나로 합칠까요?",
+   "default": "쓰는 곳(타이머 · 지금 무엇을 하나 판단)만 now.js 하나로 합치고, 길은 둘 그대로 둡니다. /kchat/on = 친구에게 보이는 짧은 상태(로그인한 아이만 · 1분마다) · /hy/now = 선생님만 보는 자세한 것(모든 아이 · 15~20초마다).",
+   "why": "/kchat/on 은 규칙상 로그인한 아이 기기만 읽을 수 있어 선생님 기기가 못 읽습니다. 계정 없는 아이·공용 패드는 쓰지도 못합니다. 하나로 합치면 친구들이 서로의 「막힌 단어 · 정답률」을 보게 됩니다."
+  },
+  {
+   "q": "💬 정해진 말에 💎+5 를 같이 보낼 수 있게 할까요? (보석 원칙)",
+   "default": "선생님이 「💎+5 같이」를 켤 때만 보냅니다(기본 끔). 한 아이가 하루에 3번(15개)까지만 받습니다. 👏 모두에게 칭찬은 💎 없이 보냅니다.",
+   "why": "사용자 원칙은 「보석을 많이 주는 새 보상 금지」입니다. 지금도 선생님 💎+10(조치)이 있어 작은 칭찬은 맞지만, 자주 누르면 쌓입니다. Firebase 로 바로 가는 💎 는 /hy/gift 처럼 누구나 쓰기가 되므로 규칙에서 g 를 0 또는 5 로만 받습니다."
+  },
+  {
+   "q": "「막힌 아이 🆘」는 언제로 볼까요?",
+   "default": "같은 문제를 2번 틀림(처음 틀린 뒤 다시 문제에서 또 틀림)이거나, 한 문제에 60초 넘게 있을 때입니다. 맞히거나 다음 문제로 가면 풀리고, 3분이 지나도 저절로 내려갑니다.",
+   "why": "지금 Daily 30 은 처음 틀리면 바로 한 번 더(retryNow)라서 「2번 틀림 = 정답 보기 직전」이 가장 잘 맞습니다. 60초는 읽기가 느린 유치부에게 짧을 수 있습니다(유치부는 90초도 가능)."
+  },
+  {
+   "q": "💤 「손 안 댐」과 「나감」 기준",
+   "default": "화면이 켜져 있는데 2분 넘게 안 만지면 💤 흐리게 보입니다. 다른 앱으로 가거나 화면을 끄면(숨김) 바로 지웁니다. 60초 넘게 소식이 없는 줄도 선생님 화면에서 뺍니다.",
+   "why": "지시서는 pagehide 지움만 말합니다. 하지만 옛 아이패드 사파리는 앱을 바꿀 때 pagehide 가 잘 안 와서, 숨김(visibilitychange)도 지움으로 봐야 정확합니다."
+  },
+  {
+   "q": "📺 TV 로 크게 — 교실 TV 에 무엇을 보여 줄까요?",
+   "default": "「지금 함께 공부 중」 판: 이름 · 하는 곳 · 진행 막대만 보여 주고, 정답률 · 🆘 · 틀린 답은 숨깁니다.",
+   "why": "교실 TV 는 아이들이 함께 봅니다. 막힌 아이·정답률이 보이면 놀림이 될 수 있습니다."
+  },
+  {
+   "q": "⚙️ 설정 한 곳으로 옮기면 👥 아이들 탭 아래의 🔐 아이 계정 · 🏆 랭킹 단계 · 🏷 태그 카드는 빠집니다. 괜찮을까요?",
+   "default": "옮깁니다. 👥 아이들 = 명단 · 정리 · 계정 없는 아이 표시만 두고, 아이 한 장 「⋯ 더」에서 그 아이의 랭킹 단계·태그로 바로 가는 길은 둡니다.",
+   "why": "1-4(⚙️ 한 곳)와 1-5(👥 계정 관리)가 같은 카드를 말하고 있어 자리를 정해야 합니다. 시험 rank631 · tag404 · acct723 의 자리도 바뀝니다."
+  },
+  {
+   "q": "🧹 한 번에 정리 — 어디까지 한 번 누르기로 할까요?",
+   "default": "정리 · 패드 이름 빼기 · 반 없음 모두 빼기 = 한 번 + ↩️ 되돌리기(10초). 반 지우기 · 아이 한 명 빼기 = 지금처럼 두 번.",
+   "why": "지시서는 정리 카드만 말합니다. 반 지우기는 영향이 커서 두 번이 안전합니다(v351: 패드에 따라 확인 창이 안 뜸)."
+  },
+  {
+   "q": "🏫 「모두 나가게」를 누르면 하는 중인 아이도 바로 나가나요?",
+   "default": "「10초 뒤에 저장하고 나가요」 창(지금 10분 자동 나가기와 같은 창)을 띄운 뒤 저장되면 나갑니다. 저장이 실패하면 나가지 않습니다.",
+   "why": "문제 풀던 기록을 잃지 않게 하려고 합니다. 패드는 30초마다 확인하므로 최대 40초쯤 걸립니다."
+  },
+  {
+   "q": "🙋 학원 패드 게스트 — 무엇을 할 수 있고 기록은?",
+   "default": "v726 게스트와 같게 Daily 30 · 달리기만 됩니다(My Town · 채팅 · 상점 · 수업 게임 잠김). 기록은 패드에 남기지 않습니다. 선생님이 끄면 다음 로그인부터 단추가 사라집니다.",
+   "why": "계정이 아직 없는 아이나 체험 온 아이를 위한 것이지만, 기록이 남으면 다음 아이 것과 섞입니다."
+  },
+  {
+   "q": "틀린 단어 숙제를 새 숙제 종류(단어 숙제)로 만들까요?",
+   "default": "네. 반이 많이 틀린 단어 8개 · 단어마다 2문제(16문제) · 아이 Daily 30 지도 칩 「📌 단어 숙제」로 만들고, 옛 게임에는 안 보이게(@words) 합니다.",
+   "why": "지금 숙제는 Stage 범위·문법 단원뿐입니다. 단어를 Stage 로 바꾸면 여러 책에 흩어져 숙제가 너무 커집니다. 아이 화면이 조금(칩 하나) 바뀌므로 시안 P1-4e 를 함께 봐 주세요."
+  },
+  {
+   "q": "학부모 문자 「✓ 복사함」을 얼마나 기억할까요?",
+   "default": "이번 주(월~일) 동안 이 기기에만 기억합니다(선생님 휴대폰과 PC 는 따로).",
+   "why": "지금은 오늘만 기억합니다(🏠 챙길 아이용). 주 단위 문자는 주 내내 남아야 「남은 수」가 맞습니다. 기기끼리 같이 쓰려면 /hy 에 써야 해서 아이 기기 다운로드가 늡니다."
+  },
+  {
+   "q": "반 4주 흐름 · 지금 Stage 자료는 어디서?",
+   "default": "Code.gs 랭킹 통계(rstat_)에 4주 칸 · 최근 Stage 를 더하고 서버 v34 로 올립니다(P7 과 같이 · Firebase 다운로드 0). 올리기 전에는 이번 주 · 지난주 2묶음만 보여 주고, 「서버를 v34」 글은 띄우지 않습니다.",
+   "why": "/hy/day 로 계산하면 28일치 날 노드를 받아야 합니다(날마다 아이들 tl 이 들어 있어 무거움). 시트 쪽은 이미 그 줄을 읽고 있습니다."
+  },
+  {
+   "q": "(정할 것 ⑦) /hy 보안 — 새 길 /hy/now · /hy/msg 도 지금처럼 누구나 쓰기로 둘까요?",
+   "default": "이번에는 /hy/day 처럼 누구나 쓰기로 두되, 규칙에서 칸 이름·길이·시각·말 종류(4가지)·💎(0|5)만 받습니다. 「로그인한 아이만 · 자기 칸만」으로 닫는 일은 P7-3 순서표에 넣습니다.",
+   "why": "계정 없는 아이(정할 것 ⑥)도 보여야 해서 지금 바로 로그인만으로 닫을 수 없습니다. 다만 /hy 는 누구나 읽기라서 막힌 단어·고른 답도 공개 자료가 됩니다(이름은 이미 /hy/day 에 있음)."
+  },
+  {
+   "q": "(정할 것 ⑧) Firebase 무료 그대로?",
+   "default": "무료 그대로 둡니다. /hy/now 는 하루 3~19MB(360MB 의 1~5%)로 셉니다. 선생님 기기의 연결 4개 한도 때문에 6초 읽기로 떨어지지 않게 하는 것을 시험으로 확인합니다.",
+   "why": "관리 화면을 두 기기에서 하루 종일 켜 두면 숫자가 두 배가 됩니다. 70% 를 넘을 일은 없다고 봅니다(계산)."
+  },
+  {
+   "q": "(정할 것 ⑥) 계정 없는 아이(예전 공용 패드에서 이름 고르는 아이)도 「지금 접속」에 나와야 하나요?",
+   "default": "이름을 고른 뒤에는 나옵니다(Kid.me 가 있을 때 · HyDay 와 같은 id). 이름을 안 고른 공용 패드는 안 나옵니다. 👥 아이들 표에는 「🔐 계정 없음」 표시를 붙입니다.",
+   "why": "공용 패드 코드는 이번에 지우지 않으므로(⑥ 기본), 그 아이들도 선생님이 봐야 합니다."
+  },
+  {
+   "q": "P1 을 P0-2(index.html 나누기) 뒤에 시작해도 될까요?",
+   "default": "네. 관리 화면이 따로 파일로 옮겨진 뒤에 시작합니다. 그동안 P1-B(아이 쪽 now.js)와 Code.gs 칸 더하기는 먼저 해도 됩니다.",
+   "why": "P0-2 계획이 관리 화면(JS 254.7KB · CSS 55KB)을 밖으로 뺍니다. 같은 줄을 두 단계가 동시에 고치면 합치기가 어렵습니다."
+  }
+ ],
+ "rule_risks": [
+  "보석 원칙: 💬 정해진 말 + 💎+5 는 새 보상 길입니다. 선생님이 켤 때만 · 한 아이 하루 3번 · 👏 모두에게는 💎 없음으로 막고, 규칙에서 g 는 0|5 만 받습니다(질문 2).",
+  "사파리 15: 지금 관리 화면 CSS 에 이미 :has() 가 2곳(index.html CSS 1133 html:has(#shAdmin.on) · 1301 #adBody:has(...))이 있어 원칙에 어긋나고, 1-7 카테고리바 원인 후보입니다. 둘 다 JS class 로 바꿉니다. 새 코드에는 :has · color-mix · structuredClone · (?<=) · Array.at 을 쓰지 않습니다. 관리 창 높이의 dvh(873 · 1074 · 1129)는 사파리 15.4 아래에서 무시되므로 vh 값을 먼저 씁니다.",
+  "진짜 서버에 쓰지 않기: now.js 는 navigator.webdriver 에서 쓰지 않습니다(HYNOW.force 일 때만 · mtLog 와 같은 방식). 새 시험은 HY_FB_LOCAL 또는 fake_acct_srv.js 와 죽은 프록시 {server:'http://127.0.0.1:9'} · service_workers='block' 로만 돌립니다.",
+  "규칙 없이 쓰면 조용히 401 이 납니다(v354). /hy/now · /hy/msg · /hy/acon(pc·out·gst)이 server/firebase-rules.json 에 없습니다. 지금도 /hy/acon/pc 쓰기가 규칙에 없어 실패해도 「켰어요」가 뜰 수 있습니다(코드로 봄). 규칙 초안은 P1 이 쓰고, 게시·가짜 서버 흉내·플레이그라운드 목록은 P7 이 맡습니다.",
+  "보안: /hy 는 누구나 읽기이고 /hy/now · /hy/msg 는 누구나 쓰기가 됩니다. 칸 이름·길이·말 4종류만 받게 검사하고 P7-3 순서표에 넣습니다. 막힌 단어·고른 답이 공개 자료가 되는 점을 보고에 적습니다.",
+  "Firebase 무료: 선생님 기기의 실시간 연결 한도(MAXES 4)를 HyBoss.live 가 이미 씁니다. /hy/now 가 6초 읽기로 떨어지면 다운로드가 늡니다. 우선 옵션과 print=silent 를 넣고, 아이 기기는 실시간 연결을 더 쓰지 않습니다(GET 20초 · 동시 연결 100 한도 지키기).",
+  "아이 화면 원칙: 선생님 말 띠는 보낼 때만 3초 나오는 작은 띠입니다(매일 뜨는 공지 창 아님). 아이에게는 정해진 말 4개만 가고 자유 글은 없습니다. 「생일」 글자는 아이 화면에 새로 넣지 않습니다(계정 만들기 칸의 「생일 6자리」는 선생님 화면 · 그대로).",
+  "아이 실명: 시험·시안은 지어낸 별명(토토 · 별사탕 · 콩콩 · 몽글 · 뭉치 · 젤리 · 쿠키 · 마루 · 포포 · 방울)만 씁니다. 도우미 p1_admin_open.py 도 별명만 씁니다.",
+  "server/Code.gs(rstat_)를 고치면 tools/tests/gs_*.js 를 모두 돌립니다. SERVER_V 34 는 P7-2 와 한 번에 올립니다(옛 게임과 같이 돌아가게 per 모양은 그대로).",
+  "관리 화면을 여는 FAST 시험이 51개입니다. id·data-ad 이름(#adTabs · #adNav · #adBody · #adKidSh · #a2KList · #adRemote · .adFavC.fav · rsClean …)은 지킵니다. dup365 · roster751(두 번 누르기)과 rank631 · tag404 · acct723(카드 자리)은 같이 고칩니다.",
+  "옛 아이패드 My Town 무게: house.html 15초 계산은 이미 있는 값(where · hero 위치 · VLN.tree)만 읽고, mtperf 숫자 전후를 봅니다."
+ ],
+ "notes_for_lead": "1) 순서와 겹침. P0-2 가 관리 화면을 index.html 밖으로 옮기는 계획이라(plan/P0a sim_out · 관리 JS 254.7KB + CSS 55KB), 관리 화면 쪽 P1-A·C·E·F·G·H 는 그 뒤에 함수 이름으로 찾아 고치게 해 주세요(줄 번호는 v752 기준). 아이 쪽 now.js(P1-B)와 Code.gs rstat_(P1-D 앞 절반)는 P0 와 같이 돌릴 수 있습니다. chat.js 는 P4 도 고칩니다(stNow 한 줄만 겹침). 규칙 파일과 SERVER_V 34 는 P7 과 같이 합니다.\n2) 죽은 함수: Admin 의 dash() · kidInfo() · setup() 은 부르는 곳이 없습니다. P0-3 표에 넘겨 주세요.\n3) 시안 담당용 도구: /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P1/p1_admin_open.py 의 admin_page(가로, 세로, 탭, view=, kid=, mgr=, acct=, room=, offline=) 하나로 지금 관리 화면을 가짜 명단·가짜 서버·죽은 프록시로 엽니다. mockkit 의 _route 를 쓰므로 __mock/ 시안 HTML 도 같이 열립니다. 390/820/1366 에서 페이지 오류 0으로 검증했습니다. 지금 화면 사진 30장은 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P1/out/ 에 있습니다(cur_<폭>_<탭>_ok.png · bug_A_rec_sheet.png · verify_*.png). 측정 스크립트는 같은 폴더의 measure_p1.py · measure_p1b.py · now_size.py 입니다. 시안은 지시서대로 「시안 v1~v3 모양」(지금 v735~v738 의 어두운 보라 · 노란 강조 · 둥근 카드)을 따라 주세요.\n4) 1-7 「카테고리바」는 기기를 모릅니다. 확실히 재현된 것은 「📊 기록 보기 줄 5개 → 시트 표가 둘째 줄」(모든 크기)입니다. 옛 사파리·옛 크롬의 :has() 미지원은 이 컴퓨터(크로미움만 있음)에서 못 봅니다. 그래서 시험에서는 CSSOM 으로 :has 규칙을 지워 흉내 냅니다. 사용자에게 「어느 화면에서 · 위로 끌 때인지」 한 번 물어보면 좋습니다.\n5) 숫자는 잰 것과 계산을 나눴습니다. 표 잘림 · 경고 반복 · 안내 4개는 Playwright 로 잰 것이고, /hy/now 다운로드(하루 3~19MB)는 예시 한 줄 크기로 계산한 것입니다. 연결 4개 한도에 걸린다는 점은 코드로 본 것입니다. P1-C 시험에서 FB.stat() 로 꼭 재 주세요.\n6) 합계는 약 38시간(하위 에이전트 일 시간) · 약 180만 토큰입니다. 두 줄로 돌리면 실제로는 20~25시간쯤 걸립니다. 줄 1 = P1-B → P1-D(Code.gs), 줄 2 = P1-A → C → E → F → G → H, 끝 = P1-I. 관리 화면 쪽은 같은 함수 묶음이라 책임자가 한 단계씩 합치고 관리 시험 51개를 돌린 뒤 다음 단계로 가는 것이 안전합니다.\n7) 아이 화면이 바뀌는 곳은 두 군데입니다(시안 P1-1e 선생님 말 띠 · P1-4e 단어 숙제 칩). 사용자 원칙(공지 창 · 보석)과 부딪히지 않게 질문 2·10 의 답을 먼저 받아 주세요."
+}

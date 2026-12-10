@@ -1,0 +1,45 @@
+# P5 5-6 녹음 목록 제안 (41 소리 + 26 글자 이름 = 67) · 파일 audio/ph/<id>.wav · 화면에는 한글 소리 없이 「글자 + 그림 단어」만
+id	글자	IPA	보기 단어(그림)	쓰는 곳
+b	b	/b/	bed 🛏️	단자음 · P2 톡
+d	d	/d/	dog 🐶	단자음 · P2 톡
+f	f	/f/	fan(그림 없음→fish 🐟)	단자음 · P2 쭉 · P4 입
+g	g	/ɡ/	goat 🐐	단자음 · P2 톡
+h	h	/h/	hat 🎩	단자음 · P2 쭉(바람)
+j	j	/dʒ/	jet ✈️	단자음 · P2 톡
+k	c · k · ck	/k/	cat 🐱	단자음 · P2 톡
+l	l	/l/	leg 🦵	단자음 · P2 쭉 · P4 입
+m	m	/m/	map 🗺️	단자음 · P2 쭉
+n	n	/n/	nut(그림 없음→net)	단자음 · P2 쭉
+p	p	/p/	pig 🐷	단자음 · P2 톡 · P4 입
+r	r	/r/	red 🟥	단자음 · P2 쭉 · P4 입
+s	s · c(e)	/s/	sun ☀️	단자음 · P2 쭉
+t	t	/t/	ten 🔟	단자음 · P2 톡
+v	v	/v/	van 🚐	단자음 · P2 쭉 · P4 입
+w	w · wh	/w/	web 🕸️	단자음
+y	y(첫소리)	/j/	yes(그림 없음)	단자음
+z	z	/z/	zoo 🦓	단자음 · P2 쭉
+sh	sh	/ʃ/	ship 🚢	이중자음 · P2 쭉
+ch	ch · tch	/tʃ/	chick 🐥	이중자음 · P2 톡
+th	th(바람)	/θ/	thumb 👍	이중자음 · P2 쭉 · P4 입
+thv	th(떨림)	/ð/	mother 👩	이중자음 · P4 입
+ng	ng	/ŋ/	ring 💍	이중자음
+a	a	/æ/	apple 🍎	단모음
+e	e	/e/	egg 🥚	단모음
+i	i	/ɪ/	igloo	단모음
+o	o	/ɑ/	ox 🐂	단모음
+u	u	/ʌ/	up ⬆️	단모음
+ae	a_e · ai · ay	/eɪ/	cake 🎂	장모음 · 이중모음 · P6(= 글자 이름 a 와 같은 소리)
+ee	ee · ea · e_e	/iː/	bee 🐝	이중모음 · P6
+ie	i_e · igh · ie · y	/aɪ/	kite 🪁	장모음 · 이중모음 · P6
+oe	o_e · oa · ow	/oʊ/	boat ⛵	장모음 · 이중모음 · P6
+ue	u_e(유)	/juː/	cube 🎲	장모음
+oo	oo · ue · ew · u_e(우)	/uː/	moon 🌙	이중모음
+uu	oo(짧게)	/ʊ/	book 📕	이중모음
+ow	ou · ow	/aʊ/	cow 🐮	이중모음 (입 모양 둘)
+oy	oi · oy	/ɔɪ/	boy 👦	이중모음 (입 모양 둘)
+ar	ar	/ɑr/	car 🚗	이중모음 🧲
+or	or	/ɔr/	corn 🌽	이중모음 🧲
+er	er · ir · ur	/ɜr/	bird 🐦	이중모음 🧲
+aw	au · aw	/ɔ/	saw 🪚	이중모음
+# 글자 이름 26 : name_a … name_z (A 「에이」 처럼 글자 이름 · 알파벳 lname · P6 앞 친구 👑 가 이름 소리)
+# 뺀 것(조합이라 따로 안 녹음): x = k+s · qu = k+w · y(이) = ee 와 거의 같음 → 41

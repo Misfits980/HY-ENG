@@ -1,0 +1,41 @@
+{
+ "firebase": {
+  "/kchat/a/<YYYYMMDD>/<id>": "지금 그대로 {u,n,t,tn,c,f,m≤60,at,b} — 새 칸 넣지 말 것($other false · 규칙 전 v753 글 401). 스티커 = m 이 HY_STK 하나와 똑같으면 크게 그림",
+  "/kchat/last/<uid>": "{'.sv':'timestamp'} — 글 쓸 때 같은 PATCH(/kchat 에서 a/… + last/<uid>) · 규칙 3초",
+  "/kchat/mute/<uid>": "끝 시각(ms) — Code.gs chatMute 만 씀 · 아이는 자기 것만 읽음",
+  "/kchat/cfg": "{cl:0|1 (수업 중 잠금 · 없으면 1), pc:0|1 (학원 패드 채팅 · 없으면 /hy/acon/pc 를 봄)} — Code.gs chatCfg 만 씀 · 로그인 기기 읽기",
+  "/kchat/rok/<day>/<id>": "{at, how:'ok'|'del'|'mute'} — 🚩 처리함 · Code.gs chatRepOk 만",
+  "/kchat/rep/<day>/<key>/<uid>": "지금 그대로 · key = 큰 방 id | 'd~'+pair+'~'+id | 'm~'+to+'~'+id",
+  "/kchat/cu/<집코드>": "uid — 내 집 코드 주인(처음 쓴 사람만 · 내 uid 만)",
+  "/kchat/dk/<pair>/<uid>": "true — 둘이 방 열어도 좋아요(내 칸만) · 둘 다 true 여야 글 씀",
+  "/kchat/d/<pair>/<id>": "{u,n,f,m≤60,at,b} · pair = 'k_aaa~k_bbb'(작은 것 먼저) · 둘만 읽기·쓰기 · 7일",
+  "/kchat/dr/<pair>/<id>": "{u,m} 거르기 전 글(선생님만)",
+  "/kchat/dl/<받는uid>/<pair>": "{at,n} 둘이 방 새 글 알림(보낸 아이가 씀) · 받는 아이만 읽음",
+  "/kchat/m/<받는uid>/<id>": "{u,n,c,f,m≤100,st,at,b,en?} 편지 · 받는 아이만 읽음 · 7일",
+  "/kchat/mr/<받는uid>/<id>": "{u,m} 거르기 전 편지(선생님만)",
+  "/hy/roster/now": "읽기만 {t,at,until} — 수업 잠금 판단(지금 수업 반 = 내 acct.t && now<until)",
+  "/hy/day/vc<날>/<id>": "게스트 줄 — 로그인 아이의 스티커·정해진 말·문장 만들기만 복사 {c,n,m≤40,at}"
+ },
+ "codegs_teacher_types(Code.gs:134 목록에 더하기 · chatT_ 안)": {
+  "chatCfg": "{cl?, pc?} → /kchat/cfg 병합 · 응답 {ok, cfg}",
+  "chatMute": "{uid, min:10|'day'|0} → /kchat/mute/<uid> = 끝 시각(오늘 = 한국 자정) · 0 = 풀기",
+  "chatRep": "{} → 7일 안 처리 안 한 🚩 {list:[{day,key,kind:'a'|'d'|'m',n,aid,t,m,r,rep,at}], n}",
+  "chatRepOk": "{day, key, how} → /kchat/rok/<day>/<key>",
+  "chatGet": "{day, kind:'a'(기본)|'d'|'m'} → 지금 것 + cfg · mute · rok (kind d = 방마다 묶음 · kind m = 편지 받은 아이별)",
+  "chatDel": "{day, id, kind?, pair?, to?}",
+  "chatArc": "새 글만 읽기(orderBy $key startAt) · 둘이 방·편지도 시트 「채팅 YYYY-MM」(방 칸 = 👫 이름·이름 / 📮 이름→이름) · 7일 지난 것 지움(shallow)"
+ },
+ "HYCHAT_api_new": {
+  "HY_STK": "window.HY_STK = 스티커 20개(예전 편지 스티커 8개 순서 그대로 앞)",
+  "locked()": "{t, until, tn} | null — 수업 중 잠금",
+  "muted()": "끝 시각 | 0",
+  "canRead()": "로그인 계정이면 true(유치부 포함) · can() = 초등·중등 + 보내기 되는지",
+  "onBadge(fn)": "안 읽은 수 바뀔 때 fn(n) — My Town 💬 말하기",
+  "sendK(m)": "유치부·스티커·정해진 말만(HY_STK · VC_QUICK 영어) → /kchat/a",
+  "openDM(code|uid)": "둘이 방 열기",
+  "friends2()": "My Town 친구 중 계정 있는 아이 [{code,u,n,f,on}]",
+  "mailSend(toUid, m, st, code)": "편지 보내기 → {ok, err}",
+  "mailGet()": "받은 편지 [{id,u,n,c,m,st,at}]",
+  "kit()": "chat-kit.js 를 한 번만 받기(Promise)"
+ }
+}

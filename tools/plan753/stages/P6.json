@@ -1,0 +1,655 @@
+{
+ "stage": "P6",
+ "summary": "P6 은 「재미없는 놀이 손보기(다트·타워 먼저)」와 「새 놀이 늘리기」입니다. 코드로 확인해 보니 지시서 숫자가 맞습니다. 다트는 가운데에 두고 아무 때나 떼도 80.5% 가 BULL 이상이고, 타워 점프는 높이 1.61~1.66 · 멀리 3.1칸인데 발판 사이는 1.2칸 정도뿐입니다.\n1) 먼저 놀이 17가지를 봇으로 같은 잣대로 재서 표를 만듭니다. 봇은 잘하는 봇 · 대충 봇 · 유치부 · 초등 넷이고, 시험 파일은 fun753 · fun753t · tower753 셋입니다.\n2) 다트는 「위로 튕기는 세기 + 불규칙한 손 떨림 + 라운드 목표 + 301」로 바꿉니다. 모의로 상수를 맞춰 보니 BULL 이상 26%, 잘하는 봇은 대충 봇의 2.9배, 🪙 평균은 지금과 같습니다.\n3) 타워는 「꾹 누른 길이 = 높이」와 끝에서 뛰어야 하는 새 구간을 넣고, 보통·어려움 체크포인트 · ⭐ 별 3개 · 👻 유령을 더합니다. 유치부 kid 모드는 그대로 둡니다.\n4) 늘리기 ★4 가운데 단어 손님(17마리)과 마을 공사 자리(🚧 3곳)는 이미 있습니다. 그래서 「40마리로 늘리기」와 「꾸러미로 다리 놓기」로 계획했습니다.\n5) ⚠️ 꼬마 카트: 옛 아이패드 흉내로 빈 트랙을 재 보니 17~19fps 로 30fps 가 안 나왔습니다. 그래서 「멈추고 물어볼 것」입니다. 다만 같은 흉내에서 지금 섬은 7fps, 오락실은 9~10fps 이므로 카트 빈 트랙이 약 2배 가볍습니다.\n6) 다트·타워 · 섬 · HY폰 · 단어 손님 책 · 아레나 메뉴의 지금 화면 22장(390·820)을 실제로 찍어서 가는 길을 확인했습니다(cur/P6).",
+ "now": [
+  {
+   "fact": "다트 조준 흔들림 = 사인 2개를 더한 늘 같은 모양(x: sin(1.7t)×0.07+sin(4.1t)×0.025). 시간은 계속 흐르고, 손을 떼면 「조준+흔들림」 그대로 날아감 → 힘·높이·손 떨림이 없음. 계산해 보니 흔들림 최대 반지름 0.123(판의 12.3%) · 가운데+아무 때나 BULL 이상 80.5% · 불스아이 9.9% · 한 개 평균 24.7점(9개 222점). 지시서 81%·10% 와 맞음",
+   "where": "proto/mg-sport.js:397 wob() · :396 dartUp() · :412 dartStep()(DT.wob+=dt) · 계산 plan/P6/dart_now.py"
+  },
+  {
+   "fact": "다트 점수는 불 0.094 · 불스아이 0.037 · 트리플 0.582~0.629 · 더블 0.953~1(scoreAt). 9개 = 3라운드(DN=9). 🪙 는 300/180/90점 → 9/7/5/3, 별은 250/150/80. 최고 기록은 hyeng_proto_spr.dt 와 MG 기록 hyeng_proto_mg b.bowl.dt 두 곳",
+   "where": "proto/mg-sport.js:398 scoreAt · :389 DN · :406 dartEnd · :90 REC · :456 bestTxt"
+  },
+  {
+   "fact": "다트 시험 손잡이: MG.run.dart(x,y)(바로 던짐) · .scoreAt · .dt(DT) · .fast · .menuGo('dart'). 맞힌 숫자를 영어로 말하고(sayW) 큰 영어 글(TRIPLE TWENTY!)도 이미 있음",
+   "where": "proto/mg-sport.js:449~452 반환 객체 · :404 sayW · :398 t:\"TRIPLE …\""
+  },
+  {
+   "fact": "타워 물리 상수: TG 26 · TJV 9.3 · TSPD 4.4 · 코요테 0.13초 · 점프 미리 누르기 0.16초 · 벽 점프 TJV×1.12. twStep 과 같은 순서(1/90초)로 계산하면 높이 1.61(식으로는 1.66) · 공중 0.71초 · 멀리 3.13칸 · 코요테로 0.57칸 더 → 지시서 숫자가 맞음. 점프 높이는 하나뿐이라 꾹 누른 길이와 상관없음",
+   "where": "proto/house.html:2264 상수 · :2673~2675 점프 · :2773 #twJump pointerdown(TW.buf=0.16) · :2777 Space · 계산 plan/P6/tower_jump.txt"
+  },
+  {
+   "fact": "지금 구간의 발판 간격: gaps 구간은 g=(7−3L)/4 → 어려움 끝(lv=1)도 약 1.24칸으로, 최대 점프(3.1칸)의 40% 정도 → 「앞으로+점프」만으로 넘어감",
+   "where": "proto/house.html:2385 TW_SECS.gaps · :2383~2511 구간 함수들"
+  },
+  {
+   "fact": "타워 고르는 창에는 🟢 쉬움(kid 30층)과 🗼 도전(sky 40층) 두 개뿐. easy(10층)·hard(30층)는 코드에만 있음(봇 시험용). 지시서의 「보통·어려움」은 지금 화면에 없음",
+   "where": "proto/house.html:2603 towerAsk · :2514 TW_N · :2513 TW_EASY/TW_HARD · :2516 TW_GENTLE"
+  },
+  {
+   "fact": "타워 체크포인트: kid 는 1~9층 깃발 + 10·20층 🏝 땅. sky 는 체크포인트 없이 20층 땅 하나 · 떨어지면 아래층에 내려앉아 거기서 다시 · 용암·레이저에 닿으면 아래 땅으로. 시험 봇(TW.bot)만 층 발판에서 다시 시작",
+   "where": "proto/house.html:2518 TW_PRACTICE · :2514 TW_GND · :2623 twGroundBelow · :2625 twSafeIdx · :2628 twDie"
+  },
+  {
+   "fact": "타워에 이미 있는 것: ⭐ 숨은 별(층마다 1개 · sky 39개 · 하루 10개까지 🪙5) · 오늘 최고 높이 선 · 오늘 친구 기록판(/hy/life/h/<코드>.tw 로 공개). 기록 hyeng_proto_tower 는 날짜별로 14일 보관. 꼭대기 보상은 💎 가 아니라 🪙(15/12/6/4 ×5, 하루 처음 한 번). v559 부터 그럼",
+   "where": "proto/house.html:2323 twStarAt · :2335 twHiLine · :2951 twPub · :2952 twBoard · :2724~2727 twWin · :3663 publish"
+  },
+  {
+   "fact": "오락실 = 놀이 섬에 게임마다 건물 하나(GATES). 자리는 ISLE_MAP5.spots(mgArena[98,16] · mgGrid[118,16] · mgCard[108,7] · mgDraw[119.5,4] · mgFruit[108,-3.5] · mgC4[110,20] · mgBowl[96,10.5]). 볼링·다트는 한 건물 안 메뉴에서 고름. 게임 파일 10개는 house.html 이 처음부터 다 읽음 → P0-4 에서 「들어갈 때 받기」로 바꿀 예정",
+   "where": "proto/mg-core.js:216 GATES · :217 build · :196 lobby · proto/isle-map5.js:95 · proto/house.html:4921~4930"
+  },
+  {
+   "fact": "MG 는 raf 로 frame()→step(dt,true) 를 돌림. 봇이 시간을 빨리 돌릴 손잡이(그리기 멈추기)는 없음. MG.step 은 밖으로 열려 있음",
+   "where": "proto/mg-core.js:164 frame · :165 step · :454 반환"
+  },
+  {
+   "fact": "🚧 빈 자리 3곳(free1 남서 버섯·꽃 섬 남쪽 [-96..-74,74..82] · free2 남동 놀이 섬 남쪽 [96..110,24..32] · free3 북쪽 광산 섬 [-18..-8,-104..-96])은 이미 🏗 다 같이 마을 공사 자리. 🪙 를 보태는 방식이고 목표는 수영장 6000 · 관람차 9000 · 성 놀이터 12000, 서버 칸은 /hy/isle/build. 잠긴 섬 🌫 안개 섬(-78,-92 · 부서진 다리 있음)과 🏝 비밀 섬(100,82)은 비어 있음",
+   "where": "proto/isle-map5.js:131~133 zones · :44~54 isles · :56 broken · proto/town-eco.js:144 BUILD · :149 donate · server/firebase-rules.json hy.isle.build"
+  },
+  {
+   "fact": "단어 손님은 v694 에 이미 있음: 17마리 · n/17 · 광장에만 나옴 · 움직이는 동물 모형 + 펫 가게 모형(petMesh) · 저장 hyeng_proto_guest. Daily 30 기억 칸은 hyeng_study_v1.srs[단어]=[칸, 날]. ISLE_WORDS 맨 앞 40개가 동물이라 n/40 이 됨",
+   "where": "proto/isle-guest.js:6~24 D · :31 st · :35 who · :140 openBook · proto/isle-words.js:2 · index.html:18716 IV · :18721 mark · :18423 Study(KEY hyeng_study_v1)"
+  },
+  {
+   "fact": "하루 리듬도 이미 있음: 가게·은행이 22~7시에 닫힘. 닫는 목록(CLOSE)에 🍳 Rosa 식당(rest)은 빠져 있음. 시험 때는 늘 낮 12시(HY_HOUR 로 바꿈). 타워는 따로 22~6시에 닫힘",
+   "where": "proto/isle-day.js:9 HOURS · :10 CLOSE · :12 hour() · proto/house.html:2586 twNightAt"
+  },
+  {
+   "fact": "요리를 냉장고에 넣었다 빼면 ★1 이 되는 까닭: 요리 별은 dq 줄(hyeng_proto_dq)에 두는데, 이 줄 길이를 가방 개수에 맞추면서 「늘면 새것 = ★1」로 채움. putIn/takeOut 이 별을 옮기지 않아서 생김",
+   "where": "proto/house.html:3321~3325 dq·dqArr·dqAdd · :3442 putIn · :3447 takeOut · proto/cook.js:244 finish(make.st)"
+  },
+  {
+   "fact": "물총 모양 = Kenney 블래스터 + 투명 물통 TANK(색 0x6fd0ff) · 물방울 SPL(InstancedMesh 500개) · 아레나 메뉴 아래 줄(⚙ 설정 · 🔫 무기 · 🏆 기록 · 🏝 섬으로) · 설정 저장 hyeng_proto_arenaset",
+   "where": "proto/mg-arena.js:235 KIT · :236 TANK · :239 gunModel · :397 SPL · :1009 aRow · :1013 · :1024 card · :33"
+  },
+  {
+   "fact": "과일 합치기는 2D 캔버스에 빈 3D 장면을 붙인 틀이고, 순위는 /hy/day/frW<해주>·frM<해월>·frA/<코드>={n,s,at}에 내 기록이 오를 때만 씀 → 블록 팡이 그대로 본뜰 틀",
+   "where": "proto/mg-fruit.js:7 · :22 keys() · :25 TABS · :110 scene · :131 lbLoad · :233 MG.reg"
+  },
+  {
+   "fact": "서버 규칙에서 /hy/day/$d/$k 는 누구나 쓸 수 있음 → 블록 팡·카트 순위와 카트 방(MG.room pre)은 규칙을 안 바꿔도 돌아감. /hy/isle/build 는 free1~3 · {n,v,at}만 받음 → 꾸러미는 새 칸이 필요. 편지 /hy/isle/mail 의 선물 g 는 글자 12자까지(「eel rice bowl」 은 13자)",
+   "where": "server/firebase-rules.json hy.day · hy.isle.build · hy.isle.mail · proto/mg-core.js:303~309 room"
+  },
+  {
+   "fact": "계정 저장: hyeng_* 칸은 모두 계정 묶음(/kacct)에 같이 감. 기기 칸은 DEV 정규식으로만 뺌 → 새 칸이 크면(유령 길) 계정 기록이 커짐",
+   "where": "acct-sync.js:15 SKIP · :16 DEV · :22 pack · tools/tests/audit_c_pack_device_keys.py:52 DEVKEY"
+  },
+  {
+   "fact": "옛 아이패드 판별과 그리기 설정: LOW(코어 4개 이하) · OLDDEV(사파리 15) → 픽셀 비율 1 · 그림자 끔 · 테두리(TOON edge) 없음. 오락실은 MG.enter 에서 픽셀 비율을 LOW 면 1, 아니면 1.5 까지로 낮춤. 안티에일리어싱은 house 그리기 판을 만들 때 정해져서 게임마다 끌 수 없음",
+   "where": "proto/house.html:709 LOW · :763 OLDDEV · :756 renderer antialias:true · :764~767 PERF · proto/mg-core.js:152"
+  }
+ ],
+ "steps": [
+  {
+   "id": "P6-0a",
+   "title": "놀이 17가지 재미 표 (봇 4종)",
+   "what": "같은 잣대로 17 놀이를 잽니다. 놀이는 오락실 8개(물총 · 발판 · 컬러팡 · 4줄 팡 · 그림 맞히기 · 과일 합치기 · 볼링 · 다트)와 타워 · 낚시 · 광산 · 텃밭 · 요리 · OX · 보물찾기 · 얼음땡 · 마을 공사입니다.\n잣대 = 실력 지표(잘하는 봇 점수 ÷ 대충 봇 점수 · 1.3 아래면 수수함) · 첫 판 성공률 · 끝까지 시간 · 실패(떨어짐) 수 · 한 판 길이 · 1분에 고르는 순간(봇 입력이 바뀐 수) · 연출 체크(콤보·흔들림·꽃가루·소리를 코드에서 찾아 ○/×). 수준은 유치부 봇 · 초등 봇 둘입니다.\n먼저 시험 손잡이 둘을 넣습니다. ① MG.sim(켜면 frame() 이 그리기를 건너뛰고, 봇이 MG.step(1/30,false) 로 시간을 빨리 돌림) ② TW.sim(진짜 아이와 같은 규칙으로 체크포인트·땅·죽기를 적용하되 알림·소리·서버는 끔).\n봇(놀이마다 부르는 것):\n· 물총(arena): 잘함 = 내 몸에 봇 두뇌 botThink 를 붙여 조준·피하기 / 대충 = 아무 방향 + 계속 쏘기 → 3분 동안 순위·적신 수\n· 발판(grid): 잘함 = hzAt·plan 을 보고 안전 칸 + 빨강이 오면 점프 / 대충 = 아무 칸 → 버틴 단계\n· 컬러팡(card): 잘함 = run.auto / 대충 = 낼 수 있는 카드 아무거나 → 이긴 비율\n· 4줄 팡(c4): 잘함 = ai('hard') 수를 내가 둠 / 대충 = 아무 줄 → 보통 봇에게 이긴 비율\n· 그림 맞히기(draw): .ans() 와 아무 글자 → 영어 실력 놀이로 따로 표시\n· 과일(fruit): 잘함 = 같은 과일 위에 떨어뜨림 / 대충 = 아무 x → 점수\n· 볼링: 잘함 = SKILL.hard / 대충 = 가운데에서 곧게 + 아무 세기 → 스트라이크 비율(「곧게 밀기만 해도 스트라이크가 잦은지」 의심 확인)\n· 다트: 가운데+아무 때나 / 흔들림이 가장 작을 때 떼기\n· 타워: P6-0c 의 봇 4종\n· 낚시: 찌가 쑥 들어간 뒤 0.1초에 톡 + 줄다리기 / 아무 때나 톡\n· 광산(mineHit) · 텃밭(plant/water/harvest) · 보물찾기 · 마을 공사: 실력이 아니라 기다리기·모으기 놀이 → 실력 지표 대신 「고르는 순간/분」만\n· 요리: COOKX 단계를 딱 맞게 / 아무 때나 → 별 수\n· OX: 늘 맞힘 / 50% → 공부 놀이로 표시\n· 얼음땡: 친구랑 하는 실시간 놀이라 봇으로 못 잼 → 「사람 놀이」로 판 길이만\n결과는 out/fun753_<v752|v753>.json 이고, fun753_table.py 가 보고서용 표(놀이마다 잘된 점 1 · 수수한 까닭 1~2 · 고칠 방법 · 아이 반응으로 볼 실험 하나)를 만듭니다. 바꾸기 전 v752 에서 한 번, 다 고친 뒤 한 번 돌립니다.",
+   "files": [
+    "tools/tests/fun753.py (새 · 오락실 8)",
+    "tools/tests/fun753t.py (새 · 마을 놀이 8)",
+    "tools/tests/tower753.py (새 · 타워 봇 · P6-0c 와 같이 씀)",
+    "tools/tests/fun753_table.py (새 · 표 만들기)",
+    "proto/mg-core.js (MG.sim 손잡이 · frame :164)",
+    "proto/house.html (TW.sim 손잡이 · twDie :2628 · twStep :2641 · twWin :2724 · toast 막기)"
+   ],
+   "functions": [
+    "MG.enter · MG.step(:165) · MG.run.* (arena: me·ACT·fire·moveAct·botThink(:589)·time / grid: hzAt·plan·cell·red·warn / card: auto·tapCard·myDraw / c4: play·ai / draw: ans·typeWord·submit / fruit: aim·drop·bot·score / bowl: throwBall·SKILL·laneThrow·dart)",
+    "HOUSE.twBuild · twStep · twRespawn · TW",
+    "COOKX._s · castAt(house.html:3872) · bite(:3934) · fightStep · mineHit(:3259) · plant/water/harvest(:3264~3266) · IPLAY(ox·tr)"
+   ],
+   "tests_new": [
+    "fun753.py — 오락실 8 × 봇(잘함·대충·초등·유치부) × 20판 · MG.sim 으로 빨리 · 한 번에 약 10분(HY_REAL3D=1 · 그리기 끔)",
+    "fun753t.py — 낚시·광산·텃밭·요리·OX·보물·얼음·공사 (약 6분)",
+    "fun753_table.py — json 두 개를 비교해 마크다운 표로"
+   ],
+   "tests_extend": [
+    "arcade749 (오락실 문 → 들어가기 → 나오기 그대로인지)",
+    "mg715 · mg716 · mg717 · mg718 (MG.sim 이 꺼져 있을 때 예전과 같은지)"
+   ],
+   "est_hours": 8,
+   "est_tokens_k": 650,
+   "split": "하위 에이전트 3+1: ① 오락실 8 봇(fun753.py · MG.sim) ② 타워 봇은 P6-0c-A 담당이 같이 만듦 ③ 마을 놀이 8 봇(fun753t.py) ④ 짧게: 표 합치기·글(kids-game-fun-check 스킬). ①과 ③은 같이 돌려도 되지만, 브라우저 측정은 한 번에 하나씩",
+   "risks": "그리기 없이 MG.step 만 돌리면 화면 크기에 기대는 놀이(다트 toBoard · 볼링 lanePt)는 카메라 맞추기(fitCam)를 먼저 불러야 함 · 같이 하기·얼음땡은 봇 표에서 빠짐 · 실제 기록(시트 「모드 사용」·판 수) 읽기는 사용자 허락 뒤(지시서) · 봇 수치는 「사람 대신 잣대」일 뿐이라 표에 그렇게 적기"
+  },
+  {
+   "id": "P6-0b",
+   "title": "🎯 다트 새 던지기 (세기 · 손 떨림 · 목표 · 301)",
+   "what": "① 던지기 = 위로 튕기는 세기. 누르면 지금처럼 손가락 70px 위에 조준점이 생기고, 위로 튕기며 떼면 세기 p = (마지막 80ms 위로 속도 ÷ 화면 높이) ÷ P0 입니다(P0 = 처음 값 1.6 화면/초 · 구현 때 봇·사람으로 맞춤). 세기 오차가 띠(1라운드 ±.16 · 2라운드 ±.11 · 3라운드 ±.07 · 유치부 2배) 밖이면 약하면 아래로 처지고 세면 위로 뜹니다(띠 밖 오차 × KP .55). 띠 안이어도 오차 × .12 만큼은 움직입니다. 튕기지 않고 그냥 떼면 「약하게 던지기」입니다.\n② 손 떨림: 사인 3개(x 1.3·2.9·5.3 · y 1.1·3.3·4.7 · 던질 때마다 위상 무작위) + 보이지 않는 작은 무작위(σ .03). 크기 A0 는 1라운드 .10 · 2라운드 .125 · 3라운드 .15 이고, 1.2초부터 ×(1+0.9×(t−1.2))로 커져 최대 2.4배입니다. 유치부는 ×0.5.\n③ 화면: 오른쪽에 세기 띠(라운드마다 초록 칸이 좁아짐) · 조준점 둘레 「꾹 고리」(1.2초 넘으면 주황→빨강).\n④ 라운드 목표 칩(글은 한국어만): 1라운드 트리플 20 +30 · 2라운드 더블 아무거나 +20 · 3라운드 정확히 7 +15.\n⑤ 🎯 301 모드: 3개씩 던져 정확히 0 을 만들고, 넘기면 그 라운드는 무효(버스트). 기록 = 가장 적은 다트 수.\n⑥ 손맛(game-feel 스킬): 꽂힐 때 판이 0.12초 흔들림(움직임 줄이기 설정이면 끔) · 트리플·불 큰 글과 꽃가루(confStep 있음) · 한 라운드 3개가 다 트리플 이상이면 +25.\n⑦ 🪙 문턱 300/180/90 → 200/100/60 · 별 250/150/80 → 170/100/55. 모의로는 🪙 평균 7.51 = 지금과 같음. 구현 뒤 dart753 봇으로 다시 맞춥니다.\n⑧ 새 기록판(정할 것 ⑨): hyeng_proto_spr 에 dt3(v753 9개 최고)·d301(가장 적은 다트 수) 칸을 새로 만들고, 예전 dt 는 지우지 않고 「예전 N」으로 보여 줍니다. MG 기록 b.bowl.dt3 · bestTxt 도 바꿉니다.\n⑨ 시험용 dart(x,y) 는 그대로 두고 새 flick({ax,ay,hold,pow}) · wobAt(t) 손잡이를 더합니다.\n목표: 가운데+아무 때나 BULL 이상 20~30%(모의 26.4%) · 잘하는 봇 ÷ 대충 봇 2배 넘게(모의 2.91 · 가운데+아무 때나 대비 2.25).",
+   "files": [
+    "proto/mg-sport.js"
+   ],
+   "functions": [
+    "dartStart(:390) · dsheet(:391) · toBoard/toScr(:392~393)",
+    "dartDown(:394) · dartMove(:395) · dartUp(:396) → 튕김 속도 기록(trail · :380~385 HIT pointer 손잡이)",
+    "wob(:397) → wob2(ph, A) · 새 shake(t)",
+    "dart(x,y)(:401 그대로) + 새 flick(o)",
+    "dartLand(:403 목표·연속 보너스·301 버스트) · dartEnd(:406 문턱·별·dt3/d301)",
+    "dartStep(:412 꾹 고리·세기 띠 그리기)",
+    "menuShow(:216 다트 칸에 「9개 · 301」 · 최고/예전) · css() · REC(:90) · MG.reg bestTxt(:456) · 반환(:449~452)"
+   ],
+   "tests_new": [
+    "dart753.py — 봇 4종(가운데+아무 때나 · 잘함(흔들림 가장 작을 때 · 세기 띠 가운데) · 대충(아무 데나·아무 세기) · 유치부) × 300판: BULL 이상 20~30% · 잘함/대충 ≥ 2 · 유치부 떨림 0.5배 · 301 버스트 · 목표 보너스 · 🪙 평균이 v752 와 ±5% 안 · 예전 기록 「예전」 표시 · 사진 390/820"
+   ],
+   "tests_extend": [
+    "bowl638 · bowl729 · bowl731 · bowlco731 · patch_sport732 (볼링 그대로 · dart(x,y) 손잡이 그대로)",
+    "fix741 · arcade749"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 260,
+   "split": "하위 에이전트 1명(game-feel 스킬). 상수 맞추기는 plan/P6/dart_new_sim.py · dart_coins.py 를 그대로 옮겨 시작",
+   "risks": "튕김 세기가 휴대폰·패드마다 다름 → 화면 높이로 나누고 처음 3개는 띠를 넓게 · 옛 아이패드 pointermove 간격이 들쭉날쭉 → 마지막 80ms 평균 · 기존 영어 숫자 말(sayW)은 두되 새 영어 글은 넣지 않음(정할 것 질문) · 「친구랑 같은 판」은 방 기능이 필요해 기본은 다음으로"
+  },
+  {
+   "id": "P6-0c",
+   "title": "🗼 하늘 타워 — 꾹 점프 · 끝 점프 구간 · 체크포인트 · ⭐ 별 3개 · 👻 유령",
+   "what": "A(규칙·구간):\n① 짧게/길게 점프: #twJump 의 pointerup/cancel 과 Space keyup 에서 TW.jrel=1 을 표시합니다. twStep 에서 v.y > VCUT(7.21) 이면 v.y=VCUT 로 잘라 짧게 1.0(실제 0.96) ~ 길게 1.61 이 되게 합니다. kid 와 봇은 자르지 않습니다(예전 시험 그대로).\n② 움직이는 발판에서 뛰면 발판 속도(dx/dt)를 v 에 더합니다(관성).\n③ 새 구간 TW_SECS: edge(🦘 끝에서 점프 · 같은 높이 간격 2.6~2.9 · 발판 끝 노란 줄) · stepup(⬆️ 단차 1.3~1.5 · 간격 1.6~2.0 → 길게 꾹 · 계산상 단차 1.5 는 최대 2.0칸) · low(⛔ 낮은 천장 · 길게 뛰면 머리 위 막대에 닿음 → 짧게) · beat(🥁 박자 발판 · 시계 기준 0.8초 간격으로 켜졌다 꺼짐) · wind(🌬 좁은 다리 + 2초마다 옆바람 push) · wall2(🧗 벽 점프 2번 이어서).\n④ 목록: 새 TW_MID(보통 = 기존 쉬움 장애물 + edge·beat) · TW_HARD 에 6개를 다 더함 · TW_EASY·TW_GENTLE(kid)는 그대로.\n⑤ 체크포인트(질문 기본안): 🟢 쉬움(kid)은 그대로. 🗼 도전 1~10층 = 보통 규칙(2구간마다 🚩 깃발) · 11~40층 = 어려움 규칙(TW_GND.sky=[9,19,29] · 10층마다 🏝 땅). 위험(용암·레이저·빙글)에 닿으면 「그 구간 처음」에서 다시(억울하지 않게). 그냥 떨어지면 내려앉은 곳이나 마지막 깃발·땅.\n⑥ 봇 4종(tower753.py · TW.sim): 잘함 = tower472 BOT 에 끝 점프·꾹·짧게를 더함 / 「앞으로+점프 꾹」 = 길을 따라가며 땅에 닿을 때마다 점프 / 초등 = 반응 0.18±0.06초 · 점프 시각 오차 σ0.07 · 방향 오차 15° · 10% 이르게 / 유치부 = 오차 2배 · 입력 70%. 6일(씨앗) × 모드별로 깸%·떨어짐 평균·시간을 냅니다.\n목표: 「앞으로+점프」 = 쉬움은 깨도 됨 · 보통 30% 아래 · 어려움 0% / 잘함 = 모두 깸 / 초등 떨어짐 평균 3~8 / kid 는 지금보다 어렵지 않게(봇 수치가 v752 와 같거나 쉬움).\nB(화면·기록):\n⑦ ⭐ 별 3개 = 🏔 꼭대기 · ⏱ 정한 시간 안(쉬움 6분 · 도전 12분 → 초등 봇 가운데 값으로 맞춤) · 🪂 한 번도 안 떨어짐. 숨은 별 n/39 는 따로 표시합니다. 별은 칭호로만 주고 💎 는 늘리지 않습니다.\n⑧ HUD 층 옆에 별 3칸 · 결과 창에 별 · 고르는 창에 오늘 별.\n⑨ 👻 내 유령: 오늘 최고 기록의 길(0.2초마다 x,y,z · 0.05 단위 · 차이로 줄인 글)을 반투명 내 모습(avatar 복제 · 투명 0.35 · 그림자 없음 · 조각 1~2개)으로 다시 보여 줍니다. 저장은 기기 칸 hyeng_twghost(DEV 에 더함).\n⑩ 오늘 순위(twBoard)에 ⭐·떨어짐 수를 같이 보여 주고, twPub 에 st·fl 를 더합니다(/hy/life/h 규칙에 막는 칸 없음).\n⑪ 새 기록판: hyeng_proto_tw3 = {v:753, best:{kid,sky}, st:{kid,sky}}. 예전 hyeng_proto_twbest 는 「예전」으로 보여 줍니다.\n💎(실제는 🪙) 첫 꼭대기 보상 15/12/6/4 는 그대로입니다.",
+   "files": [
+    "proto/house.html (타워 블록 :2251~2960 · #twUI CSS · #twJump)",
+    "acct-sync.js (:16 DEV 에 twghost)",
+    "tools/tests/audit_c_pack_device_keys.py (:52 DEVKEY 같이)",
+    "tools/tests/tower753.py (새)"
+   ],
+   "functions": [
+    "twInput(:2760 · :2773 · :2777~2778 — pointerup/cancel/keyup → TW.jrel)",
+    "twStep(:2641 — 점프 자르기 · 발판 관성 · 바람 push)",
+    "TW_SECS(:2383~) 에 edge·stepup·low·beat·wind·wall2 · TW_HARD/새 TW_MID(:2513) · TW_N/TW_GND(:2514)",
+    "twBuild(:2519 — sky 1~10층 = TW_MID · secsB)",
+    "twDie(:2628) · twSafeIdx(:2625) · twGroundBelow(:2623) — 보통 깃발·위험이면 구간 처음",
+    "twWin(:2724 별 판정·결과 창) · twHud(:2738) · twEnter(:2610 유령 켜기) · twExit(:2615)",
+    "twPub(:2951) · twBoard(:2952) · towerAsk(:2603)",
+    "새 twGhostRec · twGhostTick · twStars"
+   ],
+   "tests_new": [
+    "tower753.py — ① 점프 자르기: 짧게 0.96 · 길게 1.61 · kid 는 늘 길게 ② 새 구간 6개를 잘하는 봇이 다 깸(6일 씨앗) ③ 봇 4종 표(깸%·떨어짐·시간) · 목표 범위 ④ 깃발·땅·위험 다시 시작 자리 ⑤ ⭐ 3개 판정 · 숨은 별 따로 ⑥ 유령 저장 크기(< 12KB) · 기기 칸(계정 묶음에 없음) ⑦ 새 기록판·예전 표시 ⑧ 사진 390/820"
+   ],
+   "tests_extend": [
+    "tower422 · tower435 · tower453 · tower455 · tower459 · tower462 · tower463 · tower467 · tower472 (고정 씨앗 기대값 · BOT 에 새 구간 처리)",
+    "sync744 · audit_c_pack_device_keys (DEV 칸)",
+    "tour738 (타워 화면)"
+   ],
+   "est_hours": 7,
+   "est_tokens_k": 480,
+   "split": "하위 에이전트 2명, A → B 순서. A: 점프·구간·체크포인트·봇 4종(tower753 봇 부분 · TW.sim) / B: 별 3개·유령·순위판·새 기록판 화면(A 의 TW.sim·씨앗 고정 뒤)",
+   "risks": "예전 타워 시험 9개가 날짜 씨앗으로 구간 순서를 봄 → 새 구간이 섞이면 기대값이 바뀜(시험을 갱신하되 「kid 는 그대로」는 꼭 확인) · 끝 점프 창이 약 0.18초라 초등 봇에게 너무 어려울 수 있음 → 2.6칸부터 시작해 표를 보고 늘림 · 유령 = 조각 1~2개 더(옛 아이패드 무게 작음) · house.html 줄이 아주 길어서 Edit 는 줄 일부로 정확히"
+  },
+  {
+   "id": "P6-0d",
+   "title": "수수한 놀이 4개 고치기 (표를 본 뒤)",
+   "what": "P6-0a 표에서 실력 지표가 가장 낮은 4개를 고칩니다(정할 것 ⑩ 기본). 다트·타워는 따로입니다.\n후보와 고칠 방법(예시 · 표를 보고 바꿈):\n· 🎳 볼링: 곧게 밀기만 해도 스트라이크가 잦으면 → 핀 앞 기름 끝에서 공이 살짝 휨 · 세기 띠 · 1번 핀에 정확히 맞으면 휘는 정도가 커짐\n· 🔴 4줄 팡: 봇 상대가 보통 규칙뿐 → 「오늘의 퍼즐: 3수 안에 이기기」 · 한 번 쓰는 🛡 막기 돌 · 10초 시계(유치부 끔)\n· ⛏ 광산: 누르기만 함 → 금 간 곳 리듬 누르기(맞히면 2개 · 반짝 광석)\n· 🎨 그림 맞히기: 혼자면 심심 → 미리 그린 선을 다시 그려 보여 주는 「봇 그림 맞히기」 · 하루 그림 모음\n· 🌾 텃밭: 기다리기만 함 → 물 주기 타이밍 · 벌레 잡기 작은 놀이 · 친구 밭 물 주기\n고친 뒤 fun753 을 다시 돌려 지표가 1.3 을 넘는지 봅니다.\n화면이 크게 바뀌는 것은 시안 M12 로 미리 허락을 받습니다. 시안에 없는 큰 화면이 필요하면 멈추고 묻습니다.",
+   "files": [
+    "proto/mg-sport.js · proto/mg-c4.js · proto/mg-draw.js (오락실 후보)",
+    "proto/house.html mineHit(:3259) · plant/water/harvest(:3264~3266) (광산·텃밭 후보)"
+   ],
+   "functions": [
+    "표에서 고른 놀이의 함수 (예: laneStep·throwBall · play/ai · mineHit · water)"
+   ],
+   "tests_new": [
+    "fun753 · fun753t 다시(전후 표)",
+    "놀이마다 작은 시험 1개(예: c4puz753 · mine753)"
+   ],
+   "tests_extend": [
+    "bowl638/729/731 · c4637 · draw635 · farm580 · fish745~747 (고친 놀이 쪽)"
+   ],
+   "est_hours": 8,
+   "est_tokens_k": 560,
+   "split": "표가 나온 뒤 놀이 하나에 하위 에이전트 하나(4명 · 겹치는 파일이 없으면 둘씩 같이)",
+   "risks": "어느 놀이를 고칠지는 표를 보고 정함 → 계획 시간이 흔들릴 수 있음(한 놀이 2시간 넘게 걸리면 줄여서 한 가지만) · 「오락실 게임 속 영어」를 넣지 않기 · 보상(💎)을 늘리지 않기"
+  },
+  {
+   "id": "P6-1",
+   "title": "🧱 블록 팡 (8×8 · 오늘의 판 · 순위)",
+   "what": "새 파일 mg-block.js 를 만듭니다. 틀은 mg-fruit.js(빈 3D 장면 + 2D 캔버스 · menu:true · PUI 메뉴·결과)를 그대로 따릅니다.\n· 8×8 판 · 조각 3개를 끌어 놓기(손가락 위 60px 로 띄워 보이게) · 줄과 세로줄을 채우면 팡 · 연속 팡 콤보 · 놓을 곳이 없으면 끝\n· 「📅 오늘의 판」: dayKey 씨앗으로 모두 같은 조각 순서 + 「자유 판」\n· 순위 오늘·이번 주·이번 달: /hy/day/bpD<날> · bpW<해주> · bpM<해월> /<코드> = {n,s,at}. 내 기록이 오를 때만 쓰고 메뉴를 열 때만 읽음(fruit keys() 재사용)\n· 기록 hyeng_proto_mg b.block{best, td}\n· 🪙 하루 3판(MG.finish) · 문턱은 봇 점수 분포로 정함(예 800/400/150 → 9/7/5/3)\n· 자리(질문 기본): 🍉 과일 가게 건물을 같이 써서 「퍼즐 가게」 메뉴에 🍉·🧱 두 칸(볼링·다트처럼) → 새 3D 건물이 없어 옛 아이패드가 가벼움\n· 🧩 테트리스식 대결은 시안만 만들고 코드는 안 씀\n· 화면 글은 한국어만 · 영어 없음",
+   "files": [
+    "proto/mg-block.js (새)",
+    "proto/mg-fruit.js (메뉴에 블록 팡 칸 · 퍼즐 가게)",
+    "proto/mg-core.js (GATES·DOOR_V 이름 「퍼즐 가게」)",
+    "proto/house.html (script 또는 P0-4 로더 목록)",
+    "sw.js · tools/swhash.py (새 파일 지문)"
+   ],
+   "functions": [
+    "MG.reg('block', {menu:true, ...}) · start(api) · paint() · drag(pointer) · place() · clear() · combo · bag(seed)",
+    "keys()·lbLoad 본뜸(mg-fruit.js:22 · :131) · MG.finish(mg-core.js:22)"
+   ],
+   "tests_new": [
+    "block753.py — 잘하는 봇(빈칸을 가장 적게 남기는 탐색)·대충 봇 끝까지 · 실력 지표 ≥ 1.3 · 오늘의 판을 두 탭에서 = 같은 조각 순서 · 순위 쓰기 길(가짜 Firebase /hy/day/bpD) · 끌기 터치 · 화면 8가지 · 섬 문 → 들어가기 → 끝 → 섬으로"
+   ],
+   "tests_extend": [
+    "fruit636 (퍼즐 가게 메뉴로 바뀐 뒤에도 그대로)",
+    "arcade749 · tour738"
+   ],
+   "est_hours": 6,
+   "est_tokens_k": 380,
+   "split": "하위 에이전트 2명: ① 놀이 몸통 + 봇 + 오늘의 판 ② 메뉴·순위·섬 문·사진(mytown-polish 스킬)",
+   "risks": "끌 때 손가락이 조각을 가림 → 위로 띄움 · 옛 아이패드 dpr2 캔버스 → 판만 다시 그리기 · canvas roundRect 는 사파리 16부터 → 대신 그리기 · 조각 무작위는 판 안 놀이일 뿐 뽑기 보상 아님"
+  },
+  {
+   "id": "P6-2",
+   "title": "🏎 꼬마 카트 (⚠️ fps 먼저 — 사용자 결정 뒤)",
+   "what": "먼저 확인할 것(이번에 함): 옛 아이패드 흉내에서 빈 트랙이 17~19fps 로 30fps 가 안 나옴 → 「멈추고 물어볼 것」(notes_for_lead). 「만든다」로 정해지면 아래대로 합니다.\n· mg-kart.js: 3바퀴 · 저절로 앞으로 · ◀▶(양손 엄지) · 한쪽을 0.35초 넘게 꾹 = 드리프트 → 불꽃 2단계 → 놓으면 부스트\n· 🎁 아이템 상자: 💧 물풍선(앞 카트 1초 미끄러짐) · ⭐(2초 빠르게) · 🛡(물풍선 한 번 막음). 꼴찌일수록 ⭐ 이 잘 나옴(따라잡기 · 판 안에서만 · 보상 아님)\n· 봇 3(곡선 따라가기 + 실수 확률 · 쉬움/보통) · 카트끼리 안 부딪힘(겹쳐 지나감)\n· 같이 6명: MG.room(pre 'kt', max 6) + MG.liveSync/track 보간. 위치는 1초에 5번\n· 섬 테마 트랙 3개(🏖 바닷가 · 🌸 꽃길 · 🍭 구름 · 한 번에 하나만 만듦)\n· 기록 b.kart{lap:{트랙: 가장 빠른 바퀴}} · 순위 /hy/day/ktW<해주>t<트랙>/<코드>\n· 가볍게: 길·연석·벽을 한 덩어리로 합침 · 카트 하나에 조각 1~2개 · 나무 instanced · 그림자 원 · 옛 기기 픽셀 비율 0.8 · TOON 테두리 끔 · 그리기 25개 아래가 목표(빈 트랙 측정은 60개)\n· 자리: 놀이 섬 동쪽 「🏎 카트장」 건물(후보 [126,12] · 타워[126,-10] 아래 · ISLE.blocked 로 확인)\n· 글은 한국어만(「2/3 바퀴」 · 「출발!」)",
+   "files": [
+    "proto/mg-kart.js (새)",
+    "proto/mg-core.js (GATES 카트장 · DOOR_V)",
+    "proto/isle-map5.js (spots.mgKart)",
+    "proto/house.html (script 또는 P0-4 로더)",
+    "sw.js · tools/swhash.py"
+   ],
+   "functions": [
+    "MG.reg('kart', {menu:true}) · start(api) · trackBuild(theme) · kartStep · botDrive · itemRoll · drift/boost · liveSync 연결(mg-core.js:432) · track(:406) · room(:309)"
+   ],
+   "tests_new": [
+    "kart753.py — 봇 3이 3바퀴를 끝냄 · 드리프트 부스트 · 아이템 3가지 · 같이 2명(탭 둘 · 가짜 Firebase) 위치 보간 튐 · 섬 문 → 끝 → 섬 · 화면 8가지",
+    "kartperf753.py — plan/P6/kart_fps.py 방식으로 실제 게임 장면 fps(옛 아이패드 흉내)를 v753 섬·아레나와 나란히"
+   ],
+   "tests_extend": [
+    "arcade749 · mgnet714(같이 하기 줄) · tour738"
+   ],
+   "est_hours": 14,
+   "est_tokens_k": 950,
+   "split": "하위 에이전트 3명: ① 트랙 3·카트 몸·봇·바퀴 셈 ② 아이템·화면(◀▶·드리프트·순위)·메뉴·결과 ③ 같이 6명·옛 기기 측정·가볍게. ③은 ①이 끝난 뒤",
+   "risks": "⚠️ fps(사람이 옛 아이패드로 한 번 확인 필요) · Firebase: 6명 × 5번/초 × 3분 — 계속 받기(SSE) 한 줄이라 방 하나에 몇 MB → 구현 때 load_est 로 계산(무료 360MB/일의 70% 넘으면 말하기) · 🎁 무작위가 「뽑기」로 보이지 않게 상·보석과 묶지 않음 · 한 단계가 계획(14h)의 두 배를 넘으면 멈춤"
+  },
+  {
+   "id": "P6-3",
+   "title": "🐾 단어 손님 17 → 40 · 마당",
+   "what": "· D 표에 동물 23마리를 더해 LIST 를 ISLE_WORDS 동물 40개로 맞춤\n· 모형이 없는 동물은 「그림 카드」 손님: 서 있는 둥근 판(이모지 그림 · 흔들흔들 · 조각 1개)\n· 영어 사실 한 줄 + 한국어 뜻 23개 더 · 🔊\n· 이사 온 손님(기억 칸 3↑)은 광장 + 내 집 앞 땅(ISLE.SPOT.home 둘레)에 1~2마리\n· HY폰 책 n/40 · 한 번에 4마리(옛 기기 2마리)는 그대로\n· 보상은 하트만(지금 그대로)",
+   "files": [
+    "proto/isle-guest.js",
+    "proto/isle-hud.js (배지 n/40)",
+    "proto/isle.js (내 땅 둘레 자리 · onBuild)"
+   ],
+   "functions": [
+    "D(:6~24) · LIST · body(w)(:50 근처 · 그림 카드 몸) · spot(i,n)(:56) · picks(:41) · count(:44) · drawBook · openBook(:140)"
+   ],
+   "tests_new": [
+    "guest753.py — srs 3↑ 40마리 → count 40 · 책 40칸 · 모형 없는 동물 = 그림 카드 · 마당 손님 · 사실 문장 40개(빈 것 0) · 옛 기기 2마리"
+   ],
+   "tests_extend": [
+    "guest695 · hud696"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 200,
+   "split": "하위 에이전트 1명(영어 사실 문장은 hy-eng-word-check 스킬로 그림·뜻 확인)",
+   "risks": "사실 문장 틀림(아이용 · 쉬운 영어) · 그림 없는 이모지가 윈도우에서 쪼개질 수 있음(emoji-dom.js)"
+  },
+  {
+   "id": "P6-4",
+   "title": "🤝 다 같이 채우기 → 다리 · 새 구역",
+   "what": "꾸러미 자리 3곳(질문 기본안):\n· 북서 = 🌫 안개 섬 부서진 다리 앞(광산 섬 서쪽 끝 · broken 다리)\n· 남동 = 놀이 섬 남쪽 바닷가(free2 옆) → 🏝 비밀 섬 새 다리\n· 남서 = 버섯·꽃 섬 남쪽 바닷가(free1 옆) → 작은 새 섬\n🏗 마을 공사(🪙)는 그대로 둡니다.\n꾸러미 = 물건 목록(예: 🍎 apple 30 · 🐟 carp 20 · ⛓ iron 10 · 학원 모두의 목표). 아이는 가방에서 넣고(addMat −n · 물고기는 bag 에서), 서버 /hy/isle/pack/<nw|se|sw>/<코드> = {n, it:{apple:3,…}, at} 에 씁니다(값은 늘기만 함 · bdLoad 처럼 30초에 한 번 읽음).\n다 차면 isle 다리 목록에 다리가 생기고 그 섬의 잠금이 풀립니다. 다리 판에 넣은 아이 이름이 남고(하트) 보석 보상은 없습니다.\n첫 새 구역(시안 제안) = 🌫 안개 섬 → 「🐾 동물 숲」: 단어 손님 40마리가 모여 사는 숲 산책길 · 이름표는 영어. 옛 기기는 P0-4 「지금 없는 곳은 장면에서 떼기」와 같이 둡니다.",
+   "files": [
+    "proto/town-eco.js (BUILD 옆 PACK · 꾸러미 창)",
+    "proto/isle.js (다리 links 더하기 · 잠금 풀기 · SPOT)",
+    "proto/isle-map5.js (isles lock · broken · zones)",
+    "proto/isle-guest.js (동물 숲 손님 · 선택)",
+    "server/firebase-rules.json (P7: hy.isle.pack)",
+    "tools/tests/fake_acct_srv.js (P7 규칙 흉내)"
+   ],
+   "functions": [
+    "새 packLoad · packGive(k, item, n) · packDone(k) · bridgeBuild(k) · zoneOpen(k)",
+    "bdLoad(town-eco.js:146) 본뜸 · addMat · bag",
+    "isle.js build ctx(links · cols · SPOT['free_'+k] :389)"
+   ],
+   "tests_new": [
+    "pack753.py — 가짜 Firebase 로 두 탭이 넣기 → 합계 · 넘치게 넣기 막기 · 다 차면 다리·잠금 풀림 · 가방에서 정말 빠짐 · 새 구역 걸어가기 · 섬 지도 표시 · 옛 기기 그리기 수 전후"
+   ],
+   "tests_extend": [
+    "econ563 (마을 공사 그대로)",
+    "isle528 · isle535 · mtperf(전후)"
+   ],
+   "est_hours": 7,
+   "est_tokens_k": 450,
+   "split": "하위 에이전트 2명: ① 꾸러미 창·서버 칸·규칙 흉내 ② 다리·새 구역(동물 숲) 짓기·지도",
+   "risks": "물건이 빠져나가는 것을 아이가 「손해」로 느낄 수 있음 → 넣으면 이름 남김·하트 · 같은 칸 동시 쓰기는 자기 칸만이라 안전 · 새 구역 3D 무게 · 규칙을 안 올리면 401 로 조용히 실패(P7 7-1 목록에 넣기)"
+  },
+  {
+   "id": "P6-5",
+   "title": "🍳 요리 남은 것 (정할 것 ②에서 고르면)",
+   "what": "① 냉장고 별 지키기: putIn 때 dq 별 줄을 sto[k].q[n] 로 옮기고 takeOut 때 되돌림. 예전 기록은 ★1 그대로.\n② Rosa 말 걸기: 식당 창에 「💬 이야기」. 오늘 기분·요리 팁 영어 한 줄 + 🔊 · ❤️ 단계별 대사 6개.\n③ 요리 선물: 📮 편지에 요리를 붙임(g = 짧은 요리 id · 별은 gs 칸). 받은 친구 가방에 별 그대로 들어감.",
+   "files": [
+    "proto/house.html (putIn :3442 · takeOut :3447 · dqArr :3322)",
+    "proto/cook.js (openRest·drawRest :276~)",
+    "proto/town-fac.js (우체국 :253 편지 g)",
+    "server/firebase-rules.json (P7: mail g 12자 · gs 칸)"
+   ],
+   "functions": [
+    "putIn · takeOut · dqArr · dqTake · COOKX.openRest · drawRest · 우체국 send(:253)"
+   ],
+   "tests_new": [
+    "cook753.py — ★3 요리 → 냉장고 → 빼기 = ★3 · Rosa 대사 · 선물 편지(가짜 Firebase) 받으면 ★ 그대로"
+   ],
+   "tests_extend": [
+    "cook747 · life539"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 250,
+   "split": "하위 에이전트 1명",
+   "risks": "P4 4-5(편지 자유 쓰기 · /hy/isle/mail)와 같은 곳을 고침 → P4 뒤에 하기"
+  },
+  {
+   "id": "P6-6",
+   "title": "💦 물총 가게 (꾸미기만 · 고르면)",
+   "what": "아레나 메뉴 아래 줄에 「💦 가게」 단추를 더하고 card('shop') 을 엽니다. 꾸미기만 하고 세기·모양은 그대로입니다.\n· 물총 색 8 + ❄️ 겨울 색 2(12~2월에만 · 다음 겨울에 또 나옴)\n· 무늬 4(줄·점·별·물결 · 64×64 텍스처 하나)\n· 물 색 4(TANK·물줄기·SPL)\n· 물보라 3(방울·별·하트 · 색과 크기만)\n· 값 🪙(질문) · 저장 hyeng_proto_arenaset.sk{c,p,w,s,own}\n· 같이 하기에서 내 물총 색을 친구도 봄(PEER 상태에 sk 한 칸)\n· 새 3D 물총 모양은 만들지 않음(지시서)",
+   "files": [
+    "proto/mg-arena.js"
+   ],
+   "functions": [
+    "aRow(:1009) · 단추 처리(:1013) · card(:1024 'shop') · gunModel(:239)·kitMat(색 곱하기) · TANK(:236) · SPL(:397) · 물줄기 그리기 · PEER 보내기"
+   ],
+   "tests_new": [
+    "gunshop753.py — 사기·고르기·저장 · 판 안 모양 색 · 친구 화면에 색 · 그리기 수·조각 수 같음(성능 같음) · 겨울 색 기간"
+   ],
+   "tests_extend": [
+    "arena598 · arena599 · arena730 · arena731 · arena747c · arena750"
+   ],
+   "est_hours": 4,
+   "est_tokens_k": 260,
+   "split": "하위 에이전트 1명 · P3 3-3(아레나 움직임)이 mg-arena.js 를 끝낸 뒤",
+   "risks": "P3 와 같은 파일 · 겨울 한정이 FOMO 가 되지 않게 「다음 겨울에도」라고 적기"
+  },
+  {
+   "id": "P6-7",
+   "title": "🎉 달마다 파티 · 🕰 하루 리듬 (고르면)",
+   "what": "하루 리듬(이미 있음):\n· HOURS open 7 → 8(정할 것 ③ 기본 22~8 · 주말도 같게)\n· CLOSE 에 🍳 Rosa 식당(rest) 더함\n· 타워(22~6)도 맞출지는 질문\n· 오락실·집·산책·낚시는 그대로\n파티:\n· PARTY 표(달 → {k, 이름, 기간, 꾸밈, 행사 단어 6, 가게 목록}) · 먼저 🎄 크리스마스(12월)와 🎍 새해(1월)\n· 광장 꾸밈: 분수 둘레 전구 줄 · 큰 트리(FURN xmastree 있음) · 선물 상자 · 산타 이웃 — instanced 한 덩어리\n· 파티 옷 3·가구 3 = 💎 로 삼(가구점·옷 가게 「🎉 파티」 탭). 끝나도 「지난 파티」에서 계속 살 수 있음\n· 행사 단어 6개(Santa · gift · snow · star · bell · tree): 산타 말풍선 + 🔊 로만. 공부 화면엔 넣지 않음\n· 알림은 HY폰 맨 위 소식 한 줄로만. 매일 뜨는 창 없음\n· 시험·시안용 ?party=xmas",
+   "files": [
+    "proto/isle-day.js (:9 HOURS · :10 CLOSE)",
+    "proto/town-fac.js (계절 꾸밈 옆 파티 꾸밈 · 가게 탭)",
+    "proto/house.html (FURN · PRICE_ADD :1240 · 옷 AV_OPT)",
+    "proto/isle-hud.js (:176 소식 한 줄)"
+   ],
+   "functions": [
+    "DAYR night()·gnCheck · 새 PARTY · partyOn(date) · partyDeco(ctx) · 가게 탭 그리기"
+   ],
+   "tests_new": [
+    "party753.py — ?party=xmas 꾸밈·조각 수 · 파티 가구 💎 사기 · 기간 밖 「지난 파티」 · HY_HOUR=23 가게 닫힘(Rosa 포함) · 7:30 닫힘 · 8:00 열림 · 창이 안 뜸"
+   ],
+   "tests_extend": [
+    "day697 · fix699 · fix700 · nb693(밤 시험)"
+   ],
+   "est_hours": 5,
+   "est_tokens_k": 330,
+   "split": "하위 에이전트 1~2명: ① 하루 리듬 + 가게 탭 ② 광장 꾸밈·산타",
+   "risks": "「매일 뜨는 공지 창」 금지 · 💎 를 쓰는 곳만 만들고 💎 를 주지 않기 · FOMO 없음(지난 파티) · 겨울 눈 꾸밈(isle.js:945)과 겹쳐 조각 수가 늘지 않게"
+  },
+  {
+   "id": "P6-8",
+   "title": "나중 놀이 시안만 (🛴 탈것 · 🔔 과일 종 땡 · ⛳ 미니 골프)",
+   "what": "코드는 쓰지 않고 시안 3장(휴대폰·패드)만 만듭니다. 탈것은 「도심·큰길이 먼저 있어야 의미」라는 메모를 같이 적습니다.",
+   "files": [
+    "(시안만 · 저장소 안 고침)"
+   ],
+   "functions": [
+    "없음"
+   ],
+   "tests_new": [],
+   "tests_extend": [],
+   "est_hours": 1,
+   "est_tokens_k": 60,
+   "split": "시안 담당이 같이",
+   "risks": "없음"
+  },
+  {
+   "id": "P6-T",
+   "title": "P6 마무리 점검",
+   "what": "새 시험을 FAST 에 넣습니다(dart753 · tower753 · block753 · guest753 · pack753 · 고른 것들 · fun753 은 숫자 도구라 FAST 밖).\n· tour738 에 새 화면을 더함\n· mtperf 친구 0·10명 전후 · 카트 장면 fps 전후\n· 「놀이 섬 문 → 들어가기 → 끝 → 섬으로」(mytown-polish 스킬)\n· 화면 8가지\n· sw.js·swhash 에 새 파일\n· 보고서 표(fun753_table)",
+   "files": [
+    "tools/tests/run_all.py (FAST)",
+    "tools/tests/tour738.py",
+    "sw.js · tools/swhash.py"
+   ],
+   "functions": [
+    "FAST += [...]"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "run_all FAST 전부 · tour738 · mtperf"
+   ],
+   "est_hours": 3,
+   "est_tokens_k": 200,
+   "split": "하위 에이전트 1명",
+   "risks": "3D 시험을 같이 돌리면 시간 초과 → HY_HEAVY=1"
+  }
+ ],
+ "mockups": [
+  {
+   "id": "M-P6-1",
+   "title": "🎯 다트 새 던지기 화면",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "공통 틀(확인함): plan/P6/cur_p6.py 를 그대로 씁니다. 지금 화면은 이미 cur/P6/dart_390.png · dart_820.png 에 있음.\n1) HY_REAL3D=1 을 켬\n2) chromium.launch(proxy=죽은 프록시, args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])\n3) new_context(service_workers='block', has_touch, locale ko-KR, timezone Asia/Seoul)\n4) page.route('**/*', fakefb.fake)\n5) goto ORIGIN+'proto/house.html?isle=1' → localStorage 의 hyeng_* 를 지우고 hyeng_proto_code='\"MT753\"' · hyeng_nick='토토' · hyeng_proto_tut={s:99} · hyeng_isle_v5='1' · hyeng_proto_twnight=내일 시각을 넣음 → reload\n6) window.HOUSE && ISLE && MG && renderer.info.render.frame>2 가 될 때까지 기다림(약 20초)\n7) MG.enter('bowl',{}) → 3.5초 → MG.run.menuGo('dart') → 2.5초 → 찍기\n8) 새 화면은 mockkit.inject(pg, html, css) 로 얹음. 아래 「손가락으로…」 말풍선은 .spSay 를 고치거나 덮음\n(mockkit.game() 은 index.html·harness.route 라 My Town 에는 위 틀이 맞음)",
+   "new_desc": "판·점수판은 그대로 둡니다.\n· 오른쪽 가장자리에 세로 「세기 띠」: 흰 막대, 가운데 초록 칸(1라운드 넓게), 위는 「세게 → 위로」, 아래는 「약하게 → 아래로」 작은 글\n· 조준점 둘레 「꾹 고리」: 1.2초까지 초록으로 차고, 넘으면 주황·빨강 + 「손이 떨려요!」\n· 점수판 아래 라운드 목표 칩 「🎯 이번 라운드: 트리플 20 맞히면 +30」\n· 아래 말 「손가락을 위로 튕겨서 던져요 🎯」\n· 꽂힌 순간 판이 살짝 흔들리고 큰 글 「트리플 20! 60점」(한국어) + 꽃가루\n· 오른쪽 위 작은 「v753 최고 186 · 예전 402」\n· 패드는 띠·고리를 1.3배"
+  },
+  {
+   "id": "M-P6-2",
+   "title": "🎳🎯 볼링·다트 메뉴 (다트 9개 · 301 · 새 기록)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "M-P6-1 과 같은 틀로 MG.enter('bowl',{}) → 3.5초 → 찍기. 지금 화면은 cur/P6/bowl_menu_390.png · bowl_menu_820.png. 메뉴 판은 PUI.menu 가 #mgUI 안에 그림 → inject(into='#mgUI', pos='beforeend') 또는 화면 전체 겹으로 얹기",
+   "new_desc": "다트 칸 밑에 작은 단추 두 개 「9개 던지기」 · 「301 맞추기」\n· 다트 칸 글 「최고 186 · 예전 402」\n· 위 통계 줄 「🎯 다트 최고 186 (v753~)」\n· 301 칸을 누르면 「정확히 0 을 만들어요 · 넘치면 그 라운드 무효」 한 줄"
+  },
+  {
+   "id": "M-P6-3",
+   "title": "🗼 타워 고르는 창 · 결과 창 (⭐ 별 3개 · 순위)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6.py 의 HOUSE.towerAsk() → 1.2초 → 찍기. 지금 화면은 cur/P6/tower_ask_390.png · _820.png. 밤(22~6시 KST)에 찍으면 「문 닫음」 창이 뜨므로 hyeng_proto_twnight=내일 시각을 넣어 둠(틀에 있음).\n결과 창: 같은 틀에서 HOUSE.twEnterGo('sky') → TW.on 기다림 → HOUSE.twWin() → 1.5초 → 찍기(#info 창)",
+   "new_desc": "고르는 창의 두 버튼(🟢 쉬움 · 🗼 도전) 아래에 「오늘 ⭐⭐☆」\n· 「🗼 도전: 1~10층 2구간마다 🚩 · 11층부터 10층마다 🏝」 한 줄\n· 오늘 순위 줄: 「🥇 별사탕 8:12 ⭐⭐⭐ · 🥈 콩콩 9:40 ⭐⭐ · 🥉 토토 11:05 ⭐ (떨어짐 4)」\n· 토글 「👻 내 유령과 같이 오르기 켬」\n결과 창: 큰 별 3개(🏔 꼭대기 · ⏱ 12분 안 · 🪂 안 떨어짐)가 하나씩 켜지고, 「숨은 별 12 / 39」 · 「🏅 칭호: 하늘 등반가」. 🪙 줄은 그대로"
+  },
+  {
+   "id": "M-P6-4",
+   "title": "🗼 타워 안 (별 칸 · 👻 유령 · 새 구간 · 꾹 점프)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6.py: HOUSE.twEnterGo('sky') → HOUSE.TW.on 기다림 → 8초(도움말 사라짐) → 찍기. 지금 화면은 cur/P6/tower_in_390.png · _820.png.\n새 구간 자리를 보려면 HOUSE.TW.p.set(x,y,z) 로 몸을 옮기고 HOUSE.twStep(1/90) 을 몇 번 부르거나, 3D 위에 그림 겹으로 얹기",
+   "new_desc": "위 가운데 층 표시 「1 / 40층」 오른쪽에 별 3칸(🏔 ⏱ 🪂 · 빈 칸은 회색)\n· 내 옆 반투명 파란 내 모습 + 머리 위 「👻 오늘 최고」\n· 앞 발판 이름판 「🦘 끝에서 점프」 · 발판 끝 노란 줄\n· 오른쪽 아래 JUMP 단추 둘레 꾹 고리 + 작은 글 「꾹 = 높이」\n· 짧게 점프 구간에는 머리 위 빨간 막대 + 「⛔ 짧게 톡!」"
+  },
+  {
+   "id": "M-P6-5",
+   "title": "🧱 블록 팡 (새 놀이 · 퍼즐 가게)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "게임에 아직 없는 화면입니다. mockkit.page_html(w,h,'p6/block.html') 로 시안 HTML 을 게임 주소 아래에 열어 assets 그림·글꼴을 그대로 씀.\n건물 자리는 plan/P6/cur_p6b.py 처럼 섬에서 hero 를 world [248,139](🍉 과일 가게 문 앞 · MG.SPOT.fruit=[248,4.6,136.5]) 로 옮겨 찍기(HOUSE.hero().g.position.x/z · dirty=true · 2.2초)",
+   "new_desc": "게임 화면:\n· 위에 점수 3,240 · 「콤보 3!」\n· 가운데 8×8 밝은 나무 판(파스텔 블록)\n· 아래 조각 3개(하나를 끄는 중 · 놓일 곳 미리 보기 흐리게)\n· 오른쪽 위 「📅 오늘의 판 · 지금 4등」\n메뉴: 「퍼즐 가게」 제목 · 칸 2개(🍉 과일 합치기 · 🧱 블록 팡)\n· 블록 팡 칸 안 「오늘의 판 / 자유 판」\n· 순위 탭(오늘 · 이번 주 · 이번 달): 🥇 토토 3,240 · 🥈 별사탕 2,980 · 🥉 콩콩 2,410 · 몽글 1,950\n· 「🧩 친구랑 대결」 시안 1장(코드 X)"
+  },
+  {
+   "id": "M-P6-6",
+   "title": "🏎 꼬마 카트 (경기 화면 · 메뉴 · 카트장 문)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "게임에 없는 화면입니다. 바탕은 plan/P6/kart_blank.html 을 page 로 열어 찍습니다. 3D 빈 트랙이고 kart_fps.py 의 route 방식(ORIGIN+'__p6/kart_blank.html' · three.min.js 는 저장소 것)을 씀. viewport 390x844/820x1180 · ?pr=1.5. 그 위에 inject 로 화면 겹을 얹음.\n카트장 문은 cur_p6b.py 로 hero 를 world [264,152] 근처(놀이 섬 동쪽 · 후보 자리)로 옮겨 찍고 건물 그림을 얹기. 지금 놀이 섬 사진은 cur/P6/isle_park_390.png",
+   "new_desc": "경기:\n· 왼쪽 위 「2/3 바퀴」 · 오른쪽 위 「3등」 + 작은 줄(토토 · 별사탕 · 콩콩 · 🤖 Tom · 🤖 Lily · 🤖 Sam)\n· 왼쪽 아래 큰 ◀ · 오른쪽 아래 큰 ▶(엄지)\n· 가운데 아래 드리프트 불꽃 게이지(파랑 → 주황) 「꾹 = 미끄러지기 → 놓으면 부스트!」\n· 위 가운데 아이템 칸 💧 물풍선 「눌러서 던지기」\n메뉴: 트랙 카드 3장(🏖 바닷가 · 🌸 꽃길 · 🍭 구름) · 「혼자(봇 3) / 친구랑(최대 6명)」 · 「최고 바퀴 0:41.2」\n섬: 놀이 섬 동쪽에 「🏎 카트장」 문(네온 판)"
+  },
+  {
+   "id": "M-P6-7",
+   "title": "🐾 단어 손님 n/40 · 그림 카드 손님",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6b.py(확인함): PREP 에서 hyeng_study_v1 = {srs:{cat:[4,t+5],dog:[3,t+3],rabbit:[5,t+9],panda:[3,t+2],horse:[4,t+6]}, sd:{fox:t, deer:t}}(t = 오늘 날 번호)를 넣고 reload → 섬.\nhero 를 world [140,143](광장 분수 앞)으로 옮김 → 찍기(cur/P6/isle_plaza_*.png · deer ✨ 손님 보임).\n#ihMenu 클릭 → [data-m=\"guest\"] 클릭 → 책(cur/P6/guest_book_*.png · 「단어 손님 5 / 17」). GUEST.openBook() 으로 바로 열어도 됨",
+   "new_desc": "책 제목 「단어 손님 5 / 40」 · 진행 막대 · 칸 40개(그중 23칸은 모형 없는 동물)\n· 열린 칸 예: 🦒 giraffe 기린 · 🐬 dolphin 돌고래 — 그림 카드 테두리(점선) + 「그림 카드 손님」 작은 글\n· 광장 사진: 분수 옆에 서 있는 둥근 그림 판 손님(🐧 penguin 이름표 영어) + 말풍선 「Penguins can't fly, but they swim! 🔊」\n· 내 집 앞 땅에 손님 2마리"
+  },
+  {
+   "id": "M-P6-8",
+   "title": "🤝 다 같이 채우기 꾸러미 · 다리 · 새 구역",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6b.py(확인함): 섬에서 hero 를 world [116,46](🌫 안개 섬 부서진 다리 앞 · 광산 섬 서쪽 끝)으로 옮김 → 2.2초 → 찍기. 지금 화면은 cur/P6/isle_fogbridge_*.png.\n남동 자리는 [243,162](cur/P6/isle_free2_*.png · 마을 공사 free2 = ISLE.SPOT.free_free2 [243,1.6,168]).\n꾸러미 창은 inject 로 화면 겹",
+   "new_desc": "다리 앞에 나무 상자 + 팻말 「🤝 다 같이 채우기 — 🌫 안개 섬 다리」\n꾸러미 창(아래에서 올라오는 판):\n· 🍎 apple 18/30 · 🐟 carp 7/20 · ⛓ iron 10/10 ✓\n· 단추 「🎒 내 가방에서 넣기」 · 넣은 친구 「토토 5 · 콩콩 3 · 젤리 2」\n· 「다 차면 다리가 놓여요 — 보석은 없어요, 이름이 다리에 남아요 ❤️」\n두 번째 장: 다리가 놓이고 안개가 걷힌 섬 + 「🐾 동물 숲이 열렸어요!」(나무 사이 동물 손님들)"
+  },
+  {
+   "id": "M-P6-9",
+   "title": "💦 물총 가게 (아레나 메뉴 안)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6b.py(확인함): MG.enter('arena',{}) → 4초 → 찍기(cur/P6/arena_menu_*.png · 아래 줄 ⚙ 설정 · 🔫 무기 · 🏆 기록 · 🏝 섬으로). 가게 카드는 inject 로 얹고, 무기 카드 모양은 .aRow [data-c=\"wp\"] 를 눌러 본뜨기",
+   "new_desc": "아래 줄에 「💦 가게」 단추를 더함(5개 · 좁으면 글 작게)\n가게 카드:\n· 위에 지금 물총 미리 보기(천천히 돎 · 물방울 색)\n· 탭 「색 · 무늬 · 물 색 · 물보라」\n· 색 동그라미 8 + ❄️ 겨울 색 2 「겨울에만 · 다음 겨울에도 와요」\n· 값 🪙 60\n· 아래 「꾸미기만 · 세기는 같아요」"
+  },
+  {
+   "id": "M-P6-10",
+   "title": "🎉 파티 광장 · 🌙 밤 가게",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "plan/P6/cur_p6b.py 의 URL 에 '&season=winter' 를 더해(ORIGIN+'proto/house.html?isle=1&season=winter') 겨울 섬으로 켬 → hero world [140,143] → 찍기.\n밤은 켜기 전 add_init_script 로 window.HY_HOUR=23 → 가게 거리 hero world [140,124](도심 가게 거리 · 북쪽) → 찍기.\nHY폰은 #ihMenu 클릭(cur/P6/hyphone_*.png)",
+   "new_desc": "광장:\n· 분수 둘레 전구 줄 · 큰 트리 · 선물 상자 더미\n· 산타 이웃 말풍선 「Merry Christmas! 🔊」\n· HY폰 맨 위 소식 한 줄 「🎄 크리스마스 파티 12/18~12/31 · 광장에 와 봐요」(창은 안 뜸)\n가게:\n· 가구점·옷 가게에 「🎉 파티」 탭(🎅 산타 모자 💎40 · 🧣 목도리 💎30 · 🎄 트리 💎60) · 「지난 파티」 탭\n밤 장면:\n· 가게 문 위 🌙 「밤 10시 ~ 아침 8시 쉬어요」 · 이웃 머리 위 💤 · Rosa 식당도 🌙"
+  },
+  {
+   "id": "M-P6-11",
+   "title": "나중 놀이 시안 (🛴 탈것 · 🔔 과일 종 땡 · ⛳ 미니 골프)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "게임에 없는 화면입니다. mockkit.page_html 로 시안 HTML 3개. 탈것 바탕은 cur_p6b.py 로 hero 를 큰길(world [170,140] · 동쪽 큰길 east)에 두고 찍은 섬 사진",
+   "new_desc": "🛴: 큰길 위 킥보드를 탄 토토 · 「🛴 타기/내리기」 상황 단추 · 「큰길에서만 빨라요」\n🔔: 과일 카드 뒤집기(같은 과일 5개가 보이면 종 땡) · 친구 4명 자리(별사탕 · 콩콩 · 몽글 · 뭉치)\n⛳: 놀이 섬 미니 골프 1홀 · 끌어서 세기 · 「3타 만에 홀인!」"
+  },
+  {
+   "id": "M-P6-12",
+   "title": "수수한 놀이 후보 5개 바뀐 점 (볼링 · 4줄 팡 · 광산 · 그림 맞히기 · 텃밭)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "cur_p6.py 틀로:\n· 볼링: MG.enter('bowl',{}) → MG.run.menuGo('bowl') → 3초\n· 4줄 팡: MG.enter('c4',{}) → 3초\n· 그림 맞히기: MG.enter('draw',{}) → 3초\n· 광산: 섬에서 HOUSE.go('mine') → 3초(광산 안 · 캐는 곳은 HOUSE.hero 위치 옮겨 맞춤)\n· 텃밭: ISLE.goField() 또는 hero 를 텃밭 섬 world [44,151](spots.farm [-96,11] + 140)으로 옮김\n각 지금 화면 위에 바뀐 점 한 겹(표를 본 뒤 정한 4개만 쓰지만, 미리 5개를 만들어 허락을 받아 두면 멈춤이 줄어듦)",
+   "new_desc": "볼링: 레인 끝 기름 줄 + 「휘는 공」 화살표 · 세기 띠\n4줄 팡: 「🧩 오늘의 퍼즐: 3수 안에 이겨요」 · 🛡 막기 돌 1개\n광산: 금 간 곳 반짝 → 「딱 맞춰 톡! 2개」 리듬 고리\n그림 맞히기: 「🤖 봇이 그려요 — 맞혀 봐요」\n텃밭: 물뿌리개 타이밍 고리 · 🐛 벌레 3마리 톡톡"
+  }
+ ],
+ "measurements": [
+  {
+   "what": "🎯 다트 지금 (지시서 숫자 확인)",
+   "how": "mg-sport.js wob()·scoreAt 을 그대로 옮긴 계산 20만 번(아무 때나 = 시간 무작위) · plan/P6/dart_now.py → dart_now.txt",
+   "result": "흔들림 최대 반지름 0.123(12.3%) · 가운데+아무 때나 BULL 이상 80.5% · 불스아이 9.9% · 한 개 평균 24.7점(9개 약 222점) · T20 노리고 아무 때나 = 평균 28.7 · 흔들림이 가장 작을 때(2초 안) 떼는 봇 = 한 개 44.7점(9개 402점) → 지시서 81%·10% 와 맞음"
+  },
+  {
+   "what": "🎯 다트 새 규칙 상수 맞추기 (모의)",
+   "how": "plan/P6/dart_new_sim.py(봇 4종 × 2만 판) · dart_coins.py(🪙 평균 맞추기 · 섞음 = 가운데+아무 때나 70% + 잘하는 30%)",
+   "result": "A0 [.10, .125, .15] · 1.2초부터 ×(1+0.9t) · 최대 2.4 · 무작위 σ .03 · 세기 띠 ±.16/.11/.07 · KP .55일 때: 가운데+아무 때나 BULL 이상 26.4% · 잘하는 봇 314.7점 ÷ 대충(아무 데나) 108.2 = 2.91배 · 가운데+아무 때나(140.0) 대비 2.25배 · 유치부(떨림·힘 반) 가운데+아무 때나 BULL 61.9% · 🪙 문턱 200/100/60 → 🪙 평균 7.51 = 지금(300/180/90) 7.51"
+  },
+  {
+   "what": "🗼 타워 점프 (지시서 숫자 확인)",
+   "how": "twStep 과 같은 순서(속도 먼저 · 1/90초)로 계산 · plan/P6/tower_jump.py → tower_jump.txt",
+   "result": "평지 점프 높이 1.61(식으로는 1.66) · 공중 0.71초 · 멀리 3.13칸 · 코요테 0.13초 = 0.57칸 더 · 단차 +1.0/1.3/1.5 에 내려앉으면 멀리 2.54/2.25/2.00칸 · 짧게 점프(처음 속도 7.21) = 높이 0.96 · 멀리 2.40칸 · 벽 점프 높이 2.03 · 지금 gaps 구간 간격 약 1.1~1.25칸"
+  },
+  {
+   "what": "🏎 카트 빈 트랙 fps (옛 아이패드 흉내)",
+   "how": "plan/P6/kart_blank.html(진짜 three r128 · 땅 · 길 리본 · 연석 · 벽 · 나무/타이어 instanced 200 · 🎁 8 · 카트 6 × 8조각 = 그리기 60 · 삼각형 18,422) · kart_fps.py: 768×1024 dsf2 · 사파리15 UA · 코어4 · CPU 4배 느리게 · swiftshader · 죽은 프록시 · 8~10초 rAF 간격 · 결과 kart_summary.json · 사진 kart_blank_old.png",
+   "result": "안티에일리어싱 켜고 픽셀 비율 1 = 16.9fps(한가할 때) / 18.6fps(다른 일과 같이) · 안티에일리어싱 끔 25.2 · 꾸밈 뺌 19.2 · 땅+길만 22.5 · 픽셀 비율 0.75 = 30.7 · CPU 느리게 안 함 = 27.8 · JS 한 프레임 3.45ms(4배 느리게) / 0.54ms(그대로) · 패드 흉내 820×1180 픽셀 비율 1.5 = 9.5 → 30fps 안 나옴(그림을 CPU 로 그리는 swiftshader 가 막힘)"
+  },
+  {
+   "what": "같은 흉내에서 지금 게임 (카트를 견줄 기준)",
+   "how": "plan/P6/ref_fps.py: 진짜 3D · 가짜 Firebase · 같은 옛 아이패드 흉내 · 섬에서 걷기 8초 · MG.enter('grid') · MG.enter('arena') 각 8초",
+   "result": "켜기 127초 · My Town 섬 7.3fps(그리기 107 · 삼각형 19만) · 🟦 발판 게임 9.0fps(그리기 76 · 삼각형 3.5만) · 💦 물총 아레나 메뉴 10.0fps → 카트 빈 트랙(17~19)이 지금 놀이의 약 2배"
+  },
+  {
+   "what": "지금 화면 가는 길 확인 (시안 담당용)",
+   "how": "plan/P6/cur_p6.py · cur_p6b.py(진짜 3D · 가짜 Firebase · 죽은 프록시)를 390×844 · 820×1180 으로 한 번씩",
+   "result": "22장 찍힘(오류 0) → cur/P6/: bowl_menu · dart · tower_ask · tower_in · isle_plaza · isle_park · isle_free2 · isle_fogbridge · hyphone · guest_book · arena_menu (_390 · _820). 한 번에 27~50초 · 단어 손님 준비 뒤 GUEST.count()=5 · 손님 4마리 · 자리 확인: free1 [55,218] · free2 [243,168] · free3 [127,40] · bowl [236,150.5] · fruit [248,136.5]"
+  }
+ ],
+ "questions": [
+  {
+   "q": "⚠️ 꼬마 카트: 옛 아이패드 흉내에서 빈 트랙이 17~19fps(30 안 됨)입니다. 그래도 만들까요?",
+   "default": "만듭니다. 다만 옛 기기는 픽셀 비율 0.8 · 그리기 25개 아래 · 테두리 끔으로 하고, 학원 옛 아이패드에서 사람이 한 번 켜 볼 때까지 오락실 카트장 문에 「🧪 시험 중」을 붙입니다. 「안 됨」이면 P6-2 를 빼고 그 시간은 블록 팡·고치기에 씁니다",
+   "why": "지시서가 「안 되면 계획에서 멈추고 말해」라고 함. 다만 같은 흉내에서 지금 섬은 7fps, 오락실은 9~10fps 라서 카트가 2배 가벼움 → 흉내 숫자만으로는 실제 기기를 알 수 없음"
+  },
+  {
+   "q": "② My Town 늘리기는 무엇을 이번에 할까요? (단어 손님은 v694 에 17마리로 이미 있고, 🚧 빈 자리 3곳은 🏗 마을 공사 자리입니다)",
+   "default": "★ 네 개 — 🧱 블록 팡 · 🏎 꼬마 카트(위 답에 따라) · 🐾 단어 손님 17→40 · 🤝 다 같이 채우기(다리 놓기). 요리·물총 가게·파티는 다음",
+   "why": "P6 전체가 약 74시간이라, 고르는 만큼 시간이 크게 달라짐"
+  },
+  {
+   "q": "⑨ 다트·타워 최고 기록은 새로 시작할까요?",
+   "default": "「v753 부터」 새 기록판(다트 dt3·d301 · 타워 hyeng_proto_tw3) · 예전 기록은 지우지 않고 「예전 N」으로 같이 보여 줌",
+   "why": "규칙이 바뀌어 점수 크기가 달라짐(다트 평균 약 275 → 190)"
+  },
+  {
+   "q": "⑩ 재 보고 수수한 놀이가 많으면 어디까지 고칠까요?",
+   "default": "실력 지표가 가장 낮은 4개 + 다트 · 타워. 후보 5개(볼링 · 4줄 팡 · 광산 · 그림 맞히기 · 텃밭) 시안(M-P6-12)을 미리 보여 드리고 허락을 받아 둠",
+   "why": "표가 나와야 정해지는데, 시안에 없는 큰 화면 변경은 멈춤 조건이라서"
+  },
+  {
+   "q": "타워 모드: 지금 고르는 창에는 🟢 쉬움(kid 30층) · 🗼 도전(sky 40층) 둘뿐입니다. 지시서의 「보통·어려움」은 어떻게 할까요?",
+   "default": "버튼은 둘 그대로. 🗼 도전 1~10층 = 보통 규칙(2구간마다 🚩) · 11~40층 = 어려움 규칙(10층마다 🏝 땅) · 쉬움(kid)은 손대지 않음",
+   "why": "easy(10층)·hard(30층)는 코드에만 있음. 버튼을 4개로 늘리면 화면이 바뀌어 시안이 더 필요함"
+  },
+  {
+   "q": "타워 「💎 첫 꼭대기 보상 15/12/6/4」는 지금 코드에서 🪙(×5 = 75/60/30/20)로 줍니다. 그대로 둘까요?",
+   "default": "그대로(🪙) · 숫자도 그대로",
+   "why": "지시서에는 💎 로 적혀 있지만 v559 부터 🪙. 💎 로 바꾸면 「보석을 많이 주는 새 보상」에 걸림"
+  },
+  {
+   "q": "다 같이 채우기: 🚧 빈 자리 3곳은 이미 🏗 마을 공사(🪙 보태기 · 수영장·관람차·성 놀이터)입니다. 꾸러미는 어디에 둘까요? 첫 새 구역은?",
+   "default": "마을 공사는 그대로. 꾸러미는 다리 앞 3곳(북서 = 🌫 안개 섬 부서진 다리 · 남동 = 놀이 섬 남쪽 → 🏝 비밀 섬 · 남서 = 버섯·꽃 섬 남쪽 → 작은 새 섬) · 첫 새 구역 = 🌫 안개 섬 「🐾 동물 숲」(단어 손님이 모여 사는 산책 숲)",
+   "why": "같은 자리를 두 놀이가 같이 쓰면 섞임 · 안개 섬은 부서진 다리가 이미 보여서 「다리를 놓는다」가 자연스러움"
+  },
+  {
+   "q": "③ 하루 리듬(이미 있음 · 지금 22~7시): 몇 시까지 닫을까요? 주말은? 🍳 Rosa 식당·🗼 타워(지금 22~6시)도 맞출까요?",
+   "default": "22~8시 · 주말도 같게 · Rosa 식당도 닫음 · 타워는 22~6 그대로(놀이라서) · 오락실·집·산책·낚시는 열림",
+   "why": "지시서 기본은 22~8시, 지금 코드는 22~7시이고 Rosa 식당은 닫는 목록에서 빠져 있음"
+  },
+  {
+   "q": "P6-0a 표에 실제 기록(시트 「모드 사용」 · 오락실 판 수 · 한 번 하고 안 하는 놀이)을 읽어도 될까요?",
+   "default": "읽지 않음 — 봇 표만 만들고 「실제 기록은 허락 뒤」라고 적음",
+   "why": "지시서: 「읽기는 나에게 허락받고」"
+  },
+  {
+   "q": "다트 「친구랑 같은 판」도 이번에 넣을까요?",
+   "default": "이번엔 혼자 9개 + 301 + 라운드 목표까지 · 친구 판은 다음",
+   "why": "같이 하기 방(MG.room) 연결은 따로 시험이 필요해 시간이 2시간쯤 더 듦"
+  },
+  {
+   "q": "🧱 블록 팡은 어디에 둘까요?",
+   "default": "🍉 과일 가게 건물을 같이 써서 「퍼즐 가게」 메뉴에 🍉·🧱 두 칸(볼링·다트처럼) — 새 3D 건물은 짓지 않음",
+   "why": "옛 아이패드가 가볍고 놀이 섬 빈자리를 아낌"
+  },
+  {
+   "q": "🎉 파티(고르면): 기간 · 값 · 행사 단어를 어떻게 할까요?",
+   "default": "크리스마스 12/18~12/31 · 파티 옷 3 · 가구 3을 💎 30~60 · 행사 단어 6개(Santa · gift · snow · star · bell · tree)는 광장 산타 말로만(공부 화면 X) · 끝나도 「지난 파티」에서 살 수 있음",
+   "why": "「놓치면 손해 없음」과 「매일 뜨는 창 없음」을 지키면서 💎 를 쓰는 곳을 만들려고"
+  },
+  {
+   "q": "💦 물총 가게(고르면) 값은 🪙 일까요 💎 일까요?",
+   "default": "🪙(색 60 · 무늬 90 · 물 색 60 · 물보라 120)",
+   "why": "꾸미기만 하는 것이라 아이들이 매일 버는 🪙 로"
+  },
+  {
+   "q": "다트에 원래 있던 영어 숫자 말(「triple twenty!」 읽어 주기 · 큰 영어 글)은 그대로 둘까요?",
+   "default": "그대로 둠 — 새로 더하는 글(라운드 목표 · 301)은 한국어만",
+   "why": "「오락실 게임 속 영어 넣지 마」 원칙과 예전 기능(v638 「숫자 영어 말하기 연습」)이 부딪힘"
+  }
+ ],
+ "rule_risks": [
+  "오락실 게임 속 영어: 다트에는 영어 숫자 말·큰 영어 글이 이미 있음(mg-sport.js:398·404). 새 글(다트 목표·301 · 블록 팡 · 카트 「2/3 바퀴」)은 한국어만. 단어 손님·동물 숲 이름표의 영어는 오락실이 아니라 마을이라 괜찮음",
+  "운·뽑기: 카트 🎁 아이템과 블록 팡 조각 순서는 판 안의 무작위일 뿐 보상이 아님. 「오늘의 판」은 모두 같은 순서. 상자 열기·뽑기 화면은 만들지 않음",
+  "보석을 많이 주는 새 보상 금지: 타워 별 3개 · 블록 팡/카트 순위 · 다 같이 채우기는 칭호·하트·이름·사진만. 💎 는 파티 옷·가구를 「쓰는 곳」만. 타워 첫 꼭대기는 🪙 그대로",
+  "매일 뜨는 공지 창 금지: 파티 알림은 HY폰 맨 위 소식 한 줄(isle-hud.js:176 방식)과 광장 꾸밈만",
+  "FOMO 없음: 겨울 물총 색은 다음 겨울에 또 나오고, 파티 가구는 「지난 파티」 탭에서 계속 살 수 있음",
+  "「생일」 글자를 쓰지 않음(새 화면에 없음)",
+  "사파리 15: 새 CSS 에 :has()·color-mix() 를 쓰지 않음. JS 에 structuredClone·(?<=)·Array.at 을 쓰지 않음. canvas roundRect 는 사파리 16부터라 if(g.roundRect) 로 막고 대신 그림. 끌기는 pointer 이벤트",
+  "진짜 서버 금지: 순위·꾸러미·카트 같이 하기 시험은 fakefb / fake_acct_srv 만. 이번 측정에서 크롬이 android.clients.google.com 으로 한 번 나가려다 에이전트 프록시에서 막힘(페이지 요청 아님)",
+  "옛 아이패드 무게: 카트(큰 경고) · 새 구역(동물 숲) 장면 · 단어 손님 40(한 번에 4마리 그대로) · 유령(조각 1~2개) → mtperf 전후 숫자, 효과 없으면 빼기",
+  "Firebase 무료(동시 100 · 하루 360MB): 카트 같이 6명(계속 받기 1줄/방) · 블록 팡 순위(오를 때만 쓰기 · 메뉴 열 때만 읽기) · 꾸러미(30초 묶어 읽기) → 구현 때 부하를 계산하고 70% 넘으면 말하기",
+  "계정 기록 크기: 유령 길은 기기 칸(acct-sync.js:16 DEV 에 twghost · audit_c_pack_device_keys DEVKEY 같이). 그 밖 새 칸은 작게",
+  "하트 안 줄어듦 · 🪙 하루 3판 그대로(MG.DAY_PAY 3 · 새 놀이도 MG.finish 를 거침)",
+  "유치부 kid 타워를 어렵게 하지 않음: TW_GENTLE·TW_EASY 그대로 · kid 는 점프를 자르지 않음 · 봇 수치가 v752 보다 어려우면 안 됨",
+  "서버 규칙: /hy/isle/pack 새 칸 · 편지 선물(g 12자 · gs) · bp*/kt* 순위 검사를 P7 7-1 목록에 넣음. 안 올리면 조용히 401",
+  "git: 계획 단계라 저장소를 고치지 않음(지켰음 · 만든 파일은 모두 scratchpad/b753/plan/P6 와 cur/P6 안)"
+ ],
+ "notes_for_lead": "■■ 멈추고 말할 것: 🏎 꼬마 카트 fps ■■\n지시서대로 「만들기 전에 옛 아이패드 흉내로 빈 트랙 fps」를 지금 쟀습니다. 30fps 근처가 나오지 않았습니다.\n- 빈 트랙은 그리기 60 · 삼각형 1.8만입니다. 흉내 조건은 mtperf 방식(768×1024 · 사파리15 UA · 코어4 · CPU 4배 느리게 · swiftshader · 진짜 three r128 · 죽은 프록시)입니다.\n- 안티에일리어싱 켬 = 16.9 / 18.6fps · 끔 = 25.2 · 픽셀 비율 0.75 = 30.7 · CPU 를 느리게 안 함 = 27.8 · JS 는 한 프레임 3.45ms(4배 느리게).\n- 다만 이 흉내는 그림을 CPU(swiftshader)로 그려서 실제 GPU 와 다릅니다. 같은 흉내에서 지금 My Town 섬은 7.3fps, 🟦 발판은 9.0, 💦 아레나는 10.0 입니다. 즉 카트 빈 트랙이 지금 놀이보다 약 2배 가볍습니다.\n- house 그리기 판은 antialias:true 로 만들어져서 게임마다 끌 수 없습니다. 픽셀 비율을 낮추는 것만 됩니다.\n→ 사용자에게 questions 첫 줄(계속 만들지)을 꼭 물어보세요. 기본안은 「만듦 + 옛 기기 가볍게 + 🧪 시험 중 표시 + 학원 옛 아이패드 사람 확인」입니다.\n파일: plan/P6/kart_blank.html · kart_fps.py · ref_fps.py · kart_summary.json · kart_blank_old.png\n\n■ 지시서와 지금 코드가 다른 곳 (계획에 반영함)\n- 🐾 단어 손님은 v694 에 이미 있습니다(isle-guest.js · 17마리 · 광장). 6-3 은 「17→40 늘리기 + 마당 + 그림 카드」입니다.\n- 🕰 하루 리듬도 이미 있습니다(isle-day.js:9 · 22~7시 · Rosa 식당 빠짐). 6-7 하루 리듬은 숫자를 하나 바꾸는 수준입니다.\n- 🚧 빈 자리 3곳은 🏗 마을 공사(🪙 · /hy/isle/build)가 쓰고 있습니다. 꾸러미는 다리 앞 자리로 따로 두자고 제안합니다.\n- 타워 고르는 창은 2개(쉬움 · 도전)뿐이고, 꼭대기 보상은 💎 가 아니라 🪙 입니다. 「체크포인트 구간마다」라는 지시서 문장은 시험 봇(TW.bot) 규칙이고, 실제 도전 모드에는 체크포인트가 없습니다(20층 땅 하나).\n- 지시서 숫자(다트 81% · 10% · 타워 1.66 · 0.72초 · 3.1칸)는 모두 코드로 맞음을 확인했습니다(1.66 은 식으로 계산한 값, 게임 계산은 1.61).\n\n■ 다른 단계와 겹침 · 순서\n- P0-4(mg-*.js 들어갈 때 받기) 뒤에 새 mg-block.js · mg-kart.js 를 그 로더 목록과 sw/swhash 에 넣으세요.\n- P3 3-3(아레나·발판 움직임)이 mg-arena.js 를 끝낸 뒤 물총 가게를 하세요(같은 파일).\n- P4 4-4/4-5(스티커 · 편지 · /hy/isle/mail)와 요리 선물이 겹칩니다. 요리 선물은 P4 뒤에 하세요.\n- P7 7-1 규칙 목록에 넣을 것: /hy/isle/pack/<nw|se|sw>/<코드> · 편지 선물(g 12자 → 「eel rice bowl」 13자라 짧은 id 로) · bp*/kt* 순위 값 검사. 7-3 보안 표에는 /hy/day/$d 누구나 쓰기에 새 순위 칸이 생긴다고 적으세요.\n- 시험 손잡이 MG.sim(mg-core.js:164)과 TW.sim(house.html 타워)은 0-a 에서 먼저 넣어야 다른 담당이 씁니다.\n\n■ 시간·토큰(하위 에이전트 합 · 벽시계 · 시험 포함)\n- 0-a 8h/650k · 0-b 4h/260k · 0-c 7h/480k · 0-d 8h/560k · 6-1 6h/380k · 6-2 14h/950k · 6-3 3h/200k · 6-4 7h/450k · 6-5 4h/250k · 6-6 4h/260k · 6-7 5h/330k · 6-8 1h/60k · 마무리 3h/200k\n- 모두 하면 약 74h · 500만 토큰입니다. 기본(★4 · 요리·물총·파티 빼기)이면 약 61h · 420만 토큰입니다.\n- 둘씩 같이 돌려도 30h 넘게 걸립니다. house.html(748KB · 4,933줄 · 줄이 아주 긺)은 읽을 때 줄 범위를 꼭 정하세요.\n\n■ 시안 담당에게\n- My Town 화면은 mockkit.game()(index.html · harness.route)이 아니라 plan/P6/cur_p6.py · cur_p6b.py 틀(가짜 Firebase · 진짜 3D · 죽은 프록시 · localStorage 준비)을 쓰세요. 390·820 모두 확인했습니다.\n- 지금 화면 22장이 이미 cur/P6/ 에 있습니다. 밤에 찍을 때는 hyeng_proto_twnight 를 넣으면 타워가 열립니다(틀에 있음).\n\n■ 하네스 메모\n- 측정 중 크롬이 android.clients.google.com 으로 한 번 나가려다 에이전트 프록시에서 403 으로 막혔습니다(크롬 자체 요청 · 게임 요청 아님).\n- 시험 런처 args 에 --disable-component-update --disable-background-networking 을 더하면 조용해집니다(제안 · 저장소는 안 고침).\n\n■ 만든 파일(모두 scratchpad/b753 안)\n- plan/P6: dart_now.py/.txt · dart_new_sim.py/.json · dart_coins.py/.json · tower_jump.py/.txt · kart_blank.html · kart_fps.py · kart_fps_*.json · kart_summary.json · ref_fps.py · ref_fps_cpu4.json · ref_*_old.png · cur_p6.py · cur_p6b.py · cur_check*.png\n- cur/P6: 22장"
+}

@@ -1,0 +1,23 @@
+{
+ "tag": "base2",
+ "xq": "",
+ "rate": 4.0,
+ "nf": 10,
+ "firstFrameS": 2.8,
+ "bootScriptS": 1.31,
+ "bootHeapMB": 22.1,
+ "lv": [
+  2,
+  1,
+  false,
+  false
+ ],
+ "vln": {
+  "on": true,
+  "path": "/hy/day/i520261210"
+ },
+ "res": {
+  "jsKB": 2110,
+  "jsN": 32
+ }
+}

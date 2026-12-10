@@ -1,0 +1,604 @@
+{
+  "rules": {
+    "raids": {
+      "$room": {
+        ".read": "$room.matches(/^[0-9]{4}$/)",
+        ".write": "$room.matches(/^[0-9]{4}$/)",
+        "p": {
+          "$pid": {
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 10"
+          }
+        },
+        "ev": {
+          "$e": {
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 40"
+          }
+        },
+        "$other": {
+          ".validate": "$other.matches(/^(cfg|st|sh)$/)"
+        }
+      }
+    },
+    "battle": {
+      "$room": {
+        ".read": "$room.matches(/^[0-9]{4}$/)",
+        ".write": "$room.matches(/^[0-9]{4}$/)",
+        "p": {
+          "$pid": {
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 10"
+          }
+        },
+        "$other": {
+          ".validate": "$other.matches(/^(cfg|st|fx)$/)"
+        }
+      }
+    },
+    "hy": {
+      ".read": true,
+      "roster": {
+        ".write": true
+      },
+      "boss": {
+        ".write": true
+      },
+      "dmg": {
+        "$b": {
+          "$k": {
+            ".write": true,
+            ".validate": "!newData.child('d').exists() || (newData.child('d').isNumber() && newData.child('d').val() >= 0 && newData.child('d').val() <= 100000)"
+          }
+        }
+      },
+      "exam": {
+        "open": {
+          "$id": {
+            ".write": true
+          }
+        },
+        "hist": {
+          "$id": {
+            ".write": true
+          }
+        },
+        "res": {
+          "$id": {
+            "$k": {
+              ".write": "!data.child('sc').exists() || !newData.exists()",
+              ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 10 && (!newData.child('sc').exists() || (newData.child('sc').isNumber() && newData.child('sc').val() >= 0 && newData.child('sc').val() <= 100))"
+            }
+          }
+        }
+      },
+      "hw": {
+        "cur": {
+          ".write": true
+        },
+        "res": {
+          "$id": {
+            "$k": {
+              ".write": true,
+              ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 10"
+            }
+          }
+        }
+      },
+      "day": {
+        "$d": {
+          "$k": {
+            ".write": true,
+            ".validate": "(!$d.beginsWith('vc') || (newData.child('c').isString() && newData.child('c').val().matches(/^[A-Z2-9]{5}$/) && newData.child('n').isString() && newData.child('n').val().length <= 12 && !newData.child('n').val().matches(/(선생님|관리자|운영자)/) && newData.child('m').isString() && newData.child('m').val().length <= 40 && newData.child('at').isNumber())) && (!$d.matches(/^(bp|kt[1-3])[DWMA]/) || ($k.matches(/^[A-Z2-9]{5}$/) && newData.hasChildren(['n','s','at']) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999999 && newData.child('at').isNumber()))",
+            "$f": {
+              ".validate": "!$d.beginsWith('vc') || ($f.matches(/^(c|n|m|at|b)$/)) || ($f == 'r' && newData.isString() && newData.val().length <= 40)"
+            }
+          }
+        }
+      },
+      "cheer": {
+        "$to": {
+          "$d": {
+            "$id": {
+              ".write": "!data.exists()",
+              ".validate": "newData.child('e').isString() && newData.child('e').val().length <= 4 && newData.child('f').isString() && newData.child('f').val().length <= 10 && newData.child('at').isNumber()"
+            }
+          }
+        }
+      },
+      "life": {
+        "h": {
+          ".indexOn": [
+            "t",
+            "at"
+          ],
+          "$c": {
+            ".write": true,
+            ".validate": "$c.matches(/^[A-Z2-9]{5}$/) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('t').isString() && newData.child('t').val().length <= 20 && newData.child('at').isNumber() && (!newData.child('p').exists() || newData.child('p').hasChildren()) && (!newData.child('g').exists() || (newData.child('g').isString() && newData.child('g').val().matches(/^[0-9]{4}$/)))"
+          }
+        },
+        "req": {
+          "$to": {
+            "$f": {
+              ".write": true,
+              ".validate": "$f.matches(/^[A-Z2-9]{5}$/) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('at').isNumber()"
+            }
+          }
+        },
+        "fr": {
+          "$c": {
+            "$f": {
+              ".write": true,
+              ".validate": "$f.matches(/^[A-Z2-9]{5}$/) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('at').isNumber()"
+            }
+          }
+        },
+        "lk": {
+          "$c": {
+            "$f": {
+              ".write": true,
+              ".validate": "$f.matches(/^[A-Z2-9]{5}$/) && newData.isString() && newData.val().length == 10"
+            }
+          }
+        },
+        "gb": {
+          "$c": {
+            "$id": {
+              ".write": "!data.exists()",
+              ".validate": "newData.child('e').isString() && newData.child('e').val().length <= 4 && newData.child('f').isString() && newData.child('f').val().length == 5 && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('at').isNumber()"
+            }
+          }
+        },
+        "tag": {
+          "$n": {
+            ".write": "!data.exists()",
+            ".validate": "$n.matches(/^[0-9]{4}$/) && newData.isString() && newData.val().matches(/^[A-Z2-9]{5}$/)"
+          }
+        },
+        "kid": {
+          "$rid": {
+            ".write": "!data.exists()",
+            ".validate": "$rid.length <= 60 && newData.child('c').isString() && newData.child('c').val().matches(/^[A-Z2-9]{5}$/) && newData.child('g').isString() && newData.child('g').val().matches(/^[0-9]{4}$/)"
+          }
+        },
+        "sv": {
+          "$rid": {
+            ".write": true,
+            ".validate": "$rid.length <= 60 && newData.child('at').isNumber() && newData.child('d').isString() && newData.child('d').val().length < 300000 && newData.child('n').isString() && newData.child('n').val().length <= 12"
+          }
+        }
+      },
+      "pads": {
+        "$dev": {
+          ".write": true,
+          ".validate": "$dev.matches(/^[a-z0-9]{6,40}$/) && (!newData.exists() || (newData.child('k').isString() && newData.child('k').val().length <= 40 && newData.child('n').isString() && newData.child('n').val().length <= 12))"
+        }
+      },
+      "gift": {
+        "$kid": {
+          "$id": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.child('at').isNumber() && (!newData.child('g').exists() || (newData.child('g').isNumber() && newData.child('g').val() >= 0 && newData.child('g').val() <= 500)) && (!newData.child('p').exists() || (newData.child('p').isNumber() && newData.child('p').val() >= 0 && newData.child('p').val() <= 10000)) && (!newData.child('from').exists() || newData.child('from').val().length <= 20) && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12)) && (!newData.child('i').exists() || (newData.child('i').isString() && newData.child('i').val().length <= 1000)) && (!newData.child('st').exists() || (newData.child('st').isString() && newData.child('st').val().length <= 4000)) && (!newData.child('dx').exists() || (newData.child('dx').isString() && newData.child('dx').val().length <= 8000)))"
+          }
+        }
+      },
+      "move": {
+        "$kid": {
+          ".write": true,
+          ".validate": "!newData.exists() || (newData.child('at').isNumber() && newData.child('d').isString() && newData.child('d').val().length < 4000000)"
+        }
+      },
+      "acct": {
+        "$kid": {
+          ".write": true,
+          ".validate": "!newData.exists() || (newData.child('at').isNumber() && newData.child('d').isString() && newData.child('d').val().length < 4000000 && newData.child('n').isString() && newData.child('n').val().length <= 12)"
+        }
+      },
+      "isle": {
+        "lot2": {
+          "$id": {
+            ".write": "!data.exists() || !newData.exists() || data.child('k').val() === newData.child('k').val()",
+            ".validate": "$id.matches(/^[1-6]-[0-9]{1,2}$/) && newData.child('k').isString() && newData.child('k').val().length <= 48 && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('at').isNumber()"
+          }
+        },
+        "ft": {
+          "$s": {
+            "$k": {
+              ".write": true,
+              ".validate": "newData.child('s').isNumber() && newData.child('n').isString() && newData.child('n').val().length <= 12"
+            }
+          }
+        },
+        "ox": {
+          "$d": {
+            "$k": {
+              ".write": true,
+              ".validate": "newData.child('s').isNumber() && newData.child('n').isString() && newData.child('n').val().length <= 12"
+            }
+          }
+        },
+        "tr": {
+          "$d": {
+            "$k": {
+              ".write": true,
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+            }
+          }
+        },
+        "goal": {
+          "$w": {
+            "by": {
+              "$c": {
+                ".write": true,
+                ".validate": "$c.matches(/^[A-Z2-9]{5}$/) && newData.child('v').isNumber() && newData.child('v').val() >= 0 && newData.child('v').val() <= 5000 && newData.child('n').isString() && newData.child('n').val().length <= 12"
+              }
+            }
+          }
+        },
+        "mail": {
+          "$to": {
+            "$id": {
+              ".write": true,
+              ".validate": "$to.matches(/^[A-Z2-9]{5}$/) && newData.child('f').isString() && newData.child('f').val().matches(/^[A-Z2-9]{5}$/) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 11 && newData.child('st').isNumber() && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('t').isNumber() && (!newData.child('g').exists() || (newData.child('g').isString() && newData.child('g').val().length <= 12))"
+            }
+          }
+        },
+        "museum": {
+          "$k": {
+            ".write": "!data.exists()",
+            ".validate": "$k.matches(/^[a-z_]{2,20}$/) && newData.child('c').isString() && newData.child('c').val().matches(/^[A-Z2-9]{5}$/) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('t').isNumber()"
+          }
+        },
+        "mkt": {
+          "$h": {
+            "$c": {
+              ".write": "$h.matches(/^[0-9]{5,7}$/) && $c.matches(/^[A-Za-z0-9_-]{2,40}$/)",
+              "$en": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+              }
+            }
+          }
+        },
+        "build": {
+          "$p": {
+            "$c": {
+              ".write": "$p.matches(/^free[1-3]$/)",
+              ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('v').isNumber() && newData.child('v').val() >= 0 && newData.child('v').val() <= 100000 && (!data.exists() || newData.child('v').val() >= data.child('v').val()) && newData.child('at').isNumber()"
+            }
+          }
+        },
+        "pack": {
+          "$s": {
+            "by": {
+              "$c": {
+                ".write": "$s.matches(/^(sw|se|nw)[1-9]?$/) && $c.matches(/^[A-Z2-9]{5}$/) && newData.exists()",
+                ".validate": "newData.hasChildren(['n','at','i'])",
+                "n": {
+                  ".validate": "newData.isString() && newData.val().length <= 12"
+                },
+                "at": {
+                  ".validate": "newData.isNumber()"
+                },
+                "i": {
+                  "$it": {
+                    ".validate": "$it.matches(/^[a-z_]{2,16}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && (!data.exists() || newData.val() >= data.val())"
+                  }
+                },
+                "$o": {
+                  ".validate": false
+                }
+              }
+            },
+            "done": {
+              ".write": "$s.matches(/^(sw|se|nw)[1-9]?$/) && !data.exists()",
+              ".validate": "newData.hasChildren(['at','by']) && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().matches(/^[A-Z2-9]{5}$/)"
+            }
+          }
+        }
+      },
+      "now": {
+        "$k": {
+          ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $k",
+          ".validate": "newData.hasChildren(['n','w','at'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "r": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "w": {
+            ".validate": "newData.isString() && newData.val().matches(/^(home|s|m|r|c|g|p|x)$/)"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "q": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+          },
+          "tot": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+          },
+          "ok": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+          },
+          "ng": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+          },
+          "h": {
+            ".validate": "newData.isString() && newData.val().matches(/^[01.]{0,30}$/)"
+          },
+          "x": {
+            ".validate": "newData.hasChildren(['w'])",
+            "w": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "a": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "k": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+            },
+            "$o": {
+              ".validate": false
+            }
+          },
+          "p": {
+            "$i": {
+              ".validate": "$i.matches(/^[01]$/) && newData.isNumber()"
+            }
+          },
+          "f": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "sc": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+          },
+          "li": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 120000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "msg": {
+        "$k": {
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $k && !newData.exists()",
+            ".validate": "newData.hasChildren(['e','at']) && newData.child('e').isString() && newData.child('e').val().matches(/^(clap|tip|hand|moon)$/) && (!newData.child('g').exists() || (newData.child('g').isNumber() && newData.child('g').val() >= 0 && newData.child('g').val() <= 5)) && newData.child('at').isNumber()"
+          }
+        }
+      },
+      "rv": {
+        "$v": {
+          ".write": "$v === 'r753'",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "kacct": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('kdev').child($uid).child(auth.dk).val() === true",
+        ".write": "auth != null && auth.uid === $uid && root.child('kdev').child($uid).child(auth.dk).val() === true",
+        "main": {
+          ".validate": "newData.child('rev').isNumber() && (data.exists() ? newData.child('rev').val() === data.child('rev').val() + 1 : newData.child('rev').val() === 1)"
+        }
+      }
+    },
+    "kdev": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "kchat": {
+      "a": {
+        "$day": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $day.matches(/^20[0-9]{6}$/)",
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && !data.exists() && newData.exists() && $day.matches(/^20[0-9]{6}$/) && $id.matches(/^[a-z0-9_]{6,40}$/) && (!root.child('kchat').child('mute').child(auth.uid).exists() || root.child('kchat').child('mute').child(auth.uid).val() < now) && (newData.parent().parent().parent().child('last').child(auth.uid).val() === now || !root.child('kchat').child('last').child(auth.uid).exists())",
+            ".validate": "newData.hasChildren(['u','n','m','at']) && newData.child('u').val() === auth.uid && newData.child('at').isNumber() && newData.child('at').val() <= now + 120000 && newData.child('at').val() >= now - 600000",
+            "u": {
+              ".validate": "newData.isString()"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "tn": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {},
+            "b": {
+              ".validate": "newData.val() === 1"
+            },
+            "f": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "r": {
+        "$day": {
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['u','m']) && newData.child('u').val() === auth.uid && newData.child('m').isString() && newData.child('m').val().length <= 80"
+          }
+        }
+      },
+      "rep": {
+        "$day": {
+          "$id": {
+            "$uid": {
+              ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $uid",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      },
+      "on": {
+        ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('kdev').child(auth.uid).child(auth.dk).val() === true",
+          ".validate": "newData.hasChildren(['n','s','at']) && newData.child('at').isNumber() && newData.child('at').val() <= now + 120000",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+          },
+          "tn": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "f": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().matches(/^(home|d30|run|town|class)$/)"
+          },
+          "at": {},
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "d": {
+        "$pair": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid))",
+          "$id": {
+            ".validate": "newData.hasChildren(['u','n','m','at'])",
+            "u": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && !newData.val().matches(/(씨발|시발|씨빨|씨바|시바|씹|ㅅㅂ|ㅆㅂ|ㅄ|병신|븅신|빙신|ㅂㅅ|개새|새끼|새기|색기|ㅅㄲ|존나|졸라|좆|ㅈㄴ|지랄|ㅈㄹ|미친|미쳤|ㅁㅊ|꺼져|닥쳐|닥처|엠창|느금|니애미|니엄마|니미|애미|애비|썅|등신|찐따|멍청|장애|죽어|죽을래|뒤져|뒈져|fuck|fuk|fck|shit|bitch|asshole|dick|pussy|stupid|idiot|dumb|ugly|loser|kill)|[0-9]([ .\\-]*[0-9]){3}|(https?:|www\\.|[^ ]\\.(com|net|kr|co|me|io|gg|app)([^a-z0-9_]|$)|[^ ]@[^ ])/i)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 120000 && newData.val() >= now - 600000"
+            },
+            "f": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+            },
+            "b": {
+              ".validate": "newData.val() === 1"
+            },
+            "$other": {
+              ".validate": false
+            },
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid)) && !data.exists() && newData.exists() && $id.matches(/^[a-z0-9_]{6,40}$/) && root.child('kchat').child('dk').child($pair).child(auth.uid).val() === true && root.child('kchat').child('dk').child($pair).child($pair.replace(auth.uid, '').replace('~', '')).val() === true && (!root.child('kchat').child('mute').child(auth.uid).exists() || root.child('kchat').child('mute').child(auth.uid).val() < now) && newData.parent().parent().parent().child('last').child(auth.uid).val() === now"
+          }
+        }
+      },
+      "dr": {
+        "$pair": {
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid)) && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['u','m']) && newData.child('u').val() === auth.uid && newData.child('m').isString() && newData.child('m').val().length <= 120"
+          }
+        }
+      },
+      "dk": {
+        "$pair": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid))",
+          "$uid": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid)) && $uid === auth.uid",
+            ".validate": "newData.val() === true"
+          }
+        }
+      },
+      "dl": {
+        "$uid": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $uid",
+          "$pair": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $pair.matches(/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/) && ($pair.beginsWith(auth.uid + '~') || $pair.endsWith('~' + auth.uid)) && ($pair.beginsWith($uid + '~') || $pair.endsWith('~' + $uid))",
+            ".validate": "newData.hasChildren(['at','n']) && newData.child('at').isNumber() && newData.child('n').isString() && newData.child('n').val().length <= 12"
+          }
+        }
+      },
+      "m": {
+        "$to": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $to",
+          "$id": {
+            ".validate": "newData.hasChildren(['u','n','m','at'])",
+            "u": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100 && !newData.val().matches(/(씨발|시발|씨빨|씨바|시바|씹|ㅅㅂ|ㅆㅂ|ㅄ|병신|븅신|빙신|ㅂㅅ|개새|새끼|새기|색기|ㅅㄲ|존나|졸라|좆|ㅈㄴ|지랄|ㅈㄹ|미친|미쳤|ㅁㅊ|꺼져|닥쳐|닥처|엠창|느금|니애미|니엄마|니미|애미|애비|썅|등신|찐따|멍청|장애|죽어|죽을래|뒤져|뒈져|fuck|fuk|fck|shit|bitch|asshole|dick|pussy|stupid|idiot|dumb|ugly|loser|kill)|[0-9]([ .\\-]*[0-9]){3}|(https?:|www\\.|[^ ]\\.(com|net|kr|co|me|io|gg|app)([^a-z0-9_]|$)|[^ ]@[^ ])/i)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 120000 && newData.val() >= now - 600000"
+            },
+            "f": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+            },
+            "b": {
+              ".validate": "newData.val() === 1"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{5}$/)"
+            },
+            "st": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40"
+            },
+            "en": {
+              ".validate": "newData.val() === 1"
+            },
+            ".write": "(auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $to.matches(/^k_[0-9a-z]{6,40}$/) && $to !== auth.uid && !data.exists() && newData.exists() && $id.matches(/^[a-z0-9_]{6,40}$/) && (!root.child('kchat').child('mute').child(auth.uid).exists() || root.child('kchat').child('mute').child(auth.uid).val() < now) && newData.parent().parent().parent().child('last').child(auth.uid).val() === now) || (auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $to && !newData.exists())"
+          }
+        }
+      },
+      "mr": {
+        "$to": {
+          "$id": {
+            ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['u','m']) && newData.child('u').val() === auth.uid && newData.child('m').isString() && newData.child('m').val().length <= 160"
+          }
+        }
+      },
+      "cu": {
+        ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true",
+        "$code": {
+          ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && $code.matches(/^[A-Z2-9]{5}$/) && (!data.exists() || data.val() === auth.uid)",
+          ".validate": "newData.val() === auth.uid"
+        }
+      },
+      "last": {
+        "$uid": {
+          ".write": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $uid",
+          ".validate": "newData.val() === now && (!data.exists() || newData.val() >= data.val() + 3000)"
+        }
+      },
+      "mute": {
+        "$uid": {
+          ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true && auth.uid === $uid"
+        }
+      },
+      "cfg": {
+        ".read": "auth != null && root.child('kdev').child(auth.uid).child(auth.dk).val() === true"
+      }
+    }
+  }
+}

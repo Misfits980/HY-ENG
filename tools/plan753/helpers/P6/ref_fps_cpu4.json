@@ -1,0 +1,42 @@
+{
+ "isle": {
+  "frames": 59,
+  "fps": 7.3,
+  "gapP50": 133.3,
+  "gapP95": 166.7,
+  "calls": 107,
+  "tri": 189951,
+  "pr": 1
+ },
+ "grid": {
+  "frames": 72,
+  "fps": 9,
+  "gapP50": 100.1,
+  "gapP95": 166.7,
+  "calls": 76,
+  "tri": 35456,
+  "pr": 1,
+  "enter": true,
+  "st": {
+   "on": true,
+   "k": "grid",
+   "run": true
+  }
+ },
+ "arena": {
+  "frames": 80,
+  "fps": 10,
+  "gapP50": 100,
+  "gapP95": 150,
+  "calls": 0,
+  "tri": 0,
+  "pr": 1,
+  "enter": true,
+  "st": {
+   "on": true,
+   "k": "arena",
+   "run": true
+  }
+ },
+ "errs": []
+}

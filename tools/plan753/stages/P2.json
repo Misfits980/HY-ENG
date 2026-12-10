@@ -1,0 +1,585 @@
+{
+ "stage": "P2",
+ "summary": "P2 에서 할 일은 여섯 가지입니다. ① 1차 점검 시험 가운데 아직 FAST 목록 밖에 있는 61개(세어 보니 지시서 숫자가 맞음)를 다시 돌려 ⓐ 이미 고쳐짐 · ⓑ 아직 버그 · ⓒ 예전 공용 패드 때문에 생기는 것으로 나눕니다. ② 아이들이 매일 겪는 버그부터 고칩니다(도전장 ✕ · 소리가 같은 말 · 이어 하기 기록 · 처음 이어서 하기 · 연타 · 답이 보이는 보기). 두 하위 담당이 맡고, 한 명은 공부 흐름을, 다른 한 명은 보기 만들기를 고칩니다. ③ 기기 시계에 기대는 하루 보상 7가지를 「서버 시각 공통 함수 하나」로 묶습니다. guard.js 에 두면 게임과 My Town 이 같은 함수를 씁니다. ④ 2~4차 점검(D~K 8영역)을 1차처럼 「찾기 → 반박 → 재현 → audit 시험」 순서로 둘씩 돌립니다. ⑤ 알려진 작은 것 8개를 고칩니다. 그중 fall/fail 이 생기는 까닭은 찾았습니다. fail 의 사전 뜻에 「(시험에) 떨어지다」가 있어서 fall(떨어지다)과 같이 정답이 됩니다. ⑥ err 기록은 사람이 허락한 뒤에 읽습니다. 표본 10개를 돌려 보니 4개는 이미 고쳐졌고 4개는 버그가 그대로였습니다. 나머지 2개는 시험 쪽 문제였습니다(탭 덮개가 꺼진 채 돌았고, 화면이 새로 켜지는 중에 읽기를 시도함).",
+ "now": [
+  {
+   "fact": "audit_*.py 76개 가운데 FAST 안에 있는 것은 15개(C 계정·저장 13개와 저장 실패 2개)이고, FAST 밖은 61개입니다. FAST 전체는 336개입니다(지시서의 333개에 load752 · arena747c · arena750 을 더한 수). 지시서가 ⓐ 예로 든 audit_c_storage_fail_silent 는 이미 FAST 안에 있습니다.",
+   "where": "tools/tests/run_all.py:19-24 (FAST) · 목록은 plan/P2/audit_lists.json"
+  },
+  {
+   "fact": "1차 보고서의 줄 번호는 v752 와 어긋납니다. 18000~23000줄은 약 +100, 25000~26000줄은 약 +170, 30000줄 넘는 곳은 약 +200 밀렸습니다. 그래서 하위 담당은 줄 번호가 아니라 함수 이름으로 찾아야 합니다.",
+   "where": "예: 도전장 시작(StudyUI.startDuel)은 보고서 21390 → 지금 index.html:21487 · 오늘의 미션 날짜(DM.day)는 25734 → 25908 · 도전장 보석(Duel.gem)은 31434 → 31631"
+  },
+  {
+   "fact": "A1 도전장: 도전장 표시(duel)를 지우는 곳이 판 끝내기(finish) 한 곳뿐입니다. ✕ 를 누르면 기록(log)만 남기고 길 화면(path)을 부릅니다. 판을 여는 7곳(start · retry · readStory · weekly · exam · review · resume)은 도전장 표시를 지우지 않습니다. path() 도 도전장 표시가 남아 있어 내 책으로 돌아가지 않습니다. 시험을 다시 돌려 BAD 를 확인했습니다(13초).",
+   "where": "index.html:21487 StudyUI.startDuel · 21494 finish(this.duel=null) · 22245-22248 #stQuit · 20253 path() · 20526 start · 20550 retry · 20553 readStory · 20555 begin · 20613 weekly · 20616 exam · 20620 review · 20596 resume"
+  },
+  {
+   "fact": "A3 오늘 기록: 「이 판은 이미 셌다」 표시(this._dy)가 메모리에만 있습니다. 이어 하기 저장(saveCur)에도 되살리기(resume)에도 이 표시가 없습니다. 오늘 기록 더하기(HyDay.add)는 FB.inc 로 그냥 더합니다.",
+   "where": "index.html:21655-21656 StudyUI.log · 20584 saveCur · 20596 resume · 25328 HyDay(add 25336)"
+  },
+  {
+   "fact": "A4 처음 이어서 하기: go() 가 자료 받기(DexData.load · loadEasy 가 다시 loadTalk · loadBex 를 부름)를 시작만 하고, 기다리지 않고 바로 판을 엽니다(resume 또는 start → Study.build). 이 받기 함수들은 기다릴 약속(Promise)을 돌려주지 않습니다. 자료 크기는 예문 bex 1.97MB · 대화 talk 1.91MB · 도감 dex2 1.62MB 입니다. sw.js 는 data/*.json 을 인터넷에서 먼저 받습니다.",
+   "where": "index.html:20611 StudyUI.go · 30752 loadTalk · 30755 loadBex · 30764 loadEasy · 30767 DexData.load · 20527 중등만 hsqLoad 를 기다림 · sw.js:164"
+  },
+  {
+   "fact": "연타: 너무 빨리 누름 막기(FAST)는 🚩 시험(oly)과 ★2 확인(chk) 판에만 걸립니다. 누름 막기 시각(_guard)은 저절로 넘어갈 때만 생기고, 확인 단추(#stCheck)에만 걸립니다. 끝 화면 단추에는 막기가 없습니다. 상점의 「정말 살까요?」(arm) 다음 사기(buy)에도 시간 막기가 없습니다.",
+   "where": "index.html:21064 StudyUI.click(21084 FAST) · 21106 check · 21240·21352 _guard 생김 · 22255 #stCheck · 22256-22262 끝 화면 단추 · 30706 ShopUI.act(30713 this.arm=id) · 30598 Prize pzarm"
+  },
+  {
+   "fact": "이어 하기 저장 목록(saveCur)에 빠진 칸이 있습니다. 문제 칸은 miss · hn · got · used(A7), up · upk · upNm(A17), 문법 카드 gk · c · ci · cn · dc(A16) 가 빠졌습니다. 판 칸은 rvN · rvOk · rvMiss · spW · 카드 통계 cs 가 빠졌습니다(§8). 처음 틀린 뒤 「한 번 더」(try2)는 저장을 부르지 않습니다. 문법 카드(GNote.card)는 오류가 나면 catch 안에서 c.h 를 또 읽습니다.",
+   "where": "index.html:20584-20589 saveCur · 21155 try2 · 21760 GNote.gate · 21775 GNote.card · 19538 Study.upQ"
+  },
+  {
+   "fact": "A2·A11·A19 소리가 같은 말: 소리 같은 말 목록(HOMO)에 짝 40여 개만 있습니다. board/bored · aunt/ant · weather/whether · waist/waste · fair/fare 등 17쌍이 빠졌습니다. 보기 거르기(decoys 안의 homo())와 받아쓰기 뜻 보이기(hasHomo)는 둘 다 이 목록만 봅니다. 모음 듣기(vhearQ)의 나머지 보기(rest)는 homo 로 거르지 않습니다. 듣기 시험을 다시 돌려 BAD 를 확인했습니다(51초).",
+   "where": "index.html:18613-18616 HOMO · 18621 homo/hasHomo · 18559-18568 decoys · 18830-18833 vhearQ · 19753 strictPool · 19760 strictOpts · 19784 chkQ listen · 20829 받아쓰기 「뜻:」"
+  },
+  {
+   "fact": "fall/fail: 보기를 만들어 보니 fall 이나 fail 이 든 Stage 10개 모두에서 둘이 60번 중 60번 같이 나왔습니다(elem 5-1·5-4 · g56 7-1·7-4·9-2·9-4 · jl 20-1·20-3 · mid 8-3·8-4). 사전(bex.json)에서 fail 의 뜻은 「실패하다, 떨어지다, (시험에) 떨어지다」입니다. 그래서 g56 7-4 「떨어지다, 넘어지다」 k2e 문제에서는 fail 도 정답이 됩니다. 보기 거르기(decoys)는 보기 단어의 Stage 뜻(x.ko)만 보고 사전 뜻은 보지 않습니다.",
+   "where": "index.html:18559 decoys(18562 kos·koParts 만) · data/bex.json fail.P · 측정 plan/P2/probe23.json"
+  },
+  {
+   "fact": "≈ 비슷한 말: v737 에 넣은 뜻 맞추기 검사(relSense)는 뜻 자료(BEX 나 도감 D[10])가 있을 때만 걸러 줍니다. fair 는 자료가 있으면 숨겨집니다. 자료를 받기 전에 판을 만들면(A4 와 같은 때) 검사 결과가 null 이 되어 그대로 보입니다(코드로 봄). 뜻 자료가 원래 없는 단어 592개(그중 mid 413개)는 늘 보이고, 표본으로 본 것은 대체로 맞았습니다.",
+   "where": "index.html:19063 relSense · 10051 senseNos · 19069 grpCard · 21290-21293 cardX"
+  },
+  {
+   "fact": "「a ___ hat」 꾸미는 자리: 빈칸 앞이 a/the/my 같은 말이고 뒤에 명사가 오면, 정답 형용사 말고 다른 형용사도 문장에 맞습니다. basic·elem·g56 앞쪽 400과에서 이런 경우가 36건 나왔습니다(예: 「A ___ girl helped me」 kind · 보기 ugly·careful·pretty). 빈칸 바로 앞 말이 FIT_STOP 목록(a·my…)에 있으면 비워 버리기 때문에, 오른쪽 명사와 같이 쓰인 예문(bex)으로만 거릅니다.",
+   "where": "index.html:18601-18609 blankAvoid · 18590 FIT_STOP · 18596 fitNb · 18670 sentsOf"
+  },
+  {
+   "fact": "하루 날짜를 셈하는 방식이 제각각입니다. 기기 시간대 기준이 공부(Study.today)와 My Town 의 home-rooms.js:97 · isle-guest.js:30 · isle-vil.js:226 · house.html:645 입니다. 한국 시각이지만 기기 시계 기준이 단어 기록(WStat), 주간 보스·오늘 기록·미션(HyBoss.dayOf · HyDay.key · DM.day), 연구실 · 이번 주 목표 · 코스, 보드 판 보석(Board.pay), 도전장 보석(Duel.gem), 오늘 랭킹(TodayRank.dkey) 입니다. index.html 전체에 Date.now() 가 352곳 있습니다.",
+   "where": "index.html:18718 · 9575 · 23716-23720 · 25330 · 25908 · 25855 · 25885 · 25986 · 27502 · 31631 · 31779"
+  },
+  {
+   "fact": "서버 시각 함수는 이미 두 개 있습니다. 게임의 FB.clock(path) 는 path 에 {\".sv\":\"timestamp\"} 를 써서 시계 차이(ms)를 돌려주고, 배틀·레이드만 씁니다. 로컬 흉내 모드에서는 0 을 돌려줍니다. My Town 의 TWN8 · srvNow · twClock 은 /hy/day/ck<날짜>/<집 코드> 에 같은 것을 쓰고, 기기 시계가 몰래 바뀌는 것도 알아챕니다(performance.now 기준). 은행 · 타워 밤 · 놀이 시간이 이것을 씁니다. 규칙 /hy/day/$d/$k 는 누구나 쓸 수 있습니다.",
+   "where": "index.html:23388-23390 FB.clock · proto/house.html:2579 TWN8 · 2583 srvNow · 2592 twClock · 3126 now() · 4371 dayKey · server/firebase-rules.json:85 day"
+  },
+  {
+   "fact": "B20 오락실 🪙 하루 3판: 판 수 기록(rec)이 날짜 하나만 기억하고, 날짜가 바뀌면 판 수를 지웁니다. dayKey 는 서버 시계를 맞췄을 때(TWN8.ok)만 서버 시각이고, 못 맞춘 동안에는 기기 시계입니다.",
+   "where": "proto/mg-core.js:14 today · 19 rec · 23 finish · proto/house.html:3126 · 4371"
+  },
+  {
+   "fact": "B13 하루 n번 한도가 날짜 하나만 기억합니다. 날짜가 다르면 0 으로 돌아갑니다.",
+   "where": "index.html:21408 rollChest(s.chest) · 19862-19863 dgLeft/dgUse · 31631 Duel.gem · 27502 Board.pay · B21 ★2 확인 19150 ckReady(today()>d1) · 19152 setD1 · A20 18721 Study.mark · A18 21531·21594 finish 의 dayTick/didToday"
+  },
+  {
+   "fact": "v751 탭 덮개(guard.js HY_TAB)는 자동 브라우저(webdriver)에서는 window.HY_TAB_LOCK 이 있을 때만 켜집니다. audit_c_two_tab_stale 은 이 스위치를 켜서 OK 로 바뀌었습니다. audit_a_study_two_tab · audit_b_twotab_study_overwrite · audit_b_fbq_two_tabs_inc 는 스위치를 켜지 않아 아직 BAD 입니다(시험 쪽 문제일 수 있음).",
+   "where": "guard.js:194-197 · tools/tests/audit_c_two_tab_stale.py:77 · tab751.py:27"
+  },
+  {
+   "fact": "audit_c_acct_no_move_ask 는 판정 전에 「Execution context was destroyed」 오류로 멈춥니다(16초 · 준비 실패). 계정 로그인 뒤 화면이 새로 켜지는 순간에 evaluate 를 해서입니다. v751 커밋 37ac34db(계정·기기가 둘 다 비면 예전 백업으로 시작)로 동작도 바뀌었습니다.",
+   "where": "tools/tests/audit_c_acct_no_move_ask.py · 비슷한 고침 90c39198(audit_c_no_pull_on_resume)"
+  },
+  {
+   "fact": "공용 패드 판단(Kid.shared())은 학원 패드 얼굴 로그인(acPad · v749)에서 false 입니다. 그래서 공용 패드 버그는 계정이 없는 아이(이름 「한양…패드」 기기)에게만 남습니다. ⓒ 를 가르는 근거입니다.",
+   "where": "index.html:23424 Kid.shared · 23479 padT · 23497 ownerMode"
+  },
+  {
+   "fact": "A21: 첫 화면 「📌 Stage」 번호를 i+1 로 적고, 다른 곳은 Stage 번호(stageNo)를 씁니다.",
+   "where": "index.html:18380 refreshResume · 18790 stageNo"
+  },
+  {
+   "fact": "답이 보이는 보기의 다른 자리들: A8 고유명사 대문자는 dispEn·PROPER, A9 문법 순서 조각은 GramUI.prep·qHtml·fbHtml, A10 예문 두 개 빈칸은 sentsOf·mkDeep sent2·buildOly C, A12 이야기 그림은 StoryQ.build 의 mk(첫 뜻 koKey 만 거름) 에 있습니다.",
+   "where": "index.html:10065 dispEn · 10058 PROPER · 21864 GramUI.prep · 21909 qHtml · 21940 fbHtml · 18670 sentsOf · 19719 mkDeep sent2 · 18707 buildOly · 19953·19968-19970 StoryQ"
+  },
+  {
+   "fact": "My Town 아래 대화 띠(#vcFeed)의 글씨가 13px 이고 폭은 min(64vw,340px) 입니다. 패드 크기 규칙은 없습니다. 💬 말하기 단추(#bChat)에는 안 읽은 수가 없습니다. 안 읽은 수는 chat.js 가 첫 화면에서만 셉니다. 유치부·게스트는 학원 채팅을 쓸 수 없어서(HYC() false) 학원 채팅 말풍선을 받지 않습니다(vcHy · vcHyOn). P4 4-6 과 같은 일입니다.",
+   "where": "proto/house.html:513 #vcFeed · 519 #vcFeed div font-size:13px · 2892-2894 vcFeed · 2902-2909 HYC/vcOpen/vcHy/vcHyOn · 2922 #bChat · chat.js:85·297-313"
+  },
+  {
+   "fact": "컬러팡 이름표(.cpPlate)는 글씨 14px 이고, 가로 휴대폰(max-height:420px)에서만 줄입니다(v741). 360 폭 세로 화면 규칙은 없습니다.",
+   "where": "proto/mg-card-art.js:130-142 · proto/mg-card.js:185-192"
+  },
+  {
+   "fact": "흔들리는 시험 넷: isle521 · nb693 ②(대화창 이름표 하트) · mgnet714 ④(친구가 한 프레임에 건너뛰는 최대 거리 <0.35m) 는 진짜 3D(HY_REAL3D) 시험이고 FAST 안에 있습니다. audit_c_acct_no_move_ask 는 FAST 밖입니다. 이 컴퓨터에는 예전 실행 기록(out/*.log)이 없습니다.",
+   "where": "tools/tests/isle521.py · nb693.py:58 · mgnet714.py:109-111"
+  },
+  {
+   "fact": "오류 기록 한 줄에는 {k 종류, m 글, p 화면, pl 어디, v 버전, d 기기, w 이름(hyeng_nick — 아이 이름일 수 있음), t 시각} 이 들어갑니다. 켜기 지킴이가 남기는 stuck · slow · loop 글에는 켜기 단계 · 서비스 워커 있음/없음 · 연결 종류 · 받은 KB · 첫 답 ms 가 들어 있습니다.",
+   "where": "guard.js:76 who · 82 rec · 90 /hy/day/er<날짜> · index.html:7643-7664 HY_BOOT · err.html:60"
+  },
+  {
+   "fact": "사파리 15 정적 검사: :has() 가 37곳(index.html 34 · mg-ui.js 2 · house.html 1)이고 color-mix() 가 6곳입니다(index.html:5789 에 @supports 대체 있음). structuredClone · 정규식 뒤보기 · .at() · replaceAll · findLast 는 0곳입니다. :has 가운데 7054 · 6353 · 6637 은 「해석·뜻은 답한 뒤에」 가리기여서, :has 를 모르는 기기에서는 답 해석이 미리 보일 수 있습니다(코드로 봄).",
+   "where": "index.html:1133 · 6353 · 6637 · 7054-7055 · 4395 · 5404 · 5643-5748 · proto/mg-ui.js:67-68 · proto/house.html:345"
+  }
+ ],
+ "steps": [
+  {
+   "id": "2-1-0",
+   "title": "FAST 밖 audit 61개 다시 돌려 ⓐⓑⓒ 로 가르기",
+   "what": "1) 시험 손보기를 먼저 합니다(판정은 그대로 둠). 탭 두 개 시험 4개(audit_a_study_two_tab · audit_b_twotab_study_overwrite · audit_b_fbq_two_tabs_inc · audit_b_town_friquiz_twotab)에 add_init_script(\"window.HY_TAB_LOCK=1\") 을 넣습니다. audit_c_two_tab_stale.py:77 과 같은 방법입니다. audit_c_acct_no_move_ask 는 새로 켜지는 순간의 evaluate 를 harness.eval_ok 로 감쌉니다. 그리고 v751 「계정·기기 둘 다 비면 예전 백업으로 시작」에 맞게 ① 대조 단계를 다시 봅니다. 2) plan/P2/rerun753.py 를 tools/audit/rerun753.py 로 옮겨 61개를 2개씩 돌립니다. 하나에 11~69초(표본 평균 32초)라서 약 20~25분 걸립니다. rc · 초 · BAD 첫 줄이 rerun753.json 에 남습니다. 3) 준비 실패(rc2 · timeout · Traceback · BAD 없는 rc1)는 다른 시험 없이 혼자 한 번 더 돌립니다. 4) 나누기: ⓐ 는 3번 다 OK 여야 FAST 후보가 됩니다. ⓑ 는 2-1-A~D 로 보냅니다. ⓒ 는 BAD 이면서 공용 패드(Kid.shared()) 길에서만 생기는 것입니다. 학원 패드(acPad)에서 같은 장면을 한 번 해 보고 근거(index.html:23424)를 붙여 표로만 남깁니다. 5) 짐작: ⓐ 8~10개(이미 확인 4개 = known_dev_no_secret · prize_race · login_global_wait · two_tab_stale, 그리고 탭 덮개를 켠 탭 두 개 시험 3~4개) · ⓒ 약 11개(공용 패드 표시 13개 중) · ⓑ 약 40개.",
+   "files": [
+    "tools/tests/audit_a_study_two_tab.py",
+    "tools/tests/audit_b_twotab_study_overwrite.py",
+    "tools/tests/audit_b_fbq_two_tabs_inc.py",
+    "tools/tests/audit_b_town_friquiz_twotab.py",
+    "tools/tests/audit_c_acct_no_move_ask.py",
+    "tools/audit/rerun753.py (새 파일 · plan/P2/rerun753.py 에서 옮김)"
+   ],
+   "functions": [
+    "harness.eval_ok",
+    "guard.js HY_TAB(194-223)",
+    "Kid.shared (index.html:23424)"
+   ],
+   "tests_new": [
+    "tools/audit/rerun753.py (시험이 아니라 돌리기·표 만들기 도구)"
+   ],
+   "tests_extend": [
+    "audit_a_study_two_tab · audit_b_twotab_study_overwrite · audit_b_fbq_two_tabs_inc · audit_b_town_friquiz_twotab (HY_TAB_LOCK 켬)",
+    "audit_c_acct_no_move_ask (준비 단계 eval_ok · v751 동작)"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 180,
+   "split": "하위 담당 1명. 시험을 돌리는 동안 BAD 로그를 읽고, 1차 보고서 항목 번호와 맞춰 표(번호 · 시험 · 결과 · ⓐⓑⓒ · 근거 · 보낼 단계)를 만듭니다. 무거운 3D 시험은 없습니다(audit 76개 모두 HY_REAL3D 없음).",
+   "risks": "공용 패드 쪽 시험은 이름 「한양…패드」처럼 공용 패드 흉내를 넣으므로, ⓒ 로 판정하는 근거가 코드 길이어야 합니다. 시험 손보기가 판정까지 바꾸면 안 됩니다. 브라우저를 여는 줄만 바꿨는지 프로그램으로 비교합니다(1차 10-1 과 같게)."
+  },
+  {
+   "id": "2-1-A",
+   "title": "먼저 고칠 것 ① 공부 흐름(StudyUI) — A1 도전장 ✕ · A3 이어 하기 오늘 기록 · A4 처음 이어서 하기 · 연타 · 이어 하기 저장 목록 · A21",
+   "what": "A1: start · retry · readStory · weekly · exam · review · resume 맨 앞에서 도전장이 아니면 this.duel=null 로 지웁니다. 도전장 판의 ✕(#stQuit)는 this.duel=null 로 지운 뒤 path() 를 불러 _dBack(내 책)으로 돌아가게 합니다. 도전장 · 복수전(retryMode) · 짧은 글(rdMode) 판의 ✕ 는 Stage 「중간에 나감」 기록(log)을 남기지 않습니다(§8 retry_quit_log). A3: 이어 하기 저장(saveCur)에 dy:{t0, s, so, sw}(이 판에서 📅 에 이미 보낸 몫)를 넣고 resume 에서 되살립니다. log() 는 s 를 t0 마다 한 번만 보내고, so · sw 는 「지금 − 이미 보낸 몫」 차이만 보냅니다(0 인 칸은 빼고 보냄). ✕ 로 기록한 뒤에는 saveCur() 를 한 번 더 부릅니다. A4: DexData.load · loadTalk · loadBex · loadEasy 가 기다릴 약속(Promise)을 기억해 돌려주게 합니다. StudyUI.dataReady(ms) 를 새로 만듭니다. go() 에서 이어 하기(resume)는 문제가 저장돼 있어 바로 엽니다. 📌 새 판은 「📚 문제 준비 중…」(hyToast) 안내 뒤 최대 6초 기다렸다 시작합니다(정할 것 질문). 첫 화면이 뜨고 3초 뒤 쉬는 틈에 자료를 미리 받습니다. 연타: show() 에서 this._qAt=지금, _guard=지금+300 을 넣습니다. click() 의 답 누름(.stOpt .stTile .stM .odT [data-kk] .dgChip [data-g] [data-thc] [data-kw] [data-sr])은 _guard 안이면 무시합니다. check() 도 _guard 안이면 무시합니다. result() · roundBreak() 는 +350, finish() 는 +500 을 넣습니다. 끝 화면 단추(#stBack [data-next] [data-same] [data-read] [data-retry])와 22258-22262 줄도 _guard 를 봅니다. 상점 ShopUI.act 의 garm · fxarm · arm 과 Prize pzarm 에 armAt 을 남기고, 400ms 안 사기(buy)는 무시합니다(B7). 이어 하기 저장: saveCur 의 문제 칸에 miss · hn · got · used · up · upk · upNm · gk · c · ci · cn · dc 를, 판 칸에 rvN · rvOk · rvMiss · spW · cs · dy 를 넣고, resume 이 되살립니다. try2() 끝에 saveCur() 를 부릅니다(A7). GNote.card 의 catch 는 c.h 를 다시 읽지 않습니다(A16). A21: refreshResume 의 \"Stage \"+(i+1) 을 Study.stageNo(set, Study.lessons(set)[i].n) 으로 바꿉니다.",
+   "files": [
+    "index.html"
+   ],
+   "functions": [
+    "StudyUI.start(20526)",
+    "retry(20550)",
+    "readStory(20553)",
+    "begin(20555)",
+    "saveCur(20584)",
+    "resume(20596)",
+    "go(20611)",
+    "weekly(20613)",
+    "exam(20616)",
+    "review(20620)",
+    "show(20652)",
+    "click(21064)",
+    "check(21106)",
+    "try2(21155)",
+    "result(21176)",
+    "next(21383)",
+    "roundBreak(21387)",
+    "finish(21492)",
+    "log(21655)",
+    "#stQuit(22245-22248)",
+    "#stCheck·끝 화면 단추(22255-22262)",
+    "GNote.card(21775)",
+    "refreshResume(18370-18382)",
+    "DexData.load(30767)",
+    "loadTalk(30752)",
+    "loadBex(30755)",
+    "loadEasy(30764)",
+    "ShopUI.act(30706-30716)",
+    "Prize.act pzarm(30598)"
+   ],
+   "tests_new": [
+    "tools/tests/study753.py — 진짜 터치(page.touchscreen.tap): ① 도전장 ✕ 뒤 보통 Stage · 복습 · 복수전 끝 화면이 제 판인지 · 내 책으로 돌아오는지 ② 이어 하기 왕복(✕ → 새로 켬 → 이어 하기)에서 저장 칸이 하나도 안 빠지는지(문제마다 칸 비교) ③ 끝 화면 · 「정말 살까요?」 50ms 두 번 톡 ④ 첫 화면 이어서 하기를 자료가 늦게(3초) 와도 문장·대화 문제가 나오는지 ⑤ 📅 오늘 기록 s · so 가 한 판에 한 번씩만"
+   ],
+   "tests_extend": [
+    "audit_a_duel_quit_leak · audit_a_day_resume_count · audit_a_cold_start_nosent · audit_a_fast_tap_next · audit_a_dbltap_skip_card · audit_b_shop_dbltap_confirm · audit_a_try2_resume_reset · audit_a_resume_gl_card · audit_a_resume_up_lost · audit_a_stage_label_num → OK 이면 FAST",
+    "duel636(도전장) · retrytest · bottomtap · d30_736 · hsq680(중등 준비 기다림) · day354 · learn623"
+   ],
+   "est_hours": 5,
+   "est_tokens_k": 800,
+   "split": "하위 담당 1명(X). 2-1-B 와 동시에 하되 따로 가지를 땁니다(big753-p2a). 이 단계는 index.html 20250~22270 · 30590~30720 만 고칩니다. 2-1-B 는 18550~19970 · 21860~21945 만 고쳐서 겹치지 않습니다. 끝나면 책임자가 합칩니다.",
+   "risks": "이어 하기 저장이 커지면 localStorage 용량을 더 씁니다(문제마다 저장 · 저장 공간 꽉 참 경고 guard.js 와 같이 봐야 함). _guard 를 너무 길게 잡으면 빨리 푸는 아이가 「안 눌린다」고 느낍니다(300ms 기준 · 시험으로 숫자 확인). A4 는 P0-1(sw.js 자료 받기 방식)과 P0-2(index.html 나누기)의 결과에 따라 기다리는 시간이 달라집니다. P0 를 합친 뒤에 합니다."
+  },
+  {
+   "id": "2-1-B",
+   "title": "먼저 고칠 것 ② 보기·문제 만들기(Study) — 소리 같은 말(A2·A11·A19) · 답이 보이는 보기(A8·A9·A10·A12) · fall/fail · a ___ hat · ≈ 비슷한 말",
+   "what": "HOMO 에 빠진 짝을 더합니다: board/bored · aunt/ant · waist/waste · role/roll · fair/fare · weather/whether · die/dye · site/sight · stair/stare · maid/made · bare/bear · sum/some · sole/soul · flu/flew · principal/principle · sew/so/sow · wrap/rap (audit 시험 CASES 목록). 그러면 decoys 의 homo() 가 듣기 · ★2 확인 · 주간 시험 보기에서 짝을 빼고, hasHomo 가 받아쓰기에 「뜻:」을 보여 줍니다(A11). vhearQ 의 나머지 보기(rest)에도 !homo(s.pre+v+s.post, w.en) 를 넣습니다(A19). fall/fail: decoys 의 add() 가 보기 후보의 사전 뜻 전부(BEX[x.en].P[*][1], 없으면 DexData D[10])와 정답의 사전 뜻 전부를 서로 비교해, 뜻 조각이 겹치면 뺍니다(koParts · koOv). a ___ hat: 빈칸 앞이 관사·소유 말이고 뒤가 낱말인 「꾸미는 자리」이면서 정답이 형용사일 때 이렇게 합니다. ① sentsOf · sentOf 가 꾸미는 자리가 아닌 예문을 먼저 고릅니다. ② 그런 예문뿐이면 그 문제는 해석 줄을 처음부터 보여 줘서 뜻으로 고르게 합니다(정할 것 질문). A8: 정답이 고유명사(isProper)면 보기도 PROPER 에서 같은 무리(언어·나라·명절·행성)로 먼저 채웁니다. 모자라면 보기를 모두 첫 글자 대문자로 그립니다. A9: GramUI.prep · qHtml 의 순서 조각은 첫 대문자를 소문자로 바꾸고(I · 고유명사는 그대로) 끝 . ? ! 를 떼어 문장 끝에 고정합니다(StudyUI.odShow · odEnd 21036·21050 과 같은 방식). 💡 q.w 는 답한 뒤에만 보여 줍니다. A10: sentsOf 에 「단어가 한 번만 나오고 붙임표·'s 에 붙지 않음」 거르기를 넣습니다(StoryQ.build 19957 과 같은 조건). A12: StoryQ.build 의 mk 가 정답과 같은 그림(pic)이거나 뜻 조각이 겹치는 보기를 뺍니다. ≈: relSense 는 뜻 자료를 아직 못 받았으면(DexData 의 그 책이 ok 가 아니고 BEX 도 비었을 때) 비슷한 말을 보여 주지 않습니다. 받은 뒤에도 자료가 없는 단어(mid 등)는 지금처럼 둡니다. fair 는 자료가 있으면 이미 숨겨져서, A4 와 같은 뿌리로 봅니다(짐작 · 재현 시험으로 확인).",
+   "files": [
+    "index.html"
+   ],
+   "functions": [
+    "decoys(18559)",
+    "blankAvoid(18601)",
+    "HOMO·homo·hasHomo(18613-18621)",
+    "sentsOf(18670)",
+    "buildOly(18683)",
+    "vhearQ(18830)",
+    "lOpts(18886)",
+    "relSense(19063)",
+    "grpCard(19065)",
+    "mkDeep sent2(19719)",
+    "strictPool(19753)",
+    "strictOpts(19760)",
+    "chkQ(19772)",
+    "StoryQ.build(19953 · mk 19968-19970)",
+    "GramUI.prep(21864)",
+    "GramUI.qHtml(21909)",
+    "GramUI.fbHtml(21940)",
+    "dispEn(10065)",
+    "PROPER(10058)"
+   ],
+   "tests_new": [
+    "tools/tests/opts753.py — 모든 책 · 모든 Stage 보기를 판마다 30번씩 만들어 셉니다(브라우저 하나 · 약 3~5분). ① k2e·e2k·listen 보기에 「HOMO 짝」 · 「사전 뜻 겹침(fall/fail)」 0개 ② 꾸미는 자리 형용사 빈칸에서 다른 형용사 보기 0개(지금 36건) ③ 이야기 그림 같은 그림 0개 ④ 문법 순서 조각 첫 대문자·끝 마침표 0개 ⑤ 자료를 받기 전과 후 새 단어 카드 ≈ 줄 비교 ⑥ 보기가 4개 안 되는 문제가 늘지 않았는지(전후 숫자)"
+   ],
+   "tests_extend": [
+    "audit_a_listen_homophone · audit_a_dict_homophone · audit_a_vhear_son · audit_a_proper_cap_hint · audit_a_gram_order_tiles · audit_a_sent2_leak · audit_a_story_same_pic → OK 이면 FAST",
+    "homotest · proper381 · datacheck · gram651 · gram626 · voca380"
+   ],
+   "est_hours": 4.5,
+   "est_tokens_k": 700,
+   "split": "하위 담당 1명(Y). 2-1-A 와 동시에, 가지 big753-p2b. 고치기 전에 opts753 로 「지금 숫자」를 먼저 적어 둡니다(전후 비교).",
+   "risks": "보기를 너무 많이 빼면 보기가 3개 안 될 수 있습니다. decoys 가 뒤에서 규칙을 푸는(relax) 길이 생기는데, 그 숫자도 셉니다. 사전 뜻까지 비교하면 보기 만들기가 느려질 수 있습니다(뜻 조각을 단어마다 한 번 계산해 기억 · 시간 측정). 시험지(Paper · paperQ)도 sentsOf 를 써서 같이 바뀝니다. ppall(SLOW) 을 한 번 돌립니다."
+  },
+  {
+   "id": "2-1-C",
+   "title": "서버 시각 하나로 — B12 · B13 · B20 · B21 · A14 · A18 · A20 (+ §8 주간 보스 기기 시계)",
+   "what": "guard.js 에 공통 함수 window.HYCLK 을 둡니다. guard.js 는 게임(index.html:5)과 My Town(house.html:652) 둘 다 맨 앞에서 읽으므로 한 벌로 됩니다. 함수: now() · day()='YYYY-MM-DD'(한국) · dayNum()(한국 날짜 번호) · set(off) · ok · maxDay. set(off) 는 서버 시각과 기기 시계의 차이를 받아 localStorage 'hyeng_clk' {off, at} 에 둡니다. 기기 시계가 몰래 바뀌는 것은 performance.now 기준으로 알아챕니다(srvNow 2583 과 같은 방법 · 90초 넘게 어긋나면 ok=false 로 바꾸고 다시 맞춤). 마지막으로 서버가 알려 준 날짜(maxDay)를 기억합니다. 서버 시각을 아직 못 받았는데 기기 날짜가 maxDay 보다 앞이면 maxDay 로 셉니다. 게임은 켤 때 한 번 FB.clock('/hy/day/ck'+YYYYMMDD+'/'+기기) 로 차이를 받아 HYCLK.set 합니다. 다시 보일 때(visibilitychange)와 인터넷이 다시 될 때(online)는 ok 가 아닐 때만 다시 받습니다. My Town 은 twClock 이 받은 값을 HYCLK.set 에도 넣고, TWN8 은 그대로 둡니다. 바꾸는 곳: Study.today(18718)를 HYCLK.dayNum()(한국 · 기기 시간대 안 봄 = A14)으로 바꾸고, My Town 의 같은 셈 4곳(house.html:645 · home-rooms.js:97 · isle-guest.js:30 · isle-vil.js:226)도 같이 바꿉니다. WStat today(9575) · HyBoss.dayOf/monday/daysLeft 의 Date.now()(23716-23720) · HyDay.key(25330) · DM.day/load(25908·25913) · Lab.end(25855) · WeekGoal.wk(25885) · Course(25986) · Board.pay(27502) · Duel.gem(31631) · TodayRank.dkey(31779) 도 바꿉니다. 하루 n번 한도(rollChest · dgLeft/dgUse · Duel.gem · Board.pay · mg-core rec)는 날짜 하나 대신 「날짜별 수(지난 7일)」로 셉니다. 「오늘 < 가장 늦게 본 날」이면 그날 보상은 잠급니다(B13 · B20). 하루 보상 단추(미션 상자 · 보물상자 · 보라 별 · 도전장 · 오락실 🪙)는 서버 시각이 10분 넘게 다르거나 잠긴 날이면 창 안에 한 줄 안내를 띄웁니다(시안 P2-M1 · 팝업 아님). A18: begin() 에서 시작한 날(day0)을 기억해, 끝낼 때 didToday · dayTick · townTick · HyDay · 복습 열쇠 rv- 에 그 날을 씁니다. A20: srs 칸 오르기는 같은 판(t0)에서 한 번만, 칸에 올린 날을 r[2] 로 남깁니다. B21: setD1 이 시각도 남겨(d1t), ★2 확인은 「다음 날이면서 8시간 넘게 지남」일 때 엽니다.",
+   "files": [
+    "guard.js",
+    "index.html",
+    "proto/house.html",
+    "proto/mg-core.js",
+    "proto/home-rooms.js",
+    "proto/isle-guest.js",
+    "proto/isle-vil.js",
+    "proto/town-eco.js(T() 확인만)"
+   ],
+   "functions": [
+    "HYCLK(새 · guard.js)",
+    "FB.clock(index.html:23388)",
+    "Study.today(18718)",
+    "Study.mark/ret(18721-18726)",
+    "streak/townTick/dayTick/didToday(18740-18750)",
+    "ckReady/setD1(19150-19152)",
+    "dgLeft/dgUse(19862-19863)",
+    "StudyUI.begin(20555)",
+    "StudyUI.rollChest(21408)",
+    "StudyUI.finish(21492 · 21531 · 21594)",
+    "WStat today(9575)",
+    "HyBoss.dayOf/monday/daysLeft(23716-23720)",
+    "HyDay.key(25330)",
+    "DM.day/load/open(25906-25927)",
+    "Lab.end(25855)",
+    "WeekGoal.wk(25885)",
+    "Course(25986)",
+    "Board.pay(27502)",
+    "Duel.gem(31631)",
+    "TodayRank.dkey(31779)",
+    "house.html TWN8/srvNow/twClock/now/dayKey(2579-2593 · 3126 · 4371)",
+    "mg-core.js today/rec/finish(14-23)"
+   ],
+   "tests_new": [
+    "tools/tests/clock753.py — 가짜 Firebase 가 .sv 에 진짜 시각으로 답합니다(audit_b_device_clock_daily 의 가짜 서버를 빌림). 기기 시계 ±1·2일 · 시간대 UTC 와 LA · 서버 시각이 있을 때와 없을 때(HY_FB_LOCAL) · 23:58 시작 00:01 끝 · 게임↔My Town 같은 날 번호 · 바꾸는 날 하루가 겹치지 않음(옛 저장 days.last 그대로 연속) · 10분 넘게 어긋나면 안내 한 줄"
+   ],
+   "tests_extend": [
+    "audit_a_today_device_tz · audit_a_midnight_streak · audit_a_midnight_srs_up · audit_b_device_clock_daily · audit_b_daycap_clock_flip · audit_b_arcade_day_flip · audit_b_ck2_midnight → OK 이면 FAST",
+    "day354 · day459 · today667 · week676 · wk392 · boss392 · arcade749 · arc718 · bank586 · econ563 · tower422(밤 닫힘)"
+   ],
+   "est_hours": 5.5,
+   "est_tokens_k": 900,
+   "split": "하위 담당 1명. 2-1-A 를 합친 뒤에 합니다(begin · finish 를 같이 고쳐서). guard.js 를 P0 도 고친다면(켜기 지킴이 · 탭 덮개) P0 를 합친 뒤에 합니다. My Town 쪽 시험은 3D 라서 하나씩 돌립니다.",
+   "risks": "날짜 번호를 기기 시간대에서 한국으로 바꾸는 날, 한국 밖 시간대 기기는 하루가 겹치거나 빠질 수 있습니다(연속 날 · 오늘 칸 · 복습 날짜). 옮기는 코드는 days.last 가 하루 차이면 이어 붙입니다. 진짜 서버에 쓰기는 시험에서 절대 안 합니다(가짜 Firebase · HY_FB_LOCAL만). 실제 배포 뒤에는 기기마다 하루에 /hy/day/ck 쓰기가 한 번 늘어납니다(My Town 은 이미 씀 · 아주 작음). 「매일 뜨는 공지 창」은 금지라서 안내는 보상 자리 안 한 줄로만 합니다."
+  },
+  {
+   "id": "2-1-D",
+   "title": "나머지 ⓑ 고치기(2-1-0 결과로 확정 · 1차 기준 약 18건)",
+   "what": "2-1-0 에서 ⓑ 로 남은 것 가운데 먼저 고칠 것과 서버 시각 몫을 뺀 나머지입니다. 1차 기준 짐작 목록 D1(공부·보상): A15 연습판 My Town 칸 · A22 시험 시간 새로고침 · A23 도전 문제 틀림 기록 · A24 힌트·모르겠어요 복습 기록 · B10 보스 반격 한도 · B11 휘두름 수 · B15 팀 대항전 지난주 명단 · B8 우승·짝 퀘스트의 기기마다 몫. D2(저장·계정·My Town): B6 FB.flush 가 patch 를 버림 · B9 FB.inc 두 번 · B16 My Town 뒤로 가기(bfcache) 옛 아이 · B17 ☁️ 옛 기기 덮어쓰기 · B23 금요 퀴즈 두 탭 · C14 기기 설정이 계정 묶음에 들어감 · C16 새 기기 예전 백업 묻기 · C17 게스트 이름 바꿔 묶기 · C19 acon 못 읽으면 잠금 풀림 · C21 묻기 전에 묶기. B22(구매 줄 rid)는 Code.gs 를 고쳐야 해서 P7 의 SERVER_V 34 묶음으로 넘깁니다. 항목마다 1차 보고서의 「고치는 방법 제안」을 먼저 봅니다. 고친 뒤 그 audit 시험이 OK 로 바뀌면 FAST 에 넣습니다.",
+   "files": [
+    "index.html",
+    "acct.js",
+    "proto/house.html",
+    "proto/town-fac.js",
+    "proto/town-eco.js",
+    "(B22만) server/Code.gs → P7"
+   ],
+   "functions": [
+    "StudyUI.finish townTick(21492~)",
+    "StudyUI.tStart/exSave/exResume(21169 · 20565-20583)",
+    "StudyUI.check Rank.record(21138)",
+    "StudyUI.hint/idk/result(21306 · 21315 · 21176)",
+    "WeekBoss.okHit/fight · HyBoss.add(grep)",
+    "Cup.prize/teams/week(grep · 26013~)",
+    "PairQ.claim(grep)",
+    "FB.flush/send/inc(23340~23400)",
+    "Cloud.save/pack(grep)",
+    "Move.SKIP(grep)",
+    "acct.js pack/apply/bind/first/enabled/boot/Lock.set(178-281)",
+    "house.html pageshow(grep)",
+    "town-fac.js stage/pay(199-202 · 22)"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "해당 audit_* 시험이 OK 로 바뀌면 FAST",
+    "boss392 · cup399 · cup401 · battletest · cloud418 · acct742 · acct727 · sync744 · gs_*.js(Code.gs 를 건드리면 전부)"
+   ],
+   "est_hours": 7,
+   "est_tokens_k": 1400,
+   "split": "하위 담당 2명이 동시에 합니다(D1 공부·보상 / D2 저장·계정·My Town). 고치는 파일·함수가 겹치지 않게 나눴습니다. D2 의 My Town 시험(3D)과 D1 의 시험이 겹치지 않게 무거운 것은 하나씩 돌립니다.",
+   "risks": "acct.js 저장 흐름(C14 · C16 · C21)은 v744~v751 에 크게 고친 곳이라 FAST 의 audit_c_* 15개를 꼭 같이 돌립니다. B22 는 서버 고침이라 P7 로 넘깁니다(이번에 Code.gs 를 고치면 gs_*.js 전부 + SERVER_V 를 하나로). 공용 패드 코드는 지우지 않습니다(정할 것 ⑥)."
+  },
+  {
+   "id": "2-1-E",
+   "title": "FAST 넣기 · ⓒ 표 · 2-1 보고 표",
+   "what": "ⓐ 와 고쳐서 OK 가 된 audit 시험을 run_all.py FAST 에 새 줄로 붙입니다. 예: FAST += [...] 에 주석 「(v753) 1차 점검 고친 것」을 답니다(다른 가지와 줄이 겹치지 않게 따로 붙임 · arena747c 줄처럼). 넣기 전에 HY_WORKERS=2 로 같이 돌려 3번 다 통과하는 것만 넣습니다. ⓒ 는 표로만 남깁니다(번호 · 무엇 · 학원 패드에서는 왜 안 생기나 · 계정 없는 아이가 0명이 되면 지울 코드). 이 표를 tools/audit/BIG753_<날짜>.md 의 P2 절에 넣습니다.",
+   "files": [
+    "tools/tests/run_all.py",
+    "tools/audit/BIG753_<날짜>.md"
+   ],
+   "functions": [
+    "run_all.FAST"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "run_all.py FAST (+ ⓐ·고친 것 약 35~45개)"
+   ],
+   "est_hours": 1.5,
+   "est_tokens_k": 150,
+   "split": "책임자, 또는 하위 담당 1명.",
+   "risks": "FAST 에 시험이 늘면 전체 시간이 하나에 약 30초씩 늘어납니다(3줄이면 약 +8분). 흔들리는 시험은 넣지 않습니다."
+  },
+  {
+   "id": "2-2a",
+   "title": "2~4차 점검 D~K — 찾기 → 반박 → 재현 → audit_<영역>_<이름>.py",
+   "what": "1차(tools/audit/AUDIT_2026-11-30.md §2)와 같은 순서로 합니다. 영역마다 찾기 담당 2명(코드 따라 읽기 1 · 진짜로 눌러 보기 1 · 1차는 3명), 합치기 1명, 반박(치명·높음은 2명 · 보통·낮음은 1명), 재현(진짜 터치 먼저 · 시험이 BAD 를 찍고 exit 1 · 고치면 OK), 책임자 다시 돌림. 영역마다 반박·재현은 12건까지만 하고, 나머지는 「미룬 것」 표로 둡니다. 영역별로 볼 것: D 서버·보안 — Code.gs 입력 검사 · 같은 요청 두 번(rid) · 규칙의 누구나 쓰기 칸(P7-3 표와 같이) · innerHTML 에 escape 없이 들어가는 값(index.html 455곳 · 다른 파일 249곳) · 1차 §8 C 의 「2차에서 먼저 볼 것」(kicked_public_up · closed_id_reuse · wait_poll_load · priv_login_loop). 도구는 fake_acct_srv.js · gs_*.js 입니다. E 수업 게임 — 늦게 들어옴 · TV 탭 꺼짐 · 8명 넘음(fakefb 여러 탭). F 오락실 7게임 — 판 수 · 나가기 · 같이 하기(P6-0 재기와 같이). G My Town — 들어갔다 나오기 10번 메모리(heap 사진) · 옛 아이패드(mtperf · P0-4 숫자와 같이). H 화면 — 360×640 ~ 1180×820 · 단추 48px · 긴 이름(tour738 을 넓힘). I 성능 — 화면을 나가도 도는 setInterval · 리스너 · Firebase 듣기 수(EventSource 수를 세는 도우미). J 사파리 15 — 정적 검사(:has 37 · color-mix 6) · 「:has · color-mix 규칙을 지운 화면」 투어(옛 아이패드 768×1024)로 답 해석이 미리 보이는지(7054 · 6353 · 6637). 이 컴퓨터에는 WebKit 이 없습니다. K 인쇄 — 시험지 PDF(emulate_media print · ppall · pdf674).",
+   "files": [
+    "tools/tests/audit_d_*.py ~ audit_k_*.py (새 파일)",
+    "tools/audit/AUDIT2_<날짜>.md 또는 BIG753 보고서 P2 절"
+   ],
+   "functions": [
+    "(영역마다 다름 · 찾기 담당이 함수 이름으로 적음)"
+   ],
+   "tests_new": [
+    "audit_d_* · audit_e_* · audit_f_* · audit_g_* · audit_h_* · audit_i_* · audit_j_* · audit_k_* (영역마다 최대 12개 · 모두 1차처럼 죽은 프록시 · service_workers=block)",
+    "tools/tests/sf15.py — 시험 페이지에서 :has() · color-mix() 든 CSS 규칙을 지운 뒤 화면 투어(J 영역 도우미)",
+    "tools/tests/listen_count.py — EventSource · setInterval 수를 화면마다 세는 도우미(I 영역)"
+   ],
+   "tests_extend": [
+    "tour738(H · 360 · 긴 이름)",
+    "mtperf.py(G)",
+    "perf738.py(I)"
+   ],
+   "est_hours": 18,
+   "est_tokens_k": 14000,
+   "split": "한 번에 둘씩, 네 차례로 돕니다(CPU 4개 · 무거운 3D 브라우저는 하나씩). 1차례 D + J(둘 다 브라우저 거의 안 씀) → 2차례 E + H → 3차례 F + G(둘 다 3D · 한쪽이 코드 읽는 동안 다른 쪽이 브라우저) → 4차례 I + K. 한 차례 = 찾기 약 1시간 → 합치기 0.3시간 → 반박 약 1시간 → 재현 약 2시간 → 책임자 다시 돌림 0.5시간 ≈ 4.5시간. 담당 수: 영역마다 찾기 2 + 합치기 1 + 반박 3~5 + 재현 3(한 명이 3~4건) ≈ 10명, 8영역이면 약 80명(가벼운 반박 담당이 대부분).",
+   "risks": "범위가 커서 시간이 가장 많이 걸립니다(정할 것 질문). P0-2(index.html 나누기)가 끝난 뒤에 해야 줄 번호와 파일이 맞습니다. 그래서 찾기 담당은 함수 이름으로 적습니다. D 는 진짜 서버를 건드리지 않습니다(Code.gs 는 fake_acct_srv · 규칙은 가짜 흉내). F · G · I 는 P6-0 · P0-4 · P3-1 측정과 겹치므로 같은 숫자를 씁니다. 찾은 것 가운데 이미 다른 단계(P1-7 · P3 · P4)가 고칠 것은 「그 단계로」 표시만 합니다."
+  },
+  {
+   "id": "2-2b",
+   "title": "2~4차 점검에서 나온 치명·높음 고치기",
+   "what": "2-2a 에서 재현된 치명·높음만 고치고, 보통·낮음은 표로 둡니다(지시서 2-2). 고친 것의 audit 시험이 OK 로 바뀌면 FAST 에 넣습니다. 숫자는 아직 모릅니다. 1차 비율(72건 중 치명·높음 15)로 보면 약 15~20건으로 짐작합니다.",
+   "files": [
+    "index.html",
+    "acct.js",
+    "chat.js",
+    "proto/*.js",
+    "proto/house.html",
+    "(D 서버 몫) server/Code.gs · server/firebase-rules.json → P7 묶음"
+   ],
+   "functions": [
+    "(2-2a 결과로 정함)"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "새 audit_d~k 시험 → OK 이면 FAST"
+   ],
+   "est_hours": 7,
+   "est_tokens_k": 1500,
+   "split": "하위 담당 2명. 파일이 겹치지 않게 나눕니다(게임 index.html / My Town·오락실 proto). 서버 쪽은 P7 담당에게 넘깁니다.",
+   "risks": "치명·높음이 많이 나오면 이 단계가 계획의 두 배를 넘을 수 있습니다(지시서상 멈춤 조건). 그때는 책임자에게 목록을 보이고 멈춥니다."
+  },
+  {
+   "id": "2-3",
+   "title": "알고 있는 작은 것 8가지",
+   "what": "① k2e 7-4 fall/fail · ② ≈ 비슷한 말 · ③ a ___ hat 은 같은 코드라서 2-1-B 에서 합니다(위 내용). ④ My Town 아래 채팅 띠 글씨 · ⑤ 💬 말하기 안 읽은 수 · ⑥ 유치부·게스트 말풍선은 P4 4-6 과 같은 일이라 P4 에서 한 번에 합니다. P2 는 지금 모습을 재현 시험으로만 남깁니다(820 폭 #vcFeed 글씨 13px · #bChat 에 안 읽은 수 없음 · 유치부 기기에서 학원 채팅 말풍선 0). ⑦ 360 컬러팡 이름표: proto/mg-card-art.js:142 옆에 @media (max-width:380px) and (orientation:portrait) 규칙을 넣습니다(.cpPlate .nm 글씨 12px · 안쪽 여백 · gap 3px · u 11.5px · dot 8px). 이름표 셋의 상자가 서로 겹치지 않고 4px 이상 떨어졌는지 잽니다. ⑧ 흔들리는 시험 넷: isle521 · nb693 ② · mgnet714 ④ 는 혼자 5번, HY_WORKERS=2 로 다른 시험과 같이 3번 돌려 실패 비율과 로그를 봅니다. 게임 버그가 아니면 시험이 기다리는 조건(시간 대신 상태 기다리기)을 고칩니다. mgnet714 ④(친구가 한 프레임에 건너뛰는 최대 거리 0.13~0.38m)는 P3-3 이 고치는 것과 같아서 P3 에 넘깁니다. audit_c_acct_no_move_ask 는 2-1-0 에서 고칩니다.",
+   "files": [
+    "proto/mg-card-art.js",
+    "tools/tests/isle521.py",
+    "tools/tests/nb693.py",
+    "tools/tests/mgnet714.py",
+    "tools/tests/cp740.py"
+   ],
+   "functions": [
+    ".cpPlate CSS(mg-card-art.js:130-142)",
+    "PL 이름표 놓기(mg-card.js:185-192)"
+   ],
+   "tests_new": [
+    "tools/tests/small753.py — 컬러팡 360×640 · 390×844 이름표 겹침 0(상자 좌표) · My Town 띠 글씨 · 💬 안 읽은 수 지금 값 적기(P4 가 고치면 판정을 OK 로 바꿈)"
+   ],
+   "tests_extend": [
+    "cp740 ⑤ 360×640 이름표",
+    "isle521 · nb693 · mgnet714 (기다리는 조건 손보기)"
+   ],
+   "est_hours": 3.5,
+   "est_tokens_k": 450,
+   "split": "하위 담당 1명이 합니다. 흔들리는 시험 넷은 진짜 3D 라서 다른 무거운 시험과 겹치지 않는 때(2-2a 의 1차례 D+J 동안)에 혼자 돌립니다.",
+   "risks": "흔들리는 시험을 「시간을 늘려서」 통과시키면 진짜 버그를 가릴 수 있습니다. 실패한 판의 로그와 사진을 먼저 봅니다."
+  },
+  {
+   "id": "2-4",
+   "title": "err.html 오류 기록 읽기(켜기 멈춤 · 느리게 켜짐 · 다시 켜기 반복) — 사람 허락 뒤",
+   "what": "사람(사용자)이 허락하기 전에는 하지 않습니다. 이 컴퓨터는 Firebase 에 갈 수 없고(허용 목록 밖), 진짜 서버 읽기도 「꼭 지킬 것」에 걸립니다. 그래서 허락과 함께 Firebase 콘솔에서 /hy/day 아래 er<날짜>(v752 를 올린 날부터 오늘까지) JSON 내보내기 파일을 올려 달라고 부탁합니다. 받으면 tools/audit/err753.py 로 셉니다. 이름 칸(w)은 읽자마자 「아이#1」처럼 바꾸고, 원래 이름은 저장·출력하지 않습니다. 세는 것: 종류(k: stuck · slow · loop · err · promise · crash)별 수 · 버전(v) · 기기(d) · 켜기 단계(「게임 파일(index.html)을 다 못 받음」 등) · 서비스 워커 있음/없음 · 연결 종류 · 받은 KB · 첫 답 ms. 많이 나온 것부터 20개를 BIG753 보고서에 넣고, P0-1(jsDelivr 미러)이 무엇을 줄여야 하는지 숫자로 넘깁니다.",
+   "files": [
+    "tools/audit/err753.py (새 파일)"
+   ],
+   "functions": [
+    "guard.js report/send(80-96)",
+    "index.html HY_BOOT where/say/rep(7643-7664)"
+   ],
+   "tests_new": [
+    "err753.py 자체 시험(지어낸 기록 30줄 → 셈 · 이름 가림 확인)"
+   ],
+   "tests_extend": [],
+   "est_hours": 1,
+   "est_tokens_k": 100,
+   "split": "하위 담당 1명(파일을 받은 뒤). 될 수 있으면 P0-1 을 시작하기 전에 합니다.",
+   "risks": "기록에 아이 이름(hyeng_nick)이 들어 있습니다. 가려서 셈하고, 원본 파일은 작업 폴더 밖에 두거나 끝나면 사람에게 지워 달라고 합니다(저장소 밖 파일 지우기는 사람이 함). 허락 없이는 err.html 도 열지 않습니다."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P2-M1",
+   "title": "⏰ 시계가 다른 기기 — 하루 보상 잠금 안내(🎯 오늘의 미션 상자 · 같은 모양을 Stage 끝 🎁 보물상자에도)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "mockkit 사용(확인함 · 상자에 「눌러서 열기! 💎5」가 보임): async with game(390,844) as pg → await pg.evaluate(\"()=>{ DM.list().forEach(m=>{ if(!m.done) DM.add(m.k, m.goal); }); }\") → await pg.wait_for_selector('#dmBtn', state='visible', timeout=20000); await pg.locator('#dmBtn').click() → await pg.wait_for_selector('#dmView .dmCh', state='visible'); await pg.wait_for_timeout(400) → snap(pg, CUR+'p2/dm_now_390.png'). 패드는 game(820,1180) 으로 같은 순서입니다. 보물상자는 Stage 하나를 끝낸 끝 화면의 .stChests 입니다(SOLVE 로 끝까지 → #stDoneIn).",
+   "new_desc": "미션 3줄과 ✅ 는 그대로 둡니다. 가운데 상자 그림은 흐리게(회색 · 빛 없음) 하고 자물쇠 🔒 를 얹습니다. 그 아래 「눌러서 열기! 💎5」 자리에 두 줄을 넣습니다: 「⏰ 이 기기 시계가 달라요」, 「인터넷 시계를 받으면 열 수 있어요」. 그 밑에 작은 단추 「🔄 다시 보기」를 둡니다. 팝업이 아니라 창 안의 글입니다. 예: 별명 「토토」, 미션 3/3 완료. 「생일」 같은 글자는 쓰지 않습니다. 보물상자(.stChests) 쪽도 같은 꼴로: 「🎁 보물상자는 시계를 맞춘 뒤에 열려요」."
+  },
+  {
+   "id": "P2-M2",
+   "title": "My Town 아래 대화 띠 글씨 크게 + 💬 말하기 안 읽은 수 (P4 4-6 과 같은 시안 — 한 번만 만들기)",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "HY_REAL3D=1(진짜 3D · swiftshader · 무거우니 하나씩) · pg.route('**/*', harness.route) · pg.goto(ORIGIN+'proto/house.html?isle=1') → evaluate: localStorage.setItem('hyeng_proto_code', JSON.stringify('MOCK1')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1') → pg.reload() → 2.8초 → evaluate('()=>HOUSE.exitRoom()') → 250ms 마다 '()=>HOUSE.place()===\"isle\" && !HOUSE.trip().busy' 까지(최대 40초 · vil587.py:22-30 과 같음) → 1초 → evaluate(\"()=>{ vcFeed('별사탕','Hi! Let\\\\'s play tag!',false); vcFeed('콩콩','🐟 I got a big fish!',false); vcFeed('토토','Cool!',true); }\") → snap. 아래 띠는 #vcFeed(지금 13px), 💬 단추는 #bChat 입니다.",
+   "new_desc": "패드(820)에서는 띠 글씨를 13px 에서 18px 로 키우고, 줄 사이를 넓히고, 폭을 min(60vw,520px) 로 합니다. 이름(노랑 · 내 것은 하늘색)은 그대로입니다. 휴대폰은 15px 로 합니다. 💬 말하기 단추(#bChat) 오른쪽 위에 빨간 동그라미 「3」(안 읽은 말)을 달고, 창을 열면 사라지게 합니다. 예: 별사탕 「Hi! Let's play tag!」 · 콩콩 「🐟 I got a big fish!」 · 토토(나) 「Cool!」."
+  },
+  {
+   "id": "P2-M3",
+   "title": "컬러팡 360 폭 — 이름표 셋이 안 닿게",
+   "sizes": [
+    "360x640",
+    "390x844"
+   ],
+   "current_how": "cp740.py 의 여는 줄(25~40)을 그대로 씁니다: HY_REAL3D=1 · from fakefb import fake; pg.route('**/*', fake) · pg.goto(ORIGIN+'proto/house.html?isle=1') → localStorage(hyeng_proto_code '\"MOCK1\"' · hyeng_nick '토토' · hyeng_proto_tut '{\"s\":99}' · hyeng_isle_v5 '1') → reload → evaluate(\"()=>{ if(!MG.on) MG.enter('card',{}); }\") → '()=>!!(MG.on && MG.run && MG.run.ready)' 까지 기다림 → evaluate(\"()=>{ MG.run.menuGo('solo'); }\") → 1.5초 → 360×640 으로 snap. 이름표는 #cpHud .cpPlate 3개입니다. 각 상자의 getBoundingClientRect 도 같이 적습니다.",
+   "new_desc": "360 폭 세로 화면에서만 이름표를 줄입니다: 글씨 14px → 12px · 안쪽 여백 2px 7px → 1px 5px · 동그라미 10px → 8px · 카드 수 칸 11.5px. 셋 사이가 4px 이상 떨어집니다. 지금 사진에는 닿는 곳에 빨간 테두리를 그리고, 새 사진은 나란히 놓습니다. 봇 이름 예: 젤리 · 쿠키 · 마루."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "FAST 밖 audit 시험 수",
+   "how": "run_all.py 의 FAST 목록을 파이썬으로 읽고 tools/tests/audit_*.py 와 비교했습니다(plan/P2/audit_lists.json).",
+   "result": "audit 76개 · FAST 안 15개 · FAST 밖 61개 — 지시서의 61 이 맞습니다. FAST 전체는 336개(333개 + load752 + arena747c + arena750)입니다. 1차 audit 시험 가운데 진짜 3D 시험은 0개라서 모두 가볍습니다."
+  },
+  {
+   "what": "표본 10개 다시 돌림(지금 v752 코드 · 바깥 연결 막음 · 하나씩)",
+   "how": "plan/P2/sample_run.sh · 로그는 plan/P2/sample/*.log",
+   "result": "OK(ⓐ 후보): audit_c_known_dev_no_secret 36초 · audit_b_prize_race 11초 · audit_c_two_tab_stale 69초 · audit_c_login_global_wait 23초. BAD: audit_a_duel_quit_leak 13초 · audit_a_listen_homophone 51초 · audit_a_study_two_tab 35초 · audit_b_twotab_study_overwrite 51초 · audit_b_fbq_two_tabs_inc 17초(BAD 6줄). 탭 두 개 시험 셋은 탭 덮개 스위치(HY_TAB_LOCK)를 안 켜서 생긴 BAD 일 수 있습니다(짐작). 준비 실패: audit_c_acct_no_move_ask 16초(새로 켜지는 중 evaluate 가 끊김)."
+  },
+  {
+   "what": "audit 시험 한 개 걸리는 시간",
+   "how": "위 표본 10개",
+   "result": "11~69초 · 평균 32초 → 61개를 혼자 돌리면 약 33분, 2개씩이면 약 20~25분(짐작 · 같이 돌면 조금 느려짐)."
+  },
+  {
+   "what": "fall/fail 보기",
+   "how": "plan/P2/probe23.py(harness · 브라우저 하나): fall·fail 이 든 Stage 마다 Study._q('k2e') 를 60번 만들어 보기를 셈",
+   "result": "10개 Stage 모두에서 fall 과 fail 이 60번 중 60번 같이 나왔습니다(elem 5-1 · 5-4 · g56 7-1 · 7-4 · 9-2 · 9-4 · jl 20-1 · 20-3 · mid 8-3 · 8-4). 사전 bex.json 에서 fail 의 뜻은 「실패하다, 떨어지다, (시험에) 떨어지다」, fall 은 「떨어지다, 넘어지다 / 가을」입니다."
+  },
+  {
+   "what": "새 단어 카드 ≈ 비슷한 말",
+   "how": "probe23.py: 모든 책의 단어마다 cardX 와 같은 조건(relSense)을 지나가는 비슷한 말 가운데, 뜻 번호를 못 정하는 것을 셈(자료를 다 받은 뒤)",
+   "result": "fair 는 자료를 받은 뒤에는 숨겨졌습니다(v737 고침이 돎). 뜻 자료가 원래 없어 늘 보이는 것은 592개입니다(mid 413 · g56 80 · rd1~3 60 …). 표본 25개는 대부분 맞았고, 「house ≈ home (가정」처럼 괄호가 잘린 것이 있었습니다."
+  },
+  {
+   "what": "「a ___ hat」 꾸미는 자리 빈칸",
+   "how": "probe23.py: basic · elem · g56 앞쪽 400과의 예문 빈칸 가운데, 앞이 a/the/my… 이고 뒤가 낱말이며 정답 뜻이 「…한/은/운」인 문제의 보기",
+   "result": "36건이었습니다. 예: 「A ___ girl helped me」 kind · 보기 ugly·careful·pretty / 「My ___ brother cried」 little · 보기 pretty·happy / 「I painted a ___ rabbit」 cute · 보기 healthy. 다른 형용사도 문장에 맞습니다."
+  },
+  {
+   "what": "사파리 15에서 안 되는 것(정적 검사)",
+   "how": "index.html · acct.js · acct-sync.js · chat.js · guard.js · emoji-dom.js · proto/* · sw.js 를 grep",
+   "result": ":has( 37곳 · color-mix( 6곳(index.html:5789 @supports 대체 있음) · structuredClone · (?<= · (?<! · .at(숫자) · replaceAll · findLast · Object.hasOwn · ??= · ||= 는 0곳입니다. 이 컴퓨터에는 WebKit 이 없습니다(Chromium 만)."
+  },
+  {
+   "what": "하루 날짜 셈 곳",
+   "how": "grep Date.now() · 9*3600e3 · KST · getTimezoneOffset",
+   "result": "index.html 의 Date.now() 는 352곳입니다. 하루 열쇠를 만드는 곳은 index.html 에 약 15곳, proto 에 기기 시간대 셈 4곳(house.html:645 · home-rooms.js:97 · isle-guest.js:30 · isle-vil.js:226)이 있습니다."
+  },
+  {
+   "what": "A4 와 관련된 자료 파일 크기",
+   "how": "ls -la data/",
+   "result": "bex.json 1,973,773 · talk.json 1,913,696 · dex2.json 1,615,132 · xtra.json 1,026,805 · dex1 502,808 · dex3 516,764 · easy 53,796 바이트"
+  },
+  {
+   "what": "시안 가는 길 확인(P2-M1)",
+   "how": "plan/P2/mockpath_check.py(mockkit · 390×844)",
+   "result": "🎯 미션 3/3 → #dmBtn → #dmView 상자 「눌러서 열기! 💎5」를 찍었습니다(plan/P2/dm_now_390.png)."
+  }
+ ],
+ "questions": [
+  {
+   "q": "(정할 것 ⑥) 예전 공용 패드 코드는 언제 지울까요? — 2-1 의 ⓒ 와 관계가 있습니다.",
+   "default": "이번에는 지우지 않고 ⓒ 표(무엇 · 학원 패드에서는 왜 안 생기나 · 지울 코드)만 만듭니다.",
+   "why": "ⓒ 는 학원 패드(v749 얼굴 로그인)에서는 생기지 않습니다(Kid.shared()=false). 계정 없는 아이가 아직 있어서 고치거나 지우면 그 아이 기록이 흔들립니다."
+  },
+  {
+   "q": "(정할 것 ⑦) /hy 보안 닫기 — 2-2 D 에서 찾은 「누구나 쓰기 칸」을 이번에 같이 닫을까요?",
+   "default": "순서표만 만들고, 치명인 것만 P7 규칙 파일에 넣습니다(게시는 사람이).",
+   "why": "규칙을 닫으면 옛 버전 기기가 조용히 401 을 받습니다(v354 때처럼)."
+  },
+  {
+   "q": "(정할 것 ⑧) Firebase 무료 요금제 그대로 둘까요? — 2-2 I(듣기 수 · 다운로드)와 서버 시각 쓰기 한 번 늘어남에 관계가 있습니다.",
+   "default": "무료 그대로 · 하루 다운로드가 한도의 70% 를 넘으면 말씀드립니다.",
+   "why": "서버 시각은 기기마다 하루 한 번 작은 쓰기만 늘고, My Town 은 이미 쓰고 있습니다."
+  },
+  {
+   "q": "err.html 기록(/hy/day/er<날짜>)을 읽어도 될까요? 이 컴퓨터는 Firebase 에 갈 수 없어서, 허락하시면 Firebase 콘솔에서 hy → day → er2026MMDD(v752 를 올린 날부터) JSON 내보내기 파일을 올려 주셔야 합니다.",
+   "default": "허락과 파일이 올 때까지 2-4 는 하지 않습니다. 받으면 이름 칸(w)은 「아이#번호」로 가리고 셉니다.",
+   "why": "지시서 2-4(읽기는 사람 허락) · 기록에 아이 이름(hyeng_nick)이 들어 있습니다. 결과(켜기 멈춤이 어느 단계에서 많은지)는 P0-1 을 시작하기 전에 있으면 좋습니다."
+  },
+  {
+   "q": "학원 옛 아이패드의 iPadOS 버전이 몇인가요(설정 → 일반 → 정보)?",
+   "default": "15.4 이전으로 봅니다. :has() 를 쓰는 37곳 가운데 「해석·뜻은 답한 뒤에」 가리기 3곳(index.html:6353 · 6637 · 7054)을 먼저 class 로 바꿉니다.",
+   "why": ":has() 는 사파리 15.4 부터 됩니다. 그 전 버전이면 문장 빈칸 해석이 미리 보여 답이 드러날 수 있습니다(코드로 봄 · 이 컴퓨터에는 WebKit 이 없어 화면으로 확인 못 함)."
+  },
+  {
+   "q": "기기 시계가 서버와 10분 넘게 다르거나, 날짜를 뒤로 돌린 기기에서는 하루 보상을 어떻게 할까요?",
+   "default": "서버 날짜로만 셉니다. 서버 시각을 아직 못 받았고 기기 날짜가 「가장 늦게 본 날」보다 앞이면 그날 보상만 잠그고, 보상 자리 안에 한 줄 안내를 띄웁니다(시안 P2-M1 · 팝업 아님).",
+   "why": "B12 · B13 · B20 — 날짜를 앞뒤로 돌리면 보석·🪙 를 끝없이 받습니다. 매일 뜨는 공지 창은 금지라서 창 안 한 줄로만 합니다."
+  },
+  {
+   "q": "「a ___ hat」처럼 꾸미는 자리 빈칸(정답이 형용사)은 어떻게 고칠까요?",
+   "default": "① 꾸미는 자리가 아닌 다른 예문을 먼저 고릅니다. ② 그런 예문뿐이면 그 문제는 해석 줄을 처음부터 보여 줘서 뜻으로 고르게 합니다.",
+   "why": "다른 형용사 보기를 다 빼면 품사만 보고 답을 알 수 있습니다. 남기면 정답이 둘이 됩니다(36건 · 예: A ___ girl helped me — kind / pretty)."
+  },
+  {
+   "q": "fall/fail 처럼 사전의 다른 뜻까지 겹치는 보기를 넓게 뺄까요?",
+   "default": "넓게 뺍니다(보기 단어와 정답 단어의 사전 뜻 전부를 서로 비교).",
+   "why": "fail 의 사전 뜻 「(시험에) 떨어지다」 때문에 「떨어지다」 문제에서 정답이 둘이 됩니다. 넓게 빼면 보기가 조금 쉬워질 수 있어, 보기 수가 줄었는지 숫자로 같이 봅니다."
+  },
+  {
+   "q": "첫 화면 「이어서 하기」에서 자료(예문·대화)가 늦으면 몇 초까지 기다릴까요?",
+   "default": "「📚 문제 준비 중…」을 보여 주고 최대 6초 기다립니다. 그래도 안 오면 지금처럼 시작합니다. 첫 화면이 뜨고 3초 뒤 쉬는 틈에 미리 받습니다.",
+   "why": "A4 — 지금은 기다리지 않아 첫 판에 문장·대화 문제가 0개입니다. 예문·대화 자료는 각각 약 2MB 라서 느린 와이파이에서 오래 걸립니다(P0-1 과 같이 봐야 함)."
+  },
+  {
+   "q": "2-2(2~4차 점검 D~K 8영역)를 이번에 모두 1차처럼 할까요?",
+   "default": "8영역 모두 합니다. 영역마다 반박·재현 12건까지, 둘씩 네 차례(약 18시간 + 고치기 7시간). F · G · I 는 P6-0 · P0-4 · P3 측정 숫자를 같이 씁니다.",
+   "why": "P2 에서 가장 오래 걸리는 일입니다. 줄인다면 D · E · H · J 를 먼저 하고 F · G · I · K 는 찾기만 하는 길이 있습니다."
+  },
+  {
+   "q": "2-3 의 My Town 채팅 세 가지(띠 글씨 · 💬 안 읽은 수 · 유치부·게스트 말풍선)는 P4 4-6 과 같은 일입니다. P4 에서 한 번에 할까요?",
+   "default": "P4 에서 한 번에 합니다. P2 는 지금 모습을 재현 시험(small753)으로만 남깁니다.",
+   "why": "같은 코드(house.html vcFeed · vcHy · chat.js)를 두 단계가 따로 고치면 겹칩니다. 말풍선 듣기는 연결 수가 늘지 않게 하는 설계(P4)가 필요합니다."
+  }
+ ],
+ "rule_risks": [
+  "진짜 서버: 2-4 는 사람의 허락과 콘솔 내보내기 파일이 있어야 합니다. 이 컴퓨터에서 Firebase · err.html 을 열지 않습니다. 서버 시각 시험(clock753 · audit_b_device_clock_daily)은 가짜 Firebase(.sv 답) · HY_FB_LOCAL 로만 돌립니다.",
+  "아이 실명: 오류 기록의 w 칸은 hyeng_nick(아이 이름)이라서 셀 때 바로 가립니다. 새 시험과 시안은 지어낸 별명(토토 · 별사탕 · 콩콩 · 몽글 · 젤리 · 쿠키 · 마루)만 씁니다. 1차 시험 3개에 있던 실명은 이미 「도담」으로 바꿨습니다. 코드 주석과 PAD_OWN0 의 이름은 옮겨 적지 않습니다.",
+  "「생일」 글자 · 매일 뜨는 공지 창: 서버 시각 안내(P2-M1)는 보상 자리 안 한 줄로만 하고 팝업으로 만들지 않습니다.",
+  "운·뽑기 · 보석을 많이 주는 새 보상: 오늘의 미션 상자에는 이미 「가끔 💎 두 배」(DM.open 의 Math.random()<0.15)가 있습니다. 건드리지 않고 새로 더하지도 않습니다. 날짜별 한도로 바꾸면서 보상이 늘지 않게(하루 평균 그대로) 합니다.",
+  "사파리 15: 새로 쓰는 CSS · JS 에 :has() · color-mix() · structuredClone · (?<=) · Array.at 을 쓰지 않습니다. 2-2 J 에서 지금 있는 :has 37곳을 고칩니다(답 해석이 미리 보이는 3곳 먼저).",
+  "Code.gs: B22(구매 줄 rid)나 2-2 D 에서 Code.gs 를 고치게 되면 tools/tests/gs_*.js 18개를 모두 돌리고, P7 의 SERVER_V 34 묶음과 하나로 올립니다(서버 배포는 사람이).",
+  "공용 패드 코드: ⓒ 는 표로만 남기고 Kid.shared · KidPick · padAutoOwner 같은 코드는 지우지 않습니다(정할 것 ⑥).",
+  "git: 하위 담당은 커밋 · push · stash 를 하지 않습니다. 2-1-A · 2-1-B 를 동시에 할 때는 이름 붙인 가지나 worktree 를 쓰고 bare git stash 는 쓰지 않습니다.",
+  "CPU 4개: audit 시험은 가벼워서 2개씩 돌려도 되지만, isle521 · nb693 · mgnet714 · cp740 같은 진짜 3D 시험은 하나씩 돌립니다. 바깥 연결은 죽은 프록시(127.0.0.1:9)와 service_workers=block 으로 막습니다.",
+  "FAST 에 넣는 기준: 같이 돌려 3번 다 통과한 것만 넣습니다. 흔들리는 시험을 넣으면 P8 마지막 점검이 흔들립니다."
+ ],
+ "notes_for_lead": "1) 숫자: 지시서의 「FAST 밖 61개」가 맞습니다. FAST 는 333개가 아니라 336개입니다(load752 · arena747c · arena750 을 더한 수). 지시서가 ⓐ 예로 든 audit_c_storage_fail_silent 는 이미 FAST 안에 있습니다.\n2) 표본으로 알게 된 것: 탭 두 개 시험이 BAD 로 남은 것은 v751 탭 덮개가 자동 브라우저(webdriver)에서는 HY_TAB_LOCK 없이 꺼지기 때문일 가능성이 큽니다(guard.js:197). audit_c_two_tab_stale 은 이 스위치를 켜서 OK 가 됐습니다. 그래서 2-1-0 에서 시험만 고치면 ⓐ 가 3~4개 늘 것으로 봅니다(짐작). audit_c_acct_no_move_ask 의 「준비 실패」는 새로 켜지는 순간의 evaluate 오류이고, v751 의 「예전 백업으로 시작」과도 관계가 있습니다.\n3) 다른 단계와 겹치는 것: (a) 2-3 마을 채팅 셋은 P4 4-6 과 같습니다 → P4 에서 한 번에 하고, 시안 P2-M2 는 P4 담당과 하나만 만듭니다. (b) mgnet714 ④(친구가 건너뛰는 거리)는 P3-3 과 같습니다. (c) A4(처음 이어서 하기)는 P0-1 이 정할 sw.js 의 data/*.json 받기 방식(지금은 인터넷 먼저 · sw.js:164)과 P0-2 index.html 나누기에 따라 기다리는 시간이 달라집니다 → P0 를 합친 뒤에 합니다. (d) 2-4 오류 기록 숫자는 P0-1 이 무엇을 줄여야 하는지 알려 줍니다 → 허락 질문을 계획 보고 때 함께 드리고, 파일이 오면 P0 보다 먼저 셉니다. (e) 서버 시각 공통 함수를 guard.js 에 두는 안이라, P0 가 guard.js 를 고치면 순서를 맞춥니다. (f) B22 구매 rid 는 Code.gs 가 필요해 P7 로 넘깁니다. (g) 2-2 J 사파리 정적 검사에서 :has 37곳이 나왔습니다. P1 관리 화면 리뉴얼 등 새 CSS 에서도 :has 를 쓰지 않게 모든 담당에게 알려 주세요(지금도 index.html:1133 · 1301 관리 화면 쪽에 있음).\n4) 1차 보고서의 줄 번호는 18000~23000줄에서 약 +100, 25000~26000줄에서 +170, 30000줄 넘는 곳에서 +200 밀렸습니다. P0-2 로 파일이 나뉘면 또 바뀌므로 모든 하위 담당에게 「함수 이름으로 찾기」를 지시해 주세요.\n5) 동시에 하기: 2-1-A(StudyUI 20250~22270 · 상점 30590~30720)와 2-1-B(Study 18550~19970 · GramUI 21860~21945)는 고치는 줄이 겹치지 않아서, 가지 둘(big753-p2a / p2b)로 동시에 하고 합칠 수 있습니다. 2-1-C 서버 시각은 begin · finish 를 같이 고치므로 2-1-A 를 합친 뒤에 합니다.\n6) 시간·토큰(짐작 · 하위 담당이 읽고 쓴 합): 2-1 전체 약 14시간(동시에 하면 벽시계 약 10시간) · 약 4.1M. 2-2 는 약 25시간 · 약 15.5M 로 P2 에서 가장 큽니다 → 범위 질문을 드렸습니다. 2-3 은 3.5시간 · 0.45M, 2-4 는 파일을 받은 뒤 1시간입니다. 2-2 에서 치명·높음이 1차 비율보다 많이 나오면 「계획의 두 배」 멈춤 조건에 걸릴 수 있습니다.\n7) 만든 파일(모두 작업 폴더 안 · 저장소는 고치지 않음 · 시험 출력은 git 에 안 올라가는 tools/tests/out/ 에 생김): /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/audit_lists.json(FAST 안 15 · 밖 61) · /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/rerun753.py(61개 2개씩 돌려 표 만들기 · 바로 쓸 수 있음) · /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/sample_run.sh 와 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/sample/(표본 10개 로그 · summary.txt) · /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/probe23.py 와 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/probe23.json(fall/fail · ≈ · 꾸미는 자리) · /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/mockpath_check.py 와 /tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P2/dm_now_390.png(P2-M1 가는 길 확인).\n8) 2-4 는 사람 허락이 꼭 필요합니다. 이 컴퓨터는 Firebase 에 갈 수 없으니, 허락과 함께 콘솔 내보내기 파일을 부탁드려야 합니다."
+}

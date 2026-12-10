@@ -1,0 +1,106 @@
+{
+ "C": {
+  "A0": [
+   0.1,
+   0.125,
+   0.15
+  ],
+  "GROW": 0.9,
+  "GROW_AT": 1.2,
+  "CAP": 2.4,
+  "KP": 0.55,
+  "BAND": [
+   0.16,
+   0.11,
+   0.07
+  ],
+  "OU": 0.03,
+  "KID": 0.5
+ },
+ "elem": {
+  "good_center": {
+   "avg": 277.9,
+   "bullPct": 88.6,
+   "p": [
+    33.8,
+    99.5,
+    100.0
+   ]
+  },
+  "good_t20": {
+   "avg": 314.7,
+   "bullPct": 0.0,
+   "p": [
+    66.9,
+    99.6,
+    100.0
+   ]
+  },
+  "center_anytime": {
+   "avg": 140.0,
+   "bullPct": 26.4,
+   "p": [
+    0.0,
+    12.5,
+    94.4
+   ]
+  },
+  "sloppy_anywhere": {
+   "avg": 108.2,
+   "bullPct": 1.1,
+   "p": [
+    0.0,
+    1.7,
+    73.0
+   ]
+  },
+  "ratio_good_vs_sloppy": 2.91,
+  "ratio_good_vs_center_anytime": 2.25,
+  "mix_scores_pct": {
+   "25": 125,
+   "50": 158,
+   "75": 241,
+   "90": 300
+  }
+ },
+ "kid": {
+  "good_center": {
+   "avg": 321.8,
+   "bullPct": 97.6,
+   "p": [
+    79.0,
+    100.0,
+    100.0
+   ]
+  },
+  "good_t20": {
+   "avg": 360.4,
+   "bullPct": 0.0,
+   "p": [
+    90.3,
+    100.0,
+    100.0
+   ]
+  },
+  "center_anytime": {
+   "avg": 209.4,
+   "bullPct": 61.9,
+   "p": [
+    1.8,
+    76.4,
+    100.0
+   ]
+  },
+  "sloppy_anywhere": {
+   "avg": 110.1,
+   "bullPct": 1.1,
+   "p": [
+    0.0,
+    1.8,
+    75.8
+   ]
+  },
+  "ratio_good_vs_sloppy": 3.27,
+  "ratio_good_vs_center_anytime": 1.72
+ }
+}

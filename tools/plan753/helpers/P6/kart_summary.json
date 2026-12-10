@@ -1,0 +1,8 @@
+{
+ "how": "옛 아이패드 흉내(mtperf 방식) 768x1024 dsf2 · 사파리15 UA · 코어 4 · CPU 4배 느리게 · swiftshader(소프트웨어 GPU) · 진짜 three r128 · 죽은 프록시 · 8~10초 rAF 간격",
+ "scene": "빈 트랙: 땅 1 · 길 리본 1 · 연석 2 · 벽 리본 2 · 출발선 · 나무/줄기/타이어 instanced 200 · 🎁 상자 8 · 카트 6(몸·의자·바퀴4·머리·그림자 = 8조각) → 그리기 60 · 삼각형 18,422",
+ "kart_first_run_load0.3": {"old_k6(aa,pr1)": 16.9, "old_k6_noaa": 25.2, "old_k6_nodeco": 19.2, "old_empty(땅+길만,aa)": 22.5, "pad_820x1180_pr1.5_cpu1": 9.5, "js_ms_per_frame_old_k6": 3.45},
+ "kart_rerun_load2.5": {"old_k6(aa,pr1)": 18.6, "old_k6_noaa": 25.2, "old_k6_pr0.75": 30.7, "old_k6_cpu1(느리게 안 함)": 27.8, "js_ms_cpu1": 0.54},
+ "reference_same_emulation_load1.8": {"My Town 섬(걷기)": 7.3, "🟦 발판 게임(grid)": 9.0, "💦 물총 아레나(arena 첫 화면)": 10.0, "isle_draws": 107, "isle_tri": 189951, "grid_draws": 76, "grid_tri": 35456, "isle_boot_s": 127.2},
+ "verdict": "그대로 재면 30fps 안 나옴(17~19fps · 안티에일리어싱 끄면 25 · 픽셀 비율 0.75 면 31). 다만 이 흉내는 그림을 CPU(swiftshader)로 그려서 지금 섬(7fps)·발판 게임(9fps)·아레나(10fps)도 같은 흉내에서 10fps 아래 → 빈 트랙은 지금 오락실 게임보다 약 2배 가벼움. JS 는 한 프레임 3ms(4배 느리게) — JS 쪽은 넉넉. 진짜 아이패드 GPU 숫자는 이 컴퓨터로 못 잼."
+}

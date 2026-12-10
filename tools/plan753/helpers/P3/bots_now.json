@@ -1,0 +1,35 @@
+{
+ "runs": [
+  {
+   "map": "pool",
+   "diff": "normal",
+   "sec": 60,
+   "revPerMin": 12.59,
+   "jumpPerMin": 17.59,
+   "turnDegPerSecMoving": 119.13,
+   "yawDegPerSec": 68.87,
+   "still1sPerMin": 0.8
+  },
+  {
+   "map": "sand",
+   "diff": "normal",
+   "sec": 60,
+   "revPerMin": 15.99,
+   "jumpPerMin": 16.19,
+   "turnDegPerSecMoving": 124.71,
+   "yawDegPerSec": 81.62,
+   "still1sPerMin": 0
+  },
+  {
+   "map": "toy",
+   "diff": "normal",
+   "sec": 60,
+   "revPerMin": 12.39,
+   "jumpPerMin": 13.59,
+   "turnDegPerSecMoving": 114,
+   "yawDegPerSec": 65.41,
+   "still1sPerMin": 0.8
+  }
+ ],
+ "errs": []
+}

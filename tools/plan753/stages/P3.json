@@ -1,0 +1,493 @@
+{
+ "stage": "P3",
+ "summary": "P3 의 목표는 움직임을 부드럽게 하면서 서버 부담도 줄이는 것입니다.\n① 섬 친구 위치: 지금은 걸을 때 0.25초마다 위치를 쓰고, 섬에 있는 아이 모두가 모두의 위치를 받습니다. 코드대로 다시 세면 15명 중 절반이 걸을 때 1시간 192MB(지시서의 197MB와 같음)입니다. 바꾸는 것: 걸을 때 0.5초마다 빠르기와 함께 보내고 멈추면 바로 한 번 보냄 → 받는 쪽은 그 빠르기로 앞으로 이어 그림 → 섬을 구역(섬마다)으로 나눠 내 구역만 받음 → 오락실 게임 중엔 받기를 멈춤. 이렇게 하면 15명이 한 곳에 모였을 때 약 99MB, 섬 여기저기에 흩어져 있으면 약 22MB(짐작 포함)입니다.\n② 내 조이스틱: 이번에 확인한 문제들입니다. 한글 입력 상태에서는 WASD가 안 됨(0m). 💬 글 칸에 쓰면 내가 걸어가고 띄어쓰기가 사라짐. 화면이 20장/초보다 느리면 걷기도 느려져서 옛 아이패드(4~6장/초)는 원래 빠르기의 20~30%로만 걸음(코드로 봄). 손을 떼도 카메라가 0.6~2초 더 따라 움직임. 고칠 것: 키 읽는 방식 고치기, 실제 시간만큼 걷게 하기, 패드 조이스틱을 크게 하고 누른 자리에 생기게 하기, 「문 봇」으로 모든 문을 검사해 끼임·막힘 없애기.\n③ 오락실: mgnet714 ④가 0.13~0.38m로 흔들리는 것은 대부분 화면 한 장 간격 차이 때문 → 진짜 움직임을 뺀 「튄 거리」로 바꿈. 발판 게임은 판이 바뀔 때 순간이동이라고 알려 주고 시작 자리를 나눔. 아레나 봇의 지그재그(분당 12~16번)와 아무 때나 하는 점프(분당 14~18번)를 줄임.\n④ 새 도구 move753 으로 전후 숫자를 잼(튄 거리 · 입력이 화면에 나오기까지 ms · 옛 아이패드 흉내 fps · 1시간 다운로드).",
+ "now": [
+  {
+   "fact": "섬 친구 위치는 학원 전체가 한 경로를 씁니다(새 섬 = /hy/day/i5<날짜>, 마을 = vl, 옛 섬 = il). 기록 모양은 {i:{이름 n, 옷 av, at}, p:[x, z, 얼굴, 동작, 시각]}입니다.",
+   "where": "proto/house.html:2827(주석) · 2839 vlNetPath()"
+  },
+  {
+   "fact": "보내기 규칙(vlSend): 0.05m 넘게 움직였거나 동작이 바뀌었고 0.25초가 지났으면 PUT, 가만히 있으면 3초마다 PUT. 보내는 값은 [x(소수 2자리), z(2자리), 얼굴(2자리), 동작 글자, Date.now()]. 시간은 화면 한 장의 dt(최대 0.05초)로 세므로 느린 기기는 덜 보냅니다(4.7장/초에서 잰 값 0.82번/초).",
+   "where": "proto/house.html:2867-2869 vlSend()"
+  },
+  {
+   "fact": "받기(vlNetStart): 처음에 i(이름·옷)를 PUT 1번 하고, 섬 경로 전체를 계속 받습니다(NET.stream = EventSource). 내가 쓴 것도 나에게 돌아오므로 받는 양은 사람 수의 제곱입니다. 계속 받기가 안 되면 2초마다 섬 전체를 GET 하는데, 앞 요청이 끝나기 전에도 또 보내서 늦게 온 옛 답이 새 답을 덮을 수 있습니다.",
+   "where": "proto/house.html:2853-2862 vlNetStart() · 2857 poll"
+  },
+  {
+   "fact": "그리기(vlTick): 가까운 20명만 그리고, 가볍게 2단계면 10명, 3단계면 6명. 15초 동안 소식이 없으면 숨김. 받은 자리로 lerp(dt×6)로 따라가고 5m 넘게 떨어지면 순간이동. 보낸 시각으로 순서를 따지지 않음.",
+   "where": "proto/house.html:2870-2881 vlTick()"
+  },
+  {
+   "fact": "오락실 게임 중(MG.on)에는 섬 계산을 아예 건너뜁니다. 그래서 섬 친구 받기(EventSource)는 열린 채로 계속 내려받고, 내 자리는 보내지 않아 15초 뒤 친구 화면에서 사라집니다. 같이 하기 방을 받는 연결까지 더해 연결이 2개가 됩니다.",
+   "where": "proto/house.html:4879 loopBody · 4885 vlTick 부르는 곳"
+  },
+  {
+   "fact": "NET.put 은 REST PUT 이고 쓴 값을 답으로 그대로 돌려받습니다(?print=silent 안 씀).",
+   "where": "proto/house.html:3591-3613 NET (req·stream)"
+  },
+  {
+   "fact": "loopBody 의 dt=min(0.05, 한 장 간격) 때문에 화면이 20장/초 아래면 걷기·카메라·보내기 시계가 모두 느려집니다. 옛 아이패드 기록(4~6장/초)이면 원래 빠르기의 20~30%로 걷습니다(코드로 봄).",
+   "where": "proto/house.html:4880"
+  },
+  {
+   "fact": "얼음땡이 VLN.tree[k].p[0]·p[1]·p[4] 를 직접 읽고, 다른 아이 칸에 /z(얼음)·/t(술래)를 VLN.path 아래에 씁니다.",
+   "where": "proto/isle-play.js:120-140 tagPlayers()·frozen()"
+  },
+  {
+   "fact": "하늘 타워 친구(TWN)도 같은 방식입니다: 움직이면 0.2초마다, 2초마다 1번, 받는 쪽은 lerp(dt×9).",
+   "where": "proto/house.html:2784-2822 twNetSend()·twNetTick()"
+  },
+  {
+   "fact": "섬 조이스틱은 #ijoy 안에서 눌러야만 시작합니다. 손잡이가 움직이는 반지름 = 폭×0.36(46px), 데드존 0.12. 키보드는 e.key 로 읽어서 한글 입력 상태면 WASD 가 안 됩니다. 창 포커스를 잃어도 누른 키가 풀리지 않습니다. window keydown 이 글 칸 입력까지 잡아서 걷고, 스페이스를 막습니다.",
+   "where": "proto/isle.js:1014-1024 J·ui() · 1124 q/e 카메라(e.key)"
+  },
+  {
+   "fact": "걷기: 빠르기 SPD 3.4 × TFAC.spd(0.8~1.15) × 민 정도(살짝 밀면 아주 느림). 가속도 미끄러짐도 없고, 1칸 격자에 점으로 부딪히며 축마다 미끄러집니다. 길 눌러 걷기(walkTo)는 SPEED 2.6 으로 조이스틱과 다릅니다.",
+   "where": "proto/isle.js:1026-1039 tick() · proto/town-fac.js:261 spd() · proto/house.html:3014 SPEED"
+  },
+  {
+   "fact": "조이스틱 128px(휴대폰·패드 같음), 왼쪽 20px, 섬에서는 아래 26px. 점프 96px.",
+   "where": "proto/isle.js:1260-1262 CSS · proto/isle-hud.js:32"
+  },
+  {
+   "fact": "섬 카메라는 나를 가운데에 두고 updCam 에서 lerp(dt×5)로 따라옵니다. 그래서 손을 뗀 뒤에도 화면이 60장/초에서 약 0.6초, 느린 그림에서는 1.5~2.5초(잰 값) 더 움직입니다.",
+   "where": "proto/house.html:4113 focus() · 4124 updCam()"
+  },
+  {
+   "fact": "가림 처리: 0.1초마다 광선 3개(발쪽 하나 더)를 쏘고, 흐릴 수 있는 것은 반투명으로 만듭니다. 숲·가로수·도시 블록처럼 합친 큰 덩어리는 흐려지지 않아 보라색 실루엣(HGHOST)으로 보여 줍니다. 카메라 바로 앞은 바둑무늬로 비웁니다.",
+   "where": "proto/house.html:4524 setFade · 4531 OCC · 4565 updOcclude() · 4575 HGHOST · 788 TOON 가까운 곳 비움"
+  },
+  {
+   "fact": "걸을 수 있는 칸은 칸 가운데를 기준으로 정합니다. 광장까지 길을 확인하고 막혔으면 뚫어 주는 것은 아이 집 문뿐입니다(v528). 시설(동그라미 충돌 + 문 자리), NPC 집, 오락실 문, 가게에서 나오는 자리는 확인하지 않습니다.",
+   "where": "proto/isle.js:973-989 walkmap()·ensureDoors()·stuckDoors()·blocked · proto/town-fac.js:123-125 · proto/isle-vil.js:159 · proto/mg-core.js:209·296 DOOR · proto/shop-in.js:269-271 doorAt()"
+  },
+  {
+   "fact": "오락실 같이 하기 방: 내 칸을 0.1초마다 보내고, 계속 받기에 PUT 은 3개까지 겹침. track() 은 보낸 시각을 쓰고, 지연 0.12초 + 흔들림만큼 늦게 그리고, 옛것은 버리고, 튄 것은 0.12초 동안 메웁니다.",
+   "where": "proto/mg-core.js:306 room() · 392 보내기 · 406-430 track() · 432 liveSync()"
+  },
+  {
+   "fact": "물총 아레나: 받는 쪽은 netApply·netVis(track.smooth), 봇은 방장이 0.12초마다 \"b\" 로 PUT. 봇 머리(botTick): 0.6~1.7초마다 옆걸음 방향을 확 뒤집고, 상대가 보이면 초당 0.35번 아무 때나 점프합니다.",
+   "where": "proto/mg-arena.js:589 botThink · 602-624 botTick · 656-669 netApply · 663 봇 보내기 · 671 netVis · 525 moveAct"
+  },
+  {
+   "fact": "발판 게임: 0.15초마다 보냄. 같이 하기에서는 판마다 각자 가까운 초록 칸으로 순간이동하는데, 순간이동 표시가 없어 친구 화면에선 미끄러져 갑니다. 대기 바닥은 모두 같은 칸(cx(1),cx(N-2))에서 시작해 겹칩니다.",
+   "where": "proto/mg-grid.js:288 meNode · 329 보내기 · 337 peersTick · 204-207 nearGreen·newStage · 471 대기 바닥"
+  },
+  {
+   "fact": "mgnet714 ④는 B 화면에 보이는 A 의 「한 프레임 최대 이동 < 0.35m」입니다. A 는 3·sin 으로 최고 4.71m/s 로 움직이므로, 화면 한 장이 16.7ms 면 0.08m, 80ms 면 0.38m 가 진짜 움직임만으로도 나옵니다 → 지표 자체가 화면 간격에 따라 흔들림(코드로 봄).",
+   "where": "tools/tests/mgnet714.py:107-111"
+  },
+  {
+   "fact": "규칙 /hy/day/$d/$k 는 .write true 라서 새 구역 경로(/hy/day/i5<날>z<구역>/<코드>)를 써도 규칙을 고칠 필요가 없습니다. 날짜가 지난 /hy/day 기록을 지우는 코드는 없습니다.",
+   "where": "server/firebase-rules.json hy.day.$d.$k"
+  },
+  {
+   "fact": "가짜 Firebase 는 계속 받기를 503 으로 막아 2초 받기로만 돕니다. 가짜 계속 받기는 mgnet714 의 FAKE_ES(40ms마다 GET 해서 비교)를 씁니다.",
+   "where": "tools/tests/fakefb.py:20 · tools/tests/mgnet714.py:34-46"
+  }
+ ],
+ "steps": [
+  {
+   "id": "S1",
+   "title": "P3-0 잴 도구 move753 — 3-4를 먼저 만들어 지금 숫자 남기기",
+   "what": "tools/tests/move753.py 를 만든다. FAST 시험이 아니라 숫자를 남기는 도구다(perf738·mtperf 처럼). 결과는 out/move753_<GAME_VER>.json, 비교는 --cmp A B.\n① 친구 튐: 페이지 하나에 가짜 친구 1명을 둔다. 두 가지 길로 걷는다: 원(걷기 3초 · 서기 1.5초) / 곧게 2초 → 90도 꺾어 1초 → 서기. 친구 쪽은 지금 보내기 규칙·새 규칙으로 보낸다. 그물 흉내: 늦음 60~250ms, 6%는 700ms, 순서는 그대로. 받은 것은 vlApply 로 넣는다. 매 프레임 VLN.peers 그림 자리를 재서 아래를 낸다(60장/초 · 8장/초 흉내 = 바쁜 기다림):\n- 튄 거리(한 프레임 움직임 − 진짜 움직임) 최대·95%·평균\n- 늦음(진짜 자리와 거리) 평균·최대\n- 섰는데도 움직인 초\n- 1분에 보낸 수\n(plan/P3/jump_now.py 를 옮겨 씀)\n② 입력→화면: #ijoy 에서 방향 자리를 바로 누름 → TOON.draw 를 감싸 첫 움직인 그림까지 ms. 뗌 → 멈춘 그림까지 ms · 더 간 거리 · 카메라가 멈출 때까지 ms. 보통 CPU 와 CPU 4배 둘 다(plan/P3/net_now.py).\n③ 옛 아이패드 흉내(사파리 15 UA · 768×1024 · CPU 4배): 친구 10명이 움직일 때 fps · 한 프레임 JS ms(vlTick 따로) · 1초 걸어서 간 거리. P0b mt10.py 의 DRAWS/WRAP/FRIENDS 를 가져온다.\n④ 1시간 다운로드: 두 기기 + FAKE_ES 로 1분 걷기/서기 → PUT 수를 세고, 계속 받기 한 번의 글 바이트를 그대로 세어 n²로 15·30명 값으로 바꾼다(plan/P3/calc_dl.py 식).\n⑤ 오락실: 아레나 둘이 → 튄 거리 = 한 프레임 움직임 − A 진짜 움직임(sin 식), rAF 간격도 함께 기록. 발판 같이 하기에서 판 넘길 때 친구가 미끄러지는 거리. 봇 지표(plan/P3/bots_now.py: 뒤집기/분 · 점프/분 · 달리는 방향 °/s · 고개 °/s · 1초 멈춤/분).",
+   "files": [
+    "tools/tests/move753.py (새)"
+   ],
+   "functions": [
+    "(읽기만) vlApply",
+    "vlTick",
+    "VLN",
+    "TOON.draw",
+    "camC",
+    "MG.track",
+    "MG.run.ACT",
+    "MG.step",
+    "ISLE.enter"
+   ],
+   "tests_new": [
+    "move753.py (숫자 도구 · FAST 아님)"
+   ],
+   "tests_extend": [],
+   "est_hours": 2.5,
+   "est_tokens_k": 220,
+   "split": "하위 1명. 게임 코드는 안 건드림. S2·S4 와 같이 시작해도 됨(그 전에 지금 숫자를 한 번 저장).",
+   "risks": "swiftshader 는 실제 GPU 보다 훨씬 느리므로 fps 는 같은 기계에서 전후 비교로만 씀. 3D 측정은 한 번에 하나(HY_HEAVY 1). Chromium 이 스스로 android.clients.google.com 에 붙으려 해도 죽은 프록시·에이전트 프록시가 막음(괜찮음)."
+  },
+  {
+   "id": "S2",
+   "title": "P3-1 ① 친구 위치 보내기·받기 고치기 (같은 경로 · 옛 버전과도 됨)",
+   "what": "(a) 보내기 vlSend: 시간은 벽시계로 셈.\n- 걷는 동안 0.5초마다\n- 출발·멈춤은 바로(0.05초 지났으면)\n- 30도 넘게 꺾으면 0.2초 지나 바로\n- 서 있으면 10초마다(옛 게임의 15초 숨김보다 짧게)\n- p 뒤에 [vx, vz, tp] 를 붙임(옛 게임은 앞 5칸만 읽으니 그대로 됨)\n- tp = 한 프레임에 2.5m 넘게 옮겨지면(문 나가기·워프·땅 이사) 1 올림\n- 위치 PUT 은 새 NET.putQ(?print=silent · 답 본문 없음 · r.json() 안 부름)\n(b) 받기 vlTick: VLN 옆에 작은 받기 도우미 NMOVE(~60줄, house.html 안. mg-core.js 는 P0 에서 나중에 받으므로 MG.track 에 기대지 않음).\n- 보낸 시각 p[4] 보다 옛것은 버림\n- 보낸 빠르기로 최대 0.35초까지 앞으로 그림\n- 새 소식과 그리던 자리의 틈은 0.25초 동안 메움(한 프레임 최대 2.5m/s)\n- tp 가 바뀌었거나 8m 넘게 떨어지면 바로 그 자리로\n- 걷기 동작은 빠르기로 정함\n- 숨김은 15초 → 25초\n(c) 2초 받기(poll): 앞 요청이 끝나야 다음 요청. 아이마다 p[4] 가 더 옛것이면 그 아이만 버림.\n(d) 오락실: MG.enter 에서 HOUSE.vlPause(true) → 내 칸에 동작 \"mg\" 를 한 번 쓰고 계속 받기를 닫음. MG.exit 에서 다시 엶. 친구 화면에는 오락실 문 앞에 🎮(정할 것 ⑫ 기본). \"mg\" 인 친구는 10분까지 숨기지 않음.\n(e) 얼음땡은 p[0]·p[1]·p[4] 그대로이므로 이 단계에선 안 건드림.",
+   "files": [
+    "proto/house.html (VLN 2825-2913 · NET 3591-3613 · loopBody 4879-4885)",
+    "proto/mg-core.js (enter 146-150 · exit 170-176 근처)"
+   ],
+   "functions": [
+    "vlSend",
+    "vlTick",
+    "vlNetStart (poll·go)",
+    "vlApply",
+    "vlNetStop",
+    "NET.putQ(새)",
+    "NMOVE(새)",
+    "HOUSE.vlPause(새)",
+    "MG.enter",
+    "MG.exit"
+   ],
+   "tests_new": [
+    "net753.py ①~⑥ — ① 걷기 10초 PUT 20±4번 · 서기 30초 3~4번 · 멈추면 0.1초 안에 1번 ② p 길이 8 · 옛 받는 쪽(v752 lerp 흉내)도 자리가 맞음 ③ 늦게 온 옛 소식(p[4] 작음) 버림 · 2초 받기 겹침 0 ④ 땅 이사·워프 뒤 친구 화면에서 미끄러지지 않고 바로 그 자리 ⑤ 오락실 들어가면 EventSource 0 · 나오면 1 · 친구 화면에 \"mg\" 표시 ⑥ 튄 거리(move753 ①과 같은 셈) 60장/초 최대 ≤0.15m · 95% ≤0.06m · 늦음 평균 ≤0.6m (지금 0.21 / 0.063 / 1.10)"
+   ],
+   "tests_extend": [
+    "town473.py (마을 VLN 서로 보임·말풍선)",
+    "isle528.py ④ (실시간 서로 보임)",
+    "chat748.py (vcHy 띠)",
+    "qa561.py",
+    "lite714.py (가까운 10/6명)",
+    "guest695.py"
+   ],
+   "est_hours": 5,
+   "est_tokens_k": 450,
+   "split": "하위 1명이 house.html VLN 만 맡고, S3 까지 같은 사람이 이어서 함. 시험도 같은 사람.",
+   "risks": "house.html 은 한 줄이 아주 길어서 Edit 의 old_str 를 정확히 잡아야 함. P0-4 가 같은 vlTick(친구 낮은 도형)을 고치므로 P0 를 합친 뒤에 시작. 옛 버전 기기는 2번/초만 받아 친구가 조금 툭툭 끊겨 보임(옛 lerp). print=silent 의 204 답에서 r.json() 이 깨지지 않게."
+  },
+  {
+   "id": "S3",
+   "title": "P3-1 ② 구역 — 근처만 받기 (섬을 구역 경로로 나눔)",
+   "what": "새 섬(v5)에만 적용한다.\n- 구역 = 가장 가까운 구역 가운데. 구역 10개: 광장 · 서쪽 주택가 · 동쪽 주택가 · 북쪽(배움 언덕·시장) · 놀이 섬(오락실·놀이터) · 호수 섬 · 텃밭 섬 · 광산 섬 · 버섯 마을 · 등대 모래섬. isle-map5.js 에 NZ 표로 넣고, 경계가 바다·다리 위에 오게 함(plan/P3/calc_dl.py ZC 값으로 시작).\n- 경로: /hy/day/i5<날>z<구역>/<코드> = {i, p}. p 는 정수 8개: [x×10, z×10, 얼굴×10, 동작 번호, 시각(그날 0.1초 단위), vx×10, vz×10, tp]. 한 번 받는 글이 86바이트 → 76바이트로 줄어듦.\n- 경계에서 15칸 안이면 옆 구역에도 씀(쓰기 평균 1.1번).\n- 받기는 내 구역 하나만. EventSource 1개는 지금과 같음.\n- 구역 바꾸기는 새 구역 안으로 6칸 더 들어가야 함(왔다 갔다 막기). 바뀌면 새 구역에 i+p PUT → 옛 구역 칸 DELETE(겹침이 아니면) → 계속 받기 다시 열기. 친구는 이어 그림(새로 나타나지 않게).\n- pagehide 때는 쓴 구역 모두 DELETE.\n- 얼음땡은 vlP(d) 도우미로 읽음. 놀이터가 놀이 섬 구역 한가운데인지 확인.\n- 옛 마을(vl)·옛 섬(il)은 그대로. ?vz=0 이면 예전처럼 한 경로(끄는 스위치).\n- vlCount 는 「근처 친구 수」로 뜻이 바뀜.",
+   "files": [
+    "proto/house.html (vlNetPath 2839 · vlSend · vlNetStart · vlNetStop · 2866 pagehide · vlTick)",
+    "proto/isle-map5.js (NZ 구역 표 추가 · window.ISLE_MAP5 에 내보냄)",
+    "proto/isle-play.js (120-140 tagPlayers·frozen·131·136·140)"
+   ],
+   "functions": [
+    "vlNetPath",
+    "vlZone(새)",
+    "vlWriteSet(새)",
+    "vlSend",
+    "vlNetStart",
+    "vlNetStop",
+    "vlP(새)",
+    "tagPlayers",
+    "frozen"
+   ],
+   "tests_new": [
+    "net753.py ⑦~⑩ — ⑦ 광장 아이 ↔ 오락실 아이는 서로 안 받고, 같은 구역끼리는 보임 ⑧ 경계 15칸 안이면 두 구역에 쓰고 옆 구역 아이가 봄 ⑨ 구역 넘기: 6칸 들어가야 바뀜 · 옛 구역 칸이 지워짐 · 친구가 사라졌다 다시 생기지 않음 ⑩ 얼음땡 둘이 그대로 됨(isle528 ⑦과 같은 흐름) · ?vz=0 이면 예전 경로 · 가짜 계속 받기(FAKE_ES)·2초 받기 둘 다"
+   ],
+   "tests_extend": [
+    "isle528.py ④⑦",
+    "lite714.py",
+    "chat748.py",
+    "mgnet714.py ③④ (오락실 들어가며 vlPause)"
+   ],
+   "est_hours": 4.5,
+   "est_tokens_k": 400,
+   "split": "S2 와 같은 하위가 S2 끝난 뒤에 함(같은 함수).",
+   "risks": "새 경로로 바꾸면 옛 버전(v752 이하) 아이와 섬에서 서로 안 보임(정할 것 ⑪). 관리 화면(P1)이 섬 경로를 읽으면 깨짐 → /hy/now 의 w 를 쓰게 할 것. 경계에 사람이 많으면 두 번 받음. 진짜 Firebase 에서 경로가 늘어나도 문제없는지는 이 컴퓨터에서 못 봄(가짜 서버로만)."
+  },
+  {
+   "id": "S4",
+   "title": "P3-2 ① 키보드 · 느린 기기에서도 실제 빠르기로 걷기",
+   "what": "(a) 키보드:\n- isle.js:1023-1024 keydown/keyup 은 e.code(KeyW/A/S/D · Arrow*)로 읽음\n- 글 칸(input·textarea·contenteditable)에 쓰는 중이거나 창이 떠 있으면(sheetOpen()·dlg) 건너뜀\n- 글 칸에서는 스페이스(점프)를 막지 않음\n- isle.js:1124 q/e 도 e.code\n- blur·visibilitychange·pagehide 때 J.key={} · J.on=false · J.x=J.y=0\n- lostpointercapture 도 손 뗌(up)으로 처리\n(b) 실제 빠르기:\n- loopBody(house.html:4880)에서 rdt=min(0.25, 한 장 간격)을 따로 넘김\n- isle.js tick 에서 조이스틱·키 걷기만 rdt 를 0.05초씩 나눠 충돌을 확인(벽 뚫기 없음)\n- 카메라 따라가기(updCam)·VLN 보내기 시계도 실제 시간으로\n- 낚시·그림·다른 장소는 그대로",
+   "files": [
+    "proto/isle.js (ui 1015-1024 · tick 1028-1039 · 1124)",
+    "proto/house.html (loopBody 4880-4885 · updCam 4124)"
+   ],
+   "functions": [
+    "ui",
+    "tick",
+    "jump",
+    "updCam",
+    "loopBody"
+   ],
+   "tests_new": [
+    "joy753.py ①~④ — ① 한글 입력 상태(key 'ㅈ', code KeyW) 0.7초 누르면 ≥2m(지금 0m) ② 누른 채 blur 하면 멈춤(지금 1.5초에 1.56m 더 감) ③ 💬 글 칸에 \"wwww dddd\" → 글 그대로(띄어쓰기 있음) · 나는 안 움직임(지금 1.91m 걷고 띄어쓰기 사라짐) ④ 6장/초 흉내에서 1초 걸으면 ≥3m(지금 ≈1m) · 벽 칸 뚫기 0"
+   ],
+   "tests_extend": [
+    "isle521.py ④ (조이스틱·막힌 칸·점프)",
+    "joy378.py (index 달리기 조이스틱 — 안 건드렸는지 확인)"
+   ],
+   "est_hours": 2.5,
+   "est_tokens_k": 220,
+   "split": "하위 1명이 isle.js 앞부분을 맡음. S2 와 같이 해도 됨(house.html loopBody 몇 줄만 겹침 → 늦게 끝난 쪽이 합침).",
+   "risks": "실제 시간으로 걸으면 옛 아이패드에서 한 장마다 최대 0.85m 씩 건너뜀(뚝뚝해 보임) → 정할 것 ⑮. 사파리 15 에서 e.code 는 됨."
+  },
+  {
+   "id": "S5",
+   "title": "P3-2 ② 조이스틱 크기·자리 + 카메라(손 뗄 때 · 가릴 때)",
+   "what": "(a) 조이스틱 — 시안 P3-joy 승인 뒤:\n- 휴대폰 128px 그대로, 패드(짧은 변 ≥700) 152px\n- 왼쪽 아래 넓은 구역(폭 40% × 높이 35%, 💬·🔧·점프 단추 빼고) 어디를 눌러도 그 자리에 받침이 생김(떠다니기)\n- 처음 3번만 흐린 👆 구역 표시\n- 살짝 밀면 걷기 60%, 70% 넘게 밀면 달리기 100%(정할 것 ⑭) · 달릴 때 바깥 고리 노랑\n(b) 손 뗄 때: 0.3초 동안 카메라가 빠르게 따라옴(k=dt×10) → 화면이 더 미끄러지지 않게.\n(c) 가릴 때: HGHOST 가 0.4초 넘게 켜져 있으면 카메라를 0.5초 동안 조금 들어 올림(pitch +0.12). 가림이 풀리면 되돌림. 타워처럼(2742) 당겨 오지는 않음.",
+   "files": [
+    "proto/isle.js (ui · CSS 1259-1262)",
+    "proto/isle-hud.js (32 · HUD 겹침)",
+    "proto/house.html (focus 4113 · updCam 4124 · HGHOST 4575)"
+   ],
+   "functions": [
+    "ui",
+    "tick",
+    "focus",
+    "updCam",
+    "HGHOST.chk"
+   ],
+   "tests_new": [
+    "joy753.py ⑤~⑧ — ⑤ 패드 820×1180 = 152px · 휴대폰 390 = 128px ⑥ 왼쪽 아래 아무 데나 누르면 그 자리에 받침 · 💬 단추를 누르면 조이스틱이 안 됨 ⑦ 손 떼고 카메라가 멈출 때까지 ≤0.5초(60장/초) ⑧ 숲 뒤에 서면 0.6초 안에 카메라가 들리고 실루엣 시간이 줄어듦 · 화면 8가지 사진(360×640~1366)에서 단추 안 겹침"
+   ],
+   "tests_extend": [
+    "isle521.py ④",
+    "lite714.py",
+    "tour738.py (섬 화면)"
+   ],
+   "est_hours": 3.5,
+   "est_tokens_k": 320,
+   "split": "하위 1명. S4 다음.",
+   "risks": "떠다니는 조이스틱이 카메라 끌기(오른쪽)·이름표 누르기와 겹칠 수 있음 → 구역을 왼쪽 아래로만. 아이들이 익숙한 조이스틱 자리가 달라짐."
+  },
+  {
+   "id": "S6",
+   "title": "P3-2 ③ 문 끼임 · 길 막힘 — 「문 봇」",
+   "what": "(a) 문 봇: 섬의 모든 문에서 검사한다(아이 집 lots.door · 가게 doorAt · 시설 TFAC.SP[k].door · NPC 집 n.door · 오락실 MG.DOOR · 타워·광산·텃밭 다리 SPOT). 검사 항목: 광장까지 길(reachFrom) · 나오는 칸의 8방향 중 3방향 넘게 걸을 수 있음 · 조이스틱을 8방향으로 0.6초씩 밀면 0.5m 넘게 움직임.\n(b) 막힌 문: ensureDoors 처럼 문 앞에서 길 쪽으로 뚫음(아이 집만 하던 것을 모든 문으로). doorAt 은 막히지 않은 칸 중에서도 둘레가 트인 칸을 고름.\n(c) 문 자석: 문 1.3m 안에서 미는 방향이 문 쪽 ±50° 이면 문 가운데 줄로 살짝 끌어 줌. 모서리에서 두 축이 다 막히면 ±45° 돌린 방향을 시도함(tick 1034-1035).",
+   "files": [
+    "proto/isle.js (walkmap 973-979 · ensureDoors 982-988 · tick 1033-1035)",
+    "proto/shop-in.js (doorAt 269-271)",
+    "proto/town-fac.js (123-125)",
+    "proto/isle-vil.js (159)",
+    "proto/mg-core.js (296)"
+   ],
+   "functions": [
+    "walkmap",
+    "ensureDoors",
+    "stuckDoors",
+    "doorCellOf",
+    "reachFrom",
+    "tick",
+    "doorAt"
+   ],
+   "tests_new": [
+    "door753.py — ① 모든 문에서 광장까지 막힌 길 0 ② 나오는 칸의 트인 방향 ≥3 ③ 조이스틱 8방향 중 막힘 0 ④ 30° 비스듬히 걸어가도 3초 안에 문에 들어감(자석) ⑤ 땅 48칸이 다 찬 섬(isle528 ③처럼)에서도 ①~③"
+   ],
+   "tests_extend": [
+    "isle528.py ③",
+    "isle521.py ③④",
+    "mg715.py (오락실 문)"
+   ],
+   "est_hours": 3.5,
+   "est_tokens_k": 320,
+   "split": "하위 1명. S4 다음(같은 tick).",
+   "risks": "길을 뚫으면 장식(나무·등) 칸을 지나갈 수 있음 → 사진으로 확인. 땅이 다 차면 뚫을 자리가 없을 수 있음 → 표로 보고."
+  },
+  {
+   "id": "S7",
+   "title": "P3-3 오락실 같이 하기 — 물총 아레나 · 발판 · 봇",
+   "what": "(a) mgnet714.py ④: 프레임 간격과 상관없는 「튄 거리」로 바꿈 = B 화면에서 A 의 한 프레임 움직임 − A 의 진짜 움직임(3·sin 식, 보낸 시각 기준). 기준은 S1 숫자를 보고 정함(짐작 ≤0.12m). rAF 간격도 기록. P2 의 「흔들리는 시험」 중 이것은 P3 가 맡음.\n(b) 발판:\n- meNode 에 tp 를 넣고 판 넘김·대기 바닥·구경 후 다시 들어올 때 올림\n- 받는 쪽은 tp 가 바뀌면 track 을 비우고 바로 그 자리로\n- 시작 자리 = 자리 번호(slotOf)마다 다른 초록 칸(2칸씩 떨어짐). 대기 바닥도 슬롯마다 다른 칸.\n(c) 아레나 봇:\n- 가고 싶은 방향을 0.15초 동안 부드럽게 바꿈\n- 옆걸음 뒤집기는 1.2~2.5초마다, 0.3초 동안 섞어 바꿈\n- 아무 때나 하는 점프(초당 0.35번) 대신 막혔을 때·앞에 턱이 있을 때·피할 때만 점프\n- 길이 꺾이는 곳에서는 0.8m 전부터 미리 돎\n- 고개는 달리는 방향을 0.2초 늦게 따라감\n(d) 방장이 바뀌면 봇 track 비우기.",
+   "files": [
+    "proto/mg-grid.js (meNode 288 · applyRoom 310-323 · peersTick 337 · newStage 204-207 · 471)",
+    "proto/mg-arena.js (botThink 589 · botTick 602-624 · netApply 656-669 · netVis 671)",
+    "proto/mg-core.js (track 406 — 비우기 도우미)",
+    "tools/tests/mgnet714.py"
+   ],
+   "functions": [
+    "meNode",
+    "newStage",
+    "nearGreen",
+    "applyRoom",
+    "peersTick",
+    "botThink",
+    "botTick",
+    "netApply",
+    "netVis",
+    "MG.track"
+   ],
+   "tests_new": [
+    "mgmove753.py — ① 봇: 뒤집기 ≤6/분(지금 12~16) · 점프 ≤7/분(지금 14~18) · 달리는 방향 바뀜 ≤75°/초(지금 114~125) · 1초 멈춤 ≤1/분 · arena731 ③(4초 넘게 멈춘 봇 0) 그대로 ② 난이도 그대로: 가만히 선 나를 봇이 맞힌 수, 고정 조준으로 봇을 맞힌 비율이 전후 ±20% 안 ③ 발판 같이 하기: 판 넘길 때 친구 화면 미끄러짐 0 · 시작 자리 겹침 0 ④ 대기 바닥 3명이 다른 칸"
+   ],
+   "tests_extend": [
+    "mgnet714.py ④ (지표 바꿈)",
+    "grid594.py",
+    "grid595.py",
+    "grid736.py",
+    "arena730.py",
+    "arena731.py",
+    "arena750.py",
+    "mg715.py~mg718.py"
+   ],
+   "est_hours": 4.5,
+   "est_tokens_k": 400,
+   "split": "하위 2명 — (가) 발판 + mgnet714 지표 · (나) 아레나 봇. 파일이 안 겹침.",
+   "risks": "봇이 덜 흔들리면 맞히기 쉬워짐 → ② 로 난이도 확인. 옛 버전 방장과 섞이면 tp 가 없음(그대로 이어 그림)."
+  },
+  {
+   "id": "S8",
+   "title": "P3-4 마무리 재기 · FAST 넣기",
+   "what": "move753 전후(같은 기계·같은 설정·--cmp): 친구 튄 거리·늦음 · 입력→화면 ms · 옛 아이패드 흉내 fps(친구 10명) · 6장/초에서 1초 걷기 거리 · 1시간 다운로드 15·30명 · 봇 지표 · 아레나 튄 거리.\nnet753 · joy753 · door753 · mgmove753 를 run_all.py FAST 에 넣음(3D 는 heavy 목록).\n기존 시험 다시: isle521 · isle528 · town473 · lite714 · mgnet714 · grid594/595/736 · arena730/731 · chat748 · qa561 · guest695 · mg715~718. 보고용 표를 만듦.",
+   "files": [
+    "tools/tests/run_all.py",
+    "tools/tests/move753.py"
+   ],
+   "functions": [
+    "FAST",
+    "heavy()"
+   ],
+   "tests_new": [],
+   "tests_extend": [
+    "run_all.py FAST (+4)"
+   ],
+   "est_hours": 2,
+   "est_tokens_k": 150,
+   "split": "책임자 또는 하위 1명",
+   "risks": "같이 돌 때만 실패하면 혼자 다시 돌려 「흔들림」으로 따로 적음. CPU 4개 → 3D 시험은 하나씩."
+  }
+ ],
+ "mockups": [
+  {
+   "id": "P3-joy",
+   "title": "섬 조이스틱 — 크기 · 누른 자리에 생기는 받침 · 달리기 고리",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "HY_REAL3D=1 · p.chromium.launch(proxy={\"server\":\"http://127.0.0.1:9\",\"bypass\":\"127.0.0.1,localhost\"}, args=[\"--use-gl=swiftshader\",\"--enable-unsafe-swiftshader\"]) · new_context(viewport=크기, device_scale_factor=2, has_touch=True, service_workers=\"block\") · pg.route(\"**/*\", fakefb.fake) · goto ORIGIN+\"proto/house.html?isle=1&perf=off\" · 0.3초 뒤 evaluate: localStorage.setItem('hyeng_proto_code', JSON.stringify('TOTO7')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})) · reload · 2.2초 · evaluate(\"()=>ISLE.enter()\") · \"()=>HOUSE.place()==='isle' && !HOUSE.trip().busy\" 가 될 때까지 0.25초마다 기다림 · 2초 더 · 찍기(조이스틱 = 왼쪽 아래 #ijoy). 누른 모습도 한 장: r=#ijoy getBoundingClientRect → pg.mouse.move(가운데x+35, 가운데y-35) → pg.mouse.down() → 0.5초 → 찍기(#iknob 이 오른쪽 위로 밀린 상태) → mouse.up. 친구 이름표를 넣으려면 plan/P3/jump_now.py 처럼 NET.get 을 VLN.tree 로 덮고 vlApply('/KONG1',{i:{n:'콩콩',av:{hair:'long',hc:2,top:3}},p:[x+2,z+1,0,'idle',Date.now()]}) (x,z = HOUSE.hero().g.position).",
+   "new_desc": "패드 820×1180: 조이스틱 받침 152px(지금 128). 왼쪽 아래에 넓고 흐린 둥근 네모 구역(화면 폭 40%·높이 35%)과 「👆 여기 아무 데나 눌러 걸어요」(처음 3번만). 엄지가 닿은 자리(왼쪽 아래에서 위로 조금)에 받침이 생기고 손잡이가 오른쪽 위로 밀린 모습. 받침 바깥 고리가 노랗고 작은 🏃 = 달리기. 점프 단추·💬·🔧 는 그대로이고 구역에 안 겹침. 앞쪽에 친구 「콩콩」·「젤리」 이름표. 휴대폰 390×844: 받침 128px 그대로. 같은 떠다니기 구역(폭 45%·높이 30%)이 💬 단추 아래까지만. 글자는 한국어만."
+  },
+  {
+   "id": "P3-mgfriend",
+   "title": "친구가 오락실 게임 중일 때 섬에서 보이는 모습",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "P3-joy 와 같이 섬에 들어간 뒤 evaluate: const d=MG.DOOR.arena; const H=HOUSE.hero(); H.g.position.set(d[0]+3,0,d[1]+3); H.cx=Math.floor(d[0]+3); H.cz=Math.floor(d[1]+3); → 2초 뒤 찍기(지금: 오락실 문 앞에 아무도 없음). 친구 넣기: const og=NET.get; NET.get=function(p){ if(p===VLN.path) return Promise.resolve(Object.assign({},VLN.tree)); return og.apply(this,arguments); }; vlApply('/KONG1',{i:{n:'콩콩',av:{hair:'long',hc:2,top:3},at:Date.now()},p:[d[0],d[1],0,'idle',Date.now()]}); VLN.seen['KONG1']=performance.now(); → 1초 뒤 찍기(지금 모습: 서 있지만 15초 지나면 사라짐).",
+   "new_desc": "물총 아레나 문 앞에 친구 「콩콩」이 걷지 않고 서 있음. 머리 위 말풍선은 그림만 「🎮💦」(영어 없음). 이름표 「콩콩」 아래 작은 줄 「🎮 놀이 중」. 나는 오른쪽 아래쪽에서 보고 있음. 10분 지나면 사라진다는 설명은 화면에 없음."
+  },
+  {
+   "id": "P3-gridroom",
+   "title": "발판 게임 같이 하기 — 대기 바닥 · 시작 자리 나누기",
+   "sizes": [
+    "390x844",
+    "820x1180"
+   ],
+   "current_how": "tools/tests/grid594.py 의 boot 처럼 페이지 3개(A 토토 'TOTO7' · B 콩콩 'KONG1' · C 젤리 'JELL3'). 각 페이지: 죽은 프록시 + swiftshader · route fakefb.fake · goto ORIGIN+\"proto/house.html?isle=1\" → localStorage(code·nick·tut) → reload 2.4초 → evaluate(\"()=>MG.enter('grid',{mode:'co'})\") 1.5초. A: evaluate(\"()=>MG.run.mkRoom()\") 0.5초. B·C: evaluate(\"()=>MG.run.listRooms()\")를 0.3초마다 #mgUI [data-j] 가 생길 때까지 → document.querySelector('#mgUI [data-j]').click() 0.6초. 그다음 각 페이지 MG.step(0.1,false) 8번 → A 찍기(지금: 셋이 같은 칸 cx(1),cx(N-2)에 겹쳐 서 있음). 판 시작 모습: A evaluate(\"()=>MG.run.startRoom()\") → 각 페이지 MG.step 으로 10초+ 진행 → 찍기.",
+   "new_desc": "대기 바닥: 셋이 아래 줄 초록 칸 1·3·5번째에 따로 서 있음. 발밑 고리 색 빨강·파랑·노랑, 이름표 「토토」「콩콩」「젤리」. 방 카드(👑 토토의 방 · 3/5명 · ▶ 게임 시작)는 그대로. 둘째 장: 2판으로 넘어갈 때 친구가 미끄러지지 않고 바로 각자 다른 초록 칸에 서 있음(전·후 두 장)."
+  }
+ ],
+ "measurements": [
+  {
+   "what": "지금 내 자리 보내기 횟수와 크기",
+   "how": "plan/P3/net_now.py — 패드 820×1180 · 진짜 3D(swiftshader) · 가짜 Firebase · 죽은 프록시. 섬에서 가만히 9초 / 조이스틱을 빙글빙글 밀며 8.5초 걷기 → PUT /hy/day/i520261210/TOTO7/p 수를 셈",
+   "result": "가만히: 4번(0.44번/초 — 안 움직이면 그리지 않아 60장/초라서 3초마다). 걷기: 7번(0.82번/초 — 그림이 4.7장/초라 0.25초를 0.05초씩 세서 1.26초마다). 한 번의 글 39~42바이트, 예 [97.51,168.32,3.08,\"walk\",1796878498025]"
+  },
+  {
+   "what": "지금 1시간 다운로드 다시 셈 (사람 수의 제곱)",
+   "how": "plan/P3/calc_dl.py — 계속 받기 한 번 = 'event: put\\ndata: {\"path\":\"/TOTO7/p\",\"data\":[…]}\\n\\n' = 86바이트 + 포장 30(TLS·HTTP, 짐작). 걷기 3.75번/초(60장/초) · 서기 1/3번/초 · 15명 · 내 것도 돌아옴",
+   "result": "15명 중 절반이 걸을 때 191.8MB/시간(지시서 197MB 와 맞음). 포장을 빼면 142MB · 70% 걸으면 256MB · 모두 걸으면 352MB. 하루 짐작(평균 6명 4시간 + 15명 1시간) 315MB = 무료 360MB 의 88%"
+  },
+  {
+   "what": "새 설계의 1시간 다운로드",
+   "how": "plan/P3/calc_dl.py — 걷기 2.2번/초(0.5초마다 + 출발·멈춤·꺾기) · 서기 0.1번/초. 구역 = 섬마다 가장 가까운 가운데 + 경계 15칸 겹쳐 쓰기. 아이 자리는 광장 30% · 오락실 20%(그중 절반은 게임 안) · 주택가 · 호수 등에 나눔(짐작)",
+   "result": "같은 경로(빠르기 포함 97바이트): 118MB. 구역 + 정수(76바이트), 같은 구역에 15명: 98.7MB. 걷기 1.5번/초면 75MB. 섬 여기저기(받는 몫 22.5%): 22MB. 30명 여기저기(격자 구역): 131MB. PUT 답 본문 4.4MB → print=silent 로 0. 2초 받기 기기 하나: 6.5MB/시간(15명). 하루 짐작 315 → 57MB"
+  },
+  {
+   "what": "지금 친구가 튀는 거리 · 늦음 (진짜 VLN 코드)",
+   "how": "plan/P3/jump_now.py — 페이지 안에 가짜 친구(원, 걷기 3초·서기 1.5초, 3.4m/s), 지금 보내기 규칙, 그물 60~250ms·6% 700ms·순서 유지 → vlApply → 매 프레임 VLN.peers 자리. 그리기는 끔. 8장/초는 바쁜 기다림으로 흉내",
+   "result": "60장/초: 한 프레임 최대 0.21m · 95% 0.063m · 늦음 평균 1.10m(최대 3.2m) · 섰는데도 움직인 프레임 181/1321. 8장/초: 최대 0.84m · 95% 0.56m · 늦음 2.0m(최대 3.5m)"
+  },
+  {
+   "what": "받는 방법 비교 (새 보내기 규칙)",
+   "how": "plan/P3/sim_recv.py — 파이썬 모형(지금 방식 값 0.215m/1.11m 가 브라우저에서 잰 0.21/1.10 과 맞음). 길 2가지(원 · 곧게+꺾기) × 60·8장/초. lerp(지금) / buf(0.6초 늦게) / dr2(보낸 빠르기로 앞으로 최대 0.35초 + 틈 0.25초 메움) · plan/P3/jump_now.py 로 MG.track 그대로도 봄",
+   "result": "보낸 수: 2.92 → 1.57번/초. dr2 는 60장/초에서 최대 0.098m · 95% 0.04m · 늦음 0.43~0.57m(지금 1.06~1.11m). 8장/초에서 최대 0.46~0.55m · 95% 0.125m(지금 0.70~0.76 / 0.39~0.40). 새 규칙 + lerp 그대로면 60장/초 최대 0.30~0.34m 로 나빠짐. buf 는 가끔 1.6m 튐. MG.track(0.12초)을 0.5초 간격에 그대로 쓰면 8장/초에서 19.7m 까지 튐 → 받기를 새로 만들어야 함"
+  },
+  {
+   "what": "입력 → 화면 · 손 뗄 때",
+   "how": "plan/P3/net_now.py — #ijoy 에서 방향 자리를 바로 누름(마우스). TOON.draw 를 감싸 첫 움직인 그림과 event.timeStamp 차이를 잼. 보통 CPU 5번 · CPU 4배 4번",
+   "result": "누름 → 첫 움직인 그림: 74~119ms(그림 간격 210ms). CPU 4배: 199~239ms(간격 239ms) → 둘 다 그림 한 장 안. 뗌 → 멈춘 그림: 25~284ms(한 장 안) · 더 간 거리 0m. 카메라는 1.5~2.5초 더 움직임(느린 그림 + dt 0.05 제한 · 60장/초면 약 0.6초, 코드로 셈)"
+  },
+  {
+   "what": "키보드",
+   "how": "plan/P3/net_now.py — window 에 KeyboardEvent 를 보냄: key 'ㅈ'/code KeyW(한글 입력 상태) · 'w' · ArrowUp 0.7초. 'd' 를 누른 채 blur",
+   "result": "한글 입력 상태 W: 0m. 'w': 0.78m · ↑: 0.78m(느린 그림이라 예상 2.4m 의 33%). D 를 누른 채 창 포커스를 잃으면 1.5초 동안 1.56m 계속 걸음"
+  },
+  {
+   "what": "💬 마을 말하기 글 칸에 키보드로 쓰기",
+   "how": "plan/P3/chatkey.py — PC 1366×900 · HOUSE.vcOpen() → #vcTxt 에 포커스 → keyboard.type('wwww dddd')",
+   "result": "글이 'wwwwdddd' 가 됨(띄어쓰기 사라짐). 나는 1.91m 걸어감"
+  },
+  {
+   "what": "아레나 봇 움직임 지표 (지금)",
+   "how": "plan/P3/bots_now.py — 혼자 하기 · 보통 · 봇 5 · 맵 pool/sand/toy 각 60초 · MG.step(1/30) · 그리기 끔",
+   "result": "뒤집기(0.4초 안에 120° 넘게 방향 바뀜) 12.4~16.0번/분 · 점프 13.6~17.6번/분 · 달리는 방향 바뀜 114~125°/초 · 고개 65~82°/초 · 1초 넘게 멈춤 0~0.8번/분"
+  },
+  {
+   "what": "옛 아이패드 흉내 fps (다른 담당 측정 인용)",
+   "how": "plan/P0b/mt10_now.json — 사파리 15 UA · 768×1024 · CPU 4배 · 섬 광장 · 친구 0/10명",
+   "result": "친구 0명 5.9장/초 · 10명 4.2장/초 · vlTick 0.68ms/프레임 → 이 빠르기에서 지금 걷기는 원래의 21~30%(dt 0.05 제한, 코드로 셈)"
+  },
+  {
+   "what": "mgnet714 ④ 가 0.13~0.38m 로 흔들리는 까닭",
+   "how": "코드로 셈 — tools/tests/mgnet714.py:104 에서 A 는 x0+3·sin(πt/2)로 움직이므로 최고 4.71m/s",
+   "result": "그림 한 장 16.7ms 면 진짜 움직임만으로 0.079m, 28ms 면 0.13m, 80ms 면 0.377m → 흔들림의 대부분은 B 쪽 그림 간격 차이. 진짜 움직임을 뺀 지표로 바꿔야 함"
+  }
+ ],
+ "questions": [
+  {
+   "q": "(정할 것 ①) 이동 개선에서 어느 게임이 가장 불편했나요? 고치는 순서는?",
+   "default": "My Town 친구 움직임(+구역) → 내 조이스틱(키보드·느린 기기·크기·문) → 물총 아레나·발판(지표·봇·시작 자리)",
+   "why": "3-1 은 하루 다운로드 한도(짐작 315MB/360MB)와 맞닿아 있어 가장 급하고, 3-2 는 아이들이 매일 느끼는 손맛입니다."
+  },
+  {
+   "q": "(정할 것 ⑧) Firebase 무료 요금제 그대로?",
+   "default": "무료 그대로. 새 설계 숫자: 15명이 한 곳에 모이면 1시간 약 99MB, 섬 여기저기면 약 22MB, 하루 짐작 57MB(지금 315MB = 한도의 88%)",
+   "why": "지금은 15명이 1시간 모여 놀면 하루 한도의 절반을 씁니다. 한도의 70%를 넘는지 알려 달라는 원칙에 걸림."
+  },
+  {
+   "q": "⑪ 구역 경로로 바꾸는 날, 아직 옛 버전인 기기와 새 버전 기기는 섬에서 서로 안 보입니다. 괜찮나요?",
+   "default": "괜찮음(보통 하루 안에 새 버전으로 바뀜). 안 되면 S2(같은 경로)만 v753 에 넣고 구역(S3)은 v754 에 켬",
+   "why": "구역 경로는 새 경로라 옛 게임이 읽지 못합니다. S2 는 옛 게임과도 같이 됩니다."
+  },
+  {
+   "q": "⑫ 친구가 오락실 게임 중일 때 섬에서 어떻게 보이게 할까요?",
+   "default": "오락실 문 앞에 서 있고 머리 위에 🎮(그림만) · 10분 지나면 사라짐 (시안 P3-mgfriend)",
+   "why": "오락실 안에서는 섬 받기를 멈춰 다운로드·연결을 줄이는데, 지금은 15초 뒤 그냥 사라집니다."
+  },
+  {
+   "q": "⑬ 조이스틱을 왼쪽 아래 아무 데나 누르면 그 자리에 생기게(떠다니기) 할까요? 패드는 크게?",
+   "default": "휴대폰·패드 모두 떠다니기. 패드 152px · 휴대폰 128px 그대로 (시안 P3-joy)",
+   "why": "지금은 128px 동그라미 안을 정확히 눌러야 하고, 패드에서도 크기가 같습니다."
+  },
+  {
+   "q": "⑭ 조이스틱을 살짝 밀면 어떻게 할까요?",
+   "default": "두 단계: 살짝 = 걷기 60% · 70% 넘게 밀면 달리기 100%(바깥 고리 노랑)",
+   "why": "지금은 민 만큼 빨라서 살짝 밀면 아주 느리게 걷습니다(반응이 둔하게 느껴짐)."
+  },
+  {
+   "q": "⑮ 옛 아이패드에서 느릿느릿 걷는 것을 실제 빠르기로 고칠까요? 대신 한 장마다 최대 0.85m 씩 건너뛰어 뚝뚝해 보일 수 있습니다.",
+   "default": "고침(실제 시간 · 한 장 최대 0.25초 · 충돌은 0.05초씩 나눠 확인)",
+   "why": "지금은 화면이 20장/초보다 느리면 걷기도 느려져서 4~6장/초 옛 아이패드에서는 20~30% 빠르기로 걷습니다."
+  },
+  {
+   "q": "⑯ 걷는 동안 위치 보내기를 몇 번으로 할까요?",
+   "default": "지시서대로 초당 2번. 같은 구역에 15명이 몰리면 약 99MB 라 겨우 목표 안이므로, 숫자가 모자라면 1.5번(75MB)",
+   "why": "빠르기를 같이 보내 앞으로 이어 그리기 때문에 1.5번이어도 늦음은 크게 안 늘어납니다(파이썬 모형으로 봄)."
+  },
+  {
+   "q": "⑰ 하늘 타워 친구(움직이면 0.2초마다 보냄)도 이번에 같이 바꿀까요?",
+   "default": "이번엔 안 함. 같은 받기 도구만 나중에 붙일 수 있게 두고, P6-0 타워 손볼 때 같이",
+   "why": "P6-0 이 타워 규칙을 크게 바꾸고, 타워에 동시에 있는 사람은 섬보다 적습니다."
+  },
+  {
+   "q": "⑱ 문 근처에서 문 쪽으로 살짝 끌어 주는 「문 자석」을 넣을까요?",
+   "default": "넣음(문 1.3m 안 · 미는 방향이 문 쪽 ±50°일 때만)",
+   "why": "「문에 끼임」은 비스듬히 다가갈 때 칸 모서리에 걸리는 경우가 많습니다(코드로 봄)."
+  }
+ ],
+ "rule_risks": [
+  "진짜 서버 금지: 새 시험(net753 · joy753 · door753 · mgmove753 · move753)은 fakefb + FAKE_ES(mgnet714)만 쓰고, 죽은 프록시 · service_workers='block'. 구역 경로가 진짜 Firebase 에서 어떻게 도는지는 이 컴퓨터에서 확인 못 함 → 보고에 「못 본 것」으로.",
+  "규칙 파일은 안 고쳐도 됨(/hy/day/$d/$k 가 열려 있음). 다만 P7-3 보안 순서표에 꼭 넣을 것: 새 경로 /hy/day/i5<날>z<구역>/<코드> · 키가 기기 코드(myCode)라는 것 · 얼음땡이 다른 아이 칸(/z·/t)에 쓴다는 것 → 「자기 칸만」으로 닫으면 얼음땡이 깨짐.",
+  "Firebase 동시 연결 100: 구역 받기도 아이당 EventSource 1개 그대로. 오락실 같이 하기 중에는 2개 → 1개로 줄어듦.",
+  "아이 실명: 기존 시험(isle528·grid594·mgnet714 등)에 이미 든 이름은 그대로 두고, 새 시험·시안·사진에는 토토·콩콩·젤리 등 지어낸 별명만.",
+  "오락실 게임 속 영어 금지: 친구 「놀이 중」 표시는 🎮 그림과 한국어만.",
+  "사파리 15: e.code · PointerEvent · lostpointercapture · EventSource 는 됨. Array.at · structuredClone · :has() · color-mix() · (?<=) 는 안 씀(새 CSS·도우미 코드 포함).",
+  "운·뽑기 · 보석 많이 주는 새 보상 · 매일 뜨는 공지 창: P3 에는 없음. 처음 3번만 보이는 「👆 여기 아무 데나」는 공지 창이 아니라 흐린 표시.",
+  "실제 사이트·없는 주소 안 엶. 측정 중 Chromium 이 스스로 android.clients.google.com 에 붙으려다 막힘(우리 요청 아님).",
+  "git 커밋·push·stash 안 함. 이번 계획 단계에서 저장소는 한 글자도 안 고쳤고, 스크립트·결과는 plan/P3/ 에만 있음.",
+  "CPU 4개: 3D(swiftshader) 측정·시험은 한 번에 하나(HY_HEAVY=1). fps 숫자는 실제 기기가 아니라 전후 비교용."
+ ],
+ "notes_for_lead": "① 순서·겹침\n- P0-4(친구 낮은 도형 · 가림·이름표 건너뛰기 · mg-*.js 나중에 받기)와 vlTick·loopBody 가 같은 줄입니다. P0 를 big753 에 합친 뒤 S2 를 시작하세요.\n- MG.track 은 나중에 받는 mg-core.js 안에 있으므로, 섬 친구 받기는 house.html 안의 새 도우미(NMOVE)로 만듭니다(새 파일 X → sw.js·swhash 손댈 것 없음).\n- P1: 관리 화면 「🏡 섬 지도 위 아이 점」은 /hy/now 의 w(곳)를 쓰게 하세요. 섬 경로(구역)를 직접 읽으면 깨집니다. P3 가 w 에 구역 이름을 넣어 줄 수 있습니다. 「/kchat/on 과 /hy/now 합치기」 제안과도 맞물립니다.\n- P2: 「흔들리는 시험」 중 mgnet714 ④ 는 P3 S7 이 맡습니다(지표가 그림 간격 탓) → P2 에서 빼 주세요.\n- P4: 마을 말 띠(VLN.mes / HYCHAT)는 그대로 두며, 구역 받기와 따로입니다. 4-6 「연결 수 늘지 않게」와 같이 보면 됩니다.\n- P6-0: 타워 조이스틱(house.html 2756-2779)·TWN 은 P3 에서 안 건드립니다.\n- P7: 규칙 변경은 없고, 보안 순서표에 넣을 것만 있습니다(rule_risks 참고).\n\n② 숫자 근거\n- 지시서의 197MB 는 「15명 · 절반 걷기 · 한 번 86바이트 + 포장 30」으로 다시 셈 = 191.8MB 와 맞습니다.\n- 목표 100MB 아래는 흩어져 있으면 넉넉하고(22MB), 15명이 한 곳에 모이면 구역 + 정수 형식으로 겨우(98.7MB) 됩니다. 걷기를 1.5번/초로 하면 75MB 입니다.\n- 포장 30바이트와 아이들 위치 나눔은 짐작입니다.\n\n③ 이번에 새로 찾은 버그(작고 확실함 · S4)\n- 한글 입력 상태에서 WASD 가 안 됨(0m).\n- 창 포커스를 잃으면 키가 눌린 채로 남음.\n- 💬 글 칸에 쓰면 내가 걷고 띄어쓰기가 사라짐(PC·키보드 패드).\n- 옛 아이패드에서 걷기가 20~30% 빠르기(dt 0.05 제한).\n\n④ 스크립트·결과 위치\n/tmp/claude-0/-home-user-HY-ENG/df23b4ce-125e-55ff-abe7-7c90fc0ebc6b/scratchpad/b753/plan/P3/ 안에 net_now.py·json · jump_now.py·jump_*.json · sim_recv.py·json · calc_dl.py·json · bots_now.py·json · chatkey.py.\nS1(move753)은 이 스크립트들을 옮기면 됩니다.\n\n⑤ 시간·토큰\n합계 약 28시간, 약 2.5M 토큰(하위 에이전트 합). 하위 2명이 같이 돌면(S2→S3 한 줄, S4→S6 한 줄, S7 따로) 실제 시간은 약 15시간입니다. 가장 큰 위험은 house.html 의 긴 줄 편집과 P0 와의 합치기입니다.\n\n⑥ 시안 우선순위\nP3-joy 만 꼭 필요합니다(화면이 바뀜). P3-mgfriend 와 P3-gridroom 은 작은 변화라 시안 없이 넣어도 될 만큼이지만 정할 것 ⑫ 확인용으로 둡니다."
+}

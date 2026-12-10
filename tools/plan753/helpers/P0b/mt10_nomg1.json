@@ -1,0 +1,23 @@
+{
+ "tag": "nomg1",
+ "xq": "",
+ "rate": 4.0,
+ "nf": 10,
+ "firstFrameS": 2.99,
+ "bootScriptS": 1.41,
+ "bootHeapMB": 13.1,
+ "lv": [
+  2,
+  1,
+  false,
+  false
+ ],
+ "vln": {
+  "on": true,
+  "path": "/hy/day/i520261210"
+ },
+ "res": {
+  "jsKB": 1467,
+  "jsN": 32
+ }
+}

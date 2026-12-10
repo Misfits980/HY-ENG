@@ -1,0 +1,83 @@
+{
+ "tag": "now",
+ "xq": "",
+ "rate": 4.0,
+ "nf": 10,
+ "firstFrameS": 3.32,
+ "bootScriptS": 1.5,
+ "bootHeapMB": 11.4,
+ "lv": [
+  2,
+  1,
+  false,
+  false
+ ],
+ "vln": {
+  "on": true,
+  "path": "/hy/day/i520261210"
+ },
+ "f0": {
+  "frames": 18,
+  "msAvg": 32.2,
+  "msP50": 31.3,
+  "msP95": 47.4,
+  "fps": 5.9,
+  "per": {
+   "updateHero": 0.44,
+   "ISLE.tick": 2.17,
+   "updOcclude": 6.21,
+   "updCam": 0.54,
+   "vlTick": 0.18,
+   "renderer.render": 18.22,
+   "updLabels": 2.84,
+   "updHud": 0.02,
+   "updUI": 0.09
+  },
+  "main": 107,
+  "shadow": 0,
+  "tri": 189991,
+  "friendDraws": 0,
+  "friendTri": 0,
+  "at": "친구0",
+  "peers": 0
+ },
+ "inj": {
+  "path": "/hy/day/i520261210",
+  "on": true
+ },
+ "f10": {
+  "frames": 13,
+  "msAvg": 41.55,
+  "msP50": 33.6,
+  "msP95": 122.7,
+  "fps": 4.2,
+  "per": {
+   "updateHero": 0.31,
+   "ISLE.tick": 2.75,
+   "updOcclude": 8.57,
+   "updCam": 0.69,
+   "vlTick": 0.68,
+   "renderer.render": 24.13,
+   "updLabels": 2.27,
+   "updHud": 0,
+   "updUI": 0.18
+  },
+  "main": 233,
+  "shadow": 0,
+  "tri": 370719,
+  "friendDraws": 126,
+  "friendTri": 180728,
+  "at": "친구10",
+  "peers": 10
+ },
+ "scene": {
+  "Group#4(숨김)": 38,
+  "Group#5(숨김)": 636,
+  "Group#6(숨김)": 481,
+  "Group#7(숨김)": 89,
+  "Group#12": 22,
+  "isle": 1111
+ },
+ "errs": [],
+ "wallS": 67.8
+}

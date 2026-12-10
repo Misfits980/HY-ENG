@@ -1,0 +1,26 @@
+# P5 5-1 자료 고치기 목록 (v752 index.html 기준 · 화면 번호 World-Stage · n = 저장 번호 k×10+순서 · 바꾸지 않음)
+구분	곳(화면)	n	지금	바꾼 뒤(제안)	코드 자리
+u_e 유/우	장모음 World 4 (k=7) 4-1	71	-ute · -ube · -use · -uge : cute cube tube use huge	u_e 「유」 그림 이름 「u_e 🎲」 : cute cube use huge mule	index.html PH_WORLDS.long k:7 (9457)
+u_e 유/우	장모음 World 4 (k=7) 4-2	72	-ule · -une : rule mule June tune dune	u_e 「우」 그림 이름 「u_e 🎵」 : rule June tune dune tube	같은 줄 · 판 수 그대로 → 저장 번호 안 바뀜
+ew 유/우	이중모음 World 11 (k=12) 11-2	122	ew : new few chew grew drew flew blew stew	ew 「우」 「ew 🍲」 : chew grew drew flew blew stew	PH_WORLDS.vowel2 k:12 (9482)
+ew 유/우	이중모음 World 11 (k=12) 11-3(새)	123(새)	(없음 · 지금 123 = 🚩)	ew 「유」 「ew 🆕」 : new few (2단어 · 정할 것) → 🚩 가 124 로 밀림 → phMig v3 로 vowel2-123 별을 124 로 옮기고 이어 하기(hyeng_study_cur_v1) 비움	PH_WORLDS + phMig(18429)
+ie	이중모음 World 9 (k=10) 9-2	102	ie : pie tie lie die fries flies	ie : pie tie lie fries flies (die 뺌 · KID_NO 에도 있음)	PH_WORLDS.vowel2 k:10 (9480)
+판 이름	단자음 World 1 1-2	12	c (크)	c	PH_WORLDS.abc k:1 (9436)
+판 이름	단자음 World 5 5-1	51	qu (쿠)	qu	PH_WORLDS.abc k:5 (9440)
+판 이름	단자음 World 7 7-1	71	x (끝소리 ks)	-x 📦 (끝에 오는 글자 · 그림 단어 box)	PH_WORLDS.abc k:7 (9442)
+판 이름	이중자음 World 6 (k=3) 6-4	34	th (드 소리)	th 👩 (그림 단어 mother · 앞 판 6-1 「th- (앞)」 은 th 👍 thumb 로)	PH_WORLDS.digr k:3 (9466)
+World 이름	이중모음 World 3 (k=3)	-	oa · ow (오우)	oa · ow ⛵	PH_WORLDS.vowel2 k:3 nm (9474)
+판 이름	이중모음 World 3 3-2	32	-ow (오우)	-ow ❄️ (snow)	
+판 이름	이중모음 World 4 4-1	41	oo (우-)	oo 🌙 (moon)	PH_WORLDS.vowel2 k:4 (9475)
+판 이름	이중모음 World 4 4-2	42	oo (우)	oo 📕 (book)	
+World 이름	이중모음 World 5 (k=5)	-	ou · ow (아우)	ou · ow 🐮	PH_WORLDS.vowel2 k:5 nm (9476)
+판 이름	이중모음 World 5 5-2	52	ow (아우)	ow 🐮 (cow)	
+World 이름	이중모음 World 10 (k=11)	-	모음 y (아이 · 이)	모음 y	PH_WORLDS.vowel2 k:11 nm (9481)
+판 이름	이중모음 World 10 10-1	111	y (아이)	y 🕊️ (fly · 이 게임 fly 그림 = 🕊️)	
+판 이름	이중모음 World 10 10-2	112	y (이)	y 👶 (baby)	
+소리 조각 한글	SoundBuild.KO (20068) · labs/lab2 (20104~20125) · tap → .sbSay 「/브/」·「소리 없음」(20136)	-	조각마다 /크/ /애/ /트/ · 소리 없음	글자만 + (녹음이 있으면) 그 소리 · 끝 e 는 🤫 그림 · KO 표는 지우지 말고 「소리 번호(id)」 표로 바꿈(녹음 파일 이름)	SoundBuild
+유치부 카드	StudyUI.show 새 단어 카드 (20768~20790)	-	.stPron(한글 소리 D[5]) · <i>발음 기호 D[4]</i> · .stEx(영어 예문+해석+문장 듣기) · 🎤 따라 말하기	유치부(BOOKS.k 7갈래)는 셋 다 안 그림 · 🎤 도 유치부는 안 그림(정할 것) · G1-2 위는 그대로	StudyUI.show intro
+그림	이중모음 World 4 4-2 cook	42	👨‍🍳 (붙은 이모지 · 윈도우에서 둘로 쪼개짐 · EmojiFix.MAP 에 없음)	파닉스 판 뜻 PH_SENSE 에 cook:{emoji:null} → 그림 문제에 안 나옴 (정할 것: 🍳 「요리하다」 로 바꿀지)	PH_SENSE (18484)
+그림	이중모음 World 8 8-2 nurse	82	👩‍⚕️ (붙은 이모지 · cook 과 같은 위험 · 짐작)	같이 빼거나 EmojiFix.MAP + assets/emoji 그림 추가	PH_SENSE
+그림 없는 단어	파닉스 단어 656 중 384 (58.5%)	-	그림 문제(pic hpic rpic opic drag-pic svs·sfs 그림)는 canPic 으로 이미 빠짐(잰 것: 0건)	새 문제 종류도 같은 canPic · 이모지 안전 목록(BAD_EMOJI = 붙은 이모지 중 MAP 에 없는 것) 검사를 시험에	canPic (18625)
+그림 겹침	같은 그림 18짝 (cup/drink 🥤 · dad/man/father 👨 · fin/shark 🦈 · kick/leg 🦵 · lamp/light 💡 · mom/mother 👩 · pup/puppy 🐕 · sit/chair 🪑 · add/plus ➕ · milk/glass 🥛 · lake/park 🏞️ · game/play 🎮 · vase/clay 🏺 · step/feet 👣 · dish/eat/dinner 🍽️ · bean/soy 🫘 · clean/broom 🧹 · sail/boat ⛵)	-	hpic 보기는 같은 그림을 이미 뺌(used) · 새 바구니 나누기(sort3·sort2)에서 같은 그림 두 장이 나오면 답 둘	새 문제 만들 때 그림 겹침 빼기 + 시험	PhQ
