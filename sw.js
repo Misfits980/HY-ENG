@@ -55,13 +55,12 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/traps/rocks.webp", "./assets/traps/salamander-volcano.webp", "./assets/traps/statue-castle.webp", "./assets/traps/sunflower.webp",
   "./assets/ui/card-desert.webp", "./assets/ui/card-ice.webp", "./assets/ui/card-meadow.webp", "./assets/ui/card-night.webp",
   "./assets/ui/card-volcano.webp", "./assets/ui/hud-icons.webp", "./assets/ui/logo.webp", "./assets/ui/menu-icons.webp",
-  "./assets/ui/rv-chest-open.webp", "./assets/ui/rv-chest-sleep.webp", "./assets/ui/rv-chest-empty.webp", "./assets/ui/sign-day.webp",
-  "./assets/ui/sign-day-ready.webp", "./assets/ui/sign-day-done.webp", "./assets/ui/boss-mound.webp", "./assets/ui/ic-pin.webp",
-  "./assets/ui/ic-flag.webp", "./assets/ui/ic-target.webp", "./assets/ui/ic-swords.webp", "./assets/ui/ic-gift.webp",
-  "./assets/ui/ic-sleep.webp", "./assets/ui/ic-fire.webp", "./assets/ui/ic-gem.webp", "./assets/ui/deco-bush.webp",
+  "./assets/ui/boss-mound.webp", "./assets/ui/ic-pin.webp",
+  "./assets/ui/ic-flag.webp", "./assets/ui/ic-swords.webp", "./assets/ui/ic-gift.webp",
+  "./assets/ui/ic-fire.webp", "./assets/ui/ic-gem.webp", "./assets/ui/deco-bush.webp",
   "./assets/ui/deco-flowers.webp", "./assets/ui/deco-rock.webp", "./assets/ui/deco-tree.webp", "./assets/ui/deco-mushroom.webp",
   "./assets/ui/deco-pond.webp",   // (v331) 지도 속 캠프 그림
-  "./assets/ui/stone-g0.webp", "./assets/ui/stone-g1.webp", "./assets/ui/stone-g2.webp", "./assets/ui/stone-y0.webp", "./assets/ui/stone-y1.webp", "./assets/ui/stone-y2.webp", "./assets/ui/stone-p0.webp", "./assets/ui/stone-p1.webp", "./assets/ui/stone-p2.webp",   // (v332) Stage 돌 그림
+  "./assets/ui/stone-g0.webp", "./assets/ui/stone-g2.webp", "./assets/ui/stone-y0.webp", "./assets/ui/stone-y2.webp", "./assets/ui/stone-p0.webp", "./assets/ui/stone-p1.webp", "./assets/ui/stone-p2.webp",   // (v332) Stage 돌 그림
   "./assets/ui/result-badges.webp", "./assets/ui/ui-panel.webp", "./assets/ui/ui-round.webp", "./assets/ui/ui-wide.webp",
   "./assets/world/floor-castle.webp", "./assets/world/floor-desert.webp", "./assets/world/floor-hall.webp", "./assets/world/floor-ice.webp",
   "./assets/world/floor-meadow.webp", "./assets/world/floor-night.webp", "./assets/world/floor-plaza.webp", "./assets/world/floor-rampart.webp",
@@ -76,7 +75,7 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/world/sign-meadow.webp", "./assets/world/sign-night.webp", "./assets/world/sign-plaza.webp", "./assets/world/sign-rampart.webp",
   "./assets/world/sign-volcano.webp",
   /* (v322) v298 뒤에 들어온 그림 — 첫 화면 카드·교재 표지·보스 공격 그림·달리기 캐릭터. (걷기 그림 walk/·이모지 emoji/ 는 쓸 때 받아 그림 캐시에 둔다) */
-  "./assets/world/world-desert.webp", "./assets/world/world-ice.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/world-town.webp",
+  "./assets/world/world-desert.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/world-town.webp",
   "./assets/world/world-volcano.webp", "./assets/books/book-abc.webp", "./assets/books/book-all.webp", "./assets/books/book-basic.webp",
   "./assets/books/book-digr.webp", "./assets/books/book-elem.webp", "./assets/books/book-g56h.webp", "./assets/books/book-g56v.webp",
   "./assets/books/book-jl.webp", "./assets/books/book-kinder.webp", "./assets/books/book-long.webp", "./assets/books/book-mid.webp",
@@ -114,7 +113,7 @@ const MIRROR = "https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@";   // 이 한 �
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HASH_FOR = "hyeng-v752";
 const TAG = "v752";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"55ffa3dbbd846310","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"dbe1ff485025fae1","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");

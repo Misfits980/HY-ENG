@@ -237,21 +237,10 @@ def scan_sw():
 # 사람이 눈으로 확인해서 「확실히 안 씀」으로 고친 것 (P0b-1 · 2026-12-10). 도구는 동적 이름 가능성을 보수적으로 잡아
 # 「의심」으로 두므로, grep 으로 만드는 곳까지 따라가 본 결과를 여기에 적어 둔다. 지운 뒤 --check-zero 가 0 이 되려면 이 목록도 같이 줄인다.
 HAND_SURE = {
-    "limb": "선언 한 번뿐 (data 의 영어 단어와 겹쳐도 함수 호출 없음)",
     "tickers": "선언 한 번뿐 (data 의 영어 단어와 겹침)",
-    "colDone": "선언 한 줄뿐 (co 접두는 우연히 겹친 짧은 접두)",
     "setCrown": "HOUSE 내보내기 한 곳뿐 · 부르는 곳 0",
     "ySel": "HOUSE 내보내기 한 곳뿐 · 부르는 곳 0",
     "yUpd": "HOUSE 내보내기 한 곳뿐 · 부르는 곳 0",
-    "assets/ui/rv-chest-open.webp": "이름이 sw.js 에만 있음 · rv- 접두를 만드는 곳 없음",
-    "assets/ui/rv-chest-sleep.webp": "같음", "assets/ui/rv-chest-empty.webp": "같음",
-    "assets/ui/sign-day.webp": "이름이 sw.js 에만 있음 · AP('sign-')는 world 폴더라 ui 그림과 안 맞음",
-    "assets/ui/sign-day-ready.webp": "같음", "assets/ui/sign-day-done.webp": "같음",
-    "assets/ui/ic-target.webp": "ic('target') 부르는 곳 0 (pin · flag 만 부름)",
-    "assets/ui/ic-sleep.webp": "ic('sleep') 부르는 곳 0",
-    "assets/ui/stone-g1.webp": "CSS 는 s1 에 assets/d30/k/stone.webp 를 씀 (4714~4730)",
-    "assets/ui/stone-y1.webp": "CSS 는 done.s1 에 stone_ok.webp 를 씀",
-    "assets/world/world-ice.webp": "world-* 는 sw.js 에만 있음 · 쓰는 곳 0",
 }
 
 def run_all():
