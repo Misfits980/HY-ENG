@@ -1,16 +1,11 @@
 /* (v607~) 🏝 새 섬 설계도 5판 — 「⚓ 항구 섬마을」 (시안 2판 = A 항구 도시 + C 섬마을 군도 + 텃밭 섬)
    사용자(11-06): 「도시가 길도 없고 도시도 없어서 · 도심 속에 마트가 있어야 해」 → 「꼭 땅을 저 원형으로 만들 필요 없어 · 시안 3개」 → 「A+C 를 합쳐서 조율」
      → 「농장 섬 밭으로 하자 · 대신 애들이 가깝게 갈 수 있게」 → 「시작하자」
-   · 아이들이 쓰는 마을은 그대로 두고 시험판으로만 켬: ?v5=1 (기기에 기억) · ?v5=0 끔
-   · 좌표 = 광장(시계탑 분수) 기준 · 북 = -z · ISLE_MAP(4판)과 같은 모양의 값을 돌려줌 → isle.js 가 그대로 짓고, 섬(isles)·다리(links)·큰길(asph)만 더 읽음
+   · (v610) 새 섬이 기본 → (v753) 옛 섬 v4(?v5=0)를 지움: 늘 이 설계도 (hyeng_isle_v5 는 안 읽음) · isle-map.js 가 이것을 그대로 ISLE_MAP 으로
+   · 좌표 = 광장(시계탑 분수) 기준 · 북 = -z · isle.js 가 이 설계도대로 짓고 · 시안 지도도 같은 값
    · 가운데 = 초승달 항구 섬: 만 북쪽 해안에 도심(북쪽 가게 거리) · 서쪽 팔 주택가 1~3동 · 동쪽 팔 4~6동 · 뒤 언덕 배움 언덕
    · 둘레 섬 = 🌾 텃밭(서, 주택가 바로 옆 다리 2) · 🍄🌸 버섯·꽃(남서) · 🏔 광산(북) · 🎣 호수(북동) · 🎡 놀이(동) · 🏖 등대 모래섬(만 한가운데, 바다 다리) · 🌫 안개(잠김) · 🏝 비밀 */
 (function(){
-  /* (v610) 사용자: 「배포를 해서 보여 줘야 · 예전 섬은 이미 없는 거잖아」 → 새 섬이 기본 · ?v5=0 (기기에 기억) 이면 옛 섬 · ?v5=1 다시 새 섬 */
-  const V5=(()=>{ try{ const q=location.search; if(/[?&]v5=0/.test(q)){ localStorage.setItem("hyeng_isle_v5","0"); return false; }
-    if(/[?&]v5=1/.test(q)){ localStorage.setItem("hyeng_isle_v5","1"); return true; } return localStorage.getItem("hyeng_isle_v5")!=="0"; }catch(e){ return true; } })();
-  if(typeof window!=="undefined") window.ISLE_V5=V5;
-  if(!V5) return;
   /* ── 곡선 (4판과 같음) ── */
   function cr(P, n){ const out=[]; for(let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
       for(let k=0;k<n;k++){ const t=k/n, t2=t*t, t3=t2*t; out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); } }

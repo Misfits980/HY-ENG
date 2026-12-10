@@ -8,7 +8,8 @@
    ⑥ 선생님 chatGet = 두 말 · 원래 글 · 신고 1 · 관리 화면 🎯 기록 → 💬 채팅 카드
    ⑦ 유치부 계정 = 💬 없음 · 🔑 비밀번호 바꾸기 없음 · 밤(22~7)엔 읽기만
    ⑧ 🔑 비밀번호 바꾸기(초등) = 지금 → 새(영어+숫자) → 한 번 더 → 서버 v31 · 새 비밀번호로 로그인됨
-   ⑨ My Town: 💬 말하기 = 같은 채팅 창 · 학원 채팅 글 → 마을 친구 머리 위 말풍선 · 아래 띠"""
+   ⑨ My Town: 💬 말하기 = 같은 채팅 창 · 학원 채팅 글 → 마을 친구 머리 위 말풍선 · 아래 띠
+      (v753) 옛 기기(가볍게 2단계) 마을 = 친구가 낮은 도형 — 학원 채팅 글 말풍선이 그 친구 머리 위에"""
 import asyncio, sys, os, subprocess, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -215,6 +216,20 @@ async def main():
             await H.evaluate("()=>HYCHAT.close()")
             fe = await H.evaluate("()=>{ const V=HOUSE.VLN; V.on=true; V.feed=[]; HOUSE.vcHy({u:'k_other', n:'별', c:'BYUL1', m:'낚시터에서 만나!', at:Date.now()}); return document.getElementById('vcFeed').innerText; }")
             ok("낚시터에서 만나" in fe, "학원 채팅 글 → 마을 아래 띠에 (친구가 마을에 보이면 머리 위 말풍선도) " + fe.replace("\n", " "))
+            # (v753) 옛 기기(가볍게 2단계) 마을: 친구 = 낮은 도형 · 학원 채팅 글 말풍선이 그 친구 머리 위에 (마을 친구 자리는 서버 대신 바로 넣음)
+            await H.evaluate("()=>{ GUARD.setLevel(2); HOUSE.go('village'); }")
+            for _ in range(40):
+                if await H.evaluate("()=>HOUSE.place()==='village' && HOUSE.VLN.on && !HOUSE.trip().busy"): break
+                await H.wait_for_timeout(250)
+            await H.evaluate("()=>{ const V=HOUSE.VLN, h=HOUSE.hero().g.position, now=Date.now(); V.tree.BYUL1={i:{n:'별', av:{hat:'cap'}, at:now}, p:[+(h.x+1.2).toFixed(2), +(h.z-0.6).toFixed(2), 0, 'idle', now]}; V.seen.BYUL1=performance.now(); }")
+            for _ in range(30):
+                if await H.evaluate("()=>!!(HOUSE.VLN.peers.BYUL1 && HOUSE.VLN.peers.BYUL1.lo)"): break
+                await H.wait_for_timeout(200)
+            await H.evaluate("()=>HOUSE.vcHy({u:'k_other', n:'별', c:'BYUL1', m:'같이 놀자!', at:Date.now()})"); await H.wait_for_timeout(500)
+            bb = await H.evaluate("""()=>{ const c=HOUSE.VLN.peers.BYUL1; if(!c) return null; const el=c.say && c.say.el, m=el && /translate\\((-?[\\d.]+)px,\\s*(-?[\\d.]+)px\\)/.exec(el.style.transform||'');
+                const v=new THREE.Vector3(); c.g.getWorldPosition(v); v.y+=1.2; v.project(HOUSE.camera); return {lo:!!c.lo, say:!!el, txt:el?el.textContent:'', disp:el?el.style.display:'', by:m?+m[2]:null, hy:Math.round((1-v.y)/2*VH()), feed:document.getElementById('vcFeed').innerText}; }""")
+            ok(bool(bb) and bb["lo"] and bb["say"] and "같이 놀자" in bb["txt"] and bb["disp"] != "none" and bb["by"] is not None and bb["by"] <= bb["hy"] + 2 and "같이 놀자" in bb["feed"], "(v753) 옛 기기 마을: 낮은 도형 친구 머리 위에 학원 채팅 말풍선 %s" % bb)
+            await H.screenshot(path=OUTD + "town_lo_bubble.png")
             await hctx.close(); await br3.close(); os.environ.pop("HY_REAL3D", None)
             await actx.close(); await bctx.close()
     finally:

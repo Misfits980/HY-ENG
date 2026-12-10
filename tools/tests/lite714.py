@@ -3,7 +3,9 @@
    ② 가림 검사(0.1초마다 광선) — 큰 합친 덩어리는 격자로: 결과가 예전(three 광선 전부)과 똑같고 훨씬 빠름
    ③ 「빈 땅」 판 = 재질 1개 · 종류마다 한 덩어리 · 다리 판자·차양·무대·선착장 = 한 덩어리 (그림은 같음)
    ④ 아바타 = 마디마다 한 덩어리 (그림 같음 · 표정 6개 · 눈 깜빡임 · 옷 바꾸기 그대로)
-   ⑤ 옛 아이패드 = 나무 줄임 · 큰 덩어리의 JS 사본 버림 · 그래픽이 끊겼다 돌아오면 다시 시작 카드"""
+   ⑤ 옛 아이패드 = 나무 줄임 · 큰 덩어리의 JS 사본 버림 · 그래픽이 끊겼다 돌아오면 다시 시작 카드
+   ⑥ (v753) 옛 기기 섬 위의 나 = 낮은 도형(삼각형 ⅖쯤 · 그리기 수 그대로) · 옷장·방 = 보통 · 보통 기기는 가볍게 2단계가 되면 낮은 도형
+      · ?lite=0 = 끔(기기에 기억 hyeng_lite) · ?lite=1 = 다시 켬"""
 import asyncio, sys, os, json, base64, io
 os.environ["HY_REAL3D"]="1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,8 +16,9 @@ D=OUT+"lite714"+os.sep; os.makedirs(D, exist_ok=True)
 OLDUA="Mozilla/5.0 (iPad; CPU OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1"
 DESK15="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15"
 DESK26="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+# (v753) 나 그리기 수 = 장면 그리기만 (가려진 나 실루엣 HGHOST 는 renderer.render(hero.g) 로 한 번 더 그림 → 문 앞에서 가려지는 때에 따라 20 ↔ 32 로 흔들림)
 DRAWS="""()=>new Promise(res=>{ const R=renderer, o=R.renderBufferDirect; let m=0, s=0, hero=0, n=0; const H=HOUSE.hero().g; const isIn=(x,p)=>{ for(let c=x;c;c=c.parent) if(c===p) return true; return false; };
-  R.renderBufferDirect=function(cam, sc, geo, mat, obj){ const sh=mat && (mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial); if(sh) s++; else m++; if(!sh && isIn(obj,H)) hero++; return o.apply(this, arguments); };
+  R.renderBufferDirect=function(cam, sc, geo, mat, obj){ const sh=mat && (mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial); if(sh) s++; else m++; if(!sh && sc!==H && isIn(obj,H)) hero++; return o.apply(this, arguments); };
   const f=()=>{ dirty=true; if(++n<4) return requestAnimationFrame(f); R.renderBufferDirect=o; res({main:m/4, shadow:s/4, hero:hero/4}); }; requestAnimationFrame(f); })"""
 async def main():
     bad=[]; errs=[]
@@ -52,6 +55,12 @@ async def main():
         treesOld=r["trees"]; ok(r["dropped"]>=3, f"⑤ 옛 아이패드 섬: 큰 덩어리 법선 JS 사본 버림 (그린 것만) {r}")
         d=await A.evaluate(DRAWS); ok(d["shadow"]==0 and d["main"]<140, f"⑤ 옛 아이패드 섬 그리기 = 그림자 없이 140번 아래 (v713: 442번) {d}")
         await A.screenshot(path=D+"old_ipad_isle.png")
+        # ── ⑥ (v753) 옛 아이패드 섬 위의 나 = 낮은 도형 · 옷장 = 보통 · 닫으면 다시 · 방 = 보통 → 섬으로 돌아오면 다시
+        HT="()=>{ const h=HOUSE.hero(); let t=0, n=0; h.g.traverse(m=>{ if(m.isMesh){ n++; const g=m.geometry; t+=(g.index?g.index.count:g.attributes.position.count)/3; } }); return {lo:!!h.lo, tri:Math.round(t), n, pl:HOUSE.place()}; }"
+        lo=await A.evaluate(HT); await A.evaluate("()=>HOUSE.openAv()"); avo=await A.evaluate(HT); await A.evaluate("()=>HOUSE.closeAv()"); back=await A.evaluate(HT)
+        ok(lo["lo"] and not avo["lo"] and back["lo"] and lo["tri"]<avo["tri"]*0.5 and lo["n"]==avo["n"] and d["hero"]<=30, f"⑥ 옛 아이패드 섬 위 나 = 낮은 도형 (삼각형 {avo['tri']} → {lo['tri']} · 조각 {lo['n']}개 · 그리기 {d['hero']}번 그대로) · 옷장 = 보통 · 닫으면 다시 {lo} {avo} {back}")
+        await A.evaluate("()=>HOUSE.go('room')"); await A.wait_for_timeout(900); rm=await A.evaluate(HT); await isle(A); bk=await A.evaluate(HT)
+        ok(rm["pl"]=="room" and not rm["lo"] and bk["pl"]=="isle" and bk["lo"], f"⑥ 방 = 보통 · 섬으로 돌아오면 다시 낮은 도형 {rm} {bk}")
         r=await A.evaluate("""async ()=>{ const ext=renderer.getContext().getExtension('WEBGL_lose_context'); if(!ext) return 'noext'; ext.loseContext(); await new Promise(r=>setTimeout(r,300)); ext.restoreContext(); await new Promise(r=>setTimeout(r,800)); return {card:!!document.getElementById('gdFatal'), sent:GUARD.sent.map(s=>s.k+':'+(s.m||'')).slice(-3)}; }""")
         ok(r=="noext" or r["card"], f"⑤ 옛 아이패드: 그래픽이 끊겼다 돌아오면 다시 시작 카드 {r}")
         await ca.close()
@@ -94,7 +103,16 @@ async def main():
         # ④ 옷 바꾸기 = 새로 만들어도 합침 · 앞 아바타 도형은 버려짐(오류 없음)
         r=await C.evaluate("()=>{ const a=HOUSE.av(); a.hat=a.hat==='cap'?'straw':'cap'; try{ localStorage.setItem('hyeng_proto_av', JSON.stringify(a)); }catch(e){} makeHero(); const h=HOUSE.hero(); return {baked:h.baked, vis:h.g.visible, parent:!!h.g.parent}; }")
         ok(r["baked"]>=40 and r["parent"], f"④ 옷 바꾸기(다시 만들기) 뒤에도 합침 {r}")
+        # ⑥ (v753) 보통 기기 섬 위 나 = 보통 · 렉으로 가볍게 2단계가 되면 낮은 도형 · 0단계로 돌아오면 보통
+        r=await C.evaluate("""async ()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), h=()=>HOUSE.hero(); const a=!!h().lo; GUARD.setLevel(2); await w(300); const b=!!h().lo, bp=h().g.parent===scene; GUARD.setLevel(0); await w(300); return [a, b, !!h().lo, bp]; }""")
+        ok(r==[False,True,False,True], f"⑥ 보통 기기 섬 위 나 = 보통 · 가볍게 2단계 → 낮은 도형 · 0단계 → 보통 {r}")
         await C.screenshot(path=D+"pc_isle.png"); await cc.close()
+        # ⑥ (v753) ?lite=0 = 끔(기기에 기억) · ?lite=1 = 다시 켬(기억 지움)
+        LJ="()=>({lite:HOUSE.LITE(), lo:HOUSE.LO(), lv:GUARD.lv, ls:localStorage.getItem('hyeng_lite')})"
+        L,cl=await kid(OLDUA, q="?isle=1&lite=0", cores=4); r1=await L.evaluate(LJ)
+        await L.goto(ORIGIN+"proto/house.html?isle=1"); await L.wait_for_timeout(1500); r2=await L.evaluate(LJ)
+        await L.goto(ORIGIN+"proto/house.html?isle=1&lite=1"); await L.wait_for_timeout(1500); r3=await L.evaluate(LJ); await cl.close()
+        ok(not r1["lite"] and not r1["lo"] and r1["lv"]==2 and r1["ls"]=="0" and not r2["lite"] and not r2["lo"] and r3["lite"] and r3["lo"] and r3["ls"] is None, f"⑥ ?lite=0 = 끔(옛 기기도 보통 도형) · 다음에 열어도 끔 · ?lite=1 = 다시 켬 {r1} {r2} {r3}")
         await br.close()
     ok(not real_errs(errs), f"페이지 오류 없음 {real_errs(errs)[:3]}")
     print("\n결과:", "모두 통과" if not bad else f"{len(bad)}개 실패"); sys.exit(1 if bad else 0)

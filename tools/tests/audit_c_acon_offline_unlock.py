@@ -96,7 +96,8 @@ async def main():
     br = None
     try:
         # 선생님이 계정을 켬 (가짜 Firebase 에 바로) · 반 명단
-        http("PUT", "/fb/hy/acon.json", json.dumps({"on": 1})); http("PUT", "/fb/hy/roster.json", json.dumps(ROSTER, ensure_ascii=False))
+        # (v753 · 7-1a) /hy/acon 은 규칙에 칸이 없어 Code.gs(acctOn · 서버 비밀)만 씀 → 가짜 서버가 진짜 규칙으로 따지므로 준비도 서버 비밀(가짜 TESTSECRET)로
+        http("PUT", "/fb/hy/acon.json?auth=TESTSECRET", json.dumps({"on": 1})); http("PUT", "/fb/hy/roster.json", json.dumps(ROSTER, ensure_ascii=False))
         async with async_playwright() as p:
             br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9"})   # 바깥으로 새는 요청 막기: route·가짜 서버가 안 받은 요청은 어디로도 못 나감
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, has_touch=True, is_mobile=True)   # 갤럭시 탭 모양

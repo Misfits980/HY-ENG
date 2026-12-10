@@ -168,7 +168,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
   /* ════ ④ 🗼 타워 인원 ════ */
   async function twCount(){ if(Date.now()-S.tw.at<15000) return S.tw.n; S.tw.at=Date.now(); let n=0;
     for(const m of ["k","e","h","s"]){ try{ const v=await NET.query("/hy/day/tw"+dayKey().replace(/\D/g,"")+m, "shallow=true"); n+=Object.keys(v||{}).length; }catch(e){} }
-    S.tw.n=n; const L=(typeof LBL!=="undefined"?LBL:[]).find(L=>L.d.k==="tower"); if(L) L.el.innerHTML='<i>🗼</i>하늘 타워'+(n?' · 지금 '+n+'명':''); return n; }
+    S.tw.n=n; const L=(typeof LBL!=="undefined"?LBL:[]).find(L=>L.d.k==="tower"); if(L){ L.el.innerHTML='<i>🗼</i>하늘 타워'+(n?' · 지금 '+n+'명':''); try{ lblKick(); }catch(e){} } return n; }   /* (v753) 글자가 바뀌면 이름표 바로 다시 (안 움직일 때 건너뛰기 중에도) */
   /* ── 이름표 더하기 ── */
   const baseLbl=LBL_DEF.isle;
   LBL_DEF.isle=()=>{ const L=baseLbl(), Sp=ISLE.SPOT;

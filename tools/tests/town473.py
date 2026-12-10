@@ -5,7 +5,9 @@
   ④ 💬 나쁜 말·전화번호·주소 = *** (원래 글은 선생님만) · 보통 말은 그대로
   ⑤ 두 아이가 마을에: 서로 보임(이름표) · 말하기 → 상대 화면 머리 위 말풍선 + 왼쪽 위 대화 띠 · 💬 창 목록
   ⑥ 천천히(1.5초) · 같은 말 세 번 = 10초 쉬기 · 마을 밖으로 나가면 내 자리 지움
-  ⑦ 선생님 화면 💬 마을 대화: 나쁜 말 빨갛게 + 원래 글 · 🗑 두 번 = 지움"""
+  ⑦ 선생님 화면 💬 마을 대화: 나쁜 말 빨갛게 + 원래 글 · 🗑 두 번 = 지움
+  ⑧ (v753) 옛 기기(가볍게 2단계): 친구 = 낮은 도형으로 다시 만듦(이름표·말풍선 옮김 · 보임) · 말풍선은 그 친구 머리 위 · 먼 친구(6칸 넘게) 테두리 빼기(5.5칸 안 = 다시)
+     · 0단계로 돌아오면 보통 도형"""
 import asyncio, sys, os, json, re
 os.environ["HY_REAL3D"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,6 +108,11 @@ async def main():
         ok(await until(A, "()=>HOUSE.vlCount()===1", 60) and await until(B, "()=>HOUSE.vlCount()===1", 60), "⑤ 둘 다 마을 → 서로 보임")
         r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [c.nm, !!c.tag, c.g.visible]; }")
         ok(r == ["루아", True, True], f"⑤ B 화면의 A = 이름표 「루아」 {r}")
+        # ⑧ B 가 가볍게 2단계(옛 기기)로 → 친구 A = 낮은 도형으로 다시 만듦 · 이름표는 그대로 옮김 · 보임 (마을의 나는 보통 그대로)
+        r0 = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; window._t473=c.tag.uuid; window._c473=c; GUARD.setLevel(2); return !!c.lo; }")
+        ok(await until(B, "()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return !!(c && c.lo); }", 30), "⑧ B 가볍게 2단계 → 친구 A 낮은 도형")
+        r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [c.nm, !!c.tag && c.tag.uuid===window._t473 && c.tag.parent===c.g, c.g.visible, c!==window._c473, !window._c473.g.parent, HOUSE.vlCount(), !!HOUSE.hero().lo]; }")
+        ok(r0 is False and r == ["루아", True, True, True, True, 1, False], f"⑧ 다시 만든 친구 = 이름표 「루아」 옮김 · 보임 · 옛 캐릭터는 장면에서 뺌 · 마을의 나는 보통 {r}")
         await E("()=>{ document.getElementById('bChat').click(); }")
         r = await E("()=>[document.getElementById('vcPane').classList.contains('on'), document.querySelectorAll('#vcQuick button').length, document.querySelectorAll('#vcEmo button').length, document.getElementById('vcWho').textContent]")
         ok(r[0] and r[1] >= 15 and r[2] == 8 and "1명" in r[3], f"⑤ 💬 말하기 창: 정해진 말 {r[1]} · 이모지 {r[2]} · {r[3]}")
@@ -115,6 +122,19 @@ async def main():
         ok(await until(B, "()=>document.getElementById('vcFeed').innerText.indexOf('Hello, friends!')>=0", 40), "⑤ B 화면 대화 띠에 「루아 Hello, friends!」")
         r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [!!c.say, document.getElementById('vcFeed').innerText]; }")
         ok(r[0] and "루아" in r[1], f"⑤ B 화면 A 머리 위 말풍선 {r}")
+        # ⑧ 말풍선 = 낮은 도형 친구 머리 위 (말풍선 아래 끝이 머리 꼭대기보다 위) — A 는 B 화면 밖(9칸 옆)이라 B 를 A 앞으로 옮겨 봄
+        r = await B.evaluate("""async ()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; if(!c || !c.say) return null; const h=HOUSE.hero().g.position, p0=h.clone(); h.set(c.g.position.x-1.5, 0, c.g.position.z+1.5); await new Promise(r=>setTimeout(r,900)); const el=c.say.el, m=/translate\\((-?[\\d.]+)px,\\s*(-?[\\d.]+)px\\)/.exec(el.style.transform||'');
+            const v=new THREE.Vector3(); c.g.getWorldPosition(v); v.y+=1.2; v.project(HOUSE.camera); const o={lo:!!c.lo, disp:el.style.display, by:m?+m[2]:null, hy:Math.round((1-v.y)/2*VH())}; h.copy(p0); return o; }""")
+        ok(bool(r) and r["lo"] and r["disp"] != "none" and r["by"] is not None and r["by"] <= r["hy"] + 2, f"⑧ 말풍선이 낮은 도형 친구 머리 위에 {r}")
+        # ⑧ 먼 친구 = 테두리 빼기 (6칸 넘게) · 5.8칸 = 그대로 뺀 채 · 5.5칸 안 = 다시
+        r = await B.evaluate("""async ()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), c=Object.values(HOUSE.VLN.peers)[0], h=HOUSE.hero().g.position, p0=h.clone(), P=c.g.position;
+            const st=()=>{ let n=0, v=0; c.g.traverse(m=>{ if(m.userData.ol){ n++; if(m.visible) v++; } }); return [n, v, !!c.olOff]; };
+            h.set(P.x+8, 0, P.z); await w(400); const far=st(); h.set(P.x+5.8, 0, P.z); await w(400); const mid=st(); h.set(P.x+5, 0, P.z); await w(400); const near=st(); h.copy(p0); await w(300); return {far, mid, near}; }""")
+        ok(r["far"][0] >= 3 and r["far"][1] == 0 and r["far"][2] and r["mid"][1] == 0 and r["near"][1] == r["near"][0] and not r["near"][2], f"⑧ 먼 친구(6칸 넘게) = 테두리 빼기 · 5.8칸 = 그대로 · 5칸 = 다시 {r}")
+        # ⑧ 0단계로 돌아오면 = 보통 도형 · 이름표·말풍선 옮김 · 테두리 모두 보임
+        r = await B.evaluate("""async ()=>{ const c0=Object.values(HOUSE.VLN.peers)[0], say=!!c0.say; GUARD.setLevel(0); await new Promise(r=>setTimeout(r,500)); const c=Object.values(HOUSE.VLN.peers)[0]; let n=0, v=0; c.g.traverse(m=>{ if(m.userData.ol){ n++; if(m.visible) v++; } });
+            return [!!c.lo, c.nm, !!c.tag && c.tag.uuid===window._t473, n>0 && n===v, c.g.visible, !!c.say===say]; }""")
+        ok(r == [False, "루아", True, True, True, True], f"⑧ 0단계 → 친구 보통 도형 · 이름표·말풍선 옮김 · 테두리 보임 {r}")
         await A.screenshot(path=OUT + "town473_a.png"); await B.screenshot(path=OUT + "town473_b.png")
         await A.wait_for_timeout(1600)
         await E("()=>{ const i=document.getElementById('vcTxt'); i.value='야 씨발 내 번호 01012345678'; document.getElementById('vcSend').click(); }")
