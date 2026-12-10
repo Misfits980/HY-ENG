@@ -37,7 +37,7 @@ STATE = """async()=>{ const r=await fetch('data/talk.json'); const j=await r.jso
   return {ver:GAME_VER, caches:ks, talkSeen:j.__marker||'old', talkInNewCache:cached} }""" % NEW
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(); errs = []
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"}); errs = []
         ctx = await br.new_context(viewport={"width": 390, "height": 844})
         await ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -16,6 +16,19 @@ try:
         _HyPage.goto, _HyPage.reload, _HyPage._hy_nav = _goto, _reload, True
 except Exception as _e:
     print("harness: 페이지 기다림 늘리기 건너뜀", _e)
+# (v753) 시험 브라우저는 늘 바깥으로 못 나가게 — 죽은 프록시(127.0.0.1:9 · 로컬 127.0.0.1/localhost 만 통과 · slowsrv 는 됨).
+#        harness 를 부르는 시험 모두에 걸림 · 시험이 proxy 를 직접 주면 그것을 씀(load752 처럼)
+DEAD_PROXY={"server":"http://127.0.0.1:9","bypass":"127.0.0.1,localhost"}
+try:
+    from playwright.async_api import BrowserType as _HyBT
+    if not getattr(_HyBT, "_hy_proxy", False):
+        _hy_launch=_HyBT.launch
+        async def _launch(self, *a, **kw):
+            if kw.get("proxy") is None: kw["proxy"]=DEAD_PROXY
+            return await _hy_launch(self, *a, **kw)
+        _HyBT.launch, _HyBT._hy_proxy = _launch, True
+except Exception as _e:
+    print("harness: 죽은 프록시 건너뜀", _e)
 SITE=os.path.abspath(os.path.join(HERE, "..", ".."))          # 저장소 맨 위 (index.html 이 있는 곳)
 ORIGIN="https://misfits980.github.io/HY-ENG/"
 OUT=os.path.join(HERE, "out")+os.sep                          # 스크린샷 (git 에 안 올림)

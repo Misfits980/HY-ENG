@@ -30,7 +30,7 @@ async def main():
         if not c: bad.append(m)
     port = serve(); U = f"http://127.0.0.1:{port}/"
     async with async_playwright() as p:
-        br = await p.chromium.launch(); ctx = await br.new_context(viewport={"width": 1024, "height": 700})
+        br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"}); ctx = await br.new_context(viewport={"width": 1024, "height": 700})
         await ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
         pg = await ctx.new_page(); await pg.goto(U + "index.html"); await pg.wait_for_timeout(1500)
         for _ in range(60):
