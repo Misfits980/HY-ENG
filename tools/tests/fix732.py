@@ -21,7 +21,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","FX732", isle=True)
+        ctx,pg,errs=await boot(br,"포포","FX732", isle=True)
         E=pg.evaluate
         W=lambda ms: pg.wait_for_timeout(ms)
         await E("()=>{ try{ HOUSE.setWx(false); }catch(e){} document.querySelectorAll('.hlP.on,#info.on,#ask.on').forEach(x=>x.classList.remove('on')); }")
@@ -138,7 +138,7 @@ async def main():
 
         # ── #6 낚시 대회 밀린 정산 ──
         r=await E("""async ()=>{ const S=ms=>new Promise(r=>setTimeout(r,ms)); const K=TECO.kk('hyeng_isle_ftq'), me=ISLE.myKey(), t=IPLAY.T();
-            const ids=['t'+(t-3*3600e3), 't'+(t-2*3600e3)]; for(const id of ids){ localStorage.removeItem(TECO.kk('hyeng_isle_ftp_'+id)); await NET.put('/hy/isle/ft/'+id, {[me]:{n:'루아', s:50, fee:1}, OTHER1:{n:'친구', s:30, fee:1}}); }
+            const ids=['t'+(t-3*3600e3), 't'+(t-2*3600e3)]; for(const id of ids){ localStorage.removeItem(TECO.kk('hyeng_isle_ftp_'+id)); await NET.put('/hy/isle/ft/'+id, {[me]:{n:'포포', s:50, fee:1}, OTHER1:{n:'친구', s:30, fee:1}}); }
             localStorage.setItem(K, JSON.stringify(ids.map((id,i)=>({id, en:t-(3-i)*3600e3+600000}))));
             TECO.setCoin(0); const G=NET.get; NET.get=p=>String(p).indexOf('/hy/isle/ft/')===0 ? Promise.reject('off') : G(p);
             IPLAY.ftCatchUp(t, true); await S(500); const q1=IPLAY.ftQ().length, c1=TECO.coins(); NET.get=G;

@@ -26,7 +26,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         # ①② 섬 (패드 세로)
-        ctx, pg, errs = await dboot(br, "루아", "FX741A", vp={"width": 820, "height": 1180})
+        ctx, pg, errs = await dboot(br, "포포", "FX741A", vp={"width": 820, "height": 1180})
         await pg.evaluate("()=>{ const b=document.getElementById('coachSkip'); if(b && b.offsetParent) b.click(); }"); await pg.wait_for_timeout(800)
         await pg.evaluate(APP, "표정"); r = []
         for t in (400, 1200, 1500):
@@ -50,7 +50,7 @@ async def main():
         ok(not real_errs(errs), f"①② 오류 없음 {real_errs(errs)[:3]}")
         await ctx.close()
         # ③ 그려 보기 · 낮은 가로 휴대폰
-        ctx, pg, errs = await dboot(br, "루아", "FX741B", vp={"width": 667, "height": 375}, isle=False)
+        ctx, pg, errs = await dboot(br, "포포", "FX741B", vp={"width": 667, "height": 375}, isle=False)
         await dmenu(pg)
         await pg.evaluate("()=>MG.run.menuGo('sketch')"); await pg.wait_for_timeout(600)
         await pg.evaluate("()=>MG.run.pick(0)"); await pg.wait_for_timeout(600)
@@ -64,7 +64,7 @@ async def main():
         ok(not errs, f"③ 오류 없음 {errs[:3]}")
         await ctx.close()
         # ④ 컬러팡 쌓기 한도
-        ctx, pg, errs = await dboot(br, "루아", "FX741C", isle=False)
+        ctx, pg, errs = await dboot(br, "포포", "FX741C", isle=False)
         for _ in range(3):
             await pg.evaluate("()=>{ if(!MG.on) MG.enter('card',{}); }")
             for _ in range(80):
@@ -81,7 +81,7 @@ async def main():
         ok(not errs, f"④ 오류 없음 {errs[:3]}")
         await ctx.close()
         # ⑤⑥ 낮은 가로 휴대폰
-        ctx, pg, errs = await dboot(br, "루아", "FX741D", vp={"width": 667, "height": 375}, isle=False)
+        ctx, pg, errs = await dboot(br, "포포", "FX741D", vp={"width": 667, "height": 375}, isle=False)
         async def go(k):
             for _ in range(30):
                 if not await pg.evaluate("()=>MG.on"): break
@@ -110,11 +110,11 @@ async def main():
         ok(not errs, f"⑤⑥ 오류 없음 {errs[:3]}")
         await ctx.close()
         # ⑦ 결과 창 · 작은 세로 휴대폰
-        ctx, pg, errs = await dboot(br, "루아", "FX741E", vp={"width": 375, "height": 667}, isle=False)
+        ctx, pg, errs = await dboot(br, "포포", "FX741E", vp={"width": 375, "height": 667}, isle=False)
         await go("c4")
         for w, h in ((375, 667), (360, 640), (390, 844)):
             await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(400)
-            r = await pg.evaluate("""async ()=>{ const rk='<div class="puRank">'+['루아','Tom','Lily','4. Sam','5. Joe','6. Zoe'].map((n,i)=>'<div class="'+(i?'':'me')+'"><span>'+n+'</span><b>1 · 0</b></div>').join('')+'</div>';
+            r = await pg.evaluate("""async ()=>{ const rk='<div class="puRank">'+['포포','Tom','Lily','4. Sam','5. Joe','6. Zoe'].map((n,i)=>'<div class="'+(i?'':'me')+'"><span>'+n+'</span><b>1 · 0</b></div>').join('')+'</div>';
                 const el=PUI.result(document.getElementById('mgUI'), {res:'win', stars:3, title:'우승!', sub:'워터파크 · 83초 만에', av:{}, rewards:[['🪙','+15','코인'],['💦','0','흠뻑 적신 수'],['🔫','1/8','무기 단계']], extra:rk, prog:{t:'오늘 🪙 상 1 / 3판', v:.33}});
                 await new Promise(z=>setTimeout(z, 900)); const b=[...el.querySelectorAll('.bt button')].map(e=>{ const q=e.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; }); const c=el.className; el.remove(); return {b, H:innerHeight, c}; }""")
             ok(all(0 <= t and bt <= r["H"] for t, bt in r["b"]) and len(r["b"]) == 3, f"⑦ 결과 창 {w}×{h}: 단추 3개 화면 안 {r}")

@@ -1,11 +1,11 @@
 # v555 📒 문법 설명 — ① 처음 만나는 문법은 카드 먼저(아이마다 기억) ② 📒 규칙 버튼 ③ 틀리면 고른 것 ✗ → 정답 ✓ · 두 번 틀리면 카드 다시 ④ 문법 노트
-import asyncio, sys
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
-import importlib.util; spec=importlib.util.spec_from_file_location("q","/home/claude/hy-eng/tools/tests/qa_d30.py"); mq=importlib.util.module_from_spec(spec); spec.loader.exec_module(mq)
+import importlib.util; spec=importlib.util.spec_from_file_location("q",os.path.join(os.path.dirname(os.path.abspath(__file__)), "qa_d30.py")); mq=importlib.util.module_from_spec(spec); spec.loader.exec_module(mq)
 R=[]
-def ok(c,m): R.append(bool(c)); print(("✅ " if c else "❌ ")+m)
+def ok(c,m): R.append(bool(c)); print(("OK  ✅ " if c else "BAD ❌ ")+m, flush=True)   # (v753 P0) run_all 이 실패를 보도록 OK/BAD 줄 · 끝에 실패 수만큼 종료 코드
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); errs=[]; pg=await br.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True); pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await boot(pg)
@@ -25,7 +25,8 @@ async def main():
         ok(await pg.evaluate("()=>!!document.querySelector('#glPop .grCard') && !StudyUI.locked"), "📒 누르면 카드가 겹쳐 보이고 답은 안 고른 상태")
         await pg.evaluate("()=>document.querySelector('#glPop [data-glx]').click()"); await pg.wait_for_timeout(200)
         ok(await pg.evaluate("()=>!document.getElementById('glPop')"), "닫기")
-        wrong="()=>{ const q=StudyUI.qs[StudyUI.i]; const b=[...document.querySelectorAll('.stOpt')].find(x=>x.textContent.trim()!==q.ans); b.click(); const c=document.getElementById('stCheck'); if(c && !c.classList.contains('go')) c.click(); return document.querySelector('.stCmp') ? document.querySelector('.stCmp').textContent : ''; }"
+        # (v753 P0) v650 부터 처음 틀리면 「🤔 한 번 더 골라 볼까요?」(try2 · 고른 것은 꺼짐) → 두 번째로 틀려야 정답 비교(✗ → ✓) — 꺼지지 않은 다른 오답을 한 번 더 고름
+        wrong="()=>{ const q=StudyUI.qs[StudyUI.i]; for(let n=0;n<2;n++){ const b=[...document.querySelectorAll('.stOpt')].find(x=>!x.disabled && x.textContent.trim()!==q.ans); if(!b) break; b.click(); const c=document.getElementById('stCheck'); if(c && !c.classList.contains('go')) c.click(); if(!document.querySelector('#stFoot.try')) break; } return document.querySelector('.stCmp') ? document.querySelector('.stCmp').textContent : ''; }"
         t=await pg.evaluate(wrong); await pg.wait_for_timeout(300)
         ok("✗" in t and "✓" in t, f"③ 틀리면 고른 것 ✗ → 정답 ✓ : {t}")
         # 두 번째 틀림 → 카드 다시
@@ -45,13 +46,16 @@ async def main():
         await pg.evaluate("()=>GramUI.note('mid')"); await pg.wait_for_timeout(800)
         nn=await pg.evaluate("()=>[document.querySelectorAll('#stGram .glN .grNR').length, document.querySelectorAll('#stGram .glN .grNR.done').length, (document.querySelector('#stGram .stSub')||{}).textContent]")
         ok(nn[0]==30 and nn[1]>=1, f"④ 노트: 문법 30가지 · 배운 것 표시 {nn}")
-        await pg.screenshot(path="/tmp/claude-0/hs/gl_note.png")
+        await pg.screenshot(path=OUT+"gl555_note.png")
         await pg.evaluate("()=>document.querySelector('#stGram .glN .grNR').click()"); await pg.wait_for_timeout(400)
         ok(await pg.evaluate("()=>!!document.querySelector('#glPop .grCard')"), "노트에서 누르면 카드")
         await pg.evaluate("()=>GramUI.note('g56')"); await pg.wait_for_timeout(800)
-        g=await pg.evaluate("()=>[document.querySelectorAll('#stGram .grNote:not(.glN) .grNR').length, document.querySelectorAll('#stGram .glN .grNR').length]")
-        ok(g[0]==8 and g[1]==14, f"초5-6 노트: 문법 돌 8 + 만난 문법 14 {g}")
+        # (v753 P0) 숫자는 게임 자료에서 — v681 에 초5-6 문법 돌이 늘고(8 → Gram.list) 기간 for·since 가 중등으로 감(만난 문법 14 → GNote.LV 초3-4 + 초5-6)
+        g=await pg.evaluate("()=>[document.querySelectorAll('#stGram .grNote:not(.glN) .grNR').length, document.querySelectorAll('#stGram .glN .grNR').length, Gram.list('g56').length, GNote.LV[0][1].length+GNote.LV[1][1].length]")
+        ok(g[0]==g[2] and g[1]==g[3] and g[0]>=8 and g[1]>=10, f"초5-6 노트: 문법 돌 {g[2]} + 만난 문법 {g[3]} (초3-4 + 초5-6) {g[:2]}")
         ok(not errs, f"오류 없음 {errs}")
         await br.close()
     print(f"{sum(R)}/{len(R)}")
+    if not all(R): print("BAD %d" % (len(R)-sum(R))); sys.exit(1)
+    print("ALL OK")
 asyncio.run(main())

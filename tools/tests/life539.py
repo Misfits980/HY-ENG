@@ -37,7 +37,7 @@ async def main():
             await pg.evaluate("""([c,n,W])=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick', n); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
                 localStorage.setItem('hyeng_study_v1', JSON.stringify({srs:Object.fromEntries(W.map(w=>[w,[1,0]])), days:{n:15,tot:16,hs:15,hb:15,last:Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}})); }""", [code,name,WORDS])
             await pg.reload(); await pg.wait_for_timeout(2000); return pg
-        A=await kid("AAAAA","루아")
+        A=await kid("AAAAA","포포")
         await A.evaluate("()=>{ gems=2000; saveBag(); TECO.setCoin(3000); }")
         # ① 가게
         await A.evaluate("()=>HOUSE.exitRoom()"); ok(await until(A, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy", 120), "🏝 우리 마을")

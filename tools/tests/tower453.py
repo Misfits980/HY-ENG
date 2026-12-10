@@ -48,7 +48,7 @@ async def main():
             await pg.evaluate("""([c,n])=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_proto_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_proto_baitok','1');
                 localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick', n); }""", [code, name])
             await pg.reload(); await pg.wait_for_timeout(2200); return pg
-        A = await open_kid("AAAAA", "루아"); E = A.evaluate
+        A = await open_kid("AAAAA", "포포"); E = A.evaluate
         async def until(pg, js, n=60):
             for _ in range(n):
                 try:
@@ -89,9 +89,9 @@ async def main():
         # A 를 2층 발판 위로 → B 에서 보임
         await E("()=>{ const T=HOUSE.TW, c=T.cps[1]; T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); T.v.set(0,0,0); }")
         await E("()=>{ HOUSE.TW.seed='2026-10-07'; HOUSE.twBuild('easy'); const T=HOUSE.TW, c=T.cps[1]; T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); T.v.set(0,0,0); }")   # (위에서 다른 날 타워로 바꿨으니 같은 타워로)
-        ok(await until(B, """()=>{ const c=HOUSE.TWN.peers.AAAAA, s=HOUSE.TW.cps[1]; return HOUSE.twNetCount()===1 && c && c.g.position.distanceTo(new THREE.Vector3((s.min.x+s.max.x)/2, s.max.y, (s.min.z+s.max.z)/2))<0.6 && document.getElementById('twPeers').textContent==='👥 1'; }""", 60), "④ B 화면에 A(루아)가 보임")
+        ok(await until(B, """()=>{ const c=HOUSE.TWN.peers.AAAAA, s=HOUSE.TW.cps[1]; return HOUSE.twNetCount()===1 && c && c.g.position.distanceTo(new THREE.Vector3((s.min.x+s.max.x)/2, s.max.y, (s.min.z+s.max.z)/2))<0.6 && document.getElementById('twPeers').textContent==='👥 1'; }""", 60), "④ B 화면에 A(포포)가 보임")
         r = await B.evaluate("""()=>{ const c=HOUSE.TWN.peers.AAAAA, T=HOUSE.TW, s=T.cps[1]; return c ? [c.nm, c.g.visible, +c.g.position.distanceTo(new THREE.Vector3((s.min.x+s.max.x)/2, s.max.y, (s.min.z+s.max.z)/2)).toFixed(2), !!c.tag, document.getElementById('twPeers').textContent] : null; }""")
-        ok(r and r[0] == "루아" and r[1] and r[2] < 0.6 and r[3] and r[4] == "👥 1", f"④ 이름표 루아 · 2층 발판 위에 · 👥 1 {r}")
+        ok(r and r[0] == "포포" and r[1] and r[2] < 0.6 and r[3] and r[4] == "👥 1", f"④ 이름표 포포 · 2층 발판 위에 · 👥 1 {r}")
         ok(await until(A, "()=>HOUSE.twNetCount()===1 && HOUSE.TWN.peers.BBBBB && HOUSE.TWN.peers.BBBBB.nm==='주호'", 60), "④ A 화면에도 B(주호)")
         r = await A.evaluate("()=>{ const d=HOUSE.TWN.tree; return [Object.keys(d).sort(), Array.isArray(d.AAAAA.p) && d.AAAAA.p.length, typeof d.BBBBB.i.av]; }")
         ok(r[0] == ["AAAAA", "BBBBB"] and r[1] == 6 and r[2] == "object", f"④ 저장 모양 i={{n,av}} · p=[x,y,z,방향,동작,시각] {r}")

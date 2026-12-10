@@ -23,7 +23,7 @@ async def main():
                 if await pg.evaluate(js): return True
                 await pg.wait_for_timeout(200)
             return False
-        await T.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'루아',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}, k4:{n:'단우',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        await T.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}, k4:{n:'단우',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
         # ① 쉬운 설정
         await T.evaluate("()=>Board.setup()"); await T.wait_for_timeout(400)
         r = await T.evaluate("()=>[document.querySelectorAll('[data-mode]').length, document.getElementById('bdRangeE').hidden, document.getElementById('bdRangeT').textContent, document.querySelectorAll('[data-len]').length, document.querySelector('[data-len].on').dataset.len, !!document.querySelector('details.bdMore'), document.querySelector('details.bdMore').open]")
@@ -122,7 +122,7 @@ async def main():
         await until(T, "()=>!document.getElementById('bdPod')", 60); await T.wait_for_timeout(500)
         r = await T.evaluate("()=>Board.o.P.map(p=>[p.mem[0].id, p.coin])")
         d = dict(r)
-        ok(d["k1"] == 10 and d["k2"] == 5, f"🥇 루아 🪙10 · 🥈 주호 🪙5 {r}")
+        ok(d["k1"] == 10 and d["k2"] == 5, f"🥇 포포 🪙10 · 🥈 주호 🪙5 {r}")
         ok(await until(K[0], "()=>!BoardPad.g && !document.getElementById('bpPod') && !/끝!/.test(document.getElementById('bpBody').innerText)", 30), "패드도 판 화면으로")
         # 🏆 → 패드에 순위 · 💎
         await T.evaluate("()=>{ clearTimeout(Board._to); const o=Board.o; o.P.forEach((p,i)=>{ p.star=3-i; }); Board.win(); }")

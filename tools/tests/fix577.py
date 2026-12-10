@@ -23,7 +23,7 @@ async def main():
         await ctx.add_init_script(SA)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FIX77')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FIX77')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
         await pg.reload(); await pg.wait_for_timeout(3000)
         # ③ 아래 빈 띠
         r=await pg.evaluate("()=>{ const c=document.getElementById('cv').getBoundingClientRect(), b=document.querySelector('.bar.bot').getBoundingClientRect(); return [APPH, Math.round(c.height), Math.round(b.bottom), renderer.domElement.height/renderer.getPixelRatio()|0]; }")

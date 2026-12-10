@@ -24,7 +24,7 @@ async def main():
         ok(r[0] == -1 and r[1] == 2 and r[2], f"① Board.fx: 🪙 → 코인 그림 {r}")
         r = await E("""()=>{ const src=document.documentElement.innerHTML; return [Board.HOW.map(h=>h[2]).join('').indexOf('🪙')>=0, typeof B3.label]; }""")
         ok(r[1] == "function", "① B3.label 있음")
-        await E("()=>Board.begin({sk:'k', set:'elem', from:0, to:2, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'루아',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
+        await E("()=>Board.begin({sk:'k', set:'elem', from:0, to:2, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'포포',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
         await pg.wait_for_timeout(800)
         await E("()=>Board.ban('코인 비! 🪙 +5','good',3000)")
         r = await E("()=>{ const b=document.getElementById('bdBan'); return [b.innerHTML.indexOf('🪙'), !!b.querySelector('img.bdIc')]; }")
@@ -42,7 +42,7 @@ async def main():
         r = await E("()=>[MiniG.cnt(8000), MiniG.cnt(3200), MiniG.cnt(3000), MiniG.cnt(1200), MiniG.cnt(10)]")
         ok(r == ["", "", "3", "2", "1"], f"③ 패드 카운트다운: 설명 동안 비움 → 마지막 3초만 {r}")
         OPEN = """([k,np,sec])=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c;
-            const P=[{n:'루아',ch:0},{n:'주호',ch:3}].slice(0,np).map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
+            const P=[{n:'포포',ch:0},{n:'주호',ch:3}].slice(0,np).map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
             window._r=null; MG.open({title:MiniG.L[k][0], sub:MiniG.L[k][1], P, ctx:x, kind:k, sec}, sc=>window._r=sc); }"""
         await E(OPEN, ["fruit", 2, 6])
         r = await E("()=>{ const I=document.querySelector('.mgIntro'); return [!!I, I && I.classList.contains('how'), document.querySelectorAll('.mgIntro .mgHow li').length, document.getElementById('mgCnt').textContent]; }")

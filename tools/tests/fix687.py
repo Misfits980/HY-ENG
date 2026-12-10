@@ -42,14 +42,14 @@ async def main():
         await E("()=>{ document.getElementById('twNm').value='@@@'; document.querySelector('#townMt [data-ok]').click(); }"); await pg.wait_for_timeout(300)
         r = await E("()=>[document.getElementById('twNmMsg').textContent, !!document.getElementById('townMt'), localStorage.getItem('hyeng_nick')]")
         ok(r[0] and r[1] and not r[2], f"① 이상한 이름 → 안내 · 창 그대로 {r}")
-        await E("()=>{ document.getElementById('twNm').value='루아'; document.querySelector('#townMt [data-ok]').click(); }")
+        await E("()=>{ document.getElementById('twNm').value='포포'; document.querySelector('#townMt [data-ok]').click(); }")
         await pg.wait_for_timeout(500)
         r = await E("()=>location.pathname")
         ok(r.endswith("index.html"), f"① 정하자마자 바로 떠나지 않음 (이름 기록이 나갈 시간) {r}")
         try: await pg.wait_for_url("**/proto/house.html*", timeout=8000)
         except Exception: pass
         r = await E("()=>[location.pathname, localStorage.getItem('hyeng_nick'), localStorage.getItem('hyeng_town_ok')==String(" + DAY + ")]")
-        ok(r[0].endswith("proto/house.html") and r[1] == "루아" and r[2], f"① 이름 정하기 → 바로 My Town (이름 저장 · 오늘 열림) {r}")
+        ok(r[0].endswith("proto/house.html") and r[1] == "포포" and r[2], f"① 이름 정하기 → 바로 My Town (이름 저장 · 오늘 열림) {r}")
         # My Town 안 이름 창 단추 → index.html#townname
         for _ in range(60):
             if await E("()=>!!(window.HOUSE && HOUSE.place)"): break
@@ -117,7 +117,7 @@ async def main():
         await E("()=>{ try{ document.getElementById('btnRankBack').click(); }catch(e){} show('scStart'); }")
         # ⑧ 친구랑 보드게임 방 — 서버 연결 안 됨
         r = await E("""()=>{ const ofb=FB.mode; FB.mode=()=>'local'; window.HY_FB_LOCAL=false; window._fbm=ofb;
-            BoardTV.host({kid:{id:'k1', n:'루아', c:'hero'}, set:Study.SETS[0], from:0, to:2, sk:'e', qt:'mix', rounds:10}); return !!document.getElementById('board'); }""")
+            BoardTV.host({kid:{id:'k1', n:'포포', c:'hero'}, set:Study.SETS[0], from:0, to:2, sk:'e', qt:'mix', rounds:10}); return !!document.getElementById('board'); }""")
         for _ in range(16):
             await pg.wait_for_timeout(500)
             if await E("()=>/\\d{4}/.test((document.getElementById('lbRoom')||{}).textContent||'')"): break

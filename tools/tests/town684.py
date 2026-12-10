@@ -40,7 +40,7 @@ async def main():
             return False
         ISLE_OK="()=>HOUSE.place()==='isle' && !HOUSE.trip().busy"
         # ── ① 못 그리는 기기 흉내 (?emjfix=1)
-        A=await kid("QA684","루아", q="?isle=1&emjfix=1")
+        A=await kid("QA684","포포", q="?isle=1&emjfix=1")
         await A.evaluate("()=>ISLE.enter()"); ok(await until(A, ISLE_OK), "섬")
         await A.wait_for_timeout(800)
         r=await A.evaluate("""async ()=>{ const R=document.getElementById('ihRes'), sp=[...R.querySelectorAll('.emjF')], bg=sp.map(s=>getComputedStyle(s).backgroundImage);   /* (v684) 실제로 그려지는 값(계산된 값)으로 — 처음엔 CSS 가 그림을 지우고 있었음 */

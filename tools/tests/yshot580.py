@@ -15,7 +15,7 @@ async def main():
             ctx=await br.new_context(viewport=vp, is_mobile=nm=="phone", has_touch=True)
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-            await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YSHOT')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+            await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YSHOT')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
             await pg.reload(); await pg.wait_for_timeout(2800)
             await pg.evaluate("()=>{ go('yard', [DOOR[0],DOOR[1]+1]); }"); await pg.wait_for_timeout(2600)
             await pg.screenshot(path=D+PF+nm+"_1.png")

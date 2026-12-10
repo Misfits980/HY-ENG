@@ -38,7 +38,7 @@ async def main():
         # ① 초기화
         old={"hyeng_proto_gems":99, "hyeng_proto_bag":[{"en":"carp","at":1}], "hyeng_proto_tower":{"b":123}, "hyeng_proto_tut":{"s":99},
              "hyeng_proto_room":{"p":[["sofa",2,2,0,0],["bed",0,0,0,0]],"rn":8}, "hyeng_isle_lot":"1-3", "hyeng_study_v1":{"days":{"n":1,"tot":1,"last":1}}}
-        A=await kid("AAAAA","루아","&reset=1",old)
+        A=await kid("AAAAA","포포","&reset=1",old)
         r=await A.evaluate("()=>({gems:HOUSE.gems(), bag:JSON.parse(localStorage.getItem('hyeng_proto_bag')||'null'), tower:JSON.parse(localStorage.getItem('hyeng_proto_tower')||'null'), code:JSON.parse(localStorage.getItem('hyeng_proto_code')), rn:RN, placed:placed.map(p=>p.id), stock:Object.assign({},stock), tut:HOUSE.tut().s, lot:localStorage.getItem('hyeng_isle_lot'), ep:localStorage.getItem('hyeng_proto_epoch')})")
         print("①", r)
         ok(r["gems"]==0 and not r["bag"] and r["rn"]==6 and r["placed"]==[] and r["lot"] is None, f"① 초기화: 💎0 · 가방·방·땅 비움 {r}")
@@ -109,14 +109,14 @@ async def main():
         await A.evaluate("()=>HOUSE.publish()"); await A.wait_for_timeout(400)
         B=await kid("BBBBB","하준","",{"hyeng_proto_tut":{"s":99}})
         await B.evaluate("()=>HOUSE.exitRoom()"); await until(B, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy", 80); await B.wait_for_timeout(1500)
-        r=await B.evaluate("()=>{ const L=ISLE.lots.find(l=>l.owner==='루아'); return L ? [L.style, L.fl, (()=>{ let y=0; L.obj.traverse(o=>{ if(o.isMesh){ const b=new THREE.Box3().setFromObject(o); y=Math.max(y,b.max.y); } }); return +y.toFixed(2); })()] : null; }")
+        r=await B.evaluate("()=>{ const L=ISLE.lots.find(l=>l.owner==='포포'); return L ? [L.style, L.fl, (()=>{ let y=0; L.obj.traverse(o=>{ if(o.isMesh){ const b=new THREE.Box3().setFromObject(o); y=Math.max(y,b.max.y); } }); return +y.toFixed(2); })()] : null; }")
         ok(r and r[0]=="M_blue" and r[1]==2 and r[2]>1.6, f"⑥ 친구 화면에도 모던 2층 (높이) {r}")
         # ⑦ 친구 집 방
-        await A.evaluate("()=>ISLE.enterHome()")   # 루아는 집 안으로 (같은 브라우저 — 큰 섬 그리기를 줄여 친구 쪽이 빠르게)
+        await A.evaluate("()=>ISLE.enterHome()")   # 포포는 집 안으로 (같은 브라우저 — 큰 섬 그리기를 줄여 친구 쪽이 빠르게)
         await B.evaluate("()=>HOUSE.visitCode('AAAAA')")
         await until(B, "()=>['visit','yvisit'].includes(HOUSE.place()) && !HOUSE.trip().busy && !HOUSE.hero().slide", 80)
         if await B.evaluate("()=>HOUSE.place()==='yvisit'"): await B.evaluate("()=>HOUSE.yVisitHouse()")
-        ok(await until(B, "()=>HOUSE.place()==='visit' && !HOUSE.trip().busy", 280), "⑦ 루아 집에 놀러 감")
+        ok(await until(B, "()=>HOUSE.place()==='visit' && !HOUSE.trip().busy", 280), "⑦ 포포 집에 놀러 감")
         r=await B.evaluate("()=>({ks:LBL.map(l=>l.d.k), placed:placed.map(p=>p.id), cur:HOMEX.cur(), rn:RN})")
         ok(r["cur"]=="living" and r["rn"]==8 and "stairs" in r["placed"] and "bed" in r["placed"], f"⑦ 1층부터 · 친구 집 8×8 · 🪜 계단 {r}")
         await B.evaluate("()=>useItem(placed.find(p=>p.id==='stairs'))")

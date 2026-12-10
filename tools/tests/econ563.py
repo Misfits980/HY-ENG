@@ -33,7 +33,7 @@ async def main():
                 localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:8,tot:9,hs:8,hb:8,last:Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}}));
                 localStorage.setItem('hyeng_town_inbox', JSON.stringify({bait:5})); }""", [code,name])
             await pg.reload(); await pg.wait_for_timeout(2600); return pg
-        A=await kid("AAAAA","루아")
+        A=await kid("AAAAA","포포")
         # ⑤ 공부 선물 (inbox) · 미끼 최대 20
         r=await A.evaluate("()=>[bait, localStorage.getItem('hyeng_town_inbox')]")
         ok(r[0]==15 and r[1] is None, f"⑤ 공부 선물 🪱+5 받음 (10→15) · inbox 비움 {r}")

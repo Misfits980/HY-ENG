@@ -62,7 +62,7 @@ async def main():
                 except Exception: pass
                 await pg.wait_for_timeout(200)
             return False
-        A = await open_kid("AAAAA", "루아"); E = A.evaluate
+        A = await open_kid("AAAAA", "포포"); E = A.evaluate
         # ④ 새 장애물이 나오는지 (여러 날)
         r = await E("""()=>{ const T=HOUSE.TW, seen={}; for(const m of ['easy','hard']) for(let d=1; d<=8; d++){ T.seed='2026-11-0'+d; HOUSE.twBuild(m); T.secs.forEach(k=>seen[k]=1); } return Object.keys(seen); }""")
         ok(all(k in r for k in ["ghost", "brick", "crumble", "turn", "wall", "laser", "ice"]), f"④ 새 장애물이 타워에 나옴 {sorted(r)}")

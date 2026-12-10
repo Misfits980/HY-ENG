@@ -5,7 +5,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
 from playwright.async_api import async_playwright
-DB = {"hy": {"ok": True, "roster": {"t": {"a1": {"n": "A1"}}, "k": {"k1": {"n": "루아", "t": "a1"}}}}}
+DB = {"hy": {"ok": True, "roster": {"t": {"a1": {"n": "A1"}}, "k": {"k1": {"n": "포포", "t": "a1"}}}}}
 TOK = {"cur": "tok1", "n": 0}
 LOG = []; SHEET = []
 def getp(path):
@@ -61,12 +61,12 @@ async def main():
         r = await E("()=>FB.ready().then(m=>[m, FBAuth.on(), FBAuth.uid, FBAuth.tok])")
         ok(r[0] == "fb" and r[1] and r[2] == "uidABCDEFGHIJKL" and r[3] == TOK["cur"], f"키가 있으면 익명 로그인 · 서버 연결 {r}")
         r = await E("()=>FB.get('/hy/roster/k/k1')")
-        ok(r and r.get("n") == "루아", f"읽기에 토큰 {r}")
+        ok(r and r.get("n") == "포포", f"읽기에 토큰 {r}")
         await E("()=>FB.set('/hy/day/x/k1', {so:3})"); await pg.wait_for_timeout(300)
         ok(getp("/hy/day/x/k1") == {"so": 3}, "쓰기에 토큰")
         await E("()=>FB.update('/hy/day/x/k1', {rr:2})"); await E("()=>FB.push('/hy/cheer/k1/d', {e:'🌟'})"); await pg.wait_for_timeout(300)
         ok(getp("/hy/day/x/k1") == {"so": 3, "rr": 2} and len(getp("/hy/cheer/k1/d") or {}) == 1, "고치기·더하기도 토큰")
-        r = await E("()=>FB.once('/hy/roster/pz/p1/k1', {n:'루아'})"); await pg.wait_for_timeout(200)
+        r = await E("()=>FB.once('/hy/roster/pz/p1/k1', {n:'포포'})"); await pg.wait_for_timeout(200)
         ok(r is True and getp("/hy/roster/pz/p1/k1"), "한 번만 쓰기(once)도 토큰")
         no_auth = [x for x in LOG if x[1] != "/hy/ok" and not x[2]]
         ok(not no_auth, f"토큰 없는 요청 없음 (ok 확인 빼고) {no_auth[:3]}")
@@ -74,7 +74,7 @@ async def main():
         old = TOK["cur"]
         await E("()=>{ FBAuth.exp=Date.now()+60000; }")
         r = await E("()=>FB.get('/hy/roster/k/k1').then(v=>[v && v.n, FBAuth.tok])")
-        ok(r[0] == "루아" and r[1] == TOK["cur"] and r[1] != old, f"토큰이 끝나 가면 새로 받아서 계속 {r} (전 {old})")
+        ok(r[0] == "포포" and r[1] == TOK["cur"] and r[1] != old, f"토큰이 끝나 가면 새로 받아서 계속 {r} (전 {old})")
         # 실시간 듣기 URL 에도
         await E("()=>{ window._h=FB.listen('/hy/roster', ()=>{}); }"); await pg.wait_for_timeout(1500)
         es = [x for x in LOG if x[1] == "/hy/roster" and x[0] == "GET"]

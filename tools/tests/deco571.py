@@ -19,7 +19,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('DECOK')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('DECOK')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
         await pg.reload(); await pg.wait_for_timeout(2800)
         await pg.evaluate("()=>{ ['lamp','plant','chair'].forEach(id=>addStock(id)); setEdit(true); ['lamp','plant','chair'].forEach(id=>{ const f=firstFree(id,0); if(f){ addPlaced(id,f[0],f[1],0,0); stock[id]--; } }); addStock('stairs'); { const f=firstFree('stairs',0); if(f){ addPlaced('stairs',f[0],f[1],0,0); stock.stairs--; } } drawInv(); }")
         await pg.wait_for_timeout(300)

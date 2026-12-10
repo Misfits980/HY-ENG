@@ -30,7 +30,7 @@ def ok(c,m):
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","DW719A", vp={"width":768,"height":954}, isle=False)
+        ctx,pg,errs=await boot(br,"포포","DW719A", vp={"width":768,"height":954}, isle=False)
         await enter(pg, "draw")
         # ① 묶음
         r=await pg.evaluate("""()=>{ const R=MG.run, W=R.W, out={};
@@ -45,7 +45,9 @@ async def main():
         ok(not r["dupE"], f"① 혼자 퍼즐 그림 겹침 없음 {r['dupE'][:4]}")
         ok(r["five"] and r["first"]=="cat,dog,bird", f"① 단어 칸 다섯 · 앞 순서 그대로(같이 하기 번호) {r['first']}")
         # ② 메뉴
-        t=await pg.evaluate("()=>[...document.querySelectorAll('#mgUI .puSeg button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
+        # (v753 P0) v741 부터 메뉴가 넘치는 화면에서는 .puTight 로 단추 속 학년 글자(<small class="dwSg">)를 숨김 → innerText 에 학년이 빠져 실패하던 것.
+        #   학년 글자가 단추에 들어 있는지는 textContent 로 봄 (보이는지는 화면 크기에 따름 · 넓은 화면은 보임)
+        t=await pg.evaluate("()=>[...document.querySelectorAll('#mgUI .puSeg button')].map(b=>b.textContent.replace(/\\s+/g,' ').trim())")
         ok(len(t)==3 and "유아" in t[0] and "초3-4" in t[1] and "초5-6" in t[2], f"② 단계 단추 학년 {t}")
         over=await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#mgUI .puSeg button')]; return b.some(x=>x.scrollWidth>x.clientWidth+1 || x.getBoundingClientRect().right>innerWidth); }")
         ok(not over, "② 단추 글 안 넘침")
@@ -65,14 +67,14 @@ async def main():
             if lv==1: await pg.evaluate(STEP, 30); await pg.screenshot(path=OUTD+"solo_verb.png")
             r=await pg.evaluate("()=>{ const R=MG.run, w=R.ans(), n=document.querySelectorAll('#mgUI .dwBx i').length, ok0=R.S.ok; R.typeWord(w); R.submit(); return [w, n, R.S.ok-ok0, R.fb]; }")
             ok(r[1]==len(r[0]) and r[2]==1 and "정답" in r[3], f"③ {lv}단계 동사도 글자 칸 = 원래 모양 길이 · 맞힘 {r}")
-            await ctx.close(); ctx,pg,e2=await boot(br,"루아","DW719A", vp={"width":768,"height":954}, isle=False); errs+=e2; await enter(pg, "draw")
+            await ctx.close(); ctx,pg,e2=await boot(br,"포포","DW719A", vp={"width":768,"height":954}, isle=False); errs+=e2; await enter(pg, "draw")
         # ④ 그려 보기
         r=await pg.evaluate("()=>{ const R=MG.run; R.setLv(3); R.menuGo('sketch'); const ch=R.SK.ch, W=R.W; return {n:ch.length, v:ch.filter(i=>W[i][4].includes('v')).length, g:ch.every(i=>W[i][3]===3), tag:document.querySelectorAll('#mgUI .dwOv.on .dwVt').length, w:ch.map(i=>W[i][0]).join(',')}; }")
         ok(r["n"]==3 and r["v"]==1 and r["g"] and r["tag"]==1, f"④ 그려 보기 어려움: 동사 하나 + 이름씨 둘 · 「동사」 표 {r}")
         await pg.screenshot(path=OUTD+"sketch_pick.png")
         await ctx.close()
         # ⑤ 같이 2명 (방장 = 어려움)
-        cA,A_,eA=await boot(br,"루아","DW719A", isle=False); cB,B_,eB=await boot(br,"민수","DW719B", isle=False)
+        cA,A_,eA=await boot(br,"포포","DW719A", isle=False); cB,B_,eB=await boot(br,"민수","DW719B", isle=False)
         P2=[A_,B_]
         async def steps(n=1):
             for _ in range(n):

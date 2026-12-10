@@ -44,7 +44,7 @@ async def main():
             ctx=await br.new_context(viewport={"width":w,"height":h}, is_mobile=w<700, has_touch=True)
             pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-            await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('SHOPI')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+            await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('SHOPI')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
             await pg.reload(); await pg.wait_for_timeout(2500)
             await pg.evaluate("()=>{ gems=3000; saveBag(); try{ TECO.setCoin(3000); }catch(e){} }")
             await pg.evaluate("()=>HOUSE.exitRoom()")

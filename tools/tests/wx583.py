@@ -1,6 +1,6 @@
 # v583 ✏️ 단어 따라쓰기 📐 품사·변화형
-import asyncio, sys
-sys.path.insert(0, "/home/claude/hy-eng/tools/tests")
+import asyncio, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛 절대 경로(다른 컴퓨터) 대신 이 시험 파일 자리
 from harness import *
 from playwright.async_api import async_playwright
 async def main():

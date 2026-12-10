@@ -20,7 +20,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YGD86')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YGD86')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
         await pg.reload(); await pg.wait_for_timeout(2800)
         # ① 정리
         r=await pg.evaluate("""()=>[ISLE_MODE, !scene.userData.stallObj.parent, (LBL_DEF.yard().find(l=>l.k==='shop')||{}).show(), QS.map(q=>q[0]).includes('talk'), QD.map(q=>q[0]).includes('give'), !!OUT_PRICE.well, yd.pc.join(''), yd.m6]""")

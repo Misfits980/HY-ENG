@@ -30,7 +30,7 @@ async def main():
         await ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false});; try{ localStorage.setItem('hyeng_town_ok', String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5))); }catch(e){}")   # (v684) v678 My Town 잠금(Stage 3개) — 오늘 열림으로 두고 시험
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", route); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('BANK6')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_fb_url'); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('BANK6')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_fb_url'); }")
         MODE["down_until"]=time.time()+9
         await pg.reload(); await pg.wait_for_timeout(6000)
         r=await pg.evaluate("()=>[TWN8.ok, NET.on()]")

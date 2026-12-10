@@ -25,7 +25,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
         await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); const dn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
-            localStorage.setItem('hyeng_proto_code', JSON.stringify('QN693')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_dev','dQN693'); localStorage.setItem('hyeng_tag','#0042'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQN693', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
+            localStorage.setItem('hyeng_proto_code', JSON.stringify('QN693')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','dQN693'); localStorage.setItem('hyeng_tag','#0042'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQN693', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
             localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:4,tot:6,hs:4,hb:4,last:dn}, sd:{rabbit:dn, apple:dn-3}, srs:{rabbit:[1,dn+1]}})); }""")
         await pg.reload(); await pg.wait_for_timeout(2000)
         await pg.evaluate("()=>ISLE.enter()")

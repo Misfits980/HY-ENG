@@ -28,6 +28,14 @@ async def gems(pg): return await pg.evaluate("()=>({g:Wallet.gems(), e:(JSON.par
 async def uid(pg): return await pg.evaluate("()=>(JSON.parse(localStorage.getItem('hyeng_acct')||'{}')||{}).uid")
 async def home(pg):
     await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} show('scStart'); }"); await pg.wait_for_timeout(300)
+async def acct_idle(pg, secs=20):
+    """(v753 P0) 계정이 조용해질 때까지 — 켤 때 타이머(1.5초 rev 보기 · 3.2초 선물)가 다 돌았고 · 저장 중이 아니고 · 이 기기 기록이 서버와 같음.
+       ⑧ 에서 기기를 빼기 전에 기다림: 로그인 뒤 저절로 하는 저장(Acct.check → 1.5초 뒤 save)이 기기를 뺀 뒤에 돌면
+       앱이 먼저 「로그인 풀림」(kicked → 📦 맡기고 비움 · #acPop 닫힘)으로 가서 「👋 네, 다 했어요」 단추가 사라짐 (빠른 기기에서 늘 실패하던 것)"""
+    for _ in range(secs * 4):
+        if await pg.evaluate("()=>{ try{ return performance.now()>3600 && Acct.on() && !Acct.busy && HYSYNC.same(JSON.parse(localStorage.getItem(HYSYNC.AS)||'{}')); }catch(e){ return false; } }"): return True
+        await pg.wait_for_timeout(250)
+    return False
 async def pull(pg):
     """첫 화면에서 서버 확인 → 다른 기기 기록이면 받아 와서 새로 켬"""
     await home(pg); await pg.evaluate("()=>Acct.check()"); await pg.wait_for_timeout(1500); await settle(pg, 800)
@@ -116,9 +124,10 @@ async def main():
             if s8 == "wel": await P.click('#acctUI [data-s=wel] [data-go=done]'); await P.wait_for_timeout(500)
             await settle(P, 800); await P.evaluate("()=>{ const e=document.getElementById('actNote'); if(e) e.classList.remove('on'); }")
             ok((await gems(P))["g"] == 3007, "⑧ 별 다시 로그인 → 💎3007")
+            ok(await acct_idle(P), "⑧ 로그인 뒤 저절로 하는 저장까지 끝남 (기기를 빼기 전)")
             await P.evaluate("()=>Wallet.addGems(5, '막히기 전')")
             dk = await P.evaluate("()=>Acct.get().dk"); rd = gs({"type": "acctDev", "tk": "TK", "uid": UB, "dk": dk}); ok(rd.get("ok"), "⑧ 선생님이 별 기기 목록에서 이 패드를 뺌 (acctDev)")
-            await P.click('#acDone'); await P.wait_for_timeout(300); await P.click('#acPop [data-pop=bye]'); await P.wait_for_timeout(2500)
+            await P.click('#acDone'); await P.click('#acPop [data-pop=bye]', timeout=5000); await P.wait_for_timeout(2500)   # (v753 P0) 단추가 보이면 바로 (저장 시계 3초 안에)
             mv = await P.evaluate("()=>FB.get('/hy/move/r2')") or {}
             mg = (json.loads(json.loads(mv.get("d") or "{}").get("data", {}).get("hyeng_wallet_v1") or "{}") or {}).get("gems")
             ok(mg == 3012 and not mv.get("done") and srv(UB)["g"] == 3007, "⑧ 저장 못 함(서버가 막음) → 별 기록 💎3012 를 /hy/move/r2 에 맡김 · 서버 계정은 그대로 💎3007 (%s)" % mg)

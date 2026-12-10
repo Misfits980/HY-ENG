@@ -54,7 +54,7 @@ async def main():
             await new Promise(r=>setTimeout(r,300)); await HyDay.load(day); const D=HyDay.D[day]; const L=HyDay.merge(D); const g=L.find(x=>x.n==='김지후'); const sp=HyDay.spans(g);
             HyDay.day=day; const h=HyDay.timeCard(); return [L.length, Object.keys(g.tl||{}).length, sp.map(s=>s.k), Math.round((sp[0].b-sp[0].a)/60000), (h.match(/class="whS"/g)||[]).length, h.indexOf('📚 ')>=0 && h.indexOf('🏃 ')>=0, /whRow/.test(h)]; }""")
         ok(r[0] == 1 and r[1] == 2 and r[2] == ["s", "r"] and 14 <= r[3] <= 16 and r[4] == 2 and r[5] and r[6], f"④ ⏰ 시간 칸 · 두 줄 합침 · 막대 2개 (📚 15분 · 🏃) {r}")
-        r = await E("""()=>{ const D={a:{n:'루아', la:Date.now(), lk:'m', tl:{['m'+Math.round(Date.now()/1000-1800).toString(36)]:[Math.round(Date.now()/1000-1800), Math.round(Date.now()/1000)]}}}; HyDay.D['2026-01-01']=D; HyDay.day='2026-01-01'; const h=HyDay.timeCard(); HyDay.day=HyDay.key(); return [h.indexOf('🏘')>=0, h.indexOf('30분')>=0]; }""")
+        r = await E("""()=>{ const D={a:{n:'포포', la:Date.now(), lk:'m', tl:{['m'+Math.round(Date.now()/1000-1800).toString(36)]:[Math.round(Date.now()/1000-1800), Math.round(Date.now()/1000)]}}}; HyDay.D['2026-01-01']=D; HyDay.day='2026-01-01'; const h=HyDay.timeCard(); HyDay.day=HyDay.key(); return [h.indexOf('🏘')>=0, h.indexOf('30분')>=0]; }""")
         ok(r == [True, True], f"④ 🏘 My Town 기록(마이타운에서 씀)도 막대 + 「30분」 {r}")
         # ⑤ 관리자
         await E("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); }")

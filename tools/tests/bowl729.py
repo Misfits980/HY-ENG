@@ -24,7 +24,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-        ctx, pg, errs = await boot(br, "루아", "BW729A", vp={"width": 390, "height": 844}, isle=False)
+        ctx, pg, errs = await boot(br, "포포", "BW729A", vp={"width": 390, "height": 844}, isle=False)
         await pg.evaluate(ENTER); await pg.wait_for_timeout(600); await pg.evaluate("()=>{ MG.run.SET.bump=1; }")
         # ① 예전에 거꾸로 굴러오던 공들 (느리게 · 가운데 근처)
         R = []
@@ -53,7 +53,7 @@ async def main():
         await pg.wait_for_timeout(600); await pg.screenshot(path=OUT + "bowl729_phone.png")
         E1 = real_errs(errs); await ctx.close()
         # ⑤ 패드
-        ctx, pg, errs2 = await boot(br, "루아", "BW729B", vp={"width": 820, "height": 1180}, isle=False)
+        ctx, pg, errs2 = await boot(br, "포포", "BW729B", vp={"width": 820, "height": 1180}, isle=False)
         await pg.evaluate(ENTER); await pg.wait_for_timeout(900)
         r = await pg.evaluate("()=>{ const z=s=>parseFloat(getComputedStyle(document.querySelector('#mgUI '+s)).zoom||1); const b=document.querySelector('#mgUI .spSc').getBoundingClientRect(); return [z('.spSc'), z('.spBtn'), z('.spSay'), Math.round(b.left), Math.round(b.right), innerWidth]; }")
         ok(r[0] >= 1.25 and r[1] >= 1.2 and r[2] >= 1.2 and r[3] >= 0 and r[4] <= r[5], f"⑤ 패드: 점수판 · 단추 · 안내 크게 · 화면 안 {r}")

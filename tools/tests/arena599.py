@@ -15,7 +15,7 @@ async def boot(br, vw, vh, real=False):
     if real: await ctx.add_init_script("Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})")
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(300)
-    await pg.evaluate("()=>{ localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_proto_arenaset'); }")
+    await pg.evaluate("()=>{ localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_proto_arenaset'); }")
     await pg.reload(); await pg.wait_for_timeout(2400)
     return ctx, pg, errs
 

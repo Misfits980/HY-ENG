@@ -32,7 +32,7 @@ async def main():
             await pg.evaluate("""([c,n])=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick', n); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
                 localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:8,tot:9,hs:8,hb:8,last:Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}})); }""", [code,name])
             await pg.reload(); await pg.wait_for_timeout(2200); return pg
-        A=await kid("AAAAA","루아")
+        A=await kid("AAAAA","포포")
         await A.evaluate("()=>{ gems=1000; saveBag(); TECO.setCoin(20000); }")
         # ① 가구점
         await A.evaluate("()=>openFurn('furn')"); await A.wait_for_timeout(300)
@@ -96,7 +96,7 @@ async def main():
         await B.evaluate("()=>HOUSE.visitCode('AAAAA')")
         await until(B, "()=>['visit','yvisit'].includes(HOUSE.place()) && !HOUSE.trip().busy", 120)
         if await B.evaluate("()=>HOUSE.place()==='yvisit'"): await B.evaluate("()=>HOUSE.yVisitHouse()")
-        ok(await until(B, "()=>HOUSE.place()==='visit' && !HOUSE.trip().busy", 200), "⑤ 루아 집에 놀러 감")
+        ok(await until(B, "()=>HOUSE.place()==='visit' && !HOUSE.trip().busy", 200), "⑤ 포포 집에 놀러 감")
         await B.evaluate("()=>useItem(wplaced.find(w=>w.id==='sidedoor' && w.c===1))")
         ok(await until(B, "()=>HOMEX.cur()==='a1' && !HOUSE.trip().busy && placed.some(p=>p.id==='teepee')", 120), "⑤ 친구 옆방까지 구경 (⛺ 보임)")
         r=await B.evaluate("()=>[HOMEX.H().c, Object.keys(HOMEX.H().ax||{}).length]")

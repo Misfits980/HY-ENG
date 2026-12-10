@@ -30,13 +30,13 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","C4637A", vp={"width":900,"height":700})
+        ctx,pg,errs=await boot(br,"포포","C4637A", vp={"width":900,"height":700})
         r=await pg.evaluate("()=>{ const L=[]; MG.labels(L); return [!!MG.SPOT.c4, L.map(x=>x.k).sort().join(',')]; }")
         ok(r[0] and "mg_c4" in r[1], f"① 4줄 탑 자리 · 이름표 {r}")
         await pg.evaluate("()=>{ const g=MG.SPOT.c4; HOUSE.setWx(false); TFAC.warp(g[0]-2, g[2]-9); yaw=yawTo=Math.PI; ISLE.CAM.zoom=2.4; ISLE.CAM.pitch=.45; ISLE.CAM.dragAt=performance.now()+1e6; }")
         await pg.wait_for_timeout(2500); await pg.screenshot(path=OUTD+"building.png")
         await ctx.close()
-        ctx,pg,errs=await boot(br,"루아","C4637A", isle=False)
+        ctx,pg,errs=await boot(br,"포포","C4637A", isle=False)
         await enter(pg)
         r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .puM'); return [MG.run.mode, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), !!M.querySelector('.out')]; }")
         ok(r==["menu","flex","easy,normal,hard,co",True], f"① 메뉴 (쉬움·보통·어려움·친구랑·섬으로) {r}")
@@ -91,7 +91,7 @@ async def main():
         ok(not errs, f"오류 0 {errs[:5]}")
         await ctx.close()
         # ④ 같이 1:1
-        cA,A_,eA=await boot(br,"루아","CO637A", isle=False); cB,B_,eB=await boot(br,"민수","CO637B", isle=False)
+        cA,A_,eA=await boot(br,"포포","CO637A", isle=False); cB,B_,eB=await boot(br,"민수","CO637B", isle=False)
         P2=[A_,B_]
         for x in P2: await enter(x)
         async def steps(n=6, dt=.1):
@@ -133,7 +133,7 @@ async def main():
         ok(not (eA+eB), f"오류 0 (같이) {(eA+eB)[:5]}")
         for c_ in (cA,cB): await c_.close()
         for nm,vp in [("pad",{"width":820,"height":1180}),("land",{"width":844,"height":390})]:
-            ctx,pg,errs=await boot(br,"루아","C4637"+nm, vp=vp, isle=False); await enter(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
+            ctx,pg,errs=await boot(br,"포포","C4637"+nm, vp=vp, isle=False); await enter(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
             await pg.evaluate("()=>{ MG.run.fast=true; MG.run.menuGo('easy'); }")
             for _ in range(10):
                 if await pg.evaluate("()=>MG.run.turn===MG.run.me"): await pg.evaluate("()=>MG.run.play([3,2,4,3,2][MG.run.mv.length%5])")

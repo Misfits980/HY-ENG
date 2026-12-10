@@ -12,7 +12,7 @@ BOARD={"ok":True,"v":10,"boards":{
   "study":[{"nick":"지후","tag":"0006","score":230,"n":12,"mv":1},{"nick":"민수","tag":"0007","score":200,"n":10,"mv":-1},{"nick":"새싹","tag":"0008","score":40,"n":2,"mv":"new"},{"nick":"라언","tag":"0009","score":30,"n":3,"mv":0}],
   "words":[{"nick":"선아","tag":"0010","score":42,"n":0,"mv":2},{"nick":"지후","tag":"0006","score":30,"n":0,"mv":"new"}],
   "run":[{"nick":"지환","tag":"0011","score":48952,"n":15,"mv":0}]},
-  "me":{"study":{"nick":"루아","tag":"0006","score":32,"n":3,"mv":-2,"rank":12,"of":15,"lv":"G1-2","above":{"nick":"서원","score":40}},"run":{"nick":"루아","tag":"0006","score":50000,"n":20,"mv":1,"rank":1,"of":5,"lv":"G1-2","above":None}}}
+  "me":{"study":{"nick":"포포","tag":"0006","score":32,"n":3,"mv":-2,"rank":12,"of":15,"lv":"G1-2","above":{"nick":"서원","score":40}},"run":{"nick":"포포","tag":"0006","score":50000,"n":20,"mv":1,"rank":1,"of":5,"lv":"G1-2","above":None}}}
 
 async def main():
     bad=[]
@@ -36,6 +36,9 @@ async def main():
             await pg.reload(); await pg.wait_for_timeout(1200)
             await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
             await pg.wait_for_timeout(1500)
+            # (v753 P0) 줄은 2.6초마다 굴러감 — 순위를 받은 때에 따라 읽을 때 이미 둘째 칸(📖)이면 실패(main 에서도 · 혼자 돌려도) → 받을 때까지 기다린 뒤 첫 칸부터 다시 그려 봄
+            await pg.wait_for_function("()=>LiveRank.it.length>0", timeout=15000)
+            await pg.evaluate("()=>{ LiveRank.i=0; LiveRank.draw(); }")
             r=await pg.evaluate("()=>{ const b=document.getElementById('lrBar'); return [!!b && !b.hidden && b.offsetHeight>0, document.querySelector('#lrRoll .lrIt').innerText.replace(/\\s+/g,' '), LiveRank.it.map(x=>x[0][0]+(x[1]+1)).join(',')]; }")
             ok(r[0] and ("공부" in r[1] or "Daily 30" in r[1] or r[1].startswith("📚")) and "지후" in r[1] and "▲1" in r[1] and r[2].startswith("s1,w1,r1,s0,r0,s2,w2,s3,s4,s0,r0"), f"① [{nm}] 🔥 실시간 줄: 📚 1위 지후 ▲1 · 순서 {r[2]} · '{r[1]}'")
             if nm=="phone":

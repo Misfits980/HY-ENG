@@ -48,14 +48,14 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","DW635A", vp={"width":900,"height":700})
+        ctx,pg,errs=await boot(br,"포포","DW635A", vp={"width":900,"height":700})
         # ① 건물 · 이름표 · 메뉴
         r=await pg.evaluate("()=>{ const L=[]; MG.labels(L); return [!!MG.SPOT.draw, L.map(x=>x.k).sort().join(','), MG.GM.draw && MG.GM.draw.menu]; }")
         ok(r[0] and "mg_draw" in r[1] and r[2], f"① 그림 공방 자리 · 이름표 mg_draw · 메뉴 게임 {r}")
         await pg.evaluate("()=>{ const g=MG.SPOT.draw; HOUSE.setWx(false); TFAC.warp(g[0]-5, g[2]+3); yaw=yawTo=-Math.PI/2+.35; ISLE.CAM.zoom=2.5; ISLE.CAM.pitch=.42; ISLE.CAM.dragAt=performance.now()+1e6; }")
         await pg.wait_for_timeout(2500); await pg.screenshot(path=OUTD+"building.png")
         await ctx.close()
-        ctx,pg,errs=await boot(br,"루아","DW635A")
+        ctx,pg,errs=await boot(br,"포포","DW635A")
         await pg.evaluate("()=>MG.lobby('draw')")
         for _ in range(80):
             if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.ready)"): break
@@ -118,7 +118,7 @@ async def main():
         await ctx.close()
 
         # ④ 같이 3명
-        cA,A_,eA=await boot(br,"루아","CO635A", isle=False); cB,B_,eB=await boot(br,"민수","CO635B", isle=False); cC,C_,eC=await boot(br,"지우","CO635C", isle=False)
+        cA,A_,eA=await boot(br,"포포","CO635A", isle=False); cB,B_,eB=await boot(br,"민수","CO635B", isle=False); cC,C_,eC=await boot(br,"지우","CO635C", isle=False)
         P3=[A_,B_,C_]
         for x in P3: await menu(x)
         async def steps(n=6, dt=.1):
@@ -235,7 +235,7 @@ async def main():
         for c_ in (cA,cB,cC): await c_.close()
         # ⑤ 사진 패드 · 가로
         for nm,vp in [("pad",{"width":820,"height":1180}),("land",{"width":844,"height":390})]:
-            ctx,pg,errs=await boot(br,"루아","DW635"+nm, vp=vp, isle=False); await menu(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
+            ctx,pg,errs=await boot(br,"포포","DW635"+nm, vp=vp, isle=False); await menu(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
             await pg.evaluate("()=>MG.run.menuGo('solo')"); await pg.evaluate(STEP, 80)
             await pg.evaluate("()=>{ MG.run.typeWord(MG.run.ans().slice(0,2)); }"); await pg.wait_for_timeout(800); await pg.screenshot(path=OUTD+nm+"_solo.png")
             r=await pg.evaluate("()=>{ const b=document.querySelector('#mgUI .dwBd').getBoundingClientRect(), k=document.querySelector('#mgUI .dwKb').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.bottom), Math.round(k.top), Math.round(k.bottom), innerHeight, document.documentElement.scrollWidth<=innerWidth]; }")

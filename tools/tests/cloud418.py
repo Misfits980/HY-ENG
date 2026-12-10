@@ -19,7 +19,7 @@ async def main():
             pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(name + ": " + str(e))); await boot(pg); return pg
         A = await dev("민준", name="A")
         E = A.evaluate
-        await E("()=>FB.set('/hy/roster',{t:{a1:{n:'A1',e:'🍎'}}, k:{k1:{n:'루아',t:'a1'}, k2:{n:'민준',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        await E("()=>FB.set('/hy/roster',{t:{a1:{n:'A1',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'민준',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
         r = await E("()=>[(Kid.me()||{}).id, Cloud.empty()]")
         ok(r == ["k2", True], f"민준 기기 · 처음엔 빈 기기 {r}")
         await E("()=>{ Wallet.addGems(33,'t'); Study.setLv('basic',1,3); Study.setLv('basic',2,1); localStorage.setItem('hyeng_proto_gems','12'); }")
@@ -49,11 +49,11 @@ async def main():
         # 공용 패드: 수업 모드는 안 올림 · 주인은 주인 것만
         D = await dev("한양 행복 패드", fb, "D")
         await D.evaluate("()=>HyBoss.refresh(true)")
-        r = await D.evaluate("()=>{ Kid.setOwner({id:'k1', n:'루아'}); Kid.set({id:'k2', n:'민준', t:'a1', pk:Date.now()}); return [Cloud.who(), Kid.guest() && Kid.guest().id]; }")
+        r = await D.evaluate("()=>{ Kid.setOwner({id:'k1', n:'포포'}); Kid.set({id:'k2', n:'민준', t:'a1', pk:Date.now()}); return [Cloud.who(), Kid.guest() && Kid.guest().id]; }")
         ok(r[0] is None and r[1] == "k2", f"수업 모드(민준) = 안 올림 {r}")
-        r = await D.evaluate("""()=>{ Kid.set({id:'k1', n:'루아', t:'a1', pk:Date.now()}); Wallet.addGems(5,'t'); localStorage.setItem('hyeng_dm_k1','{"n":1}'); localStorage.setItem('hyeng_wallet_v1@k2','{"gems":9}');
+        r = await D.evaluate("""()=>{ Kid.set({id:'k1', n:'포포', t:'a1', pk:Date.now()}); Wallet.addGems(5,'t'); localStorage.setItem('hyeng_dm_k1','{"n":1}'); localStorage.setItem('hyeng_wallet_v1@k2','{"gems":9}');
             return Cloud.save(true).then(()=>FB.get('/hy/acct/k1')).then(v=>{ const d=JSON.parse(v.d).data; return [v.sm.g, Object.keys(d).some(k=>k.indexOf('@k2')>=0), 'hyeng_dm_k1' in d]; }); }""")
-        ok(r == [5, False, True], f"🧸 주인 패드 = 루아 것만 올림 (민준 수업 칸 빼고) {r}")
+        ok(r == [5, False, True], f"🧸 주인 패드 = 포포 것만 올림 (민준 수업 칸 빼고) {r}")
         ok(not errs, "오류 없음 " + str(errs[:3]))
         await br.close()
     print("결과:", "통과" if not bad else f"실패 {len(bad)}")

@@ -28,7 +28,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e))); await boot(pg); E = pg.evaluate
         await E("()=>{ window._hits=[]; window.hyCssHit=t=>window._hits.push(t); }"); await E(CSS_SCAN)
         # ① 방장 상태
-        r = await E("""()=>{ Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:3, star:12, tv:1, P:[{n:'루아',id:'',ch:0,mem:[{id:'a',n:'루아'}]},{n:'주호',id:'',ch:3,mem:[{id:'b',n:'주호'}]}]}); Board.o.P[1].pos=5; const st=BoardTV.st(); Board.close&&Board.close(); const d=document.getElementById('board'); if(d) d.remove(); return [st.sp, st.P.map(x=>x.pos)]; }""")
+        r = await E("""()=>{ Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:3, star:12, tv:1, P:[{n:'포포',id:'',ch:0,mem:[{id:'a',n:'포포'}]},{n:'주호',id:'',ch:3,mem:[{id:'b',n:'주호'}]}]}); Board.o.P[1].pos=5; const st=BoardTV.st(); Board.close&&Board.close(); const d=document.getElementById('board'); if(d) d.remove(); return [st.sp, st.P.map(x=>x.pos)]; }""")
         ok(r == [12, [0, 5]], f"① 방장이 말 자리·별 칸을 보냄 {r}")
         # ② 차례 화면
         await E(MK, ST); await pg.wait_for_timeout(300)

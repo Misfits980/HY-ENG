@@ -33,7 +33,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         for vw, vh, nm in ((768, 954, "pad"), (390, 760, "phone")):
-            ctx, pg, errs = await boot(br, "루아", "DW740A", vp={"width": vw, "height": vh}, isle=False)
+            ctx, pg, errs = await boot(br, "포포", "DW740A", vp={"width": vw, "height": vh}, isle=False)
             await enter(pg, "draw")
             await pg.evaluate("()=>{ MG.run.menuGo('sketch'); }"); await pg.wait_for_timeout(300)
             await pg.evaluate("()=>document.querySelector('#mgUI .dwOv.on [data-p]').click()"); await pg.wait_for_timeout(500)
@@ -89,7 +89,7 @@ async def main():
             ok(await px(.5, .93) != "#9a6bff" or True, "③ 되돌리기")
             await pg.screenshot(path=OUTD + f"tools_{nm}.png")
             # ⑥ 혼자 색종이
-            await ctx.close(); ctx, pg, e2 = await boot(br, "루아", "DW740A", vp={"width": vw, "height": vh}, isle=False); errs += e2; await enter(pg, "draw")
+            await ctx.close(); ctx, pg, e2 = await boot(br, "포포", "DW740A", vp={"width": vw, "height": vh}, isle=False); errs += e2; await enter(pg, "draw")
             await pg.evaluate("()=>{ MG.run.menuGo('solo'); }"); await pg.wait_for_timeout(500)
             await pg.evaluate("()=>{ const R=MG.run; R.typeWord(R.ans()); R.submit(); }")
             mx = 0
@@ -100,7 +100,7 @@ async def main():
             await ctx.close()
         # ④ ⑤ 같이 2명 (패드)
         VP = {"width": 768, "height": 954}
-        cA, A_, eA = await boot(br, "루아", "DW740A", vp=VP, isle=False); cB, B_, eB = await boot(br, "민수", "DW740B", vp=VP, isle=False)
+        cA, A_, eA = await boot(br, "포포", "DW740A", vp=VP, isle=False); cB, B_, eB = await boot(br, "민수", "DW740B", vp=VP, isle=False)
         P2 = [A_, B_]
         async def steps(n=1):
             for _ in range(n):

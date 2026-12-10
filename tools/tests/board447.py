@@ -23,7 +23,7 @@ async def main():
                 await pg.wait_for_timeout(ms)
             return False
         OPEN = """([k,np,sec])=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c;
-            const P=[{n:'루아',ch:0},{n:'주호',ch:3},{n:'라언',ch:4},{n:'단우',ch:7}].slice(0,np).map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
+            const P=[{n:'포포',ch:0},{n:'주호',ch:3},{n:'라언',ch:4},{n:'단우',ch:7}].slice(0,np).map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
             window._r=null; MG.open({title:MiniG.L[k][0], sub:MiniG.L[k][1], P, ctx:x, kind:k, sec}, sc=>window._r=sc); }"""
         r = await E("()=>[MiniG.ACT, MiniG.ENG, Object.keys(MiniG.L)]")
         ok(r[0][:5] == ["balloon","mole","tug","light","paint"] and len(r[0]) == 10 and r[1] == ["ox","memory","fish"] and "spell" not in r[2], f"① 액션 5(+v448 5) · 영어 3 · 철자 조립 뺌 {r}")
@@ -42,7 +42,7 @@ async def main():
                 ok(q[0] == [0,1,2] and q[1][0] == "내 색 = 빨강", f"🎈 자리마다 내 색 {q}")
             if k == "paint":
                 q = await E("()=>{ const A=MG.o.inst[0].sh.get(), me=A.filter(v=>v===0).length, z1=[...document.querySelectorAll('#mgG1 .mgPt i')].filter(i=>i._v===0).length; return [me, z1, MG.o.inst[0].sc]; }")
-                ok(q[0] >= 3 and q[0] == q[1] == q[2], f"🎨 한 판을 같이 — 루아가 칠한 칸이 주호 자리에도 {q}")
+                ok(q[0] >= 3 and q[0] == q[1] == q[2], f"🎨 한 판을 같이 — 포포가 칠한 칸이 주호 자리에도 {q}")
             if k == "light":
                 q = await E("()=>{ const g=MG.o.inst[0]; return [g.T.slice(0,3).map(x=>+x.toFixed(2)), MG.o.inst[1].T.slice(0,3).map(x=>+x.toFixed(2)), g.st]; }")
                 ok(q[0] == q[1], f"🚦 신호 시간이 자리마다 같음 {q}")
@@ -55,7 +55,7 @@ async def main():
         ok(r[0] == "wait" and r[1] == 2 and r[2] == "go" and r[3] == 5, f"🚦 빨간불 −1 · 초록불 0.1초 = +3 {r}")
         await E("()=>MG.close()")
         # ② 보드: 한 패드 3명
-        await E("""()=>{ Board.close(); Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:10, P:[{n:'루아',ch:0},{n:'주호',ch:3},{n:'라언',ch:4}]}); }""")
+        await E("""()=>{ Board.close(); Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:10, P:[{n:'포포',ch:0},{n:'주호',ch:3},{n:'라언',ch:4}]}); }""")
         ok(await until("()=>!!document.getElementById('bdHow')", 30), "③ 시작 안내 5장")
         r = await E("()=>document.getElementById('bdHow').innerText.replace(/\\n/g,' | ')")
         ok("별을 가장 많이 모으면 우승" in r, f"③ 첫 장 {r[:80]!r}")
@@ -98,7 +98,7 @@ async def main():
             await E("()=>{ if(MG.o && MG.o.inst){ MG.o.inst[0].auto(); MG.o.inst[0].auto(); MG.o.inst[1].auto(); } }"); await pg.wait_for_timeout(100)
         ok(await until("()=>!!document.getElementById('bdPod')", 80), "② 🏆 시상대")
         r = await E("()=>[document.querySelector('#bdPod .podT').innerText, document.querySelector('#bdPod .podC.r1 b').innerText, document.querySelector('#bdPod .podC.r1 small') && document.querySelector('#bdPod .podC.r1 small').innerText]")
-        ok("연타" in r[0] and r[1] == "루아" and ("+🪙10" in (r[2] or "") or "+10" in (r[2] or "")), f"② 1등 루아 +🪙10 {r}")
+        ok("연타" in r[0] and r[1] == "포포" and ("+🪙10" in (r[2] or "") or "+10" in (r[2] or "")), f"② 1등 포포 +🪙10 {r}")
         await pg.screenshot(path=OUT + "board447_pod.png")
         ok(await until("()=>!document.getElementById('bdPod')", 40), "② 시상대 끝")
         r = await E("()=>[Board.o.P.map(p=>p.coin), Board.o.rnd]")

@@ -35,7 +35,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","FB732A", isle=False, vp={"width":900,"height":700})
+        ctx,pg,errs=await boot(br,"포포","FB732A", isle=False, vp={"width":900,"height":700})
         E=pg.evaluate
 
         # ══ 🔴 4줄 팡 ══
@@ -76,9 +76,9 @@ async def main():
         # ══ 🍉 과일 합치기 ══
         await enter(pg, "fruit")
         K=await E("()=>MG.run.keys()")
-        await E("(K)=>NET.put('/hy/day/'+K.A+'/'+myCode, {n:'루아', s:5000, at:Date.now()})", K)
+        await E("(K)=>NET.put('/hy/day/'+K.A+'/'+myCode, {n:'포포', s:5000, at:Date.now()})", K)
         await E("()=>MG.run.lbLoad()")
-        await E("()=>{ MG.run.lb.W=Object.assign({}, MG.run.lb.W, {[myCode]:{n:'루아', s:99999, at:1}}); MG.run.lb.A={}; }")   # W = 지난 주 같은 옛 칸 · A = 못 받은 것처럼 빈 칸
+        await E("()=>{ MG.run.lb.W=Object.assign({}, MG.run.lb.W, {[myCode]:{n:'포포', s:99999, at:1}}); MG.run.lb.A={}; }")   # W = 지난 주 같은 옛 칸 · A = 못 받은 것처럼 빈 칸
         c0=await E("()=>TECO.coins()")
         await E("()=>{ MG.run.fast=true; MG.run.bot=true; MG.run.begin(); }")
         for _ in range(30):
@@ -90,7 +90,7 @@ async def main():
         await leave(pg)
         await enter(pg, "fruit")
         await E("()=>MG.run.lbLoad()")
-        await E("()=>{ MG.run.lb.W=Object.assign({}, MG.run.lb.W, {[myCode]:{n:'루아', s:99999, at:1}}); MG.run.lb.A={}; }")
+        await E("()=>{ MG.run.lb.W=Object.assign({}, MG.run.lb.W, {[myCode]:{n:'포포', s:99999, at:1}}); MG.run.lb.A={}; }")
         await E("()=>{ MG.run.fast=true; MG.run.bot=true; MG.run.begin(); }")
         for _ in range(30):
             await E(STEP, 40)
@@ -155,7 +155,7 @@ async def main():
         await ctx.close()
 
         # ══ #10 대기 중 방장이 나감 → 남은 아이가 👑 ══
-        cA,A_,eA=await boot(br,"루아","FB732H", isle=False); cB,B_,eB=await boot(br,"민수","FB732G", isle=False)
+        cA,A_,eA=await boot(br,"포포","FB732H", isle=False); cB,B_,eB=await boot(br,"민수","FB732G", isle=False)
         for x in (A_,B_): await enter(x, "c4")
         async def steps(P, n=6, dt=.1):
             for _ in range(n):

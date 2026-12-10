@@ -33,13 +33,13 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","FR636A", vp={"width":900,"height":700})
+        ctx,pg,errs=await boot(br,"포포","FR636A", vp={"width":900,"height":700})
         r=await pg.evaluate("()=>{ const L=[]; MG.labels(L); return [!!MG.SPOT.fruit, L.map(x=>x.k).sort().join(',')]; }")
         ok(r[0] and "mg_fruit" in r[1], f"① 과일 가게 자리 · 이름표 {r}")
         await pg.evaluate("()=>{ const g=MG.SPOT.fruit; HOUSE.setWx(false); TFAC.warp(g[0]+1.5, g[2]+9); yaw=yawTo=0; ISLE.CAM.zoom=2.3; ISLE.CAM.pitch=.42; ISLE.CAM.dragAt=performance.now()+1e6; }")
         await pg.wait_for_timeout(2500); await pg.screenshot(path=OUTD+"building.png")
         await ctx.close()
-        ctx,pg,errs=await boot(br,"루아","FR636A", isle=False)
+        ctx,pg,errs=await boot(br,"포포","FR636A", isle=False)
         # 서버 랭킹 미리 (주 · 달 · 전체)
         await pg.evaluate("""async ()=>{ const now=srvNow(), d=new Date(now+9*3600e3); const y=d.getUTCFullYear(), m=d.getUTCMonth()+1;
             const t=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate())), dn=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const y1=new Date(Date.UTC(t.getUTCFullYear(),0,4)); const wk=1+Math.round(((t-y1)/864e5-3+((y1.getUTCDay()+6)%7))/7);
@@ -93,7 +93,7 @@ async def main():
         await pg.evaluate("()=>(document.querySelector('#mgUI .puR')||{remove(){}}).remove()")
         await pg.evaluate("()=>MG.run.tab('W')"); await pg.wait_for_timeout(100)
         r=await pg.evaluate("()=>[...document.querySelectorAll('#mgUI .frR > .frLed .rw')].map(e=>(e.classList.contains('me')?'*':'')+e.querySelector('.n').textContent).join(',')")
-        ok("*루아 NEW!" in r, f"④ 형광판에 내 이름 반짝 + NEW {r}")
+        ok("*포포 NEW!" in r, f"④ 형광판에 내 이름 반짝 + NEW {r}")
         # 더 낮은 점수는 안 덮어씀
         await pg.evaluate("()=>{ MG.run.begin(); MG.run.gameOver(); }"); await pg.wait_for_timeout(600)
         r=[(db.get(K[k],{}).get("FR636A") or {}).get("s") for k in "WMA"]
@@ -101,7 +101,7 @@ async def main():
         ok(not errs, f"오류 0 {errs[:5]}")
         await ctx.close()
         for nm,vp in [("pad",{"width":820,"height":1180}),("land",{"width":844,"height":390})]:
-            ctx,pg,errs=await boot(br,"루아","FR636"+nm, vp=vp, isle=False); await enter(pg); await pg.screenshot(path=OUTD+nm+"_title.png")
+            ctx,pg,errs=await boot(br,"포포","FR636"+nm, vp=vp, isle=False); await enter(pg); await pg.screenshot(path=OUTD+nm+"_title.png")
             await pg.evaluate("()=>document.querySelector('#mgUI .puM [data-m=go]').click()"); await pg.evaluate("()=>{ MG.run.bot=true; MG.run.fast=true; for(let i=0;i<60*12;i++) MG.step(1/60,false); MG.run.bot=false; }")
             await pg.wait_for_timeout(500); await pg.screenshot(path=OUTD+nm+"_play.png")
             r=await pg.evaluate("()=>{ const b=document.querySelector('#mgUI .frBox canvas').getBoundingClientRect(), l=document.querySelector('#mgUI .frR > .frLed').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.bottom), innerHeight, Math.round(l.bottom), Math.round(b.top), document.documentElement.scrollWidth<=innerWidth, Math.round(b.width/b.height*100)]; }")

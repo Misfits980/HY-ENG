@@ -14,7 +14,7 @@ from fakefb import fake
 from playwright.async_api import async_playwright
 
 SETUP="""(o)=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); const dn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
-  localStorage.setItem('hyeng_proto_code', JSON.stringify('QG695')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_dev','dQG695'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQG695', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
+  localStorage.setItem('hyeng_proto_code', JSON.stringify('QG695')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','dQG695'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQG695', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
   const sd={}, srs={}; (o.sd||[]).forEach(([w,d])=>sd[w]=dn+d); (o.srs||[]).forEach(([w,b])=>srs[w]=[b,dn+2]);
   localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:4,tot:6,hs:4,hb:4,last:dn}, sd, srs})); }"""
 

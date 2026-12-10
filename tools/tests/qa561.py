@@ -35,7 +35,7 @@ async def main():
             await pg.reload(); await pg.wait_for_timeout(2500); return pg
         top="(id)=>{ const b=document.getElementById(id).getBoundingClientRect(), e=document.elementFromPoint(b.x+b.width/2, b.y+b.height/2); return !!e && (e.id===id || !!e.closest('#'+id)); }"
         # ── 새 아이 (튜토리얼 처음) ──
-        A=await kid("AAAAA","루아", None)
+        A=await kid("AAAAA","포포", None)
         ok(await until(A, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy", 160), "섬에서 시작")
         await A.evaluate("()=>document.getElementById('bIHome').click()"); await A.wait_for_timeout(600)
         await until(A, "()=>document.getElementById('lotP') && document.getElementById('lotP').classList.contains('on')", 20)

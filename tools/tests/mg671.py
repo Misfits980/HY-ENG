@@ -10,7 +10,7 @@
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
-OPEN = """([n,kind])=>{ window.HY_NOHOW=1; try{ MG.close(true); }catch(e){} const P=[]; for(let i=0;i<n;i++) P.push({i, n:['루아','민준','서연','도윤'][i], col:Board.COL[i], ch:''});
+OPEN = """([n,kind])=>{ window.HY_NOHOW=1; try{ MG.close(true); }catch(e){} const P=[]; for(let i=0;i<n;i++) P.push({i, n:['포포','민준','서연','도윤'][i], col:Board.COL[i], ch:''});
   const ctx={words:()=>Study.lessons('elem')[0].ws, cfg:()=>({}), mkQ:()=>null}; MiniG.snd=()=>{}; MG.open({P, kind, title:MiniG.L[kind][0], sub:MiniG.L[kind][1], sk:'e', ctx, sec:90}, ()=>{}); return 1; }"""
 async def main():
     bad = []

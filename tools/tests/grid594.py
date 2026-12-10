@@ -32,7 +32,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        cA,A,eA=await boot(br,"루아","AAAA2"); cB,B,eB=await boot(br,"민수","BBBB3"); cC,C,eC=await boot(br,"지우","CCCC4")
+        cA,A,eA=await boot(br,"포포","AAAA2"); cB,B,eB=await boot(br,"민수","BBBB3"); cC,C,eC=await boot(br,"지우","CCCC4")
         P3=[A,B,C]
         # ① 판 설계
         r=await A.evaluate("""()=>{ const R=MG.run, g=s=>[...R.plan(77,s).cell].map((v,i)=>v===2?i:-1).filter(i=>i>=0).join(","), th=s=>R.plan(77,s).th, H=s=>R.plan(77,s).H.map(h=>h.k);
@@ -46,7 +46,7 @@ async def main():
             await B.evaluate("()=>MG.run.listRooms()"); await B.wait_for_timeout(300)
             r=await B.evaluate("()=>[...document.querySelectorAll('#mgUI [data-j]')].map(b=>b.textContent)")
             if r: break
-        ok(len(r)==1 and "루아" in r[0], f"② B 화면 방 목록에 「루아의 방」 {r}")
+        ok(len(r)==1 and "포포" in r[0], f"② B 화면 방 목록에 「포포의 방」 {r}")
         await B.screenshot(path=OUT+"grid594_list.png")
         await B.evaluate("()=>document.querySelector('#mgUI [data-j]').click()"); await B.wait_for_timeout(600)
         rid=await A.evaluate("()=>MG.run.R.id")

@@ -22,7 +22,7 @@ async def main():
                 if await E(js): return True
                 await pg.wait_for_timeout(250)
             return False
-        await E("()=>Board.begin({sk:'k', set:'elem', from:0, to:2, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'루아',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
+        await E("()=>Board.begin({sk:'k', set:'elem', from:0, to:2, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'포포',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
         r = await E("()=>[!!B3.R, !!document.querySelector('#bdStage canvas'), B3.TP.length, B3.pc.length, B3.mode, B3.tg.length]")
         ok(r[0] and r[1] and r[2] == 29 and r[3] == 2 and r[4] == "intro" and r[5] == 29, f"3D 판 · 칸 29(새 그림) · 말 2 · 처음엔 판 전체 {r}")
         r = await E("()=>B3.TP.every((v,i)=>{ const P=Board.SK.k.P[i]; return Math.abs(v.x-(P[0]-0.5)*B3.BW)<1e-6 && Math.abs(v.z-(P[1]-0.5)*B3.BH)<1e-6; })")
