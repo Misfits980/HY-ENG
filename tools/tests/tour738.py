@@ -89,7 +89,7 @@ async def main():
             await E(RESET)
             await E("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }")
             await pg.reload(); await settle(pg, 900)   # 관리 잠금은 켤 때 봄
-            await E("async()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); if(typeof HYMOD!=='undefined') await HYMOD.need('admin'); Admin.open(); }")   # (v753 0-2f) HY_LAZY=1 이면 관리 묶음을 먼저 받음; await pg.wait_for_timeout(1200)
+            await E("async()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); if(typeof HYMOD!=='undefined') await HYMOD.need('admin'); Admin.open(); }"); await pg.wait_for_timeout(1200)   # (v753 0-2f) HY_LAZY=1 이면 관리 묶음을 먼저 받음 · (검토) 1.2초 기다림이 주석 안으로 들어가 있던 것 되돌림
             tabs = await E("()=>[...document.querySelectorAll('#adTabs [data-t]')].map(b=>b.dataset.t)")
             for t in tabs:
                 await E("(t)=>document.querySelector('#adTabs [data-t=\"'+t+'\"]').click()", t)

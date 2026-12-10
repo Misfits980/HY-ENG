@@ -114,7 +114,7 @@ def changed_names(names):
     """(v700) --changed: main 과 다른 파일만 보고 고름 — 게임(index.html·data)이면 가벼운 시험, 마을(proto/·guard·emoji-dom)이면 3D 시험, 바뀐 시험 파일은 그대로"""
     r = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", "origin/main"], capture_output=True, text=True)
     files = [f for f in (r.stdout or "").split() if f]
-    game = any(f in ("index.html", "sw.js", "guard.js", "emoji-dom.js") or f.startswith("data/") for f in files)
+    game = any(f in ("index.html", "sw.js", "guard.js", "emoji-dom.js") or f.startswith(("data/", "js/", "css/")) for f in files)   # (v753 검토) index.html 에서 나눈 js/ · css/ 도 게임
     town = any(f.startswith("proto/") or f in ("guard.js", "emoji-dom.js") or f.startswith("assets/town/") for f in files)
     own = {os.path.basename(f)[:-3] for f in files if f.startswith("tools/tests/") and f.endswith(".py")}
     out = [n for n in names if n in own or (heavy(n) and town) or (not heavy(n) and game)]

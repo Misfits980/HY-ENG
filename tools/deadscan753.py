@@ -30,9 +30,11 @@ def rd(p):
 def rel(p): return os.path.relpath(p, R)
 
 def collect():
-    """모든 소스(코드 · 시험 · 서버 · 도구). three.min.js 와 lib/ 는 뺀다."""
+    """모든 소스(코드 · 시험 · 서버 · 도구). three.min.js 와 lib/ 는 뺀다.
+       (v753 검토) index.html 에서 나눈 js/*.js 도 — 빠지면 js/run.js · js/class.js 만 부르는 이름(CH_TITLE · hitBlock …)이 「확실히 안 씀」으로 잘못 나옴.
+       CSS 는 아직 index.html <style> 만 봄(0-2e 뒤 css/*.css 는 안 봄 → CSS 후보 0)."""
     fs = set()
-    for pat in ["*.html", "*.js", "proto/*.html", "proto/*.js", "tools/tests/*.py", "tools/tests/*.js", "tools/*.py",
+    for pat in ["*.html", "*.js", "js/*.js", "proto/*.html", "proto/*.js", "tools/tests/*.py", "tools/tests/*.js", "tools/*.py",
                 "tools/**/*.py", "server/*.gs", "server/*.json", "server/*.js", "sw.js", "manifest.json"]:
         fs.update(glob.glob(os.path.join(R, pat), recursive=True))
     fs = {f for f in fs if os.path.basename(f) not in SKIP_FILES and "/plan753/" not in f and not f.endswith("deadscan753.py") and "/node_modules/" not in f}
