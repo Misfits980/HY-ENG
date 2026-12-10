@@ -757,6 +757,11 @@ const renderer = (()=>{ try{ return new THREE.WebGLRenderer({canvas:$("cv"), ant
 /* (v623) 🐢 렉 단계(GUARD.lv): 0 그대로 · 1 화소 1.5 + 테두리 끔 · 2 화소 1 + 그림자 끔 + 새 섬 안개 가깝게 · 3 화소 0.8 */
 const PERF_PR=l=>[Math.min(2, window.devicePixelRatio||1), Math.min(1.5, window.devicePixelRatio||1), 1, .8][l||0];
 const PLV=()=>(window.GUARD && GUARD.lv)||0;
+/* (v753) 🐢 ?lite 스위치 — 가볍게 기본 켬 · ?lite=0 = 끔(이 기기에 기억 · hyeng_lite) · ?lite=1 = 다시 켬(기억 지움)
+   보이는 가볍게(친구·나 낮은 도형 · 먼 친구 테두리 빼기)는 옛 기기(가볍게 2단계 이상)에서만 = LO() */
+const LITE=(()=>{ const m=/[?&]lite=([01])/.exec(location.search); try{ if(m && m[1]==="0") localStorage.setItem("hyeng_lite","0"); else if(m) localStorage.removeItem("hyeng_lite"); }catch(e){}
+  if(m) return m[1]==="1"; try{ return localStorage.getItem("hyeng_lite")!=="0"; }catch(e){ return true; } })();
+const LO=()=>LITE && PLV()>=2;
 /* (v714) 🐢 옛 아이패드(사파리 15 이하 — 실제 기록: 섬 4~6fps · 들어가자마자 튕김) = 처음부터 2단계(화소 1 · 그림자 끔) — 화면 버퍼만 ~100MB → ~25MB
    · 코어 4개 이하 + 촘촘한 화면(화소 비율 1.5 넘게) = 1단계부터 · ?perf=0 이면 그대로(점검용) */
 const OLDDEV=(()=>{ const u=navigator.userAgent||"", ios=/iPad|iPhone|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1); if(!ios) return false; const sv=(u.match(/Version\/(\d+)/)||[])[1], iv=/iPad|iPhone|iPod/.test(u) ? (u.match(/OS (\d+)_/)||[])[1] : null, v=+(sv||iv||99); return v<=15; })();
@@ -2058,6 +2063,11 @@ const AVBAKE=!/[?&]avbake=0/.test(location.search);
 const TMV=new THREE.MeshToonMaterial({color:0xffffff, vertexColors:true, gradientMap:TOON_GRAD});
 /* 아바타를 버릴 때 합친 도형(그 아바타만의 것)을 비움 — 버린 아바타·묶음·장면 무엇이든 (같이 쓰는 원래 도형은 안 건드림) */
 function avFree(x){ const o=x && (x.isObject3D ? x : x.g); if(!o || !o.traverse) return; o.traverse(m=>{ if(m.isMesh && m.geometry && (m.geometry.userData.src || m.userData.fbk)) try{ m.geometry.dispose(); }catch(e){} }); }
+/* (v753) 🐢 친구 캐릭터(마을 VLN · 타워 TWN) — 가볍게 단계가 바뀌어 낮은 도형 ↔ 보통으로 다시 만들 때 자리·이름표·말풍선·감정을 새 캐릭터로 옮김 */
+function peerCarry(c, o){ c.g.position.copy(o.g.position); c.g.rotation.y=o.g.rotation.y; c.face=o.face; c.act=o.act; c.eT=o.eT; c.won=o.won;
+  if(o.tag){ c.tag=o.tag; c.nm=o.nm; c.g.add(o.tag); } if(o.say){ c.say=o.say; o.say=null; } if(o.emo){ c.emo=o.emo; c.g.add(o.emo.s); o.emo=null; } dirty=true; }
+/* 먼 친구(6칸 넘게) 테두리 빼기 · 5.5칸 안으로 오면 다시 (0.5칸 여유) — 바뀔 때만 손댐 · 테두리 조각은 처음 한 번만 모음 */
+function peerOl(c, far){ if(!!c.olOff===far) return false; c.olOff=far; if(!c.olL){ c.olL=[]; c.g.traverse(m=>{ if(m.userData.ol) c.olL.push(m); }); } c.olL.forEach(m=>{ m.visible=!far; }); return true; }
 const AVFR=typeof FinalizationRegistry==="function" ? new FinalizationRegistry(L=>{ L.forEach(g=>{ try{ g.dispose(); }catch(e){} }); }) : null;
 function avBake(P){ if(!AVBAKE || !P || !P.g) return; try{
   const dyn=new Set([P.g, P.body, P.legL, P.legR, P.armL, P.armR, P.head, P.head && P.head.parent, P.eyesG, P.mouthG, P.brows, P.rod, P.tip].filter(Boolean)); [P.armL, P.armR].forEach(A=>{ if(A) A.children.forEach(c=>dyn.add(c)); });
@@ -2774,15 +2784,18 @@ function twNetSend(dt){ if(!TWN.on || TW.bot) return; TWN.sendT+=dt; const p=TW.
 function twNameTag(n){ const t=canvasTex(256,64,(g,W,H)=>{ g.clearRect(0,0,W,H); g.font="bold 34px sans-serif"; const w=Math.min(W-6, g.measureText(n).width+30); g.fillStyle="rgba(40,30,90,.78)"; g.beginPath(); if(g.roundRect) g.roundRect((W-w)/2,6,w,H-12,22); else g.rect((W-w)/2,6,w,H-12); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(n,W/2,H/2+1); });
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false, depthTest:false})); s.scale.set(1.1,0.28,1); s.position.y=1.45; s.renderOrder=6; return s; }
 function twNetTick(dt){ if(!TWN.on) return false; twNetSend(dt); const now=performance.now(), wall=Date.now(); let anim=false;
-  Object.keys(TWN.tree).forEach(k=>{ if(k===myCode) return; const d=TWN.tree[k]; if(!d || !d.p || !d.i) return; let c=TWN.peers[k];
-    if(!c){ const A=buildAvatar((d.i&&d.i.av)||{}); c=TWN.peers[k]=Object.assign(A, {face:0, t:0, moving:false, act:"idle", blinkT:2, tgt:new THREE.Vector3(), nm:""}); c.g.scale.setScalar(0.92); TWN.g.add(c.g); c.g.position.set(d.p[0], d.p[1], d.p[2]); }
+  const lo=LO();   /* (v753) 🐢 타워 친구도 마을과 같음 — 옛 기기 = 낮은 도형 · 먼 친구 테두리 빼기 */
+  Object.keys(TWN.tree).forEach(k=>{ if(k===myCode) return; const d=TWN.tree[k]; if(!d || !d.p || !d.i) return; let c=TWN.peers[k], o=null;
+    if(c && !!c.lo!==lo){ o=c; if(c.g.parent) c.g.parent.remove(c.g); avFree(c); c=null; }
+    if(!c){ const A=(lo?buildAvatarLo:buildAvatar)((d.i&&d.i.av)||{}); c=TWN.peers[k]=Object.assign(A, {face:0, t:0, moving:false, act:"idle", blinkT:2, tgt:new THREE.Vector3(), nm:"", lo}); c.g.scale.setScalar(0.92); TWN.g.add(c.g); c.g.position.set(d.p[0], d.p[1], d.p[2]); if(o) peerCarry(c, o); }
     if(c.nm!==(d.i.n||"")){ c.nm=d.i.n||""; if(c.tag) c.g.remove(c.tag); c.tag=twNameTag(c.nm||"친구"); c.g.add(c.tag); }
     const fresh=now-(TWN.seen[k]||0)<12000 && Math.abs(wall-(+d.p[5]||0))<10*60000; c.g.visible=fresh;
     c.tgt.set(+d.p[0]||0, +d.p[1]||0, +d.p[2]||0); c.face=+d.p[3]||0; const a=d.p[4]||"idle";
     if(a==="win" && !c.won){ c.won=1; toast("🏆 <b>"+esc(c.nm||"친구")+"</b> 꼭대기 도착!", 1800); }
     if(d.e && d.e[1] && d.e[1]!==c.eT){ const first=c.eT==null; c.eT=d.e[1]; if(!first || Math.abs(wall-d.e[1])<4000) if(c.g.visible && Math.abs(wall-d.e[1])<8000) emote(c, String(d.e[0]).slice(0,4)); } });
   Object.keys(TWN.peers).forEach(k=>{ if(!TWN.tree[k] || !TWN.tree[k].p){ const c=TWN.peers[k]; if(c.g.parent) c.g.parent.remove(c.g); avFree(c); delete TWN.peers[k]; } });
-  Object.values(TWN.peers).forEach(c=>{ if(!c.g.visible) return; const P=c.g.position, d=P.distanceTo(c.tgt); if(d>6) P.copy(c.tgt); else P.lerp(c.tgt, Math.min(1, dt*9)); c.moving=d>0.06; if(animChar(c, dt)) anim=true; anim=true; });
+  Object.values(TWN.peers).forEach(c=>{ if(!c.g.visible) return; const P=c.g.position, d=P.distanceTo(c.tgt); if(d>6) P.copy(c.tgt); else P.lerp(c.tgt, Math.min(1, dt*9)); c.moving=d>0.06; if(animChar(c, dt)) anim=true; anim=true;
+    if(lo || c.olOff) peerOl(c, lo && P.distanceTo(TW.p)>(c.olOff?5.5:6)); });
   return anim; }
 /* (v455) 😀 타워 안 감정 표현 — 머리 위 말풍선 (내 것 = emote(hero) · 친구에게 = /e:[이모지, 시각]) · 떨어지면 😱 · 꼭대기 🎉 저절로 */
 const TW_EMO=["👋","👍","💪","😆","😱","❤️"];
@@ -2839,13 +2852,16 @@ function vlTick(dt){ if(!VLN.on) return false; if(!vlHere() || VLN.path!==vlNetP
   /* (v528) 학원 전체 = 많은 친구 → 가까운 20명만 그림 (멀리 있는 친구는 안 만듦) */
   const hp=hero.g.position, near=new Set(Object.keys(VLN.tree).filter(k=>k!==myCode && VLN.tree[k] && VLN.tree[k].p).sort((a,b)=>{ const A=VLN.tree[a].p, B=VLN.tree[b].p; return Math.hypot(A[0]-hp.x,A[1]-hp.z)-Math.hypot(B[0]-hp.x,B[1]-hp.z); }).slice(0,PLV()>=3?6:PLV()>=2?10:20));   /* (v714) 가볍게 2단계 = 가까운 10명 · 3단계 = 6명 */
   Object.keys(VLN.peers).forEach(k=>{ if(!near.has(k)){ const c=VLN.peers[k]; sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); delete VLN.peers[k]; } });
-  Object.keys(VLN.tree).forEach(k=>{ if(k===myCode || !near.has(k)) return; const d=VLN.tree[k]; if(!d || !d.p || !d.i) return; let c=VLN.peers[k];
-    if(!c){ const A=buildAvatar((d.i&&d.i.av)||{}); c=VLN.peers[k]=Object.assign(A, {face:0, t:0, moving:false, act:"idle", blinkT:2, tgt:new THREE.Vector3(), nm:""}); VLN.g.add(c.g); c.g.position.set(+d.p[0]||0, 0, +d.p[1]||0); }
+  const lo=LO();   /* (v753) 🐢 옛 기기(가볍게 2단계↑) = 친구는 낮은 도형 · 먼 친구는 테두리 빼기 */
+  Object.keys(VLN.tree).forEach(k=>{ if(k===myCode || !near.has(k)) return; const d=VLN.tree[k]; if(!d || !d.p || !d.i) return; let c=VLN.peers[k], o=null;
+    if(c && !!c.lo!==lo){ o=c; if(c.g.parent) c.g.parent.remove(c.g); avFree(c); c=null; }   /* 가볍게 단계가 바뀜 → 다시 만듦 (자리·이름표·말풍선은 옮김) */
+    if(!c){ const A=(lo?buildAvatarLo:buildAvatar)((d.i&&d.i.av)||{}); c=VLN.peers[k]=Object.assign(A, {face:0, t:0, moving:false, act:"idle", blinkT:2, tgt:new THREE.Vector3(), nm:"", lo}); VLN.g.add(c.g); c.g.position.set(+d.p[0]||0, 0, +d.p[1]||0); if(o) peerCarry(c, o); }
     if(c.nm!==(d.i.n||"")){ c.nm=d.i.n||""; if(c.tag) c.g.remove(c.tag); c.tag=twNameTag(c.nm||"친구"); c.tag.position.y=1.55; c.g.add(c.tag); }
     c.g.visible=now-(VLN.seen[k]||0)<15000 && Math.abs(wall-(+d.p[4]||0))<10*60000;
     c.tgt.set(+d.p[0]||0, 0, +d.p[1]||0); c.face=+d.p[2]||0; c.act=d.p[3]==="walk"?"idle":(d.p[3]||"idle"); });
   Object.keys(VLN.peers).forEach(k=>{ if(!VLN.tree[k] || !VLN.tree[k].p){ const c=VLN.peers[k]; sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); delete VLN.peers[k]; } });
-  Object.values(VLN.peers).forEach(c=>{ if(!c.g.visible) return; const P=c.g.position, d=P.distanceTo(c.tgt); if(d>5) P.copy(c.tgt); else P.lerp(c.tgt, Math.min(1, dt*6)); c.moving=d>0.04; if(animChar(c, dt)) anim=true; });
+  Object.values(VLN.peers).forEach(c=>{ if(!c.g.visible) return; const P=c.g.position, d=P.distanceTo(c.tgt); if(d>5) P.copy(c.tgt); else P.lerp(c.tgt, Math.min(1, dt*6)); c.moving=d>0.04; if(animChar(c, dt)) anim=true;
+    if(lo || c.olOff){ const dd=Math.hypot(P.x-hp.x, P.z-hp.z); if(peerOl(c, lo && dd>(c.olOff?5.5:6))) anim=true; } });
   if(sayTick(dt)) anim=true; vcFeedTick(); return anim; }
 function vlCount(){ return Object.values(VLN.peers).filter(c=>c.g.visible).length; }
 /* 머리 위 말풍선 (글) — 5초 · 화면 글씨(HTML)라 멀리서도 또렷 */
@@ -2962,13 +2978,21 @@ function nearestFree(tx, tz, want){ const R=hero ? bfsFrom(hero.cx, hero.cz, -9,
 
 /* ═════════ 주인공 = 내 아바타 ═════════ */
 let hero = null; const trip={busy:false};   // (v407) 문·길로 넘어가는 중
+/* (v753) 🐢 옛 기기(가볍게 2단계↑) 섬 위의 나 = 낮은 도형 · 옷장(avOpen)·방·마당·타워 = 보통 (사진관은 자기 아바타를 따로 만듦) */
+const heroLo=()=>LO() && !!PL.isle && place===PL.isle && !avOpen;
 function makeHero(){
   const keep = hero ? {cx:hero.cx, cz:hero.cz, ry:hero.g.rotation.y} : null;
   if(hero){ scene.remove(hero.g); avFree(hero); }
-  const P=buildAvatar(av);
-  hero = Object.assign(P, {cx:keep?keep.cx:place.start[0], cz:keep?keep.cz:place.start[1], path:[], moving:false, face:keep?keep.ry:0.6, t:0, act:"idle", actT:0, then:null});
+  const lo=heroLo(), P=(lo?buildAvatarLo:buildAvatar)(av);
+  hero = Object.assign(P, {cx:keep?keep.cx:place.start[0], cz:keep?keep.cz:place.start[1], path:[], moving:false, face:keep?keep.ry:0.6, t:0, act:"idle", actT:0, then:null, lo});
   hero.g.position.set(hero.cx+0.5, 0, hero.cz+0.5); hero.g.rotation.y=hero.face; scene.add(hero.g); dirty=true;
 }
+/* 낮은 도형이어야 하는지 바뀌었으면 나를 다시 만듦 — 곳 옮기기(go) · 옷장 열고 닫기 · 가볍게 단계 바뀜(perfApply)
+   force 가 아니면 걷는 중·앉음·낚시·문 지나는 중엔 미뤘다가 2초 뒤 다시 (자리·보는 쪽·말풍선·감정은 그대로) */
+function heroLoSync(force){ clearTimeout(heroLoSync.t); if(!hero || !!hero.lo===heroLo()) return false;
+  if(!force && (F.st!=="idle" || trip.busy || hero.slide || hero.seat || hero.moving || hero.joy || (hero.path && hero.path.length) || TW.on)){ heroLoSync.t=setTimeout(heroLoSync, 2000); return false; }
+  const o=hero, p=o.g.position.clone(); makeHero(); hero.g.position.copy(p); hero.face=o.face; hero.g.rotation.y=o.g.rotation.y; hero.act=o.act==="air"?"idle":o.act; hero.actT=o.actT;
+  if(o.say){ hero.say=o.say; o.say=null; } if(o.emo){ hero.emo=o.emo; hero.g.add(o.emo.s); o.emo=null; } return true; }
 function walkTo(tx, tz, then){
   if(F.st!=="idle" || trip.busy) return; standUp(); hero.slide=null;
   let t=[tx,tz]; if(blocked(tx,tz)) t=nearestFree(tx,tz); if(!t) return;
@@ -4104,7 +4128,7 @@ function go(key, at, mid, o){
   if(F.st!=="idle") return; setEdit(false); standUp(); hero.slide=null; trip.busy=true;
   if(visiting && key!=="visit" && key!=="yvisit"){ const m0=mid; mid=()=>{ if(myRoom) restoreMine(); yVisitOut(); visiting=null; if(m0) m0(); }; }   // 지도 등으로 나가도 내 방으로 돌려놓음
   $("fade").classList.add("on");
-  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; [roomG,yardG,villageG,mineG,towerG].concat(window.ISLE?[ISLE.G]:[]).forEach(g=>g.visible=g===place.g); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
+  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; try{ heroLoSync(true); }catch(e){} [roomG,yardG,villageG,mineG,towerG].concat(window.ISLE?[ISLE.G]:[]).forEach(g=>g.visible=g===place.g); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
     const s=at||place.start; hero.cx=s[0]; hero.cz=s[1]; hero.path=[]; hero.moving=false; hero.g.position.set(s[0]+0.5,0,s[1]+0.5);
     if(o && o.from){ const f=typeof o.from==="function"?o.from():o.from, b=[s[0]+0.5,s[1]+0.5]; hero.g.position.set(f[0],0,f[1]); hero.face=Math.atan2(b[0]-f[0],b[1]-f[1]); hero.g.rotation.y=hero.face;
       hero.slide={a:f.slice(), b, t:0, d:Math.max(0.4, Math.hypot(b[0]-f[0],b[1]-f[1])/2.4)}; if(o.door) openDoor(o.door); }
@@ -4188,8 +4212,8 @@ $("avBody").addEventListener("click", e=>{ const t=e.target.closest("[data-avt]"
     const sv=Object.assign({}, avSnap, store("hyeng_proto_av")||{}); Object.keys(sv).forEach(q=>{ if(q!==k) av[q]=sv[q]; }); av[k]=v; avPend={k, v, p:avPrice(k,v)}; makeHero(); drawAv(); hero.act="yay"; hero.actT=0; return; }   /* 입어 보기 (아직 안 삼) */
   avPend=null; Object.assign(av, Object.assign({}, avSnap, store("hyeng_proto_av")||{}, {[k]:v})); avSnap=Object.assign({}, av); pubSoon(); tEv("avatar"); store("hyeng_proto_av", av); makeHero(); drawAv(); hero.act="yay"; hero.actT=0; setTimeout(()=>{ if(hero.act==="yay") hero.act="idle"; },700); });
 $("avBuy").onclick=()=>{ const P=avPend; if(!P) return; if(!payCO({g:P.p,c:0})) return; avOwn[P.k+":"+P.v]=1; store("hyeng_proto_avown", avOwn); avPend=null; store("hyeng_proto_av", av); avSnap=Object.assign({}, av); pubSoon(); tEv("avatar"); try{ tEv("buyav"); SND.big(); }catch(e){} emote(hero,"✨"); toast("🛍 샀어요! 내 옷장에 들어갔어요", 1800); makeHero(); drawAv(); };
-function openAv(mode){ if(F.st!=="idle") return; avMode=(mode==="clothes"||mode==="hair")?mode:"home"; avPend=null; avSnap=Object.assign({}, av); setEdit(false); drawAv(); $("avP").classList.add("on"); avOpen=true; hero.path=[]; hero.moving=false; hero.face=yaw; viewOff(); }
-function closeAv(){ $("avP").classList.remove("on"); if(avPend){ avPend=null; Object.assign(av, avSnap, store("hyeng_proto_av")||{}); makeHero(); } if(avOpen){ avOpen=false; viewOff(); } }
+function openAv(mode){ if(F.st!=="idle") return; avMode=(mode==="clothes"||mode==="hair")?mode:"home"; avPend=null; avSnap=Object.assign({}, av); setEdit(false); drawAv(); $("avP").classList.add("on"); avOpen=true; try{ heroLoSync(true); }catch(e){} hero.path=[]; hero.moving=false; hero.face=yaw; viewOff(); }
+function closeAv(){ $("avP").classList.remove("on"); const was=avOpen; avOpen=false; if(avPend){ avPend=null; Object.assign(av, avSnap, store("hyeng_proto_av")||{}); makeHero(); } if(was) viewOff(); try{ heroLoSync(was); }catch(e){} }   /* (v753) 섬이면 다시 낮은 도형 */
 
 /* ═════════ 누르기 ═════════ */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0), 0);
@@ -4836,7 +4860,7 @@ function loop(now){
   requestAnimationFrame(loop);
   try{ loopBody(now); }catch(e){ last=now; try{ GUARD.frameErr(e); }catch(_){ } }
 }
-function perfApply(l, why){ try{ renderer.setPixelRatio(PERF_PR(l)); TOON.edge=TOON.edge && l<1; sun.castShadow=l<2; resize(); dirty=true; }catch(e){}
+function perfApply(l, why){ try{ renderer.setPixelRatio(PERF_PR(l)); TOON.edge=TOON.edge && l<1; sun.castShadow=l<2; resize(); dirty=true; }catch(e){} try{ heroLoSync(); }catch(e){}   /* (v753) 섬 위 나 = 낮은 도형 ↔ 보통 (친구는 vlTick·twNetTick 이 맞춤) */
   if(why) toast("🐢 화면이 버벅여서 <b>가볍게</b> 바꿨어요 ("+l+"단계)", 2400); }
 try{ GUARD.onLevel=perfApply; }catch(e){}
 function loopBody(now){
@@ -4862,7 +4886,7 @@ function loopBody(now){
   fN++; fT+=dt; if(fT>=1){ $("fps").textContent=Math.round(fN/fT)+" fps"; fN=0; fT=0; }
 }
 requestAnimationFrame(loop);
-window.HOUSE = {MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
+window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
   sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="shop-ui.js"></script>   <!-- (v584) 🧺 가게 계산대 -->
