@@ -1010,32 +1010,41 @@ const ISLE=(()=>{
     if(KK.R.isle && KK.R.city && KK.R.nature && (!MAP.city || KK.R[MAP.city.pack])) run(); else ready().then(run); }
   /* ── 조이스틱 · 점프 ── */
   const J={on:false, x:0, y:0, id:null, home:null, key:{}, vy:0, y0:0, air:false};
+  /* (v753 P3-2) ⌨ 키는 e.code 로 읽음 — 한글 입력 상태(e.key 'ㅈ')에서도 WASD · 글 칸에 쓰는 중이거나 창이 떠 있으면 건너뜀(글 칸에선 스페이스도 안 막음) */
+  const KEYC={KeyW:"w", KeyA:"a", KeyS:"s", KeyD:"d", ArrowUp:"arrowup", ArrowDown:"arrowdown", ArrowLeft:"arrowleft", ArrowRight:"arrowright"};
+  const keyOf=e=>{ if(e.code) return KEYC[e.code]||null; const k=String(e.key||"").toLowerCase(); return /^([wasd]|arrow(up|down|left|right))$/.test(k) ? k : null; };   /* code 가 빈 옛 키보드만 key 로 */
+  function typing(e){ let t=e && e.target; if(!t || t.nodeType!==1) t=document.activeElement; if(!t || t===document.body) return false; const n=t.tagName; return n==="INPUT" || n==="TEXTAREA" || n==="SELECT" || !!t.isContentEditable; }
+  const keyOk=e=>place===PLC && !typing(e) && !e.ctrlKey && !e.metaKey && !e.altKey && !sheetOpen() && !dlg && !(window.MG && MG.on);   /* 🎮 오락실 게임 안에선 게임이 키를 받음 */
+  function letGo(){ J.key={}; if(J.on || J.x || J.y){ J.on=false; J.x=J.y=0; const kn=$("iknob"); if(kn) kn.style.transform="translate(-50%,-50%)"; } J.id=null; }   /* 창 포커스를 잃음 · 화면 숨김 · 페이지 떠남 → 키·조이스틱 모두 놓음 */
   function ui(){ if($("ijoy")) return; const d=document.createElement("div"); d.id="iUI"; d.innerHTML='<div id="ijoy"><i id="iknob"></i></div><button id="ijump" aria-label="점프"><b>⬆</b><span>점프</span></button>'; document.body.appendChild(d);
     const joy=$("ijoy"), kn=$("iknob");
     const set=(e)=>{ const r=joy.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=r.width*.36; let dx=e.clientX-cx, dy=e.clientY-cy; const L=Math.hypot(dx,dy); if(L>R){ dx=dx/L*R; dy=dy/L*R; } J.x=dx/R; J.y=dy/R; kn.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))"; };
     joy.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); J.on=true; J.id=e.pointerId; try{ joy.setPointerCapture(e.pointerId); }catch(_){} set(e); hero.path=[]; hero.then=null; });
     joy.addEventListener("pointermove", e=>{ if(J.on && e.pointerId===J.id){ e.preventDefault(); set(e); } });
     const up=e=>{ if(e.pointerId!==J.id) return; J.on=false; J.x=J.y=0; kn.style.transform="translate(-50%,-50%)"; };
-    joy.addEventListener("pointerup", up); joy.addEventListener("pointercancel", up);
+    joy.addEventListener("pointerup", up); joy.addEventListener("pointercancel", up); joy.addEventListener("lostpointercapture", up);   /* (v753) 잡던 손가락을 놓침 = 손 뗌 */
     $("ijump").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); jump(); });
-    addEventListener("keydown", e=>{ if(place!==PLC) return; J.key[e.key.toLowerCase()]=1; if(e.key===" "){ jump(); e.preventDefault(); } });
-    addEventListener("keyup", e=>{ J.key[e.key.toLowerCase()]=0; }); }
+    addEventListener("keydown", e=>{ if(!keyOk(e)) return; const k=keyOf(e); if(k) J.key[k]=1; if(e.code==="Space" || (!e.code && e.key===" ")){ jump(); e.preventDefault(); } });
+    addEventListener("keyup", e=>{ const k=keyOf(e); if(k) J.key[k]=0; if(e.key==="Meta") J.key={}; });   /* 맥 ⌘ 를 누른 채 뗀 키는 keyup 이 안 옴 */
+    addEventListener("blur", letGo); addEventListener("pagehide", letGo); document.addEventListener("visibilitychange", letGo);
+    document.addEventListener("focusin", e=>{ if(typing(e)) J.key={}; }); }   /* 걷다가 글 칸을 누르면 키를 놓음 */
   function jump(){ if(place!==PLC || J.air || F.st!=="idle") return; J.air=true; J.vy=5.2; try{ SND.pop && SND.pop(); }catch(e){} }
   const SPD=3.4;
   let fTk=0;
-  function tick(dt){ if(place!==PLC) return false; let anim=false; const p=hero.g.position;
+  function tick(dt, rdt){ if(place!==PLC) return false; let anim=false; const p=hero.g.position;
+    const rd=rdt>0 ? Math.min(.25, rdt) : dt;   /* (v753 P3-2) 실제 한 장 간격 — 느린 기기(4~6장/초)도 원래 빠르기로 걷기 · 점프 (부딪힘은 0.05초씩 나눠 봄 → 벽 안 뚫림) · 시험이 tick(dt) 만 부르면 dt */
     if(MAP.fields && (fTk+=dt)>2){ fTk=0; try{ fieldTick(); }catch(e){} }
     let jx=J.x, jy=J.y; const k=J.key; if(k.arrowleft||k.a) jx=-1; if(k.arrowright||k.d) jx=1; if(k.arrowup||k.w) jy=-1; if(k.arrowdown||k.s) jy=1;
     const busy=F.st!=="idle" || trip.busy || sheetOpen() || !!dlg || (window.IPLAY && IPLAY.frozen());
     const m=Math.hypot(jx,jy);
-    if(m>.12 && !busy){ hero.path=[]; hero.then=null; if(hero.slide && !hero.slide.then) hero.slide=null; const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), mx=rx*jx+fx*(-jy), mz=rz*jx+fz*(-jy), L=Math.hypot(mx,mz)||1, sp=SPD*(window.TFAC?TFAC.spd():1)*Math.min(1,m)*dt;
-      const nx=p.x+mx/L*sp, nz=p.z+mz/L*sp, okc=(x,z)=>!blocked(Math.floor(x),Math.floor(z));
-      if(okc(nx,nz)){ p.x=nx; p.z=nz; } else if(okc(nx,p.z)){ p.x=nx; } else if(okc(p.x,nz)){ p.z=nz; }
+    if(m>.12 && !busy){ hero.path=[]; hero.then=null; if(hero.slide && !hero.slide.then) hero.slide=null; const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), mx=rx*jx+fx*(-jy), mz=rz*jx+fz*(-jy), L=Math.hypot(mx,mz)||1, v=SPD*(window.TFAC?TFAC.spd():1)*Math.min(1,m), okc=(x,z)=>!blocked(Math.floor(x),Math.floor(z));
+      for(let t=rd; t>1e-6; t-=.05){ const sp=v*Math.min(.05,t), nx=p.x+mx/L*sp, nz=p.z+mz/L*sp;
+        if(okc(nx,nz)){ p.x=nx; p.z=nz; } else if(okc(nx,p.z)){ p.x=nx; } else if(okc(p.x,nz)){ p.z=nz; } }
       hero.face=Math.atan2(mx,mz); hero.cx=Math.floor(p.x); hero.cz=Math.floor(p.z); hero.moving=true; hero.joy=true; anim=true;
       /* (v528) 타워처럼 — 앞으로 밀면 카메라가 천천히 등 뒤로 (손으로 돌린 뒤 1.5초는 그대로) */
-      if(performance.now()-(CAM.dragAt||0)>1500){ const want=hero.face+Math.PI, d=((want-yaw)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI, k=Math.min(1, dt*1.8*Math.max(0, -jy-.3)); if(k>0){ yaw+=d*k; yawTo=yaw; } } }
+      if(performance.now()-(CAM.dragAt||0)>1500){ const want=hero.face+Math.PI, d=((want-yaw)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI, k=Math.min(1, rd*1.8*Math.max(0, -jy-.3)); if(k>0){ yaw+=d*k; yawTo=yaw; } } }
     else if(hero.joy){ hero.joy=false; if(!hero.path.length) hero.moving=false; anim=true; }
-    if(J.air){ J.vy-=16*dt; p.y=Math.max(0, p.y+J.vy*dt); if(p.y<=0 && J.vy<0){ p.y=0; J.air=false; } hero.act=J.air?"air":(hero.act==="air"?"idle":hero.act); anim=true; }
+    if(J.air){ for(let t=rd; t>1e-6 && J.air; t-=.05){ const h=Math.min(.05,t); J.vy-=16*h; p.y=Math.max(0, p.y+J.vy*h); if(p.y<=0 && J.vy<0){ p.y=0; J.air=false; } } hero.act=J.air?"air":(hero.act==="air"?"idle":hero.act); anim=true; }
     // 그림자 상자는 나를 따라감
     /* (v576) 점검: 간판이 두 겹(3D 간판 + 이름표 말풍선) → 그곳 이름표가 펴져 보이면 3D 간판은 숨김 (멀리서는 3D 간판) */
     let NK=null; try{ if(typeof LBL!=="undefined" && !$("tls").classList.contains("off")){ NK=new Set(); LBL.forEach(L=>{ if(L.near && L.el.style.display!=="none") NK.add(L.d.k); }); } }catch(e){}
@@ -1118,7 +1127,7 @@ const ISLE=(()=>{
     const end=e=>{ CAM.pts.delete(e.pointerId); if(CAM.pts.size<2) CAM.pinch=0; if(!CAM.pts.size) CAM.drag=null; };
     ["pointerup","pointercancel","pointerleave"].forEach(ev=>cv.addEventListener(ev,end));
     cv.addEventListener("wheel", e=>{ if(place!==PLC) return; e.preventDefault(); CAM.zoom=Math.max(.55, Math.min(2.4, CAM.zoom*(e.deltaY>0?1.1:.9))); dirty=true; }, {passive:false});
-    addEventListener("keydown", e=>{ if(place!==PLC) return; if(e.key==="q"||e.key==="Q"){ yawTo=yaw+Math.PI/4; } if(e.key==="e"||e.key==="E"){ yawTo=yaw-Math.PI/4; } }); }
+    addEventListener("keydown", e=>{ if(!keyOk(e)) return; const c=e.code || ("Key"+String(e.key||"").toUpperCase()); if(c==="KeyQ"){ yawTo=yaw+Math.PI/4; } if(c==="KeyE"){ yawTo=yaw-Math.PI/4; } }); }   /* (v753) e.code — 한글 입력 상태(ㅂ/ㄷ)에서도 */
   function camHint(){ let t=false; try{ t=localStorage.getItem("hyeng_isle_cam")==="1"; }catch(e){} if(!t) setTimeout(()=>{ if(place===PLC) toast("👆 화면을 <b>끌면</b> 돌아가요 · 두 손가락으로 <b>벌리면</b> 가까이", 3200); }, 900); }
 /* ── (v528) 🏡 땅 고르기 — 사용자: "아이들이 땅을 정할 수 있고 집의 위치를 정할 수 있는 혜택" ──
      게시판 → 동네 지도(1동·2동·3동) → 빈 땅 누르기 → 「여기로 할래요」 → 내 집이 그 땅으로 옮겨감

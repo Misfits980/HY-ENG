@@ -4109,7 +4109,7 @@ let camPitch=0.62;
 function setCam(c, d, pitch){ const y=Math.sin(pitch)*d, h=Math.cos(pitch)*d; camera.position.set(c.x+Math.sin(yaw)*h, c.y+y, c.z+Math.cos(yaw)*h); camera.lookAt(c); camera.updateMatrixWorld(); }
 function fitFor(f){ let lo=1.5, hi=120; for(let k=0;k<22;k++){ const d=(lo+hi)/2; setCam(f.c, d, f.pitch); let ok=true;
     for(const q of f.C){ const v=q.clone().project(camera); if(Math.abs(v.x)>f.b[0] || v.y<f.b[1] || v.y>f.b[2]){ ok=false; break; } } if(ok) hi=d; else lo=d; } return hi; }
-function updCam(dt){ const f=focus(), d=fitFor(f); const k=camSnap?1:Math.min(1,dt*5);
+function updCam(dt){ const f=focus(), d=fitFor(f); const k=camSnap?1:1-Math.exp(-5*Math.max(0,dt||0));   /* (v753 P3-2) dt = 실제 시간 · 장 수와 관계없이 같은 빠르기로 따라옴 (60장/초면 예전 dt×5 와 거의 같음) */
   const moving = camC.distanceTo(f.c)>0.004 || Math.abs(camD-d)>0.01 || Math.abs(camPitch-f.pitch)>0.002;
   camC.lerp(f.c,k); camD+=(d-camD)*k; camPitch+=(f.pitch-camPitch)*k; camSnap=false; setCam(camC, camD, camPitch);
   try{ TOON.near(PL.isle && place===PL.isle && !(window.MG && MG.on) && !avOpen ? Math.max(0, Math.min(3.4, camD-2.6)) : 0); }catch(e){}
@@ -4903,11 +4903,11 @@ function perfApply(l, why){ try{ renderer.setPixelRatio(PERF_PR(l)); TOON.edge=T
 try{ GUARD.onLevel=perfApply; }catch(e){}
 function loopBody(now){
   if(window.MG && MG.on){ last=now; return; }   /* (v590) 🎮 게임 타워 안 — 섬은 멈추고 게임이 그림 (mg-core.js) */
-  const rawMs=now-last, dt=Math.min(0.05,rawMs/1000); last=now;
-  let anim=updateHero(dt); try{ if(window.ISLE && ISLE.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.VIL && VIL.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.DAYR && DAYR.tick(dt)) anim=true; }catch(e){} try{ if(window.GUEST && GUEST.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.TFAC && TFAC.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } if(updDoors(dt)) anim=true; if(updateFish(dt)) anim=true; if(updWobble(dt)) anim=true; if(updateNpcs(dt)) anim=true; if(updEmotes(dt)) anim=true; if(updOcclude(dt)) anim=true; if(roomTick(dt)) anim=true; if(yTick(dt)) anim=true; if(yRide(dt)) anim=true; if(hostDoll && place===PL.visit && animChar(hostDoll, dt)) anim=true; if(yHost && place===PL.yvisit && animChar(yHost, dt)) anim=true;
+  const rawMs=now-last, dt=Math.min(0.05,rawMs/1000), rdt=Math.max(0, Math.min(0.25,rawMs/1000)); last=now;   /* (v753 P3-2) rdt = 실제 한 장 간격(최대 0.25초) — 섬 조이스틱·키 걷기와 카메라 따라가기만 (낚시·그림·다른 곳은 dt 그대로) */
+  let anim=updateHero(dt); try{ if(window.ISLE && ISLE.tick(dt, rdt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.VIL && VIL.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.DAYR && DAYR.tick(dt)) anim=true; }catch(e){} try{ if(window.GUEST && GUEST.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.TFAC && TFAC.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } if(updDoors(dt)) anim=true; if(updateFish(dt)) anim=true; if(updWobble(dt)) anim=true; if(updateNpcs(dt)) anim=true; if(updEmotes(dt)) anim=true; if(updOcclude(dt)) anim=true; if(roomTick(dt)) anim=true; if(yTick(dt)) anim=true; if(yRide(dt)) anim=true; if(hostDoll && place===PL.visit && animChar(hostDoll, dt)) anim=true; if(yHost && place===PL.yvisit && animChar(yHost, dt)) anim=true;
   farmT+=dt; if(farmT>2){ farmT=0; if(place===PL.yard){ regen(); checkPlots(); } if(place===PL.mine){ regenMine(); drawOres(); } }
   if(Math.abs(yawTo-yaw)>0.001){ yaw+=(yawTo-yaw)*Math.min(1,dt*8); if(Math.abs(yawTo-yaw)<0.002) yaw=yawTo; if(sel) placeMenu(); anim=true; if(avOpen) hero.face=yaw; }
-  if(TW.on){ twTick(dt); anim=true; } else if(updCam(dt)) anim=true;
+  if(TW.on){ twTick(dt); anim=true; } else if(updCam(rdt)) anim=true;
   if(VLN.on && vlTick(dt)) anim=true;   /* (v473) 💬 마을 친구 */
   hudT+=dt; if(hudT>0.4){ hudT=0; updHud(); updUI(); try{ yGuideUpd(); }catch(e){} envT+=0.4; if(envT>5){ envT=0; envApply(); } }
   // 마당 물결 (가만히 있어도 1초에 8번만)
