@@ -37,6 +37,9 @@ async def main():
         # 지난주: 반대로 T1(지금 기준) 이 아니라 지난주 팀 기준으로 우승 팀을 정함
         tl=await A.evaluate("(m)=>Cup.teams(m).map(x=>[x.t,x.n,x.ids])", last)
         lw=tl[0][2]; ll=tl[1][2]
+        # (v753 P0) 팀은 월요일 날짜로 섞임 → 어떤 주에는 ①의 나(w[0])가 지난주 우승 팀 첫째(lw[0])와 같은 아이 → ① 에서 첫 화면을 그릴 때
+        #   이미 💎 를 받아(Wallet.paid) ② 가 「10→10」 으로 실패 (날짜 따라 · main 에서도). ①의 나는 lw 맨 뒤로 보내 ② 의 아이와 겹치지 않게
+        lw=sorted(lw, key=lambda i: i == w[0])
         lastpts={lw[0]:[50,40], lw[1]:[5,0], ll[0]:[10,5]}
         await A.evaluate("""([d,l,P,Q])=>{ const mk=(O)=>{ const o={}; Object.keys(O).forEach(i=>{ o[i]={n:'x',so:O[i][0],rr:O[i][1]}; }); return o; };
           return Promise.all([FB.set('/hy/day/'+d, mk(P)), FB.set('/hy/day/'+l, mk(Q))]); }""", [today, lastDay, pts_now, lastpts])

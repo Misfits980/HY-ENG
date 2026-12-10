@@ -25,7 +25,8 @@ async def main():
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await boot(pg); E = pg.evaluate
         await pg.route("**/proto/house.html*", lambda r: r.fulfill(status=200, content_type="text/html", body=HOUSE % gate))
-        CARD = "()=>{ const t=document.querySelector('#selRule .c-town'); return [t.classList.contains('twLock'), t.querySelector('.townTag').textContent, t.querySelector('small').textContent]; }"
+        # (v753 P0) 열린 카드(원래 모양)에는 꼬리표(.townTag)가 없음 → 없으면 '' (예전엔 null.textContent 오류로 ③ 에서 멈춤 · main v752 에서도)
+        CARD = "()=>{ const t=document.querySelector('#selRule .c-town'); return [t.classList.contains('twLock'), (t.querySelector('.townTag')||{}).textContent||'', (t.querySelector('small')||{}).textContent||'']; }"
         await E("()=>{ const a=document.getElementById('rkAnn'); if(a) a.remove(); localStorage.removeItem('hyeng_town_ok'); Kid.confirm=(cb)=>cb(); document.getElementById('btnGo').click(); }"); await pg.wait_for_timeout(500)
         r = await E(CARD)
         ok(r[0] and r[1] == "🔒 0 / 3" and "3개" in r[2], f"① 카드 잠김 0/3 {r}")
