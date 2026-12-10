@@ -16,8 +16,9 @@ D=OUT+"lite714"+os.sep; os.makedirs(D, exist_ok=True)
 OLDUA="Mozilla/5.0 (iPad; CPU OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1"
 DESK15="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15"
 DESK26="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+# (v753) 나 그리기 수 = 장면 그리기만 (가려진 나 실루엣 HGHOST 는 renderer.render(hero.g) 로 한 번 더 그림 → 문 앞에서 가려지는 때에 따라 20 ↔ 32 로 흔들림)
 DRAWS="""()=>new Promise(res=>{ const R=renderer, o=R.renderBufferDirect; let m=0, s=0, hero=0, n=0; const H=HOUSE.hero().g; const isIn=(x,p)=>{ for(let c=x;c;c=c.parent) if(c===p) return true; return false; };
-  R.renderBufferDirect=function(cam, sc, geo, mat, obj){ const sh=mat && (mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial); if(sh) s++; else m++; if(!sh && isIn(obj,H)) hero++; return o.apply(this, arguments); };
+  R.renderBufferDirect=function(cam, sc, geo, mat, obj){ const sh=mat && (mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial); if(sh) s++; else m++; if(!sh && sc!==H && isIn(obj,H)) hero++; return o.apply(this, arguments); };
   const f=()=>{ dirty=true; if(++n<4) return requestAnimationFrame(f); R.renderBufferDirect=o; res({main:m/4, shadow:s/4, hero:hero/4}); }; requestAnimationFrame(f); })"""
 async def main():
     bad=[]; errs=[]
