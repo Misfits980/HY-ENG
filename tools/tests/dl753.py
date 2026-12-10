@@ -128,7 +128,7 @@ async def main():
         # ③ 파일 하나만 바뀌었을 때 다시 받는 양
         say("== 파일 하나만 바뀌면 다시 받는 양 (index.html · sw.js 는 늘 같이 다시 받음 = %s KB · gzip %s KB)" % (kb(sizes("index.html")[0] + sizes("sw.js")[0]), kb(sizes("index.html")[1] + sizes("sw.js")[1])))
         base = (sizes("index.html")[0] + sizes("sw.js")[0], sizes("index.html")[1] + sizes("sw.js")[1])
-        for f in ("js/words.js", "css/hy.css", "js/class.js", "css/class.css", "js/admin.js", "js/paper.js", "js/gramui.js", "acct.js"):
+        for f in ("js/words.js", "css/hy.css", "js/run.js", "js/class.js", "css/class.css", "js/admin.js", "js/paper.js", "js/gramui.js", "acct.js"):   # (0-2g) js/run.js
             s = sizes(f); where = "CORE" if f in L["CORE"] else "OPTIONAL" if f in L["OPTIONAL"] else "LAZY" if f in L["LAZY"] else "?"
             say("      %-14s (%s) → %s KB · gzip %s KB  (+ index · sw 합쳐 %s KB · gzip %s KB)" % (f, where, kb(s[0]), kb(s[1]), kb(s[0] + base[0]), kb(s[1] + base[1])))
     finally:
