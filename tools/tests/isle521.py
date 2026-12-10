@@ -61,8 +61,10 @@ async def main():
         r=await pg.evaluate("()=>{ const m=ISLE.myHouse(); const d=((yaw-(m.face+Math.PI))%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI; return Math.abs(d); }")
         ok(r<0.05, f"집에서 나오면 카메라가 내 뒤 (마을 쪽을 봄) {r:.3f}")
         y0=await pg.evaluate("()=>yaw")
-        await pg.mouse.move(200,300); await pg.mouse.down(); 
-        for i in range(8): await pg.mouse.move(200+i*15,300+i*4)
+        # (v753 S4) 카메라가 실제 시간으로 따라와서 「⭐ 내 집」 이름표가 (200,300) 에 올 수 있음 → 이름표가 아닌 빈 화면(#cv)에서 끌기 시작
+        sx, sy = await pg.evaluate("()=>{ for(const [x,y] of [[200,300],[120,240],[280,240],[200,200],[120,420],[280,420],[200,470]]){ const e=document.elementFromPoint(x,y); if(e && e.id==='cv') return [x,y]; } return [200,300]; }")
+        await pg.mouse.move(sx,sy); await pg.mouse.down(); 
+        for i in range(8): await pg.mouse.move(sx+i*15,sy+i*4)
         await pg.mouse.up(); await pg.wait_for_timeout(300)
         r=await pg.evaluate("()=>[yaw, ISLE.CAM.pitch, HOUSE.place()]")
         ok(abs(r[0]-y0)>0.5 and r[1]!=0.6 and r[2]=="isle", f"화면을 끌면 돌아감 {y0:.2f} → {r}")
