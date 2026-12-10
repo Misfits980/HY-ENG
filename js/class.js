@@ -1543,7 +1543,7 @@ var BoardTV = {
     this.mgO={cfg, done, kind, sec, who, P:cfg.P, t0:Date.now(), go, end:go+sec*1000, id:this.mgS.id, sc:{}};
     if(kind==="paint"){ const id=this.mgO.id, N0=MiniG.PT[0]*MiniG.PT[1]; this.mgO.pt=Array(N0).fill(-1); if(this._pth) this._pth.close();
       this._pth=FB.listen(MiniG.ptPath(this.room, id), t=>{ const m=this.mgO; if(!m || m.id!==id) return; for(let i=0;i<N0;i++){ const v=t && t[i]; m.pt[i] = (v==null || v==="") ? -1 : +v; } this.mgDraw(); }); }
-    const A=MiniG.A(o.cfg.sk), d=document.createElement("div"); d.id="bdTvMG"; d.className="sk-"+(o.cfg.sk==="k"?"k":"e"); d.style.setProperty("--mgParty", "url("+A+"bg_"+MiniG.bg(kind)+".webp)");
+    const A=MiniG.A(o.cfg.sk), d=document.createElement("div"); d.id="bdTvMG"; d.className="sk-"+(o.cfg.sk==="k"?"k":"e"); d.style.setProperty("--mgParty", "url("+cssU(A+"bg_"+MiniG.bg(kind)+".webp")+")");
     d.innerHTML='<div class="tmHd"><img src="'+A+'em_'+MiniG.em(kind)+'.webp" alt=""><span><b>'+this.esc(this.mgS.t)+'</b><small>'+this.esc(N[1])+' · 📱 각자 패드로!</small></span><em id="tmT">5</em></div><div class="tmHow" id="tmHow">'+MiniG.howHtml(kind, o.cfg.sk)+'</div><div class="tmBody'+(kind==="paint"?' pt':'')+'">'+(kind==="paint" ? '<div class="tmPt" id="tmPt" style="grid-template-columns:repeat('+MiniG.PT[0]+',1fr)"></div>' : '')+'<div class="tmBars" id="tmBars"></div></div>';
     document.body.appendChild(d); this.mgDraw(); this.push(true); if(!this.kid) try{ TvCast.say("🎮 "+this.mgS.t+" — 모두 패드를 봐요!", 1); TvCast.ding("go"); }catch(e){}
     if(this.kid && who.indexOf(this.kid.id)>=0) this.khPlay(d, S); },
@@ -1767,7 +1767,7 @@ const MiniG = {
   /* (v452) 사용자 그림 (유아 k · 초등 e) — CSS 에서 쓰는 것은 자리(host)에 --mgI-이름 으로 걸어 둠 */
   IMV:["tg_flagr","nu_tile","nu_ok","nu_no","sp_watch","st_block","st_base","st_gold","jp_ground","fi_o","fi_b","fi_g","fi_hook","tile","pt_splat","fx_spark","rb_gold"],
   im(A, n, c){ return '<img class="mgIm'+(c?' '+c:'')+'" src="'+A+n+'.webp" alt="" draggable="false">'; },
-  mount(host, kind, S, sk, me){ const G=this.G[kind], A=this.A(sk); try{ this.IMV.forEach(n=>host.style.setProperty("--mgI-"+n, "url("+A+n+".webp)")); }catch(e){}
+  mount(host, kind, S, sk, me){ const G=this.G[kind], A=this.A(sk); try{ this.IMV.forEach(n=>host.style.setProperty("--mgI-"+n, "url("+cssU(A+n+".webp")+")")); }catch(e){}
     const g=Object.assign({kind, S, host, A, sk:sk==="k"?"k":"e", sc:0, i:0, ri:0, lock:0, dead:0, me:Object.assign({i:0, k:0, col:"#ff4d6d"}, me||{}),
       im(n, c){ return MiniG.im(this.A, n, c); },
       cur(){ return this.S.list[this.i % this.S.list.length]; }, next(){ this.i++; }, add(n){ this.sc=Math.max(0, this.sc+n); },
@@ -1778,7 +1778,7 @@ const MiniG = {
       /* (v715) 느린 패드도 같은 빠르기 — 예전엔 한 프레임 dt 를 0.05초로 잘라서 20fps 아래 패드는 게임 시간이 실제보다 느리게 감(두더지·과일이 덜 나옴 = 같은 20초에 점수가 적음) → 0.05초씩 나눠서 여러 번 */
       adv(dt){ let r=Math.min(0.5, dt||0); while(r>1e-4 && !this.dead){ const s=Math.min(0.05, r); this.step(s); r-=s; } },
       hold(s){ this.lock=s; this.host.classList.add("lk"); } }, G);
-    host.innerHTML=''; host.className='mgG g-'+kind+' sk-'+g.sk; host.style.setProperty("--mgbg", "url("+A+"bg_"+this.bg(kind)+".webp)"); host.style.setProperty("--me", g.me.col);
+    host.innerHTML=''; host.className='mgG g-'+kind+' sk-'+g.sk; host.style.setProperty("--mgbg", "url("+cssU(A+"bg_"+this.bg(kind)+".webp")+")"); host.style.setProperty("--me", g.me.col);
     host.style.setProperty("--zh", (host.clientHeight||600)+"px"); host.style.setProperty("--zw", (host.clientWidth||400)+"px");   /* (v716) 자리 크기 — 한 패드 4명(작은 자리)도 그림이 자리에 맞게 (vh 는 화면 전체 기준이라 작은 자리에서 너무 컸음) */
     g.init(); return g; },
   G:{
@@ -2083,7 +2083,7 @@ const MG = {
     try{ q=ctx.mkQ(); }catch(e){} if(q && (q.t==="sent" || q.t==="def")){ try{ q=ctx.mkQ(); }catch(e){} } return q; },
   open(cfg, done){ this.close(true); const P=cfg.P, n=P.length, E=x=>Raid.esc(x), game=!!MiniG.L[cfg.kind]; const o=this.o={game, cfg, done, P, sc:{}, qi:0, q:null, lock:{}, fin:false};
     P.forEach(p=>o.sc[p.i]=0);
-    const sk=cfg.sk==="k"?"k":"e", A=MiniG.A(sk); o.sk=sk; const d=document.createElement("div"); d.id="bdMG"; d.className="mg n"+n+(game?" game":"")+" sk-"+sk; d.style.setProperty("--mgParty", "url("+A+"bg_party.webp)");
+    const sk=cfg.sk==="k"?"k":"e", A=MiniG.A(sk); o.sk=sk; const d=document.createElement("div"); d.id="bdMG"; d.className="mg n"+n+(game?" game":"")+" sk-"+sk; d.style.setProperty("--mgParty", "url("+cssU(A+"bg_party.webp")+")");
     d.innerHTML='<div class="mgIntro"><img class="mgEm" src="'+A+'em_'+(game?MiniG.em(cfg.kind):"game")+'.webp" alt=""><b>'+cfg.title+'</b><small>'+cfg.sub+'</small>'+(game?MiniG.howHtml(cfg.kind, sk):'')+'<div class="mgWho">'+P.map(p=>'<span style="--pc:'+p.col+'">'+Board.pfh(p)+E(p.n)+'</span>').join('<i>vs</i>')+'</div><div class="mgCnt" id="mgCnt"></div></div>'
       +P.map((p,k)=>'<div class="mgZ z'+k+(this.flip(k,n)?' flip':'')+'" id="mgZ'+p.i+'" style="--pc:'+p.col+'"><div class="mgH">'+Board.pfh(p)+'<b>'+E(p.n)+'</b><em id="mgS'+p.i+'">0</em></div>'+(game ? '<div class="mgG" id="mgG'+p.i+'"></div>' : '<div class="mgQ" id="mgQ'+p.i+'"></div><div class="mgO" id="mgO'+p.i+'"></div>')+'</div>').join('')
       +'<div class="mgMid" id="mgMid"></div>';
@@ -2459,7 +2459,7 @@ const FlagRun = {
 };
 var RunRace = {
   PUSH:1500, _at:0, _ls:-1, _rk:0, _el:null, _v:null, _p:null,
-  start(){ if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run").then(()=>{ this._w=null; this.start(); }, ()=>{ this._w=null; }));   /* (v753) 0-2g: 달리기(js/run.js)를 먼저 받음 → 아래 startGame 이 바로 판을 엶 */
+  start(){ if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run").then(()=>{ this._w=null; this.start(); }, ()=>{ this._w=null; try{ Battle._raced=1; Battle.screen(); }catch(e){} }));   /* (v753) 0-2g: 달리기(js/run.js)를 먼저 받음 → 아래 startGame 이 바로 판을 엶 · (검토) 못 받아 카드를 닫으면 아래 startGame 실패 때처럼 _raced=1(배틀 화면 · 「다시 달리기」) — 안 그러면 배틀 화면이 돌 때마다 다시 받기 → 카드가 계속 뜸 */
     const B=Battle, c=B.cfg(); if(G.race || G.running) return;
     G.set = WORD_SETS[c.rset] ? c.rset : "elem"; G.diff = DIFF[c.diff] ? c.diff : "normal"; G.rule="normal"; G.lesson=0; G.tag=null; G.book=null; G._nextWords=null; G._nextPractice=false;
     if(c.rng==="stg"){ B._ws=null; const ws=B.words().map(w=>w.en); if(ws.length) G._nextWords=ws; }   /* (v409) 고른 Stage 단어로만 달림 */

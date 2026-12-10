@@ -156,6 +156,11 @@ def files_part():
     ok(len(ht) > 300000 and ht.startswith(":root{") and not re.search(r"url\(\s*['\"]?assets/", ht) and "../assets/" in ht, "⑱ css/hy.css: %.0fKB · :root 로 시작 · url() 은 ../assets/ (assets/ 그대로인 것 0)" % (len(ht.encode()) / 1024))
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./css/hy\.css"', sw, re.S) is not None, "⑱ sw.js CORE 에 ./css/hy.css")
     ok("HY_CSS_BAD" in ix and "모양 파일(css/hy.css)을 못 받음" in ix, "⑱ HY_BOOT: HY_CSS_BAD · 「모양 파일(css/hy.css)을 못 받음」")
+    # (v753 검토) CSS 변수 속 그림 주소 — 변수 속 url(상대 주소)는 그 변수를 쓰는 규칙의 파일(css/hy.css <link>) 기준으로 풀려 css/assets/… 로 감 → JS 가 넣는 값은 cssU() 로 절대 주소
+    src = ix + "".join(open(os.path.join(ROOT, "js", f), encoding="utf-8").read() for f in sorted(os.listdir(os.path.join(ROOT, "js"))) if f.endswith(".js"))
+    rel_set = re.findall(r"setProperty\(\s*[\"']--[\w-]+[\"'](?:\+\w+)?\s*,[^;]{0,40}?\"url\(\"\+(?!cssU\()[^;]{0,40}", src)
+    rel_in = re.findall(r"--[\w-]+:url\((?!'\+cssU\()[^)]{0,40}\)", src)
+    ok("function cssU(u)" in ix and not rel_set and not rel_in, "⑱ CSS 변수에 넣는 그림 주소는 cssU() 절대 주소(상대 주소 0) %s" % ((rel_set + rel_in)[:3] or ""))
     ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
     # (v753 0-2c) 관리 · 시험지 · 문법 = 나중 받기 묶음
     M = mods or {}
@@ -230,6 +235,16 @@ async def main():
         ok(r["v"] == 1 and r["ord"] == ["t759", "t758"] and r["st"] == 1 and r["sc"] == 2, "③ need → deps 먼저 받고 넣음 %s" % r)
         ok(len(HITS.get("js/_t758.js", [])) == 1, "③ HY_MODH_FOR 가 GAME_VER 와 다르면 지문을 안 봄 (틀린 지문인데 한 번에 받음)")
         ok(not real_errs(errs), "③ 오류 없음 %s" % errs[:3])
+        await pg.close()
+        # ⑱ (v753 검토) CSS 변수 속 그림(책 표지 --art · Daily 30 문지기 --mon)이 assets/ 로 풀림 — css/assets/ 로 가면 그림이 안 보임(0-2e 뒤 크롬)
+        errs = []; HITS.clear(); MODE.clear()
+        pg = await page(ctx, lazy=True, errs=errs)
+        r = await pg.evaluate("""()=>{ const a=document.createElement('button'); a.className='mb art'; a.setAttribute('style', bookStyle('elem')); document.getElementById('scSetup').appendChild(a);
+            const s=document.createElement('div'); s.className='stBt'; const m=document.createElement('i'); m.className='bM'; s.appendChild(m); document.getElementById('scStudy').appendChild(s);
+            m.style.setProperty('--mon', 'url('+cssU('assets/boss/hb1.webp')+')');
+            const o={art:getComputedStyle(a).backgroundImage, mon:getComputedStyle(m).backgroundImage}; a.remove(); s.remove(); return o; }""")
+        ok(all("/HY-ENG/assets/" in v and "/css/" not in v for v in r.values()), "⑱ CSS 변수 속 그림(책 표지 --art · 문지기 --mon)이 assets/ 로 풀림(css/assets/ 아님) %s" % r)
+        ok(not real_errs(errs), "⑱ 오류 없음 %s" % errs[:3])
         await pg.close()
         # ④~⑦ 가짜 묶음을 런타임에 등록
         errs = []; HITS.clear(); MODE.clear()

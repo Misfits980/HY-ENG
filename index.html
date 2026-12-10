@@ -613,7 +613,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v752";
-const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"b917597e3ca6b3c5","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -750,6 +750,9 @@ const HYMOD = (function(){
     get pre(){ return pre; }};
 })();
 
+/* (v753 검토) CSS 변수(--art · --mon · --pt · --atk · --ko · --mgParty …)에 넣는 그림 주소는 절대 주소로.
+   변수 속 url(assets/…) 은 그 변수를 쓰는 규칙이 있는 파일 기준으로 풀림 — 핵심 모양이 css/hy.css 로 간 뒤(0-2e) css/assets/… 로 가서 그림이 안 보였음(크롬) */
+function cssU(u){ try{ return new URL(u, location.href).href; }catch(e){ return u; } }
 /* 그림 파일 자리 — assets/ 아래 갈래별 폴더 (ui · chars · world · traps · boss) */
 function AP(n){
   const b=String(n).replace(/\.(webp|png|jpg)$/,"");
@@ -5624,7 +5627,7 @@ const BOOK_LOOK = { kinder:["#4f9fe0","#1f4f8a","#ffe36a"], abc:["#d8433a","#7a1
   rd2:["#6a3bb5","#2c1460","#c79bff"], rd3:["#a8326a","#4c0f2c","#ff8fc0"], mv0:["#2f8a4a","#0c3a18","#9ff0b0"], mv1:["#a82a2a","#4a0c0c","#ff8a7a"], jl:["#1f8a9a","#0a3a44","#7ff0ff"], mid:["#2a3a7a","#0c1438","#d0e0ff"] };
 const BOOK_ART = true;    // 마법책 그림(assets/books/book-<id>.webp)이 들어오면 true
 function bookStyle(id){ const L=BOOK_LOOK[id]||["#6a52d6","#2a1a6a","#ffd37a"];
-  return '--b1:'+L[0]+';--b2:'+L[1]+';--g:'+L[2]+(BOOK_ART?';--art:url(assets/books/book-'+id+'.webp)':''); }
+  return '--b1:'+L[0]+';--b2:'+L[1]+';--g:'+L[2]+(BOOK_ART?';--art:url('+cssU('assets/books/book-'+id+'.webp')+')':''); }
 function showBooks(grade){
   const S=WORD_SETS[grade], box=$("bookBox"); if(!box || !S) return;
   const fmt=n=>Number(n||0).toLocaleString();
@@ -5632,7 +5635,7 @@ function showBooks(grade){
   $("bkName").innerHTML=S.icon+' <b>'+S.label+'</b>';
   showBooks.grade=grade;
   const ra=Rank.of(grade), ba=RunBook.best(grade);
-  let h='<div class="bkShelf"><button class="mb mbAll'+(BOOK_ART?' art':'')+(!G.book?' sel':'')+'" data-b="" style="--b1:#6a45c9;--b2:#2a1a6a;--g:#c79bff'+(BOOK_ART?';--art:url(assets/books/book-all.webp)':'')+'">'+(ba?'<span class="mbBest">최고 '+fmt(ba)+'</span>':'')+'<span class="mbRune"></span><span class="mbGem"></span><b>🌈 전부 섞기</b><small>'+fmt(setCount(grade))+'단어</small></button>';
+  let h='<div class="bkShelf"><button class="mb mbAll'+(BOOK_ART?' art':'')+(!G.book?' sel':'')+'" data-b="" style="--b1:#6a45c9;--b2:#2a1a6a;--g:#c79bff'+(BOOK_ART?';--art:url('+cssU('assets/books/book-all.webp')+')':'')+'">'+(ba?'<span class="mbBest">최고 '+fmt(ba)+'</span>':'')+'<span class="mbRune"></span><span class="mbGem"></span><b>🌈 전부 섞기</b><small>'+fmt(setCount(grade))+'단어</small></button>';
   RunBook.of(grade).forEach(B=>{ const best=RunBook.best(B.id);
     h+='<button class="mb'+(BOOK_ART?' art':'')+(G.book===B.id?' sel':'')+'" data-b="'+B.id+'" style="'+bookStyle(B.id)+'">'+(best?'<span class="mbBest">최고 '+fmt(best)+'</span>':'')+'<span class="mbRune"></span><span class="mbGem"></span><b>'+B.nm+'</b><small>'+RunBook.lessons(B.id).length+' Stage</small></button>'; });
   h+='</div>';
@@ -8638,7 +8641,7 @@ const StudyUI = {
     S.classList.toggle("thM", this.book==="mid" && v==="stPath");   /* (v500) 중등 로드맵 */
     S.classList.toggle("thML", this.book==="mid" && (v==="stLesson" || v==="stDone"));   /* (v501) 중등 문제 · 끝 화면도 같은 밝은 톤 */
     S.classList.toggle("thB", ob); S.classList.toggle("thB4", ob && this.book==="g34"); S.classList.toggle("thB6", ob && this.book==="g56");
-    if(ob && v==="stPath") try{ $("stMap").querySelectorAll(".stDot[data-i]:not(.grSt)").forEach(d=>{ const m=this.monFor(d.dataset.s, +d.dataset.i); d.style.setProperty("--mon","url("+m.img+")"); if(m.pt) d.style.setProperty("--pt","url("+m.pt+")"); d.classList.toggle("flipM", !!m.flip && !m.pt); d.classList.toggle("zbM", !!m.zb); d.classList.toggle("eliteM", !!m.elite); });
+    if(ob && v==="stPath") try{ $("stMap").querySelectorAll(".stDot[data-i]:not(.grSt)").forEach(d=>{ const m=this.monFor(d.dataset.s, +d.dataset.i); d.style.setProperty("--mon","url("+cssU(m.img)+")"); if(m.pt) d.style.setProperty("--pt","url("+cssU(m.pt)+")"); d.classList.toggle("flipM", !!m.flip && !m.pt); d.classList.toggle("zbM", !!m.zb); d.classList.toggle("eliteM", !!m.elite); });
       /* (v501) 구역이 바뀌는 Stage 상자 위에 구역 이름표 */
       $("stMap").querySelectorAll(".stWBox").forEach(bx=>{ const d=bx.querySelector(".stDot[data-i]"); if(!d) return; const m=this.monFor(d.dataset.s, +d.dataset.i), L=Study.lessons(d.dataset.s), x=L[+d.dataset.i]; const z=this.zoneOf(d.dataset.s, x);
         bx.classList.add("zb-"+m.ar);   /* (v505) G5-6 지도: Stage 상자 뒤 지도 그림 = 그 구역 땅 (숲·눈·화산 …) */
@@ -8710,11 +8713,11 @@ const StudyUI = {
     if(S.scrollHeight-S.clientHeight>2){ Q.classList.remove("fillQ"); Q.style.minHeight=""; S.classList.remove("fillOn"); } },
   btIdle(){ const B=$("stBt"); if(!B) return; let i=0; try{ i=Study.lessons(this.set).findIndex(y=>y.n===(this.les&&this.les.n)); }catch(e){} const m=this.monFor(this.set, Math.max(0,i));
     B.className="stBt ar-"+m.ar+(m.flip?" flipM":"")+(m.boss?" bossM":"")+(m.big?" bigM":"")+(m.zb?" zbM":"")+(m.elite?" eliteM":"")+(m.atk?" hasAtk":"")+" mk-"+m.k;
-    B.style.setProperty("--mon","url("+m.img+")"); requestAnimationFrame(()=>{ try{ this.btSize(); }catch(e){} }); B.style.setProperty("--atk", m.atk ? "url("+m.atk+")" : "none"); this._bm=m;
+    B.style.setProperty("--mon","url("+cssU(m.img)+")"); requestAnimationFrame(()=>{ try{ this.btSize(); }catch(e){} }); B.style.setProperty("--atk", m.atk ? "url("+cssU(m.atk)+")" : "none"); this._bm=m;
     const hp=$("stBtHp"); if(hp) hp.style.width=Math.max(4, Math.round((1-this.done/Math.max(1,this.total))*100))+"%"; },
   bt(ok){ const S=$("scStudy"), B=$("stBt"); if(!B || !S.classList.contains("thB")) return; B.classList.remove("atk","hurt","ko"); void B.offsetWidth; B.classList.add(ok?"atk":"hurt");
     /* (v533) 마지막 한 방(체력 0) → 몬스터마다 그린 쓰러진 그림(ko_<k>.webp)으로 바뀜 · 공격 동작이 끝날 즈음 */
-    clearTimeout(this._koT); const m0=this._bm; if(ok && m0 && m0.ko && this.done>=this.total){ B.style.setProperty("--ko","url("+m0.ko+")"); this._koT=setTimeout(()=>{ if(this._bm===m0 && this.done>=this.total) B.classList.add("ko"); }, 420); }
+    clearTimeout(this._koT); const m0=this._bm; if(ok && m0 && m0.ko && this.done>=this.total){ B.style.setProperty("--ko","url("+cssU(m0.ko)+")"); this._koT=setTimeout(()=>{ if(this._bm===m0 && this.done>=this.total) B.classList.add("ko"); }, 420); }
     const hp=$("stBtHp"); if(hp) hp.style.width=Math.max(4, Math.round((1-this.done/Math.max(1,this.total))*100))+"%";
     if(ok && this.combo>=8 && this.combo%8===0 && !this.oly && !this.test && !this.wk && !this.ex){ const C=$("stCut");   /* (v503) 시간 재는 시험에서는 문제를 가리지 않게 */ if(C){ C.classList.remove("on"); void C.offsetWidth; C.classList.add("on"); } } },
   view(v){ ["stPath","stLesson","stDone","stGram","stLife"].forEach(id=>{ const el=$(id); if(el) el.style.display = id===v ? "" : "none"; }); $("scStudy").classList.toggle("vLife", v==="stLife"); $("scStudy").classList.toggle("vPath", v==="stPath"); $("scStudy").classList.toggle("vLesson", v==="stLesson"); $("scStudy").classList.toggle("vGram", v==="stGram"); this._v=v; this.thUpd(); /* (v484) 유치원 꾸미기 */ if(v!=="stPath") this.pop(null); if(v!=="stLesson") this.dgClean(); },
