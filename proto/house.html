@@ -4519,6 +4519,17 @@ function setFade(obj,on){ if(on){ if(faded.has(obj)) return; const L=[]; obj.tra
   else { const L=faded.get(obj); if(!L) return; L.forEach(([m,mat])=>{ [].concat(m.material).forEach(x=>x.dispose&&x.dispose()); m.material=mat; }); faded.delete(obj); } }
 function clearFade(){ [...faded.keys()].forEach(o=>setFade(o,false)); }
 const occRc=new THREE.Raycaster(); occRc.camera=camera; let occT=0;   // 그림판(이름표)을 맞출 때 카메라가 필요
+/* (v753) 0-4 ③ 🐢 가림 검사·이름표 = 아무것도 안 움직이면 건너뜀 (LITE · ?lite=0 이면 예전처럼 늘 함)
+   · sig = 카메라·나·말 거는 상대 위치를 작은 단위로 반올림한 숫자 줄 — 지난번과 같으면 결과도 같음
+   · 그래도 가림 검사는 0.5초마다 · 이름표는 1초마다 무조건 한 번 (움직이는 물건·화면 위 판이 바뀐 것도 따라잡음)
+   · 세는 수(시험·재기용) = HOUSE.occN() · HOUSE.lblN() */
+function sigPut(S, i, v, k){ v=Math.round(v*k); if(S[i]===v) return 0; S[i]=v; return 1; }
+const OCN={real:0, skip:0}, occS=[]; let occAge=9, occHid=false, occRef=[null,null,null];
+function occMoved(g){ const S=occS, c=camera.position, q=camera.quaternion, h=hero.g.position, t=talkN && talkN.g ? talkN.g.position : null; let ch=0;
+  ch|=sigPut(S,0,c.x,1e3); ch|=sigPut(S,1,c.y,1e3); ch|=sigPut(S,2,c.z,1e3); ch|=sigPut(S,3,q.x,1e4); ch|=sigPut(S,4,q.y,1e4); ch|=sigPut(S,5,q.z,1e4); ch|=sigPut(S,6,q.w,1e4);
+  ch|=sigPut(S,7,h.x,1e3); ch|=sigPut(S,8,h.y,1e3); ch|=sigPut(S,9,h.z,1e3); ch|=sigPut(S,10,t?t.x:-1e5,1e3); ch|=sigPut(S,11,t?t.y:0,1e3); ch|=sigPut(S,12,t?t.z:0,1e3);
+  const R=occRef, tg=talkN ? talkN.g : null; if(R[0]!==g || R[1]!==hero.g || R[2]!==tg){ R[0]=g; R[1]=hero.g; R[2]=tg; ch=1; }
+  return !!ch; }
 /* (v714) 🐢 옛 아이패드 — 가림 검사(0.1초마다 광선 3개)가 섬의 큰 합친 덩어리(꼭짓점 ~150만) 삼각형을 다 훑어 한 번에 ~22ms(PC) · 옛 패드는 100ms 넘게 → 섬 4~10fps 의 가장 큰 까닭
    · 큰 합친 덩어리(흐려지지 않는 것)는 땅 위 2칸 격자로 삼각형을 한 번 나눠 두고 광선이 지나는 칸만 봄 · 광선보다 낮은 것(땅·길·바다)은 건너뜀 → 결과는 같고 ~수십 배 빠름
    · 풀·꽃(여러 개 한 번에 그리기)은 나를 가렸다고 보지 않음 (발이 풀에 닿아 보라색 실루엣이 깜빡이던 것도 없어짐) */
@@ -4556,7 +4567,9 @@ const OCC=(()=>{ const CS=2, inv=new THREE.Matrix4(), A=new THREE.Vector3(), B=n
     return out; }
   return {seg, grid, hits}; })();
 window.OCC=OCC;
-function updOcclude(dt){ occT+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
+function updOcclude(dt){ occT+=dt; occAge+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
+  if(LITE){ const mv=occMoved(g); if(!mv && occAge<0.5){ OCN.skip++; return HGHOST.chk(occHid); } }   /* (v753) 안 움직였으면 지난 결과 그대로 (곳·타워가 바뀐 것만 실루엣에 맞춤) */
+  occAge=0; OCN.real++;
   const targets=[hero.g].concat(talkN?[talkN.g]:[]), hit=new Set(); let hid=false;
   targets.forEach(t=>[0.45,1.15].forEach(hy=>{ const to=t.position.clone(); to.y+=hy; const dir=to.clone().sub(camera.position), dist=dir.length(); occRc.set(camera.position, dir.normalize()); occRc.far=Math.max(0.1,dist-0.35);
     OCC.hits(g, t===hero.g).forEach(h=>{ let o=h.object; while(o.parent && o.parent!==g) o=o.parent; if(o.parent===g && !o.userData.npc && !o.userData.noFade) hit.add(o);
@@ -4564,7 +4577,7 @@ function updOcclude(dt){ occT+=dt; if(occT<0.1) return false; occT=0; const g=pl
   let ch=false; [...faded.keys()].forEach(o=>{ if(!hit.has(o)){ setFade(o,false); ch=true; } }); hit.forEach(o=>{ if(!faded.has(o)){ setFade(o,true); ch=true; } });
   if(!hid && PL.isle && place===PL.isle){ const to=hero.g.position.clone(); to.y+=0.22; const dir=to.clone().sub(camera.position), dist=dir.length(); occRc.set(camera.position, dir.normalize()); occRc.far=Math.max(0.1,dist-0.3);   /* 발쪽도 (나무가 낮아서) */
     hid=OCC.hits(g, true).some(h=>{ let o=h.object; while(o.parent && o.parent!==g) o=o.parent; return h.object.isMesh && !o.userData.npc && !(h.object.material && h.object.material.transparent); }); }
-  if(HGHOST.chk(hid)) ch=true; return ch; }
+  occHid=hid; if(HGHOST.chk(hid)) ch=true; return ch; }
 /* (v576) 🌲 숲·가로수(합쳐서 안 흐려지는 덩어리)에 가려지면 나를 보라색 실루엣으로 — 섬에서만 · 가려졌을 때만 한 번 더 그림(뒤에 있는 부분만: GreaterDepth) */
 const HGHOST=(()=>{ const mat=new THREE.MeshBasicMaterial({color:0x8a6cff, transparent:true, opacity:.6, depthTest:true, depthWrite:false, depthFunc:THREE.GreaterDepth}); let on=false;
   /* 카메라 쪽으로 0.3 당겨 그림 — 보이는 부분 · 몸 안쪽 조각(옷 속 몸 등)은 안 칠하고, 0.3 넘게 앞에 있는 나무·건물 뒤만 칠함 */
@@ -4604,15 +4617,33 @@ const LBL_DEF={
 };
 let LBL=[]; const LBL_NEAR={yard:1, yvisit:1, village:1, mine:1}, LBL_HUD={};
 function farmGo(){ try{ if(place===PL.isle){ ISLE.goField(); return; } }catch(e){} toast("🌾 밭은 마을 <b>텃밭 섬</b>에 있어요 — 「내 밭」으로 가요", 2200); }   /* (v753) 밭 = 텃밭 섬 「내 밭」 (옛 섬 마당 밭 가기는 지움) */
-function drawLabels(){ const box=$("tls"); box.innerHTML="";
+function drawLabels(){ const box=$("tls"); box.innerHTML=""; lblBump++;
   LBL=(LBL_DEF[place.key]||(()=>[]))().map(d=>{ const el=document.createElement("button"); el.className="tl"+(d.sign?" sg":""); el.dataset.k=d.k; el.innerHTML='<i>'+d.ic+'</i>'+d.t;
     el.onclick=e=>{ e.stopPropagation(); if(F.st!=="idle" || trip.busy) return; d.act(); }; box.appendChild(el); return {d, el, v:new THREE.Vector3()}; });
   updLabels(); updUI(); }
 const _lblBack=new THREE.Vector3();
 /* (v714) 🐢 옛 아이패드 — 이름표마다 위치를 쓰고 바로 너비(offsetWidth)를 읽어서 한 프레임에 화면 배치 계산을 이름표 수만큼 다시 함 → 글·모양(class)이 바뀔 때만 잼 */
 function lblW(L){ const k=L.el.textContent+"|"+L.el.className, t=performance.now(); if(L.wk2===k && L.w2 && t-L.wt<3000) return L.w2; const w=L.el.offsetWidth; if(w){ L.w2=w; L.wk2=k; L.wt=t; } return w||L.w2||80; }   /* 3초마다 한 번은 다시 잼 (글꼴이 늦게 와도) */
+/* (v753) 0-4 ③ 이름표 = 아무것도 안 움직이면 건너뜀 (LITE) — sig = 카메라 행렬(자리·돌기·화면 비율) · 나 · 화면 크기 · 이름표 수 · lblBump
+   · 이름표를 새로 만들 때(drawLabels) · 안내(hot)·안내 말풍선이 바뀔 때 · 글자를 바꿀 때 → lblBump++ (lblKick) = 바로 다시
+   · 걷는 이웃·손님 이름표(p 가 움직임)·보임(show)이 바뀐 것은 그 이름표만 바로 맞춤 (겹침 비키기는 1초마다 하는 전체 계산에서) */
+let lblBump=0, lblAt=-1e9, lblRef=[null,null]; const LBN={full:0, skip:0, lite:0}, lblS=[];
+function lblKick(){ lblBump++; }
+function lblSkip(W, H){ const S=lblS, e=camera.matrixWorld.elements, pm=camera.projectionMatrix.elements, h=hero ? hero.g.position : null; let ch=0, i=0;
+  for(let k=0;k<16;k++){ ch|=sigPut(S,i++,e[k],k>=12?1e3:1e4); ch|=sigPut(S,i++,pm[k],1e4); }   /* 돌기 0.0001 · 자리 0.001 (카메라가 따라붙는 마지막 아주 작은 움직임은 화면에서 1화소도 안 됨) */
+  ch|=sigPut(S,i++,h?h.x:-1e5,1e3); ch|=sigPut(S,i++,h?h.y:0,1e3); ch|=sigPut(S,i++,h?h.z:0,1e3); ch|=sigPut(S,i++,W,1); ch|=sigPut(S,i++,H,1); ch|=sigPut(S,i++,LBL.length,1); ch|=sigPut(S,i++,lblBump,1);
+  if(lblRef[0]!==place || lblRef[1]!==hero){ lblRef[0]=place; lblRef[1]=hero; ch=1; }
+  if(ch || performance.now()-lblAt>=1000) return false;
+  let n=0; LBL.forEach(L=>{ const p=L.d.p, K=L.pk, sh=!L.d.show || !!L.d.show(); if(K && K[3]===sh && K[0]===Math.round(p[0]*1e3) && K[1]===Math.round(p[1]*1e3) && K[2]===Math.round(p[2]*1e3)) return;
+    lblOne(L, W, H); if(L.dy && L.lx!=null){ L.ly+=L.dy; L.el.style.top=L.ly+"px"; } n++; });   /* 지난 전체 계산에서 위로 비킨 만큼은 그대로 */
+  if(n) LBN.lite++; else LBN.skip++; return true; }
 function updLabels(){ const W=innerWidth, H=VH();
-  LBL.forEach(L=>{ if(L.d.show && !L.d.show()){ L.el.style.display="none"; return; } L.v.set(L.d.p[0],L.d.p[1],L.d.p[2]).project(camera);
+  if(LITE && lblSkip(W, H)) return;
+  lblAt=performance.now(); LBN.full++;
+  LBL.forEach(L=>{ lblOne(L, W, H); L.dy=0; });
+  lblPack(W, H); }
+function lblOne(L, W, H){ const p=L.d.p, sh=!L.d.show || !!L.d.show(), K=L.pk||(L.pk=[0,0,0,0]); K[0]=Math.round(p[0]*1e3); K[1]=Math.round(p[1]*1e3); K[2]=Math.round(p[2]*1e3); K[3]=sh;   /* 건너뛸 때 「이 이름표가 움직였나」 비교용 */
+    if(!sh){ L.el.style.display="none"; return; } L.v.set(L.d.p[0],L.d.p[1],L.d.p[2]).project(camera);
     let x=(L.v.x+1)/2*W, y=(1-L.v.y)/2*H, off=L.v.z>1 || x<-30 || x>W+30 || y<110 || y>H-106;
     /* (v561) QA: 안내 중(hot)인 곳이 화면 밖이면 숨지 않고 화면 가장자리에 화살표로 (호수·생선 가게가 멀어서 어디로 갈지 몰랐음) */
     const hot=L.el.classList.contains("hot"); let edge=false;
@@ -4621,7 +4652,8 @@ function updLabels(){ const W=innerWidth, H=VH();
     /* (v437) 사용자: "가까이 가야 이름표가 뜨게" — 바깥(마당·마을·광산)은 가까이 갔을 때만 · 안내 중(👇)인 것은 늘 보임 · 가장자리에서 깜빡이지 않게 여유 0.5 */
     if(LBL_NEAR[place.key] && hero){ const r=L.d.r||2.4, dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); L.near = dd<r || (L.near && dd<r+0.5); L.el.classList.toggle("far", !L.near && !L.el.classList.contains("hot")); }
     if(!off){ const hw=lblW(L)/2; let lx=Math.max(hw+4,Math.min(W-hw-4,x)); L.el.style.left=lx+"px"; L.el.style.top=y+"px"; L.lx=lx; L.ly=y; } else L.lx=null;
-    if(hero) L.dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); });
+    if(hero) L.dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); }
+function lblPack(W, H){
   /* (v607) 사용자: 「이름표가 이상한지 다 확인」 — 섬: 멀리 있는 작은 동그라미가 다른 이름표·가게 간판 글자 위에 겹치던 것 → 가까운 이름표 먼저, 겹치는 작은 동그라미는 숨김 (가게는 지붕 간판이 있어서 멀 땐 동그라미 없음) */
   if(place.key==="isle"){ const R=[], ov=(a,b)=>!(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y), isFar=L=>L.el.classList.contains("far") && !L.el.classList.contains("hot");
     const vis=LBL.filter(L=>L.lx!=null && L.el.style.display!=="none");
@@ -4630,11 +4662,11 @@ function updLabels(){ const W=innerWidth, H=VH();
     vis.filter(L=>!isFar(L)).sort((a,b)=>b.ly-a.ly).forEach(L=>{ const t=L.el.textContent; if(L.wk!==t){ L.wn=L.el.offsetWidth||90; L.wk=t; } let y=L.ly; const box=yy=>{ const b={x:L.lx-L.wn/2-4, y:yy-50, w:L.wn+8, h:44}, A=L.edgeA; if(!A) return b; const ax=L.lx+A[0], ay=yy-28+A[1], x0=Math.min(b.x,ax-18), y0=Math.min(b.y,ay-18); return {x:x0, y:y0, w:Math.max(b.x+b.w,ax+18)-x0, h:Math.max(b.y+b.h,ay+18)-y0}; };   /* (v687) 화면 밖 안내는 ➜ 화살표 자리까지 (위쪽 💎🪙 칸 밑에 숨지 않게) */
       for(let k=0;k<4;k++){ const bb=box(y), hit=LBL_HUD.r.find(q=>q.y<H/2 && ov(q,bb)); if(!hit) break; y+=hit.y+hit.h-bb.y; }
       for(let k=0;k<3;k++){ const hit=R.find(q=>ov(q,box(y))); if(!hit) break; y=hit.y-2; }
-      if(y!==L.ly){ L.el.style.top=y+"px"; L.ly=y; } const bad=LBL_HUD.r.some(q=>ov(q,box(y))); L.el.classList.toggle("hudx", bad && !L.el.classList.contains("hot")); if(!bad) R.push(box(y)); L.el.classList.remove("dc"); });
+      if(y!==L.ly){ L.dy=y-L.ly; L.el.style.top=y+"px"; L.ly=y; } const bad=LBL_HUD.r.some(q=>ov(q,box(y))); L.el.classList.toggle("hudx", bad && !L.el.classList.contains("hot")); if(!bad) R.push(box(y)); L.el.classList.remove("dc"); });
     LBL_HUD.r.forEach(q=>R.push(q));
     vis.filter(L=>isFar(L) && !L.d.sign).sort((a,b)=>(a.dd||0)-(b.dd||0)).forEach(L=>{ const r={x:L.lx-17, y:L.ly-40, w:34, h:34}, hit=R.some(q=>ov(q,r)); L.el.classList.toggle("dc", hit); if(!hit) R.push(r); }); } }
 function uiBusy(){ return sheetOpen() || edit || !!ghost || F.st!=="idle" || !!dlg || avOpen || trip.busy || $("info").classList.contains("on") || $("drawer").classList.contains("on"); }
-function updUI(){ const b=uiBusy(); $("tls").classList.toggle("off", b); drawCoach(b); const eo=(place===PL.yard || place===PL.village || place===PL.mine || place===PL.yvisit) && !b && !coachOn && !TW.on; $("bEmo").classList.toggle("on", eo);
+function updUI(){ const b=uiBusy(), tl=$("tls"); if(tl.classList.contains("off")!==b){ tl.classList.toggle("off", b); lblBump++; } drawCoach(b); const eo=(place===PL.yard || place===PL.village || place===PL.mine || place===PL.yvisit) && !b && !coachOn && !TW.on; $("bEmo").classList.toggle("on", eo);
   const isl=!!(PL.isle && place===PL.isle) && !b && !coachOn && !TW.on;   /* (v741) 🏝 섬은 📱 → 😊 표정 으로 엶 (단추 bEmo 는 없음) — 예전엔 열자마자 여기서 닫혀 표정을 못 썼음 */
   if(!eo && !isl) $("emoBar").classList.remove("on"); }
 
@@ -4656,8 +4688,8 @@ function tutSave(){ store("hyeng_proto_tut", tut); }
 function tutAdv(to){ tut.s=(to==null?tut.s+1:to); tutSave(); drawCoach(uiBusy()); }
 function drawCoach(busy){ const c=$("coach"), S=tut.s<TUT.length?TUT[tut.s]:null, here=!!S && (S.pl==="*" || S.pl===place.key), show=here && !busy;
   if(here!==coachOn){ coachOn=here; viewOff(); dirty=true; }   // 안내가 있는 동안 장면을 조금 위로 (아래 말풍선에 가리지 않게)
-  c.classList.toggle("on", show); document.querySelectorAll(".dk.hot").forEach(e=>{ if(!(here && S.hotB===e.id)) e.classList.remove("hot"); }); if(here && S.hotB && $(S.hotB)) $(S.hotB).classList.add("hot");   /* (v561) QA: 안내하는 아래 단추도 반짝 (문이 카메라에 가려도 나가기로) */
-  document.querySelectorAll("#tls .tl").forEach(e=>e.classList.toggle("hot", show && !!S.hot && S.hot.split("|").indexOf(e.dataset.k)>=0));
+  if(c.classList.contains("on")!==show){ c.classList.toggle("on", show); lblBump++; } document.querySelectorAll(".dk.hot").forEach(e=>{ if(!(here && S.hotB===e.id)) e.classList.remove("hot"); }); if(here && S.hotB && $(S.hotB)) $(S.hotB).classList.add("hot");   /* (v561) QA: 안내하는 아래 단추도 반짝 (문이 카메라에 가려도 나가기로) */
+  document.querySelectorAll("#tls .tl").forEach(e=>{ const h=show && !!S.hot && S.hot.split("|").indexOf(e.dataset.k)>=0; if(e.classList.contains("hot")!==h){ e.classList.toggle("hot", h); lblBump++; } });   /* (v753) 안내가 바뀌면 이름표 바로 다시 (건너뛰기 중에도) */
   if(show && c.dataset.s!==String(tut.s)){ c.dataset.s=String(tut.s); $("coachT").innerHTML=S.t; if(tut.b==null || tut.s<tut.b){ tut.b = (tut.b==null && tut.s>2) ? 0 : tut.s; tutSave(); }   /* 이미 하던 아이(3단계 넘음)는 예전 번호 그대로 */ $("coachN").textContent=(tut.s-tut.b+1)+" / "+(TUT.length-tut.b);   /* (v687) QA: 앞 단계(땅·방)가 저절로 넘어가 「3 / 10」부터 보였음 → 처음 본 단계 = 1 */ }
   if(show){ const rd=tutRide(S); $("coachNext").hidden=!S.next && !rd; $("coachNext").textContent=rd ? "🚂 기차 타고 호수로 (공짜)" : typeof S.next==="string"?S.next:"다음 ▶"; } }
 /* (v687) 🚂 튜토리얼 첫 기차 — 섬에 있고 · 한 번도 안 탔고 · 호수에서 먼 곳(18칸 넘게)일 때만 단추 */
@@ -4892,7 +4924,7 @@ function loopBody(now){
   fN++; fT+=dt; if(fT>=1){ $("fps").textContent=Math.round(fN/fT)+" fps"; fN=0; fT=0; }
 }
 requestAnimationFrame(loop);
-window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
+window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
   sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="shop-ui.js"></script>   <!-- (v584) 🧺 가게 계산대 -->
