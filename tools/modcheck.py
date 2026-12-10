@@ -48,7 +48,7 @@ def sw_list(sw):
 def page_scripts(html):
     out = []
     for m in re.finditer(r"<script[^>]*\bsrc=[\"']([^\"']+)[\"']", html):
-        f = m.group(1)
+        f = m.group(1).split("?")[0]   # (v753 0-9) swhash 의 ?h= 지문 쪽지는 떼고
         if f.startswith("http") or f.startswith("lib/") or f == "three.min.js":
             continue
         out.append(f)

@@ -142,8 +142,9 @@ def files_part():
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     ok(wt.startswith('"use strict";') and wt.rstrip().endswith("try{ HY_BOOT.mark('words'); }catch(e){}") and "const WORD_BANK = [" in wt and "const COURSE_KO = " in wt and "const DEX_ADD" in wt, "① js/words.js: 맨 위 use strict · 끝 mark('words') · WORD_BANK · COURSE_KO(맨 위) · DEX_ADD · %.0fKB" % (len(wt.encode()) / 1024))
     ok("const WORD_BANK = [" not in ix and "const COURSE = {" not in ix and "const COURSE_KO" not in ix, "① index.html 에는 단어 자료가 안 남음")
-    ok('<link rel="preload" as="script" href="js/words.js">' in ix and ix.count('<script src="js/words.js" onerror="window.HY_WORDS_BAD=1">') == 1
-       and ix.index('<script src="js/words.js"') < ix.index('HY_BOOT.mark("main")'), "① index.html: <link preload> + <script src=js/words.js onerror> 가 메인 스크립트 앞")
+    wq = re.search(r'<link rel="preload" as="script" href="js/words\.js(\?h=[0-9a-f]{8})">', ix)   # (0-9) ?h= 지문 쪽지 (swhash)
+    ok(wq is not None and ix.count('<script src="js/words.js%s" onerror="window.HY_WORDS_BAD=1">' % (wq.group(1) if wq else "")) == 1
+       and ix.index('<script src="js/words.js') < ix.index('HY_BOOT.mark("main")'), "① index.html: <link preload> + <script src=js/words.js onerror> 가 메인 스크립트 앞 · 같은 ?h= 쪽지 %s" % (wq and wq.group(1)))
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./js/words\.js"', sw, re.S) is not None, "① sw.js CORE 에 ./js/words.js")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "words", "sync.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "① sync.py --check (js/words.js 를 봄): " + r.stdout.strip())
@@ -151,8 +152,10 @@ def files_part():
     hc = os.path.join(ROOT, "css", "hy.css")
     ht = open(hc, encoding="utf-8").read() if os.path.isfile(hc) else ""
     head = ix[:ix.index("</head>")]
-    ok('<link rel="stylesheet" href="css/hy.css" onerror="window.HY_CSS_BAD=1">' in head and re.search(r"^<style", head, re.M) is None
-       and head.index('<script src="emoji-dom.js">') < head.index('href="css/hy.css"') < head.index("<title>"), "⑱ index.html: <head> 에 <link css/hy.css onerror> (emoji-dom.js 바로 뒤) · <head> 에 <style> 없음")
+    lk = re.search(r'(?m)^<link rel="stylesheet" id="hyCss" href="css/hy\.css\?h=[0-9a-f]{8}" onload="window\.HY_CSSW&&HY_CSSW\.ok\(\)" onerror="window\.HY_CSS_BAD=1;window\.HY_CSSW&&HY_CSSW\.bad\(\)">', head)
+    ok(lk is not None and re.search(r"^<style", head, re.M) is None
+       and head.index('<script src="emoji-dom.js') < head.index("window.HY_CSSW={") < lk.start() < head.index("<title>"),
+       "⑱ index.html: <head> 에 <link id=hyCss css/hy.css?h= onload onerror> (emoji-dom.js · 모양 파일 지킴이 스크립트 뒤) · <head> 에 <style> 없음")
     ok(len(ht) > 300000 and ht.startswith(":root{") and not re.search(r"url\(\s*['\"]?assets/", ht) and "../assets/" in ht, "⑱ css/hy.css: %.0fKB · :root 로 시작 · url() 은 ../assets/ (assets/ 그대로인 것 0)" % (len(ht.encode()) / 1024))
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./css/hy\.css"', sw, re.S) is not None, "⑱ sw.js CORE 에 ./css/hy.css")
     ok("HY_CSS_BAD" in ix and "모양 파일(css/hy.css)을 못 받음" in ix, "⑱ HY_BOOT: HY_CSS_BAD · 「모양 파일(css/hy.css)을 못 받음」")
@@ -161,7 +164,7 @@ def files_part():
     rel_set = re.findall(r"setProperty\(\s*[\"']--[\w-]+[\"'](?:\+\w+)?\s*,[^;]{0,40}?\"url\(\"\+(?!cssU\()[^;]{0,40}", src)
     rel_in = re.findall(r"--[\w-]+:url\((?!'\+cssU\()[^)]{0,40}\)", src)
     ok("function cssU(u)" in ix and not rel_set and not rel_in, "⑱ CSS 변수에 넣는 그림 주소는 cssU() 절대 주소(상대 주소 0) %s" % ((rel_set + rel_in)[:3] or ""))
-    ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
+    ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
     # (v753 0-2c) 관리 · 시험지 · 문법 = 나중 받기 묶음
     M = mods or {}
     ok(M.get("gramui", {}).get("js") == "js/gramui.js" and M.get("paper", {}).get("js") == "js/paper.js" and M.get("admin", {}).get("js") == "js/admin.js"

@@ -105,7 +105,12 @@ const LAZY = [
 
 /* (v322) 설치할 때 HTTP 캐시(깃허브 페이지 max-age 10분)를 건너뛰고 서버에서 새로 받는다 (cache:'reload').
    예전엔 새 버전 캐시에 옛 data/*.json 이 그대로 들어가서, 업데이트해도 단어·대화 자료가 옛것이었다 */
-const fresh = (u, signal) => new Request(new URL(u, self.location.href).href, {cache: "no-cache", signal});   /* (v752) reload → no-cache: 늘 서버에 「바뀌었나」 물어봄(옛것이 들어갈 일은 그대로 없음) · 안 바뀌었으면 짧은 답(304)으로 끝 — 처음 켤 때 화면이 막 받은 index.html(3.8MB)·three.min.js 를 또 받지 않음 */
+const fresh = (u, signal) => {
+  /* (v753 0-9) 🧷 index.html 이 ?h= 쪽지를 붙여 받는 파일(HQ — css/hy.css · js/words.js · acct.js …)은 화면과 같은 주소로 물음 → 화면이 막 받은 것(브라우저 HTTP 저장본)이면 짧은 답(304)으로 끝 (첫 방문 · 새 버전 날 두 번 받지 않게) */
+  const x = new URL(u, self.location.href), r = rel(x.href);
+  if (!x.search && HASH[r] && HQ.indexOf(r) >= 0) x.search = "?h=" + HASH[r].slice(0, 8);
+  return new Request(x.href, {cache: "no-cache", signal});
+};   /* (v752) reload → no-cache: 늘 서버에 「바뀌었나」 물어봄(옛것이 들어갈 일은 그대로 없음) · 안 바뀌었으면 짧은 답(304)으로 끝 — 처음 켤 때 화면이 막 받은 index.html(3.8MB)·three.min.js 를 또 받지 않음 */
 /* (v752) 🐢 새 버전마다 기기 한 대가 약 6MB(gzip)를 다시 받았다 — index.html(3.8MB) 을 「./」·「./index.html」 두 번 + 안 바뀐 three.min.js·자료(data/*.json)까지 전부.
    학원에서 패드 여러 대가 같이 켜면 와이파이가 막혀 「모험 준비 중」에서 오래 멈춤(사용자 12-09) →
    ① index.html 은 한 번만 받아 「./」에도 넣음 ② 저장해 둔 파일 내용이 아래 HASH(내용 지문)와 같으면 다시 받지 않고 그대로 옮김.
@@ -116,10 +121,12 @@ const fresh = (u, signal) => new Request(new URL(u, self.location.href).href, {c
    TAG 는 아래 HASH 칸에 tools/swhash.py 가 VERSION 에서 만들어 씀 → 배포 때 git 태그(예: v753)도 꼭 올림.
    jsDelivr 는 저장소 압축본이 50MB 를 넘으면 403 → 저장소 맨 위 .gitattributes 가 tools·assets·audio·docs 를 압축본에서 뺌(그 폴더는 미러에 없음 · NOMIR) */
 const MIRROR = "https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@";   // 이 한 줄은 시험(가짜 미러)이 바꿔 씀 · "" 이면 미러 안 씀
+const HQWAIT = 12000;   // (v753 0-9) ?h= 지문이 이 서비스 워커보다 새것인데 깃허브 답이 이만큼(ms) 없으면 저장본(옛것)으로라도 켬 (시험 sw360 이 바꿔 씀)
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HASH_FOR = "hyeng-v752";
 const TAG = "v752";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/hy.css":"bc8421567b2cebd8","css/paper.css":"33875ef6ea7920b5","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"023716fd14e4888a","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a","js/words.js":"7c9ea33a1830154c","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/hy.css":"bc8421567b2cebd8","css/paper.css":"33875ef6ea7920b5","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"a5a32169e7747ba6","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a","js/words.js":"7c9ea33a1830154c","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HQ = ["acct-sync.js","acct.js","chat.js","css/hy.css","emoji-dom.js","guard.js","js/words.js"];
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
@@ -295,6 +302,39 @@ self.addEventListener("fetch", e => {
       try { res = await fetch(e.request); } catch (err) { return Response.error(); }
       if (res && res.ok) { const keep = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(key, keep)).catch(() => {})); }
       return res;
+    })());
+    return;
+  }
+  /* (v753 0-9) 🧷 지문 쪽지(?h=) — index.html 이 <script src> · <link> 로 받는 우리 파일(css/hy.css · js/words.js · guard.js · acct.js …)에는 tools/swhash.py 가
+     「?h=내용 지문 앞 8자리」를 붙여 둠. 새 버전을 올린 날 옛 서비스 워커가 새 index.html 을 주면 그 index 는 새 지문을 묻는데, 예전엔 옛 저장본(옛 모양 · 옛 단어)을 줘서
+     「새 화면 + 옛 모양/단어」로 켜졌다 (GAME_VER 가 같아 다시 켜지지도 않음 → 세 번째 켤 때에야 맞음 · P0 검토).
+     → 지문이 이 서비스 워커 HASH 와 같으면 저장본(맨 주소 · 예전처럼 먼저) · 다르면(이 서비스 워커가 화면보다 옛것) 깃허브에서 받아 줌:
+       이 옛 캐시에는 안 넣음(곧 새 서비스 워커가 자기 것을 받음) · 미러는 안 씀(이 서비스 워커 태그 = 옛 내용이라 지문이 맞을 수 없음) ·
+       못 받거나 HQWAIT(12초) 넘게 답이 없으면 저장본(옛것)으로라도 켜고 화면에 알림(오류 기록 「옛 모양/단어 파일로 켬」) */
+  if (url.origin === self.location.origin && url.searchParams.get("h")) {
+    e.respondWith((async () => {
+      const r = rel(e.request.url), key = bare(e.request.url), want = url.searchParams.get("h"), have = HASH[r] || "";
+      const c = await caches.open(VERSION);
+      if (have.indexOf(want) === 0) {
+        const hit = await c.match(key);
+        if (hit) return hit;
+        const res = mirrorOn(r) ? await pull(e.request.url) : null;   // 저장본이 없음(지워짐 등) → 깃허브 + 늦으면 미러(지문 맞을 때만) → 맨 주소에 넣음
+        if (res) { const keep = res.clone(); e.waitUntil(c.put(key, keep).catch(() => {})); return res; }
+        try {
+          const r2 = await fetch(e.request);
+          if (r2 && r2.ok) { const keep = r2.clone(); e.waitUntil(c.put(key, keep).catch(() => {})); }
+          return r2;
+        } catch (err) { return Response.error(); }
+      }
+      const old = (await c.match(key)) || (await caches.match(key));
+      const net = fetch(e.request).catch(() => null);
+      const res = old ? await Promise.race([net, new Promise(go => setTimeout(() => go(null), HQWAIT))]) : await net;
+      if (res && res.ok) return res;
+      if (old) {
+        try { if (e.clientId) e.waitUntil(self.clients.get(e.clientId).then(cl => { if (cl) cl.postMessage({hyOld: r}); }).catch(() => {})); } catch (err) {}
+        return old;
+      }
+      return res || Response.error();
     })());
     return;
   }

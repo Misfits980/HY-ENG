@@ -16,7 +16,14 @@ jsDelivr(…@TAG)에서도 받고, 받은 내용의 지문이 여기 HASH 와 �
 (v753) 📦 나눈 파일 지문(MODH): index.html 의 /* MODH:start */ HY_MODH_FOR(= GAME_VER) · HY_MODH(나중 받기 묶음 HY_MODS 의
 js/css 지문) /* MODH:end */ 도 쓴다. 차례가 중요 — MODH 를 먼저 써야 index.html 이 바뀐 뒤의 지문이 sw.js HASH 에 들어감.
 화면(HYMOD.need)은 받은 파일 지문이 HY_MODH 와 다르면 저장본을 건너뛰고 한 번 더 받고, 그래도 다르면 「새 버전」 카드.
---check 는 MODH 도 봄. --root=DIR 은 다른 폴더(시험용 복사본)에서."""
+--check 는 MODH 도 봄. --root=DIR 은 다른 폴더(시험용 복사본)에서.
+
+(v753 0-9) 🧷 지문 쪽지(?h=): index.html 이 <script src> · <link rel=stylesheet|preload> 로 받는 우리 파일 중 HASH 에 있는 것
+(css/hy.css · js/words.js · guard.js · acct.js …)의 주소 뒤에 「?h=그 파일 HASH 앞 8자리」를 씀 (예: css/hy.css?h=1a2b3c4d).
+새 버전을 올린 날 옛 서비스 워커가 새 index.html 을 주면, 그 index 가 묻는 지문이 옛 서비스 워커의 HASH 와 달라서 → 서비스 워커가 저장본 대신 서버에서 받아 줌
+(예전엔 「새 index + 옛 모양·옛 단어」로 켜짐). 쪽지를 쓴 파일 목록은 sw.js HASH 칸의 HQ(설치 때도 같은 주소로 받아 화면이 막 받은 것을 다시 받지 않음).
+차례: MODH → ?h= 쪽지(둘 다 index.html) → index.html 지문 → sw.js HASH. --check 는 쪽지도 봄.
+manifest · 아이콘(<link rel=manifest|icon>)은 안 씀(코드가 아님 · 홈 화면 앱 manifest 주소가 버전마다 바뀌면 안 됨). 줄 맨 앞의 태그만 봄(스크립트 글 속 '<script src=…' 는 안 건드림)."""
 import hashlib, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -69,12 +76,65 @@ def tag(ver):
     return m.group(1)
 
 
-def block(ver, H):
+def block(ver, H, hq=()):
     return ('/* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */\n'
             'const HASH_FOR = "' + ver + '";\n'
             'const TAG = "' + tag(ver) + '";\n'
             'const HASH = ' + json.dumps(H, ensure_ascii=False, separators=(",", ":")) + ';\n'
+            'const HQ = ' + json.dumps(sorted(hq), ensure_ascii=False, separators=(",", ":")) + ';\n'
             '/* HASH:end */')
+
+
+# (v753 0-9) 🧷 ?h= 지문 쪽지 — 줄 맨 앞의 <script …src="…"> · <link …href="…"> (rel = stylesheet · preload)
+TAG_RE = re.compile(r'(?m)^<(script|link)\b[^>\n]*>')
+URL_RE = re.compile(r'\b(src|href)="([^"]*)"')
+HQ_LEN = 8
+
+
+def hq_rewrite(html, H):
+    """index.html 글 → (고친 글, 쪽지를 쓴 파일들). H = index.html 을 뺀 HASH"""
+    used = set()
+
+    def one(m):
+        tg = m.group(0)
+        if m.group(1) == "link":
+            rel_ = re.search(r'\brel="([^"]*)"', tg)
+            if not rel_ or not ({"stylesheet", "preload", "modulepreload"} & set(rel_.group(1).lower().split())):
+                return tg
+
+        def fix(u):
+            v = u.group(2)
+            if re.match(r"^([a-z][\w+.-]*:|//|#)", v, re.I):
+                return u.group(0)                 # 바깥 주소 · data: 등
+            path, q = (v.split("?", 1) + [""])[:2]
+            if q and not re.fullmatch(r"h=[0-9a-f]*", q):
+                return u.group(0)                 # 다른 ?… 가 붙은 주소는 손대지 않음
+            r = path[2:] if path.startswith("./") else path
+            if r in H:
+                used.add(r)
+                return '%s="%s?h=%s"' % (u.group(1), path, H[r][:HQ_LEN])
+            return '%s="%s"' % (u.group(1), path)   # HASH 에 없는 파일 → 옛 쪽지는 뗌
+        return URL_RE.sub(fix, tg, count=1)
+    return TAG_RE.sub(one, html), used
+
+
+def do_hq(H, check):
+    """index.html 의 ?h= 쪽지 — 쪽지를 쓴 파일 목록을 돌려줌 · --check 에서 틀리면 종료 1"""
+    if not os.path.isfile(IX):
+        return set()
+    html = open(IX, encoding="utf-8").read()
+    Hx = {k: v for k, v in H.items() if k != "index.html"}
+    new, used = hq_rewrite(html, Hx)
+    if check:
+        if new != html:
+            print("index.html 의 ?h= 지문 쪽지(<script src> · <link> 우리 파일)가 지금 파일과 달라요 → python3 tools/swhash.py")
+            sys.exit(1)
+        print("index.html ?h= 지문 쪽지 OK (파일 " + str(len(used)) + "개)")
+        return used
+    if new != html:
+        open(IX, "w", encoding="utf-8", newline="\n").write(new)
+        print("index.html ?h= 지문 쪽지 고침 (파일 " + str(len(used)) + "개)")
+    return used
 
 
 MODH_RE = re.compile(r"/\* MODH:start.*?/\* MODH:end \*/", re.S)
@@ -137,7 +197,10 @@ def main():
     if not m:
         raise SystemExit("sw.js 에 HASH:start … HASH:end 자리가 없음")
     ver, H = compute(src)
-    new = block(ver, H)
+    hq = do_hq(H, "--check" in sys.argv)   # (v753 0-9) ?h= 쪽지를 먼저 쓰고 → index.html 지문을 다시 셈
+    if os.path.isfile(IX) and "index.html" in H:
+        H["index.html"] = hashlib.sha256(open(IX, "rb").read()).hexdigest()[:16]
+    new = block(ver, H, hq)
     if "--check" in sys.argv:
         t = re.search(r'const TAG = "([^"]*)";', m.group(0))
         if not t or t.group(1) != tag(ver):

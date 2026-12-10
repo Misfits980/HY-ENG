@@ -6,6 +6,7 @@
    ④ 서비스 워커가 있는 패드 · index.html 이 느림/끊김 → 저장해 둔 화면으로 몇 초 안에 시작 (예전: 서버 첫 답만 보고 계속 기다림)
    ⑤ 새 버전 설치 = 안 바뀐 파일은 다시 안 받음(지문 HASH) · index.html 은 한 번만 · 새 캐시에 「./」도
    ⑥ 저절로 계속 새로 켜지면 기록 「다시 켜기 반복」
+   ②f (v753 0-9) 처음 켤 때 모양 파일(css/hy.css)이 안 옴 → 흰 화면 대신 「모양 파일을 받는 중이에요…」 + 🔄 다시 · 기록 · 느리게라도 오면 안내를 걷고 켬
    ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check) · (v753) 미러 태그(TAG)가 VERSION 번호와 다르면 --check 가 잡음
    (v753) 시험 서버(slowsrv)가 주는 sw.js 는 MIRROR = "" (미러 안 씀 → 진짜 jsDelivr 로 나가는 일 0 · 미러 시험은 mirror753)"""
 import asyncio, json, os, re, socket, subprocess, sys, time, urllib.request
@@ -120,7 +121,7 @@ async def main():
             await cx.close()
             # ②c 단어 파일이 아예 못 옴(끊김·404) → 기다리지 않고 바로 🔄 + 기록 「단어 파일」 (onerror → HY_WORDS_BAD)
             ctl({}); cx, pg = await fresh()
-            await pg.route("**/js/words.js", lambda r: r.abort())
+            await pg.route("**/js/words.js*", lambda r: r.abort())
             await pg.goto(U, wait_until="commit")
             s, t = await until(pg, lambda s: s["re"], 8)
             ok(t is not None and not s["booted"] and t < 3, "②c 단어 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
@@ -130,7 +131,7 @@ async def main():
 
             # ②d (v753 0-2e) 모양 파일(css/hy.css)이 아예 못 옴(404·끊김) → 기다리지 않고 바로 🔄 + 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」 (onerror → HY_CSS_BAD)
             ctl({}); cx, pg = await fresh()
-            await pg.route("**/css/hy.css", lambda r: r.abort())
+            await pg.route("**/css/hy.css*", lambda r: r.abort())
             await pg.goto(U, wait_until="commit")
             s, t = await until(pg, lambda s: s["re"], 8)
             ok(t is not None and not s["booted"] and t < 3, "②d 모양 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
@@ -139,10 +140,48 @@ async def main():
             await cx.close()
             # ②e css/hy.css 가 404(서버가 없다고 답함) 여도 같음 — 에러 페이지가 모양 파일로 오는 경우
             ctl({}); cx, pg = await fresh()
-            await pg.route("**/css/hy.css", lambda r: r.fulfill(status=404, body="nope", content_type="text/html"))
+            await pg.route("**/css/hy.css*", lambda r: r.fulfill(status=404, body="nope", content_type="text/html"))
             await pg.goto(U, wait_until="commit")
             s, t = await until(pg, lambda s: s["re"], 8)
             ok(t is not None and not s["booted"] and t < 3, "②e 모양 파일 404: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            await cx.close()
+
+            # ②f (v753 0-9) 처음 켬(서비스 워커 없음) · 모양 파일(css/hy.css)이 안 옴(hang) → 예전: <head> 의 모양 파일을 기다리느라 화면을 하나도 안 그림(흰 화면 · 🔄 도 기록도 없음)
+            #     지금: 8초(×0.25 = 2초) 뒤 안내 화면 「모양 파일을 받는 중이에요…」 + [🔄 다시](?hyr= 붙여 새로 열기) · 기록 「켜기 멈춤: 모양 파일(css/hy.css)」 · 화면이 그려짐(사진 찍힘)
+            CB = """()=>{ const b=document.getElementById('hyCssBox'), r=document.getElementById('hyCssRe');
+              return {box:!!b, txt:b?b.textContent:'', re:!!r && getComputedStyle(r).display!=='none', booted:!!window.__booted, url:location.href,
+                css:[...document.styleSheets].some(x=>(x.href||'').indexOf('css/hy.css')>=0), ld:getComputedStyle(document.getElementById('loading')||document.body).position,
+                rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck/.test(x.k)).map(x=>x.k+': '+x.m)}; }"""
+            async def cb(pg, f, secs):
+                t0 = time.time(); s = None
+                while time.time() - t0 < secs:
+                    try: s = await pg.evaluate(CB)
+                    except Exception: s = None
+                    if s and f(s): return s, time.time() - t0
+                    await asyncio.sleep(0.25)
+                return s, None
+            ctl({"css/hy.css": {"hang": 1}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, t = await cb(pg, lambda s: s["box"] and s["re"], 10)
+            ok(t is not None and "모양 파일을 받는 중" in s["txt"] and "다시" in s["txt"] and not s["booted"],
+               "②f 모양 파일 hang: %.1f초 만에 안내 「모양 파일을 받는 중이에요…」 + 🔄 다시 (예전: 흰 화면) · %s" % (t or -1, str(s and s["txt"])[:40]))
+            try: await pg.screenshot(path=os.path.join(OUTD, "load752_2f_css.png"), timeout=6000); shot = True
+            except Exception as e: shot = False; print("    사진 못 찍음:", str(e)[:80])
+            ok(shot, "②f 모양 파일을 기다리는 동안에도 화면이 그려짐 (사진 찍힘 · out/load752_2f_css.png)")
+            s, t = await cb(pg, lambda s: any("css/hy.css" in x for x in s["rep"]), 6)
+            ok(t is not None, "②f 기록 「켜기 멈춤: 모양 파일(css/hy.css)…」 · " + str(s and s["rep"])[:150])
+            print("    (참고) 모양 파일을 서버에 청한 수 %d번 (안내를 띄워도 받던 것을 이어 받음 → 1번이면 좋음)" % served().count("css/hy.css"))
+            await pg.click("#hyCssRe", timeout=5000)
+            s, t = await cb(pg, lambda s: "hyr=" in s["url"], 6)
+            ok(t is not None, "②f 🔄 다시 → ?hyr= 붙여 새로 엶 · " + str(s and s["url"])[-40:])
+            await cx.close()
+            # ②f 느리지만 옴(4초 뒤 답) → 안내가 떴다가(2초) 모양이 오면 걷히고 게임이 켜짐 (저절로 다시 켜지 않음)
+            ctl({"css/hy.css": {"hdr": 4}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s1, t1 = await cb(pg, lambda s: s["box"], 8)
+            s, t = await cb(pg, lambda s: s["booted"] and not s["box"] and s["css"], 25)
+            ok(t1 is not None and t is not None and s["ld"] == "fixed" and "hyr=" not in s["url"],
+               "②f 모양 파일 느림(4초): 안내가 떴다가 → 모양이 오면 걷히고 켜짐 (%.1f초 · 모양 입힘 %s · %s)" % (t or -1, s and s["ld"], str(s and s["rep"])[:80]))
             await cx.close()
 
             # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
