@@ -5,7 +5,7 @@
   깃허브가 먼저 다 받으면 미러 0번 · 깃허브가 실패하면 바로 미러 · 깃허브 몸이 느리면 2.5초(시험은 짧게) 뒤 미러가 이기고 깃허브는 끊음 ·
   미러 지문이 틀리면 안 씀 · 404/403 뒤 미러 꺼짐 · HASH_FOR≠VERSION·안 올리는 폴더(audio/)는 미러 안 씀 · firstOk · 형식(ctype) ·
   설치: 하나라도 못 받으면 실패 + 받은 것은 다음 설치 때 다시 씀 · 느린 index 는 미러로 · 저장본 없는 화면·스크립트도 미러"""
-import subprocess, os, json, sys
+import subprocess, os, json, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__)); SW = os.path.join(HERE, "..", "..", "sw.js")
 JS = r"""
 const fs=require('fs'); const src=fs.readFileSync(process.argv[1],'utf8'); const H={};
@@ -188,6 +188,11 @@ ok(g("K").get("from") == "mirror" and str(g("K").get("ct")).startswith("text/htm
    "화면 길: 저장본 없음 + 깃허브 실패 → 미러 화면(text/html) · 새 캐시에 「./」·index.html %s" % g("K"))
 ok(g("L").get("from") == "mirror" and str(g("L").get("ct")).startswith("application/javascript") and g("L").get("saved"),
    "스크립트 길: 저장본 없음 + 깃허브 실패 → 미러 · 저장 %s" % g("L"))
+# (v753 0-1b) 시험 서버(slowsrv · mirror753)는 MIRROR 줄 하나만 바꿔 끼워 진짜 jsDelivr 로 안 나가게 함 → 그 줄이 한 줄이고, 진짜 미러 주소는 그 줄에만 있어야 함
+_src = open(SW, encoding="utf-8").read()
+_ml = re.findall(r'^const MIRROR = "([^"]*)";', _src, re.M)
+ok(len(_ml) == 1 and _src.count("cdn.jsdelivr.net/gh/") == sum(1 for x in _ml if "cdn.jsdelivr.net/gh/" in x),
+   "MIRROR 줄은 한 줄 · 진짜 미러 주소(cdn.jsdelivr.net/gh/)는 그 줄에만 (시험 서버가 바꿔 끼울 수 있게) %s" % _ml)
 print("결과:", "통과" if not bad else "실패 " + str(bad))
 print("\nALL OK" if not bad else "\nBAD %d" % len(bad))
 sys.exit(1 if bad else 0)

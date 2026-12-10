@@ -6,8 +6,9 @@
    ④ 서비스 워커가 있는 패드 · index.html 이 느림/끊김 → 저장해 둔 화면으로 몇 초 안에 시작 (예전: 서버 첫 답만 보고 계속 기다림)
    ⑤ 새 버전 설치 = 안 바뀐 파일은 다시 안 받음(지문 HASH) · index.html 은 한 번만 · 새 캐시에 「./」도
    ⑥ 저절로 계속 새로 켜지면 기록 「다시 켜기 반복」
-   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check) · (v753) 미러 태그(TAG)가 VERSION 번호와 다르면 --check 가 잡음"""
-import asyncio, json, os, re, socket, subprocess, sys, time
+   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check) · (v753) 미러 태그(TAG)가 VERSION 번호와 다르면 --check 가 잡음
+   (v753) 시험 서버(slowsrv)가 주는 sw.js 는 MIRROR = "" (미러 안 씀 → 진짜 jsDelivr 로 나가는 일 0 · 미러 시험은 mirror753)"""
+import asyncio, json, os, re, socket, subprocess, sys, time, urllib.request
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +17,14 @@ FAKE = os.path.join(HERE, "fake_three.js")
 OUTD = os.path.join(HERE, "out"); os.makedirs(OUTD, exist_ok=True)
 CTL = os.path.join(OUTD, "load752_ctl.json")
 LOG = CTL + ".log"
+# ⑤ 새 버전에서 다시 받으면 안 되는 「안 바뀐 파일」. (v753 0-2) CORE 에 새로 넣은 js/*.js · css/*.css 는 sw.js 에서 저절로 더해짐(same_list) — 그 밖에 손으로 더할 것은 여기에
+SAME = ["acct.js", "acct-sync.js", "guard.js", "chat.js", "emoji-dom.js", "data/bex.json", "data/dex1.json", "versus.html", "manifest.webmanifest"]
+
+
+def same_list(swsrc):
+    m = re.search(r"const CORE\s*=\s*\[(.*?)\n?\];", swsrc, re.S)
+    core = re.sub(r"//[^\n]*", "", m.group(1)) if m else ""
+    return SAME + [u[2:] for u in re.findall(r'"(\./(?:js|css)/[^"]+)"', core) if u[2:] not in SAME]
 
 ST = """()=>{ const L=document.getElementById('loading'), t=document.querySelector('#loading .ldTip'), r=document.getElementById('loadRe');
   const vis=x=>!!x && getComputedStyle(x).display!=='none' && !x.classList.contains('done');
@@ -58,6 +67,9 @@ async def main():
     srv = subprocess.Popen([sys.executable, os.path.join(HERE, "slowsrv.py"), SITE, str(port), CTL, FAKE])
     time.sleep(0.8)
     U = "http://127.0.0.1:%d/index.html" % port
+    try: served_sw = urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://127.0.0.1:%d/sw.js" % port, timeout=20).read().decode("utf-8")
+    except Exception as e: served_sw = "ERR " + str(e)[:60]
+    ok('const MIRROR = "";' in served_sw and "cdn.jsdelivr.net/gh/" not in served_sw, "⑦ (v753) 시험 서버의 sw.js 는 MIRROR = \"\" (진짜 jsDelivr 로 안 나감)" + ("" if "const MIRROR" in served_sw else " · " + served_sw[:60]))
     try:
         async with async_playwright() as p:
             # 바깥(Firebase·구글 시트 등)으로는 절대 안 나가게: 없는 프록시 + localhost 만 바로 (서비스 워커 요청까지 막힘 · 이 시험은 ?qa=1 이 아님)
@@ -134,8 +146,8 @@ async def main():
             L = served()
             ok(got, "⑤ 새 버전 캐시 hyeng-v999 생김")
             ok(L.count("index.html") == 1, "⑤ index.html 은 한 번만 받음 (화면 + 설치가 같이 씀) · %d번" % L.count("index.html"))
-            same = [f for f in ("acct.js", "acct-sync.js", "guard.js", "chat.js", "emoji-dom.js", "data/bex.json", "data/dex1.json", "versus.html", "manifest.webmanifest") if f in L]
-            ok(not same, "⑤ 안 바뀐 파일(acct.js·guard.js·data/bex.json …)은 다시 안 받음 · 받은 것: " + " ".join(sorted(set(x for x in L if not x.startswith("assets/"))))[:160])
+            SL = same_list(swsrc); same = [f for f in SL if f in L]
+            ok(not same, "⑤ 안 바뀐 파일 %d개(acct.js·guard.js·data/bex.json …)는 다시 안 받음 · 다시 받은 것 %s · 받은 것: " % (len(SL), same) + " ".join(sorted(set(x for x in L if not x.startswith("assets/"))))[:160])
             v999 = await pg.evaluate("""async()=>{ const c=await caches.open('hyeng-v999'); const K=(await c.keys()).map(r=>new URL(r.url).pathname);
               const ix=await c.match('./'); const t=ix?await ix.text():''; return {n:K.length, root:K.some(k=>/\\/$/.test(k)), acct:K.some(k=>/acct[.]js$/.test(k)), mark:t.slice(-12)}; }""")
             ok(v999["n"] >= len(keys) and v999["root"] and v999["acct"] and v999["mark"].endswith("<!--v999-->"),
