@@ -13282,6 +13282,11 @@ var Admin = HYMOD.stub("admin", "Admin", {isOn(){ try{ const t=+(sessionStorage.
     try{ v.textContent=GAME_VER+" · "+scrW()+"×"+scrH()+" · in "+Math.round(innerHeight)+" · scr "+screen.height+" · "+gameH()+(navigator.standalone?" · 앱":""); }catch(e){} }); })();
 try{ if(new URLSearchParams(location.search).has("admin")) setTimeout(()=>Admin.open(), 300); }catch(e){}
 /* (v753) 0-2c: 선생님 기기(Kid.teacher)는 첫 화면이 뜨고 8초 뒤 관리 화면 파일(js/admin.js · 시험지)을 조용히 미리 받아 둠 — 놀이·공부 중이면 8초씩 미룸(7번까지 · 그래도 바쁘면 안 받음 — 열 때 받음) */
+/* (v753 0-9) 🏃 달리기 파일(js/run.js — 기본 놀이)은 서비스 워커 CORE 라 보통 저장돼 있음. 서비스 워커가 없거나 아직 저장 안 된 기기(첫 방문 · 옛 서비스 워커)는
+   첫 화면이 뜨고 4초 뒤 조용히 미리 받아 둠 → 「시작」을 누르면 바로 (놀이·공부 중이면 4초씩 미룸 · 7번까지) */
+(function warmRun(n){ setTimeout(()=>{ try{ if(HYMOD.done.run || window.HY_NOWARM) return;   /* HY_NOWARM = 시험만(받기 전 대역을 보는 split753) */ const st=$("scStart"); if(document.hidden || !st || !st.classList.contains("on")){ if(n<7) warmRun(n+1); return; }
+  const go=()=>{ if(!HYMOD.done.run) HYMOD.warm("run"); };
+  if(window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) caches.match(new URL("js/run.js", location.href).href).then(h=>{ if(!h) go(); }, go); else go(); }catch(e){} }, 4000); })(0);
 (function warm(n){ setTimeout(()=>{ try{ if(HYMOD.done.admin || !Kid.teacher()) return; const st=$("scStart"); if(document.hidden || !st || !st.classList.contains("on")){ if(n<7) warm(n+1); return; } HYMOD.warm("admin"); }catch(e){} }, 8000); })(0);
 
 /* 한 판이 끝나면 — 보석 정산 (결과 화면에서 한 번) */
