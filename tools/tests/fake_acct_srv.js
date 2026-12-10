@@ -1,6 +1,16 @@
-// (v723) 시험용 가짜 서버 — 진짜 Code.gs 를 가짜 시트로 돌리고(POST /gs) · 가짜 Firebase REST(/fb/…​.json) 를 규칙(/kacct · /kdev)처럼 지킴
+// (v723) 시험용 가짜 서버 — 진짜 Code.gs 를 가짜 시트로 돌리고(POST /gs) · 가짜 Firebase REST(/fb/…​.json) 를 규칙처럼 지킴
 // node tools/tests/fake_acct_srv.js <port>  → 첫 줄에 READY 를 찍음. GET /db = 지금 Firebase 통째로 (시험이 확인)
+// (v753 · 7-1a) 규칙 = 진짜 server/firebase-rules.json 을 규칙 판정기(fbrules.js)로 따짐 (예전: 손으로 적은 allow() · okMain() 흉내 — /hy 는 다 허락이었음)
+//   · PATCH = 합치기(여러 칸 · 키에 "/") · {".sv":"timestamp"} · {".sv":{"increment":n}} · POST = 새 키({name}) · print=silent
+//   · 쿼리: orderBy("$key" · "$value" · 칸 이름 — 칸 이름은 규칙에 .indexOn 이 있어야 함) · startAt · endAt · equalTo · limitToFirst · limitToLast · shallow
+//   · 이벤트 스트림(Accept: text/event-stream) = 503 → 앱은 폴링으로 돎 · X-Firebase-ETag / if-match(412)
+//   · GET /deny = 거부(401) · 알림 목록 {deny, warn} (?clear=1 이면 비움)
+//   환경 변수: FAKE_RULES=old  → 예전 손흉내 그대로 (깨진 시험을 하나씩 비교할 때)
+//             FAKE_RULES=warn → 판정기가 거부해도 예전 흉내가 허락하면 허락 + stderr 에 RULES-WARN 한 줄 (규칙 칸이 아직 없어 깨지는 시험만 · tools/plan753/notes/7-1a.md 목록)
+//             FAKE_RULES_FILE=<규칙 json> → 다른 규칙 파일로 (예: 단계 B)
 const fs = require("fs"), vm = require("vm"), path = require("path"), crypto = require("crypto"), http = require("http");
+const F = require("./fbrules.js"), MODE = String(process.env.FAKE_RULES || "").toLowerCase();
+const RULES = F.loadFile(process.env.FAKE_RULES_FILE || F.RULES_FILE), DENY = [], WARN = [];
 const src = fs.readFileSync(path.join(__dirname, "..", "..", "server", "Code.gs"), "utf8");
 const SECRET = "TESTSECRET", PORT = +process.argv[2] || 8799;
 function Sheet(name){ const S = {name, d:[]};
@@ -14,7 +24,7 @@ function Sheet(name){ const S = {name, d:[]};
   return Object.assign(S, { getRange(a, b, c, d){ if (typeof a === "string") return Range(1, 1, 1, 1); return Range(a, b, c || 1, d || 1); },
     getLastRow(){ let n = S.d.length; while (n > 0 && !(S.d[n - 1] || []).some(v=>v !== "" && v !== undefined)) n--; return n; },
     appendRow(a){ const n = this.getLastRow() + 1; a.forEach((v, j)=>{ cell(n, j + 1)[j] = v; }); }, setFrozenRows(){}, setTabColor(){}, setColumnWidth(){}, deleteRows(){}, getMaxColumns(){ return 99; }, insertColumnsAfter(){} }); }
-const book = {}, props = {ADMIN_KEY:"TK", FB_SECRET:SECRET, FB_DB:"http://fake"}, cache = {}, DB = {};
+const book = {}, props = {ADMIN_KEY:"TK", FB_SECRET:SECRET, FB_DB:"http://fake"}, cache = {}; let DB = {};
 const sbytes = buf=>Array.from(buf).map(b=>(b > 127 ? b - 256 : b));
 const parts = p=>String(p || "").split("/").filter(Boolean);
 const getAt = p=>{ let o = DB; for (const k of parts(p)){ if (!o || typeof o !== "object") return null; o = o[k]; } return o === undefined ? null : o; };
@@ -24,7 +34,7 @@ function who(auth){ if (!auth) return null; if (auth === SECRET) return {admin:t
   const [h, p, s] = String(auth).split("."); if (!s) return {bad:1};
   const want = crypto.createHmac("sha256", SECRET).update(h + "." + p).digest("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   if (want !== s) return {bad:1}; let o = null; try { o = JSON.parse(b64d(p)); } catch(e){ return {bad:1}; } if (!o || o.v !== 0 || !o.d || (o.exp && o.exp * 1000 < Date.now())) return {bad:1}; return o.d; }
-/* 규칙 (firebase-rules.json 과 같은 뜻): /kacct/$uid = 내 uid + /kdev/$uid/<내 기기> == true · /kdev/$uid 읽기 = 내 uid · 쓰기는 서버(비밀)만 */
+/* 예전 손흉내 규칙 (FAKE_RULES=old · warn 에서만 씀): /kacct/$uid = 내 uid + /kdev/$uid/<내 기기> == true · /kdev/$uid 읽기 = 내 uid · 쓰기는 서버(비밀)만 */
 function allow(p, method, a){ if (a && a.admin) return true; const P = parts(p);
   if (P[0] === "kacct"){ return !!(a && !a.bad && a.uid === P[1] && getAt("kdev/" + P[1] + "/" + a.dk) === true); }
   if (P[0] === "kdev"){ return method === "GET" && !!(a && !a.bad && a.uid === P[1]); }
@@ -53,18 +63,46 @@ function okMain(p, method, body, a){ if (a && a.admin) return true; const P = pa
   if (newM === null || newM === undefined) return true;
   if (typeof newM.rev !== "number") return false;
   return oldM ? (typeof oldM.rev === "number" && newM.rev === oldM.rev + 1) : newM.rev === 1; }
-function fb(method, p, auth, body){ const a = who(auth); if (a && a.bad) return {code:401, v:{error:"Could not parse auth token."}};
+function oldFb(method, p, a, body){
   allow.body = body; if (!allow(p, method, a)) return {code:401, v:{error:"Permission denied"}};
   if (!okMain(p, method, body, a)) return {code:401, v:{error:"Permission denied"}};
   if (method === "GET") return {code:200, v:getAt(p)}; if (method === "DELETE"){ setAt(p, null); return {code:200, v:null}; }
   const v = JSON.parse(body || "null"); setAt(p, v); return {code:200, v}; }
+const etag = v=>crypto.createHash("sha1").update(JSON.stringify(v === undefined ? null : v)).digest("base64");
+const oldOk = (method, p, a, body)=>{ allow.body = body; return allow(p, method, a) && okMain(p, method, body, a); };
+const note = (L, o)=>{ L.push(o); if (L.length > 500) L.shift(); };
+const getN = p=>F.getAt(DB, F.parts(p));   /* 판정기와 같게 경로 글자를 풀어서 (%xx) 찾음 */
+/* (v753 · 7-1a) 진짜 규칙 판정기 — q = 쿼리(URLSearchParams) · h = 머리글(소문자 이름) */
+function fb(method, p, auth, body, q, h){ const a = who(auth); if (a && a.bad) return {code:401, v:{error:"Could not parse auth token."}};
+  method = String(method || "GET").toUpperCase(); q = q || new URLSearchParams(); h = h || {};
+  if (MODE === "old") return oldFb(method, p, a, body);
+  const now = Date.now(), P = "/" + F.parts(p).join("/"), who_ = a ? (a.admin ? "admin" : a.uid + "/" + a.dk) : "-";
+  if (method === "GET"){
+    let ok = RULES.read(p, a, DB, now);
+    if (!ok && MODE === "warn" && oldOk("GET", p, a, body)){ ok = true; note(WARN, {m:"GET", p:P, who:who_, at:now}); console.error("RULES-WARN GET " + P + " (" + who_ + ") 판정기는 거부 · 예전 흉내라 허락"); }
+    if (!ok){ note(DENY, {m:"GET", p:P, who:who_, at:now}); return {code:401, v:{error:"Permission denied"}}; }
+    const r = RULES.query(p, q, getN(p)); if (r.code !== 200) return {code:r.code, v:{error:r.error}};
+    return {code:200, v:r.v, etag:etag(getN(p))}; }
+  let v = null;
+  if (method !== "DELETE"){ try { v = JSON.parse(body === undefined || body === "" ? "null" : body); } catch(e){ return {code:400, v:{error:"Invalid data; couldn't parse JSON object, array, or value."}}; } }
+  if (h["if-match"] !== undefined && h["if-match"] !== etag(getN(p))) return {code:412, v:getN(p), etag:etag(getN(p))};
+  let r = RULES.write(method, p, v, a, DB, now);
+  if (!r.ok && r.code === 401 && MODE === "warn" && oldOk(method === "POST" ? "PUT" : method, p, a, body)){
+    note(WARN, {m:method, p:P, who:who_, why:r.why, at:now}); console.error("RULES-WARN " + method + " " + P + " (" + who_ + ") 판정기는 거부(" + r.why.join(" · ") + ") · 예전 흉내라 허락");
+    r = RULES.write(method, p, v, {admin:true}, DB, now); }
+  if (!r.ok){ note(DENY, {m:method, p:P, who:who_, why:r.why, at:now}); return {code:r.code, v:{error:r.code === 401 ? "Permission denied" : (r.why || []).join(" ")}}; }
+  DB = r.newRoot || {};
+  if (q.get("print") === "silent") return {code:204, v:null, silent:true};
+  return {code:200, v:method === "POST" ? {name:r.name} : r.value, etag:etag(getN(r.path))}; }
 const ctx = { console, JSON, Math,
   SpreadsheetApp:{openById:()=>({getSheetByName:n=>book[n] || null, insertSheet:n=>(book[n] = Sheet(n))}), newDataValidation:()=>({requireValueInList(){ return this; }, setAllowInvalid(){ return this; }, setHelpText(){ return this; }, build(){ return {}; }})},
   LockService:{getScriptLock:()=>({waitLock(){}, releaseLock(){}})},
   ContentService:{createTextOutput:t=>({setMimeType(){ return this; }, getContent:()=>t}), MimeType:{JSON:1}},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>(k in props ? props[k] : null), setProperty:(k, v)=>{ props[k] = String(v); }, deleteProperty:k=>{ delete props[k]; }})},
   CacheService:{getScriptCache:()=>({get:k=>(cache[k] && cache[k].until > Date.now() ? cache[k].v : null), put:(k, v, s)=>{ cache[k] = {v:String(v), until:Date.now() + s * 1000}; }, remove:k=>{ delete cache[k]; }})},
-  UrlFetchApp:{fetch:(u, o)=>{ const sh = /&shallow=true$/.test(u); u = u.replace(/&shallow=true$/, ""); const m = /^http:\/\/fake(\/[^?]*)\.json\?auth=(.*)$/.exec(u); const r = m ? fb((o.method || "get").toUpperCase(), m[1], decodeURIComponent(m[2]), o.payload) : {code:404}; let v = r.v; if (sh && v && typeof v === "object"){ const o2 = {}; Object.keys(v).forEach(k=>o2[k] = true); v = o2; } return {getResponseCode:()=>r.code, getContentText:()=>JSON.stringify(v)}; }},
+  UrlFetchApp:{fetch:(u, o)=>{ o = o || {}; const m = /^http:\/\/fake(\/[^?]*)\.json(?:\?(.*))?$/.exec(u); if (!m) return {getResponseCode:()=>404, getContentText:()=>"{}"};
+    if (MODE === "old"){ const sh = /&shallow=true$/.test(u); u = u.replace(/&shallow=true$/, ""); const m2 = /^http:\/\/fake(\/[^?]*)\.json\?auth=(.*)$/.exec(u); const r = m2 ? fb((o.method || "get").toUpperCase(), m2[1], decodeURIComponent(m2[2]), o.payload) : {code:404}; let v = r.v; if (sh && v && typeof v === "object"){ const o2 = {}; Object.keys(v).forEach(k=>o2[k] = true); v = o2; } return {getResponseCode:()=>r.code, getContentText:()=>JSON.stringify(v)}; }
+    const q = new URLSearchParams(m[2] || ""), r = fb(o.method || "get", m[1], q.get("auth"), o.payload, q, {}); return {getResponseCode:()=>r.code, getContentText:()=>(r.silent ? "" : JSON.stringify(r.v))}; }},
   Utilities:{getUuid:()=>crypto.randomUUID(), formatDate:d=>new Date(d).toISOString().slice(0, 10),
     computeDigest:(a, s)=>sbytes(crypto.createHash("sha256").update(String(s), "utf8").digest()), DigestAlgorithm:{SHA_256:1}, Charset:{UTF_8:1},
     computeHmacSha256Signature:(v, k)=>sbytes(crypto.createHmac("sha256", String(k)).update(String(v), "utf8").digest()),
@@ -77,7 +115,12 @@ const srv = http.createServer((req, res)=>{ let body = ""; req.on("data", c=>{ b
     if (u.pathname === "/gs"){ const out = ctx.doPost({postData:{contents:body}}).getContent(); res.end(out); return; }
     if (u.pathname === "/db"){ res.end(JSON.stringify({db:DB, sheet:book["계정"] ? book["계정"].d : [], tags:book["태그"] ? book["태그"].d : [], chat:Object.keys(book).filter(n=>/^채팅 /.test(n)).map(n=>({n, d:book[n].d}))})); return; }
     if (u.pathname === "/tag"){ const o = JSON.parse(body); ctx.tagSheet_(); book["태그"].d.push(o.row); res.end("{}"); return; }
-    if (u.pathname.startsWith("/fb/")){ const p = u.pathname.slice(3).replace(/\.json$/, ""), r = fb(req.method, p, u.searchParams.get("auth"), body); res.statusCode = r.code; res.end(JSON.stringify(r.v)); return; }
+    if (u.pathname === "/deny"){ res.end(JSON.stringify({deny:DENY, warn:WARN, mode:MODE || "rules"})); if (u.searchParams.get("clear")){ DENY.length = 0; WARN.length = 0; } return; }
+    if (u.pathname.startsWith("/fb/")){ const p = u.pathname.slice(3).replace(/\.json$/, "");
+      if (MODE !== "old" && /text\/event-stream/.test(req.headers.accept || "")){ res.statusCode = 503; res.end(JSON.stringify({error:"event stream not supported by fake server (poll)"})); return; }   /* 이벤트 스트림 못 줌 → 앱은 폴링으로 */
+      const r = fb(req.method, p, u.searchParams.get("auth"), body, u.searchParams, req.headers); res.statusCode = r.code;
+      if (r.etag && (req.headers["x-firebase-etag"] === "true" || r.code === 412)) res.setHeader("ETag", r.etag);
+      if (r.silent){ res.end(); return; } res.end(JSON.stringify(r.v)); return; }
     res.statusCode = 404; res.end("{}");
   } catch(e){ res.statusCode = 500; res.end(JSON.stringify({ok:false, err:String(e)})); } }); });
-srv.listen(PORT, "127.0.0.1", ()=>console.log("READY " + PORT));
+srv.listen(PORT, "127.0.0.1", ()=>console.log("READY " + PORT + (MODE ? " " + MODE : "")));
