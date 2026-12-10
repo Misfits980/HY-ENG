@@ -147,7 +147,15 @@ async def main():
             # ── A: 예전부터 쓰던 태블릿 (💎100 · 태그 있음) → 토토 로그인 ──
             actx, ap = await kid("A", "()=>{ localStorage.setItem('hyeng_nick','토토'); Wallet.adjust(100, '시험'); return Tag.sync(); }")
             await ap.click('#acctUI [data-s=home] .acGold'); await typeId(ap, "toto"); await ap.click("#acIdNext"); await pin(ap, "150309")
-            await until(ap, "mine"); await ap.click("#acctUI [data-mine=mine]")
+            # (v753 P0) 서버 v33(v751)부터 태그 있는 기기도 처음 로그인은 선생님 승인 (태그 믿기는 「승인 없이 N일」 때만) → A 도 기다리는 화면 → 선생님 ✅ → 「이 기기 기록 맞아요?」
+            for _ in range(40):
+                if await ui(ap) in ("wait", "mine"): break
+                await ap.wait_for_timeout(400)
+            if await ui(ap) == "wait":
+                await tp.click("#acAdm [data-acx=re]"); await tp.wait_for_timeout(1500)
+                await tp.click("#acAdm [data-acx=ap]"); await tp.wait_for_timeout(500)
+            if not await until(ap, "mine", 50): ok(False, "준비 실패: A 로그인 → 「이 기기 기록 맞아요?」가 안 뜸 (%s)" % await ui(ap)); raise SystemExit
+            await ap.click("#acctUI [data-mine=mine]")
             await until(ap, "wel"); await ap.click('#acctUI [data-go=done]'); await ap.wait_for_timeout(500)
             rv, g, _ = acct(); print("A 로그인 · 서버 rev %s · 💎 %s" % (rv, g), flush=True)
             if g != 100: ok(False, "준비 실패: A 기록이 서버에 안 올라감 (rev %s 💎 %s)" % (rv, g)); raise SystemExit
