@@ -3585,7 +3585,7 @@ const NET=(()=>{ const URLS=["https://hy-eng-raid-default-rtdb.asia-southeast1.f
     probing=(async()=>{ for(const u of C){ try{ const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),5000); const r=await fetch(u+"/hy/ok.json",{cache:"no-store",signal:ac.signal}); clearTimeout(tm);
           if(r.ok||r.status===401){ base=u; mode="fb"; try{ localStorage.setItem("hyeng_fb_url",u); }catch(e){} return mode; } }catch(e){} } mode="off"; offAt=Date.now(); return mode; })();
 /* (v721) 🌐 연결 재기(guard.js)에 「지금 어디인지」 — 오락실 게임 · 섬 (방·가게 안은 안 잼) */
-window.HY_NETTAG=()=>{ try{ if(window.MG && MG.on){ const d=MG.GM && MG.GM[MG.k]; return "오락실 · "+((d && d.nm) || MG.k || ""); } if(typeof place!=="undefined" && typeof PL!=="undefined" && place===PL.isle) return "마이타운 섬"; }catch(e){} return ""; }; return probing; }
+window.HY_NETTAG=()=>{ try{ if(window.MG && MG.on){ const d=(MG.GM && MG.GM[MG.k]) || (MG.META && MG.META[MG.k]); return "오락실 · "+((d && d.nm) || MG.k || ""); } if(typeof place!=="undefined" && typeof PL!=="undefined" && place===PL.isle) return "마이타운 섬"; }catch(e){} return ""; }; return probing; }
   /* (v419) 🔐 게임과 같은 로그인 토큰 (FB_API_KEY 가 있으면) — 게임이 받아 둔 hyeng_fb_auth · 끝나 가면 새로 */
   const AK=()=>{ try{ return localStorage.getItem("hyeng_fb_key")||""; }catch(e){ return ""; } };
   async function tok(){ const key=AK(); if(!key) return ""; let o=null; try{ o=JSON.parse(localStorage.getItem("hyeng_fb_auth")); }catch(e){} if(o && o.t && Date.now()<o.e-5*60000) return o.t;
@@ -4945,15 +4945,7 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="isle-guest.js"></script>   <!-- (v694) 🐾 단어 손님 -->
 <script src="isle-day.js"></script>   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
-<script src="mg-arena.js"></script>   <!-- (v590) 💦 물총 아레나 -->
-<script src="mg-grid.js"></script>   <!-- (v590) 🟦 발판 게임 -->
-<script src="mg-card-art.js"></script>   <!-- (v634) 🃏 컬러팡 그림·미션·뒷면 -->
-<script src="mg-card.js"></script>   <!-- (v633) 🃏 컬러팡 (카드 카페) -->
-<script src="mg-ui.js"></script>   <!-- (v643) 🎡 놀이 섬 게임 공통 화면 (메뉴 · 결과 · 카운트다운) -->
-<script src="mg-draw.js"></script>   <!-- (v635) 🎨 그림 맞히기 (그림 공방) -->
-<script src="mg-fruit.js"></script>   <!-- (v636) 🍉 과일 합치기 (과일 가게 · 📟 형광판 랭킹) -->
-<script src="mg-c4.js"></script>   <!-- (v637) 🔴 4줄 팡 (4줄 탑) -->
-<script src="mg-sport.js"></script>   <!-- (v638) 🎳 볼링 · 🎯 다트 (볼링장) -->
+<!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->
 <script src="shop-in.js"></script>   <!-- (v572) 🏪 가게 안 -->
 </body>
 </html>

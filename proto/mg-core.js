@@ -4,7 +4,8 @@
    · 섬 🎡 놀이 공원 입구 양옆에 게임 타워 2채 (isle.js → MG.build · MG.labels)
    · 들어가면 섬은 그대로 멈춰 두고(house.html loop 맨 앞 `if(MG.on) return`) 게임 장면을 따로 그림 → 나오면 섬 그 자리
    · 화면 조작(왼손 조이스틱 · 오른손 화면 끌어 보기 · 버튼) · 키보드/마우스 · 결과 창 · 오늘 🪙 (하루 3판) · 내 기록
-   게임은 MG.reg(k, def) 로 붙음 — mg-arena.js(💦 물총 아레나) · mg-grid.js(🟦 발판 게임) */
+   게임은 MG.reg(k, def) 로 붙음 — mg-arena.js(💦 물총 아레나) · mg-grid.js(🟦 발판 게임)
+   (v753) 게임 파일은 house.html 이 처음부터 받지 않고 이 파일이 들어갈 때 받음 — META · need(k) · 「준비 중」/「다시」 카드 · 섬 뜬 뒤 15초 미리 받기 (아래 reg 옆) */
 const MG=(()=>{
   const GM={}, ORDER=[];
   const S={on:false, k:null, run:null, raf:0, last:0, pr0:1, sun:null, api:null, busy:false};
@@ -12,7 +13,49 @@ const MG=(()=>{
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const nick=()=>{ let n=""; try{ n=(localStorage.getItem("hyeng_nick")||"").trim(); }catch(e){} try{ if(typeof PAD!=="undefined" && PAD.kid && PAD.kid.n) n=PAD.kid.n; }catch(e){} return (n||"나").slice(0,8); };
   const today=()=>{ try{ return dayKey(); }catch(e){ return new Date().toISOString().slice(0,10); } };
-  function reg(k, def){ def.k=k; GM[k]=def; if(ORDER.indexOf(k)<0) ORDER.push(k); }
+  function reg(k, def){ def.k=k; GM[k]=def; if(ORDER.indexOf(k)<0) ORDER.push(k); const m=META[k]; if(m && (m.nm!==def.nm || m.ic!==def.ic)) console.warn("MG META 이름·아이콘이 게임과 달라요", k); }
+
+  /* ── (v753) 0-4 ④ 오락실 게임 파일은 들어갈 때 받기 (mg-*.js 9개 ≈ 640KB 를 섬이 처음부터 받던 것)
+     · 섬은 이름·아이콘 표(META)만 있으면 게임 집·이름표를 그림 (build · labels)
+     · need(k) = 그 게임 파일을 차례로 <script> 로 넣음 · 같은 파일은 한 번만 · 실패면 지워 두어 다음에 다시
+     · lobby(k) = 아직 없으면 「준비 중」 카드 → 다 받으면 로비/메뉴 · 실패면 「못 받았어요 · 🔄 다시 · ◀ 섬으로」 카드 (한국어만)
+     · 미리 받기 = 섬이 뜨고 15초 뒤 한 파일씩 fetch 만 (실행 안 함 → 서비스 워커·HTTP 캐시만 채움) · 데이터 절약·게임 중이면 안 함
+       (사파리 15 에는 requestIdleCallback 이 없어서 setTimeout)
+     · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
+  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-grid"]},
+    card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-draw"]},
+    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-sport"]}};
+  const FILES=["mg-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
+  /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
+  const FOK={"mg-ui":()=>!!window.PUI, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
+  const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
+    if(!lite || /[?&]mglazy=0/.test(q)) return false; if(navigator.webdriver && !/[?&]mglazy=1/.test(q)) return false; return true; })();
+  const LD={};
+  function js(n){ if(LD[n]) return LD[n];
+    const p=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src=n+".js"; s.async=false;
+      const bad=why=>{ try{ s.remove(); }catch(e){} if(LD[n]===p) delete LD[n]; no(new Error("MG "+n+" "+why)); };
+      s.onload=()=>{ const c=FOK[n]; if(c && !c()) bad("안 붙음"); else ok(); }; s.onerror=()=>bad("못 받음");
+      (document.head||document.documentElement).appendChild(s); });
+    LD[n]=p; return p; }
+  function need(k){ if(GM[k]) return Promise.resolve(GM[k]); const m=META[k]; if(!m) return Promise.reject(new Error("MG "+k));
+    return m.f.reduce((p, n)=>p.then(()=>js(n)), Promise.resolve()).then(()=>{ if(!GM[k]) throw new Error("MG "+k+" 안 붙음"); return GM[k]; }); }
+  /* 예전처럼 다 받기 — 차례(async=false)를 지켜 한꺼번에 · 이미 있는 것(쪽 안에 <script> 로 직접 넣은 시험 쪽)은 건너뜀 */
+  function eager(){ FILES.forEach(n=>{ if(FOK[n] && FOK[n]()) LD[n]=Promise.resolve(); else js(n).catch(e=>console.warn(e && e.message)); }); }
+  if(!LAZY){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", eager); else eager(); }
+  /* 미리 받기 — 섬이 처음 뜨고 15초 뒤 · 한 파일씩 · 받기만 */
+  const PF={at:0, go:0, end:0, stop:"", done:[]};
+  const saveData=()=>{ try{ const c=navigator.connection; return !!(c && c.saveData); }catch(e){ return false; } };
+  function prefetch(){ if(PF.go) return; PF.go=Date.now(); let i=0;
+    const next=()=>{ if(saveData()){ PF.stop="saveData"; return; } if(S.on || S.busy){ setTimeout(next, 4000); return; }
+      while(i<FILES.length && LD[FILES[i]]) i++; if(i>=FILES.length){ PF.end=Date.now(); return; } const n=FILES[i++];
+      let p; try{ p=fetch(n+".js", {credentials:"same-origin"}).then(r=>(r && r.ok) ? r.arrayBuffer() : null); }catch(e){ p=Promise.resolve(null); }
+      p.then(b=>{ if(b) PF.done.push(n); }, ()=>{}).then(()=>setTimeout(next, 300)); };
+    next(); }
+  function pfArm(){ if(!LAZY || saveData()) { PF.stop=LAZY?"saveData":"eager"; return; }
+    const look=()=>{ let on=false; try{ on=!!(PL.isle && place===PL.isle && document.body.classList.contains("isleOn")); }catch(e){}
+      if(on){ PF.at=Date.now(); setTimeout(prefetch, 15000); } else setTimeout(look, 1000); };
+    setTimeout(look, 1000); }
+  pfArm();
 
   /* ── 기록 · 오늘 상 (하루 3판까지 🪙) ── */
   const DAY_PAY=3;
@@ -84,6 +127,18 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
 #mgLob .opt button{margin:0;padding:8px 12px;font-size:15px;min-height:42px;background:#f0e4cc}
 #mgLob .opt button.on{background:#5aa7ff;color:#fff;box-shadow:0 3px 0 #2f7fb3}
 #mgLob .bst{font-size:14.5px;color:#7a5f45;background:#f5e8d0;border-radius:12px;padding:8px 10px;margin-top:8px}
+/* (v753) 0-4 ④ 「준비 중」 · 「못 받았어요 — 다시」 카드 (시안 P0b-m1) */
+#mgLob .bx.mgWait{padding:22px 18px 18px}
+#mgLob .mgBig{font-size:28px;margin:14px 0 4px}
+#mgLob .mgDots{display:flex;gap:12px;justify-content:center;margin:16px 0 12px}
+#mgLob .mgDots i{width:14px;height:14px;border-radius:50%;background:#ff8466;display:block;opacity:.2;animation:mgDot 1.2s infinite}
+#mgLob .mgDots i:nth-child(2){animation-delay:.2s} #mgLob .mgDots i:nth-child(3){animation-delay:.4s}
+@keyframes mgDot{0%,70%,100%{opacity:.2} 25%{opacity:1}}
+#mgLob .mgIco{font-size:58px;line-height:1.1;margin-top:8px}
+#mgLob .sub2{color:#9a7e63;font-size:16px;line-height:1.45;margin-top:2px}
+#mgLob .mgRow{display:flex;flex-direction:column;align-items:center;margin-top:8px}
+#mgLob .mgRow button.go{min-width:210px;min-height:58px;font-size:22px}
+#mgLob .mgRow button.no{font-size:16px;padding:8px 18px;margin-top:14px}
 `; document.head.appendChild(st); }
 
   /* ── 입력: 조이스틱(왼쪽 아무 곳) · 화면 끌기(오른쪽) · 버튼 · 키보드 · 마우스(잠금) ── */
@@ -192,8 +247,25 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     if(def.menu) el.querySelector(".mn").onclick=()=>{ el.classList.remove("on"); restart(k, {}); };
     return got; }
 
+  /* ── (v753) 0-4 ④ 게임 파일 받는 동안 「준비 중」 카드 · 실패면 「다시」 카드 (#mgLob 같은 틀 · 시안 P0b-m1) ── */
+  let waitK="", waitT=0;
+  function lobEl(){ css(); let el=$$("mgLob"); if(!el){ el=document.createElement("div"); el.id="mgLob"; document.body.appendChild(el); } return el; }
+  function waitHide(){ const el=$$("mgLob"); if(el && el.classList.contains("mgW")){ el.classList.remove("on", "mgW"); el.onclick=null; delete el.dataset.st; } }
+  function waitEnd(){ waitK=""; clearTimeout(waitT); waitHide(); }
+  function waitCard(k, fail){ const m=META[k], el=lobEl(), top='<h3>'+m.ic+' '+m.nm+'</h3>';
+    el.innerHTML=fail ? '<div class="bx mgWait">'+top+'<div class="mgIco">📶</div><div class="mgBig" style="margin-top:6px">게임을 못 받았어요</div><div class="sub2">인터넷이 약해요 · 조금 뒤에 다시 눌러 봐요</div><div class="mgRow"><button class="go">🔄 다시</button><button class="no">◀ 섬으로</button></div></div>'
+      : '<div class="bx mgWait">'+top+'<div class="mgBig">게임 준비 중…</div><div class="mgDots"><i></i><i></i><i></i></div><div class="sub2">처음 한 번만 받아요</div></div>';
+    el.classList.add("on", "mgW"); el.dataset.st=fail?"fail":"load";
+    el.onclick=e=>{ if(e.target===el && !fail) waitEnd(); };   /* 받는 중 = 바깥(어두운 곳)을 누르면 그만 (받던 것은 끝까지 받아 둠) */
+    if(fail){ el.querySelector(".go").onclick=()=>wait(k); el.querySelector(".no").onclick=()=>waitEnd(); } }
+  function wait(k){ waitK=k; clearTimeout(waitT); waitCard(k, false);
+    waitT=setTimeout(()=>{ if(waitK===k) waitCard(k, true); }, 25000);   /* 아주 느린 와이파이 — 25초면 「다시」 카드 (그 뒤에 다 받으면 그대로 로비) */
+    need(k).then(()=>{ if(waitK===k) lobby(k); }, e=>{ console.warn(e && e.message); if(waitK===k){ clearTimeout(waitT); waitCard(k, true); } }); }
+
   /* ── 입구 안내 창 (게임 고르기 전) ── */
-  function lobby(k){ const def=GM[k]; if(!def) return; if(def.menu){ enter(k, {}); return; }   /* (v599) 자기 메뉴 화면이 있는 게임은 바로 */ css(); let el=$$("mgLob"); if(!el){ el=document.createElement("div"); el.id="mgLob"; document.body.appendChild(el); }
+  function lobby(k){ const def=GM[k]; if(!def){ if(META[k] && !S.on) wait(k); return; }   /* (v753) 아직 안 받은 게임 = 받고 나서 */
+    if(def.menu){ const w=waitK===k, ok=enter(k, {}); if(w && ok){ waitK=""; clearTimeout(waitT); setTimeout(()=>{ if(!waitK) waitHide(); }, 260); } else waitEnd(); return; }   /* (v599) 자기 메뉴 화면이 있는 게임은 바로 · (v753) 「준비 중」 카드는 화면이 어두워진 뒤 닫음 */
+    waitEnd(); const el=lobEl();
     const r=rec(), b=r.b[k]||{}, t=r.t[k]||{}, opt={}; (def.opts||[]).forEach(o=>{ let v=null; try{ v=(store("hyeng_proto_mgopt")||{})[k+"."+o.k]; }catch(e){} opt[o.k]=v!=null?v:o.d; });
     const draw=()=>{ const left=payLeft(k);
       el.innerHTML='<div class="bx"><h3>'+def.ic+' '+def.nm+'</h3><div class="sub">'+def.tag+'</div><div class="hero" style="background:'+def.bg+'">'+def.big+'</div><ul>'+def.how.map(h=>'<li><b>'+h[0]+'</b>'+h[1]+'</li>').join("")+'</ul>'+
@@ -218,7 +290,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     { const SPm=ctx.MAP && ctx.MAP.spots; if(SPm && SPm.mgArena){ GATES[0].at=SPm.mgArena; GATES[1].at=SPm.mgGrid; GATES[0].face=GATES[1].face=Math.PI; } GATES.forEach(g=>{ if(g.sp) g.at=(SPm && SPm[g.sp]) || null; }); }   /* (v607~) 새 섬 5판 = 🎡 놀이 섬 */
     const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
     const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CY=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||20), SP=(r)=>new THREE.SphereGeometry(r,18,12);
-    GATES.forEach(g=>{ if(!g.at || !GM[g.k]) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.ry=(o.ry||0)+f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
+    GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.ry=(o.ry||0)+f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
       busy.push([gx,gz,4.2]); cols.push([X,Z,2.3]);
       ctx.disc && ctx.disc(gx,gz,3.3,g.k==="arena"?0xbfe6ff:g.k==="draw"?0xffe2c4:g.k==="fruit"?0xd8f5c8:g.k==="c4"?0xcfdcff:g.k==="bowl"?0xe3d6ff:0xd6d0ff,1);
       if(g.k==="card"){   /* (v633) 🃏 카드 카페 — 크림색 집 · 4색 줄무늬 차양 · 지붕 위 부채꼴 카드 4장(빛남) · 창문 · 문 · 입간판 */
@@ -299,7 +371,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   function walkNear(p, then){ try{ const x=Math.floor(p[0]), z=Math.floor(p[2]); let best=null; for(let r=2;r<6 && !best;r++) for(let dx=-r;dx<=r && !best;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!ISLE.blocked(x+dx,z+dz)){ best=[x+dx,z+dz]; break; } }
       const hp=hero.g.position; if(Math.hypot(hp.x-p[0],hp.z-p[2])<4.2 || !best){ then(); return; } walkTo(best[0],best[1],then); }catch(e){ then(); } }
   /* (v749) 이름표 = 문 앞(지붕 높이) · 가까움은 문에서 잼 — 아레나 문 앞이 볼링장 한가운데보다 가까워서 「🎳 볼링」 단추가 뜨던 것 (게임 집끼리 붙어 있음) */
-  function labels(L){ GATES.forEach(g=>{ const p=SPOT[g.k], d=GM[g.k]; if(!p || !d) return; const D=DOOR[g.k], q=D ? [D[0], p[1], D[1]] : p; L.push({k:"mg_"+g.k, ic:d.ic, t:d.nm, p:q, r:D?3.2:4.4, act:()=>walkNear(q, ()=>lobby(g.k))}); }); }
+  function labels(L){ GATES.forEach(g=>{ const p=SPOT[g.k], d=GM[g.k] || META[g.k]; if(!p || !d) return;   /* (v753) 안 받은 게임도 이름표 (META) */ const D=DOOR[g.k], q=D ? [D[0], p[1], D[1]] : p; L.push({k:"mg_"+g.k, ic:d.ic, t:d.nm, p:q, r:D?3.2:4.4, act:()=>walkNear(q, ()=>lobby(g.k))}); }); }
 
   /* ══ (v598) 👫 같이 하기 방 — 방 목록 · 대기방 · 방장 시작 → 10초 · 위치 보내기 · 사건(맞음·잡음) 주고받기 ══
      /hy/day/<pre><날>/<방>/{h:{c 방장, n, st, seed, hb, …}, p:{<코드>:상태}, e:{<코드>:{<id>:사건}}, fd:{<id>:소식}, b: 봇(방장)} — 서버 규칙 /hy/day/$d/$k 그대로 */
@@ -451,6 +523,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;
