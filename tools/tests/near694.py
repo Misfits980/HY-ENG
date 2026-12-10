@@ -20,7 +20,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
         await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k));
-            localStorage.setItem('hyeng_proto_code', JSON.stringify('QN694')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_dev','dQN694'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQN694', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }""")
+            localStorage.setItem('hyeng_proto_code', JSON.stringify('QN694')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','dQN694'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQN694', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }""")
         await pg.reload(); await pg.wait_for_timeout(2000)
         await pg.evaluate("()=>ISLE.enter()")
         for _ in range(200):

@@ -74,7 +74,7 @@ async def main():
         ok(r=='{"h":{"n":"a","st":5},"p":{"B":{"x":2}},"b":[[1,2],[5,6]],"e":{"ME":{"q1":{"k":"hit"}}}}', f"② 계속 받기 맞춤 (put · patch · 지움 · 배열) {r}")
         await cT.close()
         # ── ③ 계속 받기 없음(503) → 예전 받기 · 겹침 없음
-        cA,A=await boot("루아","AAAA2",False); cB,B=await boot("민수","BBBB3",False)
+        cA,A=await boot("포포","AAAA2",False); cB,B=await boot("민수","BBBB3",False)
         async def coop(A,B):
             await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
             await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1500)
@@ -97,7 +97,7 @@ async def main():
         for x in (A,B): await x.evaluate("()=>MG.exit()")
         await cA.close(); await cB.close()
         # ── ④ 가짜 계속 받기 → GET 없이 같이 놀기 · 친구가 따라옴
-        cA,A=await boot("루아","AAAA5",True); cB,B=await boot("민수","BBBB6",True)
+        cA,A=await boot("포포","AAAA5",True); cB,B=await boot("민수","BBBB6",True)
         for k in CNT: CNT[k]=0
         st=await coop(A,B)
         g0=CNT["get"]
@@ -115,7 +115,7 @@ async def main():
         r=await A.evaluate("()=>window.__fesN")
         await cA.close(); await cB.close()
         # ── ⑤ 얼굴 사진
-        cC,C=await boot("루아","CCCC7",False)
+        cC,C=await boot("포포","CCCC7",False)
         await C.evaluate("()=>MG.enter('c4',{go:'normal'})"); await C.wait_for_timeout(2500)
         for _ in range(40):   # (v741) 봇이 먼저면 「생각 중」 표정이 바뀌어 다시 그림(정상) → 내 차례 · 떨어지는 알 없을 때부터 잼 (v740 도 3번 중 2번 실패하던 흔들림)
             if await C.evaluate("()=>{ const R=MG.run; return !!(R && R.turn===R.me && !R.falling && !R.over); }"): break

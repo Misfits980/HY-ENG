@@ -32,7 +32,7 @@ async def main():
             await ctx.add_init_script("Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>%d}); %s" % (cores, "Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});" if touch else ""))
             pg=await ctx.new_page(); pg.set_default_timeout(150000); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html"+q); await pg.wait_for_timeout(300)
-            await pg.evaluate("()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify('QA714')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+            await pg.evaluate("()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify('QA714')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
             await pg.reload(); await pg.wait_for_timeout(2200); return pg, ctx
         async def isle(pg):
             await pg.evaluate("()=>ISLE.enter()")

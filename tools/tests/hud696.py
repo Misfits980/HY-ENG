@@ -14,7 +14,7 @@ from fakefb import fake
 from playwright.async_api import async_playwright
 
 SETUP="""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); const dn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
-  localStorage.setItem('hyeng_proto_code', JSON.stringify('QH696')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_dev','dQH696'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQH696', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
+  localStorage.setItem('hyeng_proto_code', JSON.stringify('QH696')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','dQH696'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQH696', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
   localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:4,tot:6,hs:4,hb:4,last:dn}, sd:{fox:dn, cow:dn-5}, srs:{fox:[1,dn+1], cow:[3,dn+3]}})); }"""
 OVL="""()=>{ const ids=['ihMe','ihMenu','ihRes','ihQ','ihChat','ihAct','ijump','ijoy'], R={}; ids.forEach(id=>{ const e=document.getElementById(id); if(!e || !e.getClientRects().length || getComputedStyle(e).display==='none') return; R[id]=e.getBoundingClientRect(); });
   const out=[], off=[]; const K=Object.keys(R); for(let i=0;i<K.length;i++){ const a=R[K[i]]; if(a.left<-1 || a.top<-1 || a.right>innerWidth+1 || a.bottom>innerHeight+1) off.push(K[i]); for(let j=i+1;j<K.length;j++){ const b=R[K[j]]; const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left), oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top); if(ox>2 && oy>2) out.push(K[i]+'×'+K[j]); } }

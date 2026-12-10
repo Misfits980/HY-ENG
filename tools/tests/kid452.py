@@ -22,7 +22,7 @@ async def main():
         r = await E("()=>[MiniG.ACT.concat(MiniG.ENG).map(k=>MiniG.em(k)), MiniG.bg('stack'), MiniG.bg('fruit'), MiniG.bg('stop')]")
         ok(r[0][2:] == ["tug","light","paint","stop","num","fruit","stack","jump","ox","memory","fish"] and r[1:] == ["jump","fruit","party"], f"엠블럼 = 게임마다 전용 · 배경 🧱→점프 · ⏱→party {r}")
         OPEN = """([k,sk])=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c;
-            const P=[{n:'루아',ch:0},{n:'주호',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
+            const P=[{n:'포포',ch:0},{n:'주호',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]}));
             MG.open({title:MiniG.L[k][0], sub:MiniG.L[k][1], P, ctx:x, kind:k, sec:20, sk}, sc=>0); }"""
         WANT = {"tug": ".mgTugR img[src$='tg_rocket.webp']", "light": ".mgLtL.img img[src$='lt_g.webp']", "fruit": ".mgBk img[src$='fr_basket.webp']",
                 "jump": ".mgJpC img[src$='jp_jump.webp']", "stop": ".mgSwT.img", "fish": ".mgSea", "num": ".mgNu button", "stack": ".mgStB.base", "paint": ".mgPt i"}

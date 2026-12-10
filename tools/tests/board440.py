@@ -38,7 +38,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-        NM = "루아 주호 라언 수아 단우 경훈 서원 지후".split()
+        NM = "포포 주호 라언 수아 단우 경훈 서원 지후".split()
         if not TVONLY:
           # ① 관리자에만
           c0 = await br.new_context(viewport={"width": 1180, "height": 820}); await c0.add_init_script("window.HY_FB_LOCAL=true;")
@@ -115,7 +115,7 @@ async def main():
         if not TVONLY:
           # ④ 고친 것 확인
           pg = await br.new_page(viewport={"width": 1180, "height": 820}); pg.on("pageerror", lambda e: errs.append(str(e))); await boot(pg)
-          await pg.evaluate("()=>Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'루아',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
+          await pg.evaluate("()=>Board.begin({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:0, rounds:3, star:12, P:[{n:'포포',id:'',ch:0},{n:'주호',id:'',ch:3}]})")
           for _ in range(40):
               if await pg.evaluate("()=>!!document.querySelector('[data-bd=roll]')"): break
               await pg.wait_for_timeout(250)

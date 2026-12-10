@@ -176,9 +176,9 @@ async def main():
         r = await E("()=>[document.getElementById('twUI').classList.contains('on'), document.body.classList.contains('twOn'), HOUSE.camera.fov, getComputedStyle(document.querySelector('.bar.bot')).display]")
         ok(r == [False, False, 30, "flex"], f"화면·카메라 원래대로 {r}")
         # 친구 기록 (publish 에 tw)
-        r = await E("""()=>{ const d=HOUSE.dayKey(); const s=HOUSE.SOC(); s.cls={AAAAA:{n:'루아', tw:{d, e:41.2}}, BBBBB:{n:'주호', tw:{d:'2000-01-01', e:10}}}; s.who={CCCCC:{n:'라언', tw:{d, e:80, h:120.5}}};
+        r = await E("""()=>{ const d=HOUSE.dayKey(); const s=HOUSE.SOC(); s.cls={AAAAA:{n:'포포', tw:{d, e:41.2}}, BBBBB:{n:'주호', tw:{d:'2000-01-01', e:10}}}; s.who={CCCCC:{n:'라언', tw:{d, e:80, h:120.5}}};
             HOUSE.towerAsk(); return document.getElementById('twBd').innerText; }""")
-        ok("루아" in r and "라언" in r and "주호" not in r and "🥇" in r and "0:41.2" in r, f"🏆 오늘 친구 기록 (오늘 것만 · 빠른 순) {r!r}")
+        ok("포포" in r and "라언" in r and "주호" not in r and "🥇" in r and "0:41.2" in r, f"🏆 오늘 친구 기록 (오늘 것만 · 빠른 순) {r!r}")
         await pg.screenshot(path=OUT + "tower422_board.png")
         await E("()=>document.getElementById('infoOk').click()")
         # ⑤ 감정 표현

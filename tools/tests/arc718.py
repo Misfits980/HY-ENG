@@ -30,7 +30,7 @@ async def main():
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
         # ① 그림 맞히기 — 혼자(자판) · 친구 줄이 두 줄일 때도 확인 단추가 화면 안
         for vp in ({"width":768,"height":900}, {"width":810,"height":1010}, {"width":390,"height":700}):
-            ctx,pg,errs=await boot(br,"루아","DW718A", vp=vp, isle=False)
+            ctx,pg,errs=await boot(br,"포포","DW718A", vp=vp, isle=False)
             await enter(pg, "draw")
             await pg.evaluate("()=>MG.run.menuGo('solo')"); await pg.wait_for_timeout(300)
             if vp["width"] >= 700: await pg.evaluate("""()=>{ const P=document.querySelector('#mgUI .dwPl'); if(P){ P.style.display='flex'; P.innerHTML=Array.from({length:7},(x,i)=>'<span style="display:inline-block;width:150px;height:34px;background:#fff;border-radius:99px">친구'+i+'</span>').join('')+'<div style="width:100%;height:52px"></div>'; } }""")
@@ -42,7 +42,7 @@ async def main():
             ok(not errs, f"① 오류 없음 {errs[:3]}")
             await ctx.close()
         # ② 과일 합치기 — 랭킹 탭마다 줄 수가 달라도 판 크기 그대로
-        ctx,pg,errs=await boot(br,"루아","FR718A", vp={"width":768,"height":954}, isle=False)
+        ctx,pg,errs=await boot(br,"포포","FR718A", vp={"width":768,"height":954}, isle=False)
         await pg.evaluate("""async ()=>{ const now=srvNow(), d=new Date(now+9*3600e3); const y=d.getUTCFullYear(), m=d.getUTCMonth()+1;
             const t=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate())), dn=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const y1=new Date(Date.UTC(t.getUTCFullYear(),0,4)); const wk=1+Math.round(((t-y1)/864e5-3+((y1.getUTCDay()+6)%7))/7);
             const K={W:"frW"+t.getUTCFullYear()+String(wk).padStart(2,"0"), M:"frM"+y+String(m).padStart(2,"0"), A:"frA"};
@@ -65,7 +65,7 @@ async def main():
         ok(not errs, f"② 오류 없음 {errs[:3]}")
         await ctx.close()
         # ③ 컬러팡 같이 — 방장 A 가 끝 소식을 못 보내고 바로 나감 · C 는 늦게 따라옴
-        cA,A_,eA=await boot(br,"루아","CO718A", isle=False); cB,B_,eB=await boot(br,"민수","CO718B", isle=False); cC,C_,eC=await boot(br,"지우","CO718C", isle=False)
+        cA,A_,eA=await boot(br,"포포","CO718A", isle=False); cB,B_,eB=await boot(br,"민수","CO718B", isle=False); cC,C_,eC=await boot(br,"지우","CO718C", isle=False)
         P3=[A_,B_,C_]
         for x in P3: await enter(x, "card")
         async def steps(L, n=6, dt=.1):

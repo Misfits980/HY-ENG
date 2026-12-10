@@ -60,7 +60,7 @@ async def main():
         # ③ 마을 (진짜 3D)
         os.environ["HY_REAL3D"]="1"
         br3=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx2,hp,he=await hboot(br3,"루아","NM721A"); errs+=he
+        ctx2,hp,he=await hboot(br3,"포포","NM721A"); errs+=he
         await hp.evaluate("()=>{ window.HY_NETMON=1; }")
         r1=await hp.evaluate("()=>HY_NETTAG()")
         await hp.evaluate("()=>MG.enter('card',{})")

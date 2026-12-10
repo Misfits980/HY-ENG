@@ -14,7 +14,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-        cA, A, eA = await boot(br, "루아", "BC731A", isle=False); cB, B, eB = await boot(br, "별사탕", "BC731B", isle=False)
+        cA, A, eA = await boot(br, "포포", "BC731A", isle=False); cB, B, eB = await boot(br, "별사탕", "BC731B", isle=False)
         P2 = [A, B]
         for x in P2: await x.evaluate(ENTER)
         await A.wait_for_timeout(500)
@@ -46,9 +46,9 @@ async def main():
             await steps(2)
             r = [await x.evaluate("()=>{ const R=MG.run; return [R.CO, R.lanes.map(L=>L.on), R.lanes[1].nm, R.bw.ph]; }") for x in P2]
             if all(q[0] for q in r): break
-        ok(all(q[0] and q[1] == [True, True, False] and q[3] == "aim" for q in r) and r[0][2] == "별사탕" and r[1][2] == "루아", f"③ 같이 시작: 왼쪽 레인 = 친구 이름 · 오른쪽 빈 레인 {r}")
+        ok(all(q[0] and q[1] == [True, True, False] and q[3] == "aim" for q in r) and r[0][2] == "별사탕" and r[1][2] == "포포", f"③ 같이 시작: 왼쪽 레인 = 친구 이름 · 오른쪽 빈 레인 {r}")
         r = [await x.evaluate("()=>{ const sc=document.querySelector('#mgUI .spSc'); return [[...sc.querySelectorAll('.rw .nm')].map(e=>e.lastChild.textContent).join(','), !!(MG.run.lanes[1].P && MG.run.lanes[1].P.g.visible)]; }") for x in P2]
-        ok(r[0] == ["루아,별사탕", True] and r[1] == ["별사탕,루아", True], f"③ 점수판 두 줄 · 친구 캐릭터 {r}")
+        ok(r[0] == ["포포,별사탕", True] and r[1] == ["별사탕,포포", True], f"③ 점수판 두 줄 · 친구 캐릭터 {r}")
         # A 가 한 번 굴림 → B 화면 옆 레인에서도 굴러감
         await A.evaluate("()=>MG.run.throwBall(.1, 0, 11)")
         seen = False
@@ -68,7 +68,7 @@ async def main():
         ok(all(done), f"⑤ 둘 다 끝 · 결과 ({it}걸음) {done}")
         r = [await x.evaluate("()=>{ const R=MG.run; return [R.bw.rolls.slice(), R.lanes[1].rolls.slice(), (document.querySelector('#mgUI .puR')||{}).textContent||'']; }") for x in P2]
         ok(r[0][0] == r[1][1] and r[1][0] == r[0][1], f"⑤ 점수가 두 화면에서 같음 A:{r[0][0]} = B가 본 A:{r[1][1]} · B:{r[1][0]} = A가 본 B:{r[0][1]}")
-        ok("별사탕" in r[0][2] and "루아" in r[1][2] and "친구랑" in r[0][2], f"⑤ 결과에 친구 이름 · 👫 {r[0][2][:70]} | {r[1][2][:70]}")
+        ok("별사탕" in r[0][2] and "포포" in r[1][2] and "친구랑" in r[0][2], f"⑤ 결과에 친구 이름 · 👫 {r[0][2][:70]} | {r[1][2][:70]}")
         await A.evaluate("()=>MG.run.fast=false"); await A.wait_for_timeout(1200); await A.screenshot(path=OUT + "bowlco731_end.png")
         # ⑥ 「한 판 더」 = 다시 방 고르기 → 둘이 다시 시작 → 친구가 나가면 그 레인은 「나갔어요」 · 나는 끝까지
         for x in P2: await x.evaluate("()=>{ MG.run.fast=false; const b=[...document.querySelectorAll('#mgUI .puR button')].find(b=>b.textContent.includes('한 판')); b && b.click(); }")

@@ -22,7 +22,7 @@ async def open_cp(br, ua=None, code="CP740A"):
     ctx = await br.new_context(**o); pg = await ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: (m.type in ("error", "warning")) and ("CP" in m.text) and errs.append(m.text[:200]))
     await pg.route("**/*", fake); await pg.goto(ORIGIN + "proto/house.html?isle=1"); await pg.wait_for_timeout(300)
-    await pg.evaluate("(c)=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }", code)
+    await pg.evaluate("(c)=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }", code)
     await pg.reload(); await pg.wait_for_timeout(2600)
     for t in range(3):
         await pg.evaluate("()=>{ if(!MG.on) MG.enter('card',{}); }")

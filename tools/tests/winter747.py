@@ -12,7 +12,7 @@ bad = []; errs = []
 def ok(c, m):
     print(("OK  " if c else "BAD ") + m, flush=True)
     if not c: bad.append(m)
-SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAWN1')); localStorage.setItem('hyeng_nick', '루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }"""
+SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAWN1')); localStorage.setItem('hyeng_nick', '포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }"""
 STATE = """()=>{ const G=ISLE.G; let snowM=0, road=0, water=0, grassVis=0, grassN=0, iceVis=0, iceN=0, fld=0; const seen=new Set();
   G.traverse(o=>{ if(o.userData.grassT){ grassN++; if(o.visible) grassVis++; } if(o.userData.ice){ iceN++; if(o.visible) iceVis++; }
     if(!o.isMesh) return; [].concat(o.material).forEach(m=>{ if(!m || seen.has(m)) return; seen.add(m); if(m.userData.snow){ snowM++; if(m.polygonOffset) road++; if(m.userData.noSnow) water++; } }); });

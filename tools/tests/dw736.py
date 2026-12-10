@@ -26,7 +26,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","DW736A", vp={"width":390,"height":844}, isle=False)
+        ctx,pg,errs=await boot(br,"포포","DW736A", vp={"width":390,"height":844}, isle=False)
         await menu(pg)
         await pg.evaluate("()=>{ MG.run.menuGo('sketch'); }"); await pg.wait_for_timeout(400)
         await pg.evaluate("()=>MG.run.pick(0)"); await pg.wait_for_timeout(300)

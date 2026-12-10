@@ -14,7 +14,7 @@ bad = []; errs = []
 def ok(c, m):
     print(("OK  " if c else "BAD ") + m, flush=True)
     if not c: bad.append(m)
-SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
+SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
 async def idle(pg):
     """던진 낚시를 끝내고 다시 「가만히」"""
     await pg.evaluate("()=>{ try{ if(F.st!=='idle') endFish('', true); }catch(e){} }"); await pg.wait_for_timeout(600)

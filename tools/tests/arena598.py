@@ -31,7 +31,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        cA,A,eA=await boot(br,"루아","AAAA2"); cB,B,eB=await boot(br,"민수","BBBB3"); cC,C,eC=await boot(br,"지우","CCCC4")
+        cA,A,eA=await boot(br,"포포","AAAA2"); cB,B,eB=await boot(br,"민수","BBBB3"); cC,C,eC=await boot(br,"지우","CCCC4")
         P3=[A,B,C]
         r=await A.evaluate("()=>[MG.run.ACT.length, !!document.querySelector('#mgUI .mgRoomP [data-mk]')]")
         ok(r==[1,True], f"① 같이 하기 = 처음엔 방 목록(봇 없음) {r}")
@@ -42,7 +42,7 @@ async def main():
                 await steps([x], 2, .8)
                 r=await x.evaluate("()=>[...document.querySelectorAll('#mgUI .mgRoomP [data-j]')].map(b=>b.textContent)")
                 if r: break
-            ok(len(r)==1 and "루아" in r[0], f"① 방 목록에 「루아의 방」 {r}")
+            ok(len(r)==1 and "포포" in r[0], f"① 방 목록에 「포포의 방」 {r}")
             await x.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-j]').click()"); await x.wait_for_timeout(600)
         await steps(P3, 8)
         r=[await x.evaluate("()=>[MG.run.NETR.phase, document.querySelectorAll('#mgUI .mgRoomP .pl span:not(.bt)').length, !!document.querySelector('#mgUI .mgRoomP [data-st]')]") for x in P3]
@@ -96,7 +96,7 @@ async def main():
         await steps(P3, 12, .05)
         await A.wait_for_timeout(1800); await steps(P3, 4, .05); await A.wait_for_timeout(600)
         r=[await x.evaluate("()=>{ const el=document.querySelector('#mgUI .puR'); return [!!el, el ? el.querySelector('.puRank div').textContent+' '+el.querySelector('.sub').textContent : '']; }") for x in P3]
-        ok(all(z[0] for z in r) and all("루아" in z[1] for z in r), f"④ 뿅망치로 잡음 → 세 화면 모두 결과 · 우승 루아 {r}")
+        ok(all(z[0] for z in r) and all("포포" in z[1] for z in r), f"④ 뿅망치로 잡음 → 세 화면 모두 결과 · 우승 포포 {r}")
         await C.screenshot(path=OUT+"arena598_result.png")
         allerr=eA+eB+eC
         await br.close()

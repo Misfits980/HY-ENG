@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch()
         ctx = await br.new_context(viewport={"width": 1024, "height": 768}, service_workers="block")
-        await ctx.add_init_script("window.HY_FB_LOCAL=true; window.HY_NOHOW=true; try{ if(!localStorage.getItem('hyeng_t0')){ localStorage.clear(); localStorage.setItem('hyeng_t0','1'); localStorage.setItem('hyeng_nick','루아'); } }catch(e){}")
+        await ctx.add_init_script("window.HY_FB_LOCAL=true; window.HY_NOHOW=true; try{ if(!localStorage.getItem('hyeng_t0')){ localStorage.clear(); localStorage.setItem('hyeng_t0','1'); localStorage.setItem('hyeng_nick','포포'); } }catch(e){}")
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await boot(pg); E = pg.evaluate
         async def until(js, n=60):
@@ -26,8 +26,8 @@ async def main():
                 if await E(js): return True
                 await pg.wait_for_timeout(200)
             return False
-        await E("()=>FB.set('/hy/roster',{t:{a1:{n:'유치부',e:'🧸'}}, k:{k1:{n:'루아',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
-        ok(await E("()=>(Kid.me()||{}).id") == "k1", "이 기기 = 루아")
+        await E("()=>FB.set('/hy/roster',{t:{a1:{n:'유치부',e:'🧸'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        ok(await E("()=>(Kid.me()||{}).id") == "k1", "이 기기 = 포포")
         ok(await E("()=>{ const c=document.querySelector('#selRule [data-v=join]'); return !!c && !document.querySelector('#selRule [data-v=board]') && /수업 게임/.test(c.textContent); }"), "(v441) 보드 카드 자리 = 🎮 수업 게임")
         # (v430) 새 3D 아이콘 그림 — 카드·상점·명단에 그림으로
         r = await E("()=>Promise.all(['blue','red','duel','event','shop','star','start','trap','mush','lock','swap','mag','coins','dice','trophy','gift'].flatMap(n=>['k','e'].map(s=>fetch('assets/board/'+s+'/'+n+'.webp').then(x=>x.ok)))).then(a=>a.every(Boolean))")
@@ -44,11 +44,11 @@ async def main():
         await E("()=>{ Board._seats[2]={n:'손님', id:'', ch:4}; Board.seats(); document.querySelector('[data-sk=k]').click(); document.getElementById('bdRnd').value='10'; }")
         await E("()=>document.querySelector('[data-bd=go]').click()")
         r = await E("""()=>{ const o=Board.o, c={}; o.T.forEach(k=>c[k]=(c[k]||0)+1); return [o.cfg.sk, o.R, o.N, c, o.P.map(p=>[p.n,p.coin,p.star]), o.T[o.star]]; }""")
-        ok(r[0] == "k" and r[1] == 10 and r[2] == 29 and r[4] == [["루아", 10, 0], ["주호", 10, 0], ["손님", 10, 0]] and r[5] == "blue", f"🧸 판 · 10 라운드 · 29칸(새 그림) · 모두 🪙10 · ⭐ 는 파란 칸 위 {r}")
+        ok(r[0] == "k" and r[1] == 10 and r[2] == 29 and r[4] == [["포포", 10, 0], ["주호", 10, 0], ["손님", 10, 0]] and r[5] == "blue", f"🧸 판 · 10 라운드 · 29칸(새 그림) · 모두 🪙10 · ⭐ 는 파란 칸 위 {r}")
         ok(r[3] == {"start": 1, "shop": 2, "duel": 3, "event": 4, "red": 6, "blue": 13}, f"칸: 🚩1 🏪2 ⚔️3 ❓4 🔴6 🔵13 {r[3]}")
         ok(await E("()=>{ const T=Board.o.T; return T.every((k,i)=>k==='blue'||k==='start'||k==='shop'|| (T[(i+1)%T.length]!==k)); }"), "같은 특별 칸이 붙어 있지 않음")
         # ② 차례 → 🎲 → 🔵 +3
-        ok(await until("()=>!!document.querySelector('[data-bd=roll]')"), "루아 차례 · 🎲 굴리기")
+        ok(await until("()=>!!document.querySelector('[data-bd=roll]')"), "포포 차례 · 🎲 굴리기")
         await E("()=>{ const o=Board.o; o.T[1]='blue'; o.T[2]='blue'; o.T[3]='blue'; o.star=20; o.force=3; document.querySelector('[data-bd=roll]').click(); }")
         ok(await until("()=>Board.o.cur===1"), "3칸 가고 다음 친구")
         r = await E("()=>[Board.o.P[0].pos, Board.o.P[0].coin]")
@@ -106,7 +106,7 @@ async def main():
         r = await E("()=>[document.querySelectorAll('#bdMG .mgZ').length, document.querySelector('#bdMG .z0').classList.contains('flip'), document.querySelector('#bdMG .z1').classList.contains('flip'), [...document.querySelectorAll('#mgO0 button')].map(b=>b.textContent).sort().join()==[...document.querySelectorAll('#mgO1 button')].map(b=>b.textContent).sort().join()]")
         ok(r == [2, True, False, True], f"2명 = 위아래 반 · 위쪽은 거꾸로 · 같은 문제 {r}")
         await pg.screenshot(path=OUT + "board424_duel.png")
-        # 주호가 한 번 틀림 → 잠김 → 루아가 맞힘
+        # 주호가 한 번 틀림 → 잠김 → 포포가 맞힘
         r = await E("()=>{ const q=MG.o.q, a=q.ans!=null?q.ans:q.opts.findIndex((x,i)=>MG.right(q,i)), w=(a+1)%q.opts.length; MG.tap(1,w); const lk=!!MG.o.lock[1]; MG.tap(1,a); const after=MG.o.sc[1]; MG.tap(0,a); return [lk, after, MG.o.sc[0]]; }")
         ok(r == [True, 0, 1], f"틀리면 그 문제는 잠김 · 먼저 맞힌 사람 1점 {r}")
         await until("()=>MG.o && MG.o.qi===2 && MG.o.won==null", 30)
@@ -114,7 +114,7 @@ async def main():
         ok(await until("()=>!document.getElementById('bdMG')", 40), "2점 먼저 = 결투 끝")
         await pg.wait_for_timeout(300)
         r = await E("()=>[Board.o.P[0].coin, Board.o.P[1].coin, Board.o.P[0].dw]")
-        ok(r == [15, 5, 1], f"⚔️ 이긴 루아가 🪙5 가져옴 {r}")
+        ok(r == [15, 5, 1], f"⚔️ 이긴 포포가 🪙5 가져옴 {r}")
         # 🎮 라운드 끝 = 미니게임 (모두) → 🪙 10·5·2
         await until("()=>Board.o.cur===1", 30)
         await E("""()=>{ %s o.P.forEach(p=>p.coin=0); o.mgOnly='buzz'; o.cur=2; B.endTurn(); }""" % (S,))
@@ -122,7 +122,7 @@ async def main():
         r = await E("()=>[document.querySelectorAll('#bdMG .mgZ').length, [...document.querySelectorAll('#bdMG .mgZ')].map(z=>z.classList.contains('flip')), MG.o.cfg.n]")
         ok(r == [3, [True, True, False], 5], f"3명 = 위 두 자리(거꾸로) + 아래 · 5문제 {r}")
         await pg.screenshot(path=OUT + "board424_mg.png")
-        # 손님 2 · 주호 1 · 루아 0 — 나머지는 아무도 못 맞힘
+        # 손님 2 · 주호 1 · 포포 0 — 나머지는 아무도 못 맞힘
         for who in [2, 2, 1, -1, -1]:
             await until("()=>MG.o && MG.o.q && MG.o.won==null", 40)
             if who >= 0:
@@ -147,9 +147,9 @@ async def main():
             await E("()=>{ const q=MG.o.q, a=q.ans!=null?q.ans:q.opts.findIndex((x,i)=>MG.right(q,i)); MG.o.P.forEach(p=>MG.tap(p.i,(a+1)%q.opts.length)); }")
         ok(await until("()=>!!document.querySelector('.bdEnd')", 160), "마지막 미니게임 → 🎁 보너스 별 → 🏆")
         r = await E("()=>[Board.o.P.map(p=>p.star), document.querySelector('.bdEnd').innerText]")
-        ok(r[0] == [3, 3, 2], f"🧠 정답왕 루아 · ⚔️ 결투왕 주호 · 🪙 부자 손님 = 별 +1씩 {r[0]}")
+        ok(r[0] == [3, 3, 2], f"🧠 정답왕 포포 · ⚔️ 결투왕 주호 · 🪙 부자 손님 = 별 +1씩 {r[0]}")
         txt = r[1]
-        ok("주호 우승" in txt, f"별 같으면 🪙 많은 사람이 우승 (주호 ⭐3 🪙9 > 루아 ⭐3 🪙4) {txt[:60]!r}")
+        ok("주호 우승" in txt, f"별 같으면 🪙 많은 사람이 우승 (주호 ⭐3 🪙9 > 포포 ⭐3 🪙4) {txt[:60]!r}")
         ok("손님" in txt and "연습" in txt and "💎 +10" in txt and "💎 +8" in txt, f"💎 10·8 (v698 모두 같게 + 우승 덤) · 직접 쓴 이름 = 연습 {txt[:200]!r}")
         await pg.screenshot(path=OUT + "board424_end.png")
         await pg.wait_for_timeout(600)

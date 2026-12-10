@@ -18,7 +18,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":820,"height":1180}, has_touch=True)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type=="error" and "Failed to load resource" not in m.text and errs.append("console: "+m.text))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YQA80')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('YQA80')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
         await pg.reload(); await pg.wait_for_timeout(2800)
         await pg.evaluate("()=>{ go('yard', [DOOR[0],DOOR[1]+1]); }"); await pg.wait_for_timeout(2200)
         async def idle(t=60):

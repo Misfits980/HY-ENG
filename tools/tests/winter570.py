@@ -20,7 +20,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":820,"height":1180}, has_touch=True)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html"); await pg.wait_for_timeout(400)
-        await pg.evaluate("""()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('WINTR')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
+        await pg.evaluate("""()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('WINTR')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
             localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:8,tot:9,hs:8,hb:8,last:Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}})); }""")
         await pg.reload(); await pg.wait_for_timeout(3000)
         r=await pg.evaluate("(L)=>L.map(id=>[id, !!HOUSE.PRICE[id], (()=>{ try{ return !!ITEMS[id].build(0); }catch(e){ return String(e); } })(), JSON.stringify(furnCO(id))])", NEW)

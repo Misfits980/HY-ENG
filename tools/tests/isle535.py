@@ -37,7 +37,7 @@ async def main():
             return False
         async def enter(pg):
             await pg.evaluate("()=>HOUSE.exitRoom()"); return await until(pg, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy && !HOUSE.hero().slide")
-        A=await kid("AAAAA","루아",12)
+        A=await kid("AAAAA","포포",12)
         ok(await enter(A), "🏝 들어감"); await A.wait_for_timeout(1500)
         # ①
         r=await A.evaluate("""()=>{ const v=id=>{ const e=document.getElementById(id); if(!e) return false; const s=getComputedStyle(e), r=e.getBoundingClientRect(); return s.display!=='none' && r.width>0 && r.right<=innerWidth+1 && r.left>=-1; };
@@ -69,7 +69,7 @@ async def main():
         B=await kid("BBBBB","하준",0)
         ok(await enter(B), "친구 들어감"); await B.wait_for_timeout(1200)
         r=await B.evaluate("(id)=>{ const L=ISLE.lots.find(l=>l.id===id), M=ISLE.myHouse(); return [L.style, L.tier, M.tier, ISLE.TIER[M.tier-1].s]; }", lid)
-        ok(r[0]==pick and r[1]==3, f"⑥ 친구 화면에도 루아 집 = {pick} · 3단계 {r}")
+        ok(r[0]==pick and r[1]==3, f"⑥ 친구 화면에도 포포 집 = {pick} · 3단계 {r}")
         ok(r[2]==1, f"⑥ 공부 0일 = 1단계 작은 집 {r}")
         # ⑦ 그리기 횟수 · 문 길
         await B.evaluate("""async ()=>{ const ids=[]; for(let h=1;h<=3;h++) for(let n=1;n<=16;n++) ids.push(h+'-'+n);

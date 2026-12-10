@@ -23,7 +23,7 @@ async def main():
                 if await pg.evaluate(js): return True
                 await pg.wait_for_timeout(ms)
             return False
-        await H.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'루아',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        await H.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
         # ③ 새 액션 게임
         r = await H.evaluate("()=>[MiniG.ACT.length, ['stop','num','fruit','stack','jump'].every(k=>MiniG.ACT.indexOf(k)>=0)]")
         ok(r == [10, True], f"③ 액션 10개 {r}")
@@ -65,7 +65,7 @@ async def main():
         await H.evaluate("()=>document.querySelector('[data-rj=bdhost]').click()")
         ok(await until(H, "()=>/^\\d{4}$/.test((document.getElementById('lbRoom')||{}).textContent||'') && document.querySelectorAll('#lbKids .lbKid').length===1"), "② 방장 로비 · 방장 이름이 먼저 있음")
         r = await H.evaluate("()=>[document.querySelector('.bdLob').innerText.replace(/\\n/g,' ').slice(0,160), document.getElementById('lbMode').innerHTML, document.getElementById('lbGo').disabled]")
-        ok("방장 루아" in r[0] and r[1] == "" and r[2], f"② 개인전만 · 친구 기다림 {r[0][:90]!r}")
+        ok("방장 포포" in r[0] and r[1] == "" and r[2], f"② 개인전만 · 친구 기다림 {r[0][:90]!r}")
         await H.screenshot(path=OUT + "kid448_lobby.png")
         room = await H.evaluate("()=>BoardTV.room")
         K = await ctx.new_page(); K.on("pageerror", lambda e: errs.append("K " + str(e))); await boot(K)
@@ -73,7 +73,7 @@ async def main():
         ok(await until(H, "()=>document.querySelectorAll('#lbKids .lbKid').length===2 && !document.getElementById('lbGo').disabled"), "② 친구 들어옴 → 시작 단추")
         await H.evaluate("()=>document.querySelector('[data-lb=len][data-n=\"15\"]').click()")
         await H.evaluate("()=>document.getElementById('lbGo').click()")
-        ok(await until(H, "()=>Board.o && Board.o.R===15 && Board.o.P[0].n==='루아' && document.getElementById('board').classList.contains('kidHost')"), "② 시작 · 15라운드 · 방장 먼저")
+        ok(await until(H, "()=>Board.o && Board.o.R===15 && Board.o.P[0].n==='포포' && document.getElementById('board').classList.contains('kidHost')"), "② 시작 · 15라운드 · 방장 먼저")
         await until(H, "()=>!!document.getElementById('bdHow')", 20); await H.evaluate("()=>{ const b=document.querySelector('#bdHow [data-how]'); if(b) b.click(); }")
         ok(await until(H, "()=>!!document.querySelector('#bdAct .bdRoll') && !document.getElementById('bdAct').classList.contains('khWait')", 40), "② 방장 차례 = 방장 화면에서 누름")
         await H.screenshot(path=OUT + "kid448_myturn.png")
@@ -98,10 +98,10 @@ async def main():
         await K.evaluate("()=>{ for(let i=0;i<4;i++) BoardPad.g && BoardPad.g.auto(); }")
         await H.wait_for_timeout(800)
         await H.screenshot(path=OUT + "kid448_mg.png")
-        ok(await until(H, "()=>/루아/.test((document.querySelector('#tmBars')||{}).innerText||'') && /12/.test(document.getElementById('tmBars').innerText)", 30), "② 방장 점수가 막대에")
+        ok(await until(H, "()=>/포포/.test((document.querySelector('#tmBars')||{}).innerText||'') && /12/.test(document.getElementById('tmBars').innerText)", 30), "② 방장 점수가 막대에")
         ok(await until(H, "()=>!!document.getElementById('bdPod')", 80), "② 🏆 시상대")
         r = await H.evaluate("()=>document.querySelector('#bdPod .podC.r1 b').innerText")
-        ok(r == "루아", f"② 1등 루아 {r}")
+        ok(r == "포포", f"② 1등 포포 {r}")
         await H.evaluate("()=>{ Board.close(); BoardTV.stop(); }")
         # ① 관리자 켜기 → 「한 패드로 같이」
         await H.evaluate("()=>FB.set('/hy/roster/bd/pad', 1).then(()=>HyBoss.refresh(true))")

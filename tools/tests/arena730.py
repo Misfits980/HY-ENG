@@ -64,7 +64,7 @@ async def main():
         from fakefb import fake
         R2 = await ctx.new_page(); errs2 = []; R2.on("pageerror", lambda e: errs2.append(str(e)))
         await R2.route("**/*", fake); await R2.goto(ORIGIN + "proto/house.html?isle=1"); await R2.wait_for_timeout(300)
-        await R2.evaluate("()=>{ localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }"); await R2.reload(); await R2.wait_for_timeout(2400)
+        await R2.evaluate("()=>{ localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }"); await R2.reload(); await R2.wait_for_timeout(2400)
         await R2.evaluate("()=>MG.enter('arena',{})"); await R2.wait_for_timeout(2500); await R2.evaluate(GO); await R2.evaluate("()=>{ MG.I.touch=true; }")
         r = await R2.evaluate("""()=>{ const R=MG.run, b=R.ACT[1]; b.alive=true; b.soak=95; b.prot=0; b.p.set(0,0,10); const me=R.me, dx=b.p.x-me.p.x, dz=b.p.z-me.p.z; me.yaw=Math.atan2(-dx,-dz); me.pitch=Math.atan2(1-1.48, Math.hypot(dx,dz)); me.cd=0;
             MG.I.fire=1; MG.step(.016,false); MG.I.fire=0; return [b.alive, R.shk, +R.camK.toFixed(4)]; }""")

@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 
 async def boot_isle(pg, code):
     await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-    await pg.evaluate("(c)=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }", code)
+    await pg.evaluate("(c)=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }", code)
     await pg.reload(); await pg.wait_for_timeout(2600)
     await pg.evaluate("()=>HOUSE.exitRoom()")
     for _ in range(160):

@@ -57,7 +57,7 @@ async def main():
             await r.fulfill(status=200, body='{"ok":true}', content_type="application/json")
         await pg.route("**/*", fake); await pg.route("https://script.google.com/**", sheet)
         await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_dev','devRUA1'); localStorage.setItem('hyeng_tag','0021'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_mt_sec'); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','devRUA1'); localStorage.setItem('hyeng_tag','0021'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_mt_sec'); }")
         await pg.reload(); await pg.wait_for_timeout(4600)   # (v729) 집 화면의 4초 뒤 mtLog(true) 가 시험 중간에 끼어 한 번 더 보내던 것 — 먼저 지나가게
         r=await pg.evaluate("""()=>{ const H=HOUSE, M=H.MTL; M.force=true; M.id=null; M.a=0; M.last=0; H.MTS.at=0; H.MTS.sent='';
             const real=Date.now.bind(Date); const noon=new Date(); noon.setHours(12,0,0,0); window._dt=noon.getTime()-real(); Date.now=()=>real()+window._dt; const id=H.mtId();   /* (v729) 낮 12시에서 시작 — 밤 11시 넘어 돌리면 40분 숨는 동안 날이 바뀌어 실패했음 (게임 버그 아님) */ const step=(ms,fin)=>{ window._dt+=ms; H.mtLog(!!fin); };
@@ -71,7 +71,7 @@ async def main():
         ok(r[0] and abs(r[1]-12)<.2 and abs(r[3]-15)<.3 and r[4]==2, f"③ 보이는 동안만 셈: 12분 → 숨은 40분 빼고 15분 · 들어온 번 2 {r}")
         await pg.wait_for_timeout(500)
         mt=[x for x in posts if x.get("type")=="mt"]
-        ok(len(mt)>=2 and mt[-1].get("min")==r[3] and mt[-1].get("segs")==2 and mt[-1].get("dev")=="devRUA1" and mt[-1].get("tag")=="0021" and mt[-1].get("key")=="HYENG" and mt[-1].get("nick")=="루아" and len(mt[-1].get("day",""))==10,
+        ok(len(mt)>=2 and mt[-1].get("min")==r[3] and mt[-1].get("segs")==2 and mt[-1].get("dev")=="devRUA1" and mt[-1].get("tag")=="0021" and mt[-1].get("key")=="HYENG" and mt[-1].get("nick")=="포포" and len(mt[-1].get("day",""))==10,
            f"③ 시트로 보냄 (그날 합계 · 기기 · 태그 · 이름 · 날짜) {mt[-1] if mt else None} · {len(mt)}번")
         n0=len(mt)
         await pg.evaluate("()=>{ window._dt+=60000; HOUSE.mtLog(false); window._dt+=60000; HOUSE.mtLog(false); }"); await pg.wait_for_timeout(300)

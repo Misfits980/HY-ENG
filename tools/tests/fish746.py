@@ -16,7 +16,7 @@ bad = []; errs = []
 def ok(c, m):
     print(("OK  " if c else "BAD ") + m, flush=True)
     if not c: bad.append(m)
-SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
+SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
 async def lbl(pg, k):
     return await pg.evaluate("(k)=>{ const L=LBL.find(L=>L.d.k===k); if(!L) return null; L.d.act(); return true; }", k)
 async def main():

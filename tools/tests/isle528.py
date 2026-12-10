@@ -38,14 +38,14 @@ async def main():
             return False
         async def enter(pg):
             await pg.evaluate("()=>HOUSE.exitRoom()"); return await until(pg, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy && !HOUSE.hero().slide")
-        A=await kid("AAAAA","루아","&ft=on"); B=await kid("BBBBB","하준","&ft=on")
+        A=await kid("AAAAA","포포","&ft=on"); B=await kid("BBBBB","하준","&ft=on")
         ok(await enter(A) and await enter(B), "두 아이 🏝 들어감")
         await A.wait_for_timeout(2500)
         lots=DB["hy"]["isle"]["lot2"]
         r=await B.evaluate("()=>({me:ISLE.myHouse().id, owners:ISLE.lots.filter(l=>l.owner&&!l.me).map(l=>l.owner)})")
         print("①", json.dumps(lots, ensure_ascii=False), r)
-        ok(len(lots)==2 and {v["n"] for v in lots.values()}=={"루아","하준"}, "① 처음 나오면 땅 하나씩 서버에")
-        ok(r["owners"]==["루아"], f"① 친구 땅에 친구 이름 (가짜 이름 없음) {r['owners']}")
+        ok(len(lots)==2 and {v["n"] for v in lots.values()}=={"포포","하준"}, "① 처음 나오면 땅 하나씩 서버에")
+        ok(r["owners"]==["포포"], f"① 친구 땅에 친구 이름 (가짜 이름 없음) {r['owners']}")
         # ②
         aid=await A.evaluate("()=>ISLE.myHouse().id")
         r=await B.evaluate("(id)=>ISLE.claim(id)", aid)
@@ -88,7 +88,7 @@ async def main():
         await A.evaluate("()=>{ localStorage.setItem(TECO.kk('hyeng_isle_fte_'+IPLAY.ftSlot().id), 'in'); IPLAY.onCatch(HOUSE.FISH.find(f=>f.en==='shark')||HOUSE.FISH[0], 88, false, false); }")   # (v563) 참가비는 econ563 에서
         await B.wait_for_timeout(500)
         r=await B.evaluate("async ()=>{ const s=IPLAY.ftSlot(); await IPLAY.ftLoad(s.id); return [s.id, IPLAY.S.ft.board]; }")
-        ok(r[1] and r[1][0]["n"]=="루아" and r[1][0]["s"]==88, f"⑤ 🏆 대회 기록이 친구 순위에 {r}")
+        ok(r[1] and r[1][0]["n"]=="포포" and r[1][0]["s"]==88, f"⑤ 🏆 대회 기록이 친구 순위에 {r}")
         ok(await until(B, "()=>Object.values(VLN.msgs).some(m=>m.sys && /88cm/.test(m.m))", 30), "⑤ 잡으면 모두에게 소식")
         g0=await A.evaluate("()=>TECO.coins()")
         await A.evaluate("(id)=>{ localStorage.removeItem(TECO.kk('hyeng_isle_ftp_'+id)); return IPLAY.ftEnd(id); }", r[0]); await A.wait_for_timeout(500)
@@ -150,7 +150,7 @@ async def main():
         # ⑨ 친구 집
         await A.evaluate("()=>HOUSE.publish()"); await A.wait_for_timeout(300)
         await B.evaluate("async ()=>{ await ISLE.loadLots(); ISLE.rebuild(); }")
-        r=await B.evaluate("()=>{ const L=ISLE.lots.find(l=>l.owner==='루아'); ISLE.visitLot(L); return !!L; }")
+        r=await B.evaluate("()=>{ const L=ISLE.lots.find(l=>l.owner==='포포'); ISLE.visitLot(L); return !!L; }")
         ok(await until(B, "()=>document.getElementById('ask').classList.contains('on')", 60), "⑨ 친구 집 → 「놀러 갈까요?」")
         await B.evaluate("()=>document.getElementById('askOk').click()")
         ok(await until(B, "()=>['visit','yvisit'].includes(HOUSE.place())", 80), "⑨ 친구 집에 놀러 감")
@@ -161,7 +161,7 @@ async def main():
         ok(len(gb)==1 and list(gb.values())[0]["n"]=="하준", f"⑨ 📮 방명록 스티커 = 친구 집 서버에 {gb}")
         await B.evaluate("()=>document.getElementById('bVLeave').click()")
         ok(await until(B, "()=>HOUSE.place()==='isle' && !HOUSE.trip().busy", 80), "⑨ 나가기 → 다시 🏝 마을")
-        r=await B.evaluate("()=>{ const h=HOUSE.hero(), L=ISLE.lots.find(l=>l.owner==='루아'); return [Math.hypot(h.g.position.x-(L.x+ISLE.OX), h.g.position.z-(L.z+ISLE.OZ)), ISLE.blocked(h.cx,h.cz)]; }")
+        r=await B.evaluate("()=>{ const h=HOUSE.hero(), L=ISLE.lots.find(l=>l.owner==='포포'); return [Math.hypot(h.g.position.x-(L.x+ISLE.OX), h.g.position.z-(L.z+ISLE.OZ)), ISLE.blocked(h.cx,h.cz)]; }")
         ok(r[0]<6 and not r[1], f"⑨ 친구 집 앞에서 나옴 {r}")
         r=await A.evaluate("()=>(LBL.find(L=>L.d.k==='tower')||{d:{}}).d.t")
         ok(r is not None, f"⑨ 🗼 타워 이름표 {r}")

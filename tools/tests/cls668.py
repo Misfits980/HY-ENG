@@ -84,7 +84,7 @@ async def main():
             await c2.close()
         # ④ 🎣 단어 낚시 — 바늘이 물고기를 낚음
         pg = await br.new_page(viewport={"width": 1180, "height": 820}); pg.on("pageerror", lambda e: errs.append("F " + str(e)[:200])); await boot(pg)
-        await pg.evaluate("""()=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c; const P=[{n:'루아',ch:0},{n:'주호',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]})); MG.open({title:MiniG.L.fish[0], sub:MiniG.L.fish[1], P, ctx:x, kind:'fish', sec:30}, sc=>window._r=sc); }""")
+        await pg.evaluate("""()=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c; const P=[{n:'포포',ch:0},{n:'주호',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]})); MG.open({title:MiniG.L.fish[0], sub:MiniG.L.fish[1], P, ctx:x, kind:'fish', sec:30}, sc=>window._r=sc); }""")
         await pg.wait_for_function("()=>!document.querySelector('.mgIntro') && MG.o && MG.o.inst && MG.o.inst.length===2", timeout=15000); await pg.wait_for_timeout(1200)
         HK = "()=>{ const g=MG.o.inst[0], h=g.Hk, F=g.F.getBoundingClientRect(), r=h.getBoundingClientRect(); return {cls:h.className, left:h.style.left, hgt:h.style.height, h:Math.round(r.height), bg:getComputedStyle(h.querySelector('b')).backgroundImage.includes('fi_hook'), before:getComputedStyle(g.F, '::before').content, an:getComputedStyle(h).animationName, sc:g.sc, hooked:g.F.querySelectorAll('.mgFi.hooked').length}; }"
         a = await pg.evaluate(HK)

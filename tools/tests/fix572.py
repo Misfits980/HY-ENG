@@ -20,7 +20,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":1080,"height":810}, is_mobile=True, has_touch=True)
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FIX72')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FIX72')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
         await pg.reload(); await pg.wait_for_timeout(2600)
         r=await pg.evaluate("()=>[document.querySelector('meta[name=viewport]').content, camera.near]")
         ok("maximum-scale=1" in r[0] and r[1]>=0.3, f"① 확대 막기 · ④ 카메라 near {r}")

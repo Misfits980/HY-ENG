@@ -106,7 +106,7 @@ async def one(br, dev, rep):
     await pg.route("**/*", fake)
     q = "?isle=1" + ("" if old else "&perf=0") + XQ
     await pg.goto(ORIGIN + "proto/house.html" + q); await pg.wait_for_timeout(300)
-    await pg.evaluate("()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify('MT741')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }")
+    await pg.evaluate("()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_proto_code', JSON.stringify('MT741')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }")
     cdp = await ctx.new_cdp_session(pg); await cdp.send("Performance.enable")
     if RATE > 1: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": RATE})
     t0 = time.time(); await pg.reload(wait_until="load"); tLoad = time.time() - t0

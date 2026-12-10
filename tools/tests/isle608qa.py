@@ -35,7 +35,7 @@ WARP="([x,z,ya,zoom,pitch])=>{ TFAC.warp(x+ISLE.OX, z+ISLE.OZ); yaw=yawTo=ya; IS
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        A=await kid(br, "QAAA1", "루아")
+        A=await kid(br, "QAAA1", "포포")
         # ── ① 길·이동 ──
         r=await A.evaluate("""()=>{ const N=ISLE.N, OX=ISLE.OX, OZ=ISLE.OZ, W=ISLE.W, pc=ISLE.plazaCell(), seen=ISLE.reachFrom(pc[0],pc[1]);
           const near=(x,z,r)=>{ const bx=Math.floor(x), bz=Math.floor(z); for(let d=0;d<=(r||2);d++) for(let a=-d;a<=d;a++) for(let b=-d;b<=d;b++) if(seen[(bx+a)*N+(bz+b)]) return true; return false; };
@@ -82,7 +82,7 @@ async def main():
         # 친구 B — 같은 자리 못 고름 · A 밭이 보임
         B=await kid(br, "QABB2", "하준")
         r=await B.evaluate("(i)=>{ const f=ISLE.SLOTS().find(s=>s.id===i); return {n:f&&f.n, empty:f&&f.empty}; }", slot)
-        ok(r['n']=='루아' and not r['empty'], f"② 친구 화면에 「루아의 밭」 {r}")
+        ok(r['n']=='포포' and not r['empty'], f"② 친구 화면에 「포포의 밭」 {r}")
         await B.evaluate("(i)=>ISLE.claimField(ISLE_MAP.fields.slots[i])", slot); await B.wait_for_timeout(600)
         r=await B.evaluate("()=>({fd:ISLE.myFd(), ask:document.getElementById('ask').classList.contains('on')})")
         ok(r['fd'] is None, f"② 친구 밭은 못 고름 {r}")

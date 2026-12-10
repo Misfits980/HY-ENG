@@ -24,7 +24,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-        ctx, pg, errs = await boot(br, "루아", "BW731A", vp={"width": 390, "height": 844}, isle=False)
+        ctx, pg, errs = await boot(br, "포포", "BW731A", vp={"width": 390, "height": 844}, isle=False)
         E = pg.evaluate
         async def adv(n, until=None): return await E(ADV, [n, until])
         await E(ENTER); await pg.wait_for_timeout(600)
@@ -37,7 +37,7 @@ async def main():
         # ② 셋이 같이 / 혼자
         r = await E(GO, "normal"); await adv(30)
         r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .spSc'); return [sc.classList.contains('multi'), sc.querySelectorAll('.rw').length, [...sc.querySelectorAll('.rw .nm')].map(e=>e.lastChild.textContent).join(','), R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible && L.tag && L.tag.visible && L.ball.visible)), R.lanes.slice(1).map(L=>L.sk)]; }")
-        ok(r == [True, True, True] and r2[0] and r2[1] == 3 and r2[2] == "루아,Tom,Lily" and r2[3] == [True, True] and r2[4] == ["normal", "normal"], f"② 셋이 같이: 점수판 3줄 · Tom · Lily 캐릭터·이름표·공 {r} {r2}")
+        ok(r == [True, True, True] and r2[0] and r2[1] == 3 and r2[2] == "포포,Tom,Lily" and r2[3] == [True, True] and r2[4] == ["normal", "normal"], f"② 셋이 같이: 점수판 3줄 · Tom · Lily 캐릭터·이름표·공 {r} {r2}")
         await pg.screenshot(path=OUT + "bowl731_aim_phone.png")
         r = await E(GO, "0"); await adv(10)
         r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .spSc'); return [sc.classList.contains('multi'), sc.querySelectorAll(':scope > div').length, R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible) || L.ball.visible)]; }")
@@ -114,7 +114,7 @@ async def main():
         # ⑥ 화면 3가지 (셋이 같이)
         E2 = []
         for nm, w, h in (("phoneP", 390, 844), ("land", 844, 390), ("padP", 820, 1180)):
-            ctx, Q, e3 = await boot(br, "루아", "BW731B", vp={"width": w, "height": h}, isle=False)
+            ctx, Q, e3 = await boot(br, "포포", "BW731B", vp={"width": w, "height": h}, isle=False)
             await Q.evaluate(ENTER); await Q.wait_for_timeout(500); await Q.evaluate(GO, "normal"); await Q.evaluate(ADV, [40, None])
             await Q.evaluate("()=>{ const P=document.querySelector('#mgUI .spPop'); P.textContent='Lily 스트라이크! 🎳'; P.classList.add('on'); }")
             await Q.evaluate("()=>{ MG.run.lanes[2].stk=1; }")
@@ -130,7 +130,7 @@ async def main():
         from fakefb import fake
         Q = await ctx.new_page(); e4 = []; Q.on("pageerror", lambda e: e4.append(str(e)))
         await Q.route("**/*", fake); await Q.goto(ORIGIN + "proto/house.html?isle=1"); await Q.wait_for_timeout(300)
-        await Q.evaluate("()=>{ localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }"); await Q.reload(); await Q.wait_for_timeout(2400)
+        await Q.evaluate("()=>{ localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }"); await Q.reload(); await Q.wait_for_timeout(2400)
         await Q.evaluate(ENTER); await Q.wait_for_timeout(400); await Q.evaluate(GO, "0"); await Q.evaluate(ADV, [10, None])
         await Q.evaluate("()=>MG.run.throwBall(.12, 0, 13)")
         r = await Q.evaluate("()=>{ const R=MG.run, B=R.bw; R.pause(false); let mx=0; for(let k=0;k<900 && B.ph==='roll';k++){ MG.step(.016,false); mx=Math.max(mx, R.shk); } R.pause(true); return [B.hit, mx]; }")

@@ -61,7 +61,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        ctx,pg,errs=await boot(br,"루아","CP634A"); errs_all.append(errs)
+        ctx,pg,errs=await boot(br,"포포","CP634A"); errs_all.append(errs)
         # ① 메뉴
         await pg.evaluate("()=>MG.lobby('card')")
         for _ in range(80):
@@ -159,7 +159,7 @@ async def main():
         await ctx.close()
 
         # ⑤ 같이 하기 (3명 + 봇 1)
-        cA,A_,eA=await boot(br,"루아","CO634A", isle=False); cB,B_,eB=await boot(br,"민수","CO634B", isle=False); cC,C_,eC=await boot(br,"지우","CO634C", isle=False)
+        cA,A_,eA=await boot(br,"포포","CO634A", isle=False); cB,B_,eB=await boot(br,"민수","CO634B", isle=False); cC,C_,eC=await boot(br,"지우","CO634C", isle=False)
         P3=[A_,B_,C_]
         for x in P3: await menu(x)
         async def steps(n=6, dt=.1):
@@ -210,7 +210,7 @@ async def main():
         for c_ in (cA,cB,cC): await c_.close()
         # 사진 패드 · 가로 (메뉴)
         for nm,vp in [("pad",{"width":820,"height":1180}),("land",{"width":844,"height":390})]:
-            ctx,pg,errs=await boot(br,"루아","CP634"+nm, vp=vp, isle=False); await menu(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
+            ctx,pg,errs=await boot(br,"포포","CP634"+nm, vp=vp, isle=False); await menu(pg); await pg.screenshot(path=OUTD+nm+"_menu.png")
             await pg.evaluate("()=>MG.run.menuGo('solo')")
             for _ in range(80):
                 if await pg.evaluate("()=>MG.run.isMyTurn()"): break

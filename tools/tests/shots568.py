@@ -55,7 +55,7 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN + "proto/house.html"); await pg.wait_for_timeout(500)
-        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('AAAAA')); localStorage.setItem('hyeng_nick','루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));"
+        await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('AAAAA')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));"
                           " localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:8,tot:9,hs:8,hb:8,last:Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}})); }")
         await pg.reload(); await pg.wait_for_timeout(2600)
         await pg.evaluate("()=>{ gems=1240; saveBag(); TECO.setCoin(860); try{ addMat('carrot',4); addMat('apple',3); addMat('branch',6); addMat('stone',4); for(let i=0;i<3;i++) bag.push({en:HOUSE.FISH[i].en, at:Date.now(), cm:30}); saveBag(); }catch(e){} }")

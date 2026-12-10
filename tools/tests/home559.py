@@ -30,7 +30,7 @@ async def main():
         pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html"); await pg.wait_for_timeout(500)
         await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k));
-            localStorage.setItem('hyeng_proto_code', JSON.stringify('AAAAA')); localStorage.setItem('hyeng_nick', '루아'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
+            localStorage.setItem('hyeng_proto_code', JSON.stringify('AAAAA')); localStorage.setItem('hyeng_nick', '포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
             localStorage.setItem('hyeng_wallet_v1', JSON.stringify({gems:500, pts:3, owned:['x'], wear:{}, paid:{a:1}, earned:900, log:[]}));
             localStorage.setItem('hyeng_proto_gems', '40'); }""")
         W="()=>JSON.parse(localStorage.getItem('hyeng_wallet_v1'))"

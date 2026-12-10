@@ -42,7 +42,7 @@ async def main():
                 await pg.wait_for_timeout(250)
             return False
         ISLE_OK="()=>HOUSE.place()==='isle' && !HOUSE.trip().busy"
-        A=await kid("QA687","루아")
+        A=await kid("QA687","포포")
         await A.evaluate("()=>ISLE.enter()"); ok(await until(A, ISLE_OK), "섬")
         await A.wait_for_timeout(600)
         # ① 마을: body keep-all · 채팅 빈 글 · 말풍선
