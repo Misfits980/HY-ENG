@@ -1,0 +1,8 @@
+# (v753) 🪞 jsDelivr 미러(cdn.jsdelivr.net/gh/Misfits980/HY-ENG@<태그>/)는 저장소 압축본(git archive)이 50MB 를 넘으면 403 을 준다.
+# 저장소가 248MB(압축 122MB)라 게임에 안 쓰는 큰 폴더를 압축본에서 뺀다 → 17.6MB(압축 6.3MB).
+# 깃허브 페이지(사이트)에는 그대로 올라간다 — 빠지는 곳은 압축본(태그 zip·「Download ZIP」·jsDelivr)뿐.
+# sw.js 의 NOMIR(미러에서 안 받는 폴더)와 같게 둘 것.
+/tools/ export-ignore
+/assets/ export-ignore
+/audio/ export-ignore
+/docs/ export-ignore

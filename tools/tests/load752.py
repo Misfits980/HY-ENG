@@ -6,8 +6,8 @@
    ④ 서비스 워커가 있는 패드 · index.html 이 느림/끊김 → 저장해 둔 화면으로 몇 초 안에 시작 (예전: 서버 첫 답만 보고 계속 기다림)
    ⑤ 새 버전 설치 = 안 바뀐 파일은 다시 안 받음(지문 HASH) · index.html 은 한 번만 · 새 캐시에 「./」도
    ⑥ 저절로 계속 새로 켜지면 기록 「다시 켜기 반복」
-   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check)"""
-import asyncio, json, os, socket, subprocess, sys, time
+   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check) · (v753) 미러 태그(TAG)가 VERSION 번호와 다르면 --check 가 잡음"""
+import asyncio, json, os, re, socket, subprocess, sys, time
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +46,14 @@ async def main():
         if not c: bad.append(m)
     r = subprocess.run([sys.executable, os.path.join(SITE, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "⑦ sw.js 지문(HASH) = 지금 파일 · " + (r.stdout.strip() or r.stderr.strip())[:80])
+    swsrc = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+    vt = re.search(r'const VERSION = "hyeng-(v\d+)";', swsrc); tg = re.search(r'const TAG = "([^"]*)";', swsrc)
+    ok(bool(vt and tg and vt.group(1) == tg.group(1)) and re.search(r'^const MIRROR = "[^"]*";', swsrc, re.M) is not None,
+       "⑦ (v753) sw.js 에 미러 태그 TAG = VERSION 번호 · MIRROR 줄 한 줄 · %s %s" % (vt and vt.group(1), tg and tg.group(1)))
+    tmp = os.path.join(OUTD, "load752_sw_tag.js")
+    open(tmp, "w", encoding="utf-8").write(re.sub(r'const TAG = "[^"]*";', 'const TAG = "v1";', swsrc))
+    r = subprocess.run([sys.executable, os.path.join(SITE, "tools", "swhash.py"), "--check", "--sw=" + tmp], capture_output=True, text=True)
+    ok(r.returncode == 1 and "TAG" in r.stdout, "⑦ (v753) TAG 가 VERSION 번호와 다르면 --check 가 잡음 · " + (r.stdout.strip() or r.stderr.strip())[:80])
     ctl({}); port = free_port()
     srv = subprocess.Popen([sys.executable, os.path.join(HERE, "slowsrv.py"), SITE, str(port), CTL, FAKE])
     time.sleep(0.8)
