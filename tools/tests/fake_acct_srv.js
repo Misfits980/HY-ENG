@@ -8,9 +8,12 @@
 //   환경 변수: FAKE_RULES=old  → 예전 손흉내 그대로 (깨진 시험을 하나씩 비교할 때)
 //             FAKE_RULES=warn → 판정기가 거부해도 예전 흉내가 허락하면 허락 + stderr 에 RULES-WARN 한 줄 (규칙 칸이 아직 없어 깨지는 시험만 · tools/plan753/notes/7-1a.md 목록)
 //             FAKE_RULES_FILE=<규칙 json> → 다른 규칙 파일로 (예: 단계 B)
+//             FAKE_RULES_LOG=1 → 판정기가 거부할 때마다 stderr 에 RULES-DENY 한 줄 (어느 쓰기가 막혔는지 볼 때)
 const fs = require("fs"), vm = require("vm"), path = require("path"), crypto = require("crypto"), http = require("http");
-const F = require("./fbrules.js"), MODE = String(process.env.FAKE_RULES || "").toLowerCase();
-const RULES = F.loadFile(process.env.FAKE_RULES_FILE || F.RULES_FILE), DENY = [], WARN = [];
+/* audit_c_acts_double_dev 는 이 파일을 new Function 으로 돌림(require = 그 시험 것 · process = {argv}) → 판정기는 __dirname 으로 찾고 환경 변수는 진짜 process 에서 */
+const ENV = (process && process.env) || (globalThis.process && globalThis.process.env) || {};
+const F = require(path.join(__dirname, "fbrules.js")), MODE = String(ENV.FAKE_RULES || "").toLowerCase(), DLOG = !!ENV.FAKE_RULES_LOG;
+const RULES = F.loadFile(ENV.FAKE_RULES_FILE || F.RULES_FILE), DENY = [], WARN = [];
 const src = fs.readFileSync(path.join(__dirname, "..", "..", "server", "Code.gs"), "utf8");
 const SECRET = "TESTSECRET", PORT = +process.argv[2] || 8799;
 function Sheet(name){ const S = {name, d:[]};
@@ -70,7 +73,7 @@ function oldFb(method, p, a, body){
   const v = JSON.parse(body || "null"); setAt(p, v); return {code:200, v}; }
 const etag = v=>crypto.createHash("sha1").update(JSON.stringify(v === undefined ? null : v)).digest("base64");
 const oldOk = (method, p, a, body)=>{ allow.body = body; return allow(p, method, a) && okMain(p, method, body, a); };
-const note = (L, o)=>{ L.push(o); if (L.length > 500) L.shift(); };
+const note = (L, o)=>{ L.push(o); if (L.length > 500) L.shift(); if (DLOG && L === DENY) console.error("RULES-DENY " + o.m + " " + o.p + " (" + o.who + ")" + (o.why ? " " + o.why.join(" · ") : "")); };
 const getN = p=>F.getAt(DB, F.parts(p));   /* 판정기와 같게 경로 글자를 풀어서 (%xx) 찾음 */
 /* (v753 · 7-1a) 진짜 규칙 판정기 — q = 쿼리(URLSearchParams) · h = 머리글(소문자 이름) */
 function fb(method, p, auth, body, q, h){ const a = who(auth); if (a && a.bad) return {code:401, v:{error:"Could not parse auth token."}};
