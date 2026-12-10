@@ -1,5 +1,6 @@
 """(v753) 🐢 My Town 가볍게(0-4) — 진짜 3D
-   ①~③ 친구·나 낮은 도형 · 먼 친구 테두리 (P0b-8 에서 함께 넣음)
+   ①~③ 친구·나 낮은 도형 · 먼 친구 테두리 (P0b-4) — 여기서는 친구 10명으로 「삼각형 절반 이하 · 먼 친구 테두리 꺼짐 · ?lite=0 은 예전 그대로」를 확인
+      (나 = 낮은 도형 · 옷장은 보통 · 단계 바뀜은 lite714 ⑥ · town473 이 확인)
    ④ 지금 없는 곳은 장면에서 뗌(placeShow · placeSync) — 섬에 있을 때 scene 에 방·마당·옛 마을·광산·타워 묶음 없음 · 집에 들어가면 섬 묶음 없음
       · 돌아오면 다시 붙고 바로 툰 재질(userData.toon) + 바로 맞는 자리(떨어져 있는 동안 넣은 물건도) · 타워(떨어져 있을 때 지은 것)도 바로 툰
       · visible 은 예전처럼 「지금 여기」만 · ?lite=0 이면 모두 붙어 있음(예전 그대로)
@@ -29,6 +30,16 @@ TIME="""(ms)=>new Promise(res=>{ const T={o:0, l:0, n:0}, fo=window.updOcclude, 
 # 가만히 서서 매 프레임 그리게 (섬에 움직이는 것이 없어도 updLabels 가 불리게)
 STAND="()=>{ const h=HOUSE.hero(); h.path=[]; h.moving=false; window.__fd=true; const f=()=>{ if(!window.__fd) return; dirty=true; requestAnimationFrame(f); }; requestAnimationFrame(f); }"
 RAW="(g)=>{ let n=0; g.traverse(o=>{ if(!o.isMesh || !o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m && m.isMeshStandardMaterial && !m.userData.toon) n++; }); }); return n; }"
+# ① 친구 10명 (가짜 · 지어낸 별명) — 내 둘레 2~9칸 · 0.25초마다 vlApply · 그린 삼각형 중 친구 묶음 것 · 6칸 넘는 친구의 테두리 조각이 보이는지
+FRN="""()=>{ const T0=performance.now(), NM=["토토","별사탕","콩콩","몽글","뭉치","젤리","쿠키","마루","포포","방울"], AV=[{},{hair:"long",hc:2,top:3},{hat:"cap",top:5},{skin:2,hair:"bun",top:1},{style:"dress",top:6},{hair:"short",hc:4,top:2},{hat:"none",top:4,skin:1},{hair:"long",hc:1,top:7},{top:0,skin:3},{style:"overalls",top:3}];
+  const tree=()=>{ const h=HOUSE.hero().g.position, o={}, t=(performance.now()-T0)/1000; for(let i=0;i<10;i++){ const r=2+i*0.75, a=i*0.63+t*0.35*(i%2?1:-1); o["F"+i]={i:{n:NM[i], av:AV[i]}, p:[+(h.x+Math.cos(a)*r).toFixed(2), +(h.z+Math.sin(a)*r).toFixed(2), a, "walk", Date.now()]}; } return o; };
+  const og=HOUSE.NET.get; HOUSE.NET.get=function(p){ if(p===HOUSE.VLN.path) return Promise.resolve(tree()); return og.apply(this, arguments); };
+  window.__fr=setInterval(()=>{ try{ vlApply("/", tree()); }catch(e){} }, 250); vlApply("/", tree()); return true; }"""
+FRM="""()=>new Promise(res=>{ const R=renderer, o=R.renderBufferDirect, VG=HOUSE.VLN.g; let ft=0, n=0; const inV=x=>{ for(let c=x;c;c=c.parent) if(c===VG) return true; return false; };
+  R.renderBufferDirect=function(cam, sc, geo, mat, obj, grp){ if(!(mat && (mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial)) && inV(obj)){ const c=geo.index?geo.index.count:(geo.attributes.position?geo.attributes.position.count:0); ft+=(grp?grp.count:c)/3*(obj.isInstancedMesh?obj.count:1); } return o.apply(this, arguments); };
+  const f=()=>{ dirty=true; if(++n<4) return requestAnimationFrame(f); R.renderBufferDirect=o; const h=HOUSE.hero().g.position; let far=0, farOl=0, near=0, nearOl=0, lo=0, pe=Object.values(HOUSE.VLN.peers);
+    pe.forEach(c=>{ const d=Math.hypot(c.g.position.x-h.x, c.g.position.z-h.z); let ol=0; c.g.traverse(m=>{ if(m.userData && m.userData.ol && m.visible) ol++; }); if(c.lo) lo++; if(d>6.2){ far++; farOl+=ol; } else if(d<5.3){ near++; nearOl+=ol; } });
+    res({tri:Math.round(ft/4), n:pe.length, lo, far, farOl, near, nearOl}); }; requestAnimationFrame(f); })"""
 async def main():
     bad=[]; errs=[]
     def ok(c,m):
@@ -124,6 +135,18 @@ async def main():
         await cb.close()
         ok(True, f"⑤ 가만히 한 프레임: 가림 검사 {tB['occ']} → {tA['occ']}ms · 이름표 {tB['lbl']} → {tA['lbl']}ms (?lite=0 → 가볍게 · 프레임 {tB['frames']}/{tA['frames']} · 참고 — 효과 판정은 P0b-8)")
         ok(nIsle<n0, f"④ 섬에서 장면 물건 수 ?lite=0 {n0} → 가볍게 {nIsle} (뗀 것 {n0-nIsle}개) · 행렬 계산 한 번 {mwB}ms → {mwA}ms (참고 · 효과 판정은 P0b-8)")
+        # ── ①~③ 친구 10명 · 가볍게 2단계(옛 기기 흉내) vs ?lite=0 — 낮은 도형 · 먼 친구 테두리 · 예전 그대로
+        FR={}
+        for nm, q in (("lite","?isle=1"), ("lite0","?isle=1&lite=0")):
+            F,cf=await kid(q); await F.evaluate("()=>ISLE.enter()"); await wait_at(F, "isle")
+            await F.evaluate("()=>GUARD.setLevel(2)"); await F.wait_for_timeout(800)
+            await F.evaluate(FRN); await F.wait_for_timeout(4500); FR[nm]=await F.evaluate(FRM); await cf.close()
+        a,b=FR["lite"],FR["lite0"]
+        ok(a["n"]==10 and b["n"]==10, f"① 친구 10명이 섬에 나타남 {a['n']} · {b['n']}")
+        ok(a["lo"]==10 and b["lo"]==0, f"① 가볍게 2단계 = 친구 모두 낮은 도형 · ?lite=0 = 모두 보통 {a['lo']} · {b['lo']}")
+        ok(b["tri"]>0 and a["tri"]<b["tri"]*0.6, f"② 친구가 그린 삼각형 ?lite=0 {b['tri']} → 가볍게 {a['tri']} ({round(100-100.0*a['tri']/max(1,b['tri']))}% 줄음 · 6칸 넘는 친구 테두리 뺌 포함)")
+        ok(a["far"]>=2 and a["farOl"]==0 and a["near"]>=1 and a["nearOl"]>0, f"③ 6칸 넘게 먼 친구 {a['far']}명 = 테두리 꺼짐 · 5칸 안 가까운 친구 {a['near']}명 = 테두리 보임 {a}")
+        ok(b["far"]>=2 and b["farOl"]>0, f"③ ?lite=0 = 먼 친구도 테두리 그대로 {b}")
         await br.close()
     e=real_errs(errs); ok(not e, f"페이지 오류 없음 {e[:3]}")
     print("ALL OK" if not bad else f"BAD {len(bad)}")
