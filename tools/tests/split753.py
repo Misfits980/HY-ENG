@@ -26,6 +26,8 @@
      HY_LAZY: 처음엔 대역 4개 · 아무것도 안 받음 · 대역 값(함정·바위 없음 · 보스전·장 넘김 아님 · 빈 함수) · 첫 화면 30초 run.js 안 받음(⑰)
   ⑳ HY_LAZY 로 달리기 시작(받는 동안 세 번) → 「📦 준비 중」 → js/run.js 한 번 · startGame 한 번 · 판이 돎(문 · 함정 진짜) · ?stage=50 이면 받은 뒤 바로 문지기
      · ?perf=1 이면 진짜 함정에도 시간 재기(Perf.wrapHaz) · 2인용(VS.start)도 받은 뒤 두 사람
+  (0-9) ⑰ 첫 화면 4초 뒤 js/run.js 를 조용히 미리 받음(서비스 워커 저장본에 없을 때) · ⑲ sw CORE 에 js/run.js · ⑱ 모양 파일 지킴이(인라인 스크립트가 <link> 앞) · ?h= 지문 쪽지
+  ㉒ 「이어서 하기」 — 나중 받기 길에서 run.js 를 받은 뒤 startGame 이 오류 → 설정 화면 「설정을 다시 골라주세요」(예전엔 처리 안 된 약속 오류로 첫 화면에 그대로)
   ㉑ 교실 달리기 레이스: 나중 받기 아이 기기 — 선생님이 출발하면 js/run.js 를 받고 달림(G.race) · 미리 넣기 길은 켤 때 run 이 진짜 · 차례 cls → run → admin
 진짜 서버·바깥 주소는 안 씀(harness 죽은 프록시 · HY_FB_LOCAL)."""
 import asyncio, sys, os, re, json, gzip, hashlib, subprocess
@@ -142,8 +144,9 @@ def files_part():
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     ok(wt.startswith('"use strict";') and wt.rstrip().endswith("try{ HY_BOOT.mark('words'); }catch(e){}") and "const WORD_BANK = [" in wt and "const COURSE_KO = " in wt and "const DEX_ADD" in wt, "① js/words.js: 맨 위 use strict · 끝 mark('words') · WORD_BANK · COURSE_KO(맨 위) · DEX_ADD · %.0fKB" % (len(wt.encode()) / 1024))
     ok("const WORD_BANK = [" not in ix and "const COURSE = {" not in ix and "const COURSE_KO" not in ix, "① index.html 에는 단어 자료가 안 남음")
-    ok('<link rel="preload" as="script" href="js/words.js">' in ix and ix.count('<script src="js/words.js" onerror="window.HY_WORDS_BAD=1">') == 1
-       and ix.index('<script src="js/words.js"') < ix.index('HY_BOOT.mark("main")'), "① index.html: <link preload> + <script src=js/words.js onerror> 가 메인 스크립트 앞")
+    wq = re.search(r'<link rel="preload" as="script" href="js/words\.js(\?h=[0-9a-f]{8})">', ix)   # (0-9) ?h= 지문 쪽지 (swhash)
+    ok(wq is not None and ix.count('<script src="js/words.js%s" onerror="window.HY_WORDS_BAD=1">' % (wq.group(1) if wq else "")) == 1
+       and ix.index('<script src="js/words.js') < ix.index('HY_BOOT.mark("main")'), "① index.html: <link preload> + <script src=js/words.js onerror> 가 메인 스크립트 앞 · 같은 ?h= 쪽지 %s" % (wq and wq.group(1)))
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./js/words\.js"', sw, re.S) is not None, "① sw.js CORE 에 ./js/words.js")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "words", "sync.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "① sync.py --check (js/words.js 를 봄): " + r.stdout.strip())
@@ -151,8 +154,10 @@ def files_part():
     hc = os.path.join(ROOT, "css", "hy.css")
     ht = open(hc, encoding="utf-8").read() if os.path.isfile(hc) else ""
     head = ix[:ix.index("</head>")]
-    ok('<link rel="stylesheet" href="css/hy.css" onerror="window.HY_CSS_BAD=1">' in head and re.search(r"^<style", head, re.M) is None
-       and head.index('<script src="emoji-dom.js">') < head.index('href="css/hy.css"') < head.index("<title>"), "⑱ index.html: <head> 에 <link css/hy.css onerror> (emoji-dom.js 바로 뒤) · <head> 에 <style> 없음")
+    lk = re.search(r'(?m)^<link rel="stylesheet" id="hyCss" href="css/hy\.css\?h=[0-9a-f]{8}" onload="window\.HY_CSSW&&HY_CSSW\.ok\(\)" onerror="window\.HY_CSS_BAD=1;window\.HY_CSSW&&HY_CSSW\.bad\(\)">', head)
+    ok(lk is not None and re.search(r"^<style", head, re.M) is None
+       and head.index('<script src="emoji-dom.js') < head.index("window.HY_CSSW={") < lk.start() < head.index("<title>"),
+       "⑱ index.html: <head> 에 <link id=hyCss css/hy.css?h= onload onerror> (emoji-dom.js · 모양 파일 지킴이 스크립트 뒤) · <head> 에 <style> 없음")
     ok(len(ht) > 300000 and ht.startswith(":root{") and not re.search(r"url\(\s*['\"]?assets/", ht) and "../assets/" in ht, "⑱ css/hy.css: %.0fKB · :root 로 시작 · url() 은 ../assets/ (assets/ 그대로인 것 0)" % (len(ht.encode()) / 1024))
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./css/hy\.css"', sw, re.S) is not None, "⑱ sw.js CORE 에 ./css/hy.css")
     ok("HY_CSS_BAD" in ix and "모양 파일(css/hy.css)을 못 받음" in ix, "⑱ HY_BOOT: HY_CSS_BAD · 「모양 파일(css/hy.css)을 못 받음」")
@@ -161,7 +166,7 @@ def files_part():
     rel_set = re.findall(r"setProperty\(\s*[\"']--[\w-]+[\"'](?:\+\w+)?\s*,[^;]{0,40}?\"url\(\"\+(?!cssU\()[^;]{0,40}", src)
     rel_in = re.findall(r"--[\w-]+:url\((?!'\+cssU\()[^)]{0,40}\)", src)
     ok("function cssU(u)" in ix and not rel_set and not rel_in, "⑱ CSS 변수에 넣는 그림 주소는 cssU() 절대 주소(상대 주소 0) %s" % ((rel_set + rel_in)[:3] or ""))
-    ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
+    ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
     # (v753 0-2c) 관리 · 시험지 · 문법 = 나중 받기 묶음
     M = mods or {}
     ok(M.get("gramui", {}).get("js") == "js/gramui.js" and M.get("paper", {}).get("js") == "js/paper.js" and M.get("admin", {}).get("js") == "js/admin.js"
@@ -206,7 +211,9 @@ def files_part():
        and 'if(!HYMOD.done.run) return startGame._w || (startGame._w = HYMOD.need("run")' in ix and ix.count('if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run")') == 1
        and 'if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run")' in ct,
        "⑲ index.html 에는 달리기 대역 4개만 · 그림 도구(TrapArt …) · zoneHeal · TrapTip · BOSS 는 남음 · startGame · VS.start · RunRace.start(class.js) 가 먼저 받음")
-    ok(re.sub(r"//[^\n]*", "", op).lstrip().startswith('"./js/run.js"'), "⑲ sw.js OPTIONAL 맨 앞에 js/run.js (아이 기기도 설치 때 먼저 미리)")
+    co = re.search(r"const CORE\s*=\s*\[(.*?)\];", sw, re.S).group(1)
+    ok('"./js/run.js"' in co and '"./js/run.js"' not in op, "⑲ (0-9) sw.js CORE 에 js/run.js (기본 놀이 = 달리기 · 설치 때 꼭) · OPTIONAL 에는 없음")
+    ok("(function warmRun(n){" in ix and 'HYMOD.warm("run")' in ix, "⑲ (0-9) 첫 화면 뒤 js/run.js 미리 받기(warmRun · 서비스 워커 저장본에 없을 때)")
     ok(raw < 1572864, "⑲ index.html %s B < 1.5MB(1,572,864) · gzip -6 %d B (목표 500KB = 512,000)" % (format(raw, ","), len(gzip.compress(ix.encode(), 6))))
 
 
@@ -327,10 +334,11 @@ def jsf(prefix):
     return sorted(k for k in RH if k.startswith(prefix) and k not in ("js/words.js", "css/hy.css"))
 
 
-async def lazy_page(ctx, errs, pre="localStorage.removeItem('hyeng_teacher_dev');"):
+async def lazy_page(ctx, errs, pre="localStorage.removeItem('hyeng_teacher_dev');", warm=False):
+    """(0-9) warm=False 면 첫 화면 4초 뒤 js/run.js 미리 받기(warmRun)를 끔(HY_NOWARM) — 「받기 전 대역 · 받는 동안」을 보는 시험이 흔들리지 않게 · ⑰ 은 켜고 봄"""
     pg = await ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;" + pre)
+    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;" + ("" if warm else "window.HY_NOWARM=1;") + pre)
     await pg.route("**/*", myroute)
     await pg.goto(ORIGIN + "index.html"); await pg.wait_for_timeout(1500)
     await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
@@ -516,7 +524,7 @@ async def cls_mods(ctx):
     """(0-2d) 수업 게임 묶음(cls) — 필요할 때 받기 길(HY_LAZY)과 미리 넣기 길"""
     # ⑬ 처음엔 대역 · 대역 값  +  ⑰ 첫 화면 30초 동안 ReferenceError 0
     errs = []; cons = []; RH.clear(); MODE.clear()
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, warm=True)
     pg.on("console", lambda m: cons.append(m.text) if m.type == "error" else None)
     r = await pg.evaluate(CSTUB)
     ok(r["s"] == ["cls"] * len(CLS) and r["d"] == "" and not jsf("js/") and not jsf("css/"), "⑬ HY_LAZY: 처음엔 수업 게임 대역 %d개 · 아무것도 안 받음 %s" % (len(CLS), r))
@@ -529,8 +537,11 @@ async def cls_mods(ctx):
     await pg.evaluate("()=>{ try{ document.getElementById('btnGo').click(); }catch(e){} }"); await pg.wait_for_timeout(1500)
     await pg.evaluate("()=>{ try{ show('scStart'); }catch(e){} }"); await pg.wait_for_timeout(28500)
     bad_e = [e for e in errs + cons if "ReferenceError" in e or "is not defined" in e or "TypeError" in e]
-    ok(not bad_e and not jsf("js/class") and not jsf("js/run") and not real_errs(errs), "⑰ 첫 화면(+ 게임 시작 화면) 30초: ReferenceError·TypeError 0 · js/class.js · js/run.js 안 받음 %s" % (bad_e[:2] or real_errs(errs)[:2]))
-    # ⑭ 메뉴 「🎮 수업 게임」 — 받는 동안 세 번 톡톡
+    ok(not bad_e and not jsf("js/class") and not real_errs(errs), "⑰ 첫 화면(+ 게임 시작 화면) 30초: ReferenceError·TypeError 0 · js/class.js 안 받음 %s" % (bad_e[:2] or real_errs(errs)[:2]))
+    wr = await pg.evaluate("()=>({done:!!HYMOD.done.run, stub:Hazards.__hyStub||'', run:G.running, card:!!document.getElementById('hyModCard'), wait:!!document.getElementById('hyModWait')})")
+    ok(len(RH.get("js/run.js", [])) == 1 and wr == {"done": True, "stub": "", "run": False, "card": False, "wait": False},
+       "⑰ (0-9) 첫 화면 4초 뒤 js/run.js 를 조용히 한 번 미리 받음(서비스 워커 없는 기기) · 대역 → 진짜 · 판은 안 열림 · 카드·표시 없음 %s" % wr)
+    # ⑭ 메뉴 「🎮 수업 게임」 — 받는 동안 세 번 톡톡 (같은 쪽 · ⑰ 에서 run 은 이미 미리 받음 → 받은 묶음 = cls,run)
     MODE["js/class.js"] = "slow"
     await pg.evaluate("()=>{ document.getElementById('btnGo').click(); }"); await pg.wait_for_timeout(800)
     vis = await pg.evaluate("()=>{ const c=document.querySelector('#selRule [data-v=join]'); return !!c && c.getBoundingClientRect().height>0; }")
@@ -539,7 +550,7 @@ async def cls_mods(ctx):
         for(let i=0;i<60 && !document.getElementById('rdJoin');i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,500)); clearInterval(t);
         return {n:document.querySelectorAll('#rdJoin').length, seen:[...new Set(seen)], stub:RaidJoin.__hyStub||'', raid:Raid.__hyStub||'', done:Object.keys(HYMOD.done).sort().join(','), gone:!document.getElementById('hyModWait'),
           pos:(()=>{ const j=document.getElementById('rdJoin'); return j ? getComputedStyle(j).position : ''; })(), css:!!document.querySelector('style[data-mod=cls]')}; }""")
-    ok(vis and r["n"] == 1 and r["stub"] == "" and r["raid"] == "" and r["done"] == "cls" and len(RH.get("js/class.js", [])) == 1 and len(RH.get("css/class.css", [])) == 1 and not jsf("js/admin"),
+    ok(vis and r["n"] == 1 and r["stub"] == "" and r["raid"] == "" and r["done"] == "cls,run" and len(RH.get("js/class.js", [])) == 1 and len(RH.get("css/class.css", [])) == 1 and not jsf("js/admin"),
        "⑭ 메뉴 「🎮 수업 게임」 세 번 톡톡(받는 중) → class.js·class.css 한 번씩 · 입장 창 하나 · 대역 → 진짜 %s" % {k: r[k] for k in ("n", "done", "stub")})
     ok(r["seen"] == ["⚔️ 수업 게임 준비 중…"] and r["gone"], "⑭ 받는 동안 「⚔️ 수업 게임 준비 중」 → 다 받으면 사라짐 %s" % r["seen"])
     ok(r["pos"] == "fixed" and r["css"], "⑭ 수업 게임 모양(css/class.css → <style data-mod=cls>) 들어감 · 입장 창 %s" % r["pos"])
@@ -628,7 +639,7 @@ async def run_mods(ctx):
     # ⑳ ?stage=50 (시험 주소) — 받은 뒤 바로 문지기
     errs = []; RH.clear(); MODE.clear()
     pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
+    await pg.add_init_script("window.HY_LAZY=1; window.HY_NOWARM=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
     await pg.goto(ORIGIN + "index.html?stage=50"); await pg.wait_for_timeout(1500)
     await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
     r = await pg.evaluate("""async()=>{ G.set='elem'; G.rule='normal'; G.diff='normal'; G.versus=false; startGame(); for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100));
@@ -639,7 +650,7 @@ async def run_mods(ctx):
     # ⑳ ?perf=1 — 진짜 함정이 들어오면 시간 재기를 다시 붙임
     errs = []; RH.clear(); MODE.clear()
     pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
+    await pg.add_init_script("window.HY_LAZY=1; window.HY_NOWARM=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
     await pg.goto(ORIGIN + "index.html?perf=1"); await pg.wait_for_timeout(1800)
     r = await pg.evaluate("""async()=>{ const a={on:Perf.on, h:!!Perf._wrH}; G.set='elem'; G.rule='normal'; G.diff='normal'; startGame(); for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100));
         await new Promise(z=>setTimeout(z,1500)); return Object.assign(a, {w:!!Perf._W, h2:!!Perf._wrH, sp:/Perf[.]ms/.test(String(Hazards.spawnFor)), en:/Perf[.]ms/.test(String(Hazards.ensurePath)), stub:Hazards.__hyStub||''}); }""")
@@ -654,6 +665,21 @@ async def run_mods(ctx):
         const o={v0, v:G.versus, run:G.running, pl:VS.pl.length, stub:Hazards.__hyStub||''}; try{ G.running=false; VS.clear(); show('scStart'); }catch(e){ o.e=String(e); } return o; }""")
     ok(r["v0"] is False and r["v"] and r["run"] and r["pl"] == 2 and r["stub"] == "" and len(RH.get("js/run.js", [])) == 1 and "e" not in r, "⑳ 2인용(VS.start 두 번) → js/run.js 한 번 받고 두 사람으로 시작 %s" % r)
     ok(not real_errs(errs), "⑳ 오류 없음(2인용) %s" % errs[:3])
+    await pg.close()
+    # ㉒ (0-9) 「이어서 하기」 — 나중 받기 길: js/run.js 를 받은 뒤 startGame 이 오류 → 설정 화면 「설정을 다시 골라주세요」 (예전엔 .then 안의 오류가 처리 안 된 약속 오류 → 첫 화면에 그대로)
+    errs = []; RH.clear(); MODE.clear(); MODE["js/run.js"] = "slow"
+    pg = await lazy_page(ctx, errs)
+    r = await pg.evaluate("""async()=>{ const un=[]; addEventListener('unhandledrejection', e=>un.push(String(e.reason && e.reason.message || e.reason)));
+        LastSetup.save({rule:'normal', diff:'normal', mode:'mix', set:'elem', char:'hero', voice:false, picture:true}); try{ localStorage.setItem('hyeng_last_kind','run'); }catch(e){} refreshResume();
+        const b=document.getElementById('btnResume'); b.dataset.kind='run'; const vis=getComputedStyle(b).display!=='none';
+        const o=Later.reset; Later.reset=function(){ Later.reset=o; throw new Error('boom0-9'); };   // 받은 뒤 다시 부른 startGame 이 맨 앞에서 오류
+        b.click(); const d0=!!HYMOD.done.run;
+        for(let i=0;i<60 && !document.getElementById('scSetup').classList.contains('on');i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,300));
+        return {vis, d0, done:!!HYMOD.done.run, setup:document.getElementById('scSetup').classList.contains('on'), start:document.getElementById('scStart').classList.contains('on'),
+          title:(document.getElementById('stepTitle')||{}).textContent||'', run:G.running, un, prom:((window.GUARD&&GUARD.sent)||[]).filter(x=>x.k==='promise').map(x=>x.m)}; }""")
+    ok(r["vis"] and r["d0"] is False and r["done"] and r["setup"] and not r["start"] and r["title"] == "설정을 다시 골라주세요" and not r["run"] and len(RH.get("js/run.js", [])) == 1,
+       "㉒ 「이어서 하기」 · run.js 를 받은 뒤 startGame 오류 → 설정 화면 「설정을 다시 골라주세요」 %s" % {k: r[k] for k in ("d0", "done", "setup", "start", "title", "run")})
+    ok(r["un"] == [] and not any("boom0-9" in m for m in r["prom"]), "㉒ 처리 안 된 약속 오류 없음(같은 길로 처리) %s %s" % (r["un"], r["prom"]))
     await pg.close()
     # ㉑ 교실 달리기 레이스 — 선생님(미리 넣기) · 아이(나중 받기)
     errs = []; RH.clear(); MODE.clear()

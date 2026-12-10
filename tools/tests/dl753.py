@@ -2,6 +2,7 @@
    ① 처음 켠 아이 기기: 설치가 끝날 때까지 받은 파일 · 크기(그대로/gzip -6 — 깃허브 페이지는 글자 파일을 gzip 으로 줌)
       묶음(core = index.html · words · css · 핵심 js) · 설치 때 미리 받는 나중 묶음(OPTIONAL) · 그림 · 안 받은 것(LAZY = 관리 · 시험지)
    ② 새 버전(index.html 만 바뀐 흉내 `_new`): 다시 받은 파일 — 안 바뀐 js/ · css/ 는 안 받음
+   (0-9) ① index 가 ?h= 지문 쪽지로 부르는 파일(sw.js HQ)을 다 받음 · 처음 켤 때 서버가 통째로 보낸 수(참고) · js/run.js 는 CORE
    ③ 「이 파일만 바뀌면 다시 받는 양」 표 (index.html · sw.js 는 늘 다시 받음)
    표는 out/dl753.txt 에도 씀 · 「python3 dl753.py」 → 통과하면 ALL OK"""
 import asyncio, gzip, json, os, re, socket, subprocess, sys, time
@@ -60,6 +61,18 @@ def lists():
     return out
 
 
+def hq_list():
+    """(0-9) sw.js HASH 칸의 HQ = index.html 이 ?h= 지문 쪽지를 붙여 부르는 우리 파일"""
+    sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+    m = re.search(r"const HQ = \[(.*?)\];", sw)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
+def full(L, f):
+    """서버가 통째로 보낸 횟수 (slowsrv 로그: 청할 때마다 「경로」 · 304 로 「그대로 써」 답하면 「304:경로」도)"""
+    return L.count(f) - L.count("304:" + f)
+
+
 def table(title, files):
     tr = tg = 0; rows = []
     for f in files:
@@ -110,6 +123,12 @@ async def main():
             ok(not lazy_code, "① 나중 묶음(LAZY: 관리 · 시험지 js/css)은 설치 때 안 받음 %s" % lazy_code)
             ok("index.html" in first and "js/words.js" in first and "css/hy.css" in first, "① index.html · js/words.js · css/hy.css 를 받음")
             ok(all(f in first for f in code(L["CORE"]) if f != "./"), "① CORE 글자 파일을 다 받음 %s" % [f for f in code(L["CORE"]) if f not in first][:3])
+            raw = served(); HQ = hq_list()
+            ok(len(HQ) >= 5 and all(f in first for f in HQ), "① (0-9) index 가 ?h= 지문 쪽지로 부르는 우리 파일 %d개(sw.js HQ)를 다 받음 %s" % (len(HQ), [f for f in HQ if f not in first]))
+            say("  (참고) 처음 켤 때 서버가 통째로 보낸 수 — " + " · ".join("%s %d" % (f, full(raw, f)) for f in ["index.html", "three.min.js"] + HQ[:4]))
+            say("         설치는 화면과 같은 ?h= 주소로 「바뀌었나」 물음(sw360 이 봄) → 브라우저 HTTP 저장본을 쓰면 짧은 답(304). 이 시험 브라우저는 index.html · three.min.js 도 늘 두 번(예전과 같음) → 세지 않음")
+            ok("js/run.js" in L["CORE"] and "js/run.js" not in L["OPTIONAL"] and "js/run.js" in first,
+               "① (0-9) 놀이 파일 js/run.js 는 CORE(설치가 꼭 받음) · 통째로 받은 수 %d번 (첫 화면 뒤 미리 받기와 겹치면 2번일 수 있음)" % full(raw, "js/run.js"))
             # ② 새 버전 (index.html 만 바뀜)
             ctl({"_new": {"ver": "hyeng-v999", "mark": "<!--v999-->"}})
             await pg.goto(U, wait_until="commit", timeout=120000)

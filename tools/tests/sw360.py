@@ -48,9 +48,9 @@ JS2 = r"""
 const fs=require('fs'), nc=require('crypto'); const src=fs.readFileSync(process.argv[1],'utf8');
 const P='https://misfits980.github.io/HY-ENG/', MIR='https://mirror.test/gh/x/y@';
 const enc=s=>new TextEncoder().encode(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const BODY={}; ['index.html','guard.js','audio/list.json','data/gcard.json'].forEach(k=>BODY[k]=enc('<!--'+k+'-->'+'x'.repeat(5000)));
+const BODY={}; ['index.html','guard.js','audio/list.json','data/gcard.json','css/hy.css','js/words.js'].forEach(k=>BODY[k]=enc('<!--'+k+'-->'+'x'.repeat(5000)));
 const HS={}; for(const k in BODY) HS[k]=nc.createHash('sha256').update(BODY[k]).digest('hex').slice(0,16);
-let CFG={gh:{},mir:{}}, LOG=[], ABORT=[], KEEP=[];
+let CFG={gh:{},mir:{}}, LOG=[], ABORT=[], KEEP=[], MSG=[];
 function fake(req, opt){
   const u=typeof req==='string'?req:req.url, sig=(opt&&opt.signal)||(req&&req.signal), isM=u.indexOf(MIR)===0;
   const k=isM? u.slice(u.indexOf('/',MIR.length)+1) : (new URL(u).pathname.replace('/HY-ENG/','')||'index.html');
@@ -88,9 +88,10 @@ function load(over){
   const n0=s.length;
   s=s.replace(/const MIRROR = "[^"]*";/, 'const MIRROR = "'+MIR+'";').replace(/const HASH = \{.*\};/, 'const HASH = '+JSON.stringify(HS)+';');
   if(over.hashFor) s=s.replace(/const HASH_FOR = "[^"]*";/, 'const HASH_FOR = "'+over.hashFor+'";');
-  s+='\n;self.__t={pull,fromMirror,mirrorOn,firstOk,sha16,ctype,same,dead:()=>mirrorDead,revive:()=>{mirrorDead=false;},TAG,VERSION};';
+  if(over.hqWait) s=s.replace(/const HQWAIT = \d+;/, 'const HQWAIT = '+over.hqWait+';');   // (0-9) ?h= 옛 파일 기다림(12초)을 시험에서 짧게
+  s+='\n;self.__t={pull,fromMirror,mirrorOn,firstOk,sha16,ctype,same,dead:()=>mirrorDead,revive:()=>{mirrorDead=false;},TAG,VERSION,fresh:typeof fresh==="function"?fresh:null};';
   const H={}, caches=over.caches||mkCaches();
-  const self={ location:new URL(P+'sw.js'), addEventListener:(t,f)=>{ H[t]=f; }, skipWaiting(){}, clients:{claim(){}}, crypto:globalThis.crypto };
+  const self={ location:new URL(P+'sw.js'), addEventListener:(t,f)=>{ H[t]=f; }, skipWaiting(){}, clients:{claim(){}, get:async id=>({postMessage(m){ MSG.push({id, m}); }})}, crypto:globalThis.crypto };
   new Function('self','caches','fetch', s)(self, caches, fake);
   return Object.assign(self.__t, {H, caches, patched: s.indexOf(MIR)>=0 && s.indexOf(HS['index.html'])>=0});
 }
@@ -195,6 +196,35 @@ const out={};
     const x=await end(ev(T,P+'guard.js?hyr=123','cors'));
     const BG=new TextDecoder().decode(BODY['guard.js']);
     out.P={fresh:(await txt(x.res))===BG, mir:nM(), log:LOG.slice(), saved:(await txt(await c.match(P+'guard.js')))===BG, q:[...C.S.get(T.VERSION).keys()].filter(k=>k.indexOf('hyr')>=0)}; }
+  // (0-9) 🧷 ?h= 지문 쪽지 — index.html 의 <script src>·<link> 우리 파일. 이 서비스 워커 지문과 같으면 저장본 · 다르면(서비스 워커가 화면보다 옛것) 깃허브(저장 안 함) · 못 받으면 저장본 + 화면에 알림
+  const BC=new TextDecoder().decode(BODY['css/hy.css']), H8=HS['css/hy.css'].slice(0,8), qk=C=>[...C.S.get(T.VERSION).keys()].filter(k=>k.indexOf('?')>=0);
+  const evc=(T,url,cid)=>{ const R={rp:null, W:[], t0:Date.now()}; T.H.fetch({request:{url, method:'GET', mode:'no-cors', headers:{get:()=>null}}, clientId:cid||'', respondWith(p){ R.rp=p; }, waitUntil(p){ R.W.push(p); }}); return R; };
+  // Q1 지문 같음 → 저장본(맨 주소) · 깃허브 0번
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'css/hy.css']);
+    CFG={gh:{},mir:{}}; LOG=[]; const x=await end(evc(T,P+'css/hy.css?h='+H8));
+    out.Q1={old:(await txt(x.res))===OLDB, log:LOG.slice(), q:qk(C)}; }
+  // Q2 지문 다름 → 깃허브 것(새 버전) · 미러 0번 · 이 서비스 워커 캐시에는 안 넣음(옛것 그대로 · ?h= 주소도 안 쌓임)
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'css/hy.css']);
+    CFG={gh:{},mir:{hdr:20}}; LOG=[]; MSG=[]; const x=await end(evc(T,P+'css/hy.css?h=deadbeef','c2')); await sleep(30);
+    out.Q2={fresh:(await txt(x.res))===BC, log:LOG.slice(), kept:await txt(await c.match(P+'css/hy.css')), q:qk(C), msg:MSG.length}; }
+  // Q3 지문 다름 + 인터넷 끊김 → 저장본(옛것)으로라도 · 화면(clientId)에 「옛 파일」 알림
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'js/words.js']);
+    CFG={gh:{fail:1},mir:{}}; LOG=[]; MSG=[]; const x=await end(evc(T,P+'js/words.js?h=deadbeef','c3')); await sleep(30);
+    out.Q3={old:(await txt(x.res))===OLDB, msg:MSG.slice()}; }
+  // Q4 지문 다름 + 깃허브 답이 오래 없음 → (시험 0.3초 · 진짜 12초) 저장본 · 알림
+  { const C=mkCaches(), T=load({caches:C, hqWait:300}), c=await seed(T,C,[P+'css/hy.css']);
+    CFG={gh:{hdr:5000},mir:{}}; LOG=[]; MSG=[]; const x=await end(evc(T,P+'css/hy.css?h=deadbeef','c4'));
+    out.Q4={old:(await txt(x.res))===OLDB, tr:x.tr, msg:MSG.length}; }
+  // Q5 지문 같음 + 저장본 없음(지워짐) → 깃허브(늦으면 미러) · 맨 주소에 넣음
+  { const C=mkCaches(), T=load({caches:C}); await C.open(T.VERSION);
+    CFG={gh:{},mir:{}}; LOG=[]; const x=await end(evc(T,P+'css/hy.css?h='+H8)); await sleep(30);
+    out.Q5={fresh:(await txt(x.res))===BC, saved:(await txt(await (await C.open(T.VERSION)).match(P+'css/hy.css')))===BC, q:qk(C)}; }
+  // Q6 ?h= 없는 주소는 예전 그대로(저장본 먼저)
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'css/hy.css']);
+    CFG={gh:{},mir:{}}; LOG=[]; const x=await end(evc(T,P+'css/hy.css'));
+    out.Q6={old:(await txt(x.res))===OLDB, log:LOG.slice()}; }
+  // Q7 설치 · 깃허브 받기(fresh)도 화면과 같은 ?h= 주소 → 화면이 막 받은 것(브라우저 HTTP 저장본)을 다시 받지 않음(304) · ?h= 안 붙는 파일(자료)은 그대로
+  { const T=load(); out.Q7=T.fresh? [T.fresh('./css/hy.css').url, T.fresh('./data/gcard.json').url, T.fresh(P+'css/hy.css?h=abcd1234').url].map(u=>u.replace(P,'')) : null; }
   console.log(JSON.stringify(out));
 })().catch(e=>{ console.log(JSON.stringify({crash:String(e&&e.stack||e)})); });
 """
@@ -251,6 +281,19 @@ ok(g("M6").get("body") == "<!--old-->" and (g("M6").get("tr") or 9999) < 500 and
    "HASH_FOR≠VERSION · 깃허브 실패 → 미러 0번 · 바로 저장본 %s" % g("M6"))
 ok(g("P").get("fresh") is True and g("P").get("mir") == 0 and g("P").get("saved") is True and g("P").get("q") == [] and g("P").get("log") == ["G guard.js"],
    "?hyr= 다시 받기 → 옛 저장본 건너뜀 · 미러 안 씀 · 맨 주소 자리를 새것으로 바꿈 · ?hyr 주소로 안 쌓임 %s" % g("P"))
+# (v753 0-9) 🧷 ?h= 지문 쪽지
+ok(g("Q1").get("old") is True and g("Q1").get("log") == [] and g("Q1").get("q") == [], "?h= 지문이 이 서비스 워커 것과 같음 → 저장본(맨 주소) · 깃허브 0번 %s" % g("Q1"))
+ok(g("Q2").get("fresh") is True and g("Q2").get("log") == ["G css/hy.css"] and g("Q2").get("kept") == "<!--old-->" and g("Q2").get("q") == [] and g("Q2").get("msg") == 0,
+   "?h= 지문 다름(서비스 워커가 화면보다 옛것) → 깃허브 것 · 미러 0번 · 옛 캐시에 안 넣음 %s" % g("Q2"))
+ok(g("Q3").get("old") is True and g("Q3").get("msg") == [{"id": "c3", "m": {"hyOld": "js/words.js"}}],
+   "?h= 지문 다름 + 인터넷 끊김 → 저장본(옛것)으로라도 켬 · 화면에 「옛 파일」 알림 %s" % g("Q3"))
+ok(g("Q4").get("old") is True and 250 <= (g("Q4").get("tr") or 0) < 2000 and g("Q4").get("msg") == 1,
+   "?h= 지문 다름 + 깃허브 답이 오래 없음 → 기다림(진짜 12초) 뒤 저장본 · 알림 %s" % g("Q4"))
+ok(g("Q5").get("fresh") is True and g("Q5").get("saved") is True and g("Q5").get("q") == [], "?h= 지문 같음 + 저장본 없음 → 받아서 맨 주소에 넣음(?h= 주소로 안 쌓임) %s" % g("Q5"))
+ok(g("Q6").get("old") is True and g("Q6").get("log") == [], "?h= 없는 주소는 예전 그대로(저장본 먼저) %s" % g("Q6"))
+Q7 = m.get("Q7") or []
+ok(len(Q7) == 3 and re.match(r"css/hy\.css\?h=[0-9a-f]{8}$", Q7[0] or "") and Q7[1] == "data/gcard.json" and Q7[2] == "css/hy.css?h=abcd1234",
+   "설치 · 깃허브 받기(fresh)는 ?h= 파일이면 화면과 같은 주소(HTTP 저장본 304) · 자료는 그대로 · 이미 붙은 것은 그대로 %s" % Q7)
 # (v753 0-1b) 시험 서버(slowsrv · mirror753)는 MIRROR 줄 하나만 바꿔 끼워 진짜 jsDelivr 로 안 나가게 함 → 그 줄이 한 줄이고, 진짜 미러 주소는 그 줄에만 있어야 함
 _src = open(SW, encoding="utf-8").read()
 _ml = re.findall(r'^const MIRROR = "([^"]*)";', _src, re.M)
