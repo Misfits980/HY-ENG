@@ -54,9 +54,33 @@ GROUPS = {
                    "stub": '/* (v753) 📦 🖨 시험지(Paper)는 js/paper.js — 관리 화면에서 열 때 받음(tools/split753.py 대역) · 닫기는 아무것도 안 함(안 열렸음) */\n'
                            'var Paper = HYMOD.stub("paper", "Paper", {close(){}, gmMis:(g, used)=>Gram.mis(g, used)}, ["open", "fit", "lightBtn", "printLabel", "pdfMode", "pdf", "print", "pdfShare", "pdfOpen", "pdfDl", "toggleLight", "pdfPlain", "pdfStop"]);'},
               ]},
+    # (0-2d) 수업 게임 — 레이드 · 교실 배틀 · 파티 보드 · TV 중계 · 깃발·달리기 레이스 · 입장 창(RaidJoin). 주간 보스(WeekBoss)는 첫 화면에 남고 open() 이 먼저 받음.
+    #   대역 = 첫 화면이 바로 읽는 값(「지금 수업 게임 중인가」 role·room·o·cfg·R = null · 그리기 반복의 RunRace.frame · Raid.esc = hyEsc)
+    #   + 들어가는 메서드(RaidJoin.open · Board.setup · Battle.join… = 받고 다시 부름) + 주간 보스 화면 그림(RaidStage · BossLive — WeekBoss.open 이 먼저 받으므로 받기 전엔 아무것도 안 함)
+    #   + 계획 표의 빈 대역(Cls · Lob4 · TvCast · TvRoom · LiveRoom — 첫 화면이 부르면 modcheck 가 멤버를 맞추라고 알려 줌)
+    #   [data-wbrk](주간 보스 전체 순위 펼치기) 누르기는 주간 보스 몫이라 첫 화면에 남김(until).
     "cls": {"load": "lazy", "js": "js/class.js", "css": "css/class.css", "deps": [],
             "blocks": [
-                {"start": "const BossLive = {", "until": "try{ let _kt=0;"},
+                {"start": "const BossLive = {", "until": 'addEventListener("click", e=>{ const t=e.target; if(t && t.closest && t.closest("[data-wbrk]"))',
+                 "stub": '/* (v753) 📦 수업 게임(레이드 · 교실 배틀 · 파티 보드 · TV 중계 · 깃발·달리기 레이스 · 입장 창)은 js/class.js — 들어갈 때 받음(tools/split753.py 대역)\n'
+                         '   받기 전 값: 수업 게임 중이 아님(role · room · o · cfg · R = null) · 들어가기(RaidJoin.open · Board.setup · Battle.join …)는 받고 진짜를 부름 ·\n'
+                         '   주간 보스 화면 그림(RaidStage · BossLive)은 WeekBoss.open 이 먼저 받으므로 받기 전엔 아무것도 안 함 */\n'
+                         'function hyEsc(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c])); }   /* Raid.esc 와 똑같음 — 첫 화면은 Raid.esc 로 부름(대역 esc) */\n'
+                         'var Raid = HYMOD.stub("cls", "Raid", {role:null, room:null, esc:hyEsc, now:()=>Date.now(), drawHost(){}, drawKid(){}});\n'
+                         'var Battle = HYMOD.stub("cls", "Battle", {role:null, chRow:()=>""}, ["join", "reopen", "setChar"]);\n'
+                         'var Board = HYMOD.stub("cls", "Board", {o:null}, ["setup"]);\n'
+                         'var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null});\n'
+                         'var BoardPad = HYMOD.stub("cls", "BoardPad", {room:null});\n'
+                         'var B3 = HYMOD.stub("cls", "B3", {R:null});\n'
+                         'var RunRace = HYMOD.stub("cls", "RunRace", {frame(){}, done(){}});\n'
+                         'var RaidJoin = HYMOD.stub("cls", "RaidJoin", {}, ["open"]);\n'
+                         'var BossLive = HYMOD.stub("cls", "BossLive", {on:()=>false, press(){}, stop(){}}, ["start"]);\n'
+                         'var RaidStage = HYMOD.stub("cls", "RaidStage", {al:{}, me:null, ensure(){}, state(){}, allies(){}, attack(){}, num(){}, bossHit(){}, bossAtk(){}, warn(){}, guardUp(){}});\n'
+                         'var Cls = HYMOD.stub("cls", "Cls", {});\n'
+                         'var Lob4 = HYMOD.stub("cls", "Lob4", {});\n'
+                         'var TvCast = HYMOD.stub("cls", "TvCast", {});\n'
+                         'var TvRoom = HYMOD.stub("cls", "TvRoom", {});\n'
+                         'var LiveRoom = HYMOD.stub("cls", "LiveRoom", {});'},
             ]},
     # (0-2c) 관리 화면 + 선생님 도구 — 버전 글씨 2초 · ?admin · 선생님 기기 8초 뒤 미리 받기는 첫 화면(Admin 덩어리 바로 뒤)
     #   Admin.isOn 대역 = 지금처럼 「이 탭에서 10분 안에 PIN 을 넣었나」(sessionStorage hyeng_admin_ok) · RosterMiss 는 수업 게임(레이드·배틀 진행 화면)도 부름 → 안 받았으면 빈 글

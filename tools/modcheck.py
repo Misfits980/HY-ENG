@@ -21,6 +21,9 @@ import jsscan
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ALLOW = {}   # {"이름": "까닭"}
+# ⑥ 의 「대역에 넣기」 가운데 묶음 쪽에서 진짜가 들어올 때 다시 해 주는 것 — {"이름.멤버": "묶음 파일에 꼭 있어야 하는 글"}
+#   (0-2d) acct.js 게스트 잠금 Lock.wrap 이 RaidJoin.open 을 감쌈 → js/class.js 가 들어오면 AcctLock.wrap() 을 다시 부름
+ASG_OK = {"RaidJoin.open": "AcctLock.wrap()"}
 
 MODS_RE = re.compile(r"/\* MODS:start.*?const HY_MODS = (\{.*?\});\s*/\* MODS:end \*/", re.S)
 HANDLER = re.compile(r"\bon[a-z]{3,}\s*=\s*(\\?)([\"'])(.*?)\1\2", re.S)
@@ -248,7 +251,10 @@ def main():
         miss = {}
         for c, at, mem, asg, who in callers:
             if asg:
-                warn.append("[%s] %s:%d 에서 %s.%s = … (대역에 값을 넣음 — 진짜가 오면 사라짐)" % (k, c.name, c.line(at), n, mem))
+                need = ASG_OK.get("%s.%s" % (n, mem))
+                if need and need in M[k][1].src:
+                    continue     # 묶음이 들어올 때 다시 해 줌 (ASG_OK)
+                warn.append("[%s] %s:%d 에서 %s.%s = … (대역에 값을 넣음 — 진짜가 오면 사라짐%s)" % (k, c.name, c.line(at), n, mem, (" · " + M[k][0] + " 에 " + need + " 가 없어짐") if need else ""))
                 continue
             if mem == "[…]":
                 warn.append("[%s] %s:%d 에서 %s[…] (멤버를 글로 고름 — 손으로 확인)" % (k, c.name, c.line(at), n))
