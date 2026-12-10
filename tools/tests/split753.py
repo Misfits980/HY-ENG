@@ -106,7 +106,7 @@ async def page(ctx, lazy=False, rewrite=False, errs=None):
 def files_part():
     ix = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     raw, gzz = len(ix.encode()), len(gzip.compress(ix.encode(), 9))
-    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB · 0-2b 단어 · 0-2c 관리·시험지·문법 · 0-2d 수업 게임 — 0-2e CSS 남음)" % (raw / 1024, gzz / 1024))
+    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB — 0-2e 까지 다 옮긴 뒤 1.7MB 안팎)" % (raw / 1024, gzz / 1024))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0 and "MODH OK" in r.stdout, "① swhash --check (MODH · HASH): " + r.stdout.strip().replace("\n", " · "))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "modcheck.py")], capture_output=True, text=True)
@@ -116,6 +116,18 @@ def files_part():
     ok(mods is not None, "① index.html 에 HY_MODS 칸")
     miss = [f for v in (mods or {}).values() for f in (v.get("js"), v.get("css")) if f and not os.path.isfile(os.path.join(ROOT, f))]
     ok(not miss, "① HY_MODS 파일이 다 있음 %s" % (miss or ""))
+    # (v753 0-2f) js/ · css/ 에 있는 파일이 모두 sw.js 목록(CORE · OPTIONAL · LAZY)에 있고, HY_MODS 파일은 MODH 지문도 있음
+    sw0 = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    inlist = set()
+    for nm in ("CORE", "OPTIONAL", "LAZY"):
+        mm = re.search(r"const " + nm + r"\s*=\s*\[(.*?)\n?\];", sw0, re.S)
+        if mm: inlist |= set(re.findall(r'"\./([^"]+)"', mm.group(1)))
+    allf = sorted("%s/%s" % (d, f) for d in ("js", "css") for f in os.listdir(os.path.join(ROOT, d)) if f.endswith((".js", ".css")))
+    ok(all(f in inlist for f in allf), "① js/ · css/ 파일 %d개가 모두 sw.js 목록에 있음 %s" % (len(allf), [f for f in allf if f not in inlist] or ""))
+    mh = re.search(r"const HY_MODH = (\{.*?\});", ix, re.S)
+    mhk = set(json.loads(mh.group(1))) if mh else set()
+    need_h = {f for v in (mods or {}).values() for f in (v.get("js"), v.get("css")) if f}
+    ok(need_h and need_h <= mhk, "① HY_MODS 파일 %d개가 모두 HY_MODH 지문에 있음 %s" % (len(need_h), sorted(need_h - mhk) or ""))
     gv = re.search(r'const GAME_VER = "([^"]+)"', ix).group(1)
     ok(re.search(r'const HY_MODH_FOR = "%s";' % re.escape(gv), ix) is not None, "① HY_MODH_FOR = GAME_VER(%s)" % gv)
     # (v753 0-2b) 단어 자료 = js/words.js (같이 받음: preload + <script src> 가 메인 앞 · sw CORE · 끝에 mark('words') · 첫 줄 "use strict" · 단어가 index.html 에 안 남음)

@@ -24,6 +24,7 @@ FAST = ["gem751", "sec751", "tab751", "roster751", "audit_c_storage_fail_silent"
 FAST += ["load752"]   # (v752) ⏳ 「모험 준비 중」 멈춤 — 느린/끊긴 와이파이 · 서비스 워커 저장본 · 새 버전 지문
 FAST += ["split753"]   # (v753) 📦 index.html 나누기 — HYMOD 필요할 때 받기 · 미리 넣기(webdriver) · 카드 (0-2f 에서 진짜 묶음 길 더함)
 FAST += ["mirror753"]   # (v753) 🪞 미러(가짜 jsDelivr 두 번째 서버) — 깃허브가 늦으면 미러 · 지문 틀림·404 면 꺼짐 · 진짜 jsDelivr 로는 안 나감
+FAST += ["dl753"]   # (v753) 📥 받는 양 재기 — 첫 방문 · 새 버전 때 다시 받는 파일 (slowsrv 로그 · HY_LAZY 아이 기기 길)
 FAST += ["arena747c", "arena750"]   # (v747c) 물총 물 잔상 — 다른 가지와 FAST 줄이 겹치지 않게 따로 붙임
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}

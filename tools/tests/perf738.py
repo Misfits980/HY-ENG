@@ -51,20 +51,25 @@ async def main():
         ver = await pg.evaluate("()=>typeof GAME_VER!=='undefined' ? GAME_VER : '?'")
         await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
         s = await snap(pg); s["readyS"] = round(ready, 2); out["start"] = s
+        try:   # (v753 0-2f) 켜기 단계별 시각(HY_BOOT.at · ms): main = 메인 스크립트 시작 · ready = 메인 스크립트 끝 · done = 첫 화면
+            at = await pg.evaluate("()=>window.HY_BOOT && HY_BOOT.at || {}")
+            for k in ("words", "main", "ready", "done"):
+                if at.get(k) is not None: s["t_" + k] = at[k]
+        except Exception: pass
         await pg.evaluate("()=>{ window.__lt=[]; }")
         await pg.evaluate("()=>{ try{ Voice.speak=()=>{}; }catch(e){} StudyUI.open(); }"); await pg.wait_for_timeout(2500); out["daily30"] = await snap(pg)
         await pg.evaluate("()=>{ window.__lt=[]; StudyUI.close && StudyUI.close(); show('scStart'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }")
-        await pg.evaluate("async()=>{ await HYMOD.need('admin'); Admin.open(); Admin._tab('now'); }"); await pg.wait_for_timeout(2500); out["admin"] = await snap(pg)   # (0-2d) 나중 받기 길이면 관리 → 수업 게임 · 시험지 먼저
+        await pg.evaluate("async()=>{ if(typeof HYMOD!=='undefined') await HYMOD.need('admin'); Admin.open(); Admin._tab('now'); }"); await pg.wait_for_timeout(2500); out["admin"] = await snap(pg)   # (0-2d) 나중 받기 길이면 관리 → 수업 게임 · 시험지 먼저
         KN = ["토토","별사탕","콩콩","젤리","마루","쿠키","포포","방울","몽글"]; CH = ["hero","explorer","archer","mage","knight","scholar","ghost","cat","wolf"]
         await pg.evaluate("()=>{ window.__lt=[]; document.getElementById('shAdmin').classList.remove('on'); }")
-        await pg.evaluate("()=>HYMOD.need('cls')")   # (0-2d) 수업 게임 묶음(js/class.js) — 미리 넣기 길이면 바로 끝남
+        await pg.evaluate("()=>typeof HYMOD!=='undefined' && HYMOD.need('cls')")   # (0-2d) 수업 게임 묶음(js/class.js) — 미리 넣기 길이면 바로 끝남
         room = await pg.evaluate("()=>Battle.host({set:'g56', from:20, to:23, words:[], dur:300, team:false, mode:'score', qt:['mean'], lbl:'G5-6', cls:'all'})"); await pg.wait_for_timeout(800)
         await pg.evaluate("([r,K,C])=>K.forEach((n,i)=>FB.update('/battle/'+r+'/p/k'+i, {n, c:C[i], at:Date.now()}))", [room, KN, CH]); await pg.wait_for_timeout(2500)
         out["battleTV"] = await snap(pg)
         # (v738) 아이 패드(세로 820×1180) — 같은 방에 들어가 기다림(캐릭터 고르기) · 달리는 중
         K = await ctx.new_page(); K.on("pageerror", lambda e: errs.append("kid: " + str(e))); await K.set_viewport_size({"width": 820, "height": 1180}); await boot(K)
         await K.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
-        await K.evaluate("()=>HYMOD.need('cls')")
+        await K.evaluate("()=>typeof HYMOD!=='undefined' && HYMOD.need('cls')")
         await K.evaluate("(r)=>Battle.join(r, {id:'k9', n:'토리', t:'all'})", room); await K.wait_for_timeout(2500); out["kidLobby"] = await snap(K)
         await pg.evaluate("()=>{ Battle.hostAct('start'); }"); await pg.wait_for_timeout(6000); out["battleRun"] = await snap(pg); out["kidRun"] = await snap(K)
         await K.close()

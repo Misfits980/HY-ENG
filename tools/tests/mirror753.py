@@ -206,10 +206,10 @@ async def main():
             ok(len(L) == 1, "⑩ 미러 요청은 한 번뿐 · %s" % L[:6])
             await cx.close()
 
-            # ⑪ 서비스 워커 있음 · 캐시만 지움 · 깃허브 index 2MB 에서 끊김 · 미러 정상 → 미러 화면으로 켜짐
+            # ⑪ 서비스 워커 있음 · 캐시만 지움 · 깃허브 index 800KB 에서 끊김 (index.html 이 1.7MB 라서) · 미러 정상 → 미러 화면으로 켜짐
             gh(); mir(); cx, pg = await fresh(); await ready(pg, "⑪")
             await pg.evaluate("async()=>{ for(const k of await caches.keys()) await caches.delete(k); }")
-            gh(**{"index.html": {"stall": 2000000}}); mir()
+            gh(**{"index.html": {"stall": 800000}}); mir()
             t0 = time.time()
             await pg.goto(U, wait_until="commit")
             s, t = await until(pg, lambda s: s["booted"] and not s["ld"], 15)

@@ -2,7 +2,8 @@
    휴대폰 · 패드 세로 · 패드 가로 · TV 에서 첫 화면의 보이는 단추를 하나씩 눌러 열리는 창·화면마다 본다:
    ① 콘솔 오류 · 페이지 오류  ② 옆으로 넘침(가로 스크롤)  ③ 열린 창 안 단추가 화면 옆으로 잘림  ④ 위아래로 화면 밖인데 굴릴 수도 없는 단추
    + 선생님 관리 창 탭 전부 · Daily 30 문제 화면 · 미션 창 · 이달의 나
-   결과: 문제 목록(없으면 통과) · 사진 out/tour/<기기>_<번호>.png · 「python3 tour738.py [phone pad lpad tv]」"""
+   결과: 문제 목록(없으면 통과) · 사진 out/tour/<기기>_<번호>.png · 「python3 tour738.py [phone pad lpad tv]」
+   (v753 0-2f) HY_LAZY=1 python3 tour738.py → 진짜 나중 받기 길(관리 탭 전부도 묶음을 받은 뒤)"""
 import asyncio, sys, os, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -88,7 +89,7 @@ async def main():
             await E(RESET)
             await E("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }")
             await pg.reload(); await settle(pg, 900)   # 관리 잠금은 켤 때 봄
-            await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }"); await pg.wait_for_timeout(1200)
+            await E("async()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); if(typeof HYMOD!=='undefined') await HYMOD.need('admin'); Admin.open(); }")   # (v753 0-2f) HY_LAZY=1 이면 관리 묶음을 먼저 받음; await pg.wait_for_timeout(1200)
             tabs = await E("()=>[...document.querySelectorAll('#adTabs [data-t]')].map(b=>b.dataset.t)")
             for t in tabs:
                 await E("(t)=>document.querySelector('#adTabs [data-t=\"'+t+'\"]').click()", t)
