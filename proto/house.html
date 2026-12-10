@@ -1549,7 +1549,7 @@ function yReachOK(add, skip, skipFixed){ const key=(x,z)=>x+","+z, A={}; (add||[
   if(!ok(Y_GATE[0],Y_GATE[1])) return false;
   if(STALL_FRONT.length && !STALL_FRONT.some(([x,z])=>ok(x,z))) return false;
   let pond=false; for(let x=POND.x0;x<=POND.x1;x++) for(let z=POND.z0;z<=POND.z1;z++) if(adj(x,z)) pond=true; if(!pond) return false;
-  if(!PLOTS.every(([x,z])=>adj(x,z))) return false;
+  if(!PLOTS.every(([x,z])=>x<0||z<0||x>=YN||z>=YN||adj(x,z))) return false;   /* (v753) 내 밭은 텃밭 섬(마당 밖 자리)이라 셈 안 함 — 예전엔 마당에 아무것도 못 놓았음 · 친구 마당 밭은 그대로 셈 */
   if(!ROCKS.every(([x,z])=>adj(x,z))) return false;
   const fl=[{f:"bench"},{f:"pot"}].concat(TREES.map((t,i)=>({f:"tree", i}))); if(!fl.every(s=>{ const p=fx2(s); return adj(p[0],p[1]); })) return false;
   if(!PARC.every((p,i)=>(yd && yd.pc[i]) || adj(p.sign[0],p.sign[1]))) return false;

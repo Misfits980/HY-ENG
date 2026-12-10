@@ -44,12 +44,11 @@ def run_test(name):
     return run_once(name)
 
 # (v690) 사용자 「2번은 없애자」 — 새 섬(v610) 전 옛 마당·마을 시험 town407 · land415 는 지움 (v687 LEGACY 목록도 없앰)
-V4_ONLY = {"farm580", "yqa580", "yguide586", "polish576"}   # (v687) polish576 = v576 옛 섬 다듬기 (옛 섬에서 통과)   # 마당 밭(새 섬에선 텃밭 섬으로 이사) 시험
+# (v753) 옛 섬 v4 를 지움 — 옛 섬에서 돌던 farm580 · yqa580 · yguide586 · polish576 은 새 섬으로 옮김 (V4_ONLY · HY_V4 없앰)
 def run_once(name):
     t0 = time.time()
     try:
         env = dict(os.environ)
-        if name in V4_ONLY and not env.get("HY_V5"): env["HY_V4"] = "1"   # (v610) 새 섬이 기본 — 예전 마당 밭 시험은 옛 섬으로
         p = subprocess.run([sys.executable, os.path.join(HERE, name + ".py")], cwd=HERE,
                            capture_output=True, text=True, timeout=TIMEOUT.get(name, 600), env=env)
         out = p.stdout + p.stderr; code = p.returncode

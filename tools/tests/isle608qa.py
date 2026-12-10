@@ -18,19 +18,18 @@ def ok(c,m,k=None,v=None):
 NOW=int(time.time()*1000)
 SETUP="""(o)=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(o.code)); localStorage.setItem('hyeng_nick', o.n); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
   localStorage.setItem('hyeng_proto_plotn', JSON.stringify(10)); localStorage.setItem('hyeng_proto_plotxy', JSON.stringify([[2,6],[3,6],[4,6],[5,6],[2,7],[3,7]]));
-  localStorage.setItem('hyeng_proto_plots', JSON.stringify([{s:'carrot',g:99,wt:0},{s:'tomato',g:3,wt:Date.now()},{s:'pumpkin',g:99},{s:null},{s:'corn',g:1,wt:0},{s:'watermelon',g:99}]));
-  if(o.v5!=null) localStorage.setItem('hyeng_isle_v5', o.v5?'1':'0'); }"""
+  localStorage.setItem('hyeng_proto_plots', JSON.stringify([{s:'carrot',g:99,wt:0},{s:'tomato',g:3,wt:Date.now()},{s:'pumpkin',g:99},{s:null},{s:'corn',g:1,wt:0},{s:'watermelon',g:99}])); }"""   # (v753) 옛 섬 v4(?v5=0) 를 지움 — 늘 새 섬
 async def enter(pg):
     await pg.evaluate("()=>HOUSE.exitRoom()")
     for _ in range(280):
         if await pg.evaluate("()=>HOUSE.place()==='isle' && !HOUSE.trip().busy"): return True
         await pg.wait_for_timeout(250)
     return False
-async def kid(br, code, n, vw=(820,1180), v5=True):
+async def kid(br, code, n, vw=(820,1180)):
     ctx=await br.new_context(viewport={"width":vw[0],"height":vw[1]}, has_touch=True); pg=await ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(code+": "+str(e))); pg.on("console", lambda m: errs.append(code+": "+m.text) if m.type=="error" else None)
-    await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"+("&v5=1" if v5 else "&v5=0")); await pg.wait_for_timeout(400)
-    await pg.evaluate(SETUP, {"code":code, "n":n, "v5":v5}); await pg.reload(); await pg.wait_for_timeout(2600)
+    await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
+    await pg.evaluate(SETUP, {"code":code, "n":n}); await pg.reload(); await pg.wait_for_timeout(2600)
     await enter(pg); await pg.evaluate("()=>HOUSE.setWx(false)"); return pg
 WARP="([x,z,ya,zoom,pitch])=>{ TFAC.warp(x+ISLE.OX, z+ISLE.OZ); yaw=yawTo=ya; ISLE.CAM.zoom=zoom||1.5; ISLE.CAM.pitch=pitch||.62; ISLE.CAM.dragAt=performance.now()+1e6; }"
 async def main():
