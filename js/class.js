@@ -2459,7 +2459,8 @@ const FlagRun = {
 };
 var RunRace = {
   PUSH:1500, _at:0, _ls:-1, _rk:0, _el:null, _v:null, _p:null,
-  start(){ const B=Battle, c=B.cfg(); if(G.race || G.running) return;
+  start(){ if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run").then(()=>{ this._w=null; this.start(); }, ()=>{ this._w=null; }));   /* (v753) 0-2g: 달리기(js/run.js)를 먼저 받음 → 아래 startGame 이 바로 판을 엶 */
+    const B=Battle, c=B.cfg(); if(G.race || G.running) return;
     G.set = WORD_SETS[c.rset] ? c.rset : "elem"; G.diff = DIFF[c.diff] ? c.diff : "normal"; G.rule="normal"; G.lesson=0; G.tag=null; G.book=null; G._nextWords=null; G._nextPractice=false;
     if(c.rng==="stg"){ B._ws=null; const ws=B.words().map(w=>w.en); if(ws.length) G._nextWords=ws; }   /* (v409) 고른 Stage 단어로만 달림 */
     G.race={room:B.room, rnd:B.st().rnd|0, base:B.sc|0}; this._at=0; this._ls=-1; this._rk=0; this._v=null;

@@ -82,6 +82,24 @@ GROUPS = {
                          'var TvRoom = HYMOD.stub("cls", "TvRoom", {});\n'
                          'var LiveRoom = HYMOD.stub("cls", "LiveRoom", {});'},
             ]},
+    # (0-2g) 달리기 함정(Hazards) · 바위(Rocks) · 문지기(Boss) · 장 넘김(Chapter) — 달리기를 시작할 때(startGame · VS.start · RunRace.start) 먼저 받음
+    #   첫 화면에 남김: 그림 도구(TrapArt · PropArt · 바닥·구름·간판 그림) · zoneHeal · TrapTip · BOSS · CURSE_SLOW · FINISH_STAGE · finishRun · titleZone (밖에서 부름)
+    #   대역 = 달리는 중이 아님(list:[] · active:false · on:false · root:null · doneAt:{}) + 판 안에서만 부르는 것(빈 함수 — startGame 이 먼저 받으므로 받기 전엔 안 불림)
+    "run": {"load": "lazy", "js": "js/run.js", "css": None, "deps": [],
+            "blocks": [
+                {"start": "const BLOCK_CELL = {", "until": "function cloudSprite(){"},
+                {"start": "function makeHoleRim(){", "until": "function zoneHeal(){",
+                 "stub": '/* (v753) 📦 달리기 함정(Hazards) · 바위(Rocks)는 js/run.js — 달리기를 시작할 때 받음(tools/split753.py 대역 · startGame 이 먼저 받음)\n'
+                         '   받기 전 값: 함정·바위 없음(list:[]) · 판 안에서만 부르는 것은 빈 함수 */\n'
+                         'var Hazards = HYMOD.stub("run", "Hazards", {list:[], clear(){}, update(){}, spawnFor(){}, spawnAhead(){}, ensurePath(){}, decoyLane(){}, laneHasPending:()=>false, dropTile(){}});\n'
+                         'var Rocks = HYMOD.stub("run", "Rocks", {list:[], stop(){}, update(){}, dodgeAnswer(){}});'},
+                {"start": "function trapHurts(h){", "until": "const Wind = {"},
+                {"start": "const BOSS_DEF = {"},
+                {"start": "const BOSS_TELL = {", "until": "const TrapTip = {",
+                 "stub": '/* (v753) 📦 문지기(Boss) · 장 넘김(Chapter)도 js/run.js — 받기 전 값: 보스전 아님(active:false · root:null · doneAt:{}) · 장 넘김 아님(on:false) */\n'
+                         'var Boss = HYMOD.stub("run", "Boss", {active:false, root:null, doneAt:{}, max:0, word:()=>null, reset(){}, check(){}, update(){}, hit:()=>false, attack(){}, taunt(){}, refreshArt(){}});\n'
+                         'var Chapter = HYMOD.stub("run", "Chapter", {on:false, next:()=>null, begin(){}, update(){}, reset(){}});'},
+            ]},
     # (0-2c) 관리 화면 + 선생님 도구 — 버전 글씨 2초 · ?admin · 선생님 기기 8초 뒤 미리 받기는 첫 화면(Admin 덩어리 바로 뒤)
     #   Admin.isOn 대역 = 지금처럼 「이 탭에서 10분 안에 PIN 을 넣었나」(sessionStorage hyeng_admin_ok) · RosterMiss 는 수업 게임(레이드·배틀 진행 화면)도 부름 → 안 받았으면 빈 글
     "admin": {"load": "lazy", "js": "js/admin.js", "css": "css/admin.css", "deps": ["cls", "paper"],
@@ -95,7 +113,7 @@ GROUPS = {
                            'var Admin = HYMOD.stub("admin", "Admin", {isOn(){ try{ const t=+(sessionStorage.getItem("hyeng_admin_ok")||0); return t>0 && Date.now()-t<10*60*1000; }catch(e){ return false; } }, close(){}, redraw(){}, paintRaid(){}}, ["open", "_tab"]);'},
               ]},
 }
-ORDER = ["words", "gramui", "paper", "cls", "admin"]
+ORDER = ["words", "gramui", "paper", "cls", "run", "admin"]
 
 
 class Bad(Exception):

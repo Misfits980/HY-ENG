@@ -21,6 +21,12 @@
   ⑮ 주간 보스 배지 누르기 → 수업 게임 묶음을 받은 뒤 보스 화면(무대 그림 RaidStage) · 두 번째는 다시 안 받음
   ⑯ 게스트 잠금(acct.js Lock.wrap): 받기 전 대역도 · 받은 뒤 진짜 RaidJoin.open 도 잠김(로그인 화면) · 풀리면 입장 창
   ⑰ 첫 화면 30초 동안 ReferenceError · TypeError 0 · class.js 안 받음 · 미리 넣기 길에선 켤 때 수업 게임이 진짜 · 차례 paper → cls → admin
+  (0-2g 달리기 묶음 run = js/run.js — 함정 Hazards · 바위 Rocks · 문지기 Boss · 장 넘김 Chapter)
+  ⑲ 파일: js/run.js · index.html 에는 대역 4개만(그림 도구 TrapArt · zoneHeal · TrapTip · BOSS 등은 남음) · startGame · VS.start · RunRace.start 가 먼저 받음 · sw OPTIONAL 맨 앞
+     HY_LAZY: 처음엔 대역 4개 · 아무것도 안 받음 · 대역 값(함정·바위 없음 · 보스전·장 넘김 아님 · 빈 함수) · 첫 화면 30초 run.js 안 받음(⑰)
+  ⑳ HY_LAZY 로 달리기 시작(받는 동안 세 번) → 「📦 준비 중」 → js/run.js 한 번 · startGame 한 번 · 판이 돎(문 · 함정 진짜) · ?stage=50 이면 받은 뒤 바로 문지기
+     · ?perf=1 이면 진짜 함정에도 시간 재기(Perf.wrapHaz) · 2인용(VS.start)도 받은 뒤 두 사람
+  ㉑ 교실 달리기 레이스: 나중 받기 아이 기기 — 선생님이 출발하면 js/run.js 를 받고 달림(G.race) · 미리 넣기 길은 켤 때 run 이 진짜 · 차례 cls → run → admin
 진짜 서버·바깥 주소는 안 씀(harness 죽은 프록시 · HY_FB_LOCAL)."""
 import asyncio, sys, os, re, json, gzip, hashlib, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,7 +112,7 @@ async def page(ctx, lazy=False, rewrite=False, errs=None):
 def files_part():
     ix = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     raw, gzz = len(ix.encode()), len(gzip.compress(ix.encode(), 9))
-    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB — 0-2e 까지 다 옮긴 뒤 1.7MB 안팎)" % (raw / 1024, gzz / 1024))
+    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB — 0-2g 달리기 묶음까지 옮긴 뒤 1.47MB 안팎)" % (raw / 1024, gzz / 1024))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0 and "MODH OK" in r.stdout, "① swhash --check (MODH · HASH): " + r.stdout.strip().replace("\n", " · "))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "modcheck.py")], capture_output=True, text=True)
@@ -185,6 +191,18 @@ def files_part():
        and "function hyEsc(t)" in ix and 'if(!HYMOD.done.cls) return HYMOD.need("cls").then(()=>this.open(host, sure));' in ix and "[data-wbrk]" in ix,
        "① index.html 에는 수업 게임 대역 15개 · hyEsc · 주간 보스 open() 은 cls 먼저 · 순위 펼치기(data-wbrk)는 남음")
     ok(all('"./%s"' % f in op for f in ("js/class.js", "css/class.css")), "① sw.js OPTIONAL 에 js/class.js · css/class.css (아이 기기도 설치 때 미리)")
+    # (v753 0-2g) 달리기 함정·바위·문지기 = 나중 받기 묶음 run (js/run.js) · 달리기를 시작할 때 받음 · sw OPTIONAL 맨 앞(설치 때 미리)
+    rt = open(os.path.join(ROOT, "js", "run.js"), encoding="utf-8").read()
+    ok(M.get("run", {}) == {"js": "js/run.js"} and rt.startswith('"use strict";') and rt.rstrip().endswith('try{ HYMOD.ran("run"); }catch(e){}')
+       and all(re.search(r"(?m)^var %s = \{" % n, rt) for n in RUNN) and all(re.search(r"(?m)^(const|function) %s\b" % n, rt) for n in ("BOSS_DEF", "BOSS_TELL", "makeBlock", "makeHoleRim", "newRock", "trapHit", "crushed", "BLOCK_CELL"))
+       and "Perf.wrapHaz()" in rt, "⑲ js/run.js: use strict · 끝 HYMOD.ran · Hazards · Rocks · Boss · Chapter(var) · 함정 그림 · 바위 · 보스 정의 · 진짜가 오면 Perf.wrapHaz · %.0fKB" % (len(rt.encode()) / 1024))
+    ok(all(('var %s = HYMOD.stub("run", "%s"' % (n, n)) in ix for n in RUNN) and not any(re.search(r"(?m)^(const|var|function) %s\b(?! = HYMOD)" % n, ix) for n in RUNN + ["BOSS_DEF", "makeBlock", "newRock", "trapHit"])
+       and all(re.search(r"(?m)^(const|function) %s\b" % n, ix) for n in ("TrapArt", "PropArt", "zoneHeal", "TrapTip", "BOSS", "CURSE_SLOW", "FINISH_STAGE", "finishRun", "titleZone", "applyFloorArt", "cloudSprite"))
+       and 'if(!HYMOD.done.run) return startGame._w || (startGame._w = HYMOD.need("run")' in ix and ix.count('if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run")') == 1
+       and 'if(!HYMOD.done.run) return this._w || (this._w = HYMOD.need("run")' in ct,
+       "⑲ index.html 에는 달리기 대역 4개만 · 그림 도구(TrapArt …) · zoneHeal · TrapTip · BOSS 는 남음 · startGame · VS.start · RunRace.start(class.js) 가 먼저 받음")
+    ok(re.sub(r"//[^\n]*", "", op).lstrip().startswith('"./js/run.js"'), "⑲ sw.js OPTIONAL 맨 앞에 js/run.js (아이 기기도 설치 때 먼저 미리)")
+    ok(raw < 1572864, "⑲ index.html %s B < 1.5MB(1,572,864) · gzip -6 %d B (목표 500KB = 512,000)" % (format(raw, ","), len(gzip.compress(ix.encode(), 6))))
 
 
 async def main():
@@ -280,6 +298,7 @@ async def main():
         await pg.close()
         await real_mods(ctx)
         await cls_mods(ctx)
+        await run_mods(ctx)
         await br.close()
     print("ALL OK" if not bad else "BAD %d" % len(bad))
 
@@ -495,7 +514,7 @@ async def cls_mods(ctx):
     await pg.evaluate("()=>{ try{ document.getElementById('btnGo').click(); }catch(e){} }"); await pg.wait_for_timeout(1500)
     await pg.evaluate("()=>{ try{ show('scStart'); }catch(e){} }"); await pg.wait_for_timeout(28500)
     bad_e = [e for e in errs + cons if "ReferenceError" in e or "is not defined" in e or "TypeError" in e]
-    ok(not bad_e and not jsf("js/class") and not real_errs(errs), "⑰ 첫 화면(+ 게임 시작 화면) 30초: ReferenceError·TypeError 0 · js/class.js 안 받음 %s" % (bad_e[:2] or real_errs(errs)[:2]))
+    ok(not bad_e and not jsf("js/class") and not jsf("js/run") and not real_errs(errs), "⑰ 첫 화면(+ 게임 시작 화면) 30초: ReferenceError·TypeError 0 · js/class.js · js/run.js 안 받음 %s" % (bad_e[:2] or real_errs(errs)[:2]))
     # ⑭ 메뉴 「🎮 수업 게임」 — 받는 동안 세 번 톡톡
     MODE["js/class.js"] = "slow"
     await pg.evaluate("()=>{ document.getElementById('btnGo').click(); }"); await pg.wait_for_timeout(800)
@@ -554,6 +573,97 @@ async def cls_mods(ctx):
        "⑰ 미리 넣기: 켤 때 수업 게임 15개가 진짜 · 차례 %s · 게스트 잠금이 진짜를 감쌈" % order)
     ok(not real_errs(errs), "⑰ 오류 없음(미리 넣기) %s" % errs[:3])
     await pg.close()
+
+
+RUNN = ["Hazards", "Rocks", "Boss", "Chapter"]
+RSTUB = "()=>({s:[" + ",".join("%s.__hyStub||''" % n for n in RUNN) + "], d:Object.keys(HYMOD.done).sort().join(',')})"
+CNT = "()=>{ window._sg=0; const a=Attract.clear; Attract.clear=function(){ window._sg++; return a.apply(this, arguments); }; }"   # startGame 한 번 = Attract.clear 한 번
+
+
+async def run_mods(ctx):
+    """(0-2g) 달리기 묶음(run = js/run.js) — 필요할 때 받기 길(HY_LAZY)과 미리 넣기 길"""
+    # ⑲ 처음엔 대역 · 대역 값
+    errs = []; RH.clear(); MODE.clear()
+    pg = await lazy_page(ctx, errs)
+    r = await pg.evaluate(RSTUB)
+    ok(r["s"] == ["run"] * 4 and r["d"] == "" and not jsf("js/") and not jsf("css/"), "⑲ HY_LAZY: 처음엔 달리기 대역 4개(Hazards · Rocks · Boss · Chapter) · 아무것도 안 받음 %s" % r)
+    r = await pg.evaluate("""()=>({hz:Hazards.list.length, rk:Rocks.list.length, act:Boss.active, root:Boss.root, done:Object.keys(Boss.doneAt).length, w:Boss.word(), on:Chapter.on, nx:Chapter.next(51), lp:Hazards.laneHasPending(1), hit:Boss.hit(),
+        x:(Hazards.clear(), Hazards.update(0.016, 10), Rocks.stop(), Rocks.update(0.016), Boss.reset(), Boss.check(), Boss.update(0.016), Boss.refreshArt(), Chapter.reset(), Chapter.update(0.016), 'ok'), run:G.running})""")
+    ok(r == {"hz": 0, "rk": 0, "act": False, "root": None, "done": 0, "w": None, "on": False, "nx": None, "lp": False, "hit": False, "x": "ok", "run": False},
+       "⑲ 대역 값: 함정·바위 없음 · 보스전·장 넘김 아님 · 이번 판 쓰러뜨린 문지기 없음(doneAt {}) · 빈 함수는 아무것도 안 함 %s" % r)
+    ok(not jsf("js/") and not jsf("css/"), "⑲ 대역 값을 읽어도 아무것도 안 받음 %s" % jsf(""))
+    # ⑳ 달리기 시작 — 받는 동안 세 번
+    MODE["js/run.js"] = "slow"
+    await pg.evaluate(CNT)
+    r = await pg.evaluate("""async()=>{ const seen=[]; const t=setInterval(()=>{ const w=document.getElementById('hyModWait'); if(w) seen.push(w.textContent); }, 60);
+        G.set='elem'; G.rule='normal'; G.diff='normal'; const p=startGame(); startGame(); startGame(); const run0=G.running;
+        for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,3000)); clearInterval(t);
+        return {run0, prom:!!(p && p.then), n:window._sg, run:G.running, s:[Hazards.__hyStub||'', Rocks.__hyStub||'', Boss.__hyStub||'', Chapter.__hyStub||''], sets:G.sets.length, seen:[...new Set(seen)],
+          gone:!document.getElementById('hyModWait'), done:Object.keys(HYMOD.done).sort().join(','), hud:document.getElementById('hud').classList.contains('on'), sp:typeof Hazards.spawnFor, ens:typeof Hazards.ensurePath}; }""")
+    ok(r["run0"] is False and r["prom"] and r["n"] == 1 and r["run"] and r["s"] == [""] * 4 and r["sets"] > 0 and r["hud"] and r["done"] == "run" and len(RH.get("js/run.js", [])) == 1 and not jsf("js/class"),
+       "⑳ HY_LAZY 달리기 시작(받는 동안 세 번) → js/run.js 한 번 · startGame 한 번 · 판이 돎(문 %d개 · 대역 → 진짜) %s" % (r["sets"], {k: r[k] for k in ("n", "run", "done")}))
+    ok(r["seen"] == ["📦 준비 중…"] and r["gone"], "⑳ 받는 동안 「📦 준비 중」 → 다 받으면 사라짐 %s" % r["seen"])
+    await pg.wait_for_timeout(4000)
+    r = await pg.evaluate("()=>({run:G.running, z:G.sets.length ? Math.round(G.sets[0].group.position.z) : null, st:G.stage})")
+    ok(r["run"] and not real_errs(errs), "⑳ 몇 초 더 달려도 오류 없음 %s %s" % (r, errs[:3]))
+    r = await pg.evaluate("async()=>{ G.running=false; gameOver(); await new Promise(z=>setTimeout(z,1500)); show('scStart'); const n=window._sg; startGame(); const now=G.running; return {n0:n, n1:window._sg, now}; }")
+    ok(r["now"] and r["n1"] == r["n0"] + 1 and len(RH.get("js/run.js", [])) == 1, "⑳ 두 번째 판은 받기 없이 바로 시작 %s" % r)
+    ok(not real_errs(errs), "⑳ 오류 없음 %s" % errs[:3])
+    await pg.close()
+    # ⑳ ?stage=50 (시험 주소) — 받은 뒤 바로 문지기
+    errs = []; RH.clear(); MODE.clear()
+    pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
+    await pg.goto(ORIGIN + "index.html?stage=50"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
+    r = await pg.evaluate("""async()=>{ G.set='elem'; G.rule='normal'; G.diff='normal'; G.versus=false; startGame(); for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100));
+        await new Promise(z=>setTimeout(z,1500)); return {run:G.running, st:G.stage, act:Boss.active, stub:Boss.__hyStub||'', root:!!Boss.root}; }""")
+    ok(r["run"] and r["st"] == 50 and r["act"] and r["stub"] == "" and r["root"], "⑳ ?stage=50 → js/run.js 를 받은 뒤 바로 문지기(보스전) %s" % r)
+    ok(not real_errs(errs), "⑳ 오류 없음(?stage=50) %s" % errs[:3])
+    await pg.close()
+    # ⑳ ?perf=1 — 진짜 함정이 들어오면 시간 재기를 다시 붙임
+    errs = []; RH.clear(); MODE.clear()
+    pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;"); await pg.route("**/*", myroute)
+    await pg.goto(ORIGIN + "index.html?perf=1"); await pg.wait_for_timeout(1800)
+    r = await pg.evaluate("""async()=>{ const a={on:Perf.on, h:!!Perf._wrH}; G.set='elem'; G.rule='normal'; G.diff='normal'; startGame(); for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100));
+        await new Promise(z=>setTimeout(z,1500)); return Object.assign(a, {w:!!Perf._W, h2:!!Perf._wrH, sp:/Perf[.]ms/.test(String(Hazards.spawnFor)), en:/Perf[.]ms/.test(String(Hazards.ensurePath)), stub:Hazards.__hyStub||''}); }""")
+    await pg.evaluate("()=>{ try{ localStorage.removeItem('hyeng_perf'); }catch(e){} }")
+    ok(r["on"] and not r["h"] and r["w"] and r["h2"] and r["sp"] and r["en"] and r["stub"] == "", "⑳ ?perf=1: 받은 뒤 첫 판에서 진짜 함정에 시간 재기(Perf.wrapHaz) %s" % r)
+    ok(not real_errs(errs), "⑳ 오류 없음(?perf=1) %s" % errs[:3])
+    await pg.close()
+    # ⑳ 2인용(VS.start) — 받은 뒤 두 사람
+    errs = []; RH.clear(); MODE.clear()
+    pg = await lazy_page(ctx, errs)
+    r = await pg.evaluate("""async()=>{ VS.start(); VS.start(); const v0=!!G.versus; for(let i=0;i<60 && !G.running;i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,1200));
+        const o={v0, v:G.versus, run:G.running, pl:VS.pl.length, stub:Hazards.__hyStub||''}; try{ G.running=false; VS.clear(); show('scStart'); }catch(e){ o.e=String(e); } return o; }""")
+    ok(r["v0"] is False and r["v"] and r["run"] and r["pl"] == 2 and r["stub"] == "" and len(RH.get("js/run.js", [])) == 1 and "e" not in r, "⑳ 2인용(VS.start 두 번) → js/run.js 한 번 받고 두 사람으로 시작 %s" % r)
+    ok(not real_errs(errs), "⑳ 오류 없음(2인용) %s" % errs[:3])
+    await pg.close()
+    # ㉑ 교실 달리기 레이스 — 선생님(미리 넣기) · 아이(나중 받기)
+    errs = []; RH.clear(); MODE.clear()
+    T = await ctx.new_page(); T.on("pageerror", lambda e: errs.append("T " + str(e))); await T.route("**/*", myroute)
+    await T.goto(ORIGIN + "index.html"); await T.wait_for_timeout(1500)
+    await T.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
+    r = await T.evaluate(RSTUB)
+    order = await T.evaluate("()=>[...document.querySelectorAll('script[data-mod]')].map(e=>e.getAttribute('data-mod'))")
+    ok(r["s"] == [""] * 4 and "run" in r["d"].split(",") and order.index("cls") < order.index("run") < order.index("admin"), "㉑ 미리 넣기: 켤 때 달리기 4개가 진짜 · 차례 %s" % order)
+    room = await T.evaluate("()=>Battle.host({kind:'run', rset:'elem', diff:'normal', dur:120, mode:'score', set:'elem', words:[], lbl:'달리기'})"); await T.wait_for_timeout(600)
+    RH.clear()
+    K = await lazy_page(ctx, errs)
+    await K.evaluate("async()=>{ await HYMOD.need('cls'); }")
+    await K.evaluate("(r)=>Battle.join(r, {id:'k7', n:'콩콩', t:'all'})", room); await K.wait_for_timeout(1500)
+    r0 = await K.evaluate("()=>({run:G.running, race:!!G.race, stub:Hazards.__hyStub||''})"); r0["got"] = jsf("js/run")
+    await T.evaluate("()=>Battle.hostAct('start')")
+    for _ in range(40):
+        if await K.evaluate("()=>G.running && !!G.race"): break
+        await K.wait_for_timeout(250)
+    await K.wait_for_timeout(1500)
+    r = await K.evaluate("()=>({run:G.running, race:!!G.race, stub:Hazards.__hyStub||'', sets:G.sets.length})")
+    ok(r0["run"] is False and r0["stub"] == "run" and not r0["got"] and r["run"] and r["race"] and r["stub"] == "" and r["sets"] > 0 and len(RH.get("js/run.js", [])) == 1,
+       "㉑ 아이 기기(나중 받기): 대기 땐 안 받음 → 선생님이 출발하면 js/run.js 를 받고 레이스 달리기 %s → %s" % (r0, r))
+    ok(not real_errs(errs), "㉑ 오류 없음 %s" % errs[:3])
+    await K.close(); await T.close()
 
 
 asyncio.run(main())
