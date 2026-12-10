@@ -129,6 +129,15 @@ def files_part():
     ok(re.search(r'const CORE\s*=\s*\[.*?"\./js/words\.js"', sw, re.S) is not None, "① sw.js CORE 에 ./js/words.js")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "words", "sync.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "① sync.py --check (js/words.js 를 봄): " + r.stdout.strip())
+    # (v753 0-2e) 핵심 모양 = css/hy.css (index.html 에는 <style> 가 안 남음 · <link> 는 guard.js·emoji-dom.js 바로 뒤 · onerror → HY_CSS_BAD · sw CORE · url() 은 ../ 로 · 모양 못 받으면 켜기 지킴이가 🔄 = load752 ②d)
+    hc = os.path.join(ROOT, "css", "hy.css")
+    ht = open(hc, encoding="utf-8").read() if os.path.isfile(hc) else ""
+    head = ix[:ix.index("</head>")]
+    ok('<link rel="stylesheet" href="css/hy.css" onerror="window.HY_CSS_BAD=1">' in head and re.search(r"^<style", head, re.M) is None
+       and head.index('<script src="emoji-dom.js">') < head.index('href="css/hy.css"') < head.index("<title>"), "⑱ index.html: <head> 에 <link css/hy.css onerror> (emoji-dom.js 바로 뒤) · <head> 에 <style> 없음")
+    ok(len(ht) > 300000 and ht.startswith(":root{") and not re.search(r"url\(\s*['\"]?assets/", ht) and "../assets/" in ht, "⑱ css/hy.css: %.0fKB · :root 로 시작 · url() 은 ../assets/ (assets/ 그대로인 것 0)" % (len(ht.encode()) / 1024))
+    ok(re.search(r'const CORE\s*=\s*\[.*?"\./css/hy\.css"', sw, re.S) is not None, "⑱ sw.js CORE 에 ./css/hy.css")
+    ok("HY_CSS_BAD" in ix and "모양 파일(css/hy.css)을 못 받음" in ix, "⑱ HY_BOOT: HY_CSS_BAD · 「모양 파일(css/hy.css)을 못 받음」")
     ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
     # (v753 0-2c) 관리 · 시험지 · 문법 = 나중 받기 묶음
     M = mods or {}
@@ -150,7 +159,8 @@ def files_part():
     # (0-2c) CSS 순서 지킴 — 옮기면 원래 뒤에 있던 같은 세기 규칙을 이기게 되는 규칙은 index.html 에 남음(전후 계산된 모양 비교로 찾은 7곳)
     cs = "".join(open(os.path.join(ROOT, "css", k + ".css"), encoding="utf-8").read() for k in ("gramui", "paper", "admin"))
     keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]
-    ok(all(k in ix and k not in cs for k in keep), "① 순서 지킴: " + " · ".join(k.strip() for k in keep) + " 는 index.html 에 남음")
+    hy = open(os.path.join(ROOT, "css", "hy.css"), encoding="utf-8").read()   # (0-2e) 남긴 규칙은 이제 css/hy.css 로 같이 감
+    ok(all(k in hy and k not in cs for k in keep), "① 순서 지킴: " + " · ".join(k.strip() for k in keep) + " 는 핵심 모양(css/hy.css)에 남음")
     ok("url(assets/" not in cs and "url(../assets/" in cs, "① css/ 파일의 그림 주소는 ../assets/ (파일 자리 기준)")
     # (v753 0-2d) 수업 게임 = 나중 받기 묶음 cls (js/class.js + css/class.css) · 관리 화면 deps · sw OPTIONAL(아이 기기도 설치 때 미리)
     ok(M.get("cls", {}) == {"js": "js/class.js", "css": "css/class.css"} and M.get("admin", {}).get("deps", [])[:1] == ["cls"], "① HY_MODS: cls(js/class.js · css/class.css) · admin deps 에 cls %s" % M.get("cls"))
@@ -267,8 +277,8 @@ SHOWN = "()=>{ const s=document.getElementById('shAdmin'); return !!s && s.class
 
 
 def jsf(prefix):
-    """받은 묶음 파일(같이 받는 js/words.js 는 빼고)"""
-    return sorted(k for k in RH if k.startswith(prefix) and k != "js/words.js")
+    """받은 묶음 파일(같이 받는 js/words.js · css/hy.css 는 빼고)"""
+    return sorted(k for k in RH if k.startswith(prefix) and k not in ("js/words.js", "css/hy.css"))
 
 
 async def lazy_page(ctx, errs, pre="localStorage.removeItem('hyeng_teacher_dev');"):

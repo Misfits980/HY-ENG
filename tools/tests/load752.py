@@ -89,7 +89,7 @@ async def main():
                 return s, None
 
             # ① 처음 켬 · index.html 2MB 에서 끊김
-            ctl({"index.html": {"stall": 2000000}}); cx, pg = await fresh()
+            ctl({"index.html": {"stall": 800000}}); cx, pg = await fresh()
             await pg.goto(U, wait_until="commit")
             s, _ = await until(pg, lambda s: s["ld"], 6)
             ok(bool(s) and s["ld"] and s["wait"], "① 끊김: 「모험 준비 중」 막대가 움직임(wait) · " + str(s and s["tip"]))
@@ -128,6 +128,23 @@ async def main():
             ok(t is not None and "js/words.js" in " ".join(s["rep"]), "②c 기록 「단어 파일(js/words.js)을 못 받음」 · " + str(s and s["rep"])[:140])
             await cx.close()
 
+            # ②d (v753 0-2e) 모양 파일(css/hy.css)이 아예 못 옴(404·끊김) → 기다리지 않고 바로 🔄 + 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」 (onerror → HY_CSS_BAD)
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/css/hy.css", lambda r: r.abort())
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②d 모양 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") and "css/hy.css" in x for x in s["rep"]), 5)
+            ok(t is not None and "모양 파일(css/hy.css)을 못 받음" in " ".join(s["rep"]), "②d 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」 · " + str(s and s["rep"])[:140])
+            await cx.close()
+            # ②e css/hy.css 가 404(서버가 없다고 답함) 여도 같음 — 에러 페이지가 모양 파일로 오는 경우
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/css/hy.css", lambda r: r.fulfill(status=404, body="nope", content_type="text/html"))
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②e 모양 파일 404: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            await cx.close()
+
             # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
             ctl({"lib/RenderPass.js": {"hang": 1}}); cx, pg = await fresh()
             await pg.goto(U, wait_until="commit")
@@ -146,7 +163,7 @@ async def main():
             keys = await pg.evaluate("async()=>{ const c=await caches.open('hyeng-'+window.GAME_VER); return (await c.keys()).map(r=>new URL(r.url).pathname) }")
             ok(any(k.endswith("/") for k in keys) and any(k.endswith("/index.html") for k in keys) and any(k.endswith("/acct.js") for k in keys),
                "④ 준비: 캐시에 「./」·index.html·acct.js (%d칸)" % len(keys))
-            for lab, c in (("끊김", {"index.html": {"stall": 2000000}}), ("느림 160KB/s", {"index.html": {"bps": 160000}})):
+            for lab, c in (("끊김", {"index.html": {"stall": 800000}}), ("느림 160KB/s", {"index.html": {"bps": 160000}})):
                 ctl(c); t0 = time.time()
                 await pg.goto(U, wait_until="commit")
                 s, t = await until(pg, lambda s: s["booted"] and not s["ld"], 14)
