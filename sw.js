@@ -111,7 +111,7 @@ const fresh = (u, signal) => new Request(new URL(u, self.location.href).href, {c
    ① index.html 은 한 번만 받아 「./」에도 넣음 ② 저장해 둔 파일 내용이 아래 HASH(내용 지문)와 같으면 다시 받지 않고 그대로 옮김.
    HASH 는 tools/swhash.py 가 채움(배포 전에 꼭) — HASH_FOR 가 VERSION 과 다르면(깜빡) 예전처럼 전부 새로 받음 · 지문이 다르면 새로 받음(틀린 파일이 남을 일 없음) */
 /* (v753) 🪞 미러 — 느린 학원 와이파이에서 깃허브 페이지가 파일을 늦게 주거나 받다가 끊기면 「모험 준비 중」이 길었다(v752).
-   새 버전 설치 · 저장본이 없을 때: 깃허브가 2.5초 안에 끝까지 다 못 주면 같은 버전 태그의 jsDelivr 에서도 받아 먼저 다 받은 쪽을 씀.
+   새 버전 설치 · 저장본이 없을 때 · 저장본이 있는 화면·자료를 새로 받을 때(0-1c): 깃허브가 2.5초 안에 끝까지 다 못 주면 같은 버전 태그의 jsDelivr 에서도 받아 먼저 다 받은 쪽을 씀.
    미러 파일은 내용 지문(HASH)이 맞을 때만 씀(틀린 파일은 못 들어옴) · 태그가 없거나 404·403·지문 틀림이면 이 서비스 워커가 도는 동안 미러를 끔(지금처럼 깃허브만).
    TAG 는 아래 HASH 칸에 tools/swhash.py 가 VERSION 에서 만들어 씀 → 배포 때 git 태그(예: v753)도 꼭 올림.
    jsDelivr 는 저장소 압축본이 50MB 를 넘으면 403 → 저장소 맨 위 .gitattributes 가 tools·assets·audio·docs 를 압축본에서 뺌(그 폴더는 미러에 없음 · NOMIR) */
@@ -237,27 +237,33 @@ self.addEventListener("fetch", e => {
         const all = keep.clone().arrayBuffer().then(() => caches.open(VERSION).then(c => c.put(e.request, keep)).then(() => true, () => true));   // 끝까지 받음 → 저장 (res 는 그대로 줄 수 있게 남음)
         return {res, all};
       });
-      /* (v753) 미러를 쓸 수 있는 우리 파일이면 저장본부터 봄(없을 때만 받기 경주) · 아니면 예전처럼 바로 받기 시작 */
+      /* (v753) 미러를 쓸 수 있는 우리 파일이면 저장본부터 봄(받기는 받기 경주 pull) · 아니면(지문 없음 · NOMIR · HASH_FOR≠VERSION) 예전처럼 바로 받기 시작 */
       const nm = url.origin === self.location.origin ? rel(e.request.url) : "", mir = !!nm && mirrorOn(nm);
+      /* 받기 경주로 받은 것 → 새 버전 캐시의 맨 주소(?… 없이)에 넣음 · index 는 「./」에도 (복사는 바로 떠 둠 — 화면이 몸을 읽기 시작해도 되게) */
+      const keepM = res => {
+        const keys = nm === "index.html" ? ["./index.html", "./"] : [bare(e.request.url)], cp = keys.map(() => res.clone());
+        return caches.open(VERSION).then(c => Promise.all(keys.map((k, i) => c.put(k, cp[i])))).catch(() => {});
+      };
       let got = mir ? null : start();
       try {
         const hit = isPage ? await own(e.request, "./index.html") : await own(e.request);
         if (hit) {
-          if (!got) got = start();
           const slow = new Promise(r => setTimeout(() => r(null), isPage ? 3000 : 6000));   /* (v677) 6초 → 3초 · (v752) 「다 받을 때까지」 3초 · 자료 6초 */
-          const won = await Promise.race([got.then(g => (g.res && g.res.ok) ? g.all.then(() => g.res) : "bad", () => "bad"), slow]);   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 것 */
-          if (won && won !== "bad") return won;
-          if (!won) e.waitUntil(got.then(g => g.all).catch(() => {}));
+          /* (v753 0-1c) 🐢 저장본이 있을 때 「새로 받기」도 받기 경주(pull) — 예전엔 깃허브만 끝까지 기다려, 느린 와이파이에서 3초 뒤 저장본을 보여 준 다음에도
+             뒤에서 index 를 몇 분씩 받았다. 그동안(e.waitUntil) 크롬은 미러로 다 받아 둔 새 서비스 워커를 켜지 않고 기다렸다(0-1b 에서 찾음: 설치 7초 · 켜짐 32초).
+             이제 깃허브가 2.5초 안에 못 끝내면 이 서비스 워커 태그의 미러(지문이 맞을 때만)도 받아 먼저 끝난 쪽을 씀 → 진 깃허브는 끊김 → 뒤 일이 금방 끝나 새 버전이 바로 켜짐.
+             (미러 것은 이 버전 그대로라 저장본과 같은 내용 · 새 버전은 새 서비스 워커가 자기 태그로 받음) */
+          const job = mir ? pull(e.request.url).then(res => res || "bad", () => "bad")
+            : got.then(g => (g.res && g.res.ok) ? g.all.then(() => g.res) : "bad", () => "bad");   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 것 */
+          const won = await Promise.race([job, slow]);
+          if (won && won !== "bad") { if (mir) e.waitUntil(keepM(won)); return won; }
+          if (!won) e.waitUntil(job.then(r => (mir && r && r !== "bad") ? keepM(r) : null).catch(() => {}));   // 늦음 → 저장본을 주고, 받던 것은 끝까지 받아 저장
           return hit;
         }
         if (mir) {
           /* (v753) 저장본이 없음(지워짐 등) → 깃허브 2.5초 · 늦거나 실패하면 미러도 (먼저 다 받은 쪽) → 새 버전 캐시에 넣음 (index 는 「./」에도) */
           const res = await pull(e.request.url);
-          if (res) {
-            const keys = nm === "index.html" ? ["./index.html", "./"] : [bare(e.request.url)], c = await caches.open(VERSION);
-            e.waitUntil(Promise.all(keys.map(k => c.put(k, res.clone()))).catch(() => {}));
-            return res;
-          }
+          if (res) { e.waitUntil(keepM(res)); return res; }
           got = start();   // 둘 다 안 됨 → 예전 길 (서버 오류 답은 그대로 · 끊김은 아래 catch)
         }
         const g = await got;   // 저장해 둔 게 없으면(처음 · 지워짐) 받는 대로 바로 보여 줌 (화면이 조금씩 뜨게)

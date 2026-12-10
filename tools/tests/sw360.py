@@ -4,7 +4,9 @@
   (v753) 🪞 미러 받기 경주(pull) — 가짜 깃허브·가짜 미러(fetch)로:
   깃허브가 먼저 다 받으면 미러 0번 · 깃허브가 실패하면 바로 미러 · 깃허브 몸이 느리면 2.5초(시험은 짧게) 뒤 미러가 이기고 깃허브는 끊음 ·
   미러 지문이 틀리면 안 씀 · 404/403 뒤 미러 꺼짐 · HASH_FOR≠VERSION·안 올리는 폴더(audio/)는 미러 안 씀 · firstOk · 형식(ctype) ·
-  설치: 하나라도 못 받으면 실패 + 받은 것은 다음 설치 때 다시 씀 · 느린 index 는 미러로 · 저장본 없는 화면·스크립트도 미러"""
+  설치: 하나라도 못 받으면 실패 + 받은 것은 다음 설치 때 다시 씀 · 느린 index 는 미러로 · 저장본 없는 화면·스크립트도 미러
+  (0-1c) 저장본이 있을 때 뒤에서 다시 받기도 받기 경주(화면·자료) → 깃허브가 느려도 뒤 일이 금방 끝남(새 서비스 워커 켜짐이 안 기다림) ·
+  지문 없는 화면·HASH_FOR≠VERSION 은 예전 그대로 · ?lite 같은 주소는 맨 주소에 저장 · ?hyr= 다시 받기는 저장본 건너뛰고 맨 주소 자리를 바꿈"""
 import subprocess, os, json, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__)); SW = os.path.join(HERE, "..", "..", "sw.js")
 JS = r"""
@@ -48,11 +50,12 @@ const P='https://misfits980.github.io/HY-ENG/', MIR='https://mirror.test/gh/x/y@
 const enc=s=>new TextEncoder().encode(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BODY={}; ['index.html','guard.js','audio/list.json','data/gcard.json'].forEach(k=>BODY[k]=enc('<!--'+k+'-->'+'x'.repeat(5000)));
 const HS={}; for(const k in BODY) HS[k]=nc.createHash('sha256').update(BODY[k]).digest('hex').slice(0,16);
-let CFG={gh:{},mir:{}}, LOG=[], ABORT=[];
+let CFG={gh:{},mir:{}}, LOG=[], ABORT=[], KEEP=[];
 function fake(req, opt){
   const u=typeof req==='string'?req:req.url, sig=(opt&&opt.signal)||(req&&req.signal), isM=u.indexOf(MIR)===0;
   const k=isM? u.slice(u.indexOf('/',MIR.length)+1) : (new URL(u).pathname.replace('/HY-ENG/','')||'index.html');
   LOG.push((isM?'M ':'G ')+k);
+  if(req && typeof req!=='string') KEEP.push(req);   // (0-1c) node 의 Request 가 일찍 치워지면 끊기(abort) 신호가 안 옴(시험 도구 문제) → 붙잡아 둠
   const c=isM?CFG.mir:CFG.gh, f=Object.assign({}, c, (c.files||{})[k]||{});
   return new Promise((res,rej)=>{
     let done=false;
@@ -149,6 +152,49 @@ const out={};
   T5.H.fetch({request:{url:P+'guard.js', method:'GET', mode:'no-cors', headers:{get:()=>null}}, respondWith(p){ rp=p; }, waitUntil(p){ W.push(p); }});
   const pj=await rp; await Promise.all(W);
   out.L={from:from(pj), ct:pj&&pj.headers.get('content-type'), saved:!!(await c5.match(P+'guard.js'))};
+  // (0-1c) 저장본이 있을 때 뒤에서 다시 받기도 받기 경주(pull) — 진짜 시간(2.5초 · 3초)으로
+  const ev=(T,url,mode)=>{ const R={rp:null, W:[], t0:Date.now()}; T.H.fetch({request:{url, method:'GET', mode, headers:{get:()=>null}}, respondWith(p){ R.rp=p; }, waitUntil(p){ R.W.push(p); }}); return R; };
+  const end=async R=>{ const res=await R.rp, tr=Date.now()-R.t0; await Promise.all(R.W); return {res, tr, tw:Date.now()-R.t0}; };
+  const OLDB='<!--old-->', BI=new TextDecoder().decode(BODY['index.html']);
+  async function seed(T,C,keys){ const c=await C.open(T.VERSION); for(const k of keys) await c.put(k, new Response(OLDB)); return c; }
+  // M1 화면 · 저장본 있음 · 깃허브 몸 20초 · 미러 빠름 → 2.5초에 미러가 이김(3초 전) · 깃허브 끊김 · 뒤 일도 바로 끝 · 「./」·index.html 둘 다 새로
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,['./','./index.html']);
+    CFG={gh:{files:{'index.html':{hdr:10,body:20000}}},mir:{hdr:20}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P,'navigate')); await sleep(30);
+    out.M1={from:from(x.res), same:(await txt(x.res))===BI, tr:x.tr, tw:x.tw, ab:ABORT.includes('G index.html'), mir:nM(),
+      root:from(await c.match('./')), ix:from(await c.match('./index.html')), rootOk:(await txt(await c.match('./')))===BI}; }
+  // M2 미러도 느림(머리 1.5초) → 3초에 저장본 · 뒤에서 미러가 4초쯤 끝내고 저장 · 깃허브(20초)는 끊김 → 뒤 일이 오래 안 남음
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,['./','./index.html']);
+    CFG={gh:{files:{'index.html':{hdr:10,body:20000}}},mir:{hdr:1500}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P+'index.html','navigate')); await sleep(30);
+    out.M2={body:(await txt(x.res)), tr:x.tr, tw:x.tw, ab:ABORT.includes('G index.html'), mir:nM(), root:from(await c.match('./')), ix:from(await c.match('./index.html'))}; }
+  // M3 자료(data/*.json) · 저장본 있음 · 깃허브 몸 20초 → 2.5초에 미러 (6초 전) · 맨 주소에 저장
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'data/gcard.json']);
+    CFG={gh:{files:{'data/gcard.json':{hdr:10,body:20000}}},mir:{hdr:20}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P+'data/gcard.json','cors')); await sleep(30);
+    out.M3={from:from(x.res), tr:x.tr, tw:x.tw, ab:ABORT.includes('G data/gcard.json'), saved:from(await c.match(P+'data/gcard.json'))}; }
+  // M4 깃허브가 빠름(보통 날) · 주소 뒤 ?lite=1 → 깃허브 것 · 미러 0번 · 「./」·index.html 에 저장(?lite 주소로 따로 안 쌓임)
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,['./','./index.html']);
+    CFG={gh:{},mir:{}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P+'?lite=1','navigate')); await sleep(30);
+    out.M4={from:from(x.res), same:(await txt(x.res))===BI, tr:x.tr, mir:nM(), root:(await txt(await c.match('./')))===BI, ix:(await txt(await c.match('./index.html')))===BI,
+      q:[...C.S.get(T.VERSION).keys()].filter(k=>k.indexOf('?')>=0)}; }
+  // M5 지문 없는 화면(proto/house.html) → 예전 그대로: 3초에 저장본 · 뒤에서 깃허브를 끝까지(4초) · 미러 0번
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'proto/house.html']);
+    CFG={gh:{files:{'proto/house.html':{hdr:10,body:4000}}},mir:{hdr:20}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P+'proto/house.html','navigate'));
+    out.M5={body:await txt(x.res), tr:x.tr, tw:x.tw, mir:nM(), saved:await txt(await c.match(P+'proto/house.html'))}; }
+  // M6 HASH_FOR≠VERSION → 저장본 있음 · 깃허브가 실패해도 미러 0번 · 저장본
+  { const C=mkCaches(), T=load({caches:C, hashFor:'hyeng-v1'}), c=await seed(T,C,['./','./index.html']);
+    CFG={gh:{fail:1},mir:{hdr:20}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P,'navigate'));
+    out.M6={body:await txt(x.res), tr:x.tr, mir:nM()}; }
+  // P ?hyr= 다시 받기 → 저장본(옛것) 건너뜀 · 미러 안 씀(깃허브 2.8초여도) · 맨 주소 자리를 새것으로 바꿈 · ?hyr 주소로 안 쌓임
+  { const C=mkCaches(), T=load({caches:C}), c=await seed(T,C,[P+'guard.js']);
+    CFG={gh:{files:{'guard.js':{hdr:10,body:2800}}},mir:{hdr:20}}; LOG=[]; ABORT=[];
+    const x=await end(ev(T,P+'guard.js?hyr=123','cors'));
+    const BG=new TextDecoder().decode(BODY['guard.js']);
+    out.P={fresh:(await txt(x.res))===BG, mir:nM(), log:LOG.slice(), saved:(await txt(await c.match(P+'guard.js')))===BG, q:[...C.S.get(T.VERSION).keys()].filter(k=>k.indexOf('hyr')>=0)}; }
   console.log(JSON.stringify(out));
 })().catch(e=>{ console.log(JSON.stringify({crash:String(e&&e.stack||e)})); });
 """
@@ -188,6 +234,23 @@ ok(g("K").get("from") == "mirror" and str(g("K").get("ct")).startswith("text/htm
    "화면 길: 저장본 없음 + 깃허브 실패 → 미러 화면(text/html) · 새 캐시에 「./」·index.html %s" % g("K"))
 ok(g("L").get("from") == "mirror" and str(g("L").get("ct")).startswith("application/javascript") and g("L").get("saved"),
    "스크립트 길: 저장본 없음 + 깃허브 실패 → 미러 · 저장 %s" % g("L"))
+# (v753 0-1c) 저장본이 있을 때 뒤에서 다시 받기도 받기 경주 — 느린 와이파이에서 옛 서비스 워커가 깃허브로 index 를 몇 분 받는 동안 새 서비스 워커 켜짐이 기다리던 것
+ok(g("M1").get("from") == "mirror" and g("M1").get("same") and 2400 <= (g("M1").get("tr") or 0) < 3000 and (g("M1").get("tw") or 99999) < 3200 and g("M1").get("ab")
+   and g("M1").get("root") == "mirror" and g("M1").get("ix") == "mirror" and g("M1").get("rootOk"),
+   "화면 길 저장본 있음 · 깃허브 몸 20초 → 2.5초에 미러가 이김(3초 전) · 깃허브 끊김 · 뒤 일 바로 끝 · 「./」·index.html 새로 %s" % g("M1"))
+ok(g("M2").get("body") == "<!--old-->" and 2900 <= (g("M2").get("tr") or 0) < 3300 and 3800 <= (g("M2").get("tw") or 0) < 5000 and g("M2").get("ab")
+   and g("M2").get("root") == "mirror" and g("M2").get("ix") == "mirror",
+   "미러도 느림 → 3초에 저장본 · 뒤에서 미러가 끝내고 저장(깃허브 20초 안 기다림 → 새 서비스 워커가 바로 켜질 수 있음) %s" % g("M2"))
+ok(g("M3").get("from") == "mirror" and 2400 <= (g("M3").get("tr") or 0) < 3200 and g("M3").get("ab") and g("M3").get("saved") == "mirror",
+   "자료 길 저장본 있음 · 깃허브 몸 20초 → 6초 기다리지 않고 2.5초에 미러 · 맨 주소에 저장 %s" % g("M3"))
+ok(g("M4").get("from") == "gh" and g("M4").get("same") and (g("M4").get("tr") or 9999) < 500 and g("M4").get("mir") == 0 and g("M4").get("root") and g("M4").get("ix") and g("M4").get("q") == [],
+   "보통 날(깃허브 빠름) · ?lite=1 → 깃허브 것 · 미러 0번 · 「./」·index.html 에 저장(?… 주소로 안 쌓임) %s" % g("M4"))
+ok(g("M5").get("body") == "<!--old-->" and 2900 <= (g("M5").get("tr") or 0) < 3300 and (g("M5").get("tw") or 0) >= 3900 and g("M5").get("mir") == 0 and g("M5").get("saved") == "file:proto/house.html",
+   "지문 없는 화면(proto/house.html) → 예전 그대로(3초에 저장본 · 뒤에서 깃허브 끝까지 · 미러 0번) %s" % g("M5"))
+ok(g("M6").get("body") == "<!--old-->" and (g("M6").get("tr") or 9999) < 500 and g("M6").get("mir") == 0,
+   "HASH_FOR≠VERSION · 깃허브 실패 → 미러 0번 · 바로 저장본 %s" % g("M6"))
+ok(g("P").get("fresh") is True and g("P").get("mir") == 0 and g("P").get("saved") is True and g("P").get("q") == [] and g("P").get("log") == ["G guard.js"],
+   "?hyr= 다시 받기 → 옛 저장본 건너뜀 · 미러 안 씀 · 맨 주소 자리를 새것으로 바꿈 · ?hyr 주소로 안 쌓임 %s" % g("P"))
 # (v753 0-1b) 시험 서버(slowsrv · mirror753)는 MIRROR 줄 하나만 바꿔 끼워 진짜 jsDelivr 로 안 나가게 함 → 그 줄이 한 줄이고, 진짜 미러 주소는 그 줄에만 있어야 함
 _src = open(SW, encoding="utf-8").read()
 _ml = re.findall(r'^const MIRROR = "([^"]*)";', _src, re.M)

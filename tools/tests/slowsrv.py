@@ -8,6 +8,7 @@
 # (v753) --mirror = 두 번째 서버(jsDelivr 흉내): /gh/<아무거나>@<태그>/<경로> 를 저장소 파일로 줌 · Access-Control-Allow-Origin:* 늘 붙임 ·
 #          .html 은 text/plain(jsDelivr 처럼) · 캐시 no-cache(요청이 늘 로그에 남게) · 로그 줄 = "<태그>/<경로>"
 #   미러 ctl: {"bad":1}(내용 끝에 <!--bad--> → 지문 틀림) · {"all404":1}(태그 없음) · "<경로>": hdr/bps/stall/hang 그대로 · "_new" 는 깃허브 서버와 같은 표시
+#            (0-1c: 단 「_new 의 태그(v999)」로 물을 때만 — 옛 태그로 물으면 옛 내용 = 옛 서비스 워커가 뒤에서 자기 태그로 받는 것)
 import http.server, socketserver, os, sys, time, json, re, hashlib, urllib.parse
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 MIR = "--mirror" in sys.argv[1:]
@@ -43,12 +44,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         raw = urllib.parse.unquote(s.path.split("?")[0].lstrip("/"))
         try: C = json.load(open(CTL))
         except Exception: C = {}
-        N = C.get("_new")
+        N = C.get("_new"); tag = None
         if MIR:
             m = re.match(r"gh/(.+?)@([^/]+)/(.+)$", raw)      # gh/<아무거나>@<태그>/<저장소 안 경로>
             logw((m.group(2) + "/" + m.group(3)) if m else ("?" + raw))
             if not m or C.get("all404"): return s.bare(404)
-            p = m.group(3)
+            p = m.group(3); tag = m.group(2)
         else:
             p = raw or "index.html"
             logw(p)
@@ -61,7 +62,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p.startswith("lib/") and FAKE: b = b"/* fake lib */"
         elif not os.path.isfile(f): return s.bare(404)
         else: b = open(f, "rb").read()
-        if N and p == "index.html": b = b + N["mark"].encode()
+        if N and p == "index.html" and (not MIR or tag == tagof(N["ver"])): b = b + N["mark"].encode()   # (0-1c) 미러는 새 태그(v999)로 물을 때만 — 진짜 jsDelivr 처럼 옛 태그는 옛 내용
         if p == "sw.js":
             t = b.decode()
             t = re.sub(r'const MIRROR = "[^"]*";', lambda _: "const MIRROR = " + json.dumps(C.get("_mirror", "")) + ";", t)

@@ -3,10 +3,13 @@
    깃허브 서버가 주는 sw.js 의 MIRROR 줄은 늘 가짜 미러 주소로 바뀜 → 진짜 jsDelivr 로 나가는 일 0 (브라우저도 죽은 프록시 + 주소 막기)
    준비) 두 서버가 맞게 도는지 (MIRROR 줄 · CORS · text/plain · 지문 · bad · all404 · _new TAG · _hashfor · css 형식 · 진짜 jsDelivr 줄이면 sw.js 안 줌)
    ⑧ 서비스 워커 있음 · 새 버전 v999 · 깃허브 index.html 20KB/s · 미러 정상 → 12초 안에 hyeng-v999 캐시가 다 참 · index 끝 <!--v999--> · X-HY-From=mirror
-   ⑨ 미러 bad(지문 틀림) · 깃허브는 조금 느림 → 새 캐시는 깃허브 것(X-HY-From 없음) · 미러는 한 번 묻고 꺼짐
-   ⑩ 미러 all404(태그 없음) → 미러 요청은 한 번뿐 · 깃허브로 설치됨
+      (0-1c) + 15초 안에 새 서비스 워커가 켜짐(옛 캐시 지워짐) — 옛 서비스 워커가 화면 index 를 뒤에서 깃허브로만 받던 때는 그동안(20KB/s → 1분 넘게) 켜짐이 기다렸음.
+      이제 옛 쪽도 받기 경주라 2.5초 뒤 자기 태그(옛 버전)의 미러로 끝내고 깃허브를 끊음 → 미러 로그에 「옛 태그/index.html」도 남음
+   ⑨ 미러 bad(지문 틀림) · 깃허브는 조금 느림 → 새 캐시는 깃허브 것(X-HY-From 없음) · 새 서비스 워커는 미러에 한 번 묻고 꺼짐
+   ⑩ 미러 all404(태그 없음) → 새 서비스 워커의 미러 요청은 한 번뿐 · 깃허브로 설치됨
+      (⑨·⑩·⑫ 0-1c: 옛 서비스 워커도 화면 index 를 뒤에서 받을 때 자기 태그로 미러에 한 번 물을 수 있음 — 서비스 워커마다 따로 꺼짐)
    ⑪ 서비스 워커 있음 · 캐시만 지움 · 깃허브 index 끊김 · 미러 정상 → 15초 안에 켜짐 · document.contentType = text/html
-   ⑫ HASH_FOR≠VERSION(지문 도구 깜빡 흉내) → 미러 요청 0번"""
+   ⑫ HASH_FOR≠VERSION(지문 도구 깜빡 흉내) → 새 서비스 워커의 미러 요청 0번"""
 import asyncio, hashlib, json, os, re, socket, subprocess, sys, time, urllib.request
 from playwright.async_api import async_playwright
 
@@ -114,8 +117,8 @@ async def main():
         ok(st == 200 and b.endswith(b"<!--bad-->") and sha16(b) != HASH.get("guard.js"), "준비: 미러 bad=1 → 내용 끝에 <!--bad--> (지문 틀림)")
         mir(all404=1); st, h, b = get(MURL + TAG0 + "/guard.js")
         ok(st == 404 and h.get("Access-Control-Allow-Origin") == "*" and served(CB) == [TAG0 + "/guard.js"], "준비: 미러 all404=1 → 404 (태그 없음 흉내) · 로그에는 남음")
-        mir(_new=NEW); st, h, b = get(MURL + "v999/index.html")
-        ok(st == 200 and b == ix + NEW["mark"].encode(), "준비: 미러 _new → 깃허브와 같은 표시 <!--v999-->")
+        mir(_new=NEW); st, h, b = get(MURL + "v999/index.html"); st2, h2, b2 = get(MURL + TAG0 + "/index.html")
+        ok(st == 200 and b == ix + NEW["mark"].encode() and st2 == 200 and b2 == ix, "준비: 미러 _new → v999 태그는 깃허브와 같은 표시 <!--v999--> · 옛 태그 %s 는 옛 내용 그대로(진짜 jsDelivr 처럼)" % TAG0)
         gh(_new=NEW); st, h, b = get(GH + "sw.js"); t = b.decode("utf-8", "replace")
         ok('const VERSION = "hyeng-v999"' in t and 'const HASH_FOR = "hyeng-v999"' in t and 'const TAG = "v999"' in t and ('"index.html":"%s"' % sha16(ix + NEW["mark"].encode())) in t
            and ('const MIRROR = "%s";' % MURL) in t, "준비: 깃허브 _new → VERSION·HASH_FOR·TAG(v999)·index 지문 · MIRROR 그대로")
@@ -157,9 +160,9 @@ async def main():
                 await asyncio.sleep(1)
                 d = await pg.evaluate(DETAIL, OLD)
                 ok(on and d.get("len") == IXLEN, "%s 준비: 서비스 워커 %s 켜짐 · 캐시 %s칸" % (lab, OLD, d.get("n")))
-            async def upgrade(pg, secs):
+            async def upgrade(pg, secs, act=0):
                 """새 버전(v999) 흉내 — 화면을 다시 열면 sw.js 가 바뀐 것을 보고 설치. 설치 끝(캐시에 CORE·「./」·자료가 다 있고 installing 이 끝남)까지 잼.
-                   켜짐(activate)은 옛 서비스 워커가 화면 index 를 뒤에서 받는 동안(느린 와이파이) 미뤄지므로 여기서는 안 기다림"""
+                   켜짐(activate)은 옛 서비스 워커가 뒤 일(e.waitUntil)을 하는 동안 미뤄짐 → act(초)를 주면 켜짐(옛 캐시 지워짐 · 기다리는 것 없음)까지 재서 o["t_act"]"""
                 t0 = time.time(); t_full = t_inst = None; o = None
                 await pg.goto(U, wait_until="commit")
                 while time.time() - t0 < secs:
@@ -170,19 +173,30 @@ async def main():
                         if t_full is None and v and v["root"] and not v["miss"]: t_full = time.time() - t0
                         if t_full is not None and not rg[0] and (rg[1] or OLD not in o["keys"]): t_inst = time.time() - t0; break
                     await asyncio.sleep(0.25)
+                t_act = None
+                while act and t_inst is not None and time.time() - t0 < act:
+                    try: o2 = await pg.evaluate(POLL, CORE + OPT)
+                    except Exception: o2 = None
+                    rg = (o2 or {}).get("reg") or ["?", "?", ""]
+                    if o2 and OLD not in o2["keys"] and not rg[0] and not rg[1] and rg[2] == "activated": t_act = time.time() - t0; break
+                    await asyncio.sleep(0.25)
                 d = await pg.evaluate(DETAIL, "hyeng-v999")
+                if o is not None: o["t_act"] = t_act
                 return d, t_full, t_inst, o
 
             # ⑧ 새 버전 · 깃허브 index 20KB/s(3.8MB → 3분 넘게) · 미러 정상 → 2.5초 뒤 미러가 이김
             gh(); mir(); cx, pg = await fresh(); await ready(pg, "⑧")
             gh(_new=NEW, **{"index.html": {"bps": 20000}}); mir(_new=NEW)
-            d, tc, ta, o = await upgrade(pg, 25)
+            d, tc, ta, o = await upgrade(pg, 25, act=40)
             L = served(CB)
             ok(ta is not None and ta < 12, "⑧ 12초 안에 hyeng-v999 설치 끝 · 캐시가 다 참(CORE·「./」·자료 %d개) · 다 참 %.1f초 · 설치 끝 %.1f초" % (len(OPT), tc or -1, ta or -1))
             ok(str(d.get("end")).endswith(NEW["mark"]) and d.get("len") == IXLEN + len(NEW["mark"]), "⑧ 새 캐시 index 끝 = <!--v999--> · 크기 맞음 (%s)" % d.get("len"))
             ok(d.get("from") == "mirror" and d.get("rfrom") == "mirror" and str(d.get("ct")).startswith("text/html"),
                "⑧ index·「./」 = 미러에서 (X-HY-From=mirror) · 형식 text/html %s" % json.dumps({k: d.get(k) for k in ("from", "rfrom", "ct", "tfrom")}, ensure_ascii=False))
             ok("v999/index.html" in L, "⑧ 미러 로그에 v999/index.html (TAG 도 v999) · %s" % L[:6])
+            tk = (o or {}).get("t_act")
+            ok(tk is not None and tk < 15 and (TAG0 + "/index.html") in L,
+               "⑧ (0-1c) 새 서비스 워커 켜짐 %.1f초(15초 안 · 옛 캐시 지워짐) — 옛 서비스 워커도 화면 index 를 받기 경주로 받아(미러 %s/index.html) 깃허브 20KB/s 를 안 기다림" % (tk or -1, TAG0))
             if ta is None: print("   ⑧ 마지막 상태:", json.dumps(o, ensure_ascii=False)[:300])
             await cx.close()
 
@@ -194,7 +208,8 @@ async def main():
             ok(ta is not None, "⑨ 미러 bad 여도 설치 끝 (%.1f초 · 깃허브 index %d번 = 화면 + 설치)" % (ta or -1, served(CA).count("index.html")))
             ok(d.get("from") is None and d.get("rfrom") is None and d.get("tfrom") is None and str(d.get("end")).endswith(NEW["mark"]) and d.get("len") == IXLEN + len(NEW["mark"]),
                "⑨ 새 캐시는 깃허브 것 (X-HY-From 없음 · index 끝 <!--v999-->) %s" % json.dumps({k: d.get(k) for k in ("from", "rfrom", "tfrom", "end")}, ensure_ascii=False))
-            ok(L == ["v999/three.min.js"], "⑨ 미러는 한 번만 물음(지문 틀림 → 꺼짐 · 느린 index 는 미러에 안 물음) · %s" % L[:6])
+            ok([x for x in L if x.startswith("v999/")] == ["v999/three.min.js"] and [x for x in L if not x.startswith("v999/")] in ([], [TAG0 + "/index.html"]),
+               "⑨ 새 서비스 워커는 미러에 한 번만 물음(지문 틀림 → 꺼짐 · 느린 index 는 미러에 안 물음) · 옛 쪽은 자기 태그로 많아야 한 번 · %s" % L[:6])
             await cx.close()
 
             # ⑩ 미러 all404(태그 없음) → 미러 요청 한 번 · 깃허브로 설치
@@ -203,7 +218,8 @@ async def main():
             d, tc, ta, o = await upgrade(pg, 50)
             L = served(CB)
             ok(ta is not None and d.get("from") is None and str(d.get("end")).endswith(NEW["mark"]), "⑩ 미러 404 → 깃허브로 설치 끝 (%.1f초 · X-HY-From %s · 깃허브 index %d번)" % (ta or -1, d.get("from"), served(CA).count("index.html")))
-            ok(len(L) == 1, "⑩ 미러 요청은 한 번뿐 · %s" % L[:6])
+            ok(len([x for x in L if x.startswith("v999/")]) == 1 and [x for x in L if not x.startswith("v999/")] in ([], [TAG0 + "/index.html"]),
+               "⑩ 새 서비스 워커의 미러 요청은 한 번뿐 · 옛 쪽은 자기 태그로 많아야 한 번 · %s" % L[:6])
             await cx.close()
 
             # ⑪ 서비스 워커 있음 · 캐시만 지움 · 깃허브 index 800KB 에서 끊김 (index.html 이 1.7MB 라서) · 미러 정상 → 미러 화면으로 켜짐
@@ -229,7 +245,8 @@ async def main():
             d, tc, ta, o = await upgrade(pg, 60)
             L = served(CB)
             ok(ta is not None and d.get("from") is None and str(d.get("end")).endswith(NEW["mark"]), "⑫ 깃허브로만 설치 끝 (%.1f초 · X-HY-From %s · 깃허브 index %d번)" % (ta or -1, d.get("from"), served(CA).count("index.html")))
-            ok(L == [], "⑫ HASH_FOR≠VERSION → 미러 요청 0번 · %s" % L[:6])
+            ok([x for x in L if x.startswith("v999/")] == [] and [x for x in L if not x.startswith("v999/")] in ([], [TAG0 + "/index.html"]),
+               "⑫ HASH_FOR≠VERSION → 새 서비스 워커의 미러 요청 0번 (옛 쪽은 자기 태그로 많아야 한 번) · %s" % L[:6])
             await cx.close()
             await br.close()
             ok(not [u for u in outside if "jsdelivr.net/gh/" in u], "바깥(진짜 jsDelivr 미러 /gh/) 요청 0 · 바깥 주소 요청 %d개(죽은 프록시에서 막힘) %s" % (len(outside), sorted(set(u.split('/')[2] for u in outside if '//' in u))[:6]))
