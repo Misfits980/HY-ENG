@@ -13,11 +13,14 @@
     대역에 나온 이름(var X)은 옮긴 파일에서 const/let → var 로 바꿈(var 는 다른 스크립트에서 다시 선언해도 오류가 안 남).
 옮긴 파일: 첫 줄 "use strict" · 나중 받기(lazy) 묶음은 끝에 HYMOD.ran("묶음") (다 돌았다는 표시 — 중간에 오류가 나면 안 불림 → 카드).
 CSS = 그 묶음 JS 에만 나오는 class/id 로 된 규칙만(쉼표로 나뉜 선택자 하나하나가 그 묶음 이름을 하나는 가져야 함).
+  옮긴 규칙의 url(assets/…) 는 url(../assets/…) 로(css/ 파일 자리 기준 — HYMOD.put 이 넣을 때 절대 주소로 바꿈).
   첫 화면 코드(index.html 의 나머지 · 같이 받는 스크립트) · 다른 묶음에도 나오는 이름 · "ab"+x 처럼 만들어 붙이는 이름의 앞부분과 맞는 이름은 안 옮김.
   :not(…) 안 이름은 안 셈 · :is/:where 가 있으면 안 옮김. @media 안 규칙은 같은 @media 로 감쌈.
-같은 도구를 다시 돌려도 결과가 같음(이미 옮긴 덩어리는 옮긴 파일에서 찾아 건너뜀 · CSS 도 더 옮길 것이 없음).
+  순서 지킴(0-2c): 옮긴 CSS 는 메인 <style> 보다 뒤에 들어감 → 원래 뒤에 있던 같은 세기 · 같은 갈래 속성 규칙(남는 것 · 다른 묶음)이
+    한 요소에 같이 걸릴 수 있으면(Cooc 짐작) 그 규칙은 안 옮김. 짐작이 놓친 것은 묶음의 "css_keep": ["선택자", …] 로 제자리에 둠.
+같은 도구를 다시 돌려도 결과가 같음(이미 옮긴 덩어리는 옮긴 파일에서 찾아 건너뜀 · 이번에 옮긴 코드가 없는 묶음은 CSS 도 그대로).
 index.html 의 /* MODS:start */ … /* MODS:end */ (HY_MODS = 나중 받기 묶음 표)도 이 도구가 씀."""
-import os, re, sys, json, gzip, subprocess, shutil
+import os, re, sys, json, gzip, subprocess, shutil, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jsscan
 
@@ -34,24 +37,38 @@ GROUPS = {
                   {"start": "const COURSE = {", "until": "const EmojiFix = (function(){"},
                   {"start": "const DEX_BASE = WORD_BANK.filter", "until": "const Dex = (function(){"},
               ]},
+    # (0-2c) 문법·생활영어 화면 — 카드 그리기 도구(GramCard)는 첫 화면에 남김(Daily 30 문법 노트·생활영어 문제도 씀) · 대역 메서드는 받은 뒤 진짜를 부름
     "gramui": {"load": "lazy", "js": "js/gramui.js", "css": "css/gramui.css", "deps": [],
                "blocks": [
-                   {"start": "const GramUI = {"},
-                   {"start": "const LifeUI = {"},
+                   {"start": "const GramUI = {",
+                    "stub": '/* (v753) 📦 문법 화면(GramUI)은 js/gramui.js — 처음 열 때 받음(tools/split753.py 대역) · 카드 그리기는 첫 화면 GramCard */\n'
+                            'var GramUI = HYMOD.stub("gramui", "GramUI", {mode:null, key(){}, ruleCard:(c, big, disc)=>GramCard.ruleCard(c, big, disc), shuf:a=>GramCard.shuf(a)}, ["click", "start", "note"]);'},
+                   {"start": "const LifeUI = {",
+                    "stub": '/* (v753) 📦 생활영어 화면(LifeUI)도 js/gramui.js (Life 자료·문제 만들기는 첫 화면) */\n'
+                            'var LifeUI = HYMOD.stub("gramui", "LifeUI", {}, ["click", "start"]);'},
                ]},
+    # (0-2c) 시험지 — 몸(gmMis)은 첫 화면 Gram.mis · 숙제 쪽지(HyHW.slip)는 먼저 HYMOD.need("paper")
     "paper": {"load": "lazy", "js": "js/paper.js", "css": "css/paper.css", "deps": [],
               "blocks": [
-                  {"start": "const Paper = {", "until": "const HyExam = {"},
+                  {"start": "const Paper = {", "until": "const HyExam = {",
+                   "stub": '/* (v753) 📦 🖨 시험지(Paper)는 js/paper.js — 관리 화면에서 열 때 받음(tools/split753.py 대역) · 닫기는 아무것도 안 함(안 열렸음) */\n'
+                           'var Paper = HYMOD.stub("paper", "Paper", {close(){}, gmMis:(g, used)=>Gram.mis(g, used)}, ["open", "fit", "lightBtn", "printLabel", "pdfMode", "pdf", "print", "pdfShare", "pdfOpen", "pdfDl", "toggleLight", "pdfPlain", "pdfStop"]);'},
               ]},
     "cls": {"load": "lazy", "js": "js/class.js", "css": "css/class.css", "deps": [],
             "blocks": [
                 {"start": "const BossLive = {", "until": "try{ let _kt=0;"},
             ]},
+    # (0-2c) 관리 화면 + 선생님 도구 — 버전 글씨 2초 · ?admin · 선생님 기기 8초 뒤 미리 받기는 첫 화면(Admin 덩어리 바로 뒤)
+    #   Admin.isOn 대역 = 지금처럼 「이 탭에서 10분 안에 PIN 을 넣었나」(sessionStorage hyeng_admin_ok) · RosterMiss 는 수업 게임(레이드·배틀 진행 화면)도 부름 → 안 받았으면 빈 글
     "admin": {"load": "lazy", "js": "js/admin.js", "css": "css/admin.css", "deps": ["cls", "paper"],
               "blocks": [
                   {"start": "const HyVc = {", "until": "const HyDay = {"},
-                  {"start": "const RosterMiss = {", "until": "const HyHW = {"},
-                  {"start": "const Admin = (function(){"},
+                  {"start": "const RosterMiss = {", "until": "const HyHW = {",
+                   "stub": '/* (v753) 📦 반 명단 「아직 안 들어온 아이」(RosterMiss) · Stage 고르기(StgPick)는 js/admin.js — 관리 화면을 받기 전에는 빈 글 */\n'
+                           'var RosterMiss = HYMOD.stub("admin", "RosterMiss", {names(){ return []; }, html(){ return ""; }});'},
+                  {"start": "const Admin = (function(){",
+                   "stub": '/* (v753) 📦 선생님 관리 화면(Admin)은 js/admin.js — 열 때 받음(tools/split753.py 대역) · isOn = 이 탭에서 10분 안에 PIN 을 넣었나(받기 전 · 지금과 같게) */\n'
+                           'var Admin = HYMOD.stub("admin", "Admin", {isOn(){ try{ const t=+(sessionStorage.getItem("hyeng_admin_ok")||0); return t>0 && Date.now()-t<10*60*1000; }catch(e){ return false; } }, close(){}, redraw(){}, paintRaid(){}}, ["open", "_tab"]);'},
               ]},
 }
 ORDER = ["words", "gramui", "paper", "cls", "admin"]
@@ -252,7 +269,7 @@ def run(root, names, write):
         for b in G["blocks"]:
             sp = block_span(html, K, b)
             if sp is None:
-                if old and b["start"] in old:
+                if old and (b["start"] in old or re.sub(r"^(const|let) ", "var ", b["start"]) in old):   # 대역이 있는 이름은 옮길 때 var 로 바뀜
                     skipped.append(b["start"]); continue
                 raise Bad("[%s] 이름표를 못 찾음: %r" % (g, b["start"]))
             spans.append((sp[0], sp[1], b))
@@ -309,6 +326,8 @@ def run(root, names, write):
         G = GROUPS[g]
         if not G.get("css") or g not in lazy_js:
             continue
+        if not rep["groups"].get(g, {}).get("js_bytes"):
+            continue    # 이번에 옮긴 코드가 없음(이미 나눈 묶음) → CSS 도 그대로(다시 돌려도 같은 결과)
         # 첫 화면 쪽 글 = index.html(<style> 속 빼고) + 같이 받는 스크립트 + 같이 받는 묶음
         st = [(m.start(1), m.end(1)) for m in re.finditer(r"<style[^>]*>(.*?)</style>", html, re.S)]
         outside, p = [], 0
@@ -346,9 +365,19 @@ def run(root, names, write):
                 T = sel_toks(part)
                 if not T or not (T & own):
                     okall = False; break
-            if okall:
+            if okall and sel.strip() not in G.get("css_keep", ()):   # css_keep: 전후 화면 비교로 찾은, 제자리에 둘 선택자(짐작이 못 잡은 것)
                 moved.append((a, b, media, mspan, sel))
         css_moves[g] = moved
+    # (0-2c) 순서 지킴 — 옮긴 CSS 는 메인 <style> 보다 뒤에 들어가므로, 원래 뒤에 있던 「같은 세기 · 같은 갈래 속성」 규칙(남는 것 · 다른 묶음)을
+    #   이제는 옮긴 규칙이 이김(예: 관리 #adBody .a3T 가 #adBody .a3T_bd 의 배경을 덮음 · .a2KCard 가 .adCard 안쪽 여백을 바꿈) → 그런 규칙은 옮기지 않고 제자리에 남김
+    if css_moves:
+        rules_all = []
+        for sa, sb in [(m.start(1), m.end(1)) for m in re.finditer(r"<style[^>]*>(.*?)</style>", html, re.S)]:
+            rules_all += css_rules(html[sa:sb], sa)
+        texts = [html] + list(lazy_js.values()) + [files[f] if f in files else rd(os.path.join(root, f)) for f in page_scripts(html) if f in files or os.path.isfile(os.path.join(root, f))]
+        kept = order_guard(html, rules_all, css_moves, texts)
+        for g, n in kept.items():
+            rep["groups"].setdefault(g, {})["css_kept"] = n
     # CSS 를 index.html 에서 빼고 파일로
     allm = sorted([(a, b, g, media, mspan) for g, L in css_moves.items() for a, b, media, mspan, sel in L], key=lambda x: -x[0])
     out_css = {g: [] for g in css_moves}
@@ -378,7 +407,7 @@ def run(root, names, write):
                 if media:
                     txt.append(media + " {\n")
                 cur = media
-            txt.append(("  " if media else "") + t.strip() + "\n")
+            txt.append(("  " if media else "") + css_url_up(t.strip()) + "\n")
         if cur:
             txt.append("}\n")
         body = "".join(txt)
@@ -400,7 +429,10 @@ def run(root, names, write):
         if G.get("css") and (G["css"] in files or os.path.isfile(os.path.join(root, G["css"]))):
             m["css"] = G["css"]
         if G.get("deps"):
-            m["deps"] = G["deps"]
+            # (0-2c) 아직 안 옮긴 묶음(예: 0-2d 전의 cls)은 deps 에서 뺌 — HYMOD.need 가 「모르는 묶음」으로 실패하지 않게 (옮기면 다음에 돌릴 때 들어감)
+            dd = [d for d in G["deps"] if d in mods]
+            if dd:
+                m["deps"] = dd
         mods[g] = m
     html = write_mods(html, mods)
     rep["after"] = (len(html.encode()), gz(html))
@@ -422,6 +454,221 @@ def run(root, names, write):
             wr(os.path.join(root, f), t)
     rep["files"] = {f: (len(t.encode()), gz(t)) for f, t in files.items()}
     return rep
+
+
+PSEUDO_EL = re.compile(r"::?(before|after|first-line|first-letter|placeholder|selection|marker|backdrop|-webkit-[\w-]+|-moz-[\w-]+)(\([^)]*\))?")
+
+
+def css_spec(part):
+    """선택자 하나의 세기 (id, class·속성·가상 클래스, 태그·가상 요소) — :not(x) 는 x 로 셈"""
+    p = PSEUDO_EL.sub(" \x00 ", part)
+    while True:
+        p2 = re.sub(r":not\(([^()]*)\)", r" \1 ", p)
+        if p2 == p:
+            break
+        p = p2
+    a = len(re.findall(r"#[\w-]+", p))
+    b = len(re.findall(r"\.[\w-]+", p)) + len(re.findall(r"\[[^\]]*\]", p)) + len(re.findall(r":[\w-]+(?:\([^)]*\))?", p))
+    rest = re.sub(r"#[\w-]+|\.[\w-]+|\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?", " ", p)
+    c = len(re.findall(r"(?:^|[\s>+~(])[a-zA-Z][\w-]*", rest)) + p.count("\x00")
+    return (a, b, c)
+
+
+def css_fams(block):
+    """규칙 몸의 속성 갈래 — 줄임 속성(background · padding · font …)과 그 낱 속성이 같은 갈래가 되게 넉넉히"""
+    i = block.find("{"); body = block[i + 1:block.rfind("}")] if i >= 0 else ""
+    out = set()
+    for d in re.sub(r"/\*.*?\*/", "", body, flags=re.S).split(";"):
+        if ":" not in d:
+            continue
+        pr = d.split(":", 1)[0].strip().lower()
+        if not pr:
+            continue
+        if pr.startswith("--"):
+            out.add(pr); continue
+        pr = re.sub(r"^-(webkit|moz|ms)-", "", pr)
+        if pr in ("top", "right", "bottom", "left") or pr.startswith("inset"):
+            out.add("inset")
+        elif pr in ("gap", "row-gap", "column-gap", "grid-gap"):
+            out.add("gap")
+        elif pr == "line-height":
+            out.add("font")
+        else:
+            out.add(pr.split("-")[0])
+    return out
+
+
+def key_compound(part):
+    """선택자 하나의 맨 오른쪽 덩어리 → (태그, id 들, class 들, 가상 요소, 조상 쪽 class·id 들)"""
+    d, cut = 0, 0
+    for i, ch in enumerate(part):
+        if ch in "([":
+            d += 1
+        elif ch in ")]":
+            d -= 1
+        elif d == 0 and ch in " >+~":
+            cut = i + 1
+    k = part[cut:].strip()
+    m = PSEUDO_EL.search(k); pe = m.group(1) if m else ""
+    k = PSEUDO_EL.sub("", k)
+    k = re.sub(r":not\([^()]*\)", "", k)
+    tag = re.match(r"[a-zA-Z][\w-]*", k)
+    up = re.sub(r":not\([^()]*\)", "", part[:cut])
+    anc = frozenset(re.findall(r"[#.]([\w-]+)", up))
+    return (tag.group(0).lower() if tag else "", frozenset(re.findall(r"#([\w-]+)", k)), frozenset(re.findall(r"\.([\w-]+)", k)), pe, anc)
+
+
+NOTAG = r"<(?![a-zA-Z/!][\w-]*[\s>/])"   # i<rn · (c.due||0)<Date.now() 처럼 태그가 아닌 <
+
+
+class Cooc:
+    """두 규칙이 한 요소에 같이 걸릴 수 있나 (짐작) — 이름 둘이 같은 태그 글의 class·id 값(<div class="a b" id="c">)이나
+    같은 className=… 에 같이 나오면 「같이 붙을 수 있음」. "a3T a3T_"+k 처럼 만드는 이름은 그 덩어리 끝의 앞부분(a3T_)으로 셈.
+    classList.add/toggle("x") 는 그 줄 앞쪽(160자)의 이름들과 한 덩어리로 봄(B=$("tmBars"); B.classList.add("mini")).
+    classList 로만 붙고 태그 글엔 없는 이름은 아무 요소에나 붙을 수 있다고 봄(STATE).
+    두 규칙의 「눈에 띄는 이름」(맨 오른쪽 덩어리의 흔하지 않은 이름, 없으면 조상 이름: .adSeg button.on → adSeg)이
+    글(JS·HTML)에서 5000 글자 안에 한 번도 같이 안 나오면 서로 먼 화면으로 보고 따로 봄(.ppTip ↔ .lb4Sub>*).
+    빈틈(조상끼리 겹쳐 놓인 경우 등)은 전후 화면 비교(계산된 모양)로 찾아 그룹의 css_keep 에 적음"""
+    def __init__(self, texts):
+        self.L, n = {}, 0
+        self.ALL, cl = set(), set()
+        self.POS, off = {}, 0
+        for t in texts:
+            t = re.sub(r"<style\b[^>]*>.*?</style>", " ", t, flags=re.S)   # CSS 글 자체는 「쓰임」이 아님
+            for m in WORD.finditer(t):
+                self.POS.setdefault(m.group(0), []).append(off + m.start())
+            off += len(t) + 100000
+            self.ALL |= set(re.findall(r"(?<![\w.#-])([A-Za-z_][\w-]*)", t))   # ".stBoss img" 처럼 찾기만 하는 건 뺌
+            grps = list(self.pieces(t))
+            for m in re.finditer(r"classList\.(?:add|toggle|remove|replace)\(([^()]*)\)", t):
+                toks = re.findall(r"[\"'`]([A-Za-z_][\w-]*)[\"'`]", m.group(1))
+                cl |= set(toks)
+                a = t.rfind("\n", max(0, m.start() - 160), m.start())
+                grps.append(t[(a + 1 if a >= 0 else max(0, m.start() - 160)):m.start()] + " " + " ".join(toks))
+            for grp in grps:
+                n += 1
+                for w in set(WORD.findall(grp)):
+                    self.L.setdefault(w, set()).add(n)
+        self.STATE = {w for w in cl if not self.tagged(w)}
+        part = {}
+        for w, S in self.L.items():
+            part[w] = len(S)
+        self.WEAK = {w for w, c in part.items() if c >= 40} | self.STATE   # on · sel · mini … (덩어리 40곳 넘게)
+
+    def tagged(self, w):
+        return bool(self.L.get(w))
+
+    @staticmethod
+    def pieces(t):
+        """한 요소에 같이 붙는 이름 덩어리: 태그 글(<div … 다음 < 앞까지)의 class·id 값 · className = … 줄.
+        값은 여는 따옴표와 같은 따옴표까지 — class="hwCard'+(done?' done':'')+'" 처럼 이어 붙인 것도 한 덩어리"""
+        for m in re.finditer(r"<[a-zA-Z][\w-]*\b((?:[^<]|" + NOTAG + r"){0,600})", t):
+            got = [x[1] for x in re.findall(r"""\b(?:class|id)=\\?(["'])((?:[^<\n]|""" + NOTAG + r""")*?)\\?\1""", m.group(1)[:600])]
+            if got:
+                yield " ".join(got)
+        for m in re.finditer(r"className\s*(?:\+?=)\s*[\"'`]([^;\n]{0,200})", t):
+            yield m.group(1)
+
+    def lits(self, w):
+        out = set(self.L.get(w, ()))
+        for k in range(2, len(w)):
+            if w[k - 1] in "_-":
+                out |= self.L.get(w[:k], set())   # a3T_bd ← "a3T_"+k
+        return out
+
+    def alive(self, w):
+        """이름이 JS·HTML 어딘가에서 붙을 수 있나 ("a3T_"+k 의 a3T_ 처럼 앞부분도 셈)"""
+        if w in self.ALL:
+            return True
+        return any(w[k - 1] in "_-" and w[:k] in self.ALL for k in range(2, len(w)))
+
+    def near(self, a, b, W=5000):
+        """두 이름이 글에서 W 글자 안에 같이 나오나 — 한 화면 틀(부모·자식) 안에 놓일 수 있나 (짐작)"""
+        pa, pb = self.POS.get(a), self.POS.get(b)
+        if not pa or not pb:
+            return True
+        for x in pa:
+            i = bisect.bisect_left(pb, x - W)
+            if i < len(pb) and pb[i] <= x + W:
+                return True
+        return False
+
+    def pair(self, a, b):
+        la, lb = self.lits(a), self.lits(b)
+        if not la or not lb:
+            return True          # 글에 안 보이는 이름 → 모름 = 걸릴 수 있음
+        return bool(la & lb)
+
+    def can(self, Rk, Ck):
+        """R 의 맨 오른쪽 덩어리와 C 의 것이 한 요소(같은 가상 요소)에 같이 걸릴 수 있나"""
+        if Rk[3] != Ck[3]:
+            return False
+        if Rk[0] and Ck[0] and Rk[0] != Ck[0]:
+            return False
+        if Rk[1] and Ck[1] and Rk[1] != Ck[1]:
+            return False
+        if not all(self.alive(w) for w in Rk[1] | Rk[2] | Rk[4] | Ck[1] | Ck[2] | Ck[4]):
+            return False         # 어디에도 안 쓰는 이름(죽은 규칙)
+        br = (Rk[1] | Rk[2]) - self.STATE
+        bc = (Ck[1] | Ck[2]) - self.STATE
+        if br and bc and not (br <= bc or bc <= br):
+            if not all(self.pair(r, c) for r in br - bc for c in bc - br):
+                return False
+        sr = (br - self.WEAK) or (Rk[4] - self.WEAK)
+        sc = (bc - self.WEAK) or (Ck[4] - self.WEAK)
+        if sr and sc and not (sr & sc) and not any(self.near(x, y) for x in sr for y in sc):
+            return False         # .adSeg button.on ↔ .adTabs button.on · .ppTip ↔ .lb4Sub>* (서로 먼 화면)
+        return True
+
+
+def order_guard(html, rules, css_moves, texts):
+    """옮길 규칙 R 뒤에 (옮기지 않거나 다른 묶음으로 가는) 규칙 C 가 같은 세기 + 같은 갈래 속성을 가지고
+    같은 요소에 걸릴 수 있으면(Cooc) R 은 남김 — 남긴 수 {묶음: n}. 남긴 규칙이 생기면 다시 봄(같은 묶음의 앞 규칙도 그 규칙에 지게 될 수 있음)"""
+    co = Cooc(texts)
+    info = []
+    for sel, a, b, media, mspan in rules:
+        parts = split_sel(sel)
+        info.append((a, {css_spec(p) for p in parts}, css_fams(html[a:b]), {css_spec(p): [key_compound(q) for q in parts if css_spec(q) == css_spec(p)] for p in parts}))
+    by_spec = {}
+    for k, (a, S, F, KC) in enumerate(info):
+        for sp in S:
+            by_spec.setdefault(sp, []).append(k)
+    kept = {}
+    while True:
+        grp = {}
+        for g, L in css_moves.items():
+            for x in L:
+                grp[x[0]] = g
+        drop = set()
+        for k, (a, S, F, KC) in enumerate(info):
+            g = grp.get(a)
+            if g is None or not F:
+                continue
+            hit = False
+            for sp in S:
+                for j in by_spec.get(sp, ()):
+                    a2, S2, F2, KC2 = info[j]
+                    if a2 > a and grp.get(a2) != g and (F & F2) and any(co.can(x, y) for x in KC[sp] for y in KC2[sp]):
+                        hit = True; break
+                if hit:
+                    break
+            if hit:
+                drop.add(a)
+        if not drop:
+            break
+        for g in css_moves:
+            n0 = len(css_moves[g])
+            css_moves[g] = [x for x in css_moves[g] if x[0] not in drop]
+            kept[g] = kept.get(g, 0) + n0 - len(css_moves[g])
+    return kept
+
+
+CSS_URL = re.compile(r"""url\(\s*(['"]?)(?![a-zA-Z][\w+.-]*:|/|#)([^'")]+)\1\s*\)""")
+
+
+def css_url_up(t):
+    """(0-2c) css/<묶음>.css 로 옮긴 규칙의 url(assets/…) → url(../assets/…) — 파일 자리 기준(<link> 미리 넣기 · HYMOD.put 이 같은 기준으로 절대 주소로 바꿔 넣음)"""
+    return CSS_URL.sub(lambda m: "url(" + m.group(1) + "../" + m.group(2) + m.group(1) + ")", t)
 
 
 def to_var(body, names):
@@ -477,8 +724,8 @@ def main():
     b, a = rep["before"], rep["after"]
     print(("옮김" if write else "미리 보기 (안 고침)") + " — 묶음 " + ", ".join(names))
     for g, r in rep["groups"].items():
-        print("  %-7s 덩어리 %s · JS %.1fKB · CSS 규칙 %d개 %.1fKB%s%s" % (
-            g, " ".join("%d-%d" % x for x in r["blocks"]) or "-", r["js_bytes"] / 1024, r.get("css_rules", 0), r.get("css_bytes", 0) / 1024,
+        print("  %-7s 덩어리 %s · JS %.1fKB · CSS 규칙 %d개 %.1fKB (순서 때문에 남김 %d)%s%s" % (
+            g, " ".join("%d-%d" % x for x in r["blocks"]) or "-", r["js_bytes"] / 1024, r.get("css_rules", 0), r.get("css_bytes", 0) / 1024, r.get("css_kept", 0),
             (" · 이미 옮김 " + str(len(r["skipped"]))) if r["skipped"] else "", (" · 대역 " + " ".join(r["stubs"])) if r["stubs"] else ""))
     print("  index.html %.1fKB (gzip %.1fKB) → %.1fKB (gzip %.1fKB)" % (b[0] / 1024, b[1] / 1024, a[0] / 1024, a[1] / 1024))
     for f, (n, z) in sorted(rep["files"].items()):

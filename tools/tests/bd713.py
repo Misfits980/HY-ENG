@@ -9,6 +9,7 @@
 import asyncio, sys, os, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -32,7 +33,7 @@ async def main():
     def ok(c, m):
         print(("OK  " if c else "BAD ") + m, flush=True)
         if not c: bad.append(m)
-    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    src = gamesrc.read(ROOT)   # (v753) 관리·수업 게임은 js/ 로 나감
     # ① 코드 글자 검사 — 두 규칙 파일 모두
     for rf in ["firebase-rules.json", "firebase-rules-auth.json"]:
         rules = json.load(open(os.path.join(ROOT, "server", rf), encoding="utf-8"))

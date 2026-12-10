@@ -4,6 +4,7 @@
 import asyncio, sys, os, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 from playwright.async_api import async_playwright
 async def main():
     bad=[]; errs=[]
@@ -27,7 +28,7 @@ async def main():
                 await pg.click('#selRule [data-v="town"]'); await pg.wait_for_timeout(1500)
                 ok(pg.url.endswith("proto/house.html"), f"🏡 My Town → 생활 맛보기 {pg.url}")
             await pg.close()
-        html=open(os.path.join(SITE,"index.html"),encoding="utf-8").read()
+        html=gamesrc.read(SITE)   # (v753) index.html + js/ + css/
         news=re.findall(r"NEWS[^\n]{0,4000}", html)
         ok(not any("My Town" in n or "마을 생활" in n for n in news), "소식(NEWS)에는 안 알림 (아이들이 스스로)")
         e=real_errs(errs); ok(not e, "오류 없음 "+str(e[:2]))

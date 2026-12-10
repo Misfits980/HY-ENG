@@ -8,6 +8,13 @@
   ⑥ 지문이 다르면 저장본 건너뛰고(cache reload · ?hyr=) 한 번 더 → 맞으면 그대로 · 그래도 다르면 「새 버전」 카드(코드는 안 돎)
   (0-2b) ① 에 js/words.js 확인 · 「words.js 가 안 오면 🔄 · 기록」 은 load752 ②b·②c
   ⑦ 돌다가 오류 → 「여는 중에 문제」 카드 · 다시 받지 않음 · 오류 기록(GUARD)에 묶음 · 파일 이름(sourceURL)
+  (0-2c 진짜 묶음 admin · paper · gramui — HY_LAZY 길은 페이지에 window.HY_LAZY=1)
+  ⑧ HY_LAZY: 처음엔 Admin·Paper·GramUI·LifeUI·RosterMiss 가 대역 · 아무것도 안 받음 · 문법 카드(GramCard)·생활영어 문제·키 누르기는 받기 없이 됨
+     → 버전 글씨 2초 누르기 → js/paper.js 다음 js/admin.js(+css)를 받고 관리 화면이 뜸 · 대역이 진짜로 바뀜 · 모양(css) 들어감
+  ⑨ js/admin.js 길이 한 번 끊김 → 다시 받아 열림 · 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄) → 다시 해 보기로 열림
+  ⑩ js/admin.js 내용이 지문과 다름(옛 저장본 흉내) → 「새 버전」 카드 · 코드는 안 돎(Admin 은 대역 그대로 · 관리 화면 안 뜸)
+  ⑪ 문법(GramUI.start) · 생활영어(LifeUI.start) · 시험지(Paper.open) · 숙제 쪽지(HyHW.slip) 가 각각 자기 묶음만 받고 뜸 · ?admin 주소 · 선생님 기기 8초 뒤 미리 받기
+  ⑫ 자동 시험(미리 넣기): 켤 때 세 묶음이 진짜 · 넣는 차례 gramui → paper → admin · 오류 없음
 진짜 서버·바깥 주소는 안 씀(harness 죽은 프록시 · HY_FB_LOCAL)."""
 import asyncio, sys, os, re, json, gzip, hashlib, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +49,7 @@ MOD = {
 }
 OLD5 = '"use strict";\nvar T5 = {v: -5};\ntry{ HYMOD.ran("t5"); }catch(e){}\n'   # 옛 저장본 흉내 (지문 다름)
 HITS = {}
+RH = {}   # (0-2c) 진짜 묶음 파일(js/ · css/) 받은 주소
 MODE = {}   # 파일 → "fail"(못 받음) · "slow"(0.9초) · "old1"(처음 한 번 옛것) · "old"(늘 옛것)
 
 
@@ -59,6 +67,14 @@ async def myroute(r):
         if m == "old" or (m == "old1" and len(HITS[p]) == 1):
             body = OLD5 if p == "js/_t5.js" else "/*old*/" + MOD[p]
         return await r.fulfill(status=200, body=body, content_type="text/css" if p.endswith(".css") else "application/javascript")
+    if p.startswith("js/") or p.startswith("css/"):   # (0-2c) 진짜 묶음 파일 — 세기 · 끊기(fail 늘 · fail1 처음 한 번) · 옛것(old = 내용 끝에 한 줄 더함 → 지문 다름)
+        RH.setdefault(p, []).append(url)
+        m = MODE.get(p)
+        if m == "fail" or (m == "fail1" and len(RH[p]) == 1):
+            return await r.fulfill(status=503, body="busy")
+        if m == "old" and os.path.isfile(os.path.join(ROOT, p)):
+            body = open(os.path.join(ROOT, p), encoding="utf-8").read() + "\n/* old */\n"
+            return await r.fulfill(status=200, body=body, content_type="text/css" if p.endswith(".css") else "application/javascript")
     if p == "index.html" and MODE.get("index"):
         h = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         mods = {"t758": {"js": "js/_t758.js", "css": "css/_t758.css", "deps": ["t759"]}, "t759": {"js": "js/_t759.js"}}
@@ -82,7 +98,7 @@ async def page(ctx, lazy=False, rewrite=False, errs=None):
 def files_part():
     ix = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     raw, gzz = len(ix.encode()), len(gzip.compress(ix.encode(), 9))
-    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB · 지금 나눈 묶음은 아직 없음 — 0-2b~0-2e)" % (raw / 1024, gzz / 1024))
+    print("   index.html %.1fKB · gzip %.1fKB (목표 1.5MB · 500KB · 0-2b 단어 · 0-2c 관리·시험지·문법 — 0-2d 수업 게임 · 0-2e CSS 남음)" % (raw / 1024, gzz / 1024))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0 and "MODH OK" in r.stdout, "① swhash --check (MODH · HASH): " + r.stdout.strip().replace("\n", " · "))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "modcheck.py")], capture_output=True, text=True)
@@ -106,6 +122,28 @@ def files_part():
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "words", "sync.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "① sync.py --check (js/words.js 를 봄): " + r.stdout.strip())
     ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
+    # (v753 0-2c) 관리 · 시험지 · 문법 = 나중 받기 묶음
+    M = mods or {}
+    ok(M.get("gramui", {}).get("js") == "js/gramui.js" and M.get("paper", {}).get("js") == "js/paper.js" and M.get("admin", {}).get("js") == "js/admin.js"
+       and "paper" in M.get("admin", {}).get("deps", []) and all(M.get(k, {}).get("css") == "css/%s.css" % k for k in ("gramui", "paper", "admin")),
+       "① HY_MODS: gramui · paper · admin(deps %s) · css 3개" % M.get("admin", {}).get("deps"))
+    for k, names in (("gramui", ["GramUI", "LifeUI"]), ("paper", ["Paper"]), ("admin", ["Admin", "RosterMiss", "HyVc", "HyChatT", "StgPick"])):
+        t = open(os.path.join(ROOT, "js", k + ".js"), encoding="utf-8").read()
+        ok(t.startswith('"use strict";') and t.rstrip().endswith('try{ HYMOD.ran("%s"); }catch(e){}' % k) and all(re.search(r"(?m)^(var|const) %s = " % n, t) for n in names),
+           "① js/%s.js: use strict · 끝 HYMOD.ran · %s · %.0fKB" % (k, " ".join(names), len(t.encode()) / 1024))
+        ok(not any(re.search(r"(?m)^(const|var) %s = (\{|\(function)" % n, ix) for n in names) and all(("var %s = HYMOD.stub(" % n) in ix for n in names if n in ("GramUI", "LifeUI", "Paper", "Admin", "RosterMiss")),
+           "① index.html 에는 %s 대역만" % k)
+    ok("const GramCard = {" in ix and "Gram.mis(" in ix and 'if(!HYMOD.done.paper) return HYMOD.need("paper")' in ix and ix.count('setTimeout(()=>Admin.open(), 2000)') == 1 and 'HYMOD.warm("admin")' in ix,
+       "① 첫 화면: GramCard · Gram.mis · 숙제 쪽지는 paper 먼저 · 버전 글씨 2초 · 선생님 기기 미리 받기")
+    lz = re.search(r"const LAZY\s*=\s*\[(.*?)\];", sw, re.S).group(1); op = re.search(r"const OPTIONAL\s*=\s*\[(.*?)\];", sw, re.S).group(1)
+    ok(all('"./%s"' % f in lz for f in ("js/admin.js", "css/admin.css", "js/paper.js", "css/paper.css")) and all('"./%s"' % f in op for f in ("js/gramui.js", "css/gramui.css")),
+       "① sw.js: 관리·시험지 = LAZY(설치 때 안 받음) · 문법 = OPTIONAL(미리)")
+    ok('url.searchParams.has("hyr")' in sw, "① sw.js: ?hyr= 다시 받기는 맨 주소 자리에 넣음(옛 저장본을 바꿈)")
+    # (0-2c) CSS 순서 지킴 — 옮기면 원래 뒤에 있던 같은 세기 규칙을 이기게 되는 규칙은 index.html 에 남음(전후 계산된 모양 비교로 찾은 7곳)
+    cs = "".join(open(os.path.join(ROOT, "css", k + ".css"), encoding="utf-8").read() for k in ("gramui", "paper", "admin"))
+    keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]
+    ok(all(k in ix and k not in cs for k in keep), "① 순서 지킴: " + " · ".join(k.strip() for k in keep) + " 는 index.html 에 남음")
+    ok("url(assets/" not in cs and "url(../assets/" in cs, "① css/ 파일의 그림 주소는 ../assets/ (파일 자리 기준)")
 
 
 async def main():
@@ -198,8 +236,198 @@ async def main():
         ok(er and ("_t6.js" in er[0]["s"] or "_t6.js" in er[0]["st"]), "⑦ 오류 기록에 파일 이름(sourceURL) %s" % (er[:1]))
         errs2 = [e for e in errs if "boom" not in e]
         ok(not real_errs(errs2), "④~⑦ 그 밖 오류 없음 %s" % errs2[:3])
+        await pg.close()
+        await real_mods(ctx)
         await br.close()
     print("ALL OK" if not bad else "BAD %d" % len(bad))
+
+
+STUBS = "()=>({A:Admin.__hyStub||'', P:Paper.__hyStub||'', G:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', R:RosterMiss.__hyStub||'', d:Object.keys(HYMOD.done).sort().join(',')})"
+SHOWN = "()=>{ const s=document.getElementById('shAdmin'); return !!s && s.classList.contains('on') && !!document.querySelector('#adBody') && document.querySelector('#adBody').innerHTML.length>50; }"
+
+
+def jsf(prefix):
+    """받은 묶음 파일(같이 받는 js/words.js 는 빼고)"""
+    return sorted(k for k in RH if k.startswith(prefix) and k != "js/words.js")
+
+
+async def lazy_page(ctx, errs, pre="localStorage.removeItem('hyeng_teacher_dev');"):
+    pg = await ctx.new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    await pg.add_init_script("window.HY_LAZY=1; window.confirm=()=>false;" + pre)
+    await pg.route("**/*", myroute)
+    await pg.goto(ORIGIN + "index.html"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
+    return pg
+
+
+async def press_ver(pg, ms=2300):
+    """버전 글씨를 2초 넘게 누름(마우스) — 진짜 사람처럼 누르고 있다가 뗌"""
+    b = await pg.evaluate("()=>{ const v=document.querySelector('#scStart .verTag'); const r=v.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }")
+    await pg.mouse.move(b[0], b[1]); await pg.mouse.down(); await pg.wait_for_timeout(ms); await pg.mouse.up()
+
+
+async def real_mods(ctx):
+    """(0-2c) 진짜 묶음: 관리 화면 · 시험지 · 문법 — 필요할 때 받기 길(HY_LAZY)과 미리 넣기 길"""
+    # ⑧ 처음엔 대역 → 버전 글씨 2초 → 받고 관리 화면
+    errs = []; RH.clear(); MODE.clear()
+    pg = await lazy_page(ctx, errs)
+    r = await pg.evaluate(STUBS)
+    ok(r == {"A": "admin", "P": "paper", "G": "gramui", "L": "gramui", "R": "admin", "d": ""} and not jsf("js/admin") and not jsf("js/paper") and not jsf("js/gramui"),
+       "⑧ HY_LAZY: 처음엔 대역 5개 · 아무것도 안 받음 %s" % r)
+    r = await pg.evaluate("""()=>({isOn:Admin.isOn(), open:typeof Admin.open, x:(Admin.close(), Admin.redraw(), Admin.paintRaid(), 'ok'), rm:RosterMiss.html('all', []),
+        card:GramCard.ruleCard({h:'Be 동사', p:'am · are · is', ex:[['🙂','','I {am} happy.','나는 행복해']]}, false, false),
+        gn:(()=>{ try{ return GNote.card('x', {h:'H', p:'P', ex:[['a','','b {c}','d']]}); }catch(e){ return 'ERR '+e.message; } })(),
+        sh:GramUI.shuf([1,2,3]).length, op:Life.opts('Hi', ['Bye','Yes','No','Ok']).length, mis:typeof Paper.gmMis, mode:GramUI.mode})""")
+    ok(r["isOn"] is False and r["open"] == "function" and r["x"] == "ok" and r["rm"] == "", "⑧ 대역 값: isOn=false(PIN 안 넣음) · close/redraw/paintRaid 빈 함수 · RosterMiss 빈 글 %s" % {k: r[k] for k in ("isOn", "open", "rm")})
+    ok('class="grCard' in r["card"] and '<b class="grHl">am</b>' in r["card"] and 'class="grCard' in r["gn"] and r["sh"] == 3 and r["op"] == 3 and r["mode"] is None,
+       "⑧ 문법 카드(GramCard · GNote.card) · 섞기 · 생활영어 보기 만들기는 받기 없이 됨")
+    await pg.keyboard.press("a"); await pg.wait_for_timeout(300)
+    ok(not jsf("js/") and not jsf("css/"), "⑧ 첫 화면에서 키를 눌러도(GramUI.key 대역) 아무것도 안 받음 %s" % jsf(""))
+    await pg.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); }")
+    ok(await pg.evaluate("()=>Admin.isOn()") is True, "⑧ 대역 isOn = 이 탭에서 10분 안에 PIN(sessionStorage) → true (지금과 같게)")
+    await pg.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now()-11*60*1000)); }")
+    ok(await pg.evaluate("()=>Admin.isOn()") is False, "⑧ 10분이 지났으면 false")
+    await pg.evaluate("()=>{ sessionStorage.removeItem('hyeng_admin_ok'); }")
+    await press_ver(pg, 900)
+    await pg.wait_for_timeout(600)
+    ok(not jsf("js/admin") and not await pg.evaluate("()=>document.getElementById('shAdmin').classList.contains('on')"), "⑧ 버전 글씨를 1초만 누르면 아무것도 안 함")
+    await press_ver(pg)
+    for _ in range(30):
+        if await pg.evaluate(SHOWN): break
+        await pg.wait_for_timeout(200)
+    order = await pg.evaluate("()=>[...document.querySelectorAll('[data-mod]')].map(e=>e.getAttribute('data-mod')+':'+(e.tagName))")
+    want_cls = "cls" in json.loads(re.search(r"const HY_MODS = (\{.*?\});", open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()).group(1)).get("admin", {}).get("deps", [])
+    js_want = ["js/admin.js", "js/paper.js"] + (["js/class.js"] if want_cls else [])
+    r = await pg.evaluate(STUBS)
+    ok(await pg.evaluate(SHOWN) and all(len(RH.get(f, [])) == 1 for f in js_want) and not jsf("js/gramui"),
+       "⑧ 버전 글씨 2초 → %s 를 한 번씩 받고 관리 화면이 뜸 (문법 파일은 안 받음) %s" % (" · ".join(js_want), jsf("")))
+    ok(r["A"] == "" and r["P"] == "" and r["R"] == "" and r["G"] == "gramui" and r["d"] == ("admin,cls,paper" if want_cls else "admin,paper"), "⑧ 대역 → 진짜(Admin · Paper · RosterMiss) · 문법은 대역 그대로 %s" % r)
+    ok(order.index("paper:STYLE") < order.index("admin:STYLE") and order.index("paper:SCRIPT") < order.index("admin:SCRIPT"), "⑧ deps 먼저 넣음 %s" % order)
+    r = await pg.evaluate("""()=>{ const d=document.createElement('div'); d.className='adSeg'; document.getElementById('shAdmin').appendChild(d); const c=getComputedStyle(d).display; d.remove();
+        const st=document.querySelector('style[data-mod=admin]'); return {seg:c, st:!!st && st.textContent.indexOf('.adSeg{')>=0, logo:!!st && st.textContent.indexOf('url("'+location.href.replace(/[^/]*$/,'')+'assets/ui/logo.webp")')>=0 || !!st && st.textContent.indexOf('url('+location.href.replace(/[^/]*$/,'')+'assets/ui/logo.webp)')>=0, rm:typeof RosterMiss.names}; }""")
+    ok(r["seg"] == "flex" and r["st"] and r["rm"] == "function", "⑧ 관리 화면 모양(css/admin.css → <style data-mod>) 들어감 %s" % r)
+    ok(r["logo"], "⑧ css 안 url(../assets/…) 은 넣을 때 그 파일 기준 절대 주소로 (그림이 css/assets 로 가지 않음)")
+    await pg.evaluate("()=>{ Admin.close(); }")
+    n = len(RH.get("js/admin.js", []))
+    await press_ver(pg); await pg.wait_for_timeout(500)
+    ok(await pg.evaluate(SHOWN) and len(RH.get("js/admin.js", [])) == n, "⑧ 두 번째 열기는 다시 안 받음")
+    ok(not real_errs(errs), "⑧ 오류 없음 %s" % errs[:3])
+    await pg.close()
+
+    # ⑨ 한 번 끊김 → 다시 받아 열림 · 3번 끊김 → 카드 → 다시 해 보기
+    errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail1"
+    pg = await lazy_page(ctx, errs)
+    await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
+    for _ in range(25):
+        if await pg.evaluate("()=>window._ao"): break
+        await pg.wait_for_timeout(200)
+    ok(await pg.evaluate("()=>window._ao") == "ok" and await pg.evaluate(SHOWN) and len(RH.get("js/admin.js", [])) == 2 and not await pg.evaluate("()=>!!document.getElementById('hyModCard')"),
+       "⑨ js/admin.js 길이 한 번 끊김 → 0.7초 뒤 다시 받아 열림 (카드 없음) %d번" % len(RH.get("js/admin.js", [])))
+    await pg.close()
+    errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail"
+    pg = await lazy_page(ctx, errs)
+    await press_ver(pg); await pg.wait_for_timeout(3000)
+    r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, k:c.dataset.k, t:c.innerText.replace(/\\s+/g,' '), again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
+    ok(r and r["why"] == "net" and r["k"] == "admin" and r["again"] and r["re"] and len(RH.get("js/admin.js", [])) == 3 and not await pg.evaluate(SHOWN),
+       "⑨ 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄 다시 켜기) · 관리 화면 안 뜸 %s" % (r and r["t"]))
+    rec = await pg.evaluate("()=>(GUARD.sent||[]).filter(x=>x.k==='mod').map(x=>x.m)")
+    ok(any("못 받음 admin" in m for m in rec), "⑨ 오류 기록 'mod' 못 받음 admin %s" % rec[:1])
+    MODE.pop("js/admin.js")
+    await pg.click("#hyModAgain")
+    for _ in range(20):
+        if await pg.evaluate(SHOWN): break
+        await pg.wait_for_timeout(200)
+    ok(await pg.evaluate(SHOWN) and await pg.evaluate("()=>!document.getElementById('hyModCard')"), "⑨ 다시 해 보기 → 받고 관리 화면이 이어서 뜸")
+    ok(not real_errs(errs), "⑨ 오류 없음 %s" % errs[:3])
+    await pg.close()
+
+    # ⑩ 내용이 지문과 다름 → 「새 버전」 카드 · 코드는 안 돎
+    errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "old"
+    pg = await lazy_page(ctx, errs)
+    await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
+    await pg.wait_for_timeout(1500)
+    u = RH.get("js/admin.js", [])
+    r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return {why:c && c.dataset.why, t:c && c.innerText.replace(/\\s+/g,' '), stub:Admin.__hyStub||'', done:!!HYMOD.done.admin, sh:document.getElementById('shAdmin').classList.contains('on'), sc:document.querySelectorAll('script[data-mod=admin]').length}; }")
+    ok(r["why"] == "new" and "새 버전" in (r["t"] or "") and r["stub"] == "admin" and not r["done"] and not r["sh"] and r["sc"] == 0 and len(u) == 2 and "hyr=" in u[1],
+       "⑩ 지문 다름 → ?hyr= 로 한 번 더 → 그래도 다름 → 「새 버전」 카드 · 코드 안 돎(대역 그대로 · 관리 화면 안 뜸) %s" % (r["t"]))
+    await pg.click("#hyModX"); await pg.wait_for_timeout(200)
+    ok(await pg.evaluate("()=>window._ao") == "no:AbortError", "⑩ 닫기 → AbortError")
+    ok(not real_errs(errs), "⑩ 오류 없음 %s" % errs[:3])
+    await pg.close()
+
+    # ⑪ 문법 · 생활영어 · 시험지 · 숙제 쪽지 · ?admin · 선생님 기기 미리 받기
+    errs = []; RH.clear(); MODE.clear()
+    pg = await lazy_page(ctx, errs)
+    await pg.evaluate("()=>{ Online.on=()=>false; localStorage.removeItem('hyeng_gram_v1'); return Gram.load(); }")
+    await pg.evaluate("()=>{ StudyUI.open(); GramUI.start('mid-3'); }")
+    for _ in range(20):
+        if await pg.evaluate("()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; }"): break
+        await pg.wait_for_timeout(200)
+    r = await pg.evaluate("()=>({g:(()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; })(), stub:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', mode:GramUI.mode, css:!!document.querySelector('style[data-mod=gramui]')})")
+    ok(r["g"] and r["stub"] == "" and r["L"] == "" and r["mode"] and r["css"] and jsf("js/") == ["js/gramui.js"],
+       "⑪ 문법(GramUI.start 대역) → js/gramui.js 만 받고 문법 화면 · 생활영어도 진짜 %s %s" % (r, jsf("js/")))
+    await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} localStorage.removeItem(Life.sk()); const s=Study.load(); s.book='g12'; Study.save(); StudyUI.open(); }"); await pg.wait_for_timeout(600)
+    await pg.evaluate("()=>{ const b=document.querySelector('#stTabs [data-life]'); if(b) b.click(); }"); await pg.wait_for_timeout(800)
+    ok(await pg.evaluate("()=>document.querySelectorAll('#stLife .lfSit').length") > 0, "⑪ 생활영어 길(📒 탭 → LifeUI.start)")
+    await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} show('scStart'); }")
+    await pg.evaluate("()=>{ window.print=()=>{}; window._po=null; Paper.open({}).then(()=>{ window._po='ok'; }); }")
+    for _ in range(20):
+        if await pg.evaluate("()=>window._po"): break
+        await pg.wait_for_timeout(200)
+    r = await pg.evaluate("()=>({p:!!document.getElementById('paper') && document.body.classList.contains('ppOn'), stub:Paper.__hyStub||'', n:document.querySelectorAll('#paper .pp').length, adm:!!HYMOD.done.admin})")
+    ok(r["p"] and r["stub"] == "" and r["n"] > 0 and "js/paper.js" in jsf("js/") and "js/admin.js" not in jsf("js/"), "⑪ 시험지(Paper.open 대역) → js/paper.js 만 받고 미리 보기 %s" % r)
+    await pg.evaluate("()=>{ Paper.close(); }")
+    await pg.close()
+    errs2 = []; RH.clear()
+    pg = await lazy_page(ctx, errs2)
+    await pg.evaluate("()=>{ HyHW.L=[{id:'t1', on:1, set:Study.load().set||'el1', from:0, to:1, goal:1, due:Date.now()+3*864e5, title:'토토 반 숙제', at:Date.now()}]; window._sl=HyHW.slip('t1'); }")
+    for _ in range(20):
+        if await pg.evaluate("()=>!!document.querySelector('#paper.ppSlip')"): break
+        await pg.wait_for_timeout(200)
+    r = await pg.evaluate("()=>({s:document.querySelectorAll('#paper.ppSlip .slip').length, done:!!HYMOD.done.paper, pb:!!document.querySelector('#paper [data-pp=print]')})")
+    ok(r["s"] >= 8 and r["done"] and r["pb"] and jsf("js/") == ["js/paper.js"], "⑪ 숙제 쪽지(HyHW.slip) → 시험지 파일을 먼저 받고 8칸 쪽지 %s %s" % (r, jsf("js/")))
+    await pg.evaluate("()=>{ try{ Paper.close(); }catch(e){} }")
+    ok(not real_errs(errs2), "⑪ 오류 없음(쪽지) %s" % errs2[:3])
+    await pg.close()
+    # ?admin 주소
+    RH.clear()
+    pg = await ctx.new_page(); errs3 = []; pg.on("pageerror", lambda e: errs3.append(str(e)))
+    await pg.add_init_script("window.HY_LAZY=1;"); await pg.route("**/*", myroute)
+    await pg.goto(ORIGIN + "index.html?admin"); await pg.wait_for_timeout(2500)
+    ok(await pg.evaluate("()=>document.getElementById('shAdmin').classList.contains('on')") and len(RH.get("js/admin.js", [])) == 1, "⑪ ?admin 주소 → 받고 관리 화면(PIN 칸)")
+    ok(not real_errs(errs3), "⑪ 오류 없음(?admin) %s" % errs3[:3])
+    await pg.close()
+    # 선생님 기기: 첫 화면 8초 뒤 조용히 미리 받기 (아이 기기는 안 받음)
+    RH.clear(); errs4 = []
+    pg = await lazy_page(ctx, errs4, "localStorage.setItem('hyeng_teacher_dev','1');")
+    await pg.evaluate("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); show('scStart'); }")
+    await pg.wait_for_timeout(4000)
+    a = list(jsf("js/"))
+    await pg.wait_for_timeout(6000)
+    r = await pg.evaluate("()=>({t:Kid.teacher(), d:Object.keys(HYMOD.done).sort().join(','), sh:document.getElementById('shAdmin').classList.contains('on'), w:!!document.getElementById('hyModWait')})")
+    ok(not a and r["t"] and "admin" in r["d"] and "paper" in r["d"] and not r["sh"] and not r["w"], "⑪ 선생님 기기: 8초 뒤 관리·시험지 파일을 조용히 받아 둠(화면·표시 없음) %s · 4초엔 %s" % (r, a))
+    await pg.close()
+    RH.clear(); errs5 = []
+    pg = await lazy_page(ctx, errs5)
+    await pg.wait_for_timeout(9500)
+    ok(not jsf("js/") and await pg.evaluate("()=>!Kid.teacher()"), "⑪ 아이 기기는 10초가 지나도 안 받음 %s" % jsf("js/"))
+    ok(not real_errs(errs + errs4 + errs5), "⑪ 오류 없음 %s" % (errs + errs4 + errs5)[:3])
+    await pg.close()
+
+    # ⑫ 자동 시험 = 미리 넣기
+    errs = []; RH.clear(); MODE.clear()
+    pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+    await pg.route("**/*", myroute)
+    await pg.goto(ORIGIN + "index.html"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate(STUBS)
+    order = await pg.evaluate("()=>[...document.querySelectorAll('script[data-mod]')].map(e=>e.getAttribute('data-mod'))")
+    ok(r["A"] == r["P"] == r["G"] == r["L"] == r["R"] == "" and all(k in r["d"].split(",") for k in ("admin", "gramui", "paper")), "⑫ 미리 넣기: 켤 때 세 묶음이 진짜 %s" % r)
+    ok([k for k in order if k in ("gramui", "paper", "admin")] == ["gramui", "paper", "admin"], "⑫ 넣는 차례 gramui → paper → admin %s" % order)
+    await pg.evaluate("()=>{ Admin.open(); }"); await pg.wait_for_timeout(500)
+    ok(await pg.evaluate("()=>document.getElementById('shAdmin').classList.contains('on')"), "⑫ Admin.open() 을 바로 부를 수 있음(예전 시험 그대로)")
+    ok(not real_errs(errs), "⑫ 오류 없음 %s" % errs[:3])
+    await pg.close()
 
 
 asyncio.run(main())

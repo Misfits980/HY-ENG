@@ -91,11 +91,13 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/boss/hb2-c.webp", "./assets/boss/hb3-a.webp", "./assets/boss/hb3-b.webp", "./assets/boss/hb3-c.webp",
   "./assets/boss/hb4-a.webp", "./assets/boss/hb4-b.webp", "./assets/boss/hb4-c.webp", "./assets/boss/hb5-a.webp",
   "./assets/boss/hb5-b.webp", "./assets/boss/hb5-c.webp", "./assets/boss/hbS-a.webp", "./assets/boss/hbS-b.webp",
-  "./assets/boss/hbS-c.webp", "./assets/boss/hbS.webp"
+  "./assets/boss/hbS-c.webp", "./assets/boss/hbS.webp",
+  "./js/gramui.js", "./css/gramui.css"   // (v753) 📒 문법·생활영어 화면 (index.html 에서 나눔 · 아이 기기도 설치 때 미리 받음)
 ];
 /* (v753) 설치 때는 받지 않고 지문(HASH)만 적어 두는 파일 — 쓸 때 처음 받을 때도 미러(jsDelivr)를 쓸 수 있게 (나눠 둔 관리·시험지 파일도 여기에) */
 const LAZY = [
-  "./data/gcard.json", "./data/hsq.json", "./data/ppx.json", "./data/sva.json"
+  "./data/gcard.json", "./data/hsq.json", "./data/ppx.json", "./data/sva.json",
+  "./js/admin.js", "./css/admin.css", "./js/paper.js", "./css/paper.css"   // (v753) 👩‍🏫 관리 화면 · 🖨 시험지 — 선생님이 열 때만 받음(선생님 기기는 첫 화면 8초 뒤 미리)
 ];
 
 /* (v322) 설치할 때 HTTP 캐시(깃허브 페이지 max-age 10분)를 건너뛰고 서버에서 새로 받는다 (cache:'reload').
@@ -114,7 +116,7 @@ const MIRROR = "https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@";   // 이 한 �
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HASH_FOR = "hyeng-v752";
 const TAG = "v752";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"5ad7d0b662022a61","js/words.js":"7c9ea33a1830154c","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","css/admin.css":"742a1bb6145ba2b9","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"9456461b1dabb010","js/admin.js":"366d37799ceca532","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/words.js":"7c9ea33a1830154c","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
@@ -276,6 +278,17 @@ self.addEventListener("fetch", e => {
     return;
   }
   // 그림·스크립트는 저장해 둔 것을 먼저 쓴다 (빠르게)
+  /* (v753) 화면의 HYMOD 가 「받은 묶음 파일 지문이 다름」 → ?hyr=시각 으로 다시 받음: 저장본은 건너뛰고 받은 것을 맨 주소(?hyr 없는) 자리에 넣어 옛 저장본을 바꿈
+     (전에는 ?hyr= 붙은 주소로 따로 쌓여, 다음에 켤 때도 옛 저장본 → 다시 받기를 되풀이) */
+  if (url.origin === self.location.origin && url.searchParams.has("hyr")) {
+    e.respondWith((async () => {
+      const key = bare(e.request.url); let res;   // 미러는 안 씀 — 이 서비스 워커 버전의 태그라 화면(새 버전)보다 옛것일 수 있음
+      try { res = await fetch(e.request); } catch (err) { return Response.error(); }
+      if (res && res.ok) { const keep = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(key, keep)).catch(() => {})); }
+      return res;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const hit = await caches.match(e.request);
     if (hit) return hit;

@@ -18,6 +18,7 @@
 고쳐지면 「OK ...」 한 줄 · exit 0  (시험 준비가 안 되면 exit 2)
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 import asyncio, json, re
 from playwright.async_api import async_playwright
 
@@ -28,7 +29,7 @@ TRIES = 40          # ① 화면 시도 횟수 (★2 판을 다시 시작)
 
 def homo_groups():
     """index.html 의 HOMO 목록을 그대로 읽는다 (고치는 사람이 목록을 바꿔도 시험이 따라감)"""
-    src = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    src = gamesrc.read(SITE)   # (v753) index.html + js/ + css/
     m = re.search(r"const HOMO=\{\}; (\[\[.*?\]\])\s*\.forEach\(g=>g\.forEach", src, re.S)
     return json.loads(m.group(1)) if m else None
 
