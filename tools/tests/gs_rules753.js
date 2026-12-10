@@ -29,6 +29,10 @@ ok(fs.statSync(A_FILE).size < 256 * 1024, "server/firebase-rules.json 크기 " +
 for (const [nm, R] of [["server 단계 A", A_R], ["단계 B", NB]].concat(hasNew ? [] : [["초안 A", NA]])){ const e = R.compileAll(); ok(!e.length, nm + ": 규칙 식 모두 문법 OK" + (e.length ? " · " + e.slice(0, 3).join(" | ") : "")); }
 if (!hasNew) note("server/firebase-rules.json 에 v753 새 칸(/hy/now …)이 아직 없음 → 새 칸은 계획 초안 A(tools/plan753/helpers/P7/rules753_draft.json)로 봄 (7-1b 에서 server 로 옮김)");
 if (!hasB) note("server/firebase-rules-753b.json 이 아직 없음 → 단계 B 는 계획 초안 B(rules753_phaseB.json)로 봄 (7-1b 에서 만듦)");
+{ // (검토) 판정기 자체: 식 오류 = 거부 · == 는 형 변환 없음 (진짜 Firebase 와 같게 · 이 두 줄이 없으면 판정기가 망가져도 표 시험이 다 통과했음)
+  const E = F.load({rules:{e:{".write":"newData.child('m').val().length > 0"}, u:{".write":"auth.uid === 'k_x'"}, q:{".write":"newData.val() == 1"}}});
+  ok(!E.write("PUT", "/e", {x:1}, null, {}, T0).ok && E.write("PUT", "/e", {m:"a"}, null, {}, T0).ok && !E.write("PUT", "/u", 1, null, {}, T0).ok && E.write("PUT", "/u", 1, {uid:"k_x"}, {}, T0).ok, "판정기: 식 오류(없는 값의 .length · 로그인 없는 auth.uid) = 거부 · 정상 = 허락");
+  ok(!E.write("PUT", "/q", "1", null, {}, T0).ok && !E.write("PUT", "/q", true, null, {}, T0).ok && E.write("PUT", "/q", 1, null, {}, T0).ok, "판정기: == 는 형 변환 없음 (\"1\" · true ≠ 1)"); }
 { // 단계 B = 단계 A 에서 /kchat/a 쓰기(3초 꼭) · 글 거르기 정규식만 다름
   const diffs = []; (function go(a, b, p){ if (a && b && typeof a === "object" && typeof b === "object"){ for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) go(a[k], b[k], p + "/" + k); } else if (JSON.stringify(a) !== JSON.stringify(b)) diffs.push(p); })((hasNew ? AJ : DA_J).rules, BJ.rules, "");
   const want = ["/kchat/a/$day/$id/.write", "/kchat/a/$day/$id/m/.validate"];
@@ -178,8 +182,8 @@ function newCells(nm, R, phaseB){
   NOW += 1500; ok(!T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 3초 안에 또 = 거부"));
   NOW += 2000; ok(T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 3초 뒤 = 허락"));
   ok(!T("PATCH", "/kchat", Object.assign(LP("new75304", "또"), {["last/" + UB]:{".sv":"timestamp"}}), A), P("큰 방 남의 last 같이 쓰기 = 거부"));
-  db.kchat.mute = {[UA]:NOW + 600000}; ok(!T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 🔇 쉬기 중 = 거부"));
-  db.kchat.mute = {[UA]:NOW - 1}; ok(T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 쉬기 끝 = 허락"));
+  (db.kchat = db.kchat || {}).mute = {[UA]:NOW + 600000}; ok(!T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 🔇 쉬기 중 = 거부"));
+  (db.kchat = db.kchat || {}).mute = {[UA]:NOW - 1}; ok(T("PATCH", "/kchat", LP("new75303", "또"), A), P("큰 방 쉬기 끝 = 허락"));
   ok(R.read("/kchat/mute/" + UA, A, db, NOW) && !R.read("/kchat/mute/" + UA, B, db, NOW) && !T("PUT", "/kchat/mute/" + UA, 0, A), P("쉬기 내 것만 읽음 · 아이가 못 고침"));
   ok(phaseB ? !T("PATCH", "/kchat", LP("badword1", "fuck you"), A) : T("PATCH", "/kchat", LP("badword1", "fuck you"), A), P("큰 방 거르기 정규식 = " + (phaseB ? "단계 B 에서 거부" : "단계 A 는 화면 거르기만")));
   // 둘이 방

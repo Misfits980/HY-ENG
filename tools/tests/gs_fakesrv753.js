@@ -68,6 +68,10 @@ function req(port, method, p, body, hdr){ return new Promise(res=>{ const r = ht
     // ── Code.gs (가짜 시트) 쓰기는 비밀로 → 규칙 건너뜀 ──
     const g = await R("POST", "/gs", {type:"acctMake", key:"HYENG", tk:"TK", list:[{id:"toto", n:"토토", t:"t1", rid:"r1", bd:"150309"}]});
     ok(g.code === 200 && g.v && g.v.ok, "Code.gs 계정 만들기 = 그대로 돎");
+    /* (검토) 위 acctMake 는 Firebase 에 안 씀 → Code.gs 의 UrlFetchApp 길(?auth=서버 비밀)을 실제로 지나는 acctOn 으로 확인 (/hy/acon 은 규칙에 칸 없음 = 비밀이 빠지면 401) */
+    const on1 = await R("POST", "/gs", {type:"acctOn", key:"HYENG", tk:"TK", on:1}), ac1 = (await R("GET", "/fb/hy/acon.json")).v;
+    const on0 = await R("POST", "/gs", {type:"acctOn", key:"HYENG", tk:"TK", on:0}), ac0 = (await R("GET", "/fb/hy/acon.json")).v;
+    ok(on1.v && on1.v.ok && ac1 && ac1.on === 1 && typeof ac1.at === "number" && on0.v && on0.v.ok && ac0 === null, "Code.gs acctOn (UrlFetchApp · 서버 비밀) = /hy/acon 쓰기·지우기 허락");
     const dn = (await R("GET", "/deny")).v;
     ok(dn && dn.mode === "rules" && dn.deny.some(x=>x.p === "/hy/acon" && x.m === "PATCH") && !dn.warn.length, "GET /deny = 거부 목록 (/hy/acon PATCH 있음 · 알림 0)");
   } finally { srv.kill(); }
