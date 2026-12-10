@@ -33,7 +33,7 @@ assets/
 
 ## 수정하는 법
 
-`index.html` 안의 `WORD_BANK` 배열을 고치면 단어가 바뀝니다.
+`js/words.js` 안의 `WORD_BANK` 배열을 고치면 단어가 바뀝니다. (v753: 단어 자료는 index.html 이 아니라 이 파일에 있습니다. 교재 과 목록·새 단어는 `tools/words/auto.json` 을 고치고 `python3 tools/words/sync.py`)
 깃허브에서 파일을 열고 연필 아이콘 → 수정 → `Commit changes` 하면 1분 안에 반영됩니다.
 
 **중요**: 게임을 고쳤으면 `sw.js` 첫 줄의 `hyeng-v1`을 `hyeng-v2`처럼 올려주세요.
@@ -56,7 +56,8 @@ assets/
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 게임 본체 (단어 데이터 포함) |
+| `index.html` | 게임 본체 |
+| `js/words.js` | 단어 자료 (WORD_BANK · COURSE · COURSE_KO · 앨범) — index.html 보다 먼저 받음 |
 | `manifest.webmanifest` | 앱 이름·아이콘·전체화면 설정 |
 | `sw.js` | 오프라인 캐시 |
 | `icon-*.png` | 홈 화면 아이콘 |

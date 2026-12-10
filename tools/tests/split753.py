@@ -6,6 +6,7 @@
   ④ need: 받기 · 두 번째는 안 받음 · 대역(HYMOD.stub)이 받은 뒤 진짜를 부름 · 0.4초 넘으면 「📦 준비 중」
   ⑤ 3번 못 받으면 「못 받았어요」 카드(0.7초·1.4초 쉬고) → 「다시 해 보기」로 이어서 받음
   ⑥ 지문이 다르면 저장본 건너뛰고(cache reload · ?hyr=) 한 번 더 → 맞으면 그대로 · 그래도 다르면 「새 버전」 카드(코드는 안 돎)
+  (0-2b) ① 에 js/words.js 확인 · 「words.js 가 안 오면 🔄 · 기록」 은 load752 ②b·②c
   ⑦ 돌다가 오류 → 「여는 중에 문제」 카드 · 다시 받지 않음 · 오류 기록(GUARD)에 묶음 · 파일 이름(sourceURL)
 진짜 서버·바깥 주소는 안 씀(harness 죽은 프록시 · HY_FB_LOCAL)."""
 import asyncio, sys, os, re, json, gzip, hashlib, subprocess
@@ -93,6 +94,17 @@ def files_part():
     ok(not miss, "① HY_MODS 파일이 다 있음 %s" % (miss or ""))
     gv = re.search(r'const GAME_VER = "([^"]+)"', ix).group(1)
     ok(re.search(r'const HY_MODH_FOR = "%s";' % re.escape(gv), ix) is not None, "① HY_MODH_FOR = GAME_VER(%s)" % gv)
+    # (v753 0-2b) 단어 자료 = js/words.js (같이 받음: preload + <script src> 가 메인 앞 · sw CORE · 끝에 mark('words') · 첫 줄 "use strict" · 단어가 index.html 에 안 남음)
+    wj = os.path.join(ROOT, "js", "words.js")
+    wt = open(wj, encoding="utf-8").read() if os.path.isfile(wj) else ""
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    ok(wt.startswith('"use strict";') and wt.rstrip().endswith("try{ HY_BOOT.mark('words'); }catch(e){}") and "const WORD_BANK = [" in wt and "const COURSE_KO = " in wt and "const DEX_ADD" in wt, "① js/words.js: 맨 위 use strict · 끝 mark('words') · WORD_BANK · COURSE_KO(맨 위) · DEX_ADD · %.0fKB" % (len(wt.encode()) / 1024))
+    ok("const WORD_BANK = [" not in ix and "const COURSE = {" not in ix and "const COURSE_KO" not in ix, "① index.html 에는 단어 자료가 안 남음")
+    ok('<link rel="preload" as="script" href="js/words.js">' in ix and ix.count('<script src="js/words.js" onerror="window.HY_WORDS_BAD=1">') == 1
+       and ix.index('<script src="js/words.js"') < ix.index('HY_BOOT.mark("main")'), "① index.html: <link preload> + <script src=js/words.js onerror> 가 메인 스크립트 앞")
+    ok(re.search(r'const CORE\s*=\s*\[.*?"\./js/words\.js"', sw, re.S) is not None, "① sw.js CORE 에 ./js/words.js")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "words", "sync.py"), "--check"], capture_output=True, text=True)
+    ok(r.returncode == 0, "① sync.py --check (js/words.js 를 봄): " + r.stdout.strip())
     ok(ix.count("HYMOD.preload(); document.write(HYMOD.tags())") == 1 and ix.index("document.write(HYMOD.tags())") < ix.index('<script src="acct-sync.js">'), "① 미리 넣기 줄은 메인 스크립트 끝 · acct-sync.js 앞")
 
 

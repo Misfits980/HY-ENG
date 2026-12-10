@@ -16,6 +16,7 @@ apply : check 에서 ❌ 가 없으면
 """
 import json, os, re, sys, html
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(R, 'tools')); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
 H1 = ["영어","품사 1","뜻 1","설명 1","품사 2","뜻 2","설명 2","예문 1","해석 1","예문 2","해석 2","예문 2 뜻","변하는 모양","자주 쓰는 말","비슷한 말","반대말","헷갈리는 말"]
 H2 = ["영어","상황","A","B","A 해석","B 해석"]
 POS = {"명사","동사","형용사","부사","전치사","접속사","대명사","조동사","감탄사","표현","동사 과거형","접두사"}   # (v388 semi)  (v322) 동사 과거형 = found '찾았다 (find)' 처럼 다른 동사의 지난 꼴
@@ -97,7 +98,7 @@ def gloss(s):
     return g
 
 def known_words():
-    h = open(os.path.join(R, "index.html"), encoding="utf8").read()
+    h = gamesrc.read(R)
     K = set(m.group(1).lower() for m in re.finditer(r'\{en:"([^"]+)"', h))
     return K
 
@@ -286,7 +287,7 @@ def guess_album(pos, ko, expl, level):
 def to_auto(results, levels, days):
     """auto.json 에 과 단어 순서 · 교재 뜻 · 새 단어(+앨범)를 넣고 sync.py"""
     AF = os.path.join(R, "tools", "words", "auto.json"); A = json.load(open(AF, encoding="utf8"))
-    h = open(os.path.join(R, "index.html"), encoding="utf8").read()
+    h = gamesrc.read(R)
     base = h.split("/* AUTO-WORDS-BEGIN")[0] + h.split("/* AUTO-WORDS-END */")[-1]
     wb = {}
     for m in re.finditer(r'\{en:"([^"]+)",ko:"([^"]*)"', base): wb.setdefault(m.group(1), m.group(2))
@@ -335,7 +336,7 @@ def to_auto(results, levels, days):
 def apply(results):
     bexf = os.path.join(R, "data", "bex.json"); bex = json.load(open(bexf, encoding="utf8"))
     dex = {b: json.load(open(os.path.join(R, "data", f"dex{b}.json"), encoding="utf8")) for b in (1, 2, 3)}
-    html_ = open(os.path.join(R, "index.html"), encoding="utf8").read()
+    html_ = gamesrc.read(R)
     lvl = {}
     for m in re.finditer(r'\{en:"([^"]+)",ko:"[^"]*"[^}]*?level:(\d)', html_): lvl.setdefault(m.group(1), int(m.group(2)))
     talk_lines, newwords, done = [], [], {}

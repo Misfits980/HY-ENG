@@ -1,7 +1,8 @@
 # (v651) 중등 문법 코스 → data/gram.json 의 "mid"   (python3 tools/gram_mid651.py  →  python3 tools/check_gram.py)
 # 중1 4단원부터: be동사 · 일반동사 현재 · 과거시제 · 조동사.  문제: P 고르기 · OX · OR 순서 · FX 틀린 단어 · W 직접 쓰기(새 유형)
 # 쓰는 법: 단원을 더할 때 이 파일의 MID 에 G(...) 를 이어 붙이고 다시 돌림 (같은 id 는 덮어씀)
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
 P_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "gram.json")
 
 def R(h, p, ex, q, x=0):
@@ -244,7 +245,7 @@ def fill(s, a): return s.replace("___", (a[0].upper() + a[1:]) if s.startswith("
 def from_hsq():
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     H = json.load(open(os.path.join(root, "data", "hsq.json"), encoding="utf-8")); C = json.load(open(os.path.join(root, "data", "gcard.json"), encoding="utf-8"))
-    bank = set(w.lower() for w in re.findall(r'\{en:"([^"]+)"', open(os.path.join(root, "index.html"), encoding="utf-8").read()))
+    bank = set(w.lower() for w in re.findall(r'\{en:"([^"]+)"', gamesrc.read(root)))
     out = []
     for ti, (k, nm, emo, sub, sec) in enumerate(TOPICS):
         P0 = [q for q in H if q["k"] == k and "o" in q and q["s"].count("___") == 1 and not q.get("sh")]

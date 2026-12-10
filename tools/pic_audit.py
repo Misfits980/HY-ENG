@@ -3,7 +3,8 @@
 ① 같은 그림을 다른 단어도 쓰는 것  ② 직접 그린 그림(assets/words, WIMG)이 없는 것만 뽑아 표로.
 쓰기: python3 tools/pic_audit.py [out.md]"""
 import re, sys, collections, os
-s = open(os.path.join(os.path.dirname(__file__), "..", "index.html"), encoding="utf-8").read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
+s = gamesrc.read()
 W = re.findall(r'\{en:"([^"]+)",ko:"([^"]*)",level:(\d),emoji:"([^"]+)"', s)
 wimg = set(re.findall(r'"\d+\|([a-z ]+)":\["', s.split("const WIMG = {",1)[1].split("};",1)[0]))
 by = collections.defaultdict(list)

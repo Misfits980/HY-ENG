@@ -29,7 +29,7 @@ def same_list(swsrc):
 ST = """()=>{ const L=document.getElementById('loading'), t=document.querySelector('#loading .ldTip'), r=document.getElementById('loadRe');
   const vis=x=>!!x && getComputedStyle(x).display!=='none' && !x.classList.contains('done');
   return {ld:vis(L), wait:!!L && L.classList.contains('wait'), tip:t?t.textContent:'', re:!!r && getComputedStyle(r).display!=='none', booted:!!window.__booted,
-    rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck|slow|loop/.test(x.k)).map(x=>x.k+': '+x.m), ver:window.GAME_VER||null,
+    rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck|slow|loop|words/.test(x.k)).map(x=>x.k+': '+x.m), ver:window.GAME_VER||null,
     sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}; }"""
 
 
@@ -108,6 +108,24 @@ async def main():
             ok(t is not None and not s["booted"], "② 3D 엔진 안 옴: 🔄 다시 켜기")
             s, t = await until(pg, lambda s: any(x.startswith("stuck") for x in s["rep"]), 8)
             ok(t is not None and "three.min.js" in " ".join(s["rep"]), "② 기록 「3D 엔진(three.min.js)을 못 받음」 · " + str(s and s["rep"])[:140])
+            await cx.close()
+
+            # ②b (v753 0-2b) js/words.js(단어 자료)가 안 옴 → 🔄 다시 켜기 · 기록 「단어 파일(js/words.js)」 — 게임 파일(index.html)은 다 왔는데 단어 파일만 안 오는 경우를 따로 알아봄
+            ctl({"js/words.js": {"hang": 1}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 10)
+            ok(t is not None and not s["booted"], "②b 단어 파일 hang: 🔄 다시 켜기")
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") for x in s["rep"]), 8)
+            ok(t is not None and "js/words.js" in " ".join(s["rep"]) and "index.html" not in " ".join(s["rep"]), "②b 기록 「단어 파일(js/words.js)을 다 못 받음」 (index.html 탓이 아님) · " + str(s and s["rep"])[:140])
+            await cx.close()
+            # ②c 단어 파일이 아예 못 옴(끊김·404) → 기다리지 않고 바로 🔄 + 기록 「단어 파일」 (onerror → HY_WORDS_BAD)
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/js/words.js", lambda r: r.abort())
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②c 단어 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            s, t = await until(pg, lambda s: any(x.startswith("words") for x in s["rep"]), 5)
+            ok(t is not None and "js/words.js" in " ".join(s["rep"]), "②c 기록 「단어 파일(js/words.js)을 못 받음」 · " + str(s and s["rep"])[:140])
             await cx.close()
 
             # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
