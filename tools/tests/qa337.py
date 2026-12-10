@@ -3,6 +3,7 @@
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 from playwright.async_api import async_playwright
 
 LES = """(dl)=>{ Voice.broken=false; Voice.noVoice=false; StudyUI.open(); const st='elem'; StudyUI.book=Study.bookOf(st); StudyUI.set=st;
@@ -92,7 +93,7 @@ async def main():
         # ⑨ 선생님 열쇠 — 새 열쇠는 PIN 과 상관없는 긴 값 · 옮기기(백업)에 안 들어감
         r = await pg.evaluate("""()=>{ localStorage.setItem('hyeng_admin_key', 'ab'.repeat(24)); const keys=[]; for(let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i)); localStorage.removeItem('hyeng_admin_key'); return keys.indexOf('hyeng_admin_key')>=0; }""")
         ok(r, "열쇠 저장 칸")
-        src = open(os.path.join(SITE, "index.html"), encoding="utf8").read()
+        src = gamesrc.read(SITE)   # (v753) 관리 화면은 js/admin.js
         ok('k!=="hyeng_admin_key") out.push(k)' in src and 'k!=="hyeng_admin_key" && typeof o.data[k]' in src, "선생님 열쇠는 옮기기·백업에서 빠짐")
 
         e = real_errs(errs); print("errs", e[:3]); ok(not e, "오류 없음")

@@ -6,8 +6,9 @@
    ④ 서비스 워커가 있는 패드 · index.html 이 느림/끊김 → 저장해 둔 화면으로 몇 초 안에 시작 (예전: 서버 첫 답만 보고 계속 기다림)
    ⑤ 새 버전 설치 = 안 바뀐 파일은 다시 안 받음(지문 HASH) · index.html 은 한 번만 · 새 캐시에 「./」도
    ⑥ 저절로 계속 새로 켜지면 기록 「다시 켜기 반복」
-   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check)"""
-import asyncio, json, os, socket, subprocess, sys, time
+   ⑦ sw.js 지문이 지금 파일과 맞음 (tools/swhash.py --check) · (v753) 미러 태그(TAG)가 VERSION 번호와 다르면 --check 가 잡음
+   (v753) 시험 서버(slowsrv)가 주는 sw.js 는 MIRROR = "" (미러 안 씀 → 진짜 jsDelivr 로 나가는 일 0 · 미러 시험은 mirror753)"""
+import asyncio, json, os, re, socket, subprocess, sys, time, urllib.request
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,11 +17,19 @@ FAKE = os.path.join(HERE, "fake_three.js")
 OUTD = os.path.join(HERE, "out"); os.makedirs(OUTD, exist_ok=True)
 CTL = os.path.join(OUTD, "load752_ctl.json")
 LOG = CTL + ".log"
+# ⑤ 새 버전에서 다시 받으면 안 되는 「안 바뀐 파일」. (v753 0-2) CORE 에 새로 넣은 js/*.js · css/*.css 는 sw.js 에서 저절로 더해짐(same_list) — 그 밖에 손으로 더할 것은 여기에
+SAME = ["acct.js", "acct-sync.js", "guard.js", "chat.js", "emoji-dom.js", "data/bex.json", "data/dex1.json", "versus.html", "manifest.webmanifest"]
+
+
+def same_list(swsrc):
+    m = re.search(r"const CORE\s*=\s*\[(.*?)\n?\];", swsrc, re.S)
+    core = re.sub(r"//[^\n]*", "", m.group(1)) if m else ""
+    return SAME + [u[2:] for u in re.findall(r'"(\./(?:js|css)/[^"]+)"', core) if u[2:] not in SAME]
 
 ST = """()=>{ const L=document.getElementById('loading'), t=document.querySelector('#loading .ldTip'), r=document.getElementById('loadRe');
   const vis=x=>!!x && getComputedStyle(x).display!=='none' && !x.classList.contains('done');
   return {ld:vis(L), wait:!!L && L.classList.contains('wait'), tip:t?t.textContent:'', re:!!r && getComputedStyle(r).display!=='none', booted:!!window.__booted,
-    rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck|slow|loop/.test(x.k)).map(x=>x.k+': '+x.m), ver:window.GAME_VER||null,
+    rep:((window.GUARD&&GUARD.sent)||[]).filter(x=>/stuck|slow|loop|words/.test(x.k)).map(x=>x.k+': '+x.m), ver:window.GAME_VER||null,
     sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}; }"""
 
 
@@ -46,10 +55,21 @@ async def main():
         if not c: bad.append(m)
     r = subprocess.run([sys.executable, os.path.join(SITE, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
     ok(r.returncode == 0, "⑦ sw.js 지문(HASH) = 지금 파일 · " + (r.stdout.strip() or r.stderr.strip())[:80])
+    swsrc = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+    vt = re.search(r'const VERSION = "hyeng-(v\d+)";', swsrc); tg = re.search(r'const TAG = "([^"]*)";', swsrc)
+    ok(bool(vt and tg and vt.group(1) == tg.group(1)) and re.search(r'^const MIRROR = "[^"]*";', swsrc, re.M) is not None,
+       "⑦ (v753) sw.js 에 미러 태그 TAG = VERSION 번호 · MIRROR 줄 한 줄 · %s %s" % (vt and vt.group(1), tg and tg.group(1)))
+    tmp = os.path.join(OUTD, "load752_sw_tag.js")
+    open(tmp, "w", encoding="utf-8").write(re.sub(r'const TAG = "[^"]*";', 'const TAG = "v1";', swsrc))
+    r = subprocess.run([sys.executable, os.path.join(SITE, "tools", "swhash.py"), "--check", "--sw=" + tmp], capture_output=True, text=True)
+    ok(r.returncode == 1 and "TAG" in r.stdout, "⑦ (v753) TAG 가 VERSION 번호와 다르면 --check 가 잡음 · " + (r.stdout.strip() or r.stderr.strip())[:80])
     ctl({}); port = free_port()
     srv = subprocess.Popen([sys.executable, os.path.join(HERE, "slowsrv.py"), SITE, str(port), CTL, FAKE])
     time.sleep(0.8)
     U = "http://127.0.0.1:%d/index.html" % port
+    try: served_sw = urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://127.0.0.1:%d/sw.js" % port, timeout=20).read().decode("utf-8")
+    except Exception as e: served_sw = "ERR " + str(e)[:60]
+    ok('const MIRROR = "";' in served_sw and "cdn.jsdelivr.net/gh/" not in served_sw, "⑦ (v753) 시험 서버의 sw.js 는 MIRROR = \"\" (진짜 jsDelivr 로 안 나감)" + ("" if "const MIRROR" in served_sw else " · " + served_sw[:60]))
     try:
         async with async_playwright() as p:
             # 바깥(Firebase·구글 시트 등)으로는 절대 안 나가게: 없는 프록시 + localhost 만 바로 (서비스 워커 요청까지 막힘 · 이 시험은 ?qa=1 이 아님)
@@ -69,7 +89,7 @@ async def main():
                 return s, None
 
             # ① 처음 켬 · index.html 2MB 에서 끊김
-            ctl({"index.html": {"stall": 2000000}}); cx, pg = await fresh()
+            ctl({"index.html": {"stall": 800000}}); cx, pg = await fresh()
             await pg.goto(U, wait_until="commit")
             s, _ = await until(pg, lambda s: s["ld"], 6)
             ok(bool(s) and s["ld"] and s["wait"], "① 끊김: 「모험 준비 중」 막대가 움직임(wait) · " + str(s and s["tip"]))
@@ -90,6 +110,41 @@ async def main():
             ok(t is not None and "three.min.js" in " ".join(s["rep"]), "② 기록 「3D 엔진(three.min.js)을 못 받음」 · " + str(s and s["rep"])[:140])
             await cx.close()
 
+            # ②b (v753 0-2b) js/words.js(단어 자료)가 안 옴 → 🔄 다시 켜기 · 기록 「단어 파일(js/words.js)」 — 게임 파일(index.html)은 다 왔는데 단어 파일만 안 오는 경우를 따로 알아봄
+            ctl({"js/words.js": {"hang": 1}}); cx, pg = await fresh()
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 10)
+            ok(t is not None and not s["booted"], "②b 단어 파일 hang: 🔄 다시 켜기")
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") for x in s["rep"]), 8)
+            ok(t is not None and "js/words.js" in " ".join(s["rep"]) and "index.html" not in " ".join(s["rep"]), "②b 기록 「단어 파일(js/words.js)을 다 못 받음」 (index.html 탓이 아님) · " + str(s and s["rep"])[:140])
+            await cx.close()
+            # ②c 단어 파일이 아예 못 옴(끊김·404) → 기다리지 않고 바로 🔄 + 기록 「단어 파일」 (onerror → HY_WORDS_BAD)
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/js/words.js", lambda r: r.abort())
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②c 단어 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            s, t = await until(pg, lambda s: any(x.startswith("words") for x in s["rep"]), 5)
+            ok(t is not None and "js/words.js" in " ".join(s["rep"]), "②c 기록 「단어 파일(js/words.js)을 못 받음」 · " + str(s and s["rep"])[:140])
+            await cx.close()
+
+            # ②d (v753 0-2e) 모양 파일(css/hy.css)이 아예 못 옴(404·끊김) → 기다리지 않고 바로 🔄 + 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」 (onerror → HY_CSS_BAD)
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/css/hy.css", lambda r: r.abort())
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②d 모양 파일 실패: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            s, t = await until(pg, lambda s: any(x.startswith("stuck") and "css/hy.css" in x for x in s["rep"]), 5)
+            ok(t is not None and "모양 파일(css/hy.css)을 못 받음" in " ".join(s["rep"]), "②d 기록 「켜기 멈춤: 모양 파일(css/hy.css)을 못 받음」 · " + str(s and s["rep"])[:140])
+            await cx.close()
+            # ②e css/hy.css 가 404(서버가 없다고 답함) 여도 같음 — 에러 페이지가 모양 파일로 오는 경우
+            ctl({}); cx, pg = await fresh()
+            await pg.route("**/css/hy.css", lambda r: r.fulfill(status=404, body="nope", content_type="text/html"))
+            await pg.goto(U, wait_until="commit")
+            s, t = await until(pg, lambda s: s["re"], 8)
+            ok(t is not None and not s["booted"] and t < 3, "②e 모양 파일 404: 바로 🔄 다시 켜기 (%.1f초)" % (t or -1))
+            await cx.close()
+
             # ③ 빛 번짐 스크립트 하나가 안 옴 → 6초 뒤 그냥 시작
             ctl({"lib/RenderPass.js": {"hang": 1}}); cx, pg = await fresh()
             await pg.goto(U, wait_until="commit")
@@ -108,7 +163,7 @@ async def main():
             keys = await pg.evaluate("async()=>{ const c=await caches.open('hyeng-'+window.GAME_VER); return (await c.keys()).map(r=>new URL(r.url).pathname) }")
             ok(any(k.endswith("/") for k in keys) and any(k.endswith("/index.html") for k in keys) and any(k.endswith("/acct.js") for k in keys),
                "④ 준비: 캐시에 「./」·index.html·acct.js (%d칸)" % len(keys))
-            for lab, c in (("끊김", {"index.html": {"stall": 2000000}}), ("느림 160KB/s", {"index.html": {"bps": 160000}})):
+            for lab, c in (("끊김", {"index.html": {"stall": 800000}}), ("느림 160KB/s", {"index.html": {"bps": 160000}})):
                 ctl(c); t0 = time.time()
                 await pg.goto(U, wait_until="commit")
                 s, t = await until(pg, lambda s: s["booted"] and not s["ld"], 14)
@@ -126,8 +181,8 @@ async def main():
             L = served()
             ok(got, "⑤ 새 버전 캐시 hyeng-v999 생김")
             ok(L.count("index.html") == 1, "⑤ index.html 은 한 번만 받음 (화면 + 설치가 같이 씀) · %d번" % L.count("index.html"))
-            same = [f for f in ("acct.js", "acct-sync.js", "guard.js", "chat.js", "emoji-dom.js", "data/bex.json", "data/dex1.json", "versus.html", "manifest.webmanifest") if f in L]
-            ok(not same, "⑤ 안 바뀐 파일(acct.js·guard.js·data/bex.json …)은 다시 안 받음 · 받은 것: " + " ".join(sorted(set(x for x in L if not x.startswith("assets/"))))[:160])
+            SL = same_list(swsrc); same = [f for f in SL if f in L]
+            ok(not same, "⑤ 안 바뀐 파일 %d개(acct.js·guard.js·data/bex.json …)는 다시 안 받음 · 다시 받은 것 %s · 받은 것: " % (len(SL), same) + " ".join(sorted(set(x for x in L if not x.startswith("assets/"))))[:160])
             v999 = await pg.evaluate("""async()=>{ const c=await caches.open('hyeng-v999'); const K=(await c.keys()).map(r=>new URL(r.url).pathname);
               const ix=await c.match('./'); const t=ix?await ix.text():''; return {n:K.length, root:K.some(k=>/\\/$/.test(k)), acct:K.some(k=>/acct[.]js$/.test(k)), mark:t.slice(-12)}; }""")
             ok(v999["n"] >= len(keys) and v999["root"] and v999["acct"] and v999["mark"].endswith("<!--v999-->"),

@@ -9,6 +9,7 @@ python3 tools/basic/build.py  (저장소 맨 위에서, 몇 번 돌려도 같은
 화면에는 교재 이름을 쓰지 않는다."""
 import json, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(R, 'tools')); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
 B = os.path.join(R, 'tools', 'basic')
 low = lambda s: s.lower()
 
@@ -26,7 +27,7 @@ for d in range(1, 16):
 byW = {w['en']: w for w in W}
 assert len(byW) == 450, len(byW)
 
-html = open(os.path.join(R, 'index.html'), encoding='utf8').read()
+html = gamesrc.read(R)
 html = html.split('/* AUTO-WORDS-BEGIN')[0] + html.split('/* AUTO-WORDS-END */')[-1]   # (v280) 이 도구가 넣은 단어는 '새 단어'로 다시 셈
 wb = {}
 for m in re.finditer(r'\{en:"([^"]+)",ko:"([^"]*)"[^}]*?level:(\d)', html):

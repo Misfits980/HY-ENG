@@ -1,7 +1,8 @@
-"""tools/words/auto.json → index.html 의 AUTO 칸 (단어가 늘어도 손으로 붙이지 않게).
+"""tools/words/auto.json → js/words.js 의 AUTO 칸 (단어가 늘어도 손으로 붙이지 않게).
 
   python3 tools/words/sync.py          # 다시 쓰기 (바뀐 게 없으면 그대로)
-  python3 tools/words/sync.py --check  # index.html 이 auto.json 과 맞는지만 (테스트용)
+  python3 tools/words/sync.py --check  # js/words.js 가 auto.json 과 맞는지만 (테스트용)
+(v753) 단어 자료는 index.html 이 아니라 js/words.js 에 있다 — 손으로 단어를 고칠 곳도 거기.
 
 auto.json
   course : { 원본 과 이름(kinder=1단계·basic=2단계·elem=3단계·mv1): { 과 번호: [단어…] } }   — COURSE 의 그 과 줄을 바꾸거나 새로 넣음
@@ -12,7 +13,8 @@ auto.json
 import json, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AUTO = os.path.join(R, "tools", "words", "auto.json")
-HTML = os.path.join(R, "index.html")
+sys.path.insert(0, os.path.join(R, "tools")); import gamesrc
+HTML = os.path.join(R, "js", "words.js")   # (v753) 단어 자료 파일 (예전엔 index.html)
 
 def js(s): return str(s).replace("\\", "\\\\").replace('"', '\\"')
 
@@ -73,15 +75,17 @@ def main():
     A = json.load(open(AUTO, encoding="utf8"))
     s = open(HTML, encoding="utf8").read()
     for mk in ("AUTO-WORDS-BEGIN", "AUTO-WORDS-END", "AUTO-KO-BEGIN", "AUTO-KO-END", "AUTO-ALBUM-BEGIN", "AUTO-ALBUM-END"):
-        if mk not in s: raise SystemExit("index.html 에 " + mk + " 표시가 없음")
+        if mk not in s: raise SystemExit("js/words.js 에 " + mk + " 표시가 없음")
     # 단어장에 이미 있는 단어를 또 넣지 않게
-    base = s.split("/* AUTO-WORDS-BEGIN")[0] + s.split("/* AUTO-WORDS-END */")[1]
+    # (v753) 게임 글 전체(gamesrc.read) 에서 AUTO 칸만 빼고 — 단어가 어느 파일에 있든 겹침을 찾음
+    allsrc = gamesrc.read(R)
+    base = allsrc.split("/* AUTO-WORDS-BEGIN")[0] + allsrc.split("/* AUTO-WORDS-END */")[1]
     dup = [en for en in A.get("words", {}) if re.search(r'\{en:"' + re.escape(en) + r'",', base)]
     if dup: raise SystemExit("auto.json words 중 이미 게임 단어에 있는 것: " + ", ".join(dup))
     out = render(s, A)
     if "--check" in sys.argv:
         print("맞음" if out == s else "다름 — python3 tools/words/sync.py 를 돌려야 함"); sys.exit(0 if out == s else 1)
-    if out != s: open(HTML, "w", encoding="utf8").write(out); print("index.html 다시 씀")
+    if out != s: open(HTML, "w", encoding="utf8").write(out); print("js/words.js 다시 씀")
     else: print("바뀐 것 없음")
     print("과 %d · 교재 뜻 %d · 새 단어 %d" % (sum(len(v) for v in A.get("course", {}).values()), sum(len(x) for v in A.get("ko", {}).values() for x in v.values()), len(A.get("words", {}))))
 

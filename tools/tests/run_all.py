@@ -10,6 +10,7 @@
 통과 기준 (v247 사고 뒤 정한 규칙): 종료 코드 0 · Traceback 없음 · 실제 오류 줄 없음
 ('errs [...]' 가 비어 있지 않음, 'BAD', 'Error:' — 바깥 주소를 막아서 생긴 'Failed to load' 는 제외).
 기본 검사: index.html 스크립트 문법(node) · GAME_VER 와 sw.js VERSION 일치 · 대화 단문 검사(tools/talk/check.py).
+(v753) + js/*.js 문법(node) · swhash --check(sw.js HASH · index.html MODH) · tools/modcheck.py(나눈 묶음 대역).
 """
 import os, re, sys, subprocess, time, json
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +22,9 @@ FAST = ["gem751", "sec751", "tab751", "roster751", "audit_c_storage_fail_silent"
         "dexgr", "bingotest", "bingo2", "albumtest2", "olytest", "olyfail", "scrolltest2", "bottomtap",
         "shx", "swreload", "v256test", "mv1run", "foottest", "talkshot", "screens", "poptest", "fixedscan", "acctest", "admintest", "dexfound", "shortrun", "ipadtest", "retrytest", "tiertest", "voicetest", "v6test", "datacheck", "raidtest", "bosstest", "battletest", "walktest", "classtest", "stagetest", "flagtest", "wbtest", "jltest", "slimetest", "formscheck", "dexprac", "quiztest", "runfix", "sensetest", "raid2test", "swcache", "weektest", "swmin", "midsplit", "purpletest", "examtest", "polishtest", "examclass", "stocksync", "qa337", "teamtab", "phonics2", "classroom", "battleq", "race351", "live353", "day354", "hw355", "pad356", "sfs357", "rank358", "conn359", "sw360", "kids361", "nick362", "prize364", "dup365", "late367", "fx368", "perf369", "gate370", "zone371", "perf372", "perf373", "spread374", "gc375", "exp376", "aud377", "joy378", "voice379", "voca380", "proper381", "battle382", "pick383","voice385","gram386","admin387","race389","boss392","raid392","flag392","rr392","wk392","admin395","link396","course397","parent397","cup399","cup401","house404","house409","house410","tag404","town406","raid407","bt409","tv410","pad411","ui413","fish414","rank416","pad417","cloud418","auth419","own421","tower422","board424","board428","tv433","town434", "tower435", "yard436", "label437", "d30_438", "fr439", "board440", "mid442", "mid443", "done444", "board447", "tv447", "kid448", "kid451", "kid452", "tower453", "tower455", "tower459", "day459", "av461", "tower462", "tower463", "tower467", "tower472", "town473", "study474", "who476", "who477", "who478", "hint481", "econ563g", "rank618", "learn623", "gram626", "learn626", "life626", "paper629", "today667", "cls668", "mg671", "fix672", "pdf674", "week676", "bpmap676", "wide676", "sw677", "town678", "fix687", "pp679", "fix690", "fix698", "nogl731", "fix732", "fix732b", "fix699", "fix700", "fix706", "fix708", "bk710", "rd712", "bd713"]
 FAST += ["load752"]   # (v752) ⏳ 「모험 준비 중」 멈춤 — 느린/끊긴 와이파이 · 서비스 워커 저장본 · 새 버전 지문
+FAST += ["split753"]   # (v753) 📦 index.html 나누기 — HYMOD 필요할 때 받기 · 미리 넣기(webdriver) · 카드 (0-2f 에서 진짜 묶음 길 더함)
+FAST += ["mirror753"]   # (v753) 🪞 미러(가짜 jsDelivr 두 번째 서버) — 깃허브가 늦으면 미러 · 지문 틀림·404 면 꺼짐 · 진짜 jsDelivr 로는 안 나감
+FAST += ["dl753"]   # (v753) 📥 받는 양 재기 — 첫 방문 · 새 버전 때 다시 받는 파일 (slowsrv 로그 · HY_LAZY 아이 기기 길)
 FAST += ["arena747c", "arena750"]   # (v747c) 물총 물 잔상 — 다른 가지와 FAST 줄이 겹치지 않게 따로 붙임
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}
@@ -82,6 +86,15 @@ def basic_checks():
           "console.log('scripts '+m.length+' bad '+bad);") % os.path.join(ROOT, "index.html")
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
     if "bad 0" not in r.stdout: probs.append("스크립트 문법: " + r.stdout.strip()[:300])
+    # (v753) 📦 나눈 파일(js/*.js) 문법 · 지문(sw.js HASH · index.html MODH) · 대역 검사
+    import glob
+    for f in sorted(glob.glob(os.path.join(ROOT, "js", "*.js"))):
+        r = subprocess.run(["node", "-e", "new Function(require('fs').readFileSync(%r,'utf8'))" % f], capture_output=True, text=True)
+        if r.returncode: probs.append("%s 문법: %s" % (os.path.relpath(f, ROOT), (r.stderr.strip().split("\n") or [""])[-1][:200]))
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "swhash.py"), "--check"], capture_output=True, text=True)
+    if r.returncode: probs.append("swhash: " + (r.stdout + r.stderr).strip()[-200:])
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "modcheck.py")], capture_output=True, text=True)
+    if r.returncode: probs.append("modcheck: " + " | ".join(l for l in r.stdout.splitlines() if l.startswith("❌"))[:400])
     for f in ["data/dex1.json", "data/dex2.json", "data/dex3.json", "data/easy.json", "data/talk.json", "data/bex.json"]:
         try: json.load(open(os.path.join(ROOT, f), encoding="utf8"))
         except Exception as e: probs.append("%s 읽기 실패: %s" % (f, e))
@@ -101,7 +114,7 @@ def changed_names(names):
     """(v700) --changed: main 과 다른 파일만 보고 고름 — 게임(index.html·data)이면 가벼운 시험, 마을(proto/·guard·emoji-dom)이면 3D 시험, 바뀐 시험 파일은 그대로"""
     r = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", "origin/main"], capture_output=True, text=True)
     files = [f for f in (r.stdout or "").split() if f]
-    game = any(f in ("index.html", "sw.js", "guard.js", "emoji-dom.js") or f.startswith("data/") for f in files)
+    game = any(f in ("index.html", "sw.js", "guard.js", "emoji-dom.js") or f.startswith(("data/", "js/", "css/")) for f in files)   # (v753 검토) index.html 에서 나눈 js/ · css/ 도 게임
     town = any(f.startswith("proto/") or f in ("guard.js", "emoji-dom.js") or f.startswith("assets/town/") for f in files)
     own = {os.path.basename(f)[:-3] for f in files if f.startswith("tools/tests/") and f.endswith(".py")}
     out = [n for n in names if n in own or (heavy(n) and town) or (not heavy(n) and game)]

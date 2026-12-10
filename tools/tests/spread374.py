@@ -4,6 +4,7 @@
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 from playwright.async_api import async_playwright
 
 async def main():
@@ -30,7 +31,7 @@ async def main():
         r = await pg.evaluate("""()=>new Promise(res=>{ const card=document.getElementById('prompt'); const s=G.sets.find(s=>!s.judged); try{ HudC.holdTo=0; }catch(e){} showQuestion(s.q, s); const a=card.classList.contains('fresh');
             requestAnimationFrame(()=>requestAnimationFrame(()=>res([a, card.classList.contains('fresh')]))); })""")
         ok(r == [False, True], f"문제 카드 깜빡임: 바로 빼고 다음 프레임에 다시 {r}")
-        src = open(os.path.join(SITE, "index.html"), encoding="utf8").read()
+        src = gamesrc.read(SITE)   # (v753) index.html + js/ + css/
         i = src.index("function showQuestion("); body = src[i:i+1600]
         ok("void card.offsetWidth" not in body, "문제 표시에 강제 배치 계산(offsetWidth) 없음")
         # 판이 끝나면 미룬 일 버림

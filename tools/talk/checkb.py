@@ -4,8 +4,9 @@
          상황은 공백 빼고 6~15자, 영어 정답·한국어 뜻이 들어가면 안 됨 · 해석은 'A / B'"""
 import re, sys, os, json
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(H))
+sys.path.insert(0, os.path.join(R, 'tools')); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
 files = sys.argv[1:] or [os.path.join(H, "g56b.txt")]
-html = open(os.path.join(R, "index.html"), encoding="utf8").read()
+html = gamesrc.read(R)
 KO = {}
 for m in re.finditer(r'\{en:"([^"]+)",ko:"([^"]*)"', html): KO.setdefault(m.group(1), m.group(2))
 words = lambda s: re.findall(r"[A-Za-z']+", s)

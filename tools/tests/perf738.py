@@ -4,7 +4,8 @@
    · JS 메모리 · DOM 수 · 돌고 있는 CSS 애니메이션 수(안 보이는 화면 것까지) · 켜져 있는 setInterval 수 · 불러온 그림 수·크기
    화면: 첫 화면 → Daily 30 → 관리 수업 탭 → 교실 배틀 TV(아이 9명) · 아이 패드(기다림 · 달리는 중) → 레이드 TV(아이 9명)
    decMB = 지금 화면에 보이는 그림을 다 풀었을 때 메모리(가로×세로×4) — 옛 아이패드는 이게 크면 탭이 튕김
-   결과: out/perf_<GAME_VER>.json · 「python3 perf738.py」 · 두 버전 비교 = 「python3 perf738.py --cmp out/perf_v737.json out/perf_v738.json」"""
+   결과: out/perf_<GAME_VER>.json · 「python3 perf738.py」 · 두 버전 비교 = 「python3 perf738.py --cmp out/perf_v737.json out/perf_v738.json」
+   (v753 0-2d) HY_LAZY=1 이면 진짜 나중 받기 길(아이 기기와 같게)로 재고 out/perf_<GAME_VER>_lazy.json — 관리 · 배틀 · 레이드 전에 그 묶음을 먼저 받음(HYMOD.need)"""
 import asyncio, sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -50,18 +51,25 @@ async def main():
         ver = await pg.evaluate("()=>typeof GAME_VER!=='undefined' ? GAME_VER : '?'")
         await pg.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
         s = await snap(pg); s["readyS"] = round(ready, 2); out["start"] = s
+        try:   # (v753 0-2f) 켜기 단계별 시각(HY_BOOT.at · ms): main = 메인 스크립트 시작 · ready = 메인 스크립트 끝 · done = 첫 화면
+            at = await pg.evaluate("()=>window.HY_BOOT && HY_BOOT.at || {}")
+            for k in ("words", "main", "ready", "done"):
+                if at.get(k) is not None: s["t_" + k] = at[k]
+        except Exception: pass
         await pg.evaluate("()=>{ window.__lt=[]; }")
         await pg.evaluate("()=>{ try{ Voice.speak=()=>{}; }catch(e){} StudyUI.open(); }"); await pg.wait_for_timeout(2500); out["daily30"] = await snap(pg)
         await pg.evaluate("()=>{ window.__lt=[]; StudyUI.close && StudyUI.close(); show('scStart'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }")
-        await pg.evaluate("()=>{ Admin.open(); Admin._tab('now'); }"); await pg.wait_for_timeout(2500); out["admin"] = await snap(pg)
+        await pg.evaluate("async()=>{ if(typeof HYMOD!=='undefined') await HYMOD.need('admin'); Admin.open(); Admin._tab('now'); }"); await pg.wait_for_timeout(2500); out["admin"] = await snap(pg)   # (0-2d) 나중 받기 길이면 관리 → 수업 게임 · 시험지 먼저
         KN = ["토토","별사탕","콩콩","젤리","마루","쿠키","포포","방울","몽글"]; CH = ["hero","explorer","archer","mage","knight","scholar","ghost","cat","wolf"]
         await pg.evaluate("()=>{ window.__lt=[]; document.getElementById('shAdmin').classList.remove('on'); }")
+        await pg.evaluate("()=>typeof HYMOD!=='undefined' && HYMOD.need('cls')")   # (0-2d) 수업 게임 묶음(js/class.js) — 미리 넣기 길이면 바로 끝남
         room = await pg.evaluate("()=>Battle.host({set:'g56', from:20, to:23, words:[], dur:300, team:false, mode:'score', qt:['mean'], lbl:'G5-6', cls:'all'})"); await pg.wait_for_timeout(800)
         await pg.evaluate("([r,K,C])=>K.forEach((n,i)=>FB.update('/battle/'+r+'/p/k'+i, {n, c:C[i], at:Date.now()}))", [room, KN, CH]); await pg.wait_for_timeout(2500)
         out["battleTV"] = await snap(pg)
         # (v738) 아이 패드(세로 820×1180) — 같은 방에 들어가 기다림(캐릭터 고르기) · 달리는 중
         K = await ctx.new_page(); K.on("pageerror", lambda e: errs.append("kid: " + str(e))); await K.set_viewport_size({"width": 820, "height": 1180}); await boot(K)
         await K.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }")
+        await K.evaluate("()=>typeof HYMOD!=='undefined' && HYMOD.need('cls')")
         await K.evaluate("(r)=>Battle.join(r, {id:'k9', n:'토리', t:'all'})", room); await K.wait_for_timeout(2500); out["kidLobby"] = await snap(K)
         await pg.evaluate("()=>{ Battle.hostAct('start'); }"); await pg.wait_for_timeout(6000); out["battleRun"] = await snap(pg); out["kidRun"] = await snap(K)
         await K.close()
@@ -70,10 +78,10 @@ async def main():
         await pg.evaluate("([r,K,C])=>K.forEach((n,i)=>FB.update('/raids/'+r+'/p/k'+i, {n, c:C[i], e:'🙂', d:0, b:0, sh:0, h:0, m:0, t:'all', at:Raid.now()}))", [room, KN, CH]); await pg.wait_for_timeout(2500)
         out["raidTV"] = await snap(pg)
         await br.close()
-    out["ver"] = ver
-    print("버전 %s · CPU ×%g 느리게" % (ver, RATE))
+    out["ver"] = ver; lazy = bool(os.environ.get("HY_LAZY"))
+    print("버전 %s · CPU ×%g 느리게%s" % (ver, RATE, " · 나중 받기 길(HY_LAZY)" if lazy else ""))
     for k, v in out.items():
         if k != "ver": print("%-10s %s" % (k, "  ".join("%s=%s" % x for x in v.items())))
     e = real_errs(errs); print("오류", e[:3])
-    json.dump(out, open(OUT + "perf_%s.json" % ver, "w"), ensure_ascii=False, indent=1)
+    json.dump(out, open(OUT + "perf_%s%s.json" % (ver, "_lazy" if lazy else ""), "w"), ensure_ascii=False, indent=1)
 asyncio.run(main())

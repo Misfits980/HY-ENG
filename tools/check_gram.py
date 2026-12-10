@@ -7,6 +7,7 @@
 import json, os, re, sys, collections
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/
 D = json.load(open(os.path.join(ROOT, "data", "gram.json"), encoding="utf-8"))
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 SHEET = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
@@ -17,7 +18,7 @@ NEED = {"g34": {"pick": 4, "ox": 2, "order": 3, "fix": 2, "hard": 3}, "g56": {"p
         "mid": {"pick": 4, "ox": 2, "order": 3, "fix": 2, "hard": 3, "write": 4}}
 
 # 게임 단어장 (철자 틀린 단어 잡기)
-html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+html = gamesrc.read(ROOT)
 BANK = set(w.lower() for w in re.findall(r'\{en:"([^"]+)"', html))
 BANK |= set(x for w in list(BANK) for x in w.split(" "))
 EXTRA = set("""a an the i you he she it we they me him her us them my your his its our their mine yours this that these those am is are was were be been

@@ -24,6 +24,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p == "/three.min.js": p = "/tools/tests/fake_three.js"
         body = patched(p)
         if body is None and p.startswith("/tools/tests/fake_three.js"): body = open(SITE + p, "rb").read()
+        if p == "/sw.js":   # (0-1c) 미러 줄 → 죽은 localhost (저장본이 있어도 받기 경주가 미러를 부를 수 있어서 — 진짜 jsDelivr 로 나가려는 일 0) · 못 바꾸면 sw.js 를 안 줌
+            t, n = re.subn(r'const MIRROR = "[^"]*";', 'const MIRROR = "http://127.0.0.1:9/gh/x/y@";', body.decode() if body is not None else open(SITE + p, encoding="utf-8").read())
+            if n != 1: self.send_response(500); self.end_headers(); return
+            body = t.encode()
         if body is not None:
             self.send_response(200); self.send_header("Content-Type", "application/json" if p.endswith(".json") else ("text/javascript" if p.endswith(".js") else "text/html; charset=utf-8"))
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return

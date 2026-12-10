@@ -36,10 +36,13 @@ const CORE = [
   "./acct-sync.js",                    // (v744) 🔐 계정 저장 공통 (게임 · My Town)
   "./chat.js",                         // (v748) 💬 학원 친구들 채팅
   "./emoji-dom.js",                    // (v684) 🪙 못 그리는 새 이모지 → 그림
+  "./js/words.js",                    // (v753) 📚 단어 자료 (index.html 에서 나눔)
+  "./css/hy.css",                     // (v753) 🎨 핵심 모양 (index.html 에서 나눔 · index.html 과 같이 받음)
   "./lib/CopyShader.js", "./lib/LuminosityHighPassShader.js", "./lib/EffectComposer.js", "./lib/RenderPass.js",
   "./lib/ShaderPass.js", "./lib/MaskPass.js", "./lib/UnrealBloomPass.js"
 ];
 const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림은 assets/ 아래 갈래별 폴더
+  "./js/run.js",                       // (v753) 🏃 달리기 함정·바위·문지기 (index.html 에서 나눔 · 달리기를 시작할 때 씀 → 설치 때 맨 먼저 미리 받음)
   "./versus.html", "./icon-maskable-512.png", "./lib/html2canvas.min.js", "./audio/list.json",
   "./assets/boss/hb1.webp", "./assets/boss/hb2.webp", "./assets/boss/hb3.webp", "./assets/boss/hb4.webp", "./assets/boss/hb5.webp",
   "./assets/boss/boss-gate-bars.webp", "./assets/boss/boss-knight-2.webp", "./assets/boss/boss-knight-parts.webp", "./assets/boss/boss-knight.webp",
@@ -55,13 +58,12 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/traps/rocks.webp", "./assets/traps/salamander-volcano.webp", "./assets/traps/statue-castle.webp", "./assets/traps/sunflower.webp",
   "./assets/ui/card-desert.webp", "./assets/ui/card-ice.webp", "./assets/ui/card-meadow.webp", "./assets/ui/card-night.webp",
   "./assets/ui/card-volcano.webp", "./assets/ui/hud-icons.webp", "./assets/ui/logo.webp", "./assets/ui/menu-icons.webp",
-  "./assets/ui/rv-chest-open.webp", "./assets/ui/rv-chest-sleep.webp", "./assets/ui/rv-chest-empty.webp", "./assets/ui/sign-day.webp",
-  "./assets/ui/sign-day-ready.webp", "./assets/ui/sign-day-done.webp", "./assets/ui/boss-mound.webp", "./assets/ui/ic-pin.webp",
-  "./assets/ui/ic-flag.webp", "./assets/ui/ic-target.webp", "./assets/ui/ic-swords.webp", "./assets/ui/ic-gift.webp",
-  "./assets/ui/ic-sleep.webp", "./assets/ui/ic-fire.webp", "./assets/ui/ic-gem.webp", "./assets/ui/deco-bush.webp",
+  "./assets/ui/boss-mound.webp", "./assets/ui/ic-pin.webp",
+  "./assets/ui/ic-flag.webp", "./assets/ui/ic-swords.webp", "./assets/ui/ic-gift.webp",
+  "./assets/ui/ic-fire.webp", "./assets/ui/ic-gem.webp", "./assets/ui/deco-bush.webp",
   "./assets/ui/deco-flowers.webp", "./assets/ui/deco-rock.webp", "./assets/ui/deco-tree.webp", "./assets/ui/deco-mushroom.webp",
   "./assets/ui/deco-pond.webp",   // (v331) 지도 속 캠프 그림
-  "./assets/ui/stone-g0.webp", "./assets/ui/stone-g1.webp", "./assets/ui/stone-g2.webp", "./assets/ui/stone-y0.webp", "./assets/ui/stone-y1.webp", "./assets/ui/stone-y2.webp", "./assets/ui/stone-p0.webp", "./assets/ui/stone-p1.webp", "./assets/ui/stone-p2.webp",   // (v332) Stage 돌 그림
+  "./assets/ui/stone-g0.webp", "./assets/ui/stone-g2.webp", "./assets/ui/stone-y0.webp", "./assets/ui/stone-y2.webp", "./assets/ui/stone-p0.webp", "./assets/ui/stone-p1.webp", "./assets/ui/stone-p2.webp",   // (v332) Stage 돌 그림
   "./assets/ui/result-badges.webp", "./assets/ui/ui-panel.webp", "./assets/ui/ui-round.webp", "./assets/ui/ui-wide.webp",
   "./assets/world/floor-castle.webp", "./assets/world/floor-desert.webp", "./assets/world/floor-hall.webp", "./assets/world/floor-ice.webp",
   "./assets/world/floor-meadow.webp", "./assets/world/floor-night.webp", "./assets/world/floor-plaza.webp", "./assets/world/floor-rampart.webp",
@@ -76,7 +78,7 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/world/sign-meadow.webp", "./assets/world/sign-night.webp", "./assets/world/sign-plaza.webp", "./assets/world/sign-rampart.webp",
   "./assets/world/sign-volcano.webp",
   /* (v322) v298 뒤에 들어온 그림 — 첫 화면 카드·교재 표지·보스 공격 그림·달리기 캐릭터. (걷기 그림 walk/·이모지 emoji/ 는 쓸 때 받아 그림 캐시에 둔다) */
-  "./assets/world/world-desert.webp", "./assets/world/world-ice.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/world-town.webp",
+  "./assets/world/world-desert.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/world-town.webp",
   "./assets/world/world-volcano.webp", "./assets/books/book-abc.webp", "./assets/books/book-all.webp", "./assets/books/book-basic.webp",
   "./assets/books/book-digr.webp", "./assets/books/book-elem.webp", "./assets/books/book-g56h.webp", "./assets/books/book-g56v.webp",
   "./assets/books/book-jl.webp", "./assets/books/book-kinder.webp", "./assets/books/book-long.webp", "./assets/books/book-mid.webp",
@@ -91,43 +93,104 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/boss/hb2-c.webp", "./assets/boss/hb3-a.webp", "./assets/boss/hb3-b.webp", "./assets/boss/hb3-c.webp",
   "./assets/boss/hb4-a.webp", "./assets/boss/hb4-b.webp", "./assets/boss/hb4-c.webp", "./assets/boss/hb5-a.webp",
   "./assets/boss/hb5-b.webp", "./assets/boss/hb5-c.webp", "./assets/boss/hbS-a.webp", "./assets/boss/hbS-b.webp",
-  "./assets/boss/hbS-c.webp", "./assets/boss/hbS.webp"
+  "./assets/boss/hbS-c.webp", "./assets/boss/hbS.webp",
+  "./js/gramui.js", "./css/gramui.css",   // (v753) 📒 문법·생활영어 화면 (index.html 에서 나눔 · 아이 기기도 설치 때 미리 받음)
+  "./js/class.js", "./css/class.css"      // (v753) ⚔️ 수업 게임(레이드 · 배틀 · 파티 보드 · TV) — 아이 기기도 설치 때 미리 받음(수업 중 들어갈 때 바로)
+];
+/* (v753) 설치 때는 받지 않고 지문(HASH)만 적어 두는 파일 — 쓸 때 처음 받을 때도 미러(jsDelivr)를 쓸 수 있게 (나눠 둔 관리·시험지 파일도 여기에) */
+const LAZY = [
+  "./data/gcard.json", "./data/hsq.json", "./data/ppx.json", "./data/sva.json",
+  "./js/admin.js", "./css/admin.css", "./js/paper.js", "./css/paper.css"   // (v753) 👩‍🏫 관리 화면 · 🖨 시험지 — 선생님이 열 때만 받음(선생님 기기는 첫 화면 8초 뒤 미리)
 ];
 
 /* (v322) 설치할 때 HTTP 캐시(깃허브 페이지 max-age 10분)를 건너뛰고 서버에서 새로 받는다 (cache:'reload').
    예전엔 새 버전 캐시에 옛 data/*.json 이 그대로 들어가서, 업데이트해도 단어·대화 자료가 옛것이었다 */
-const fresh = u => new Request(u, {cache: "no-cache"});   /* (v752) reload → no-cache: 늘 서버에 「바뀌었나」 물어봄(옛것이 들어갈 일은 그대로 없음) · 안 바뀌었으면 짧은 답(304)으로 끝 — 처음 켤 때 화면이 막 받은 index.html(3.8MB)·three.min.js 를 또 받지 않음 */
+const fresh = (u, signal) => new Request(new URL(u, self.location.href).href, {cache: "no-cache", signal});   /* (v752) reload → no-cache: 늘 서버에 「바뀌었나」 물어봄(옛것이 들어갈 일은 그대로 없음) · 안 바뀌었으면 짧은 답(304)으로 끝 — 처음 켤 때 화면이 막 받은 index.html(3.8MB)·three.min.js 를 또 받지 않음 */
 /* (v752) 🐢 새 버전마다 기기 한 대가 약 6MB(gzip)를 다시 받았다 — index.html(3.8MB) 을 「./」·「./index.html」 두 번 + 안 바뀐 three.min.js·자료(data/*.json)까지 전부.
    학원에서 패드 여러 대가 같이 켜면 와이파이가 막혀 「모험 준비 중」에서 오래 멈춤(사용자 12-09) →
    ① index.html 은 한 번만 받아 「./」에도 넣음 ② 저장해 둔 파일 내용이 아래 HASH(내용 지문)와 같으면 다시 받지 않고 그대로 옮김.
    HASH 는 tools/swhash.py 가 채움(배포 전에 꼭) — HASH_FOR 가 VERSION 과 다르면(깜빡) 예전처럼 전부 새로 받음 · 지문이 다르면 새로 받음(틀린 파일이 남을 일 없음) */
+/* (v753) 🪞 미러 — 느린 학원 와이파이에서 깃허브 페이지가 파일을 늦게 주거나 받다가 끊기면 「모험 준비 중」이 길었다(v752).
+   새 버전 설치 · 저장본이 없을 때 · 저장본이 있는 화면·자료를 새로 받을 때(0-1c): 깃허브가 2.5초 안에 끝까지 다 못 주면 같은 버전 태그의 jsDelivr 에서도 받아 먼저 다 받은 쪽을 씀.
+   미러 파일은 내용 지문(HASH)이 맞을 때만 씀(틀린 파일은 못 들어옴) · 태그가 없거나 404·403·지문 틀림이면 이 서비스 워커가 도는 동안 미러를 끔(지금처럼 깃허브만).
+   TAG 는 아래 HASH 칸에 tools/swhash.py 가 VERSION 에서 만들어 씀 → 배포 때 git 태그(예: v753)도 꼭 올림.
+   jsDelivr 는 저장소 압축본이 50MB 를 넘으면 403 → 저장소 맨 위 .gitattributes 가 tools·assets·audio·docs 를 압축본에서 뺌(그 폴더는 미러에 없음 · NOMIR) */
+const MIRROR = "https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@";   // 이 한 줄은 시험(가짜 미러)이 바꿔 씀 · "" 이면 미러 안 씀
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HASH_FOR = "hyeng-v752";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gram.json":"db784a793382693f","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/rdst.json":"83e96006c7cd93eb","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"55ffa3dbbd846310","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const TAG = "v752";
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/hy.css":"bc8421567b2cebd8","css/paper.css":"33875ef6ea7920b5","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"83e96006c7cd93eb","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"023716fd14e4888a","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a","js/words.js":"7c9ea33a1830154c","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
+const sha16 = async buf => hex(await crypto.subtle.digest("SHA-256", buf)).slice(0, 16);   // (v753) 내용 지문 = SHA-256 앞 16자리 (swhash.py 와 같음)
 async function same(u) {
   try {
     if (HASH_FOR !== VERSION) return null;
     const h = HASH[rel(u)]; if (!h || !self.crypto || !crypto.subtle) return null;
-    const hit = await caches.match(bare(u)); if (!hit || !hit.ok) return null;
-    const d = hex(await crypto.subtle.digest("SHA-256", await hit.clone().arrayBuffer())).slice(0, 16);
-    return d === h ? hit : null;
+    /* (v753) 새 버전 캐시를 먼저 봄 — 설치가 중간에 실패해도 받아 넣어 둔 파일은 다음 설치 때 다시 씀 (caches.match 는 옛 버전 캐시를 먼저 찾음) */
+    const k = bare(u), fit = async hit => !!hit && hit.ok && (await sha16(await hit.clone().arrayBuffer())) === h;
+    const mine = await (await caches.open(VERSION)).match(k);
+    if (await fit(mine)) return mine;
+    const any = await caches.match(k);
+    return (await fit(any)) ? any : null;
   } catch (e) { return null; }
+}
+/* (v753) 🪞 미러 도우미 */
+const NOMIR = /^(tools|assets|audio|docs)\//;   // .gitattributes 의 export-ignore 와 같게 — jsDelivr 압축본에 없는 폴더
+let mirrorDead = false;                          // 404·403·지문 틀림 → 이 서비스 워커가 도는 동안 미러 끔
+const mirrorOn = r => !mirrorDead && !!MIRROR && !!TAG && HASH_FOR === VERSION && !!HASH[r] && !NOMIR.test(r) && !!(self.crypto && crypto.subtle);
+const CTYPE = {html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", json: "application/json; charset=utf-8",
+  css: "text/css; charset=utf-8", webmanifest: "application/manifest+json", png: "image/png", webp: "image/webp"};
+const ctype = r => CTYPE[(String(r).split("?")[0].split(".").pop() || "").toLowerCase()] || "application/octet-stream";   // jsDelivr 는 .html 을 text/plain 으로 줌 → 형식은 우리가 정함
+async function fromMirror(r, signal) {
+  try {
+    const res = await fetch(MIRROR + TAG + "/" + r, {mode: "cors", credentials: "omit", signal});
+    if (res.status === 404 || res.status === 403) { mirrorDead = true; return null; }   // 태그 없음 · 압축본 50MB 넘음 등
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    if ((await sha16(buf)) !== HASH[r]) { mirrorDead = true; return null; }   // 지문이 다름(태그가 다른 버전 등) → 안 씀 · 더 받아 봐야 낭비라 끔
+    return new Response(buf, {status: 200, headers: {"Content-Type": ctype(r), "X-HY-From": "mirror"}});
+  } catch (e) { return null; }
+}
+/* 먼저 「성공(null 이 아님)」한 것 — Promise.any 대신 직접 (옛 아이패드 사파리) · 다 실패면 null */
+const firstOk = list => new Promise(done => {
+  let left = list.length; if (!left) return done(null);
+  const miss = () => { if (--left === 0) done(null); };
+  list.forEach(p => Promise.resolve(p).then(v => (v ? done(v) : miss()), miss));
+});
+/* 받기 경주 — 깃허브(우리 사이트)를 바로 받기 시작해 「끝까지 다 받을 때까지」 기다림. 깃허브가 실패하거나 wait(2.5초) 안에 다 못 받으면 미러도 시작 →
+   먼저 다 받은 쪽(미러는 지문이 맞을 때만)을 돌려주고 진 쪽은 끊음. 깃허브가 2.5초 안에 끝나면 미러는 아예 안 부름. 둘 다 안 되면 null.
+   깃허브 응답은 예전처럼 지문을 보지 않음(미러만 봄) */
+async function pull(u, wait) {
+  const r = rel(u), A = new AbortController();
+  const gh = fetch(fresh(u, A.signal)).then(res => (res && res.ok) ? res.clone().arrayBuffer().then(() => res) : null).catch(() => null);
+  if (!mirrorOn(r)) return gh;
+  let B = null, over = false, tm = 0;
+  const mir = new Promise(go => { tm = setTimeout(go, wait || 2500); gh.then(res => { if (!res) go(); }); })   // 시간이 지나거나 깃허브가 실패하면 바로
+    .then(() => { if (over || !mirrorOn(r)) return null; B = new AbortController(); return fromMirror(r, B.signal); });
+  const win = await firstOk([gh, mir]);
+  over = true; clearTimeout(tm);
+  if (win && win.headers.get("X-HY-From") === "mirror") A.abort(); else if (B) B.abort();
+  return win;
 }
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION), art = await caches.open(ART);
-    const need = [];
-    for (const u of CORE) { if (u === "./") continue; const r = await same(u); if (r) await c.put(u, r); else need.push(u); }
-    await c.addAll(need.map(fresh));
+    /* (v753) CORE 는 같이 받음: 저장본 지문이 맞으면 그대로(same) · 아니면 깃허브 + 늦으면 미러(pull). 받은 것은 바로 넣고,
+       하나라도 못 받으면 설치 실패(예전 addAll 처럼 — 넣어 둔 것은 다음 설치 때 same() 이 새 버전 캐시에서 찾아 다시 씀. 켜지기(activate) 전에는 안 쓰임) */
+    const miss = [], one = async u => { const r = (await same(u)) || (await pull(u)); if (r) await c.put(u, r); else miss.push(u); };
+    await Promise.all(CORE.filter(u => u !== "./" && u !== "./index.html").map(one));
+    await one("./index.html");   /* index(3.8MB)는 맨 끝에 — 새 버전을 올린 날 켜면 화면도 같은 새 index 를 받는 중이라, 그것이 저장된 뒤면 same() 으로 그대로 씀(두 번 안 받음) */
+    if (miss.length) throw new Error("install: " + miss.join(" "));
     const ix = await c.match("./index.html"); if (ix) await c.put("./", ix);   /* (v752) 「./」 = index.html (두 번 받지 않음) */
+    /* (v753) 그림이 아닌 OPTIONAL(자료·versus 등)은 4개씩 같이 · 못 받으면 건너뜀 */
+    const opt = OPTIONAL.filter(u => !isArt(u)); let i = 0;
+    const work = async () => { while (i < opt.length) { const u = opt[i++]; try { const r = (await same(u)) || (await pull(u)); if (r) await c.put(u, r); } catch (err) {} } };
+    await Promise.all([work(), work(), work(), work()]);
     for (const url of OPTIONAL) {
-      try {
-        if (isArt(url)) { if (!(await art.match(url))) await art.add(url); }   // 그림은 이미 있으면 건너뜀 · (v337) QA: 그림은 이름이 안 바뀌니 보통 요청 (첫 방문에 첫 화면이 받은 그림을 또 받던 것 — 39MB)
-        else { const r = await same(url); if (r) await c.put(url, r); else await c.add(fresh(url)); }
-      } catch (err) {}
+      if (!isArt(url)) continue;
+      try { if (!(await art.match(url))) await art.add(url); } catch (err) {}   // 그림은 이미 있으면 건너뜀 · (v337) QA: 그림은 이름이 안 바뀌니 보통 요청 (첫 방문에 첫 화면이 받은 그림을 또 받던 것 — 39MB)
     }
     self.skipWaiting();
   })());
@@ -168,20 +231,40 @@ self.addEventListener("fetch", e => {
          → 바뀌었는지만 묻고(no-cache · 안 바뀌면 짧은 답) · 오래 걸리면 저장해 둔 것을 먼저 보여 줌 (받던 것은 끝까지 받아 저장)
          (v752) 🐢 「모험 준비 중」에서 멈춤 — 예전 3초 기다림은 서버의 「첫 답(머리)」만 봤다. 머리는 금방 오고 몸(3.8MB)이 느리거나 받다가 끊기면
          저장해 둔 화면이 있는데도 끝없이 기다렸다 → 이제 「끝까지 다 받았는지」로 고름: 화면 3초 · 자료 6초 안에 다 못 받으면 저장해 둔 것 */
-      const got = fetch(e.request, {cache: "no-cache"}).then(res => {
+      const start = () => fetch(e.request, {cache: "no-cache"}).then(res => {
         if (!res || !res.ok) return {res, all: Promise.resolve(false)};
         const keep = res.clone();
         const all = keep.clone().arrayBuffer().then(() => caches.open(VERSION).then(c => c.put(e.request, keep)).then(() => true, () => true));   // 끝까지 받음 → 저장 (res 는 그대로 줄 수 있게 남음)
         return {res, all};
       });
+      /* (v753) 미러를 쓸 수 있는 우리 파일이면 저장본부터 봄(받기는 받기 경주 pull) · 아니면(지문 없음 · NOMIR · HASH_FOR≠VERSION) 예전처럼 바로 받기 시작 */
+      const nm = url.origin === self.location.origin ? rel(e.request.url) : "", mir = !!nm && mirrorOn(nm);
+      /* 받기 경주로 받은 것 → 새 버전 캐시의 맨 주소(?… 없이)에 넣음 · index 는 「./」에도 (복사는 바로 떠 둠 — 화면이 몸을 읽기 시작해도 되게) */
+      const keepM = res => {
+        const keys = nm === "index.html" ? ["./index.html", "./"] : [bare(e.request.url)], cp = keys.map(() => res.clone());
+        return caches.open(VERSION).then(c => Promise.all(keys.map((k, i) => c.put(k, cp[i])))).catch(() => {});
+      };
+      let got = mir ? null : start();
       try {
         const hit = isPage ? await own(e.request, "./index.html") : await own(e.request);
         if (hit) {
           const slow = new Promise(r => setTimeout(() => r(null), isPage ? 3000 : 6000));   /* (v677) 6초 → 3초 · (v752) 「다 받을 때까지」 3초 · 자료 6초 */
-          const won = await Promise.race([got.then(g => (g.res && g.res.ok) ? g.all.then(() => g.res) : "bad", () => "bad"), slow]);   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 것 */
-          if (won && won !== "bad") return won;
-          if (!won) e.waitUntil(got.then(g => g.all).catch(() => {}));
+          /* (v753 0-1c) 🐢 저장본이 있을 때 「새로 받기」도 받기 경주(pull) — 예전엔 깃허브만 끝까지 기다려, 느린 와이파이에서 3초 뒤 저장본을 보여 준 다음에도
+             뒤에서 index 를 몇 분씩 받았다. 그동안(e.waitUntil) 크롬은 미러로 다 받아 둔 새 서비스 워커를 켜지 않고 기다렸다(0-1b 에서 찾음: 설치 7초 · 켜짐 32초).
+             이제 깃허브가 2.5초 안에 못 끝내면 이 서비스 워커 태그의 미러(지문이 맞을 때만)도 받아 먼저 끝난 쪽을 씀 → 진 깃허브는 끊김 → 뒤 일이 금방 끝나 새 버전이 바로 켜짐.
+             (미러 것은 이 버전 그대로라 저장본과 같은 내용 · 새 버전은 새 서비스 워커가 자기 태그로 받음) */
+          const job = mir ? pull(e.request.url).then(res => res || "bad", () => "bad")
+            : got.then(g => (g.res && g.res.ok) ? g.all.then(() => g.res) : "bad", () => "bad");   /* (v677) 서버가 오류(5xx·404)를 주면 기다리지 않고 저장해 둔 것 */
+          const won = await Promise.race([job, slow]);
+          if (won && won !== "bad") { if (mir) e.waitUntil(keepM(won)); return won; }
+          if (!won) e.waitUntil(job.then(r => (mir && r && r !== "bad") ? keepM(r) : null).catch(() => {}));   // 늦음 → 저장본을 주고, 받던 것은 끝까지 받아 저장
           return hit;
+        }
+        if (mir) {
+          /* (v753) 저장본이 없음(지워짐 등) → 깃허브 2.5초 · 늦거나 실패하면 미러도 (먼저 다 받은 쪽) → 새 버전 캐시에 넣음 (index 는 「./」에도) */
+          const res = await pull(e.request.url);
+          if (res) { e.waitUntil(keepM(res)); return res; }
+          got = start();   // 둘 다 안 됨 → 예전 길 (서버 오류 답은 그대로 · 끊김은 아래 catch)
         }
         const g = await got;   // 저장해 둔 게 없으면(처음 · 지워짐) 받는 대로 바로 보여 줌 (화면이 조금씩 뜨게)
         e.waitUntil(g.all.catch(() => {}));
@@ -204,9 +287,25 @@ self.addEventListener("fetch", e => {
     return;
   }
   // 그림·스크립트는 저장해 둔 것을 먼저 쓴다 (빠르게)
+  /* (v753) 화면의 HYMOD 가 「받은 묶음 파일 지문이 다름」 → ?hyr=시각 으로 다시 받음: 저장본은 건너뛰고 받은 것을 맨 주소(?hyr 없는) 자리에 넣어 옛 저장본을 바꿈
+     (전에는 ?hyr= 붙은 주소로 따로 쌓여, 다음에 켤 때도 옛 저장본 → 다시 받기를 되풀이) */
+  if (url.origin === self.location.origin && url.searchParams.has("hyr")) {
+    e.respondWith((async () => {
+      const key = bare(e.request.url); let res;   // 미러는 안 씀 — 이 서비스 워커 버전의 태그라 화면(새 버전)보다 옛것일 수 있음
+      try { res = await fetch(e.request); } catch (err) { return Response.error(); }
+      if (res && res.ok) { const keep = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(key, keep)).catch(() => {})); }
+      return res;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const hit = await caches.match(e.request);
     if (hit) return hit;
+    /* (v753) 저장본이 없는 우리 스크립트·CSS 중 지문(HASH)이 있는 것 → 깃허브 + 늦으면 미러 (둘 다 안 되면 예전 길로 한 번 더) */
+    if (url.origin === self.location.origin && mirrorOn(rel(e.request.url))) {
+      const res = await pull(e.request.url);
+      if (res) { const keep = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(e.request, keep)).catch(() => {})); return res; }
+    }
     try {
       const res = await fetch(e.request);
       if (res && (res.ok || res.type === "opaque")) {

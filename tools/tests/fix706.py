@@ -9,6 +9,7 @@ import asyncio, sys, os, json
 os.environ["HY_REAL3D"]="1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import gamesrc   # (v753) 0-2c: 게임 글 = index.html + js/ + css/ (관리·시험지·문법은 js/ 로 나감)
 from playwright.async_api import async_playwright
 
 HID = r"""()=>{ const W=document.getElementById('ppWrap'); const out=[];
@@ -55,7 +56,7 @@ async def main():
         # ② 결과 글꼴 · Stage 말
         f=await E("()=>{ const d=document.createElement('div'); d.className='wcard'; d.innerHTML='<div class=txt><div class=en>STUDY</div></div>'; document.body.appendChild(d); const ff=getComputedStyle(d.querySelector('.en')).fontFamily; d.remove(); return ff; }")
         ok("monospace" not in f, f"② 다시 볼 단어 글꼴 {f}")
-        src=open(os.path.join(SITE,"index.html"),encoding="utf-8").read()
+        src=gamesrc.read(SITE)   # (v753) index.html + js/ + css/
         ok("스테이지 더 갔어요" not in src and "\"스테이지 — 다음엔" not in src and "단계까지 달리면" not in src and "→ 이번 Stage" in src, "② 결과 한 줄 = Stage")
         # ③ 첫 화면 문
         r=await E("()=>{ if(!Attract.set) Attract.spawn(); const g0=Attract.set.group; g0.position.z=camera.position.z-5.2; Attract.update(0.016); const a=Attract.set.group!==g0;  const g1=Attract.set.group; g1.position.z=camera.position.z-8; Attract.update(0.016); let op=1; g1.traverse(o=>{ if(o.material && !Array.isArray(o.material)) op=Math.min(op, o.material.opacity); }); return [a, Attract.set.group===g1, +op.toFixed(2)]; }")

@@ -16,6 +16,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         if ST["down"]: self.send_response(503); self.end_headers(); return
         if p in ("/", "/index.html") and ST["slow"]: time.sleep(ST["slow"])
         if p == "/" : p = "/index.html"
+        if p == "/sw.js":   # (0-1c) 미러 줄 → 죽은 localhost: 저장본이 있어도 받기 경주가 미러를 부를 수 있어서 — 진짜 jsDelivr 로 나가려는 일 0 · 미러는 바로 실패(jsDelivr 가 막힌 곳 흉내)
+            t, n = re.subn(r'const MIRROR = "[^"]*";', 'const MIRROR = "http://127.0.0.1:9/gh/x/y@";', open(SITE + p, encoding="utf-8").read()); b = t.encode() if n == 1 else b""
+            self.send_response(200 if n == 1 else 500); self.send_header("Content-Type", "text/javascript"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         if p == "/three.min.js": p = "/tools/tests/fake_three.js"
         if p.startswith("/audio/") and p.endswith(".mp3"): self.send_response(404); self.end_headers(); return   # 발음은 시험에서 안 받음
         self.path = p; return super().do_GET()

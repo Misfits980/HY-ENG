@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HY ENG 단어 검사기 — 챗지피티가 만든 노션 표(마크다운)를 게임에 넣기 전에 검사한다.
 
-쓰는 법:  python3 tools/wordcheck.py 표.md [--html index.html] [--json 결과.json] [--report 보고서.md]
+쓰는 법:  python3 tools/wordcheck.py 표.md [--html 파일] [--json 결과.json] [--report 보고서.md]
 표 형식 (claude/hy-eng-chatgpt-word-prompt.md 2단계):
   ## 출처 (예: 보카 Basic 16 / 리스닝 Starter 2권 5과)
   | 영어 | 대표 뜻 | 다른 뜻 | 품사 | 예문 1 | 해석 1 | 예문 2 | 해석 2 |
@@ -17,6 +17,7 @@
 import re, sys, json, os, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE); import gamesrc   # (v753) 게임 글 = index.html + js/ + css/ (단어는 js/words.js)
 DIC = "/usr/share/hunspell/en_US"
 
 # ── 불규칙 동사 (원형 과거 과거분사) — 예문에 단어가 들어 있는지 볼 때 쓴다
@@ -63,8 +64,8 @@ def load_dict():
     return out
 
 def load_bank(html):
-    """index.html 의 WORD_BANK → {en: {ko, level}}"""
-    t = open(html, encoding="utf-8").read()
+    """게임 글(index.html + js/words.js …) 의 WORD_BANK → {en: {ko, level}}  (html 을 주면 그 파일만)"""
+    t = open(html, encoding="utf-8").read() if html else gamesrc.read(os.path.join(HERE, ".."))
     a = t.index("const WORD_BANK = ["); b = t.index("\n];", a)
     bank = {}
     for m in re.finditer(r'\{en:"([^"]+)",ko:"([^"]*)",level:(\d)', t[a:b]):
@@ -248,7 +249,7 @@ def report(items):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("md"); ap.add_argument("--html", default=os.path.join(HERE, "..", "index.html"))
+    ap.add_argument("md"); ap.add_argument("--html", default=None, help="(안 주면 게임 글 전체 = gamesrc.read)")
     ap.add_argument("--json"); ap.add_argument("--report")
     a = ap.parse_args()
     items = check(parse_md(open(a.md, encoding="utf-8").read()), load_bank(a.html), load_dict())
