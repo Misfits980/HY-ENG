@@ -110,6 +110,69 @@
   .adRmT{font-size:22px}
   .adRmI{font-size:30px}
 }
+/* (v753 P1-E) ⚔️ 수업 — ● 진행 중 띠(접힘 · 누르면 카드) · ⭐ 저장한 범위 칩 · 🔁 최근 수업 다시 (시안 P1-3) */
+#adBody .rmW{display:flex;flex-direction:column;gap:10px}
+#adBody .rmW+.rmW{margin-top:10px}
+#adBody .rmBd{display:flex;align-items:stretch;gap:8px}
+#adBody .rmBar{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px 10px;min-height:52px;margin:0;padding:8px 14px;border-radius:16px;border:1.5px solid rgba(120,230,160,.55);background:linear-gradient(180deg,rgba(60,180,110,.2),rgba(60,180,110,.06));box-shadow:none;color:#fff;font:800 14px/1.3 var(--font);text-align:left;cursor:pointer}
+#adBody .rmBar.b_w{border-color:rgba(255,211,106,.55);background:linear-gradient(180deg,rgba(255,211,106,.16),rgba(255,211,106,.04))}
+#adBody .rmBar.b_e{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
+#adBody .rmBar .dot{order:0;flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 3px rgba(62,224,143,.22)}
+#adBody .rmBar.b_r .dot{animation:a2Pulse 2s infinite}
+#adBody .rmBar.b_w .dot{background:#ffd36a;box-shadow:0 0 0 3px rgba(255,211,106,.22)}
+#adBody .rmBar.b_e .dot{background:#9d93c4;box-shadow:none}
+#adBody .rmBar .st{order:1;flex:0 0 auto;color:#8ff0bd;font-weight:900;white-space:nowrap}
+#adBody .rmBar.b_w .st{color:#ffe08a}
+#adBody .rmBar.b_e .st{color:#cfc6f5}
+#adBody .rmBar .nm{order:2;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900}
+#adBody .rmBar .tm{order:3;flex:0 0 auto;color:#ffe08a;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+#adBody .rmBar .kn{order:4;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6d0f5;font-weight:700;font-size:13px}
+#adBody .rmBar .kn b{color:#fff}
+#adBody .rmBar .ch{order:5;flex:0 0 auto;margin-left:auto;padding-left:4px;color:#8ff0bd;font-size:13px}
+#adBody .rmBd>.adRmB{flex:0 0 auto;min-width:104px;min-height:52px;margin:0;padding:6px 12px;font-size:15px;white-space:nowrap}
+#adBody .rmBd>.adRmB.warn{border-color:rgba(255,120,140,.6);background:rgba(255,74,106,.08)}
+#adBody .rmBd>.adRmB.armed{max-width:132px;white-space:normal;line-height:1.2;font-size:13px}
+#adBody .rmW>.adRm{margin:0}
+#adBody .adRmT small{font-size:13px;font-weight:800;color:#e8e1ff}
+#adBody .adKid.rmMore{border-style:dashed;color:#e8e1ff}
+#adBody .a3RgW{display:flex;flex-direction:column;gap:6px}
+#adBody .a3RgH{margin:0 2px;font:900 12.5px/1.3 var(--font);color:#ffd36a}
+#adBody .a3Rg{display:flex;flex-wrap:wrap;gap:8px}
+#adBody .a3RgC{min-height:44px;max-width:100%;padding:0 16px;margin:0;border-radius:999px;border:1.5px solid rgba(255,209,102,.45);background:rgba(255,209,102,.08);box-shadow:none;color:#fff;font:900 14px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .12s,background .2s}
+#adBody .a3RgC.on{background:linear-gradient(180deg,#ffe08a,#ffc94a);border-color:#fff3c4;color:#3a2400;box-shadow:0 2px 0 #b8861d}
+#adBody .a3RgC.add{border-style:dashed;border-color:rgba(255,255,255,.35);background:none;color:#e8e1ff;font-weight:800}
+#adBody .a3RgC.press{transform:scale(.94);background:rgba(255,74,106,.3);border-color:#ff8aa0}
+#adBody .a3RgF{align-self:center;color:#b9b0e0;font-size:12px;font-weight:700}
+#adBody .a3Re{display:block}
+#adBody .a3T{isolation:isolate}   /* 그림 안 ⚙ · ▶ (z-index 3) 가 내려간 화면에서 위 머리 줄(.adTop z 3) 위로 올라오던 것 */
+#adBody .a3ReH{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 2px 8px;font:900 12.5px/1.3 var(--font);color:#ffd36a}
+#adBody .a3ReH small{color:#ffd36a;font-weight:800;font-size:12.5px}
+#adBody .a3ReH small::before{content:"· "}
+#adBody .a3ReH .adFavE{margin-left:auto}
+#adBody .a3Re .adFavL{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#adBody .a3Re .adFavC>button:first-child{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-areas:"b p" "s p";align-items:center;column-gap:10px;row-gap:1px;min-height:58px;margin:0;padding:8px 10px 8px 14px;box-shadow:none;text-align:left;cursor:pointer}
+#adBody .a3Re .adFavC>button:first-child b{grid-area:b;min-width:0;font:900 14.5px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adBody .a3Re .adFavC>button:first-child small{grid-area:s}
+#adBody .a3Re .a3Play{grid-area:p;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd76a,#ff9d4a);color:#3a1d06;font:900 15px var(--font);font-style:normal;box-shadow:0 3px 0 #a5571a}
+#adBody .a3Re .adFavX.star{top:-9px;right:auto;left:-7px;width:26px;height:26px;border:1px solid rgba(255,211,106,.6);font-size:11px}
+#adBody .a3Re .adFavC:not(.fav)>button:first-child{padding-left:20px}
+@media (min-width:641px) {
+  #adBody .a3Re .adFavL{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px) {
+  #adBody .rmBar{display:grid;grid-template-columns:12px auto minmax(0,1fr) 14px;grid-template-areas:"d s t c" "d n n c" "d k k c";column-gap:8px;row-gap:1px;padding:8px 10px 8px 12px}
+  #adBody .rmBar .dot{grid-area:d}
+  #adBody .rmBar .st{grid-area:s}
+  #adBody .rmBar .tm{grid-area:t}
+  #adBody .rmBar .nm{grid-area:n}
+  #adBody .rmBar .kn{grid-area:k}
+  #adBody .rmBar .ch{grid-area:c;margin:0;padding:0}
+  #adBody .rmBd>.adRmB{min-width:96px;padding:6px 10px}
+  #adBody .rmBd>.adRmB.armed{max-width:112px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #adBody .rmBar.b_r .dot{animation:none}
+}
 .kcW{position:relative;display:inline-flex}
 .kcW .adKid.big{padding-right:44px}
 .kcW.sel .adKid{background:rgba(255,211,106,.22);border-color:#ffd36a}
@@ -233,6 +296,57 @@
 #adBody .a2RcH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #adBody .a2RwT{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 #adBody .a2RwR{display:grid;grid-template-columns:minmax(52px,1.3fr) repeat(5,minmax(22px,.55fr)) minmax(40px,.8fr) minmax(46px,.8fr);align-items:center;gap:2px;min-height:40px;padding:0 8px;border-radius:12px;background:rgba(255,255,255,.05);cursor:pointer;font-size:14px}
+/* (v753 P1-D) 📊 기록 · 이번 주 — 📈 반 4주 흐름 · 출석 표(지금 Stage · ▲▼) · [‹ 지난주 | 이번 주 ›] · 📕 단어 단추 (시안 P1-2 · 3차) */
+#adBody .a2Rc4{grid-column:1/-1}
+#adBody .a2RcW .a2RcH,#adBody .a2RcM .a2RcH{align-items:center;gap:6px 8px}
+#adBody .a2RcH .wkT{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;flex:1 1 auto;min-width:0}
+#adBody .a2RcH .wkT small{font:700 12.5px var(--font);color:#a99fd6;white-space:nowrap}
+#adBody .wkSw{flex:0 0 auto;display:inline-flex;gap:3px;padding:3px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+#adBody .wkSw button{min-height:40px;padding:0 12px;border-radius:11px;border:0;background:transparent;color:#cfc6f5;font:800 13.5px var(--font);white-space:nowrap;cursor:pointer}
+#adBody .wkSw button.on{background:linear-gradient(180deg,#ffd36a,#f0a530);color:#3a1600}
+#adBody .wkSw button[aria-disabled="true"]{cursor:default}
+#adBody .wkSw i{font-style:normal;display:inline-block}
+#adBody .wkSw .nx.off,#adBody .wkSw .end .pv{opacity:.25}
+#adBody .a2RcW.last,#adBody .a2RcM.last{border-color:rgba(255,209,102,.35)}
+#adBody .wkPast{display:inline-block;margin-right:2px;padding:1px 7px;border-radius:99px;background:rgba(255,209,102,.14);color:#ffd166;font:800 11.5px var(--font);vertical-align:1px}
+#adBody .a2RwR{min-height:46px}
+#adBody .a2RwR.hd{min-height:30px}
+#adBody .a2RwR .st{min-width:0;overflow:hidden;line-height:1.15}
+#adBody .a2RwR .st .stg{display:flex;flex-direction:column;align-items:center;line-height:1.12;min-width:0}
+#adBody .a2RwR span.st .stg small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a99fd6;font:800 11px var(--font);line-height:1.15}
+#adBody .a2RwR .st .stg b{font:900 13.5px var(--font);color:#efe9ff;overflow:visible}
+#adBody .a2RwR .ac{display:flex;flex-direction:column;align-items:center;line-height:1.12}
+#adBody .a2RwR .ac u{text-decoration:none;font:900 11.5px var(--font)} #adBody .a2RwR .ac u.up{color:#5be3a0} #adBody .a2RwR .ac u.dn{color:#ff8fa0}
+#adBody .a2RwR.pd .dd{grid-column:2/7;text-align:left;padding-left:6px;color:#cfc6f5}
+#adBody .a2RcW.last .a2RwR .ac,#adBody .a2RcW.last .a2RwR .st{color:#e8e1ff}
+#adBody .w4{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:stretch;margin-top:10px}
+#adBody .w4Ch{position:relative;display:flex;padding:0}
+#adBody .w4C{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 3px}
+#adBody .w4Bx{position:relative;width:100%;height:96px;margin-top:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-bottom:1px solid rgba(255,255,255,.14)}
+#adBody .w4Br{width:min(58px,62%);border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,rgba(143,227,255,.75),rgba(143,227,255,.35));display:flex;align-items:flex-start;justify-content:center}
+#adBody .w4Bx b{font:900 13px var(--font);color:#10233a;margin-top:5px}
+#adBody .w4Bx b.out{color:#cfc6f5;margin:0 0 3px}
+#adBody .w4C.now .w4Br{background:repeating-linear-gradient(135deg,rgba(255,209,102,.8) 0 8px,rgba(255,209,102,.55) 8px 16px)}
+#adBody .w4C.now .w4Br b{color:#3a1600}
+#adBody .w4C small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:800 12.5px var(--font);color:#cfc6f5;white-space:nowrap}
+#adBody .w4C em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:700 12px var(--font);font-style:normal;color:#8d82b8;white-space:nowrap}
+#adBody .w4C.now small{color:#ffd166}
+#adBody .w4Ln{position:absolute;left:0;top:0;width:100%;height:54px;pointer-events:none;overflow:visible}
+#adBody .w4Dt{position:absolute;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#adBody .w4Dt i{width:11px;height:11px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25)}
+#adBody .w4Dt span{position:absolute;bottom:13px;font:900 12.5px var(--font);color:#ffe9a8;white-space:nowrap;text-shadow:0 1px 2px #1a1235,0 0 4px #1a1235}
+#adBody .w4Sum{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:150px;padding:10px 12px;border-radius:14px;background:rgba(91,227,160,.08);border:1px solid rgba(91,227,160,.3)}
+#adBody .w4Sum>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+#adBody .w4Sum b{font:900 22px var(--font);color:#8ff0bd;line-height:1.1} #adBody .w4Sum small{font:700 12.5px/1.35 var(--font);color:#b9b0e0}
+#adBody .w4Sum b.dn{color:#ff9fb0} #adBody .w4Sum b.eq{color:#e8e1ff;font-size:18px} #adBody .w4Sum .dy b{color:#ff9fb0}
+#adBody .w4Lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font:700 12.5px var(--font);color:#a99fd6}
+#adBody .w4Lg i{display:inline-block;width:12px;height:10px;border-radius:3px;background:rgba(143,227,255,.6);margin-right:5px;vertical-align:-1px}
+#adBody .w4Lg i.l{width:14px;height:3px;border-radius:2px;background:#ffd166;vertical-align:3px}
+@media (max-width:640px){ #adBody .w4{grid-template-columns:1fr} #adBody .w4Sum{flex-direction:row;align-items:center;justify-content:space-between;min-width:0} #adBody .w4Sum>div{flex-direction:column;align-items:flex-start;gap:0} #adBody .w4Sum>div.dy{align-items:flex-end} }
+#adBody .a2WdB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+#adBody .a2WdB button{min-height:50px;padding:0 8px;border-radius:16px;font:900 15px var(--font);cursor:pointer;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#efe9ff}
+#adBody .a2WdB button.y{background:linear-gradient(180deg,#ffe08a,#ffc53d);border-color:#ffd166;color:#2a1650;box-shadow:0 3px 0 #b07a12}
+#adBody .a2WdS{display:flex;justify-content:flex-end;margin-top:8px}
 #adBody .a2RwR.avg{background:rgba(120,100,255,.2);cursor:default}
 #adBody .a2RwR.avg .dd{grid-column:2/7;text-align:left;padding-left:6px}
 #adBody .a2RcML{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}

@@ -536,22 +536,6 @@ body.tcOn #board.lb4B .bdLob.lb4{padding-bottom:74px}
 .rdTm{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
 .rdTm.dead{background:rgba(120,230,160,.15)}
 .rdTm small{font-size:12px;font-weight:800;color:#ffd0dc}
-.kpMe{width:100%}
-.kpMe small{opacity:.7;font-weight:700}
-.rjWho{appearance:none;display:block;margin:8px auto 0;border:0;background:none;color:#ffd98a;font:800 14px var(--font);text-decoration:underline;cursor:pointer;padding:6px 10px}
-.rjCls{display:flex;flex-wrap:wrap;gap:6px}
-.rjC{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:99px;padding:7px 12px;font:900 14px var(--font);cursor:pointer}
-.rjC.on{background:#6c4cff;border-color:#a99bff}
-.rjKids{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px;max-height:34vh;overflow:auto}
-.rjN{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:42px;padding:6px 4px;font:900 15px var(--font);cursor:pointer;word-break:keep-all}
-.rjN.on{background:rgba(126,226,168,.22);border-color:#7ee2a8;box-shadow:0 0 0 2px #7ee2a8 inset}
-.kpMe.on{border-color:#7ee2a8;background:rgba(126,226,168,.14)}
-.rjPad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
-.rjBd{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed rgba(255,255,255,.15)}
-.rjBd button{appearance:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:16px;border:3px solid #ffd23f;background:linear-gradient(180deg,rgba(255,210,63,.2),rgba(255,140,40,.12));color:#fff;font:800 17px var(--font);cursor:pointer}
-.rjBd button b{color:#ffd23f}
-.rjBd button small{font-size:12.5px;font-weight:700;opacity:.8}
-.rjBd button[data-rj=bdpad]{border-color:#7fd3ff;background:rgba(127,211,255,.14)}
 .bdLobKidCfg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:4px 0 8px}
 .lbLen{display:flex;gap:6px}
 .lbLen button{appearance:none;border:2px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;background:transparent;color:inherit;font:800 14px var(--font);cursor:pointer}
@@ -569,13 +553,6 @@ body.tcOn #board.lb4B .bdLob.lb4{padding-bottom:74px}
 .khMG .bpMgHd{display:none}
 .khMG .mgG{flex:1}
 .khMG .bpMgIn,.khMG .bpMgEnd{position:absolute}
-.rjK{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:46px;font:900 22px var(--font);cursor:pointer;touch-action:manipulation}
-.rjK:active{transform:scale(.96);background:rgba(255,255,255,.18)}
-.rjK.go{background:#3fae6a;border-color:#7ee2a8}
-.rjK.bk{font-size:18px}
-@media (max-height:640px) {
-  .rjK{min-height:38px;font-size:18px}
-}
 .btFlag{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:8px;border-radius:16px;background:linear-gradient(180deg,rgba(95,224,176,.12),rgba(255,255,255,.04))}
 .btLane{display:flex;align-items:center;gap:8px}
 .btLn{width:96px;flex:none;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

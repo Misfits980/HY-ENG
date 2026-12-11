@@ -23,7 +23,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 ALLOW = {}   # {"이름": "까닭"}
 # ⑥ 의 「대역에 넣기」 가운데 묶음 쪽에서 진짜가 들어올 때 다시 해 주는 것 — {"이름.멤버": "묶음 파일에 꼭 있어야 하는 글"}
 #   (0-2d) acct.js 게스트 잠금 Lock.wrap 이 RaidJoin.open 을 감쌈 → js/class.js 가 들어오면 AcctLock.wrap() 을 다시 부름
-ASG_OK = {"RaidJoin.open": "AcctLock.wrap()"}
+ASG_OK = {"RaidJoin.open": "AcctLock.wrap()",
+          "RaidJoin.pick": "var RaidJoin = Object.assign({}, RaidJoin,"}   # (v753 P1-B2) 입장 창은 첫 화면(대역) — js/class.js 가 대역 값을 옮겨 담음
 
 MODS_RE = re.compile(r"/\* MODS:start.*?const HY_MODS = (\{.*?\});\s*/\* MODS:end \*/", re.S)
 HANDLER = re.compile(r"\bon[a-z]{3,}\s*=\s*(\\?)([\"'])(.*?)\1\2", re.S)
