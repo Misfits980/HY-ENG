@@ -9167,6 +9167,7 @@ const StudyUI = {
     let q=this.qs[this.i]; if(!q){ this.finish(true); return; }
     try{ if(GNote.gate(this, q)){ q=this.qs[this.i]; this.total=Math.max(1, this.qs.filter(x=>x.t!=="intro").length); } }catch(e){ console.error(e); }   // (v555) ① 처음 만나는 문법은 카드 먼저
     try{ this.cardT(q); }catch(e){}   // (v600) 단어·뜻·문장 카드를 얼마나 보고 넘기는지 (시트 「단어 카드 · 끝까지 본 카드 · 카드 평균(초)」)
+    try{ if(window.HYNOW) HYNOW.qOn(this, q); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 새 문제 시작 시각 · 🆘 풀림 (now.js)
     if(q.t==="listen" && !Voice.canListen()){ let k=false; try{ k=Study.bookOf(this.set)==="k"; }catch(e){} q.t = k ? "k2e" : "e2k"; }   // 소리가 안 나는 기기 — 듣기 문제는 글자로 · (v715) 유치부는 한글 뜻 → 영어 (영어 문장·뜻 고르기보다 쉬움)
     this.saveCur();
     this.bar(); this.sel=null; this.locked=false;
@@ -9667,6 +9668,7 @@ const StudyUI = {
       else if(out){ out.textContent = st==="no" ? "「"+String(heard).slice(0,24)+"」처럼 들렸어요 · 🔊 듣고 한 번 더" : st==="none" ? "소리가 안 들렸어요 · 한 번 더 눌러요" : "지금은 말하기를 쓸 수 없어요"; out.className="stMicR no"; } }); },
   rvNote(en, ok){ let r=null; try{ r=Study.ret(en, ok); }catch(e){} if(!r) return; this.rvN=(this.rvN|0)+1; if(ok) this.rvOk=(this.rvOk|0)+1; else (this.rvMiss=this.rvMiss||[]).push(en); },   /* (v650) ① 며칠 뒤 첫 번 */
   try2(q, conf){ q.t2=1; this.combo=0; SFX.tone(240,.14,"square",.035); this.wrong++; this._rm=(this._rm|0)+1; this._fw=(this._fw|0)+1;   /* 선생님 기록·틀린 수는 지금처럼 (처음 틀린 것도 틀림) */
+    try{ if(window.HYNOW) HYNOW.ans(this, false, 1); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 처음 틀림(한 번 더)도 최근 10문제에 ✕ (🆘 은 또 틀릴 때)
     if(!q.rd) try{ Rank.record(q.w.en, false, conf, true); }catch(e){}
     try{ const gk=GNote.keyOf(q); if(gk) GNote.stat(gk, false); }catch(e){}
     const nf=(q.step!=null || q.fam || q.wu); if(!q.up && !q.rd) ((nf ? null : q.ws)||[q.w]).forEach(o=>{ this.rvNote(o.en, false); try{ Study.mark(o.en, false); }catch(e){} this.missed[o.en]=1; delete this.okW[o.en]; });
@@ -9689,6 +9691,7 @@ const StudyUI = {
       if(left<=0){ this.tStop(); q.tout=1; this.sel=-1; try{ Rank.record(q.w.en, false, null, true); }catch(e){} this.result(false); } }, 100); },
   result(ok, isMatch){
     this.tStop();
+    try{ if(window.HYNOW) HYNOW.ans(this, ok); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 최근 10문제 ✓✕ · 다시 문제에서 또 틀림 = 🆘 (now.js)
     const q=this.qs[this.i]; this.locked=true; if(this.ex && q.t!=="intro" && q._r==null){ q._r=ok?1:0; try{ HyExam.prog(this); }catch(e){} }   // (v328) 📝 시험 — 처음 답만
     const nf=(q.step!=null || q.fam || q.wu); if(!q.cmp) this.see(q.w.en); if(q.ws && !nf) q.ws.forEach(o=>this.see(o.en));
     try{ const gk=GNote.keyOf(q); if(gk){ if(!q.retry && !q.again && !q.t2 && !this.test && !this.oly) GNote.stat(gk, ok); if(!ok && !this.test && !this.oly && !this.ex) GNote.again(this, q); } }catch(e){}   // (v555) 문법 노트 기록 · ③ 두 번 틀리면 카드 다시
@@ -14790,6 +14793,7 @@ try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.p
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
 <script src="acct.js?h=fd3df9f0"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
-<script src="chat.js?h=d0f2df23"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
+<script src="chat.js?h=e522aa67"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
+<script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>
 </html>

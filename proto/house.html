@@ -652,6 +652,7 @@ window.HY_DEVK=function(){ let n="", t="", f="", ap=false; try{ n=(localStorage.
 <script src="../guard.js"></script>   <!-- (v623) 🛡 오류 기록 · 멈춤 막기 · 렉 줄이기 -->
 <script src="../acct-sync.js"></script>   <!-- (v744 · C6) 🔐 My Town 에서 한 것도 계정에 저장 (화면을 내릴 때 · 1분마다) · 다른 기기 기록이 있으면 받아 옴 -->
 <script src="../chat.js"></script>   <!-- (v748) 💬 학원 친구들 채팅 — 게임 첫 화면과 같은 방 (💬 말하기 · 말풍선) -->
+<script src="../now.js"></script>   <!-- (v753 P1-B) 🟢 지금 접속(/hy/now) · 선생님 말 띠 — 게임과 같은 파일 (자리·곳 이름은 now.js 가 읽음) -->
 <script>try{ HYSYNC.lite.start(); }catch(e){}
 /* (v749) 🏫 학원 패드 — My Town 에서도 10분 안 만지면 저장하고 게임 첫 화면으로 → 「다 했어요」 (게임 쪽 Idle 과 같은 시간 · 시험 HY_PAD_IDLE) */
 (function(){ let ap=false; try{ ap=HY_DEVK().acpad && !!HYSYNC.lite.acct(); }catch(e){} if(!ap) return; let last=Date.now(), gone=false;
