@@ -146,7 +146,7 @@ const VIL=(()=>{
     const mergeG=H=>{ mergeGL(H); if(!C.vcMerge) return; const L=[]; H.children.slice().forEach(m=>{ if(m.isMesh && m.userData.hx!=null){ m.updateMatrix(); L.push({g:m.geometry, col:m.userData.hx, m:m.matrix.clone()}); H.remove(m); } }); if(L.length) H.add(C.vcMerge(L)); };
     C.disc(s[0], s[1], 7.2, 0xe9d8b4, 1); C.disc(s[0], s[1], 5.2, 0xf3e4c4, 2);
     /* 버섯 집 4채 — 광장을 봄 */
-    const HS=[[-9.5,-4],[ -9.5,6],[9,7],[1,11]];
+    const HS=[[-9.5,-4],[ -9.5,6],[9,7],[3.5,10.5]];   /* (v753 P3-2 ③ 문 봇) Joe 집 [1,11] → [3.5,10.5] — 🚧 빈 자리 1(수영장 공사장) 울타리가 버섯 갓을 1.2m 뚫고 문 바로 옆을 막던 것 (문 앞에서 왼쪽으로 0.3m 만 가짐) */
     NPC.forEach((n,i)=>{ const [dx,dz]=HS[i], x=s[0]+dx, z=s[1]+dz, ry=Math.atan2(s[0]-x, s[1]-z); const H=new THREE.Group(); H.position.set(x+OX,0,z+OZ); H.rotation.y=ry; H.userData.solo=1; G.add(H);
       H.add(P_(new THREE.CylinderGeometry(1.35,1.6,2.3,18),0xfff3dc,0,1.15,0));
       const cap=P_(new THREE.SphereGeometry(2.55,24,14,0,Math.PI*2,0,Math.PI/2),n.cap,0,2.15,0,{s:[1,.78,1]}); H.add(cap);
@@ -156,7 +156,7 @@ const VIL=(()=>{
       [[-.8,1.25],[.8,1.25]].forEach(([wx,wy])=>{ const w=GL_(new THREE.CircleGeometry(.24,16),0xbfe8ff,wx,wy,1.47+(Math.abs(wx)>.5?-.08:0)); w.rotation.y=wx*.35; H.add(w); });
       H.add(P_(new THREE.BoxGeometry(1.1,.06,.6),0xb07a4a,0,.03,1.95));
       [-1,1].forEach(sd=>{ for(let k=0;k<3;k++) H.add(P_(new THREE.SphereGeometry(.13,8,6),[0xff7aa8,0xffd23f,0xb28dff][k],sd*(1.0+k*.22),.15,1.75-k*.1)); });
-      C.cols.push([x+OX,z+OZ,1.9]); C.busy.push([x,z,2.6]); const fr=[x+Math.sin(ry)*2.4, z+Math.cos(ry)*2.4]; n.door=fr; mergeG(H); try{ TOON.scan(H); }catch(e){} });
+      C.cols.push([x+OX,z+OZ,1.9]); C.busy.push([x,z,2.6]); const fr=[x+Math.sin(ry)*2.4, z+Math.cos(ry)*2.4]; n.door=fr; n.at=[x,z];   /* (v753) at = 집 가운데 (문 봇 · 문 자석) */ mergeG(H); try{ TOON.scan(H); }catch(e){} });
     /* 📌 의뢰판 */
     { const bx=s[0]+3.6, bz=s[1]-4.6, ry=Math.atan2(s[0]-bx, s[1]-bz); const B=new THREE.Group(); B.position.set(bx+OX,0,bz+OZ); B.rotation.y=ry; G.add(B);
       [-1.05,1.05].forEach(u=>B.add(P_(new THREE.CylinderGeometry(.08,.09,2.2,8),0x8a5a34,u,1.1,0))); B.add(P_(new THREE.BoxGeometry(2.4,1.4,.12),0xc9925c,0,1.45,0)); B.add(P_(new THREE.ConeGeometry(1.6,.6,4),0xe85d5d,0,2.45,0,{s:[1.05,1,.32],ry:Math.PI/4}));

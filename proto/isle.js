@@ -89,7 +89,20 @@ const ISLE=(()=>{
   const busy=[];  // 나무를 심지 않을 자리 [x,z,r]
   function trees(I,n,chunk){ for(let k=0;k<n;k++){ const a=rnd()*6.2832, t=Math.sqrt(.25+rnd()*.75), r=rr(I,a)*t*.93, x=I.cx+Math.cos(a)*r, z=I.cz+Math.sin(a)*r;
       if(!inIsle(I,x,z,.7) || water(x,z) || onPave(x,z,.9) || busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br)) continue;
-      const edge=t>.82, key=edge ? (rnd()<.7?"tree_single_A":"trees_A_small") : TR[Math.floor(rnd()*TR.length)]; kk("isle",key,x,z,{s:1.1,ry:rnd()*6,chunk,col:.5}); busy.push([x,z,.9]); TREES.push([x,z]); } }
+      const edge=t>.82, key=edge ? (rnd()<.7?"tree_single_A":"trees_A_small") : TR[Math.floor(rnd()*TR.length)], ry=rnd()*6;
+      if(dcl(x,z,"t")){ busy.push([x,z,.9]); continue; }   /* (v753 P3-2 ③) 🚪 문 바로 앞 나무는 안 심음 (뽑는 수·순서는 그대로 → 다른 나무 자리는 안 바뀜 · 그 자리엔 덤불·바위도 안 옴) */
+      kk("isle",key,x,z,{s:1.1,ry,chunk,col:.5}); busy.push([x,z,.9]); TREES.push([x,z]); } }
+  /* 문 앞 비울 자리 (섬 좌표) — 가게 · 시설 · 버섯 마을 집 · 오락실 문 앞 점에서 바깥쪽 0.7m · 반지름 1.8 = 나오는 칸과 그 둘레 칸(조이스틱 옆으로 밀기)까지 (나무·덤불·바위를 놓기 전에 모음 · 아이 집 문은 v528 길 뚫기) */
+  let DCLR=[];
+  function dcl(x,z,kd){ if(!DCLR.some(([cx,cz,cr])=>Math.hypot(x-cx,z-cz)<cr)) return false; G.userData.dclr=(G.userData.dclr|0)+1; (G.userData.dclL=G.userData.dclL||[]).push([+(x+OX).toFixed(2), +(z+OZ).toFixed(2), kd]); return true; }   /* 문 앞 비울 자리면 true (뺀 수 = G.userData.dclr · 뺀 것 [월드 x, z, 나무 t·바위 r·덤불 b] = G.userData.dclL) */
+  function doorClear(){ const L=[], put=(D,at)=>{ if(!D || !at) return; const f=unit(D[0]-at[0], D[1]-at[1]); L.push([D[0]+f[0]*.7-OX, D[1]+f[1]*.7-OZ, 1.8]); };
+    (SPOT.shops||[]).forEach(S=>put(S.door, S.at));
+    try{ if(window.TFAC) Object.keys(TFAC.SP).forEach(k=>{ const S=TFAC.SP[k]; if(S) put(S.door, S.at); }); }catch(e){}
+    try{ if(window.VIL) VIL.NPC.forEach(n=>{ if(n.door && n.at) put([n.door[0]+OX, n.door[1]+OZ], [n.at[0]+OX, n.at[1]+OZ]); }); }catch(e){}
+    try{ if(window.MG) Object.keys(MG.DOOR).forEach(k=>{ const D=MG.DOOR[k], f=mgF(k); if(f) put(D, [D[0]-f[0], D[1]-f[1]]); }); }catch(e){}
+    return (DCLR=L); }
+  /* 오락실 문 바깥쪽 = 문 판(DG[k].m)이 보는 쪽 — 볼링처럼 문이 건물 가운데에서 옆으로 비낀 곳도 맞음 (건물 가운데 → 문 방향은 15° 틀어짐) */
+  function mgF(k){ try{ const m=MG.DG && MG.DG[k] && MG.DG[k].m; if(m) return [Math.sin(m.rotation.y), Math.cos(m.rotation.y)]; const s=MG.SPOT[k], D=MG.DOOR[k]; return s ? unit(D[0]-s[0], D[1]-s[2]) : null; }catch(e){ return null; } }
   function bridge(x1,z1,x2,z2,bw){ bw=bw||1.5; const hw=bw/2+.01, dx=x2-x1, dz=z2-z1, L=Math.hypot(dx,dz), a=Math.atan2(dx,dz); const B=new THREE.Group(); B.position.set(x1+OX,0,z1+OZ); B.rotation.y=a; G.add(B);
     /* (v613) 새 섬: 판·난간은 물 위만(+땅 쪽 0.7) · 양 끝 = 나무 발판 + 흙 자리 — 땅 위로 난간이 나와 이음새가 어색하던 것 (사용자 사진 6) */
     let s0=0, s1=L; { const onL=d=>{ const x=x1+dx*d/L, z=z1+dz*d/L; return ISL.some(I=>inIsle(I,x,z,0)); }; let a0=null, a1=null; for(let d=0;d<=L;d+=.2){ if(!onL(d)){ if(a0==null) a0=d; a1=d; } } if(a0!=null){ s0=Math.max(0,a0-.7); s1=Math.min(L,a1+.7); } }
@@ -251,7 +264,8 @@ const ISLE=(()=>{
   function rocks(I,n,chunk){ const RK=["rock_single_A","rock_single_B","rock_single_C","rock_single_D","rock_single_E"];
     for(let k=0;k<n;k++){ const a=rnd()*6.2832, out=rnd()<.45, r=rr(I,a)+(out?.9+rnd()*.8:-.35), x=I.cx+Math.cos(a)*r, z=I.cz+Math.sin(a)*r;
       if(!out && (onPave(x,z,.6) || busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br))) continue;
-      kk("nature",RK[Math.floor(rnd()*RK.length)],x,z,{s:.7+rnd()*.7,ry:rnd()*6,y:out?-.75:-.05,chunk,col:out?0:.45}); } }
+      const key=RK[Math.floor(rnd()*RK.length)], s=.7+rnd()*.7, ry=rnd()*6; if(!out && dcl(x,z,"r")) continue;   /* (v753 P3-2 ③) 🚪 문 바로 앞 바위는 안 둠 (뽑는 수·순서 그대로) */
+      kk("nature",key,x,z,{s,ry,y:out?-.75:-.05,chunk,col:out?0:.45}); } }
   function bed(x,z,r,chunk){ // 동그란 꽃밭
     prim(geo_("bedS",()=>new THREE.CylinderGeometry(1,1.04,.1,22)), 0xd8cdb4, x,.05,z,{sx:r,sz:r});   // 돌 테두리
     prim(geo_("bedT",()=>new THREE.CylinderGeometry(1,1,.02,22)), 0x5aa845, x,.1,z,{sx:r*.88,sz:r*.88,flat:1});   // 풀 바닥
@@ -259,7 +273,8 @@ const ISLE=(()=>{
     for(let i=0;i<n;i++){ const a=rnd()*6.283, d=Math.sqrt(rnd())*r*.8, px=x+Math.cos(a)*d, pz=z+Math.sin(a)*d, h=.18+rnd()*.12; prim(geo_("lf",()=>new THREE.ConeGeometry(.06,.2,5)), 0x4fa34a, px,.1+h/2,pz,{sy:h/.2}); prim(geo_("bl2",()=>new THREE.IcosahedronGeometry(.1,0)), C[i%6], px,.12+h,pz,{sy:.7}); }
     cols.push([x+OX,z+OZ,r+.1]); busy.push([x,z,r+.5]); }
   function bushes(I,n,chunk){ for(let k=0;k<n;k++){ const a=rnd()*6.2832, r=rr(I,a)*(.45+rnd()*.45), x=I.cx+Math.cos(a)*r, z=I.cz+Math.sin(a)*r;
-      if(!inIsle(I,x,z,.8) || water(x,z) || onPave(x,z,.7) || busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br)) continue; shrub(x,z,.8+rnd()*.5,rnd()*6, rnd()<.3); cols.push([x+OX,z+OZ,.45]); busy.push([x,z,.8]); } }
+      if(!inIsle(I,x,z,.8) || water(x,z) || onPave(x,z,.7) || busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br)) continue; const s=.8+rnd()*.5, ry=rnd()*6, fl=rnd()<.3;
+      if(dcl(x,z,"b")){ busy.push([x,z,.8]); continue; }   /* (v753 P3-2 ③) 🚪 문 바로 앞 덤불은 안 둠 (뽑는 수·순서 그대로) */ shrub(x,z,s,ry,fl); cols.push([x+OX,z+OZ,.45]); busy.push([x,z,.8]); } }
   /* (v576) 점검: city 'bush' 모델이 풀밭에서 주황 화분처럼 보임 → 초록 둥근 덤불 (공 3~4개 · 색마다 한 덩어리) · 가끔 작은 꽃 */
   const SHC=[0x4f9e45,0x5cb852,0x6fcb5e];
   function shrub(x,z,s,ry,fl){ ry=ry||0; const c=Math.cos(ry), si=Math.sin(ry), P2=(u,v)=>[x+u*c+v*si, z-u*si+v*c];
@@ -386,7 +401,7 @@ const ISLE=(()=>{
     /* (v550) 🗺 구역 — 바닥 색(부드러운 모양) · 입구 문 + 이름판 · 🚧 빈 자리 팻말 */
     { (MAP.zones||[]).forEach(Z=>{ const P=Z.poly, cx=P.reduce((a,p)=>a+p[0],0)/P.length, cz=P.reduce((a,p)=>a+p[1],0)/P.length;
       /* (v576) 점검: 공사장 3곳에 기둥+「새 구역 준비 중」 팻말이 공사장(town-eco site)과 겹침(기둥이 글씨를 뚫음) → 팻말은 공사장 게이지판이 맡음 · 여기는 울타리 막기(아이가 울타리 위에 서던 것)만 */
-      if(Z.free){ busy.push([cx,cz,7]); const R=3.25; for(let t=-R;t<=R+.01;t+=.5){ [[t,-R],[t,R],[-R,t],[R,t]].forEach(([u,v])=>cols.push([cx+u+OX,cz+v+OZ,.5])); } SPOT["free_"+Z.k]=[cx+OX,1.6,cz+OZ]; return; }
+      if(Z.free){ busy.push([cx,cz,7]); const R=3.25; for(let t=-R;t<=R+.01;t+=.5){ [[t,-R],[t,R],[-R,t],[R,t]].forEach(([u,v])=>cols.push([cx+u+OX,cz+v+OZ,.5,1]));   /* (v753) 4번째 1 = 울타리 → 문 봇이 안 뚫음 */ } SPOT["free_"+Z.k]=[cx+OX,1.6,cz+OZ]; return; }
       /* (v613) 새 섬: 구역 바닥 색 없음 — 반듯한 색 판이 땅을 가르는 것처럼 보이던 것 (구역 = 문·이름판으로) · (v753) 옛 섬 v4 구역 바닥 색 지움 */
       if(Z.gate){ const [gx,gz]=Z.gate; let L=Math.hypot(gx,gz)||1, fx=gx/L, fz=gz/L;   /* (v608) 다리 끝 문 = 다리 방향 (비스듬한 다리에서 문이 틀어져 기둥이 물에 섬) */
         (MAP.links||[]).forEach(b=>{ [[b[0],b[1]],[b[2],b[3]]].forEach(([ex,ez])=>{ if(Math.hypot(ex-gx,ez-gz)<4){ const dl=Math.hypot(b[2]-b[0],b[3]-b[1])||1; fx=(b[2]-b[0])/dl; fz=(b[3]-b[1])/dl; } }); });
@@ -527,7 +542,7 @@ const ISLE=(()=>{
       /* (v539) 가게 · (v550) 상점가 큰길 양옆 8채 (🍦 간식 · 🐶 펫 · 📸 사진관도 여기로) */
       MAP.shopLots().forEach((L,i)=>{ const SH=L.sh, nx=L.nx, nz=L.nz, x=L.x, z=L.z; if(!shopBody(SH,x,z,nx,nz)) kk("isle",MK[i%4],x,z,{s:1.9,ry:Math.atan2(-nx,-nz),chunk:"m",col:1.35,solo:1}); else cols.push([x+OX,z+OZ,1.35]); busy.push([x,z,2.4]);
         { const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(SH[1]+" "+SH[2], "#"+new THREE.Color(SH[3]).lerp(new THREE.Color(0xffffff),.55).getHexString(), 448), depthWrite:false})); sp.scale.set(2.5,.72,1); sp.position.set(x-nx*1.5+OX,3.1,z-nz*1.5+OZ); sp.renderOrder=2; sp.userData.lbl=SH[0]; G.add(sp); SIGNS.push(sp); }
-        SPOT.shops.push({k:SH[0], ic:SH[1], t:SH[2], p:[x-nx*2.3+OX,1.4,z-nz*2.3+OZ], door:[L.rx+nx*1.9+OX, L.rz+nz*1.9+OZ]});
+        SPOT.shops.push({k:SH[0], ic:SH[1], t:SH[2], p:[x-nx*2.3+OX,1.4,z-nz*2.3+OZ], door:[L.rx+nx*1.9+OX, L.rz+nz*1.9+OZ], at:[x+OX,z+OZ]});   /* (v753) at = 가게 가운데 (문 봇 · 문 자석의 바깥쪽) */
         const tx=-nz, tz=nx; kk("isle",(i%2)?"barrel":"crate_A_big",x-nx*.6+tx*1.9,z-nz*.6+tz*1.9,{s:.45,chunk:"m",col:.3});
         try{ shopDeco(SH, x, z, nx, nz); }catch(e){ console.warn("shopDeco", e); }
         if(SH[0]==="rest") try{ /* (v747) 👩‍🍳 Rosa — 식당 앞 (문 옆 · 길을 봄) */ const ry=Math.atan2(-nx,-nz), lu=1.62, lv=1.75, wx=x+lu*Math.cos(ry)+lv*Math.sin(ry), wz=z-lu*Math.sin(ry)+lv*Math.cos(ry);
@@ -918,6 +933,7 @@ const ISLE=(()=>{
     MAP.hoods.slice(0,HN).forEach((h)=>laneTrees(h)); MAP.hoods.slice(HN).forEach(h=>laneTrees(h));
     // 동네 길 가로등 (땅 사이 틈)
     MAP.hoods.slice(0,HN).forEach(h=>{ const Cc=MAP.curve(h.p); for(let k=0;k<MAP.PER-1;k+=2){ const s=h.s0+(k+.5)*MAP.GAP, A=MAP.at(Cc.Q,Cc.L,s), sd=(k/2)%2?1:-1; kk("city","streetlight",A.x-A.tz*sd*1.45,A.z+A.tx*sd*1.45,{s:.85,chunk:"m",col:.15}); } });
+    doorClear();   /* (v753 P3-2 ③) 문 앞에 나무 안 심게 */
     const LOWD=typeof LOW!=="undefined" && LOW, OLDD=typeof OLDDEV!=="undefined" && OLDDEV; trees(C,OLDD?320:LOWD?520:950,"m"); ISX.forEach(I=>{ if(I.k==="beach") return; trees(I, Math.round(I.R*I.R*(OLDD?.28:LOWD?.45:.8)), "m"); });   /* 느린 기기 = 나무 줄임 · (v714) 옛 아이패드 = 더 줄임 (나무 꼭짓점이 섬의 1/3) */
     drawLots(); if(MAP.fields) fieldsBuild();
     if(myHouse){ const dx=Math.sin(myHouse.face), dz=Math.cos(myHouse.face); SPOT.home=[myHouse.x+OX+dx*1.25,1.3,myHouse.z+OZ+dz*1.25]; SPOT.homeIn=[myHouse.x+OX+dx*1.0,myHouse.z+OZ+dz*1.0]; }
@@ -978,13 +994,71 @@ const ISLE=(()=>{
     for(let h=0;h<Q.length;h++){ const v=Q[h], x=Math.floor(v/N), z=v%N; for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+a, nz=z+b; if(nx<0||nz<0||nx>=N||nz>=N) continue; const k=nx*N+nz; if(seen[k]||!W[k]) continue; seen[k]=1; Q.push(k); } } return seen; }
   function doorCellOf(L){ const dx=Math.sin(L.face), dz=Math.cos(L.face); for(let s=1.15;s<=3.2;s+=.25){ const x=Math.floor(L.x+OX+dx*s), z=Math.floor(L.z+OZ+dz*s); if(Math.abs(x+.5-L.x-OX)<.95 && Math.abs(z+.5-L.z-OZ)<.95) continue; return [x,z]; } return [Math.floor(L.x+OX+dx*1.5), Math.floor(L.z+OZ+dz*1.5)]; }
   function plazaCell(){ for(let r=3;r<8;r++){ const x=OX, z=OZ+r; if(W[x*N+z]) return [x,z]; } return [OX,OZ+4]; }
-  function ensureDoors(){ const P=plazaCell(); let R=reachFrom(P[0],P[1]); const fixed=[];
+  function ensureDoors(){ const P=plazaCell(); let R=reachFrom(P[0],P[1]); const fixed=[]; DOORS=null;
     lots.filter(L=>L.owner).forEach(L=>{ const d=doorCellOf(L); L.door=d; if(R[d[0]*N+d[1]]) return;
       const dx=Math.sin(L.face), dz=Math.cos(L.face); for(let s=1.0;s<=6;s+=.3){ const x=Math.floor(L.x+OX+dx*s), z=Math.floor(L.z+OZ+dz*s); if(x<0||z<0||x>=N||z>=N) break; if(Math.abs(x+.5-L.x-OX)<.95 && Math.abs(z+.5-L.z-OZ)<.95) continue; if(!W[x*N+z]) (G.userData.carved=G.userData.carved||[]).push([x,z]); W[x*N+z]=1; if(R[x*N+z]) break; }
       fixed.push(L.id); R=reachFrom(P[0],P[1]); });
-    G.userData.doorFix=fixed; if(myHouse && myHouse.door){ SPOT.door=myHouse.door; } return fixed; }
+    if(myHouse && myHouse.door){ SPOT.door=myHouse.door; }
+    /* (v753 P3-2 ③) 🚪 문 봇 — 아이 집뿐 아니라 가게 · 시설 · 버섯 마을 집 · 오락실 · 텃밭 밭 문도: 나오는 칸이 막혔거나 광장까지 못 가거나 둘레 트인 칸이 3개보다 적으면
+       문 앞에서 광장 쪽 길까지 가장 적게 뚫음(0-1 길찾기 · 물·섬 밖·집 땅·시내 블록·큰 것(반지름 >0.55) 칸은 안 뚫음 — 나무·덤불·바위·가로등 같은 작은 것만) · 뚫은 칸과 걸린 것([반지름, x, z]) = G.userData.carveWhy */
+    RCH=R; for(let pass=0; pass<2; pass++){ DOORS=null; let n=0; doors().forEach(d=>{ if(d.kind==="back") return; if(fixDoor(d)){ n++; if(fixed.indexOf(d.k)<0) fixed.push(d.k); } }); if(!n) break; }   /* 아이 집 문도 한 번 더 (위 v528 길 뚫기 뒤 · 둘레가 좁거나 문 바로 앞이 막힌 것만) · 돌아오는 자리는 backAt 이 좋은 칸을 고름 · 뚫은 뒤 나오는 칸이 바뀐 문(가게 doorAt 등)을 위해 한 번 더 */
+    DOORS=null; G.userData.doorFix=fixed; return fixed; }
   function stuckDoors(){ const P=plazaCell(), R=reachFrom(P[0],P[1]); return lots.filter(L=>L.owner && L.door && !R[L.door[0]*N+L.door[1]]).map(L=>L.id); }
   const blocked=(x,z)=>x<0||z<0||x>=N||z>=N||!W[x*N+z];
+  /* ── (v753 P3-2 ③) 🚪 문 목록 · 나오는 칸 · 뚫기 · 🧲 문 자석 ── */
+  let DOORS=null, RCH=null;   /* DOORS = doors() 저장(섬을 다시 지으면 비움) · RCH = 광장에서 걸어갈 수 있는 칸(ensureDoors 끝 기준) */
+  const N8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+  function openN(x,z){ let o=0; for(const [a,b] of N8) if(!blocked(x+a,z+b)) o++; return o; }   /* 둘레 8칸 중 걸을 수 있는 칸 수 */
+  function goodCell(x,z){ return !blocked(x,z) && openN(x,z)>=3 && (!RCH || !!RCH[x*N+z]); }   /* 나오기 좋은 칸 = 안 막힘 · 둘레 트인 칸 ≥3 · 광장까지 감 */
+  const unit=(x,z)=>{ const l=Math.hypot(x,z); return l>1e-6 ? [x/l, z/l] : [0,0]; };
+  /* 나오는 칸 = 문 점 칸이 안 막혔으면 그 칸 · 막혔으면(오락실 문 점은 제 건물 둘레 안일 때가 있음 · 버섯 마을 Joe 집 문 옆 = 공사장 울타리) 문 앞쪽(바깥쪽 −0.25m 넘게) 1.6m 안의 가장 가까운 안 막힌 칸 */
+  function exitCell(D, f, soft){ const x0=Math.floor(D[0]), z0=Math.floor(D[1]), free=(x,z)=>!blocked(x,z) || (soft && !!carvable(x,z)); if(free(x0,z0)) return [x0,z0]; let best=null, bd=1.6;   /* soft = 뚫을 수 있는 칸도 (fixDoor 가 고를 때 — 뚫은 뒤 다시 골라도 같은 칸) */
+    for(let dx=-2;dx<=2;dx++) for(let dz=-2;dz<=2;dz++){ const x=x0+dx, z=z0+dz; if(!free(x,z)) continue; const rx=x+.5-D[0], rz=z+.5-D[1], d=Math.hypot(rx,rz); if(d<bd && rx*f[0]+rz*f[1]>=-.25){ bd=d; best=[x,z]; } }
+    return best || [x0,z0]; }
+  /* 모든 문 — {k, kind, c:나오는 칸, D:문 앞 점(월드), f:바깥쪽 단위 벡터} · 시험(door753)이 원래 자료에서 따로 모은 목록과 수를 맞춰 봄 */
+  function doors(){ if(DOORS) return DOORS; const out=[], F=Math.floor, add=(k,kind,c,D,f,ex)=>{ if(c) out.push({k, kind, c, D, f:f||[0,0], ex:!!ex}); };
+    lots.filter(L=>L.owner).forEach(L=>{ const c=L.door||doorCellOf(L); add("lot_"+L.id, "lot", c, [c[0]+.5, c[1]+.5], [Math.sin(L.face), Math.cos(L.face)]); });
+    if(SPOT.door && myHouse) add("home", "home", SPOT.door, [SPOT.door[0]+.5, SPOT.door[1]+.5], [Math.sin(myHouse.face), Math.cos(myHouse.face)]);
+    (SPOT.shops||[]).forEach(S=>{ const f=S.at ? unit(S.door[0]-S.at[0], S.door[1]-S.at[1]) : [0,0]; let c=null; try{ if(window.SHOPIN && SHOPIN.has(S.k) && SHOPIN.doorAt) c=SHOPIN.doorAt(S); }catch(e){} add("shop_"+S.k, "shop", c||exitCell(S.door, f), S.door, f, !c); });
+    try{ if(window.TFAC) Object.keys(TFAC.SP).forEach(k=>{ const S=TFAC.SP[k]; if(!S || !S.door) return; const f=S.at ? unit(S.door[0]-S.at[0], S.door[1]-S.at[1]) : [0,0]; add("fac_"+k, "fac", exitCell(S.door, f), S.door, f, 1); }); }catch(e){}
+    try{ if(window.VIL) VIL.NPC.forEach(n=>{ if(!n.door) return; const D=[n.door[0]+OX, n.door[1]+OZ], f=n.at ? unit(n.door[0]-n.at[0], n.door[1]-n.at[1]) : [0,0]; add("npc_"+n.id, "npc", exitCell(D, f), D, f, 1); }); }catch(e){}
+    try{ if(window.MG) Object.keys(MG.DOOR).forEach(k=>{ const D=MG.DOOR[k], f=mgF(k)||[0,0]; add("mg_"+k, "mg", exitCell(D, f), D, f, 1); }); }catch(e){}
+    ["farm","market","mine","tower"].forEach(k=>{ const s=SPOT[k]; if(!s) return; const c=backAt(k); if(c) add("back_"+k, "back", c, [c[0]+.5, c[1]+.5], unit(c[0]+.5-s[0], c[1]+.5-s[2])); });
+    (SPOT.fields||[]).forEach(fd=>{ if(!fd.door) return; const D=[fd.door[0]+.5, fd.door[1]+.5]; add("field_"+fd.id, "field", fd.door, D, fd.c ? unit(D[0]-fd.c[0], D[1]-fd.c[1]) : [0,0]); });
+    return (DOORS=out); }
+  /* 뚫어도 되는 칸 = 땅(또는 다리) · 집 땅 아님 · 시내 블록 아님 · 큰 것 둘레 아님 → 걸린 작은 것들 [반지름, x, z] 목록, 안 되면 null */
+  function carvable(x,z){ if(x<0||z<0||x>=N||z>=N) return null; const cx=x+.5, cz=z+.5, lx=cx-OX, lz=cz-OZ;
+    if(!((ISL.some(I=>inIsle(I,lx,lz,.45)) && !water(lx,lz)) || onBridge(cx,cz))) return null;
+    if(lots.some(L=>L.owner && Math.abs(lx-L.x)<.95 && Math.abs(lz-L.z)<.95)) return null;
+    if(rects.some(r=>cx>r[0] && cx<r[2] && cz>r[1] && cz<r[3])) return null;
+    const by=[]; for(const [a,b,r,nc] of cols){ if(Math.hypot(cx-a,cz-b)<r){ if(r>BIGR || nc) return null; by.push([+r.toFixed(2), +a.toFixed(2), +b.toFixed(2)]); } } return by; }
+  const BIGR=.55;   /* 이보다 큰 것(건물 · 분수 · 목표판 0.9 · 보물 상자 0.7 · 꽃밭 …)은 안 뚫음 — 나무 0.5 · 덤불·바위 0.45 · 상자 0.3 · 가로등 0.2 만 */
+  function fixDoor(d){ const key=([x,z])=>x*N+z, ok=c=>goodCell(c[0],c[1]), nf=!(d.f[0]||d.f[1]);
+    /* 문 앞 둘레 = 나오는 칸 둘레 8칸 중 건물 쪽(문 안쪽 ±107° 밖)만 뺀 5칸 — 여기에 작은 것(나무·덤불·바위·가로등)이 있으면 조이스틱을 옆으로 밀 때 걸림 */
+    const small=c=>N8.filter(([a,b])=>nf || (a*d.f[0]+b*d.f[1])/Math.hypot(a,b)>-.3).map(([a,b])=>[c[0]+a, c[1]+b]).filter(([x,z])=>blocked(x,z) && carvable(x,z));
+    let c=d.c; if(ok(c) && !small(c).length) return false;
+    if(blocked(c[0],c[1]) && d.ex) c=exitCell(d.D, d.f, true);   /* 나오는 칸을 문 점에서 고르는 문(시설·버섯 집·오락실·가게 일부) = 뚫을 수 있는 칸까지 넣어 다시 고름 */
+    if(blocked(c[0],c[1]) && !carvable(c[0],c[1])){ c=null; for(let s=0;s<=2.6 && !c;s+=.25){ const q=[Math.floor(d.D[0]+d.f[0]*s), Math.floor(d.D[1]+d.f[1]*s)]; if(!blocked(q[0],q[1]) || carvable(q[0],q[1])) c=q; } if(!c) return false; }   /* 문 점이 큰 것 안 → 바깥쪽 첫 칸부터 */
+    const why=[], open=(x,z)=>{ if(W[x*N+z]) return; const by=carvable(x,z)||[]; W[x*N+z]=1; (G.userData.carved=G.userData.carved||[]).push([x,z]); why.push([x,z,by]); };
+    /* 0-1 길찾기: 걸을 수 있는 칸 0 · 뚫을 칸 1 → 광장까지 가는 칸(RCH)에 닿는 가장 적게 뚫는 길 (문에서 10칸 안) */
+    if(!RCH[key(c)]){ const dist=new Map(), prev=new Map(), Q=[key(c)], k0=key(c); dist.set(k0, blocked(c[0],c[1])?1:0); let hit=-1;
+      for(let h=0; h<Q.length && Q.length<6000; h++){ const v=Q[h], x=Math.floor(v/N), z=v%N, dv=dist.get(v); if(RCH[v]){ if(hit<0 || dv<dist.get(hit)) hit=v; continue; } if(hit>=0 && dv>=dist.get(hit)) continue;
+        for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+a, nz=z+b; if(Math.abs(nx-c[0])>10 || Math.abs(nz-c[1])>10) continue; const w=blocked(nx,nz) ? (carvable(nx,nz) ? 1 : -1) : 0; if(w<0) continue; const k=nx*N+nz, nd=dv+w; if(dist.has(k) && dist.get(k)<=nd) continue; dist.set(k,nd); prev.set(k,v); if(w===0) Q.splice(h+1,0,k); else Q.push(k); } }
+      if(hit<0) return false;
+      for(let v=hit; v!=null; v=prev.get(v)){ const x=Math.floor(v/N), z=v%N; if(blocked(x,z)) open(x,z); if(v===k0) break; } }
+    /* 문 앞 둘레의 작은 것 치움 (문을 나서자마자 · 옆으로 밀어도 안 부딪히게) → 둘레 트인 칸 ≥3 이 모자라면 바깥쪽부터 더 */
+    small(c).forEach(([x,z])=>open(x,z));
+    if(openN(c[0],c[1])<3){ const L=N8.map(([a,b])=>[c[0]+a, c[1]+b, a*d.f[0]+b*d.f[1]]).filter(([x,z])=>blocked(x,z) && carvable(x,z)).sort((p,q)=>q[2]-p[2]); for(const [x,z] of L){ if(openN(c[0],c[1])>=3) break; open(x,z); } }
+    if(why.length){ const P=plazaCell(); RCH=reachFrom(P[0],P[1]); (G.userData.carveWhy=G.userData.carveWhy||[]).push({k:d.k, cells:why}); }
+    return why.length>0; }
+  /* 🧲 문 자석 (정할 것 ⑱) — 문 앞 점 1.3m 안 · 문 바깥쪽 앞 · 미는 방향이 문 안쪽 ±50° → 옆으로 민 몫을 줄이고 문 가운데 줄로 살짝 당김 (빠르기는 그대로 · 방향만) */
+  const MAG={off:false, r:1.3, cos:Math.cos(50*Math.PI/180), damp:.6, pull:1.6};
+  function magnet(px, pz, ux, uz){ if(MAG.off) return null; const L=doors(); let d=null, bd=MAG.r;
+    for(const q of L){ if(q.kind==="back" || !(q.f[0]||q.f[1])) continue;   /* 돌아오는 자리(타워·광산…)는 문이 아님 */ const dd=Math.hypot(px-q.D[0], pz-q.D[1]); if(dd<bd){ bd=dd; d=q; } }
+    if(!d) return null; const fx=d.f[0], fz=d.f[1], a=-(ux*fx+uz*fz); if(a<MAG.cos) return null;
+    const rx=px-d.D[0], rz=pz-d.D[1], al=rx*fx+rz*fz; if(al<-.3) return null;   /* 문보다 안쪽(건물 옆)이면 안 당김 */
+    const qx=fz, qz=-fx, e=rx*qx+rz*qz, ul=ux*qx+uz*qz, w=Math.min(1, (MAG.r-bd)/.4);   /* 1.3m 끝에서는 살살 (0.4m 동안 세짐) */
+    const lat=ul*(1-MAG.damp*w)-e*MAG.pull*w, ox=-fx*a+qx*lat, oz=-fz*a+qz*lat, l=Math.hypot(ox,oz)||1; return [ox/l, oz/l]; }
   /* ── 장소 ── */
   const PLC={key:"isle", N, g:G, h:3, name:"🏝 우리 마을", blocked, start:[OX-3,OZ-2], pitch:.55, follow:true, sky:0xa6dcf5};
   function doorCell(){ return SPOT.door || [OX-3,OZ-2]; }   /* 집이 없으면 = 광장 게시판 옆 (튜토리얼 시작) */
@@ -1004,12 +1078,15 @@ const ISLE=(()=>{
     if(!(KK.R.isle && KK.R.city && KK.R.nature && (!MAP.city || KK.R[MAP.city.pack]))) toast("🏝 우리 마을로 가는 중…", 1500); ready().then(run); return true; }
   /* 마당·시장·광산·타워에서 돌아오기 — 그곳으로 가는 다리·건물 앞에 */
   function back(from){ if(!nameOk()){ gate(); return; } const near={farm:"farm", market:"market", mine:"mine", tower:"tower"}[from]||"market";
-    const run=async ()=>{ if(!G.userData.built){ await loadLots(); } build(); const s=SPOT[near]; let at=s ? [Math.floor(s[0]), Math.floor(s[2])] : [OX,OZ+3];
-      if(MAP.fields && from==='farm' && SPOT.door) at=SPOT.door.slice();   /* (v608) 새 섬: 마당 = 내 집 뒤 → 나오면 내 집 문 앞 (텃밭 섬이 아님) */ if(blocked(at[0],at[1])){ const L=[]; for(let r=1;r<8 && !L.length;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(!blocked(at[0]+dx,at[1]+dz)) L.push([at[0]+dx,at[1]+dz]); L.sort((a,b)=>Math.hypot(a[0]-OX,a[1]-OZ)-Math.hypot(b[0]-OX,b[1]-OZ)); if(L.length) at=L[0]; }
-      go("isle", at); };
+    const run=async ()=>{ if(!G.userData.built){ await loadLots(); } build(); go("isle", backAt(from)); };
     if(KK.R.isle && KK.R.city && KK.R.nature && (!MAP.city || KK.R[MAP.city.pack])) run(); else ready().then(run); }
+  /* 돌아오는 칸 — (v753 P3-2 ③ 문 봇) 막힌 칸이면 가까운 둘레부터 「나오기 좋은 칸」(안 막힘 · 둘레 트인 칸 ≥3 · 광장까지 감) 중 광장 쪽 · 없으면 예전처럼 안 막힌 칸 */
+  function backAt(from){ const near={farm:"farm", market:"market", mine:"mine", tower:"tower"}[from]||"market"; const s=SPOT[near]; let at=s ? [Math.floor(s[0]), Math.floor(s[2])] : [OX,OZ+3];
+    if(MAP.fields && from==='farm' && SPOT.door) at=SPOT.door.slice();   /* (v608) 새 섬: 마당 = 내 집 뒤 → 나오면 내 집 문 앞 (텃밭 섬이 아님) */
+    const pick=f=>{ const L=[]; for(let r=1;r<8 && !L.length;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(f(at[0]+dx,at[1]+dz)) L.push([at[0]+dx,at[1]+dz]); L.sort((a,b)=>Math.hypot(a[0]-OX,a[1]-OZ)-Math.hypot(b[0]-OX,b[1]-OZ)); return L[0]||null; };
+    if(!goodCell(at[0],at[1])) at=pick(goodCell) || (blocked(at[0],at[1]) ? pick((x,z)=>!blocked(x,z)) : null) || at; return at; }
   /* ── 조이스틱 · 점프 ── */
-  const J={on:false, x:0, y:0, id:null, home:null, key:{}, vy:0, y0:0, air:false, ax:0, ay:0, run:false};
+  const J={on:false, x:0, y:0, id:null, home:null, key:{}, vy:0, y0:0, air:false, ax:0, ay:0, run:false, rot:0};
   /* (v753 P3-2) ⌨ 키는 e.code 로 읽음 — 한글 입력 상태(e.key 'ㅈ')에서도 WASD · 글 칸에 쓰는 중이거나 창이 떠 있으면 건너뜀(글 칸에선 스페이스도 안 막음) */
   const KEYC={KeyW:"w", KeyA:"a", KeyS:"s", KeyD:"d", ArrowUp:"arrowup", ArrowDown:"arrowdown", ArrowLeft:"arrowleft", ArrowRight:"arrowright"};
   const keyOf=e=>{ if(e.code) return KEYC[e.code]||null; const k=String(e.key||"").toLowerCase(); return /^([wasd]|arrow(up|down|left|right))$/.test(k) ? k : null; };   /* code 가 빈 옛 키보드만 key 로 */
@@ -1080,8 +1157,10 @@ const ISLE=(()=>{
     const busy=F.st!=="idle" || trip.busy || sheetOpen() || !!dlg || (window.IPLAY && IPLAY.frozen());
     const m=Math.hypot(jx,jy);
     if(m>.12 && !busy){ hero.path=[]; hero.then=null; if(hero.slide && !hero.slide.then) hero.slide=null; const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), mx=rx*jx+fx*(-jy), mz=rz*jx+fz*(-jy), L=Math.hypot(mx,mz)||1, v=SPD*(window.TFAC?TFAC.spd():1)*(m>.7 ? 1 : .6), okc=(x,z)=>!blocked(Math.floor(x),Math.floor(z));
-      for(let t=rd; t>1e-6; t-=.05){ const sp=v*Math.min(.05,t), nx=p.x+mx/L*sp, nz=p.z+mz/L*sp;
-        if(okc(nx,nz)){ p.x=nx; p.z=nz; } else if(okc(nx,p.z)){ p.x=nx; } else if(okc(p.x,nz)){ p.z=nz; } }
+      for(let t=rd; t>1e-6; t-=.05){ const sp=v*Math.min(.05,t), mg=magnet(p.x, p.z, mx/L, mz/L), ux=mg ? mg[0] : mx/L, uz=mg ? mg[1] : mz/L, nx=p.x+ux*sp, nz=p.z+uz*sp;   /* (v753 P3-2 ③) 🧲 문 근처면 문 가운데 줄로 */
+        if(okc(nx,nz)){ p.x=nx; p.z=nz; } else if(okc(nx,p.z)){ p.x=nx; } else if(okc(p.x,nz)){ p.z=nz; }
+        else { const c=Math.SQRT1_2, R=[[ux*c-uz*c, ux*c+uz*c], [ux*c+uz*c, -ux*c+uz*c]]; if(J.rot<0) R.reverse();   /* 모서리에서 두 축이 다 막힘 → ±45° 돌린 방향 (지난번에 된 쪽 먼저 — 왔다 갔다 안 하게) */
+          for(let i=0;i<2;i++){ const qx=p.x+R[i][0]*sp, qz=p.z+R[i][1]*sp; if(okc(qx,qz)){ p.x=qx; p.z=qz; J.rot=(i===0)===(J.rot>=0) ? 1 : -1; break; } } } }
       hero.face=Math.atan2(mx,mz); hero.cx=Math.floor(p.x); hero.cz=Math.floor(p.z); hero.moving=true; hero.joy=true; anim=true;
       /* (v528) 타워처럼 — 앞으로 밀면 카메라가 천천히 등 뒤로 (손으로 돌린 뒤 1.5초는 그대로) */
       if(performance.now()-(CAM.dragAt||0)>1500){ const want=hero.face+Math.PI, d=((want-yaw)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI, k=Math.min(1, rd*1.8*Math.max(0, -jy-.3)); if(k>0){ yaw+=d*k; yawTo=yaw; } } }
@@ -1329,6 +1408,6 @@ const ISLE=(()=>{
 #ijump b{font-size:30px;line-height:1} #ijump span{font-size:15px}
 #ijump:active{transform:translateY(3px);box-shadow:inset 0 -5px 0 rgba(200,110,10,.45),0 2px 0 #3b2433}
 body.isleOn #bEmo{bottom:calc(220px + env(safe-area-inset-bottom))}`; document.head.appendChild(st); }
-  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}};
+  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}, doors, backAt, exitCell, goodCell, openN, MAG, magnet, COLS:()=>cols};
 })();
 window.ISLE=ISLE; PL.isle=ISLE.PLC; LBL_DEF.isle=ISLE.labels; LBL_NEAR.isle=1;
