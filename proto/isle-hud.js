@@ -99,6 +99,8 @@ body.isleOn #ipBan{top:calc(110px + env(safe-area-inset-top))} body.isleOn #emoB
   #ihQ{transform:scale(1.32);transform-origin:left top;top:calc(86px + env(safe-area-inset-top))}
   #ihChat{transform:scale(1.25);transform-origin:left bottom}
   #ihAct{transform:scale(1.3);transform-origin:right bottom;right:calc(150px + env(safe-area-inset-right))}
+  body.isleOn #ijoy{width:152px;height:152px;left:calc(104px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom))}   /* (v753 P3-2 ② 시안 P3-joy) 패드 받침 128 → 152 · 커진 받침이 💬 와 안 겹치게 제자리를 오른쪽으로 */
+  body.isleOn #coach{bottom:calc(236px + env(safe-area-inset-bottom))}   /* (v753) Mia 말풍선이 커진 받침을 안 가리게 그 위로 */
   body.isleOn #tls .tl{font-size:18px} #ihM .ph{width:min(470px,86vw);padding:16px 20px 20px} #ihM .ph .bx button i{font-size:40px} #ihM .ph .bx button{font-size:15px} #ihM .nw b{font-size:17px} #ihM .nw small{font-size:14px} #ihM .pt{font-size:16px}
 }
 /* 할 수 있는 일 = 초록 말풍선 · 멀리 = 작은 흐린 아이콘 */

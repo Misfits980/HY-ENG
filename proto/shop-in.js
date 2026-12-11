@@ -266,8 +266,10 @@ const SHOPIN=(()=>{
     if(hero.cx===SPOTC[0] && hero.cz===SPOTC[1] && !hero.moving) openSheet(); else walkTo(SPOTC[0], SPOTC[1], openSheet); }
   function exit(){ if(!cur || !is() || trip.busy) return; cur.auto=false; try{ closeAv(); }catch(e){} try{ SHEETS.forEach(id=>{ const el=$(id); if(el) el.classList.remove("on"); }); }catch(e){}
     leaveBy(DOOR, [-.3,N-.5], out, door); }
-  function doorAt(S){ const B=ISLE.blocked; let at=[Math.floor(S.door[0]), Math.floor(S.door[1])];
-    if(B(at[0],at[1])){ let best=null, bd=1e9; for(let r=1;r<6 && !best;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){ const x=at[0]+dx, z=at[1]+dz; if(B(x,z)) continue; const d=dx*dx+dz*dz; if(d<bd){ bd=d; best=[x,z]; } } if(best) at=best; } return at; }
+  /* (v753 P3-2 ③ 문 봇) 나오는 칸 = 문 칸이 「나오기 좋은 칸」(안 막힘 · 둘레 트인 칸 ≥3 · 광장까지 감)이 아니면 가까운 좋은 칸 · 좋은 칸이 없으면 예전처럼 안 막힌 칸 */
+  function doorAt(S){ const B=ISLE.blocked, good=ISLE.goodCell || ((x,z)=>!B(x,z)); let at=[Math.floor(S.door[0]), Math.floor(S.door[1])];
+    const near=f=>{ let best=null, bd=1e9; for(let r=1;r<6 && !best;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){ const x=at[0]+dx, z=at[1]+dz; if(!f(x,z)) continue; const d=dx*dx+dz*dz; if(d<bd){ bd=d; best=[x,z]; } } return best; };
+    if(!good(at[0],at[1])){ const best=near(good) || (B(at[0],at[1]) ? near((x,z)=>!B(x,z)) : null); if(best) at=best; } return at; }
   function out(){ const S=cur && cur.S; if(!S){ try{ ISLE.back("market"); }catch(e){} return; } const at=doorAt(S);
     let nx=S.p[0]-S.door[0], nz=S.p[2]-S.door[1]; const L=Math.hypot(nx,nz)||1; nx/=L; nz/=L; const y0=cur.yaw0;
     go("isle", at, ()=>{ cleanup(); yaw=yawTo=y0; }, {from:[at[0]+.5+nx*.9, at[1]+.5+nz*.9]}); }
@@ -308,6 +310,6 @@ const SHOPIN=(()=>{
     if(a) dirty=true; }
 
   try{ LBL_DEF.shop=labels; }catch(e){}
-  return {G, N, TH, has, is, enter, exit, tap, labels, goCounter, cur:()=>cur && cur.S.k, words:()=>words, keeper:()=>keeper, deco:()=>deco, occ, DOOR, SPOTC};
+  return {G, N, TH, has, is, enter, exit, tap, labels, goCounter, cur:()=>cur && cur.S.k, words:()=>words, keeper:()=>keeper, deco:()=>deco, occ, DOOR, SPOTC, doorAt};
 })();
 window.SHOPIN=SHOPIN;
