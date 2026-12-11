@@ -776,15 +776,16 @@ var Admin = (function(){
       rngRow='<div class="adCls adRng"><b>책</b><select id="adNowSet" aria-label="수업 단어 책">'+sets.map(st=>'<option value="'+st+'">'+esc(Study.label(st))+'</option>').join('')+'</select>'
         +'<details class="adRngD" open><summary id="adNowRngTx">Stage</summary><select id="adNowFrom" hidden></select><select id="adNowTo" hidden></select></details></div>'; }
     h+='<div class="full a3Sc"><button class="a3ScT" data-ad="scOpen"><small>📚 오늘 단어 · 네 놀이 모두 같이</small><b class="a2ScSum" id="a2ScSum">…</b></button><button class="a3ScB" data-ad="scOpen">바꾸기</button></div>';
+    h+='<div class="full a3RgW" id="a3Rg">'+rngHtml()+'</div>';   /* (v753 P1-E) ⭐ 저장한 범위 칩 (/hy/roster/rng · 8개까지) */
     h+='<div class="a3Sh'+(scOpen?' on':'')+'" id="a3Sh"><div class="a3ShBg" data-ad="scClose"></div><div class="a3ShIn" role="dialog" aria-label="오늘 단어 고르기"><div class="a3ShH"><div><b>📚 오늘 단어 고르기</b><small>네 놀이 모두 이 단어로 · 레이드는 이 책으로</small></div><button class="a3X" data-ad="scClose" aria-label="닫기">✕</button></div>'
       +'<div class="a3ShB">'+clsRow+rngRow+'<p class="a3Wd" id="a3Wd"></p></div><div class="a3ShF"><button class="play" data-ad="scClose">✔ 이 단어로 정하기</button></div></div></div>';
     h+='<div class="full a3G">'+T4.map(([k,go,nm,big])=>'<div class="a3T a3T_'+k+(big?' big':'')+'" data-k="'+k+'" data-go="'+go+'">'+(k==="rd" && recents().length ? '<span class="a3Last">⭐ 지난번 그대로</span>' : '')
       +'<span class="a3Nm"><b>'+nm+'</b><small id="adSum_'+k+'">…</small></span><button class="a3Go" data-ad="'+go+'" aria-label="'+nm+' 바로 시작">▶</button><button class="a3Ed" data-ad="nowEdit" data-k="'+k+'" aria-label="'+nm+' 설정 바꾸기">⚙</button></div>').join('')+'</div>';
+    h+='<div class="full" id="adFav">'+favHtml()+'</div>';   /* (v753 P1-E) 🔁 최근 수업 다시 · ⭐ 즐겨찾기 = 놀이 그림 바로 밑 한 줄 */
     h+='<p class="full a3Note"><i>📺</i><span>누르면 <b>이 기기 화면이 바로 아이들 화면(대기실)</b>이 돼요 — 관리 창·아이 기록은 안 보여요 · 그림을 꾹(⚙) = 이번만 설정 바꾸기</span></p>';
     const nmOf=k=>(T4.find(x=>x[0]===k)||[])[2]||"";
     h+='<div class="a3Sh a3EdSh'+(nowOpen?' on':'')+'" id="a3Ed"><div class="a3ShBg" data-ad="nowEdit" data-k="'+nowOpen+'"></div><div class="a3ShIn" role="dialog" aria-label="설정 바꾸기"><div class="a3ShH"><div><b>'+(nowOpen?nmOf(nowOpen)+' · 이번엔 이렇게':'설정')+'</b><small>시간 · 방식만 바꾸면 돼요 · 여기서 바꾼 것은 다음에도 그대로</small></div><button class="a3X" data-ad="nowEdit" data-k="'+nowOpen+'" aria-label="닫기">✕</button></div>'
       +'<div class="a3ShB"><div class="adForms'+(nowOpen?' on':'')+'" id="adForms" data-open="'+nowOpen+'">'+raid("play")+'</div></div></div></div>';
-    h+='<div class="full" id="adFav">'+favHtml()+'</div>';
     { const on=BoardKid.padOn(); h+='<button class="full adBdPad'+(on?' on':'')+'" data-ad="bdPad"><span>🪑</span><b>아이들 「한 패드로 같이」 '+(on?'<i class="on">켜짐</i>':'<i>꺼짐</i>')+'</b><small>'+(on?'아이 패드 🎮 수업 게임 창에 「🪑 한 패드로 같이」가 보여요 · 누르면 끔':'누르면 켜요 — 아이들이 패드 하나에 둘러앉아 보드게임')+'</small></button>'; }   /* (v448) 사용자: "한 패드 둘러앉기는 관리자 모드에서 온오프" */
     /* (v474) 바로가기 줄(시험·숙제·공지·보석·보스)은 위 탭과 겹쳐서 뺌 · 📅 오늘 한 아이는 👥 아이들로 */
     /* (v736) 「오늘 할 일 n개」 줄은 뺌 — 🏠 오늘 탭 숫자로 (수업 탭 맨 위가 늘 같은 자리) */
@@ -801,9 +802,32 @@ var Admin = (function(){
   const favs=()=>{ const F=(HyBoss.R||{}).fav||{}; return Object.keys(F).filter(id=>F[id] && F[id].k && F[id].o).map(id=>Object.assign({id}, F[id])).sort((a,b)=>(a.at||0)-(b.at||0)); };
   function favHtml(){ const F=favs(), fo=F.map(x=>JSON.stringify(x.o)), R=recents().filter(x=>fo.indexOf(JSON.stringify(x.o))<0).slice(0,3);
     if(!F.length && !R.length) return '';
-    const chip=(x,fav)=>'<span class="adFavC'+(fav?' fav':'')+'"><button data-ad="favGo" data-'+(fav?'id="'+esc(x.id)+'"':'i="'+R.indexOf(x)+'"')+'><b>'+esc(x.nm)+'</b><small>'+(fav?'⭐ 즐겨찾기':'🕘 '+ago(x.at))+' · ▶ 바로 시작</small></button>'
+    /* (v753 P1-E) 시안 P1-3: 「🔁 최근 수업 다시 · 누르면 그 설정 그대로 바로 방」 — 한 장 = 이름 · 언제 · ▶ (휴대폰 한 줄에 하나 · 넓으면 3칸) */
+    const chip=(x,fav)=>'<span class="adFavC'+(fav?' fav':'')+'"><button data-ad="favGo" data-'+(fav?'id="'+esc(x.id)+'"':'i="'+R.indexOf(x)+'"')+' aria-label="'+esc(x.nm)+' 바로 시작"><b>'+esc(x.nm)+'</b><small>'+(fav?'⭐ 즐겨찾기':agoR(x.at))+'</small><i class="a3Play">▶</i></button>'
       +(fav && favEdit ? '<button class="adFavX" data-ad="favDel" data-id="'+esc(x.id)+'" aria-label="빼기">✕</button>' : !fav ? '<button class="adFavX star" data-ad="favStar" data-i="'+R.indexOf(x)+'" aria-label="즐겨찾기" title="즐겨찾기로">⭐</button>' : '')+'</span>';
-    return '<div class="adFav"><div class="adFavL">'+F.map(x=>chip(x,true)).join('')+R.map(x=>chip(x,false)).join('')+'</div>'+(F.length ? '<button class="mini adFavE" data-ad="favEdit">'+(favEdit?'✔ 다 했어요':'✏️ 정리')+'</button>' : '')+'</div>'; }
+    return '<div class="adFav a3Re"><div class="a3ReH"><b>🔁 최근 수업 다시</b><small>누르면 그 설정 그대로 바로 방</small>'+(F.length ? '<button class="mini adFavE" data-ad="favEdit">'+(favEdit?'✔ 다 했어요':'✏️ 정리')+'</button>' : '')+'</div><div class="adFavL">'+F.map(x=>chip(x,true)).join('')+R.map(x=>chip(x,false)).join('')+'</div></div>'; }
+  /* (v753 P1-E) 「어제 · 3일 전 · 지난주」 (이 기기 날짜로) */
+  const agoR=t=>{ const m=Math.round((Date.now()-(t||0))/60000); if(m<60) return m<1 ? '방금' : m+'분 전';
+    const a=new Date(), b=new Date(t||0), dd=Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate())-new Date(b.getFullYear(), b.getMonth(), b.getDate()))/864e5);
+    return dd<=0 ? Math.round(m/60)+'시간 전' : dd===1 ? '어제' : dd<7 ? dd+'일 전' : dd<14 ? '지난주' : Math.floor(dd/7)+'주 전'; };
+  /* ── (v753 P1-E) ⭐ 저장한 범위 — /hy/roster/rng/<id> {nm, set, f, t, at} · 8개까지(아이 기기도 명단을 읽으니 작게) · 누르면 오늘 단어(adNowSet/From/To)가 그것으로 · 꾹 = 빼기(↩️ 되돌리기) ── */
+  const RNG_MAX=8;
+  const rngs=()=>{ const R=(HyBoss.R||{}).rng||{}; return Object.keys(R).filter(id=>R[id] && R[id].set).map(id=>Object.assign({id}, R[id])).sort((a,b)=>(a.at||0)-(b.at||0) || (a.id<b.id ? -1 : a.id>b.id ? 1 : 0)).slice(0, RNG_MAX); };
+  function rngNow(){ const s=$("adNowSet"), f=$("adNowFrom"), t=$("adNowTo"); if(!s || !f || !t || !s.value) return null; const a=+f.value||0; return {set:s.value, f:a, t:Math.max(a, +t.value||0)}; }
+  function rngHtml(){ const L=rngs(), c=rngNow();
+    return '<p class="a3RgH">⭐ 저장한 범위 · 누르면 오늘 단어가 바로 이것으로</p><div class="a3Rg">'+L.map(x=>{ const on=!!c && c.set===x.set && c.f===(x.f|0) && c.t===(x.t|0);
+        return '<button class="a3RgC'+(on?' on':'')+'" data-ad="rngGo" data-id="'+esc(x.id)+'" title="누르면 오늘 단어 · 꾹 누르면 빼기">⭐ '+esc(x.nm||x.set)+'</button>'; }).join('')
+      +(L.length<RNG_MAX ? '<button class="a3RgC add" data-ad="rngSave">＋ 지금 범위 저장</button>' : '<small class="a3RgF">8개 다 찼어요 · 칩을 꾹 = 빼기</small>')+'</div>'; }
+  function paintRng(){ const el=$("a3Rg"); if(!el) return; const h=rngHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } rngBind(el); }
+  /* 꾹(0.55초) = 빼기 — 놀이 그림 꾹(bindTiles)과 같은 방식 · 꾹 뒤에 오는 click 은 삼킴 */
+  function rngBind(W){ if(!W || W._b) return; W._b=1; let tm=0, held=false, x0=0, y0=0, cur=null;
+    const clr=()=>{ clearTimeout(tm); tm=0; if(cur) cur.classList.remove("press"); cur=null; };
+    W.addEventListener("pointerdown", e=>{ held=false; const b=e.target.closest && e.target.closest('[data-ad="rngGo"]'); if(!b) return; clr(); cur=b; x0=e.clientX; y0=e.clientY; b.classList.add("press");
+      tm=setTimeout(()=>{ tm=0; held=true; if(cur) cur.classList.remove("press"); try{ navigator.vibrate && navigator.vibrate(25); }catch(er){} act("rngDel", b); cur=null; }, 550); });
+    W.addEventListener("pointermove", e=>{ if(tm && Math.hypot(e.clientX-x0, e.clientY-y0)>10) clr(); });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>W.addEventListener(ev, clr));
+    W.addEventListener("contextmenu", e=>{ if(e.target.closest && e.target.closest('[data-ad="rngGo"]')) e.preventDefault(); });
+    W.addEventListener("click", e=>{ if(held){ held=false; e.stopPropagation(); e.preventDefault(); } }, true); }
   const ago=t=>{ const m=Math.round((Date.now()-(t||0))/60000); return m<60 ? (m<1?'방금':m+'분 전') : m<1440 ? Math.round(m/60)+'시간 전' : Math.round(m/1440)+'일 전'; };
 
   /* ── (v395) 방 설정 만들기 · 시작 (▶ 바로 시작 · ⭐ · 🕘 이 같이 씀) ── */
@@ -835,33 +859,57 @@ var Admin = (function(){
   function rmSync(on){ const want = on ? LiveRoom.list().slice(0,4).map(x=>x.r+":"+x.k) : [];
     Object.keys(rmH).forEach(id=>{ if(want.indexOf(id)<0){ try{ rmH[id].close(); }catch(e){} delete rmH[id]; delete rmD[id]; } });
     want.forEach(id=>{ if(rmH[id]) return; const [r,k]=id.split(":"); rmH[id]=FB.listen((k==="raid"?"/raids/":"/battle/")+r, v=>{ rmD[id]={v:v||null, at:Date.now()}; paintRemote(); }); });
-    clearInterval(rmSync._t); if(want.length) rmSync._t=setInterval(()=>{ if(!ok || tab!=="now" || !$("shAdmin").classList.contains("on")){ clearInterval(rmSync._t); rmSync(false); return; } paintRemote(); }, 1000); }
+    clearInterval(rmSync._t); rmSync._t=0; if(want.length) rmSync._t=setInterval(()=>{ if(!ok || (tab!=="now" && !rmBand()) || !$("shAdmin").classList.contains("on")){ clearInterval(rmSync._t); rmSync._t=0; rmSync(false); return; } paintRemote(); if(rmBand()) try{ HyNowT.band(); }catch(e){} }, 1000); }   /* (v753 P1-E) 🟢 띠 「⚔️ 수업 중 2:14」 는 모든 탭이라 탭을 옮겨도 들음 */
   const mmss=ms=>{ ms=Math.max(0, ms|0); const s=Math.ceil(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
-  let rmArm="", rmArmAt=0;
-  function rmHtml(){ const L=LiveRoom.list().slice(0,4), tv=TvRoom.get(), T=HyBoss.teams(), K=HyBoss.kids();
+  let rmArm="", rmArmAt=0, rmOpn={}, rmAll={};
+  /* (v753 P1-E) 방 하나의 지금 상태 — ● 진행 중 띠 · 펼친 카드 · 🟢 띠 칩이 같이 씀 (rmD 를 아직 못 받았으면 /hy/roster/live 의 s 만) */
+  function rmSt(x){ const id=x.r+":"+x.k, D=rmD[id], V=D && D.v, raid=x.k==="raid", st=(V&&V.st)||{}, cfg=(V&&V.cfg)||{}, s=st.s||x.s||"wait", now=Date.now();
+    const left = raid ? (st.t0 ? (st.dur||Raid.DUR)+(st.ex|0)-(((s==="pause"?st.pa:now)||now)-st.t0-(st.pt|0)) : 0) : (st.t0 ? (cfg.dur||300)*1000-(now-st.t0) : 0);
+    return {id, D, V, raid, st, cfg, s, left}; }
+  function rmHtml(){ rmHook(); const L=LiveRoom.list().slice(0,4), tv=TvRoom.get(), T=HyBoss.teams(), K=HyBoss.kids();
     let h='';
     if(tv && !L.some(x=>x.r===String(tv.r))) h+='<button class="play adGo adTvBack" data-ad="tvBack">📺 방 '+esc(tv.r)+' 다시 열기 <small>('+(tv.k==="battle"?"교실 배틀":"수업 레이드")+' · 새로고침해도 아이들 점수 그대로)</small></button>';
     if(!L.length) return h;
-    return h+L.map(x=>{ const id=x.r+":"+x.k, D=rmD[id], V=D && D.v, raid=x.k==="raid", st=(V&&V.st)||{}, cfg=(V&&V.cfg)||{}, P=(V&&V.p)||{}, s=st.s||x.s||"wait", now=Date.now();
+    return h+L.map(x=>{ const R=rmSt(x), id=R.id, D=R.D, V=R.V, raid=R.raid, st=R.st, cfg=R.cfg, P=(V&&V.p)||{}, s=R.s, left=R.left, now=Date.now();
       const ic = raid ? "⚔️" : x.run ? "🏃" : "🏫", mine = tv && String(tv.r)===x.r;
       if(D && !V) return '<section class="adCard adRm gone"><h3>'+ic+' 방 '+esc(x.r)+' <small>끝난 방이에요</small></h3><button class="mini" data-ad="rmDrop" data-r="'+esc(x.r)+'">목록에서 지우기</button></section>';
-      const left = raid ? (st.t0 ? (st.dur||Raid.DUR)+(st.ex|0)-(((s==="pause"?st.pa:now)||now)-st.t0-(st.pt|0)) : 0) : (st.t0 ? (cfg.dur||300)*1000-(now-st.t0) : 0);
       const SL={wait:"⏳ 아이들 기다리는 중", count:"3 · 2 · 1", run:"▶ 하는 중", pause:"⏸ 멈춤", end:"🏁 끝"}[s]||s;
       const ps=Object.keys(P).map(k=>({k, n:String((P[k]||{}).n||"?"), v:raid ? ((P[k]||{}).d|0) : ((P[k]||{}).sc|0), on:now-((P[k]||{}).at||0)<60000})).sort((a,b)=>b.v-a.v || a.n.localeCompare(b.n));
       const cls=x.cls||cfg.cls||"all", have={}; ps.forEach(q=>{ have[HyBoss.plainN(q.n).toLowerCase()]=1; });
-      const miss=Object.keys(K).filter(k=>(cls==="all" || K[k].t===cls) && !HyBoss.padN(K[k].n) && !have[HyBoss.plainN(K[k].n).toLowerCase()]).map(k=>HyBoss.plainN(K[k].n)).sort();
+      const inC=Object.keys(K).filter(k=>(cls==="all" || K[k].t===cls) && !HyBoss.padN(K[k].n));
+      const miss=inC.filter(k=>!have[HyBoss.plainN(K[k].n).toLowerCase()]).map(k=>HyBoss.plainN(K[k].n)).sort();
       const B=(c,t,cl)=>'<button class="adRmB'+(cl?' '+cl:'')+(rmArm===id+c?' armed':'')+'" data-ad="rmCmd" data-r="'+esc(x.r)+'" data-k="'+esc(x.k)+'" data-c="'+c+'">'+(rmArm===id+c?'한 번 더 누르면 '+t:t)+'</button>';
       const btns = s==="wait" ? B("start","▶ 시작","go")+(!raid && cfg.tmode==="auto" ? B("shuffle","🔀 팀 섞기") : "")+B("end","⏹ 닫기","warn")
         : s==="count" || s==="run" ? (raid ? B("pause","⏸ 멈춤")+B("plus","➕ 3분")+B("rage", st.rage?"🔥 분노 끄기":"🔥 분노") : "")+B("end","⏹ 끝내기","warn")
         : s==="pause" ? B("pause","▶ 계속","go")+B("plus","➕ 3분")+B("end","⏹ 끝내기","warn")
         : (!raid ? B("again","🔁 한 판 더","go") : "");
-      return '<section class="adCard adRm s_'+s+'"><div class="adRmH"><span class="adRmI">'+ic+'</span><div><b>'+esc(x.lbl||(raid?"수업 레이드":"교실 배틀"))+'</b><small>방 <b>'+esc(x.r)+'</b> · '+esc(clsName(cls))+(mine?' · 📺 이 기기가 TV':'')+'</small></div>'
-        +'<div class="adRmS"><em>'+SL+'</em>'+((s==="run"||s==="pause") && left>0 ? '<b class="adRmT">'+mmss(left)+'</b>' : '')+'</div></div>'
+      /* (v753 P1-E) ● 진행 중 띠 — 한 줄(휴대폰은 세 줄)로 접어 둠 · 누르면 아래에 지금 카드 · 오른쪽 = 지금 가장 쓸 단추 하나(끝내기는 두 번 그대로) */
+      const open=!!rmOpn[id], BL={wait:["기다리는 중","w"], count:["곧 시작","r"], run:["진행 중","r"], pause:["멈춤","w"], end:["끝났어요","e"]}[s]||[s,"w"];
+      const tm=(s==="run"||s==="pause") && left>0 ? mmss(left)+" 남음" : s==="count" ? "3 · 2 · 1" : "";
+      const main = s==="wait" ? B("start","▶ 시작","go rmMain") : s==="count" || s==="run" || s==="pause" ? B("end","■ 끝내기","warn rmMain") : (!raid ? B("again","🔁 한 판 더","go rmMain") : "");
+      const band='<div class="rmBd"><button class="rmBar b_'+BL[1]+'" data-ad="rmOpen" data-id="'+esc(id)+'" aria-expanded="'+open+'"><i class="dot"></i><b class="st">'+BL[0]+'</b> '+(tm?'<b class="tm">'+tm+'</b> ':'')
+        +'<span class="nm">'+ic+' '+(raid?"수업 레이드":x.run?"달리기 레이스":"교실 배틀")+' · 방 '+esc(x.r)+(mine?' · 📺':'')+'</span> <span class="kn">들어온 아이 <b>'+ps.length+'</b> / '+esc(clsName(cls))+' '+inC.length+'</span> <span class="ch" aria-hidden="true">'+(open?'▴':'▾')+'</span></button>'+main+'</div>';
+      if(!open) return '<div class="rmW s_'+s+'">'+band+'</div>';
+      const MK=3, all=!!rmAll[id] || ps.length<=MK+1, sh=all ? ps : ps.slice(0, MK);
+      return '<div class="rmW on s_'+s+'">'+band+'<section class="adCard adRm s_'+s+'"><div class="adRmH"><span class="adRmI">'+ic+'</span><div><b>'+esc(x.lbl||(raid?"수업 레이드":"교실 배틀"))+(!raid && cfg.dur && !/분$/.test(String(x.lbl||"")) ? ' '+Math.round(cfg.dur/60)+'분' : '')+'</b><small>방 <b>'+esc(x.r)+'</b> · '+esc(clsName(cls))+(mine?' · 📺 이 기기가 TV':'')+'</small></div>'
+        +'<div class="adRmS"><em>'+SL+'</em>'+((s==="run"||s==="pause") && left>0 ? '<b class="adRmT">'+mmss(left)+'<small> 남음</small></b>' : '')+'</div></div>'
         +'<div class="adRmBs">'+btns+(mine ? '<button class="adRmB" data-ad="tvBack">📺 TV 화면</button>' : '')+'</div>'
-        +'<div class="adRmK"><small>들어온 아이 <b>'+ps.length+'</b>명'+(ps.length?' · 눌러서 💎 +10':'')+'</small><div class="adKids">'+ps.map(q=>'<button class="adKid rmK'+(q.on?'':' off')+(rmArm==="g:"+q.n?' armed':'')+'" data-ad="rmGem" data-n="'+esc(q.n)+'">'+(rmArm==="g:"+q.n?'💎+10 보낼까요?':esc(q.n)+(q.v?' <i>'+q.v.toLocaleString()+'</i>':''))+'</button>').join('')+'</div>'
-        +(miss.length && s!=="end" ? '<small class="adRmMiss">😴 아직 안 들어옴 '+miss.length+'명: '+miss.slice(0,12).map(esc).join(' · ')+(miss.length>12?' 외 '+(miss.length-12)+'명':'')+'</small>' : '')+'</div></section>'; }).join(''); }
+        +'<div class="adRmK"><small>들어온 아이 <b>'+ps.length+'</b>명'+(ps.length?' · 눌러서 💎 +10':'')+'</small><div class="adKids">'+sh.map(q=>'<button class="adKid rmK'+(q.on?'':' off')+(rmArm==="g:"+q.n?' armed':'')+'" data-ad="rmGem" data-n="'+esc(q.n)+'">'+(rmArm==="g:"+q.n?'💎+10 보낼까요?':esc(q.n)+(q.v?' <i>'+q.v.toLocaleString()+'</i>':''))+'</button>').join('')
+        +(all ? '' : '<button class="adKid rmMore" data-ad="rmAll" data-id="'+esc(id)+'">＋ '+(ps.length-MK)+'명</button>')+'</div>'
+        +(miss.length && s!=="end" ? '<small class="adRmMiss">😴 아직 안 들어옴 '+miss.length+'명: '+miss.slice(0,12).map(esc).join(' · ')+(miss.length>12?' 외 '+(miss.length-12)+'명':'')+'</small>' : '')+'</div></section></div>'; }).join(''); }
+  /* (v753 P1-E) 🟢 지금 접속 띠(P1-C HyNowT · 모든 탭) 오른쪽 칩 「⚔️ 수업 중 · 2:14 남음」(휴대폰 「⚔️ 2:14 남음」) — 열린 방이 없으면 빈 글 */
+  function rmChip(){ const L=LiveRoom.list().slice(0,4); rmWatch(L); if(!L.length) return "";
+    const S=L.map(rmSt), x=S.find(r=>r.s==="run" || r.s==="count") || S.find(r=>r.s==="pause") || S.find(r=>r.s==="wait"); if(!x) return "";
+    const tm=(x.s==="run" || x.s==="pause") && x.left>0 ? mmss(x.left)+" 남음" : "", ic=x.s==="pause" ? "⏸" : "⚔️";
+    const t = tm ? '<span class="lg">&nbsp;수업 '+(x.s==="pause"?"멈춤":"중")+' ·</span>&nbsp;'+tm : '&nbsp;'+({wait:"수업 기다리는 중", count:"수업 3·2·1", run:"수업 중", pause:"수업 멈춤"}[x.s]||"수업 중");   /* .cl 은 inline-flex 라 칸 끝 빈칸이 사라짐 → &nbsp; */
+    return '<span class="cl rmCl" title="⚔️ 수업 탭에서 자세히">'+ic+t+'</span>'; }
+  function rmWatch(L){ if(!ok || !$("shAdmin").classList.contains("on")) return; const want=L.map(x=>x.r+":"+x.k).sort().join(","), have=Object.keys(rmH).sort().join(",");
+    if(want!==have || (want && !rmSync._t)) rmSync(true); }
+  const rmBand=()=>{ try{ return typeof HyNowT!=="undefined" && !!HyNowT && HyNowT.cls===rmChip; }catch(e){ return false; } };
+  function rmHook(){ try{ if(typeof HyNowT!=="undefined" && HyNowT && HyNowT.cls!==rmChip) HyNowT.cls=rmChip; }catch(e){} }
+  rmHook();
   function paintRemote(){ const el=$("adRemote"); if(!el) return; if(rmArm && Date.now()-rmArmAt>5000) rmArm=""; const h=rmHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }
-  function paintFav(){ const el=$("adFav"); if(!el) return; const h=favHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }
+  function paintFav(){ paintRng(); const el=$("adFav"); if(!el) return; const h=favHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }   /* (v753 P1-E) ⭐ 범위 칩도 (명단이 바뀌면 paintRaid → 여기) */
   function checkCard(){ const D=rep && rep.d ? canonRep(rep.d) : null, CK=D ? (D.check||[]).filter(r=>r[0] && r[0]!=="종류" && r[0]!=="✅") : [];
     if(D && !CK.length) return '';
     return card('<span id="adCheck"></span>📌 확인 필요'+(CK.length?' '+CK.length+'건':''), !D ? '<p class="adSmall">'+(ready()?'시트에서 불러오는 중…':'시트 연결이 되면 여기 나와요')+'</p>' : '<div class="adChk2">'+CK.slice(0,8).map(r=>'<div><b>'+esc(r[0])+'</b><span>'+esc(r[1])+(r[2]?' — '+esc(r[2]):'')+'</span></div>').join('')+'</div>'+(CK.length>8?'<p class="adSmall">'+(CK.length-8)+'건 더 — 📊 시트 「확인 필요」</p>':'')); }
@@ -886,7 +934,7 @@ var Admin = (function(){
       put("adBtSet", set); put("adBtFrom", a); put("adBtTo", b);
       put("adRrSet", "stg"); put("adRrBk", set); put("adRrFrom", a); put("adRrTo", b);
       let bk=""; try{ bk=Study.bookOf(set); }catch(e){} put("adRdBook", bk);
-      setTimeout(paintTiles, 0); };
+      setTimeout(paintTiles, 0); setTimeout(paintRng, 0); };   /* (v753 P1-E) 지금 범위와 같은 ⭐ 칩을 노랗게 */
     s.addEventListener("change", ()=>{ fill(); sync(); }); f.addEventListener("change", sync); t.addEventListener("change", sync);
     sync();   /* (v736) 처음 열 때도 한 번 맞춤 — 전: 위 범위 = Grade 5-6 인데 레이드 카드는 Grade 3-4 (따로 기억한 책) */
     try{ StgPick.attach("adNowSet", "adNowFrom", "adNowTo"); }catch(e){} }
@@ -1343,7 +1391,7 @@ var Admin = (function(){
       const mg=$("a2Mgr"); if(mg) mg.addEventListener("toggle", ()=>v2Pref("mgr", mg.open ? 1 : 0)); }
     if(ok && tab==="class"){ const q=$("adTmQ"); if(q) q.addEventListener("input", ()=>{ tmQ=q.value; paintTeam(); }); const kq=$("adKQ"); if(kq) kq.addEventListener("input", ()=>{ kQ=kq.value; paintTeam(); });
       const to=$("adTmTo"); if(to) to.addEventListener("change", ()=>{ tmTo=to.value; }); setTimeout(paintTeam, 0); }   /* (v340) */
-    if(ok && tab==="now"){ setTimeout(paintTiles, 30); bindTiles(); wrapRng(); const F=$("adForms"); if(F) F.addEventListener("change", ()=>setTimeout(paintTiles, 0)); rmSync(true); } else rmSync(false);   // (v395) 📡
+    if(ok && tab==="now"){ setTimeout(paintTiles, 30); bindTiles(); wrapRng(); const F=$("adForms"); if(F) F.addEventListener("change", ()=>setTimeout(paintTiles, 0)); rmSync(true); } else if(!rmBand()) rmSync(false);   // (v395) 📡 · (v753 P1-E) 🟢 띠 칩이 있으면 다른 탭에서도 계속 들음
     try{ if(ok && tab==="work"){ HyExam.wire(()=>{ keepScroll=true; draw(); }); HyHW.wire(); } else HyExam.unlisten(); }   /* (v330) 시험 여러 개 — 시험마다 결과 listen */catch(e){ console.error(e); }
     const bs=$("adBtSet"); if(bs){ const fill=()=>{ const L=Study.lessons(bs.value), o=L.map((x,i)=>'<option value="'+i+'">Stage '+Study.stageNo(bs.value,x.n)+(x.fin?' 🚩':'')+'</option>').join(''); $("adBtFrom").innerHTML=o; $("adBtTo").innerHTML=o; $("adBtTo").value=String(Math.min(L.length-1, 3)); };
       bs.addEventListener("change", fill); fill(); }   // (v304) 교실 배틀 Stage 범위
@@ -1456,6 +1504,7 @@ var Admin = (function(){
       if(u.kind==="te"){ FB.set("/hy/roster/t/"+u.t, u.x); u.ks.forEach(k=>FB.update("/hy/roster/k/"+k, {t:u.t})); }
       else if(u.kind==="ks") FB.set("/hy/roster/k", u.x);   // (v365) 정리·모두 빼기 되돌리기
       else if(u.kind==="fav"){ FB.set("/hy/roster/fav/"+u.id, u.x); setTimeout(paintFav, 300); }
+      else if(u.kind==="rng"){ FB.set("/hy/roster/rng/"+u.id, u.x); setTimeout(paintRng, 300); }   /* (v753 P1-E) ⭐ 범위 */
       else FB.set("/hy/roster/k/"+u.k, u.x);
       const m=$("adMsg"); if(m) m.textContent=""; msg("되돌렸어요", true); return; }
     if(a==="kdAdd"){ const t=el.dataset.t, inp=$("adKn_"+t); const ns=((inp||{}).value||"").split(/[,\n]+/).map(x=>x.trim().slice(0,10)).filter(Boolean); if(!ns.length) return;
@@ -1522,6 +1571,21 @@ var Admin = (function(){
       if(!ready()) return msg("서버 열쇠가 ✅ 이어야 보석을 보낼 수 있어요 (⚙️ → 🔑)", false), paintRemote();
       post({type:"actAdd", who:HyBoss.plainN(n), kind:"보석", value:"+10", memo:"수업 칭찬 💎"}, ()=>msg("「"+n+"」에게 💎 +10 — 그 아이 화면에 곧 떠요", true)); paintRemote(); return; }
     if(a==="rmDrop"){ LiveRoom.end(el.dataset.r); setTimeout(()=>{ rmSync(true); paintRemote(); }, 300); return; }
+    /* (v753 P1-E) ● 진행 중 띠 펼치기 · 들어온 아이 모두 · ⭐ 저장한 범위 */
+    if(a==="rmOpen"){ const id=el.dataset.id; rmOpn[id]=!rmOpn[id]; try{ SFX.click(); }catch(e){} paintRemote(); return; }
+    if(a==="rmAll"){ rmAll[el.dataset.id]=1; paintRemote(); return; }
+    if(a==="rngSave"){ const c=rngNow(), L=rngs(); if(!c) return;
+      if(L.some(x=>x.set===c.set && (x.f|0)===c.f && (x.t|0)===c.t)) return msg("⭐ 이미 저장한 범위예요", true);
+      if(L.length>=RNG_MAX) return msg("⭐ 범위는 "+RNG_MAX+"개까지예요 — 칩을 꾹 눌러 하나 빼고 저장해 주세요", false);
+      let nm=""; try{ nm=(Study.tag(c.set)+" "+rngInfo(c.set, c.f, c.t).unit).trim(); }catch(e){} nm=(nm||c.set).slice(0,24);
+      FB.set("/hy/roster/rng/"+FB.id(), {nm, set:c.set, f:c.f, t:c.t, at:Date.now()}); try{ SFX.click(); }catch(e){} msg("⭐ 「"+nm+"」 범위를 저장했어요 — 다른 기기 관리 화면에도 보여요", true); setTimeout(paintRng, 300); return; }
+    if(a==="rngGo"){ const x=rngs().find(r=>r.id===el.dataset.id), s0=$("adNowSet"), f0=$("adNowFrom"), t0=$("adNowTo"); if(!x || !s0 || !f0 || !t0) return;
+      if(![...s0.options].some(o=>o.value===x.set)) return msg("⭐ 「"+(x.nm||x.set)+"」 책이 지금 게임에 없어요 — 꾹 눌러 빼 주세요", false);
+      if(s0.value!==x.set){ s0.value=x.set; s0.dispatchEvent(new Event("change")); }   /* nowRng: 책 칸 다시 채우고 sync */
+      const n=f0.options.length, a0=Math.max(0, Math.min(n-1, x.f|0)), b0=Math.max(a0, Math.min(n-1, x.t|0)); f0.value=String(a0); t0.value=String(b0);
+      t0.dispatchEvent(new Event("change")); try{ SFX.click(); }catch(e){}   /* nowRng sync(세 칸을 함께 읽음) → 배틀 · 레이스 · 레이드 칸 · 반마다 기억 · 번호판(StgPick) */
+      msg("📚 오늘 단어 = ⭐ "+(x.nm||x.set), true); return; }
+    if(a==="rngDel"){ const x=rngs().find(r=>r.id===el.dataset.id); if(!x) return; FB.set("/hy/roster/rng/"+x.id, null); undo={kind:"rng", id:x.id, x:{nm:x.nm||"", set:x.set, f:x.f|0, t:x.t|0, at:x.at||Date.now()}}; undoMsg("⭐ 「"+(x.nm||x.set)+"」 범위를 뺐어요"); setTimeout(paintRng, 300); return; }
     /* (v738) 📚 오늘 단어 창 · 🎲 파티 보드 그림 */
     if(a==="scOpen"||a==="scClose"){ scOpen = a==="scOpen"; const sh=$("a3Sh"); if(sh) sh.classList.toggle("on", scOpen); try{ SFX.click(); }catch(e){} if(!scOpen) setTimeout(paintTiles, 0); return; }
     if(a==="bdGo"){ nowOpen=""; scOpen=false; if(BoardTV.room && Board.o && !Board.o.fin){ if(!confirm("진행 중인 📺 보드 수업판을 끝내고 새로 열까요?")) return; try{ BoardTV.stop(); }catch(e){} }

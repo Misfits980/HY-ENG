@@ -48,6 +48,9 @@ async def main():
         kid = await ctx.new_page(); kid.on("pageerror", lambda e: errs.append("K " + str(e))); await kid.set_viewport_size({"width": 390, "height": 844}); await boot(kid)
         await kid.evaluate("()=>Battle.join('4321', {id:'k0', n:'민준', t:'ta'})"); await kid.wait_for_timeout(900)
         await pg.wait_for_timeout(1200)
+        t0 = await pg.evaluate("()=>($('adRemote')||{}).innerText||''")   # (v753 P1-E) ● 진행 중 띠로 접혀 있음 → 누르면 카드
+        ok("4321" in t0 and "들어온 아이 1 / 🦁 사자반 4" in t0.replace("\n", " ") and "민준" not in t0 and not await pg.evaluate("()=>!!document.querySelector('#adRemote .adRm')"), "📡 띠로 접힘: 방 · 들어온 아이 1/4 " + t0.replace("\n", " | ")[:120])
+        await pg.click('[data-ad="rmOpen"]'); await pg.wait_for_timeout(300)
         t = await pg.evaluate("()=>($('adRemote')||{}).innerText||''")
         ok("4321" in t and "민준" in t and "아직 안 들어옴 3명" in t, "📡 리모컨: 방 · 들어온 아이 · 안 들어온 아이 " + t.replace("\n", " | ")[:160])
         await pg.click('[data-ad="rmCmd"][data-c="start"]'); await tv.wait_for_timeout(2200)
@@ -68,6 +71,7 @@ async def main():
         ok(await pg.evaluate("()=>LiveRoom.list().map(x=>x.r)") == [], "TV 가 닫으면 목록에서 빠짐")
         await tv.evaluate("()=>Raid.host('g34', [], 1, '5555', 900, 'ta')"); await tv.wait_for_timeout(1500)
         await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="start"]'); await tv.wait_for_timeout(2000)
+        await pg.click('[data-ad="rmOpen"][data-id="5555:raid"]'); await pg.wait_for_timeout(300)   # (v753 P1-E) 띠를 펼쳐 ⏸ · ➕
         await pg.wait_for_timeout(900); await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="pause"]'); await tv.wait_for_timeout(2000)
         ok(await tv.evaluate("()=>Raid.st().s") == "pause", "📡 레이드 ⏸ 멈춤")
         await pg.wait_for_timeout(900); await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="plus"]'); await tv.wait_for_timeout(2000)
