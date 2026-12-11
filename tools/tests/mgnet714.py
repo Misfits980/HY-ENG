@@ -12,9 +12,10 @@ import fakefb
 from fakefb import fake
 from playwright.async_api import async_playwright
 
-CNT={"get":0, "conc":0, "maxc":0, "put":0, "pconc":0, "pmax":0}
+CNT={"get":0, "conc":0, "maxc":0, "put":0, "pconc":0, "pmax":0, "iget":0}
 async def counting(r):
     u=r.request.url
+    if ("firebasedatabase.app" in u) and "/hy/day/i5" in u and "fes=1" not in u and r.request.method=="GET": CNT["iget"]+=1   # (v753) 섬 친구 2초 받기
     if ("firebasedatabase.app" in u) and "/hy/day/mga" in u and "fes=1" not in u and "text/event-stream" not in (r.request.headers.get("accept") or ""):
         m=r.request.method
         if m=="GET" and "/p/" not in u:
@@ -29,7 +30,7 @@ async def counting(r):
             finally: CNT["pconc"]-=1
     return await fake(r)
 
-FAKE_ES="""(()=>{ class FES{ constructor(url){ this.url=url; this.readyState=0; this.L={}; this.first=true; this.closed=false; this.onerror=null; window.__fesN=(window.__fesN||0)+1; setTimeout(()=>this.run(), 30); }
+FAKE_ES="""(()=>{ class FES{ constructor(url){ this.url=url; this.readyState=0; this.L={}; this.first=true; this.closed=false; this.onerror=null; window.__fesN=(window.__fesN||0)+1; (window.__fesL=window.__fesL||[]).push(this); setTimeout(()=>this.run(), 30); }
     addEventListener(k,f){ (this.L[k]=this.L[k]||[]).push(f); } close(){ this.closed=true; this.readyState=2; }
     emit(k,m){ (this.L[k]||[]).forEach(f=>{ try{ f({data:JSON.stringify(m)}); }catch(e){} }); }
     async run(){ this.readyState=1; while(!this.closed){ let d=null; try{ const r=await fetch(this.url+(this.url.indexOf('?')>=0?'&':'?')+'fes=1', {cache:'no-store'}); d=await r.json(); }catch(e){} if(this.closed) break; this.diff(d); await new Promise(r=>setTimeout(r,40)); } }
@@ -55,6 +56,14 @@ async def main():
             await pg.route("**/*", route); await pg.goto(ORIGIN+"proto/house.html?isle=1&perf=off"); await pg.wait_for_timeout(300)
             await pg.evaluate("([n,c])=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick', n); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }", [nick, code])
             await pg.reload(); await pg.wait_for_timeout(2400); return ctx, pg
+        async def to_isle(pg):   # (v753 P3-1) 오락실 문은 섬에 있음 → 섬에 들어가 섬 친구 받기(VLN)가 켜진 뒤 게임에 들어감
+            if await pg.evaluate("()=>HOUSE.place()") != "isle": await pg.evaluate("()=>ISLE.enter()")
+            for _ in range(600):
+                try:
+                    if await pg.evaluate("()=>HOUSE.place()==='isle' && !HOUSE.trip().busy && VLN.on"): return True
+                except Exception: pass
+                await pg.wait_for_timeout(250)
+            return False
         # ── ① 따라가기 (한 페이지에서 계산만)
         cT,T=await boot("시험","TT714",False)
         r=await T.evaluate("""()=>{ const out={}; let s=7; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
@@ -75,6 +84,7 @@ async def main():
         await cT.close()
         # ── ③ 계속 받기 없음(503) → 예전 받기 · 겹침 없음
         cA,A=await boot("포포","AAAA2",False); cB,B=await boot("민수","BBBB3",False)
+        for x in (A,B): await to_isle(x)
         async def coop(A,B):
             await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
             await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1500)
@@ -94,10 +104,14 @@ async def main():
         net=[await x.evaluate("()=>MG.run.NETR.net()") for x in (A,B)]
         ok(st and all(n["dead"] and not n["stream"] for n in net) and CNT["get"]>10 and CNT["maxc"]<=2, f"③ 계속 받기가 막힌 곳 = 예전 받기 · 겹친 GET 최대 {CNT['maxc']} (두 기기 합) · GET {CNT['get']} {net}")
         ok(CNT["pmax"]<=6 and CNT["put"]>5, f"③ 내 칸 PUT 동시에 기기마다 3개까지 (두 기기 합 최대 {CNT['pmax']}) · PUT {CNT['put']}")
+        # (v753 P3-1) 오락실 게임 안 = 섬 친구 받기 멈춤 (HOUSE.vlPause) — 2초 받기도 안 함
+        i0=CNT["iget"]; await A.wait_for_timeout(4500); vp=[await x.evaluate("()=>[VLN.on, VLN.paused, !!VLN.es]") for x in (A,B)]
+        ok(all(v==[True,True,False] for v in vp) and CNT["iget"]-i0==0, f"③ 게임 안 = 섬 친구 받기 멈춤 (vlPause) {vp} · 섬 2초 받기 {CNT['iget']-i0}번")
         for x in (A,B): await x.evaluate("()=>MG.exit()")
         await cA.close(); await cB.close()
         # ── ④ 가짜 계속 받기 → GET 없이 같이 놀기 · 친구가 따라옴
         cA,A=await boot("포포","AAAA5",True); cB,B=await boot("민수","BBBB6",True)
+        for x in (A,B): await to_isle(x)
         for k in CNT: CNT[k]=0
         st=await coop(A,B)
         g0=CNT["get"]
@@ -107,11 +121,16 @@ async def main():
         r=await B.evaluate("""(ms)=>new Promise(res=>{ const R=MG.run, L=[]; const t0=performance.now(); const f=()=>{ const a=Object.values(R.PEER)[0]; if(a) L.push(a.p.x); if(performance.now()-t0<ms) requestAnimationFrame(f); else { let mx=0, mv=0; for(let i=1;i<L.length;i++){ mx=Math.max(mx, Math.abs(L[i]-L[i-1])); } res({n:L.length, maxStep:+mx.toFixed(3), span:+(Math.max(...L)-Math.min(...L)).toFixed(2), legs:!!(a=>a&&a.c)(Object.values(R.PEER)[0])}); } }; requestAnimationFrame(f); })""", 5000)
         net=[await x.evaluate("()=>MG.run.NETR.net()") for x in (A,B)]
         ok(st and all(n["stream"] for n in net), f"④ 계속 받기로 방 만들기·들어가기·시작 {net}")
+        FESN="()=>[VLN.paused, (window.__fesL||[]).filter(e=>!e.closed && /\\/hy\\/day\\/i5/.test(e.url)).length, (window.__fesL||[]).filter(e=>!e.closed).length]"
+        fe=[await x.evaluate(FESN) for x in (A,B)]
+        ok(all(v[0] and v[1]==0 for v in fe), f"④ (v753) 같이 하기 중 섬 친구 계속 받기 닫힘 [멈춤, 섬, 열린 것 모두] {fe}")
         ok(CNT["get"]-g0<=2, f"④ 노는 동안 방 전체 GET 안 함 (계속 받기) {CNT['get']-g0}")
         ok(r["n"]>100 and r["span"]>4 and r["maxStep"]<0.35, f"④ B 화면의 A 가 왔다 갔다 따라옴 · 한 프레임 최대 {r['maxStep']}m {r}")
         await A.evaluate("()=>clearInterval(__drv)")
         for x in (A,B): await x.evaluate("()=>MG.exit()")
         await A.wait_for_timeout(800)
+        fe=[await x.evaluate(FESN) for x in (A,B)]
+        ok(all((not v[0]) and v[1]==1 for v in fe), f"④ (v753) 나오면 섬 친구 받기 다시 1개 {fe}")
         r=await A.evaluate("()=>window.__fesN")
         await cA.close(); await cB.close()
         # ── ⑤ 얼굴 사진

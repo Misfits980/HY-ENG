@@ -127,6 +127,21 @@
     {k:"free2", nm:"🚧 빈 자리", free:1, poly:[[96,24],[110,24],[110,32],[96,32]]},
     {k:"free3", nm:"🚧 빈 자리", free:1, poly:[[-18,-104],[-8,-104],[-8,-96],[-18,-96]]},
   ];
+  /* (v753 P3-1) 📡 친구 자리 구역 — 섬에 있는 아이는 자기 구역 친구 자리만 받음 (house.html vlZone · 구역 = 가장 가까운 기준점의 구역)
+     · 구역마다 기준점(c)이 여러 개 → 둘레 섬 경계는 바다·다리 위 (광장·주택가·북쪽은 같은 본섬이라 경계가 땅 위 · 경계 15칸 안이면 두 구역에 씀)
+     · k = 서버 경로 이름 /hy/day/i5<날>z<k> — 바꾸면 그날 옛 게임과 새 게임이 서로 안 보임 · 놀이터·오락실 문은 놀이 섬 구역 한가운데(경계에서 19칸 넘게) */
+  const NZ=[
+    {k:"plaza", nm:"광장",           c:[[0,-4]]},
+    {k:"hoodW", nm:"서쪽 주택가",     c:[[-48,26],[-60,6],[-48,44]]},
+    {k:"hoodE", nm:"동쪽 주택가",     c:[[48,26],[56,2]]},
+    {k:"north", nm:"북쪽 배움 언덕·시내", c:[[-14,-40],[34,-42],[0,-50],[-44,-36]]},
+    {k:"park",  nm:"놀이 섬",         c:[[98,6]]},
+    {k:"lake",  nm:"호수 섬",         c:[[86,-74]]},
+    {k:"farm",  nm:"텃밭 섬",         c:[[-100,6]]},
+    {k:"mine",  nm:"광산 섬",         c:[[0,-88]]},
+    {k:"vil",   nm:"버섯 마을",       c:[[-82,66]]},
+    {k:"beach", nm:"등대 모래섬",     c:[[0,74]]},
+  ];
   function hoodLots(h, hi){ const C=curve(h.p), out=[]; let n=0;
     for(let k=0;k<PER;k++){ const s=h.s0+k*GAP, A=at(C.Q,C.L,s), nx=-A.tz, nz=A.tx;
       [-1,1].forEach(side=>{ n++; const x=A.x+nx*OFF*side, z=A.z+nz*OFF*side, fx=-nx*side, fz=-nz*side;
@@ -134,5 +149,5 @@
     return out; }
   const allLots=()=>hoods.reduce((a,h,i)=>a.concat(hoodLots(h,i)),[]);
   const zoneAt=(x,z)=>zones.find(Z=>inPoly(x,z,Z.poly))||null;
-  window.ISLE_MAP5={v5:1, grid:{N:280, OX:140, OZ:140}, farR:178, island, MAINP, isles, links, broken, plaza, roads, city, fields, hoods, spots, zones, shops, shopS, SHOP_OFF, shopLots, inPoly, zoneAt, LOT, GAP, OFF, PER, cr, arc, at, curve, hoodLots, allLots, edge, inside};
+  window.ISLE_MAP5={v5:1, grid:{N:280, OX:140, OZ:140}, farR:178, island, MAINP, isles, links, broken, plaza, roads, city, fields, hoods, spots, zones, NZ, shops, shopS, SHOP_OFF, shopLots, inPoly, zoneAt, LOT, GAP, OFF, PER, cr, arc, at, curve, hoodLots, allLots, edge, inside};
 })();
