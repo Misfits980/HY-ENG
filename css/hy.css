@@ -5555,3 +5555,10 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
   body.ui-skin #scStart .subRow #btnNews, #scStart .subRow #btnNews{right:calc(env(safe-area-inset-right,0px) + 13px);top:calc(env(safe-area-inset-top,0px) + 120px)}
   body.ui-skin #scStart .menu #btnGo{min-height:54px;font-size:20px}
 }
+/* (v753 P1-F) 📌 단어 숙제 — 지도 칩(크림 바탕 · 노란 테 · 다 하면 초록 ✓) · 숙제 카드 노란 테 · 폰에서는 칩 줄이 두 줄로 (밀어서 찾지 않게) */
+.sbChip.ww{background:#fff6dc;border-color:#f5b400;color:#5a3a00}
+.sbChip.hot.ww{background:linear-gradient(180deg,#fff3c4,#ffd66b);border-color:#f5b400;color:#4a2a00}
+.sbChip.ww.ok{background:linear-gradient(180deg,#a5f3c4,#4fd08a);border-color:#2a9a5a;color:#063a1e}
+.hwCard.ww{border-color:#f5b400}
+.hwCard.ww.done{border-color:#4fd08a}
+@media (max-width:560px){ .sbR2{flex-wrap:wrap;overflow-x:visible;touch-action:auto} .sbR2.more{-webkit-mask-image:none;mask-image:none} }

@@ -808,3 +808,100 @@ details.knWk>.adKidInfo{padding:0 12px 12px}
 .gvPop .ft{margin:10px 2px 0;text-align:center;font:700 14px/1.5 var(--font);color:#b9b0e0}
 .gvPop .ft span{display:block}
 @media (min-width:700px){ .gvPop{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:420px;max-height:calc(100% - 40px);border-radius:24px;border:2px solid rgba(255,209,102,.55);padding:10px 20px 20px} .gvPop .grab{display:none} }
+/* ══ (v753 P1-F) 숙제 · 학부모 · 상태 숫자 · 설정 한 곳 ══ */
+/* 🔓 처음 기기 승인 없이 ~날짜 (🟢 띠 회색 칩) */
+.nwBar .opv{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#d9d0ff;font-weight:800;font-size:13px;white-space:nowrap}
+/* ☰ 더보기 줄 오른쪽 알약 · 탭 숫자(주황) · ⚙️ 빨간 점 · 설정 칩 표시 */
+.moP{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:46%}
+.moP em{font-style:normal;display:inline-block;max-width:100%;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e7e1ff;font:900 12px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moP em.b{background:rgba(110,190,255,.16);border-color:rgba(110,190,255,.5);color:#bfe3ff}
+.moP em.o{background:rgba(255,170,60,.16);border-color:rgba(255,170,60,.6);color:#ffd08a}
+.moP em.r{background:rgba(255,74,106,.18);border-color:rgba(255,74,106,.65);color:#ffc2cd}
+.moT small{white-space:normal}
+.adTabN.o{background:#ff9a2e}
+#adGearBtn{position:relative}
+#adGearBtn.dot::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ff4a6a;box-shadow:0 0 0 2px #1a1338}
+.adSub button em{font-style:normal;flex:none}
+.adSub button .sbOk{color:#5fe39a;font-weight:900}
+.adSub button .sbN{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4a6a;color:#fff;font:900 11px/18px var(--font);text-align:center}
+@media (max-width:520px) {
+  #adBody .adSub{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch}
+  #adBody .adSub button{flex:0 0 auto;white-space:nowrap}
+}
+/* 🔔 새 기기 승인 카드 (🏠 오늘 맨 위 · ⚙️ 🔐 계정 맨 위) · 계정 꺼짐 한 줄 */
+.acApprW:empty{display:none}
+.acAppr{margin:0 0 10px;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,209,102,.17),rgba(255,209,102,.06));border:2px solid rgba(255,209,102,.78);box-sizing:border-box;min-width:0}
+#adApprT .acAppr:last-child{margin-bottom:0}
+.acAppr.ok{background:linear-gradient(180deg,rgba(80,220,140,.2),rgba(80,220,140,.06));border-color:rgba(110,230,160,.85)}
+.acApH{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:8px}
+.acApH b{font:900 15px var(--font);color:#ffd166}
+.acAppr.ok .acApH b{color:#8ff0b4}
+.acApH small{font:700 12.5px var(--font);color:#d9d0ff}
+.acApR{display:flex;align-items:center;gap:10px;min-width:0}
+.acApR+.acApR{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.acApA{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ff7aa2;color:#fff;font:900 16px var(--font);font-style:normal}
+.acAppr.ok .acApA{background:#3fb85a}
+.acApM{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acApM b{font:900 15px var(--font);color:#fff;overflow-wrap:anywhere}
+.acApM b small{font:800 12px var(--font);color:#8fe3ff;margin-left:2px}
+.acApM>small{font:700 12.5px/1.4 var(--font);color:#d9d0ff;overflow-wrap:anywhere}
+.acApR .mini{flex:none;min-height:44px;margin:0}
+.acApY{padding:0 16px;font-size:14px}
+.acApN{width:44px;min-width:44px;padding:0;border-radius:50%}
+@media (max-width:480px) {
+  .acApR{flex-wrap:wrap}
+  .acApM{flex-basis:calc(100% - 50px)}
+  .acApY{flex:1 1 auto!important}
+  .acApU{flex:1 1 100%!important}
+}
+.acOff{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);font:800 13.5px/1.4 var(--font);color:#e7e1ff}
+.acOff span{flex:1;min-width:0}
+.acOff .mini{flex:none;min-height:42px;margin:0}
+/* 📌 틀린 것으로 숙제 한 장 (a3Sh 모양 · PC 는 가운데 창) */
+.whSh{z-index:70}
+.whSh .a3ShH small{display:block;margin-top:2px;font:700 12.5px var(--font);color:#cfc6f5}
+.whTabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06)}
+.whTabs button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:12px;background:transparent;color:#cfc6f5;font:900 15px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.whTabs button.on{background:linear-gradient(180deg,#ffd36a,#f0a530);color:#3a1600}
+.whTabs em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(0,0,0,.25);font:900 12px/22px var(--font)}
+.whBox{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);min-width:0}
+.whRow{display:flex;align-items:center;gap:10px}
+.whL{flex:none;font:900 14px var(--font);color:#fff}
+.whBox>.whL{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:8px}
+.whL small{font:700 12px var(--font);color:#b9b0e0}
+.whCs{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.whCs small{font:700 12px var(--font);color:#b9b0e0}
+.whC{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e7e1ff;font:800 13.5px var(--font);cursor:pointer;white-space:nowrap}
+.whC.on{background:linear-gradient(180deg,#ffe08a,#ffc53d);border-color:#ffd166;color:#2a1650}
+.whWs{display:flex;flex-wrap:wrap;gap:6px}
+.whWs span{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 12px;min-height:38px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font:900 14px var(--font)}
+.whWs button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#cfc6f5;font:900 13px var(--font);cursor:pointer}
+.whBox>.mini{margin-top:8px}
+.whWay{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:2px solid #ffd166;background:rgba(255,209,102,.1)}
+.whWay i{font-style:normal;font-size:24px}
+.whWay span{flex:1;min-width:0;display:flex;flex-direction:column}
+.whWay b{font:900 15px var(--font);color:#fff}
+.whWay small{font:700 12.5px var(--font);color:#e7e1ff}
+.whWay em,.whG u{font-style:normal;text-decoration:none;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffd166;color:#3a1600;font:900 14px var(--font)}
+.whAll{display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:#b9b0e0;font:800 11.5px/1.5 var(--font)}
+.whGs{display:flex;flex-direction:column;gap:6px}
+.whG{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;text-align:left;cursor:pointer;font:inherit}
+.whG.on{border-color:#ffd166;background:rgba(255,209,102,.1)}
+.whG i{font-style:normal;font-size:22px;flex:none}
+.whG span{flex:1;min-width:0;display:flex;flex-direction:column}
+.whG b{font:900 14.5px var(--font);overflow-wrap:anywhere}
+.whG small{font:700 12px var(--font);color:#cfc6f5;overflow-wrap:anywhere}
+.whG>em{font-style:normal;flex:none;font:900 14px var(--font);color:#8ff0b4}
+.whG>em.mid{color:#ffd08a}
+.whG>em.lo{color:#ff8fa3}
+.whG:not(.on) u{background:transparent;border:2px solid rgba(255,255,255,.3)}
+.whNote{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,170,60,.1);border:1px solid rgba(255,170,60,.4);font:800 12.5px/1.5 var(--font);color:#ffd9a8;overflow-wrap:anywhere}
+.whMsg{margin:0;font:800 13px/1.5 var(--font);color:#8ff0b4}
+.whMsg:empty{display:none}
+.whMsg.bad{color:#ffb3be}
+.whSh .a3ShF .play[disabled]{opacity:.5;cursor:default}
+.whFoot{display:block;margin-top:6px;text-align:center;font:700 12.5px var(--font);color:#b9b0e0}
+@media (min-width:1100px) {
+  .whSh.on{display:flex;align-items:center;justify-content:center}
+  .whSh .a3ShIn{position:relative;left:auto;right:auto;bottom:auto;width:560px;max-height:90vh;border-radius:24px;border:2px solid rgba(255,209,102,.55);animation:none}
+}

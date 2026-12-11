@@ -122,8 +122,8 @@ async def part_A(br):
     await ctx.close()
 
     # ── ① B: 🔐 아이 계정 err ──
-    ctx, pg = await page(br, 820, 1180, "class", errs=errs); E = pg.evaluate
-    await E("()=>{ const s0=Online.submit; window._acE='nokey'; window._acL=null; Online.submit=(o)=>o && o.type==='acctList' ? Promise.resolve(window._acL ? {ok:true, open:0, fb:{code:200, on:true}, list:window._acL} : {ok:false, err:window._acE}) : s0(o); Admin._tab('class'); }")
+    ctx, pg = await page(br, 820, 1180, "acct", errs=errs); E = pg.evaluate   # (v753 P1-F) 🔐 계정 카드는 ⚙️ 설정 → 🔐 계정
+    await E("()=>{ const s0=Online.submit; window._acE='nokey'; window._acL=null; Online.submit=(o)=>o && o.type==='acctList' ? Promise.resolve(window._acL ? {ok:true, open:0, fb:{code:200, on:true}, list:window._acL} : {ok:false, err:window._acE}) : s0(o); Admin._tab('acct'); }")
     await pg.wait_for_timeout(1200); r = {}
     for k in ("nokey", "badkey", "type", "net"):
         await E("(k)=>{ window._acE=k; const b=document.querySelector('#acAdm [data-acx=re]'); if(b) b.click(); }", k); await pg.wait_for_timeout(500)
@@ -133,9 +133,11 @@ async def part_A(br):
     # ── F: 꼭대기 「1」 — 🔐 아이 계정 제목의 승인 숫자 ──
     await E("""()=>{ window._acL=[{uid:'k_a1', id:'toto', n:'토토', t:'t1', rid:'r1', st:'ok', devs:[], pend:[{pid:'p1', n:'휴대폰', at:Date.now()-300e3}]}]; const b=document.querySelector('#acAdm [data-acx=re]'); if(b) b.click(); }""")
     await pg.wait_for_timeout(900)
-    r = await E("""()=>{ const e=document.querySelector('#acAdm h3 .adTabN'); if(!e) return null; const c=e.closest('.adCard,#acAdm').getBoundingClientRect(), b=e.getBoundingClientRect(), sh=document.querySelector('#shAdmin .sheetIn').getBoundingClientRect();
-        return {pos:getComputedStyle(e).position, inCard:b.top>=c.top-1 && b.bottom<=c.bottom+1 && b.left>=c.left-1 && b.right<=c.right+1, nearTop:b.top-sh.top<40, t:e.textContent}; }""")
-    ok(r and r["pos"] == "static" and r["inCard"] and not r["nearTop"] and r["t"] == "1", "F 「1」(승인 기다림 숫자)이 카드 제목 안 · 화면 꼭대기에 안 뜸 %s" % r)
+    # (v753 P1-F) 제목 숫자 대신 맨 위 🔔 새 기기 승인 카드 (시안 P1-4d 3차) — 카드 안 · 떠 있는 숫자 없음
+    r = await E("""()=>{ const e=document.querySelector('#acAdm .acAppr'); if(!e) return null; const c=document.getElementById('acAdm').getBoundingClientRect(), b=e.getBoundingClientRect(), sh=document.querySelector('#shAdmin .sheetIn').getBoundingClientRect();
+        const fl=[...document.querySelectorAll('#acAdm *')].filter(x=>/absolute|fixed/.test(getComputedStyle(x).position) && /^\\d+$/.test((x.textContent||'').trim())).length;
+        return {pos:getComputedStyle(e).position, inCard:b.top>=c.top-1 && b.bottom<=c.bottom+1 && b.left>=c.left-1 && b.right<=c.right+1, nearTop:b.top-sh.top<40, t:e.innerText.replace(/\\s+/g,' '), fl}; }""")
+    ok(r and r["pos"] == "static" and r["inCard"] and not r["nearTop"] and "새 기기 승인 1" in r["t"] and "토토" in r["t"] and r["fl"] == 0, "F 🔔 새 기기 승인 카드가 🔐 계정 맨 위 카드 안 · 떠 있는 숫자 없음 %s" % r)
     await ctx.close()
 
     # ── C: 🏠 할 일 한 줄 · 👥 정리 카드 한 곳 · 📌 확인 필요 = 단어·문법 보기 ──
@@ -507,8 +509,183 @@ async def part_C(br):
     e = real_errs(errs); ok(not e, "part_C 페이지 오류 없음 %s" % e[:3])
 
 
+# ══ part_F — P1-F 틀린 것 숙제(→ hw753) · 학부모 문자 없앰 · 🎂 칩 없앰 · 설정 한 곳 + 🔔 새 기기 승인 카드 · ☰ 상태 숫자 ══
+ACL = """(a)=>{ window._acN=0; window._acAp=[]; window._acL=a[0]; window._acOpen=a[1]||0; window._acOn=a[2]; const s0=Online.submit;
+  Online.submit=(o)=>{ if(o && o.type==='acctList'){ window._acN++; return Promise.resolve({ok:true, open:window._acOpen, fb:{code:200, on:window._acOn}, list:JSON.parse(JSON.stringify(window._acL))}); }
+    if(o && o.type==='acctApprove'){ window._acAp.push({pid:o.pid, yes:o.yes, uid:o.uid}); const x=window._acL.find(q=>q.uid===o.uid), p=x && (x.pend||[]).find(q=>q.pid===o.pid); if(!p) return Promise.resolve({ok:false, err:'pid'}); if(o.yes) x.pend=x.pend.filter(q=>q!==p); return Promise.resolve({ok:true}); }
+    if(o && o.type==='acctOn'){ window._acOn=!!o.on; return Promise.resolve({ok:true}); }
+    return s0(o); }; return FB.set('/hy/acon', {on:!!a[2]}); }"""
+ACC1 = [{"uid": "k_a2", "id": "byeol", "n": "별사탕", "t": "t1", "rid": "r2", "st": "ok", "devs": [], "pend": [{"pid": "p1", "n": "안드로이드 폰", "at": 0}]},
+        {"uid": "k_a1", "id": "toto", "n": "토토", "t": "t1", "rid": "r1", "st": "ok", "devs": [], "pend": []}]
+OVF = OVC.replace("if(!r.width || !e.getClientRects().length) return;", "if(!r.width || !e.getClientRects().length) return; for(let q=e.parentElement; q && q!==C; q=q.parentElement){ const o=getComputedStyle(q).overflowX; if(o==='auto' || o==='scroll') return; }")
+APPR = "(w)=>{ const e=document.querySelector(w); return e ? e.innerText.replace(/\\s+/g,' ').trim() : null; }"
+TABN = "()=>{ const o={}; document.querySelectorAll('#adNav [data-t], #adTabs [data-t]').forEach(b=>{ const e=b.querySelector('.adTabN'); if(b.offsetParent) o[b.dataset.t]=e ? [e.textContent, e.className] : null; }); return o; }"
+
+
+async def pageF(br, w, h, tab, acl, errs):
+    ctx = await br.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=w < 1000, service_workers="block", locale="ko-KR", timezone_id="Asia/Seoul")
+    await ctx.add_init_script("window.HY_FB_LOCAL=true;")
+    pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append("%d %s" % (w, str(e)[:300])))
+    await pg.clock.set_fixed_time(NOW)
+    if w <= 640: os.environ["HY_ADM_PH"] = "1"
+    try: await boot(pg)
+    finally: os.environ.pop("HY_ADM_PH", None)
+    E = pg.evaluate
+    await E(SEED, K); await E(LOGIN(tab)); await pg.reload(); await pg.wait_for_timeout(1500)
+    await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }")
+    await E(MOCK, K); await E(V33)
+    a = json.loads(json.dumps(acl[0]))
+    for x in a:
+        for p in x["pend"]: p["at"] = await E("()=>Date.now()-300e3")
+    await E(ACL, [a, acl[1], acl[2]])
+    await E("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }"); await pg.wait_for_timeout(1500)
+    await E(GO, tab); await pg.wait_for_timeout(900)
+    return ctx, pg
+
+
+async def part_F(br):
+    print("== part_F · P1-F 학부모 문자 · 🎂 · 설정 한 곳 · 🔔 승인 카드 · ☰ 상태 숫자")
+    errs = []
+    src = open(os.path.join(ROOT, "js", "admin.js"), encoding="utf-8").read()
+    ok(not re.search(r"생일 축하해요|copyAllTxt|kdCopy|v2Copy|v2Txt|kidInfo|pmOf\(|학부모 문자 복사|data-ad=\"v2Pm\"|v2Hw", src), "① 학부모 문자 7곳(v2Pm·v2Hw·kdCopy·copyAllTxt·팀 안내·kidInfo·pMsg) · 「생일 축하해요 🎂」 칩 코드 없음")
+    ix = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    ok('data-sl="copy"' not in ix and "부모님 확인 <u>" not in ix, "① 🖨 숙제 쪽지 「📋 알림 글 복사」 · 「부모님 확인」 칸 없음 (쪽지는 그대로)")
+    ok("부모님께 로그인 쪽지" in open(os.path.join(ROOT, "acct.js"), encoding="utf-8").read(), "① 계정 카드 「🖨 부모님께 로그인 쪽지」는 그대로")
+
+    # ── 390 휴대폰 ──
+    ctx, pg = await pageF(br, 390, 844, "today", (ACC1, 0, True), errs); E = pg.evaluate
+    for _ in range(12):
+        t = await E(APPR, "#adApprT")
+        if t and "새 기기 승인" in t: break
+        await pg.wait_for_timeout(300)
+    ok(t and "새 기기 승인 1" in t and "별사탕" in t and "🐬 3반" in t and "📱 휴대폰" in t and "5분 전" in t and "지금 게스트로 하는 중" in t and "들어오게" in t, "② 🏠 오늘 맨 위 🔔 승인 카드 「별사탕 🐬 3반 · 📱 휴대폰 · 5분 전 · 지금 게스트로 하는 중 [✅ 들어오게] [✕]」 %s" % t)
+    r = await E("()=>{ const a=document.getElementById('adApprT'), b=document.getElementById('adBody'); const f=[...b.children[0].children].filter(e=>e.offsetParent && e.getBoundingClientRect().height>4); return [f.indexOf(a), f.slice(0,3).map(e=>e.id||e.className.split(' ')[0])]; }")
+    ok(r[0] in (0, 1), "② 승인 카드가 🏠 오늘 맨 위 %s" % r)
+    sz = await E("()=>[...document.querySelectorAll('#adApprT button')].map(b=>[b.textContent, Math.round(b.getBoundingClientRect().height), Math.round(b.getBoundingClientRect().width)])")
+    ok(all(x[1] >= 44 and x[2] >= 44 for x in sz), "② ✅ · ✕ 단추 44 넘음 %s" % sz)
+    bt = await E(BAND); n0 = await E(TABN)
+    ok("🔐 1" in bt and await E("()=>!!document.querySelector('#adNowB .apv')"), "② 🟢 띠에 노란 「🔐 1」 (휴대폰 · PC 는 「🔐 승인 1」) %s" % bt)
+    ok(n0.get("today") and int(n0["today"][0]) >= 1, "③ 🏠 탭 숫자 = 할 일 + 챙길 + 승인 %s" % n0)
+    ok(await E("()=>document.getElementById('adGearBtn').classList.contains('dot')"), "③ ⚙️ 빨간 점 (승인 기다림)")
+    ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "② 390 옆 넘침 0 %s" % ov)
+    await pg.screenshot(path=OUT + "adm753_F_390_appr.png")
+    # ✅ 들어오게 → 초록 · 띠 칩 없어짐 · 🏠 숫자 -1
+    await E("()=>document.querySelector('#adApprT [data-acx=ap]').click()"); await pg.wait_for_timeout(900)
+    t = await E(APPR, "#adApprT"); bt2 = await E(BAND); n1 = await E(TABN)
+    ap = await E("()=>window._acAp.slice()")
+    ok(ap and ap[0] == {"pid": "p1", "yes": 1, "uid": "k_a2"}, "② ✅ → acctApprove {pid p1, yes 1} %s" % ap)
+    ok(t and "들어왔어요" in t and "되돌리기" in t and "새 기기 승인" not in t and await E("()=>!!document.querySelector('#adApprT .acAppr.ok')"), "② ✅ 뒤 초록 「✔ 별사탕 휴대폰이 들어왔어요 · ↩ 되돌리기」 %s" % t)
+    ok("승인" not in bt2, "② 🟢 띠 「🔐 승인」 칩 없어짐 %s" % bt2)
+    ok(n0.get("today") and int(n0["today"][0]) - 1 == (int(n1["today"][0]) if n1.get("today") else 0), "② 🏠 숫자 하나 줄어듦 %s → %s" % (n0.get("today"), n1.get("today")))
+    await pg.screenshot(path=OUT + "adm753_F_390_ok.png")
+    await E("()=>document.querySelector('#adApprT [data-acx=apu]').click()"); await pg.wait_for_timeout(700)
+    ap = await E("()=>window._acAp.slice()")
+    ok(len(ap) == 2 and ap[1]["yes"] == 0 and ap[1]["pid"] == "p1", "② ↩ 되돌리기 → acctApprove {yes 0} (이 가짜 서버는 pend 를 지웠으므로 「벌써 들어갔어요」) %s" % ap)
+    # 30초마다 다시 (시험은 HY_APPR_MS=300) · 숨기면 쉼
+    await E("()=>{ Admin.close(); window.HY_APPR_MS=300; window._acL[1].pend=[{pid:'p2', n:'아이패드', at:Date.now()-60e3}]; Admin.open(); Admin._tab('today'); }")
+    await pg.wait_for_timeout(1800)
+    c1 = await E("()=>window._acN"); t = await E(APPR, "#adApprT")
+    ok(c1 >= 3 and t and "토토" in t and "패드" in t, "③ 관리가 열려 있는 동안 다시 불러옴 (%d번) · 새 기기 카드 「토토 · 패드」 %s" % (c1, t))
+    await E("()=>{ Object.defineProperty(document, 'hidden', {configurable:true, get:()=>true}); }"); await pg.wait_for_timeout(300); c2 = await E("()=>window._acN"); await pg.wait_for_timeout(1200); c3 = await E("()=>window._acN")
+    ok(c3 == c2, "③ 화면을 숨기면 안 불러옴 (%d → %d)" % (c2, c3))
+    await E("()=>{ delete document.hidden; Admin.close(); }"); await pg.wait_for_timeout(300); c4 = await E("()=>window._acN"); await pg.wait_for_timeout(1000)
+    ok(await E("()=>window._acN") == c4, "③ 관리를 닫으면 안 불러옴")
+    await E("()=>{ window.HY_APPR_MS=0; Admin.open(); Admin._tab('more'); }"); await pg.wait_for_timeout(900)
+    # ☰ 더보기 알약
+    r = await E("()=>[...document.querySelectorAll('#adBody .moR')].map(b=>[(b.querySelector('.moT b')||{}).textContent, [...b.querySelectorAll('.moP em')].map(e=>e.textContent+'|'+e.className)])")
+    d = {x[0]: x[1] for x in r}; print("   ", d)
+    ok(any(x.startswith("숙제 1|b") for x in d.get("숙제 · 시험", [])), "③ ☰ 숙제·시험 알약 「숙제 1」 (파랑) %s" % d.get("숙제 · 시험"))
+    ok(any(x.startswith("🔔 승인 대기 1|r") for x in d.get("설정", [])), "③ ☰ 설정 알약 「🔔 승인 대기 1」 (빨강) %s" % d.get("설정"))
+    ok("학부모" not in await E(BODY), "① ☰ 더보기에 학부모 문자 없음")
+    ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "③ ☰ 390 옆 넘침 0 %s" % ov)
+    await pg.screenshot(path=OUT + "adm753_F_390_more.png")
+    # ⚙️ 설정 칩 7개 · 🔐 계정 맨 위 같은 카드
+    await E("()=>Admin._tab('set')"); await pg.wait_for_timeout(700)
+    r = await E("()=>[...document.querySelectorAll('#adBody .adSub button')].map(b=>[b.dataset.s, b.innerText.replace(/\\s+/g,' ').trim(), Math.round(b.getBoundingClientRect().height)])")
+    ok([x[0] for x in r] == ["key", "acct", "rlv", "tag", "dev", "fix", "move"] and "🔔1" in r[1][1] and all(x[2] >= 34 for x in r), "④ ⚙️ 설정 = 🔌 연결 · 🔐 계정 · 🏆 랭킹 단계 · 🏷 태그 · 📊 이 기기 · 🛠 고치기 · 💾 옮기기 (계정 🔔1) %s" % r)
+    r = await E("()=>{ const s=document.querySelector('#adBody .adSub'); return [s.scrollWidth-s.clientWidth, getComputedStyle(s).overflowX]; }")
+    ok(r[1] == "auto", "④ 390 설정 칩 줄은 옆으로 밀기 (화면은 안 넘침) %s" % r)
+    await E("()=>document.querySelector('#adBody .adSub [data-s=acct]').click()"); await pg.wait_for_timeout(900)
+    t = await E(APPR, "#acApprS")
+    ok(t and "새 기기 승인 1" in t and "토토" in t, "④ ⚙️ → 🔐 계정 맨 위 같은 승인 카드 %s" % t)
+    r = await E("()=>{ const a=document.getElementById('acAdm'), f=a && [...a.children].filter(e=>e.offsetParent); return f ? f.slice(0,2).map(e=>e.id||e.className) : null; }")
+    ok(r and r[0] == "acApprS", "④ 승인 카드가 🔐 계정 카드 맨 위 %s" % r)
+    ov = await E(OVF, "#shAdmin .sheetIn"); ok(not ov, "④ 🔐 계정 390 옆 넘침 0 (옆으로 미는 칩 줄 안은 빼고) %s" % ov)
+    await pg.screenshot(path=OUT + "adm753_F_390_acct.png")
+    for s in ("rlv", "tag"):
+        await E("(s)=>document.querySelector('#adBody .adSub [data-s='+s+']').click()", s); await pg.wait_for_timeout(700)
+        h = await E("()=>[...document.querySelectorAll('#adBody .adCard h3')].map(x=>x.textContent).join(' | ')")
+        ok(("랭킹 단계" if s == "rlv" else "태그") in h, "④ ⚙️ %s 칩 → 카드 %s" % (s, h[:60]))
+    # 👥 아이들 = 세 카드 없음 · kdJump → ⚙️
+    await E("()=>Admin._tab('class')"); await pg.wait_for_timeout(900)
+    h = await E("()=>[...document.querySelectorAll('#adBody .adCard h3, #adBody h3')].map(x=>x.textContent).join(' | ')")
+    ok(not await E("()=>!!document.getElementById('acAdm')") and "랭킹 단계" not in h and "태그 (아이" not in h and "아이 계정" not in h, "④ 👥 아이들 에서 🔐 계정 · 🏆 랭킹 단계 · 🏷 태그 카드 빠짐 %s" % h[:120])
+    await E("()=>{ const r=document.querySelector('#a2KList .a2KR[data-k=r1]'); if(r) r.click(); }"); await pg.wait_for_timeout(600)
+    await E("()=>{ const b=document.querySelector('#adKidSh [data-ad=kdJump][data-j=rlv]'); if(b) b.click(); }"); await pg.wait_for_timeout(900)
+    r = await E("()=>[(document.querySelector('#adBody .adSub button.on')||{}).dataset, (document.getElementById('adRlvQ')||{}).value, document.getElementById('adKidSh').hidden]")
+    ok(r[0] and r[0].get("s") == "rlv" and r[2], "④ 아이 한 장 「🏆 랭킹 단계 ›」 → ⚙️ 설정 · 🏆 랭킹 단계 %s" % r)
+    # 아이 한 장 · 🏠 오늘에 「학부모 문자」 없음
+    await E("()=>Admin._tab('today')"); await pg.wait_for_timeout(700)
+    tx = await E("()=>document.getElementById('shAdmin').innerText")
+    ok("학부모 문자" not in tx and "문자 복사" not in tx and "생일" not in tx, "① 🏠 오늘에 학부모 문자 · 생일 없음")
+    await E("()=>{ const b=document.querySelector('#a2Care .a2Who'); if(b) b.click(); }"); await pg.wait_for_timeout(600)
+    tx = await E("()=>{ const s=document.getElementById('adKidSh'); return s && !s.hidden ? s.innerText : '(닫힘)'; }")
+    ok("학부모 문자" not in tx and "✓ 복사함" not in tx and "알림 문자" not in tx, "① 아이 한 장에 「학부모 문자 복사 / ✓ 복사함」 없음 %s" % tx[:40].replace("\n", " "))
+    await E("()=>{ const s=document.getElementById('adKidSh'); const b=s && s.querySelector('.kshTop .mini'); if(b) b.click(); }")
+    await E("()=>Admin._tab('class')"); await pg.wait_for_timeout(700)
+    tx = await E("()=>document.getElementById('shAdmin').innerText")
+    ok("학부모 문자" not in tx, "① 👥 반 관리(team) 안내에 「학부모 문자」 없음")
+    await E("()=>Admin._tab('rec')"); await pg.wait_for_timeout(700)
+    for v in ("today", "week", "words", "sheet"):
+        await E("(v)=>{ const b=document.querySelector('#adBody .a2Seg [data-v=\"'+v+'\"]'); if(b) b.click(); }", v); await pg.wait_for_timeout(500)
+        tx = await E("()=>document.getElementById('shAdmin').innerText")
+        ok("학부모 문자" not in tx, "① 📊 기록 %s 보기에 「💬 학부모 문자 (이번 주)」 없음" % v)
+    await ctx.close()
+
+    # ── 🔓 승인 없이 ~11/29 (승인 기다림 없음) · 계정 꺼짐 한 줄 ──
+    import datetime
+    til = int(datetime.datetime.fromisoformat("2026-11-29T23:59:00+09:00").timestamp() * 1000)
+    ctx, pg = await pageF(br, 390, 844, "today", ([{"uid": "k_a1", "id": "toto", "n": "토토", "t": "t1", "rid": "r1", "st": "ok", "devs": [], "pend": []}], til, False), errs); E = pg.evaluate
+    for _ in range(10):
+        bt = await E(BAND)
+        if "~11/29" in bt: break
+        await pg.wait_for_timeout(300)
+    ok("🔓" in bt and "~11/29" in bt and "승인 " not in bt, "⑤ 🟢 띠 회색 칩 「🔓 ~11/29」 %s" % bt)
+    ok(await E("()=>!document.querySelector('#adApprT .acAppr')"), "⑤ 기다리는 기기 없음 = 🏠 승인 카드 없음")
+    await E("()=>document.querySelector('#adNowB .opv').click()"); await pg.wait_for_timeout(900)
+    r = await E("()=>[(document.querySelector('#adBody .adSub button.on')||{}).dataset, (document.querySelector('#acAdm .acOff')||{}).innerText||'']")
+    ok(r[0] and r[0].get("s") == "acct", "⑤ 🔓 칩 → ⚙️ 설정 · 🔐 계정 %s" % r[0])
+    ok("계정 꺼짐" in r[1] and "로그인이 안 보여요" in r[1] and "켜기" in r[1], "⑤ 계정 꺼짐 → 맨 위 한 줄 「계정 꺼짐 — 아이 화면에 로그인이 안 보여요 [켜기]」 %s" % r[1].replace("\n", " "))
+    await pg.screenshot(path=OUT + "adm753_F_390_off.png")
+    await E("()=>document.querySelector('#acAdm .acOff [data-acx=on]').click()"); await pg.wait_for_timeout(900)
+    ok(await E("()=>!document.querySelector('#acAdm .acOff') && window._acOn===true"), "⑤ [켜기] → acctOn · 한 줄 사라짐")
+    await ctx.close()
+
+    # ── 820 · 1366 : 승인 카드 · 탭 숫자 · 설정 칩 · 넘침 ──
+    for w, h in ((820, 1180), (1366, 900)):
+        ctx, pg = await pageF(br, w, h, "today", (ACC1, 0, True), errs); E = pg.evaluate
+        for _ in range(12):
+            t = await E(APPR, "#adApprT")
+            if t and "새 기기 승인" in t: break
+            await pg.wait_for_timeout(300)
+        ok(t and "별사탕" in t and "들어오게" in t, "② %d 🏠 승인 카드 %s" % (w, t and t[:50]))
+        n = await E(TABN)
+        ok(n.get("today") and int(n["today"][0]) >= 1 and n["today"][1] == "adTabN", "③ %d 탭 숫자 🏠 %s" % (w, n))
+        ok(n.get("work") and n["work"][0] == "1", "③ %d 📝 숙제·시험 숫자 1 (지금 숙제) %s" % (w, n.get("work")))
+        ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "② %d 옆 넘침 0 %s" % (w, ov))
+        await pg.screenshot(path=OUT + "adm753_F_%d_appr.png" % w)
+        await E("()=>Admin._tab('acct')"); await pg.wait_for_timeout(900)
+        r = await E("()=>[[...document.querySelectorAll('#adBody .adSub button')].map(b=>b.dataset.s).join(','), !!document.querySelector('#acApprS .acAppr')]")
+        ok(r[0] == "key,acct,rlv,tag,dev,fix,move" and r[1], "④ %d ⚙️ 칩 7개 · 🔐 계정 맨 위 승인 카드 %s" % (w, r))
+        ov = await E(OVF, "#shAdmin .sheetIn"); ok(not ov, "④ %d 🔐 계정 옆 넘침 0 %s" % (w, ov))
+        await pg.screenshot(path=OUT + "adm753_F_%d_acct.png" % w)
+        await ctx.close()
+    e = real_errs(errs); ok(not e, "part_F 페이지 오류 없음 %s" % e[:3])
+
+
 PARTS = [part_A]
 PARTS.append(part_C)   # P1-C
+PARTS.append(part_F)   # P1-F
 
 
 async def main():

@@ -841,20 +841,24 @@ function roman(s){ let o=""; for(const ch of String(s||"")){ const c=ch.charCode
 const AdmA={
   tk:"", L:null, busy:false, err:"", t:"", open:null, make:false, mk:{}, res:null, sure:"", note:"",
   card(tk){ this.tk=tk||this.tk; if(this.L===null && !this.busy) this.load(); if(!Object.keys(this.kids()).length && !this._rq){ this._rq=1; try{ HyBoss.refresh(true).then(()=>{ this._rq=0; this.paint(); }); }catch(e){ this._rq=0; } } return '<div class="adCard acAdm" id="acAdm">'+this.inner()+'</div>'; },
-  load(){ if(this.busy) return; this.busy=true; Acct.call({type:"acctList", tk:this.tk}).then(r=>{ this.busy=false; if(r && r.ok){ this.L=r.list||[]; this.openUntil=r.open||0; this.err=""; this.fb=r.fb||null; if(r.fb && r.fb.code===200) this.onState=!!r.fb.on; } else this.err=(r && r.err)||"net"; this.paint(); }); },
-  paint(){ const c=$$("acAdm"); if(c) c.innerHTML=this.inner(); },
+  load(q){ if(this.busy) return; this.busy=true; const o=q ? JSON.stringify([this.L, this.openUntil, this.onState, this.err]) : "";   /* (v753 P1-F) q = 30초마다 조용히 (실패면 보던 것 그대로 · 바뀐 게 없으면 안 그림) */
+    Acct.call({type:"acctList", tk:this.tk}).then(r=>{ this.busy=false; if(r && r.ok){ this.L=r.list||[]; this.openUntil=r.open||0; this.err=""; this.fb=r.fb||null; if(r.fb && r.fb.code===200) this.onState=!!r.fb.on; } else if(q) return; else this.err=(r && r.err)||"net";
+      if(q && JSON.stringify([this.L, this.openUntil, this.onState, this.err])===o) return; this.paint(q); }); },
+  paint(q){ const c=$$("acAdm"); if(c){ const f=document.activeElement, keep=q && (this.make || this.open || (f && c.contains(f) && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)));   /* 조용히 = 쓰는 중이면 승인 칸만 */
+      if(keep){ const w=$$("acApprS"); if(w) w.innerHTML=this.apprHtml(); } else c.innerHTML=this.inner(); }
+    document.querySelectorAll(".acApprW").forEach(w=>{ if(!c || !c.contains(w)) w.innerHTML=this.apprHtml(); }); try{ if(this.cb) this.cb(); }catch(e){} },
   teams(){ let T={}; try{ T=HyBoss.teams()||{}; }catch(e){} return T; }, kids(){ try{ return HyBoss.kids()||{}; }catch(e){ return {}; } },
   tn(t){ try{ return HyBoss.tName(t); }catch(e){ return t||"반 없음"; } },
   inner(){ const T=this.teams(), ts=Object.keys(T), L=this.L||[];
     if(this.err) return '<h3>🔐 아이 계정 <small>로그인 · 비밀번호 · 기기</small></h3><p class="adSmall">'+(this.err==="type" ? "시트 서버를 v27 로 올려야 써요 (Code.gs 새 버전 배포)" : this.err==="nokey"||this.err==="badkey" ? "선생님 열쇠를 확인해요 (⚙️ 🔌 연결)" : "불러오지 못했어요 · 인터넷 확인")+' <button class="mini" data-acx="re">다시</button></p>';   /* (v753 P1-A) nokey = 열쇠 문제 (「v27 로」는 서버가 acctList 를 모를 때 type 만) */
     if(this.L===null) return '<h3>🔐 아이 계정</h3><p class="adSmall">불러오는 중…</p>';
     if(!this.t || !T[this.t]) this.t=ts[0]||"";
-    const live=L.filter(a=>a.st!=="closed"), pend=[]; live.forEach(a=>(a.pend||[]).forEach(p=>pend.push([a,p])));
-    let h='<h3>🔐 아이 계정 <small>'+live.length+'명 · 로그인 · 비밀번호 · 기기</small>'+(pend.length?'<em class="adTabN">'+pend.length+'</em>':'')+'</h3>';
+    const live=L.filter(a=>a.st!=="closed");
+    let h=(this.onState===false ? '<div class="acOff"><span>계정 꺼짐 — 아이 화면에 로그인이 안 보여요</span><button class="mini go" data-acx="on">켜기</button></div>' : '')   /* (v753 P1-F) 시안 P1-4d 3차 — 맨 위 한 줄 · 🔔 승인 카드 */
+      +'<div class="acApprW" id="acApprS" data-w="set">'+this.apprHtml()+'</div><h3>🔐 아이 계정 <small>'+live.length+'명 · 로그인 · 비밀번호 · 기기</small></h3>';
     if(this.note) h+='<p class="acNote">'+this.note+'</p>';
     const fb=this.fb; if(fb && fb.code!==200) h+='<p class="acNote bad">⚠️ '+AdmA.fbWhy(fb.code)+'</p>';
-    if(pend.length) h+='<div class="acPend"><b>🔔 새 기기 승인 '+pend.length+'</b>'+pend.map(([a,p])=>'<div class="row"><span>'+esc(a.n)+' <small>'+esc(a.id)+' · '+esc(p.n)+' · '+new Date(p.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+' · 지금 게스트로 하는 중</small></span><button class="mini go" data-acx="ap" data-u="'+a.uid+'" data-p="'+p.pid+'">✅ 승인</button><button class="mini" data-acx="no" data-u="'+a.uid+'" data-p="'+p.pid+'">🙅 아니에요</button></div>').join("")+'</div>';
-    h+='<div class="acBar"><button class="mini'+(this.onState?' go':'')+'" data-acx="on">'+(this.onState===false?'▶ 계정 켜기 (아이 화면에 로그인이 보임)':this.onState?'🔐 계정 켜짐 · 끄기':'확인 중…')+'</button><button class="mini" data-acx="open">'+(this.openUntil>Date.now()?'⏳ 승인 없이 ~'+new Date(this.openUntil).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+' · 끄기':'🚪 처음 기기 승인 없이 3일')+'</button><button class="mini" data-acx="re">↻</button></div>';
+    h+='<div class="acBar">'+(this.onState===false ? '' : '<button class="mini'+(this.onState?' go':'')+'" data-acx="on">'+(this.onState?'🔐 계정 켜짐 · 끄기':'확인 중…')+'</button>')+'<button class="mini" data-acx="open">'+(this.openUntil>Date.now()?'⏳ 승인 없이 ~'+new Date(this.openUntil).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+' · 끄기':'🚪 처음 기기 승인 없이 3일')+'</button><button class="mini" data-acx="re">↻</button></div>';
     h+='<div class="acTabs">'+ts.map(t=>'<button class="mini'+(t===this.t?' go':'')+'" data-acx="t" data-t="'+esc(t)+'">'+esc(this.tn(t))+'</button>').join("")+'</div>';
     const mine=live.filter(a=>a.t===this.t);
     h+='<div class="acList">'+(mine.length ? mine.map(a=>this.row(a)).join("") : '<p class="adSmall">이 반은 아직 계정이 없어요 — 아래 「＋ 계정 만들기」</p>')+'</div>';
@@ -862,6 +866,19 @@ const AdmA={
     if(this.make) h+=this.makeForm(L);
     if(this.res) h+='<div class="acRes">'+this.res+'</div>';
     h+=this.padHtml();
+    return h; },
+  /* (v753 P1-F) 🔔 새 기기 승인 카드 (시안 P1-4d 3차) — 🏠 오늘 맨 위 · ⚙️ 설정 → 🔐 계정 맨 위 (같은 카드)
+     「별사탕 🐬 3반 · 📱 휴대폰 · 5분 전 · 지금 게스트로 하는 중 [✅ 들어오게] [✕]」 · ✅ 뒤 2분 동안 초록 「들어왔어요 · ↩ 되돌리기」 */
+  okd:[],
+  ago(t){ const m=Math.max(0, Math.round((Date.now()-(+t||0))/60000)); return m<1 ? "방금" : m<60 ? m+"분 전" : Math.floor(m/60)+"시간 전"; },
+  dvW(n){ n=String(n||""); return /폰/.test(n) ? "휴대폰" : /패드/.test(n) ? "패드" : /PC|Mac|크롬북/.test(n) ? n : "기기"; },
+  apprHtml(){ if(this.err || this.L===null) return ""; const now=Date.now(); this.okd=this.okd.filter(x=>now-x.at<120000);
+    const P=[]; (this.L||[]).forEach(a=>{ if(a && a.st!=="closed") (a.pend||[]).forEach(p=>P.push([a,p])); });
+    const av=n=>'<i class="acApA" aria-hidden="true">'+esc(String(n||"?").replace(/^👤\s*/,"").slice(0,1))+'</i>', ic=n=>/PC|Mac|크롬북/.test(String(n||"")) ? "💻 " : "📱 ";
+    const jo=(w,a,b)=>{ const c=String(w).charCodeAt(String(w).length-1); return (c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28) ? a : b; };
+    let h=P.length ? '<div class="acAppr"><div class="acApH"><b>🔐 새 기기 승인 '+P.length+'</b><small>들어오려고 기다려요</small></div>'+P.map(([a,p])=>'<div class="acApR">'+av(a.n)+'<span class="acApM"><b>'+esc(a.n)+' <small>'+esc(this.tn(a.t))+'</small></b><small>'+ic(p.n)+esc(this.dvW(p.n))+' · '+this.ago(p.at)+' · 지금 게스트로 하는 중</small></span>'
+      +'<button class="mini go acApY" data-acx="ap" data-u="'+esc(a.uid)+'" data-p="'+esc(p.pid)+'">✅ 들어오게</button><button class="mini acApN" data-acx="no" data-u="'+esc(a.uid)+'" data-p="'+esc(p.pid)+'" aria-label="'+esc(a.n)+' 기기 막기" title="막기">✕</button></div>').join("")+'</div>' : '';
+    this.okd.forEach(x=>{ h+='<div class="acAppr ok" role="status"><div class="acApH"><b>✔ '+esc(x.n)+' '+esc(x.dk)+jo(x.dk,'이','가')+' 들어왔어요</b></div><div class="acApR">'+av(x.n)+'<span class="acApM"><b>'+esc(x.n)+' <small>'+esc(this.tn(x.t))+'</small></b><small>다음부터는 이 '+esc(x.dk)+' 그냥 들어와요</small></span><button class="mini acApU" data-acx="apu" data-u="'+esc(x.u)+'" data-p="'+esc(x.p)+'">↩ 되돌리기</button></div></div>'; });
     return h; },
   /* (v749) 🏫 학원 패드 목록 (등록은 그 패드의 관리 화면에서) · 지우기 = 그 패드 얼굴 로그인 꺼짐 */
   padHtml(){ const P=this.pads; if(!P) return '<div class="acBar"><button class="mini" data-acx="pads">🏫 학원 패드 보기</button></div>';
@@ -920,7 +937,13 @@ const AdmA={
       r=await Acct.call(Object.assign(P, {type:a==="pku"?"acctParkUse":"acctParkDel", k})); if(r && r.ok){ this.note=a==="pku" ? "↩ 되살렸어요 — 아이 기기는 다음에 켤 때(또는 첫 화면에 올 때) 받아 와요" : "🗑 맡긴 기록을 지웠어요"; this.pkLoad(u); }
       else { this.note="⚠️ "+(r && r.err==="type" ? "시트 서버를 v29 로 올려야 해요" : "안 됐어요 ("+((r&&r.err)||"인터넷")+")"); this.paint(); } return; }
     if(a==="mk"){ this.make=!this.make; this.res=null; this.paint(); return; }
-    if(a==="ap"||a==="no"){ r=await Acct.call(Object.assign(P, {type:"acctApprove", pid:b.dataset.p, yes:a==="ap"?1:0})); return done(r, a==="ap"?"✅ 승인했어요 — 아이 화면이 저절로 들어가요":"🙅 그 기기는 막았어요"); }
+    if(a==="ap"||a==="no"){ b.disabled=true; const pid=b.dataset.p; r=await Acct.call(Object.assign(P, {type:"acctApprove", pid, yes:a==="ap"?1:0}));
+      if(r && r.ok){ const A=(this.L||[]).find(x=>x.uid===u), p=A && (A.pend||[]).find(x=>x.pid===pid); if(A) A.pend=(A.pend||[]).filter(x=>x.pid!==pid);   /* (v753 P1-F) 바로 줄이고(띠 칩 · 🏠 숫자) 초록 카드 */
+        if(a==="ap" && A) this.okd.push({u, p:pid, n:A.n, t:A.t, dk:this.dvW(p && p.n), at:Date.now()}); }
+      return done(r, a==="ap" ? "" : "🙅 그 기기는 막았어요"); }
+    if(a==="apu"){ b.disabled=true; const pid=b.dataset.p; r=await Acct.call(Object.assign(P, {type:"acctApprove", pid, yes:0})); this.okd=this.okd.filter(x=>x.p!==pid);   /* ↩ 되돌리기 = 그 기기 막기 (아이가 다시 로그인하면 또 물어봄) */
+      if(r && r.ok) return done(r, "↩ 되돌렸어요 — 그 기기는 안 들어가요 (아이가 다시 로그인하면 또 물어봐요)");
+      this.note=r && r.err==="pid" ? "벌써 들어갔어요 — 아래 그 아이 줄 → 📱 기기에서 「내보내기」로 빼 주세요" : "⚠️ 안 됐어요 ("+esc((r&&r.err)||"인터넷")+")"; this.paint(); return; }
     if(a==="on"){ const on=this.onState===false; r=await Acct.call({type:"acctOn", tk:this.tk, on:on?1:0}); if(r && r.ok) this.onState=on; else if(r && r.err==="fb"){ this.fb={code:r.why}; this.note="⚠️ 계정을 "+(on?"켜지":"끄지")+" 못했어요"; this.paint(); return; } return done(r, on?"🔐 계정을 켰어요 — 아이들 첫 화면에 로그인이 보여요":"계정을 껐어요 — 아이 화면은 예전처럼"); }
     if(a==="open"){ r=await Acct.call({type:"acctOpen", tk:this.tk, days:this.openUntil>Date.now()?0:3}); return done(r, this.openUntil>Date.now()?"승인 없이 기간을 끝냈어요":"3일 동안 처음 기기도 승인 없이 들어가요 (옮겨 가는 주에)"); }
     if(a==="eid"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", id:($$("acE_id")||{}).value})); return done(r, "아이디를 바꿨어요 — 부모님께 새 쪽지를"); }
@@ -945,11 +968,16 @@ const AdmA={
       +L.map(a=>'<div class="s"><img src="'+location.href.replace(/[^/]*$/,"")+'assets/ui/logo.webp"><p><b>'+esc(a.n)+'</b> · '+esc(this.tn(a.t))+'</p><p>아이디</p><b class="id">'+esc(a.id)+'</b><p>비밀번호: 처음엔 <b>아이 생일 6자리</b> (예: 2015년 3월 9일 → 150309)</p><p>처음 쓰는 기기는 선생님이 한 번 확인해요 · 집 기기는 처음 한 번만 넣어 주세요</p></div>').join("")
       +'</div><script>setTimeout(()=>print(),400)<\/script>'); w.document.close(); }
 };
-document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("#acAdm [data-acx]"); if(!b) return; e.preventDefault(); try{ SFX.click(); }catch(er){} AdmA.act(b.dataset.acx, b); });
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("#acAdm [data-acx], .acApprW [data-acx]"); if(!b || b.disabled) return; e.preventDefault(); try{ SFX.click(); }catch(er){} AdmA.act(b.dataset.acx, b); });
 try{ window.HYPAD={Idle, UI, Acct, padOf}; }catch(e){}
 window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acct.enabled().then(v=>{ AdmA.onState=v; AdmA.paint(); }); } return AdmA.card(tk); }, roman };
 
 /* (v753 P1-C) 🟢 관리 머리 줄 띠 「🔐 승인 n」 — 새 기기 승인을 기다리는 수 · 아직 안 불러왔으면 한 번 불러옴(tk) 그동안은 null */
+/* (v753 P1-F) 🔔 승인 카드 html(🏠 오늘 · ⚙️ 🔐 계정) · 🔓 처음 기기 승인 없이 ~날짜(띠 회색 칩) · 관리 화면이 열려 있는 동안 30초마다 다시 불러옴(숨김이면 쉼 · HY_APPR_MS = 시험용) */
+try{ const A=window.AcctAdm; A.appr=()=>{ try{ return AdmA.apprHtml(); }catch(e){ return ""; } };
+  A.openTil=()=>(+AdmA.openUntil||0)>Date.now() ? +AdmA.openUntil : 0;
+  A.poll=(on, tk, cb)=>{ clearInterval(AdmA._pt); AdmA._pt=0; AdmA.cb=on ? (cb||null) : null; if(!on) return; if(tk) AdmA.tk=tk;
+    AdmA._pt=setInterval(()=>{ try{ const s=document.getElementById("shAdmin"); if(document.hidden || !s || !s.classList.contains("on") || !AdmA.tk || (AdmA.L===null && !AdmA.err)) return; AdmA.load(true); }catch(e){} }, +window.HY_APPR_MS||30000); }; }catch(e){}
 try{ window.AcctAdm.pendN=tk=>{ try{ if(AdmA.L===null){ if(tk && !AdmA.busy && !AdmA._pn){ AdmA._pn=1; AdmA.tk=AdmA.tk||tk; AdmA.load(); } return null; } let n=0; AdmA.L.forEach(a=>{ if(a && a.st!=="closed") n+=(a.pend||[]).length; }); return n; }catch(e){ return null; } }; }catch(e){}
 
 /* ───────────── 켜기 ───────────── */
