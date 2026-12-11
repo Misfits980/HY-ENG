@@ -1,5 +1,6 @@
 """(v753 P1-G) 🏫 학원 패드 「🚪 모두 종료」 · 🙋 게스트 단추 — 진짜 Code.gs(가짜 시트) + 가짜 Firebase(진짜 규칙 판정) = fake_acct_srv.js · 바깥은 죽은 프록시
-   ① 가짜 서버(진짜 server/firebase-rules.json)가 /hy/acon/{out,gst,pc} 쓰기를 받음 · 다른 칸 · 이상한 값은 거부
+   ① (P1 고침) 기기는 /hy/acon 에 못 씀(진짜 규칙 = 401 · 누구나 쓰면 아무 기기가 모든 패드를 나가게 함) · 선생님 = 시트 서버 acctAcon(out = 서버 시각 · gst 0/1)
+      (② ~ ⑤ 의 선생님 쓰기는 브라우저 안 흉내(HY_FB_LOCAL)의 같은 칸 — 패드가 읽는 길은 그대로)
    ② 학원 패드 토토 로그인 → 선생님 「모두 종료」(/hy/acon/out = 누른 시각) → 「🚪 선생님이 「모두 종료」를 눌렀어요」 10초(만져도 안 멈춤)
       → 저장 ✅ → 다음 친구 화면 · 누른 때부터 40초 안 · 서버 토토 기록에 💎
    ③ 저장이 안 되면(가짜 서버 /kacct 503) 나가지 않음 · 「저장이 안 돼서 아직 안 나갔어요」 · 같은 값으로 다시 안 물음
@@ -48,14 +49,15 @@ async def main():
     node = subprocess.Popen(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_acct_srv.js"), str(PORT)], stdout=subprocess.PIPE, text=True)
     assert "READY" in node.stdout.readline()
     try:
-        # ── ① 규칙: /hy/acon/{out,gst,pc} ──
+        # ── ① 규칙: 기기는 /hy/acon 에 못 씀 · 선생님 = 시트 서버 acctAcon (P1 고침) ──
         now = int(time.time() * 1000)
-        st = [http("PATCH", "/fb/hy/acon.json", json.dumps(b))[0] for b in ({"out": now}, {"gst": 1}, {"gst": 0}, {"pc": 1})]
-        ok(st == [200, 200, 200, 200], "① 가짜 서버(진짜 규칙)가 /hy/acon out · gst · pc 쓰기를 받음 %s" % st)
-        st = [http("PATCH", "/fb/hy/acon.json", json.dumps(b))[0] for b in ({"on": 0}, {"out": "x"}, {"gst": 5}, {"zz": 1}, {"out": now + 2 * 3600e3})]
-        ok(all(s in (400, 401, 403) for s in st), "① 다른 칸(on · zz) · 이상한 값(out 글자 · gst 5 · 2시간 뒤) 거부 %s" % st)
+        st = [http("PATCH", "/fb/hy/acon.json", json.dumps(b))[0] for b in ({"out": now}, {"gst": 1}, {"gst": 0}, {"pc": 1}, {"on": 0})]
+        ok(all(s == 401 for s in st), "① 기기가 /hy/acon out · gst · pc · on 바로 쓰기 = 401 (규칙에 칸 없음) %s" % st)
+        ok(not (db()["db"].get("hy") or {}).get("acon"), "① 그래서 /hy/acon 은 비어 있음")
+        ro = gs({"type": "acctAcon", "tk": "TK", "k": "out", "v": 1}); rg = gs({"type": "acctAcon", "tk": "TK", "k": "gst", "v": 1}); rz = gs({"type": "acctAcon", "tk": "TK", "k": "zz", "v": 1})
         A = (db()["db"].get("hy") or {}).get("acon") or {}
-        ok(A.get("out") == now and A.get("gst") == 0 and A.get("pc") == 1 and "on" not in A and "zz" not in A, "① 가짜 서버 /hy/acon = %s" % A)
+        ok(ro.get("ok") and rg.get("ok") and not rz.get("ok") and abs((A.get("out") or 0) - now) < 5000 and A.get("gst") == 1 and "zz" not in A, "① 시트 서버 acctAcon out(서버 시각) · gst 1 = 씀 · zz 거부 %s" % A)
+        http("PUT", "/fb/hy/acon.json?auth=TESTSECRET", "null")
 
         r = gs({"type": "acctMake", "tk": "TK", "list": [{"id": "toto", "n": "토토", "t": "t1", "rid": "r1", "bd": "150309"}, {"id": "kong", "n": "콩콩", "t": "t1", "rid": "r3", "bd": "141201"}]})
         assert r.get("ok") and r.get("made") == 2, r

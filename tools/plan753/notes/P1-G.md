@@ -36,6 +36,7 @@
 
 ### 서버 쪽 (편집만 · 게시는 P7)
 - `server/firebase-rules.json` `/hy/acon` 에 `pc` · `gst`(0/1) · `out`(숫자 · 1.7e12 넘고 지금 + 1시간 안) 쓰기 칸. 다른 칸(on 등)은 그대로 서버(비밀)만.
+  - **(P1-fix 에서 바로잡음)** 이 쓰기 칸은 되돌렸다 — 누구나 쓸 수 있어 아무 기기가 모든 학원 패드를 나가게 할 수 있었고, 7-1a 규칙 시험(gs_rules753 · gs_fakesrv753 · rules753)이 이것 때문에 실패했다. 지금은 시트 서버 `acctAcon`(선생님 열쇠)이 gst · out 을 씀 → `P1-fix.md` F1.
 - 새 API(acct.js): `AcctAdm.mc(tk, fresh)` = {ok, err, n, rid, pend, pads[{dk,n,u,who}], padErr, gst, out, on} (패드 목록 · /hy/acon 은 1분에 한 번 · fresh 면 지금 · 계정 못 불러왔으면 fresh 로 다시) · `AcctAdm.mcSet(k, v)` · `AcctAdm.mkOpen(t)`.
   - 패드 「로그인 m」 = acctPadList 의 dk 가 살아 있는 계정 devs 에 있는 수.
 
@@ -61,6 +62,7 @@
 
 ## 다음 담당이 알 것
 - **P7**: `/hy/acon/{pc,gst,out}` 규칙은 게시 전. 게시 전에는 실제 서버가 쓰기를 401 로 막아 「모두 종료」 · 게스트 단추가 「⚠️ 못 보냈어요」가 됨. 지금 규칙은 누구나 쓸 수 있음(.write true) — P7-3 에서 선생님 토큰으로 좁히기.
+  - **(P1-fix)** 위 줄은 지난 것 — 규칙에 기기 쓰기 칸을 두지 않고 Code.gs `acctAcon` 으로 바꿈. P7 은 Apps Script 를 v34 로 게시하면 됨(규칙 손댈 것 없음).
   - pc 칸이 들어가면 예전 「학원 패드 채팅」 켜기 401 도 같이 풀림.
 - 다른 P1 줄과 겹치는 곳: js/admin.js `act` 맨 위 두 줄(`/^mc[A-Z]/` · nocAll/rsClean/padClean) · 두 번 누르기 묶음은 teDel/kdDel 만 남김 · `paintTeam` 에서 cleanBar/padBar/#adFixW 감싸기 지움 · `kidsShell` 앞에 mcCard · `kidsTbl` 칩/꼬리표 · `apPoll` 콜백 · `close()` 한 줄.
 - adm753 part_G 는 `pageF`(P1-F) · `OVF` · `ACL` 를 씀. 시계는 `set_fixed_time` 으로 11초 건너뛰고 다시 NOW 로.

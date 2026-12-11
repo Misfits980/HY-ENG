@@ -171,20 +171,6 @@
           ".validate": "$dev.matches(/^[a-z0-9]{6,40}$/) && (!newData.exists() || (newData.child('k').isString() && newData.child('k').val().length <= 40 && newData.child('n').isString() && newData.child('n').val().length <= 12))"
         }
       },
-      "acon": {
-        "pc": {
-          ".write": true,
-          ".validate": "!newData.exists() || newData.val() === 0 || newData.val() === 1"
-        },
-        "gst": {
-          ".write": true,
-          ".validate": "!newData.exists() || newData.val() === 0 || newData.val() === 1"
-        },
-        "out": {
-          ".write": true,
-          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() > 1700000000000 && newData.val() <= now + 3600000)"
-        }
-      },
       "gift": {
         "$kid": {
           "$id": {

@@ -514,6 +514,7 @@ ACL = """(a)=>{ window._acN=0; window._acAp=[]; window._acL=a[0]; window._acOpen
   Online.submit=(o)=>{ if(o && o.type==='acctList'){ window._acN++; return Promise.resolve({ok:true, open:window._acOpen, fb:{code:200, on:window._acOn}, list:JSON.parse(JSON.stringify(window._acL))}); }
     if(o && o.type==='acctApprove'){ window._acAp.push({pid:o.pid, yes:o.yes, uid:o.uid}); const x=window._acL.find(q=>q.uid===o.uid), p=x && (x.pend||[]).find(q=>q.pid===o.pid); if(!p) return Promise.resolve({ok:false, err:'pid'}); if(o.yes) x.pend=x.pend.filter(q=>q!==p); return Promise.resolve({ok:true}); }
     if(o && o.type==='acctOn'){ window._acOn=!!o.on; return Promise.resolve({ok:true}); }
+    if(o && o.type==='acctAcon'){ (window._acAc=window._acAc||[]).push({k:o.k, v:o.v, tk:o.tk}); if(window._acOld) return Promise.resolve({ok:false, err:'type'}); if(o.k!=='out' && o.k!=='gst') return Promise.resolve({ok:false, err:'bad'}); const val=o.k==='out' ? Date.now() : (+o.v ? 1 : 0), u={}; u[o.k]=val; return FB.update('/hy/acon', u).then(()=>({ok:true, k:o.k, val})); }   /* (P1 고침) 시트 서버 acctAcon 흉내 = 서버가 /hy/acon 에 씀 */
     return s0(o); }; return FB.set('/hy/acon', {on:!!a[2]}); }"""
 ACC1 = [{"uid": "k_a2", "id": "byeol", "n": "별사탕", "t": "t1", "rid": "r2", "st": "ok", "devs": [], "pend": [{"pid": "p1", "n": "안드로이드 폰", "at": 0}]},
         {"uid": "k_a1", "id": "toto", "n": "토토", "t": "t1", "rid": "r1", "st": "ok", "devs": [], "pend": []}]
@@ -705,7 +706,7 @@ async def part_G(br):
     css = open(os.path.join(ROOT, "css", "admin.css"), encoding="utf-8").read(); cg = css[css.find("(v753 P1-G)"):]
     ok(cg and not re.search(r":has\(|color-mix\(|dvh", cg), "⓪ P1-G CSS 에 :has( · color-mix( · dvh 없음 (옛 iPad)")
     rules = json.load(open(os.path.join(ROOT, "server", "firebase-rules.json"), encoding="utf-8"))["rules"]["hy"]
-    ok(set(rules.get("acon", {}).keys()) >= {"pc", "gst", "out"}, "⓪ 규칙 /hy/acon/{pc,gst,out} 있음 (게시는 P7)")
+    ok("acon" not in rules, "⓪ (P1 고침) 규칙에 /hy/acon 기기 쓰기 칸 없음 — 「모두 종료」 · 게스트는 시트 서버 acctAcon 이 씀")
     for w, h in ((390, 844), (820, 1180), (1366, 900)):
         ctx, pg = await pageF(br, w, h, "today", (ACCG, 0, True), errs); E = pg.evaluate
         await E(PADSG); await E(GO, "class")
@@ -818,7 +819,8 @@ async def part_G(br):
         ok(await E("()=>FB.get('/hy/acon/out').then(v=>v==null)") and not await E("()=>!!document.querySelector('#adMcCf.on')"), "⑨ 취소 → 안 씀 · 닫힘")
         await E(CLK, "#adFixW [data-ad=mcOut]"); await pg.wait_for_timeout(300); await E(CLK, "#adMcCf [data-ad=mcOutGo]"); await pg.wait_for_timeout(800)
         o = await E("()=>Promise.all([FB.get('/hy/acon/out'), Date.now()])"); say = await E("()=>{ const e=document.querySelector('#adFixW .mcSay'); return e ? e.textContent : ''; }")
-        ok(isinstance(o[0], (int, float)) and abs(o[0] - o[1]) < 5000, "⑨ 모두 종료 → /hy/acon/out = 지금 시각 %s" % o)
+        ac = await E("()=>(window._acAc||[]).slice()")
+        ok(isinstance(o[0], (int, float)) and abs(o[0] - o[1]) < 5000 and ac and ac[-1]["k"] == "out" and ac[-1]["tk"] == "testkey", "⑨ 모두 종료 → 시트 서버 acctAcon(out · 선생님 열쇠) → /hy/acon/out = 지금 시각 %s %s" % (o, ac[-1:]))
         ok("보냈어요" in say and "40초" in say, "⑨ 「🚪 보냈어요 — 학원 패드가 40초 안에 저장하고 나가요」 %s" % say)
 
         # 🙋 게스트 켜기 · 끄기 → /hy/acon/gst 1 · 0
@@ -827,7 +829,8 @@ async def part_G(br):
         ok(g1 == 1 and r1[-1][2] == "🙋 게스트 · 켜짐" and await E("()=>document.querySelector('#adFixW [data-ad=mcGst]').getAttribute('aria-checked')") == "true", "⑩ 게스트 켜기 → /hy/acon/gst = 1 · 「켜짐」 %s %s" % (g1, r1[-1]))
         await E(CLK, "#adFixW [data-ad=mcGst]"); await pg.wait_for_timeout(700)
         g0 = await E("()=>FB.get('/hy/acon/gst')"); r0 = await E(MCR)
-        ok(g0 == 0 and r0[-1][2] == "🙋 게스트 · 꺼짐", "⑩ 게스트 끄기 → /hy/acon/gst = 0 · 「꺼짐」 %s %s" % (g0, r0[-1]))
+        ac = await E("()=>(window._acAc||[]).map(x=>x.k+':'+x.v)")
+        ok(g0 == 0 and r0[-1][2] == "🙋 게스트 · 꺼짐" and ac[-2:] == ["gst:1", "gst:0"], "⑩ 게스트 끄기 → /hy/acon/gst = 0 · 「꺼짐」 (둘 다 시트 서버 acctAcon) %s %s %s" % (g0, r0[-1], ac))
 
         # ➕ 추가 → ⚙️ 🔐 계정 「계정 만들기」가 3반(첫 아이 몽글의 반)으로 펼쳐짐
         await E(CLK, "#adFixW [data-ad=mcAdd]"); await pg.wait_for_timeout(1200)
@@ -1287,6 +1290,139 @@ async def part_E(br):
     e = real_errs(errs); ok(not e, "part_E 페이지 오류 없음 %s" % e[:3])
 
 
+
+# ══ part_X — P1 고침 (점검 F2 · F3 · F6 · F8 · V1 · V2 · V3 · V4 · V5 · V7 · V9 · V10) · 노트 tools/plan753/notes/P1-fix.md ══
+NOWX = """()=>{ const n=Date.now(); return FB.set('/hy/now', {r1:{n:'토토',t:'t1',w:'s',m:'d30',li:n-26*3600e3,at:n-26*3600e3},
+  r2:{n:'별사탕',t:'t1',w:'s',m:'d30',d:'Stage 5',q:21,tot:30,h:'1101111011',li:n-3000,at:n-3000}}); }"""
+X_TABN = "()=>{ let v=''; document.querySelectorAll('#adNav [data-t=today], #adTabs [data-t=today]').forEach(b=>{ if(b.offsetParent){ const e=b.querySelector('.adTabN'); v=e?e.textContent:''; } }); return v; }"
+HIDE = "(h)=>{ window._hid=!!h; if(!window._hidOn){ window._hidOn=1; Object.defineProperty(document, 'hidden', {configurable:true, get:()=>!!window._hid}); Object.defineProperty(document, 'visibilityState', {configurable:true, get:()=>window._hid?'hidden':'visible'}); } document.dispatchEvent(new Event('visibilitychange')); }"
+KROST = {"t": {"t1": {"n": "3반", "e": "🐬"}, "t2": {"n": "4반", "e": "🦊"}}, "k": {"k1": {"n": "토토", "t": "t1"}, "k2": {"n": "별사탕", "t": "t1"}, "k3": {"n": "콩콩", "t": "t2"}}}
+KWS = ["apple", "banana", "because", "enough", "library", "tomorrow", "weather", "thirsty"]
+
+async def part_X(br):
+    print("== part_X · P1 고침 (점검)")
+    errs = []
+    # ── F2 · F8 · F3 (390) ──
+    ctx, pg = await page(br, 390, 844, "today", errs=errs); E = pg.evaluate
+    await E("()=>Admin.close()"); await E(NOWX); await E("()=>{ Admin.open(); Admin._tab('today'); }")
+    for _ in range(15):
+        bt = await E(BAND)
+        if "지금 1명" in bt: break
+        await pg.wait_for_timeout(300)
+    sn = await E("()=>[HyNowT.seen.r1 ? Date.now()-HyNowT.seen.r1.at : null, HyNowT.model().L.map(o=>o.id)]")
+    ok("지금 1명" in bt and sn[1] == ["r2"], "F2 처음 열 때 하루 지난 남은 줄(토토 26시간 전)은 「지금」에 안 셈 · 별사탕만 %s %s" % (bt, sn[1]))
+    ok(sn[0] is not None and abs(sn[0] - 26 * 3600e3) < 5000, "F2 그 줄의 「마지막」 시각 = 진짜 시각(26시간 전) · 관리 연 시각 아님 %s" % sn[0])
+    # 아이 기기 시계가 2시간 늦음: at · x.s 둘 다 그 시계 → 「1분 20초」 (예전: 선생님 시계 − x.s = 2시간 넘게)
+    await E("()=>{ const n=Date.now(), a=n-2*3600e3; return FB.update('/hy/now', {r3:{n:'콩콩',t:'t1',w:'s',m:'d30',q:13,tot:30,h:'0111111100',x:{w:'library',a:'서점',k:2,s:a-80000},li:a-1000,at:a}}); }")
+    for _ in range(15):
+        tm = await E("()=>{ const e=document.querySelector('#adNowB'); return HyNowT.model().sos.length ? HyNowT.sosLine(HyNowT.model().sos[0], Date.now()) : ''; }")
+        if tm: break
+        await pg.wait_for_timeout(300)
+    ok("1분 20초" in tm and "시간" not in tm, "F8 아이 시계 2시간 늦어도 🆘 「1분 20초」 (아이 시계끼리 뺌) %s" % re.sub(r"<[^>]+>", " ", tm)[:90])
+    d = await E("()=>{ const n=Date.now(), rx=HyNowT.rx.r3||n; return [HyNowT.sDur({id:'r3', r:{at:n}, x:{s:n-5*3600e3}}, n), HyNowT.sDur({id:'r3', r:{at:n-1000}, x:{s:n+60000}}, n) <= 60000, HyNowT.sDur({id:'r3', r:{}, x:{}}, n)]; }")
+    ok(d[0] == -1 and d[1] and d[2] == -1, "F8 3시간 넘음 = 안 보임 · x.s 가 at 뒤(이상한 값) = 받은 뒤 시간만 · x.s 없음 = 안 보임 %s" % d)
+    # F3 숨김: /hy/now 듣기 닫힘 · tick · 오늘 기록 · 마을 대화 읽기 0 → 다시 보이면 한 번
+    await E("()=>{ window._dg=[]; const g=FB.get; FB.get=function(p){ window._dg.push(String(p)); return g.apply(FB, arguments); }; }")
+    await E(HIDE, True); await pg.wait_for_timeout(300)
+    hs = await E("()=>[!!HyNowT.h, HyNowT.hid, FB.stat().paths.filter(p=>/hy.now/.test(p)).length]")
+    await E("()=>{ window._dg.length=0; HyNowT.dayAt=0; HyNowT.vcAt=0; HyNowT.tick(); HyNowT.day(); HyNowT.vcLines(); }"); await pg.wait_for_timeout(5600)
+    g0 = await E("()=>window._dg.filter(p=>/hy.day/.test(p))")
+    ok(hs == [False, True, 0] and not g0, "F3 관리 탭이 숨으면 /hy/now 듣기 닫힘 · 5초 tick · /hy/day · 마을 대화 읽기 없음 %s %s" % (hs, g0))
+    await E(HIDE, False); await pg.wait_for_timeout(1200)
+    hv = await E("()=>[!!HyNowT.h, HyNowT.hid, FB.stat().paths.filter(p=>/hy.now/.test(p)).length, window._dg.filter(p=>/hy.day./.test(p)).length, HyNowT.model().L.map(o=>o.id).sort()]")
+    ok(hv[0] and not hv[1] and hv[2] == 1 and hv[3] >= 1 and hv[4] == ["r2"], "F3 다시 보이면 /hy/now 다시 듣기 · 오늘 기록 한 번 · 별사탕 줄 그대로 (시계가 2시간 늦은 콩콩 줄은 처음 받은 줄 규칙 = 다음 쓰기까지 기다림) %s" % hv)
+    await E("()=>FB.get('/hy/now/r3').then(r=>{ r.at+=20000; r.li+=20000; return FB.set('/hy/now/r3', r); })"); await pg.wait_for_timeout(900)
+    ok(await E("()=>HyNowT.model().L.map(o=>o.id).sort().join(',')") == "r2,r3", "F2 시계가 늦은 아이도 다음 쓰기(15~20초마다)가 오면 바로 「지금」")
+    await E("()=>Admin.close()"); await E(HIDE, True); await E(HIDE, False); await pg.wait_for_timeout(300)
+    ok(await E("()=>!HyNowT.h && !HyNowT.hid"), "F3 관리 화면을 닫은 뒤 숨김 → 보임 = 다시 안 들음")
+    # ── F6: 숙제 목록 읽는 중에 🔁 복습 내기 → 다른 반 숙제가 안 지워짐 · 이 숙제 칸만 씀 ──
+    await E("""()=>{ const n=Date.now(); return FB.set('/hy/hw/cur', {h2:{id:'h2', on:1, set:Study.BOOKS.mid.sets[0], from:0, to:3, goal:3, due:n+864e5, title:'Stage 1~4', team:'t2', at:n-5},
+        w2:{id:'w2', on:1, kind:'words', set:'@words', ws:['apple','banana'], goal:2, from:0, to:1, team:'t2', due:n+864e5, title:'틀린 단어 2개', at:n-4},
+        rvOld:{id:'rvOld', on:1, kind:'words', set:'@words', ws:['window'], goal:2, from:0, to:0, team:'all', kid:'r1', due:n+864e5, title:'🔁 복습 · 틀린 단어 1개', at:n-3}}); }""")
+    await E("()=>{ window._hs=[]; window._hu=[]; const s=FB.set, u=FB.update; FB.set=function(p,v){ if(/hy.hw.cur/.test(p)) window._hs.push(p); return s.apply(FB, arguments); }; FB.update=function(p,v){ if(/hy.hw.cur/.test(p)) window._hu.push([p, Object.keys(v||{}).sort(), Object.keys(v||{}).filter(k=>v[k]===null)]); return u.apply(FB, arguments); }; HyHW.L=[]; HyHW._busy=1; setTimeout(()=>{ HyHW._busy=0; }, 700); }")
+    r = await E("()=>HyNowT.hwWords({ws:['tomorrow','weather'], kid:'r1', team:'t1', title:'🔁 복습 · 틀린 단어 2개'}, ()=>{}).then(ok=>FB.get('/hy/hw/cur').then(v=>[ok, Object.keys(v||{}).sort(), window._hs.slice(), window._hu.slice()]))")
+    nid = [k for k in r[1] if k not in ("h2", "w2")]
+    ok(r[0] is True and "h2" in r[1] and "w2" in r[1] and "rvOld" not in r[1] and len(nid) == 1, "F6 읽는 중(빈 목록)에 복습 내기 → 기다렸다 새로 읽음 · 4반 숙제 둘 그대로 · 토토 앞 복습만 바뀜 %s" % r[1])
+    ok(not r[2] and len(r[3]) == 1 and r[3][0][0] == "/hy/hw/cur" and r[3][0][2] == ["rvOld"] and sorted(r[3][0][1]) == sorted(nid + ["rvOld"]), "F6 /hy/hw/cur 통째로 안 씀 · 새 칸 + 바뀐 칸(null)만 %s %s" % (r[2], r[3]))
+    await ctx.close()
+    # ── V2: 🏠 숫자가 처음 연 탭과 상관없이 같음 (자료가 덜 왔으면 승인 수만) ──
+    for st in ("now", "set"):
+        ctx, pg = await pageF(br, 820, 1180, st, (ACCG, 0, True), errs); E = pg.evaluate
+        await pg.wait_for_timeout(2500); n0 = await E(X_TABN)
+        L = [(st, n0)]
+        for t in ("today", "now", "set", "rec"):
+            await E(GO, t); await pg.wait_for_timeout(1600); L.append((t, await E(X_TABN)))
+        full = L[1][1]
+        ok(full and all(x[1] == full for x in L[1:]) and (n0 == full or (st == "set" and n0 == "1")), "V2 처음 %s → 🏠 숫자 %s (탭을 옮겨도 같음 · ⚙️ 에서 처음엔 승인 1 만) %s" % (st, full, L))
+        await ctx.close()
+    # ── V3 · V5 · V7 (820) ──
+    ctx, pg = await page(br, 820, 1180, "today", errs=errs); E = pg.evaluate
+    await E("()=>Admin.close()"); await E(NOWSEED); await E("()=>{ Admin.open(); Admin._tab('today'); }"); await pg.wait_for_timeout(1500)
+    await E("()=>document.querySelector('#adNowB .nwBar').click()"); await pg.wait_for_timeout(700)
+    await E("()=>document.querySelector('#nwGs [data-g=s]').click()"); await pg.wait_for_timeout(500)
+    r = await E("""()=>[...document.querySelectorAll('#adNowSh .n3C.op .n3K')].map(k=>{ const sm=k.querySelector('small'), dt=k.querySelector('.dt'), dr=dt.getBoundingClientRect(), nk=k.querySelector('.nk');
+        return [nk.textContent, nk.scrollWidth<=nk.clientWidth+1, sm.textContent, sm.scrollWidth<=sm.clientWidth+1, [...dt.querySelectorAll('i')].filter(i=>i.getBoundingClientRect().right<=dr.right+0.5).length]; })""")
+    ok(len(r) == 2 and all(x[1] and x[3] and x[4] == 10 for x in r) and r[0][2] == "13/30", "V3 820 펼친 📖 묶음(반 칸): 이름 · 13/30 · 점 10개 안 잘림 %s" % r)
+    hh = await E("()=>{ const h=document.querySelector('#adNowSh .n3C.op .n3H'), r=h.getBoundingClientRect(); const a=document.elementFromPoint(r.left+r.width/2, r.top-7), b=document.elementFromPoint(r.left+r.width/2, r.bottom+7); return [Math.round(r.height), !!a && (a===h || h.contains(a)), !!b && (b===h || h.contains(b))]; }")
+    ok(hh[1] and hh[2], "V6 펼친 묶음 머리(보이는 높이 %d) 위아래 7px 도 누르는 곳 %s" % (hh[0], hh))
+    await E("()=>{ HyNowT.show(false); }"); await ctx.close()
+    ctx, pg = await page(br, 820, 1180, "now", errs=errs); E = pg.evaluate
+    await E("""()=>{ const now=Date.now(); localStorage.setItem('hyeng_admin_recent', JSON.stringify([{k:'bt', nm:'🏫 G5-6 Stage 6 5분 · 🐬 3반', o:{set:'g56', from:5, to:5, words:[], dur:300, team:false, mode:'score', goal:0, qt:['mean'], lvl:'exam', lbl:'G5-6 Stage 6', cls:'t1', fun:true}, at:now-86400e3},
+        {k:'rr', nm:'🏃 초등 달리기 3분', o:{kind:'run', rset:'elem', diff:'normal', dur:180, mode:'score', set:'elem', words:[], lbl:'달리기 · 초등', cls:'all'}, at:now-8*86400e3}])); Admin.redraw(); }"""); await pg.wait_for_timeout(900)
+    r = await E("""()=>[...document.querySelectorAll('#adBody .a3Re .adFavC')].map(c=>{ const cr=c.getBoundingClientRect(), s=c.querySelector('.adFavX.star'), b=c.querySelector('button b'), sr=s.getBoundingClientRect();
+        const e=document.elementFromPoint(sr.left+sr.width/2, sr.top+sr.height/2); return [b.textContent, b.scrollHeight<=b.clientHeight+1, Math.round(sr.width), Math.round(sr.height), sr.left>=cr.left && sr.top>=cr.top && sr.right<=cr.right && sr.bottom<=cr.bottom, !!e && (e===s || s.contains(e))]; })""")
+    ok(r and all(x[1] for x in r) and "3반" in r[0][0], "V7 820 🔁 최근 줄 제목 안 잘림(두 줄까지 · 「· 🐬 3반」 보임) %s" % [x[:2] for x in r])
+    ok(r and all(x[2] >= 44 and x[3] >= 44 and x[4] and x[5] for x in r), "V5 ⭐ = 줄 안 · 누르는 곳 44×44 · 가운데를 누르면 ⭐ %s" % [x[2:] for x in r])
+    await ctx.close()
+    # ── V4 📺 TV 1366 · 1280: 「🏡 My Town ⛲ 광장」 안 잘림 ──
+    for w, h in ((1366, 900), (1280, 720)):
+        ctx, pg = await page(br, w, h, "today", errs=errs); E = pg.evaluate
+        await E("()=>Admin.close()"); await E(NOWSEED); await E("()=>{ Admin.open(); Admin._tab('today'); }"); await pg.wait_for_timeout(1500)
+        await E("()=>{ const b=document.querySelector('[data-ad=nwTv]'); if(b) b.click(); }"); await pg.wait_for_timeout(1200)
+        r = await E("()=>[...document.querySelectorAll('#adTv .tvC.m .tvW')].map(x=>{ const s=x.querySelector('span'), e=x.querySelector('em'); return [x.textContent.replace(/\\s+/g,' ').trim(), s.scrollWidth<=s.clientWidth+1 && (!e || e.scrollWidth<=e.clientWidth+1)]; })")
+        ok(len(r) == 3 and all(x[1] for x in r) and all("My Town" in x[0] for x in r), "V4 %d TV My Town 카드 3장 글 안 잘림 %s" % (w, r))
+        await E("()=>HyNowT.tv(false)"); await ctx.close()
+    # ── V10: ⚙️ 🔐 계정 「⏳ 승인 없이 ~M/D」 = 띠 「🔓 ~M/D」 와 같은 모양 ──
+    ctx, pg = await pageF(br, 390, 844, "set", ([dict(x, pend=[]) for x in ACCG], 0, True), errs); E = pg.evaluate
+    await E("()=>{ window._acOpen=Date.now()+3*86400e3; }"); await E("()=>document.querySelector('#adBody .adSub [data-s=acct]').click()"); await pg.wait_for_timeout(1200)
+    await E("()=>{ const b=document.querySelector('#adBody [data-acx=re]'); if(b) b.click(); }"); await pg.wait_for_timeout(1500)
+    t = await E("()=>{ const b=[...document.querySelectorAll('#adBody [data-acx=open]')].map(x=>x.textContent); return b.join(' | '); }")
+    ok(re.search(r"승인 없이 ~11/29 · 끄기", t or "") is not None, "V10 ⚙️ 🔐 계정 「⏳ 승인 없이 ~11/29 · 끄기」 (예전 「~11. 29.」) %s" % t)
+    await ctx.close()
+    # ── V1 · V9: 아이 Daily 30 — 반 단어 숙제 + 🔁 복습이 같이 있을 때 칩 = 그 숙제 · 이름 「복습」 그대로 ──
+    ctx = await br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, service_workers="block", locale="ko-KR", timezone_id="Asia/Seoul")
+    await ctx.add_init_script("window.HY_FB_LOCAL=true;")
+    K2 = await ctx.new_page(); K2.on("pageerror", lambda e: errs.append("kid " + str(e)[:300])); await K2.clock.set_fixed_time(NOW)
+    await boot(K2); E = K2.evaluate
+    await E("""(a)=>{ const [R, WS]=a, now=Date.now(); const H={wd1:{id:'wd1', kind:'words', set:'@words', ws:WS, goal:2, from:0, to:7, team:'t1', due:now+30*3600e3, title:'틀린 단어 8개', on:1, at:now-2},
+        rv1:{id:'rv1', kind:'words', set:'@words', ws:['window','garden','apple'], goal:2, from:0, to:2, kid:'k1', team:'all', due:now+864e5, title:'🔁 복습 · 틀린 단어 3개', on:1, at:now}};
+        return FB.set('/hy/roster', R).then(()=>FB.set('/hy/hw/cur', H)).then(()=>HyBoss.refresh(true)); }""", [KROST, KWS])
+    await E("()=>{ localStorage.setItem('hyeng_me', JSON.stringify({id:'k1', at:Date.now()})); }"); await E("()=>HyHW.check(true)"); await K2.wait_for_timeout(300)
+    OPEN = "()=>{ StudyUI.book='mid'; StudyUI.set=Study.BOOKS.mid.sets[0]; StudyUI.open(); }"
+    await E(OPEN); await K2.wait_for_timeout(1200)
+    ch = await E("()=>[...document.querySelectorAll('#sbChips [data-sbk=ww]')].map(x=>[x.textContent, x.dataset.hid||''])")
+    bt = await E("()=>[...document.querySelectorAll('#stPath .hwCard.ww')].map(c=>[c.dataset.wid, (c.querySelector('[data-hww]')||{}).textContent])")
+    ok(sorted(x[1] for x in ch) == ["rv1", "wd1"] and any(x[0].startswith("📌 복습") and x[1] == "rv1" for x in ch), "V1 칩 둘 = 숙제 id 를 가짐 (📌 단어 숙제 · 📌 복습) %s" % ch)
+    ok(sorted(bt) == [["rv1", "▶ 복습 하기"], ["wd1", "▶ 단어 숙제 하기"]], "V9 카드 단추 = 「▶ 복습 하기」 · 「▶ 단어 숙제 하기」 %s" % bt)
+    await E("()=>document.querySelector('#sbChips [data-sbk=ww][data-hid=rv1]').click()"); await K2.wait_for_timeout(900)
+    q = await E("()=>[StudyUI.qs.length, StudyUI.qs[0] && StudyUI.qs[0].hw, (document.getElementById('stRnd')||{}).textContent]")
+    ok(q[0] == 6 and q[1] == "rv1" and q[2] == "📌 복습 1/6", "V1 · V9 「📌 복습 0/3」 칩 → 복습 6문제 · 위 「📌 복습 1/6」 (예전: 반 숙제 16문제 「📌 단어 숙제 1/16」) %s" % q)
+    await E(OPEN); await K2.wait_for_timeout(1000)
+    await E("()=>document.querySelector('#sbChips [data-sbk=ww][data-hid=wd1]').click()"); await K2.wait_for_timeout(900)
+    q = await E("()=>[StudyUI.qs.length, StudyUI.qs[0] && StudyUI.qs[0].hw, (document.getElementById('stRnd')||{}).textContent]")
+    ok(q[0] == 16 and q[1] == "wd1" and q[2] == "📌 단어 숙제 1/16", "V1 「📌 단어 숙제」 칩 → 반 숙제 16문제 그대로 %s" % q)
+    await E("()=>{ localStorage.setItem('hyeng_hww_wd1', JSON.stringify(Object.fromEntries(%s.map(w=>[w,1])))); }" % json.dumps(KWS))
+    await E(OPEN); await K2.wait_for_timeout(1000)
+    st = await E("()=>{ const c=document.querySelector('#sbChips [data-sbk=ww][data-hid=wd1]'); const n=document.querySelector('.sbNext'); return [c ? c.className : null, n ? n.dataset.sbnext : null]; }")
+    await E("()=>{ window._go=null; const g=HyHW.goW.bind(HyHW); HyHW.goW=id=>{ window._go=id; }; document.querySelector('#sbChips [data-sbk=ww][data-hid=wd1]').click(); }"); await K2.wait_for_timeout(300)
+    g1 = await E("()=>window._go")
+    await E("()=>{ window._go=null; const n=document.querySelector('.sbNext'); if(n) n.click(); }"); await K2.wait_for_timeout(300)
+    g2 = await E("()=>window._go")
+    ok(st[0] and " ok" in st[0] and g1 is None and g2 == "rv1", "V1 끝낸 초록 칩은 복습을 안 엶 · ▶ 다음 = 안 끝낸 복습 %s %s %s" % (st, g1, g2))
+    await ctx.close()
+    e = real_errs(errs); ok(not e, "part_X 페이지 오류 없음 %s" % e[:3])
+
+
 PARTS = [part_A]
 PARTS.append(part_C)   # P1-C
 PARTS.append(part_D)   # P1-D
@@ -1294,6 +1430,7 @@ PARTS.append(part_E)   # P1-E
 PARTS.append(part_F)   # P1-F
 PARTS.append(part_G)   # P1-G
 PARTS.append(part_H)   # P1-H
+PARTS.append(part_X)   # P1 고침 (점검)
 
 
 async def main():

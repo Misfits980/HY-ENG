@@ -885,7 +885,7 @@ const AdmA={
       +'<div class="acApprW" id="acApprS" data-w="set">'+this.apprHtml()+'</div><h3>🔐 아이 계정 <small>'+live.length+'명 · 로그인 · 비밀번호 · 기기</small></h3>';
     if(this.note) h+='<p class="acNote">'+this.note+'</p>';
     const fb=this.fb; if(fb && fb.code!==200) h+='<p class="acNote bad">⚠️ '+AdmA.fbWhy(fb.code)+'</p>';
-    h+='<div class="acBar">'+(this.onState===false ? '' : '<button class="mini'+(this.onState?' go':'')+'" data-acx="on">'+(this.onState?'🔐 계정 켜짐 · 끄기':'확인 중…')+'</button>')+'<button class="mini" data-acx="open">'+(this.openUntil>Date.now()?'⏳ 승인 없이 ~'+new Date(this.openUntil).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+' · 끄기':'🚪 처음 기기 승인 없이 3일')+'</button><button class="mini" data-acx="re">↻</button></div>';
+    h+='<div class="acBar">'+(this.onState===false ? '' : '<button class="mini'+(this.onState?' go':'')+'" data-acx="on">'+(this.onState?'🔐 계정 켜짐 · 끄기':'확인 중…')+'</button>')+'<button class="mini" data-acx="open">'+(this.openUntil>Date.now()?'⏳ 승인 없이 ~'+(new Date(this.openUntil).getMonth()+1)+'/'+new Date(this.openUntil).getDate()+' · 끄기':'🚪 처음 기기 승인 없이 3일')+'</button><button class="mini" data-acx="re">↻</button></div>';
     h+='<div class="acTabs">'+ts.map(t=>'<button class="mini'+(t===this.t?' go':'')+'" data-acx="t" data-t="'+esc(t)+'">'+esc(this.tn(t))+'</button>').join("")+'</div>';
     const mine=live.filter(a=>a.t===this.t);
     h+='<div class="acList">'+(mine.length ? mine.map(a=>this.row(a)).join("") : '<p class="adSmall">이 반은 아직 계정이 없어요 — 아래 「＋ 계정 만들기」</p>')+'</div>';
@@ -1008,7 +1008,7 @@ try{ const A=window.AcctAdm; A.appr=()=>{ try{ return AdmA.apprHtml(); }catch(e)
 try{ window.AcctAdm.pendN=tk=>{ try{ if(AdmA.L===null){ if(tk && !AdmA.busy && !AdmA._pn){ AdmA._pn=1; AdmA.tk=AdmA.tk||tk; AdmA.load(); } return null; } let n=0; AdmA.L.forEach(a=>{ if(a && a.st!=="closed") n+=(a.pend||[]).length; }); return n; }catch(e){ return null; } }; }catch(e){}
 /* (v753 P1-G) 👥 명단·계정 카드(관리 👥 아이들 맨 위 · js/admin.js mcCard) — 계정 있는 명단 번호 · 승인 기다리는 아이 · 🏫 학원 패드(대수 · 로그인한 패드) · 🙋 게스트 단추(/hy/acon/gst)
    mc(tk) = 지금 아는 것(아직 안 불러왔으면 불러오기 시작 · 다 오면 AdmA.paint → 관리 화면 cb) · 학원 패드 목록 · /hy/acon 은 1분에 한 번까지
-   mcSet("gst"|"out", v) = /hy/acon 에 씀 (규칙 server/firebase-rules.json /hy/acon/{pc,gst,out} · 게시는 P7) · mkOpen(t) = ⚙️ 🔐 계정 「＋ 계정 만들기」를 그 반으로 펼침 */
+   mcSet("gst"|"out", v) = 시트 서버 acctAcon 이 /hy/acon 에 씀 (P1 고침 · 기기 쓰기는 규칙에 없음 · 서버 v34) · mkOpen(t) = ⚙️ 🔐 계정 「＋ 계정 만들기」를 그 반으로 펼침 */
 try{ const A=window.AcctAdm;
   A.mc=(tk, fresh)=>{ try{ if(tk) AdmA.tk=AdmA.tk||tk; if(fresh && AdmA.err && !AdmA.busy){ AdmA.err=""; AdmA.L=null; AdmA._mcPE=""; }   /* ↻ 다시 = 못 불러온 것부터 새로 */
       if(AdmA.L===null && !AdmA.busy && AdmA.tk && !AdmA.err) AdmA.load();
@@ -1020,7 +1020,9 @@ try{ const A=window.AcctAdm;
       live.forEach(a=>{ if(a.rid) rid[a.rid]=1; (a.pend||[]).forEach(p=>pend.push({n:a.n, t:a.t, at:p.at})); (a.devs||[]).forEach(d=>{ if(d && d.dk) devs[d.dk]=a.n; }); });
       const pads=Array.isArray(AdmA.pads) ? AdmA.pads.map(p=>({dk:p.dk, n:p.n, u:p.u, who:devs[p.dk]||""})) : null;
       return {ok:L!==null && !AdmA.err, err:AdmA.err||"", n:live.length, rid, pend, pads, padErr:pads ? "" : (AdmA._mcPE||""), gst:AdmA.gst===undefined ? null : AdmA.gst, out:AdmA.out||0, on:AdmA.onState}; }catch(e){ return {ok:false, err:"js", rid:{}, pend:[], pads:null, gst:null}; } };
-  A.mcSet=(k, v)=>Promise.resolve().then(()=>FB.ready()).then(()=>FB.update("/hy/acon", {[k]:v})).then(r=>{ if(r===false) return false; if(k==="gst") AdmA.gst=!!v; if(k==="out") AdmA.out=v; return true; }, ()=>false);
+  /* (v753 P1 고침) 기기가 /hy/acon 에 바로 쓰지 않음(규칙에 칸 없음 · 누구나 쓰면 아무 기기가 모든 학원 패드를 나가게 할 수 있음) → 시트 서버(선생님 열쇠 · acctAcon · 서버 v34)가 씀
+     돌려줌: true · "old"(서버가 아직 v33 = 「type」) · false(인터넷 · 열쇠) · out 값은 서버 시각 */
+  A.mcSet=(k, v)=>Acct.call({type:"acctAcon", tk:AdmA.tk, k, v}).then(r=>{ if(!r || !r.ok) return r && r.err==="type" ? "old" : false; if(k==="gst") AdmA.gst=!!v; if(k==="out") AdmA.out=+r.val||v; return true; }, ()=>false);
   A.mkOpen=t=>{ try{ AdmA.make=true; AdmA.res=null; AdmA.open=null; if(t) AdmA.t=t; }catch(e){} }; }catch(e){}
 
 /* ───────────── 켜기 ───────────── */

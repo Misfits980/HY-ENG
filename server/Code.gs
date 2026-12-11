@@ -131,7 +131,7 @@ function doPost(e){
   if (["duelFriends","duelSend","duelBox","duelDone"].indexOf(d.type) >= 0) return duel_(d);   // (v636) ⚔️ 스테이지 도전장
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
   if (["acctLogin","acctWait","acctRenew","acctName","acctMyPw","acctPadKids","acctOut","acctFace"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -1195,6 +1195,9 @@ function acTok_(uid, dk){ const sec = (String(PropertiesService.getScriptPropert
 let AC_FBC = "";
 function acFb_(path, val){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), val === null ? {method:"delete", muteHttpExceptions:true} : {method:"put", contentType:"application/json", payload:JSON.stringify(val), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
+/* (v34 · v753 P1 고침) 여러 칸만 바꾸기(PATCH · null = 그 칸 지움) — 같은 자리의 다른 칸은 그대로 */
+function acFbPatch_(path, obj){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
+  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {method:"patch", contentType:"application/json", payload:JSON.stringify(obj), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
 /* (v744) 읽기 — 선생님 화면의 📦 맡긴 기록 (아이 기기만 /kacct 를 읽을 수 있어서 시트 서버가 FB_SECRET 으로 대신 읽음 · 열쇠 값은 안 보냄) */
 function acFbGet_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return {ok:false}; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); if (AC_FBC !== 200) return {ok:false}; return {ok:true, v:JSON.parse(r.getContentText() || "null")}; } catch(e){ AC_FBC = "err"; return {ok:false}; } }
@@ -1419,7 +1422,12 @@ function acctT_(d){
       const ps = acRnd_(32); o[dk] = {n, at:Date.now(), u:Date.now(), hs:hex_("hyeng-ps:" + ps)}; acPadsPut_(o); return json_({ok:true, v:SERVER_V, ps, n}); }); }
   if (d.type === "acctPadList"){ const o = acPads_(); return json_({ok:true, v:SERVER_V, list:Object.keys(o).map(k=>({dk:k, n:o[k].n, at:o[k].at, u:o[k].u || 0})).sort((x, y)=>String(x.n).localeCompare(String(y.n)))}); }
   if (d.type === "acctPadDel"){ const dk = acDk_(d.dk); return acLocked_(()=>{ const o = acPads_(); if (!o[dk]) return json_({ok:false, err:"nopad"}); delete o[dk]; acPadsPut_(o); return json_({ok:true, v:SERVER_V}); }); }
-  if (d.type === "acctOn"){ if (!acFb_("/hy/acon", d.on ? {on:1, at:Date.now()} : null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, on:!!d.on}); }
+  /* (v34 · v753 P1 고침) 켜고 끄기는 on · at 칸만 PATCH — 예전 PUT(통째로)은 같은 칸의 gst · out · pc 를 지웠음 (끄기 = on · at 만 지움) */
+  if (d.type === "acctOn"){ if (!acFbPatch_("/hy/acon", d.on ? {on:1, at:Date.now()} : {on:null, at:null})) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, on:!!d.on}); }
+  /* (v34 · v753 P1 고침) 🏫 학원 패드 「🚪 모두 종료」 out = 지금 시각(서버 시계) · 🙋 게스트 단추 gst = 1 / 0 — 선생님 열쇠로만 씀
+     /hy/acon 은 규칙에 기기 쓰기 칸이 없음(누구나 쓰면 아무 기기가 모든 학원 패드를 계속 나가게 할 수 있음) · 패드는 읽기만 (acct.js Idle.outChk · padGst) */
+  if (d.type === "acctAcon"){ const k = String(d.k || ""), o = {}; if (k === "gst") o.gst = Number(d.v) ? 1 : 0; else if (k === "out") o.out = Date.now(); else return json_({ok:false, err:"bad"});
+    if (!acFbPatch_("/hy/acon", o)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, k:k, val:o[k]}); }
   return acLocked_(()=>{ const {sh, rows} = acRows_();
     if (d.type === "acctMake"){ const L = Array.isArray(d.list) ? d.list.slice(0, 60) : [], res = [], now = new Date(); let made = 0;
       const live = rows.filter(x=>String(x[AI.st]) !== "closed"), ids = {}, nms = {}, bts = {}, rids = {};

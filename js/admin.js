@@ -91,21 +91,27 @@ const HyNowT = {
   MSG(){ return (window.HYNOW && HYNOW.E) || {clap:["👏","잘하고 있어!"], tip:["💡","천천히 다시 읽어 봐"], come:["🙋","선생님한테 와 볼래?"], bye:["🌙","오늘은 여기까지!"]}; },
 
   /* ── 듣기 (관리 화면 open → close) ── */
-  listen(B){ if(B) this.B=B; if(this.h) return; this.first=true; this.R={}; this.rx={}; this.js={};
+  listen(B){ if(B) this.B=B; if(this.h) return; this.first=true; this.R={}; this.rx={}; this.js={}; this.hid=false; this.visW();
     try{ this.h=FB.listen("/hy/now", v=>this.got(v), {prio:1}); }catch(e){ console.error(e); }
     clearInterval(this.tk); this.tk=setInterval(()=>this.tick(), this.C.TICK); this.day(true); this.paint();
     if(!this.keyOn){ this.keyOn=true; document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(this.tvOn){ this.tv(false); e.stopPropagation(); } else if(this.gv){ this.popX(); e.stopPropagation(); } else if(this.pan && !(this.dock && this.B && this.B.tab && this.B.tab()==="today")){ this.show(false); e.stopPropagation(); } }, true); } },   /* (v753 P1-H) 📺 TV 먼저 · 🏠 오늘에 붙은 판은 Esc 로 안 닫힘 */
-  stop(){ try{ this.h && this.h.close(); }catch(e){} this.h=null; clearInterval(this.tk); this.tk=0; clearTimeout(this.pt); this.pt=0; this.R={}; this.rx={}; this.js={}; this.from=""; this.show(false); this.popX(); this.tv(false); },
+  stop(){ try{ this.h && this.h.close(); }catch(e){} this.h=null; this.hid=false; clearInterval(this.tk); this.tk=0; clearTimeout(this.pt); this.pt=0; this.R={}; this.rx={}; this.js={}; this.from=""; this.show(false); this.popX(); this.tv(false); },
   got(v){ const now=Date.now(), R=(v && typeof v==="object") ? v : {};
     Object.keys(R).forEach(id=>{ const r=R[id]; if(!r || typeof r!=="object") return; const js=JSON.stringify(r); if(js===this.js[id]) return; this.js[id]=js;
-      const at=+r.at||0; this.rx[id]=(this.first && at && at<=now && now-at<this.C.FIRST) ? at : now; this.seen[id]={n:this.nm(id, r), at:this.rx[id]}; });
+      const at=+r.at||0; this.rx[id]=(this.first && at && at<=now) ? at : now; this.seen[id]={n:this.nm(id, r), at:this.rx[id]}; });   /* (P1 고침) 처음 받은 줄 = 그 줄의 시각(얼마나 오래됐든) — 예전엔 10분 넘은 남은 줄(지우기 실패 · 꺼진 탭)이 열 때마다 60초 동안 「지금」으로 보였음 · 시각이 없거나 앞선 줄만 지금 */
     Object.keys(this.js).forEach(id=>{ if(!(id in R)){ delete this.js[id]; delete this.rx[id]; } });
     this.R=R; this.first=false; this.soon(); },
   soon(){ if(this.pt) return; this.pt=setTimeout(()=>{ this.pt=0; this.paint(); }, this.C.PAINT); },
-  tick(){ const B=this.B; if(!B || !B.on()) return; this.paint(); if(this.pan || B.kidK()) this.day(); },
+  tick(){ const B=this.B; if(!B || !B.on() || document.hidden) return; this.paint(); if(this.pan || B.kidK()) this.day(); },
+  /* (P1 고침) 관리 탭 · 앱이 숨으면 쉼 — /hy/now 듣기를 닫고 5초 tick · /hy/day 1분 · 마을 대화 30초 읽기도 안 함 (PC 는 🏠 판이 늘 붙어 있어 뒤 탭에서 하루 종일 받았음)
+     다시 보이면 한 번 새로: 같은 자리 다시 듣기(처음 받은 줄 규칙 · 그동안 보이던 줄은 그대로 두었다 바꿈) · 오늘 기록 · 그림 */
+  visW(){ if(this.visOn) return; this.visOn=true; document.addEventListener("visibilitychange", ()=>{ try{
+      if(document.hidden){ if(!this.h) return; try{ this.h.close(); }catch(e){} this.h=null; this.hid=true; clearInterval(this.tk); this.tk=0; return; }
+      if(!this.hid || this.h) return; this.hid=false; const B=this.B; if(!B || !B.on()) return; this.first=true; this.js={};
+      try{ this.h=FB.listen("/hy/now", v=>this.got(v), {prio:1}); }catch(e){ console.error(e); } clearInterval(this.tk); this.tk=setInterval(()=>this.tick(), this.C.TICK); this.day(true); this.paint(); }catch(e){ console.error(e); } }); },
   paint(){ const B=this.B; if(!B) return; try{ this.band(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
   /* 오늘 하루 기록(/hy/day/<오늘>) — 노랑 · ⏰ 막대 · 「마지막」 · 판이 열렸거나 아이 한 장일 때 1분마다 */
-  day(force){ const now=Date.now(); if(this.dayBusy || (!force && now-this.dayAt<this.C.DAYRE)) return; this.dayBusy=true; this.dayAt=now; const dk=this.dk();
+  day(force){ const now=Date.now(); if(this.dayBusy || (!force && (document.hidden || now-this.dayAt<this.C.DAYRE))) return; this.dayBusy=true; this.dayAt=now; const dk=this.dk();
     FB.get("/hy/day/"+dk, true).then(D=>{ HyDay.D[dk]=(D && typeof D==="object") ? D : (HyDay.D[dk]||{}); }, ()=>{}).then(()=>{ this.dayBusy=false; this.soon(); }); },
   dayL(){ const D=(HyDay.D||{})[this.dk()]; if(this._dD!==D){ this._dD=D; try{ this._dL=D ? HyDay.merge(D) : null; }catch(e){ this._dL=null; } } return this._dL; },
   dayX(id, n){ const L=this.dayL(); if(!L) return null; const nk=String(n||"").replace(/^👤\s*/,"").trim().toLowerCase();
@@ -160,8 +166,10 @@ const HyNowT = {
     set("nwGs", gs.length ? gs.map(g=>this.grpHtml(g, M.by[g])).join('') : '<p class="n3No">지금 게임을 켠 아이가 없어요'+(ls ? '<small>마지막 '+this.hm(ls.at)+' '+this.E(ls.n)+'</small>' : '')+'</p>');
     set("nwTw", this.grp==="m" ? this.town(M.by.m) : '');
     set("nwFt", gs.length ? '묶음을 누르면 아이마다 자세히'+(M.by.z.length ? ' · 💤 는 '+M.N+'명에 안 셈' : '') : '아이 기기가 15초마다 알려 줘요 · 1분 넘게 소식이 없으면 빠져요'); },
-  sosLine(o, now){ const E=this.E, x=o.x||{}, s=+x.s||0, sn=this.sent[o.id];
-    return '<div class="n3Sos" data-ad="nwKid" data-k="'+E(o.id)+'" role="button"><span class="t">🆘 <b>'+E(o.n)+'</b>'+(x.w ? ' · <u>'+E(x.w)+'</u>' : '')+' '+(x.k===2 ? '2번 틀림' : '오래 고민')+'</span>'+(s ? '<span class="tm">'+this.dur(now-s)+'</span>' : '')
+  /* (P1 고침) 막힌 지 얼마나 — x.s(아이 기기 시계)를 선생님 시계에서 빼지 않음: (아이가 쓴 때 at − x.s) = 같은 시계끼리 + 받은 뒤 지난 선생님 시간 · 0 ~ 3시간 밖이면 안 보임 */
+  sDur(o, now){ const r=o.r||{}, x=o.x||{}, s=+x.s||0, at=+r.at||0; if(!s) return -1; const d=(at>=s ? at-s : 0)+Math.max(0, now-(this.rx[o.id]||now)); return d>=0 && d<=3*3600e3 ? d : -1; },
+  sosLine(o, now){ const E=this.E, x=o.x||{}, s=this.sDur(o, now), sn=this.sent[o.id];
+    return '<div class="n3Sos" data-ad="nwKid" data-k="'+E(o.id)+'" role="button"><span class="t">🆘 <b>'+E(o.n)+'</b>'+(x.w ? ' · <u>'+E(x.w)+'</u>' : '')+' '+(x.k===2 ? '2번 틀림' : '오래 고민')+'</span>'+(s>=0 ? '<span class="tm">'+this.dur(s)+'</span>' : '')
       +'<button class="go" type="button" data-ad="nwTip" data-k="'+E(o.id)+'">'+(sn && sn.e==="tip" && now-sn.at<60000 ? '✓ 보냄' : '💡 말')+'</button></div>'; },
   gSum(g, L){ const cnt=f=>{ const c={}, o=[]; L.forEach(x=>{ const v=f(x); if(!v) return; if(!c[v]){ c[v]=0; o.push(v); } c[v]++; }); return o.sort((a,b)=>c[b]-c[a]).map(v=>[v, c[v]]); };
     if(g==="s"){ const A=cnt(o=>[this.MS[o.r.m]||"", o.r.d||""].filter(Boolean).join(" · ")); return A.length ? A[0][0]+(A.length>1 ? " 외" : "") : ""; }
@@ -193,7 +201,7 @@ const HyNowT = {
     const V=this.vcLines();
     h+='<div class="mtV"><h5>💬 마을 대화 방금<button class="lnk" type="button" data-ad="nwVcAll">전체 보기 ›</button></h5>'+(V===null ? '<p><span class="nn">불러오는 중…</span></p>' : V.length ? V.map(x=>'<p><small>'+this.hm(+x.at||0)+'</small><b>'+E(String(x.n||"?").slice(0,12))+'</b><span>'+E(String(x.m).slice(0,60))+'</span></p>').join('') : '<p><span class="nn">오늘 마을에서 한 말이 아직 없어요</span></p>')+'</div>';
     return h+'</div>'; },
-  vcLines(){ if(!this.vcBusy && Date.now()-this.vcAt>=30000){ this.vcBusy=true; this.vcAt=Date.now(); let k=""; try{ k=HyVc.ymd(0); }catch(e){}
+  vcLines(){ if(!this.vcBusy && !document.hidden && Date.now()-this.vcAt>=30000){ this.vcBusy=true; this.vcAt=Date.now(); let k=""; try{ k=HyVc.ymd(0); }catch(e){}
       FB.get("/hy/day/vc"+k).then(v=>{ this.vc=Object.keys(v||{}).sort().map(id=>v[id]).filter(x=>x && x.m).slice(-3).reverse(); }, ()=>{ this.vc=this.vc||[]; }).then(()=>{ this.vcBusy=false; this.soon(); }); }
     return this.vc; },
   mapLoad(){ if(this.mapSt) return; this.mapSt="load";
@@ -253,8 +261,8 @@ const HyNowT = {
       c+='<i'+(cl ? ' class="'+cl+'"' : '')+'>'+(/^o/.test(cl) ? '✓' : /^x/.test(cl) ? '✕' : '')+'</i>'; }
     return '<div class="knC"><div class="knSum"><b>'+this.E(r.d||this.MS[r.m]||"공부")+'</b><span>'+q+'번째 / '+(r.tot|0)+'</span><em>맞힘 '+(r.ok|0)+' · 틀림 '+(r.ng|0)+'</em></div><div class="knGrid">'+c+'</div>'
       +'<div class="knLeg"><span><i class="o"></i>맞힘</span><span><i class="x"></i>틀림</span><span><i class="now"></i>지금</span><span><i></i>남음</span></div></div>'; },
-  qCard(o, now){ const E=this.E, x=o.x||{}, w=String(x.w||""), s=+x.s||0; let W=null; try{ W=Study.word(w) || Study.word(w.toLowerCase()); }catch(e){} const ko=W && W.ko ? String(W.ko) : "";
-    return '<div class="knC knSos"><h4>🆘 지금 문제'+(s ? '<small>'+this.dur(now-s)+'째</small>' : '')+'</h4><div class="knQ"><b>'+E(w||"?")+'</b>'+(ko ? ' 의 뜻은?' : '')+'</div>'
+  qCard(o, now){ const E=this.E, x=o.x||{}, w=String(x.w||""), s=this.sDur(o, now); let W=null; try{ W=Study.word(w) || Study.word(w.toLowerCase()); }catch(e){} const ko=W && W.ko ? String(W.ko) : "";
+    return '<div class="knC knSos"><h4>🆘 지금 문제'+(s>=0 ? '<small>'+this.dur(s)+'째</small>' : '')+'</h4><div class="knQ"><b>'+E(w||"?")+'</b>'+(ko ? ' 의 뜻은?' : '')+'</div>'
       +'<div class="knOp">'+(ko ? '<span class="ok">'+E(ko)+' <small>정답</small></span>' : '')+(x.a && x.a!==ko ? '<span class="x">'+E(x.a)+' <small>'+(x.k===2 ? '✕ 2번' : '✕')+'</small></span>' : x.k===1 ? '<span class="wt">1분 넘게 고르는 중</span>' : '')+'</div></div>'; },
   msgCard(id, now){ const E=this.E, k=E(id), sn=this.sent[id], M=this.MSG(), left=Math.max(0, this.C.GEMS-this.cnt("hyeng_admin_nowgem", id)), on=this.gem && left>0;
     return '<div class="knC"><h4>💬 정해진 말 보내기<small>아이 화면 위에 3초</small></h4><div class="knMsg">'+Object.keys(M).map(e=>'<button type="button" data-ad="nwMsg" data-e="'+e+'" data-k="'+k+'"'+(sn && sn.e===e && now-sn.at<120000 ? ' class="sent"' : '')+'>'+M[e][0]+' '+E(M[e][1])+'</button>').join('')+'</div>'
@@ -297,7 +305,7 @@ const HyNowT = {
       let p; try{ p=Online.submit({tk:B.tk(), type:"actAdd", who, kind:"코인", value:"+"+n, memo:""}); }catch(e){ p=Promise.resolve(null); }
       Promise.resolve(p).then(r=>{ if(r && r.ok){ this.cnt("hyeng_admin_give_c", k, n); B.msg("「"+who+"」에게 🪙 +"+n+" 보냈어요 — My Town 을 열 때 들어가요", true); if(this.gv) this.popPaint(); } else bad(r); }, ()=>bad(null)); return; }
     if(gv.g==="rv"){ const ws=this.rvWords(k); if(!ws.length) return; B.msg("숙제 내는 중…");
-      this.hwWords({ws, kid:k, team:x.t||"all", title:"🔁 복습 · 틀린 단어 "+ws.length+"개", due:HyHW.dueOf("1")}, B.msg).then(ok=>{ if(ok){ B.msg("🔁 「"+who+"」에게 복습 숙제를 냈어요 (단어 "+ws.length+"개 · 두 번 맞히기)", true); this.popX(); } }); return; }
+      this.hwWords({ws, kid:k, team:x.t||"all", title:"🔁 복습 · 틀린 단어 "+ws.length+"개", due:HyHW.dueOf("1")}, B.msg).then(ok=>{ if(ok){ B.msg("🔁 「"+who+"」에게 복습 숙제를 냈어요 (단어 "+ws.length+"개 · 두 번 맞히기)", true); this.popX(); } }, ()=>B.msg("⚠️ 숙제를 못 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", false)); return; }
     this.popX(); B.hwFor(k); },
   /* 🔁 단어 숙제 내기 — /hy/hw/cur/<id> {kind:'words', set:'@words', ws, goal:2, from:0, to:ws-1, due, title, team, kid?, on, at} (P1-F 단어 숙제와 같은 모양 · P1-F 반 숙제도 이것을 부름)
      o = {ws:[영단어], team, kid?, title?, due?, goal?} · 같은 대상(kid 또는 반)의 앞 단어 숙제는 끝냄 · 옛 게임은 '@words' 를 모르는 책으로 보고 지나침 · 서버에 들어갔는지 다시 읽어 확인 → true/false */
@@ -305,10 +313,14 @@ const HyNowT = {
     if(!ws.length){ msg("단어가 없어요", false); return Promise.resolve(false); }
     const c={id:"w"+Date.now().toString(36), on:1, kind:"words", set:"@words", ws, goal:(o.goal|0)||2, from:0, to:ws.length-1, team:o.kid ? "all" : (o.team||"all"), due:o.due||HyHW.dueOf("1"), title:String(o.title||"틀린 단어 "+ws.length+"개").slice(0,30), at:Date.now()};
     if(o.kid) c.kid=o.kid; const tOf=y=>y.kid ? "k:"+y.kid : (y.team||"all"), tg=tOf(c);
-    return HyHW.check(true).then(()=>{ if(HyHW.rdErr){ msg("⚠️ 숙제 목록을 못 읽어서 안 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }
-      const next=(HyHW.L||[]).filter(y=>y.on && !(y.kind==="words" && tOf(y)===tg)).concat([c]);
-      return HyHW.save(next).then(()=>HyHW.verify(c.id, true)).then(v=>{ if(!v){ const er=(()=>{ try{ return FB.lastErr(); }catch(e){ return null; } })(); msg("⚠️ 숙제가 서버에 저장되지 않았어요"+(er && er.e ? " (오류 "+er.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }
-        HyHW.L=next; HyHW._at=Date.now(); return true; }); }, ()=>false); },
+    return this.hwFresh().then(()=>{ if(HyHW.rdErr){ msg("⚠️ 숙제 목록을 못 읽어서 안 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }
+      const old=(HyHW.L||[]).filter(y=>y.on && y.kind==="words" && tOf(y)===tg), next=(HyHW.L||[]).filter(y=>y.on && old.indexOf(y)<0).concat([c]);
+      return this.hwPut(next, c, old).then(()=>HyHW.verify(c.id, true)).then(v=>{ if(!v){ const er=(()=>{ try{ return FB.lastErr(); }catch(e){ return null; } })(); msg("⚠️ 숙제가 서버에 저장되지 않았어요"+(er && er.e ? " (오류 "+er.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }
+        HyHW.L=next; HyHW._at=Date.now(); return true; }); }, ()=>false).catch(()=>{ msg("⚠️ 숙제를 못 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }); },
+  /* (P1 고침) 숙제 목록 읽기가 진행 중이면(관리 화면을 막 연 때 · 8초까지) 끝날 때까지 기다렸다 새로 읽음 — 예전엔 check() 가 읽기 전 빈 목록을 바로 돌려줘 그것으로 /hy/hw/cur 를 통째로 써서 다른 반 숙제가 지워질 수 있었음 */
+  hwFresh(n){ n=n==null ? 40 : n; return HyHW._busy && n>0 ? new Promise(r=>setTimeout(r, 250)).then(()=>this.hwFresh(n-1)) : HyHW.check(true); },
+  /* (P1 고침) 이 숙제 칸만 쓰고 바뀌는 앞 숙제(drop) 칸만 지움 (/hy/hw/cur 통째로 안 씀) · 옛 모양(숙제 하나)일 때만 예전처럼 통째로 (next) */
+  hwPut(next, c, drop){ if(HyHW._legacy) return HyHW.save(next); const u={}; u[c.id]=c; (drop||[]).forEach(y=>{ if(y && y.id && y.id!==c.id) u[y.id]=null; }); HyHW._legacy=false; return FB.update("/hy/hw/cur", u); },
 
   /* ── (v753 P1-H · 시안 P1-6) PC · 가로 패드 띠 오른쪽 [📺 TV 로 크게] [👏 모두에게 칭찬] ──
      📺 = 교실 TV 에 「지금 함께 공부 중」 판 — 이름 · 하는 곳 · 진행 막대만 (정답률 · 🆘 · 틀린 답 · 맞힘/틀림 수 · 💤 는 안 보임 · 아이들이 함께 봄)
@@ -352,7 +364,7 @@ const HyNowT = {
       else if(g==="m"){ ic="🏡"; lb="My Town"; val=String(r.d||""); }
       else { ic="⚔️"; lb="수업"; val=String(r.d||"").replace(/^⚔️\s*/,""); }
       return '<div class="tvC '+g+'"><div class="tvT"><i>'+E(String(o.n||"?").slice(0,1))+'</i><div><b>'+E(o.n)+'</b>'+(tn ? '<small>'+E(tn)+'</small>' : '')+'</div></div>'
-        +'<div class="tvW"><span>'+ic+' '+E(lb)+'</span>'+(val ? '<em>'+E(val.slice(0,18))+'</em>' : '')+'</div>'+(p>=0 ? '<div class="tvP"><u style="width:'+Math.round(p*100)+'%"></u></div>' : '')+'</div>'; };
+        +'<div class="tvW"><span>'+ic+'<i class="lb"> '+E(lb)+'</i></span>'+(val ? '<em>'+E(val.slice(0,18))+'</em>' : '')+'</div>'+(p>=0 ? '<div class="tvP"><u style="width:'+Math.round(p*100)+'%"></u></div>' : '')+'</div>'; };
     return '<div class="tvH"><i></i><b>지금 함께 공부 중 <em>'+n+'명</em></b><small>'+this.hm(Date.now())+'</small><span class="sp"></span><button class="tvX" type="button" data-ad="nwTvX">✕ 나가기</button></div>'
       +(n ? '<div class="tvG" style="--tvc:'+cols+'">'+L.map(card).join('')+'</div>' : '<div class="tvG tvNo"><p>지금 게임을 켠 아이가 없어요<small>아이 기기가 켜지면 15초 안에 나와요</small></p></div>')
       +'<div class="tvF"><span>이름 · 하는 곳 · 진행만 보여요</span><span>15초마다 새로</span></div>'; },
@@ -1518,7 +1530,7 @@ var Admin = (function(){
   /* (v753 P1-G) 👥 명단·계정 카드 (시안 P1-5 3차 · 사용자 「글밥 줄이기」) — 👥 아이들 맨 위 · 한 줄 = 아이콘 · 이름 · 숫자 · 두 글자 단추 · 설명은 줄이나 ⓘ 를 누를 때만
      🧹 정리할 줄 n [정리] = 👤 겹친 줄 · 반 있는 아이와 같은 「반 없음」 옛 줄 · 선생님 이름 줄 · 공용 패드 이름 → 한 번 누르면 바로 + 초록 「정리했어요 · ↩️ 되돌리기 10초」
      🔐 계정 없음 n [추가] → ⚙️ 🔐 계정 「＋ 계정 만들기」 · 🔔 새 기기 n 이름 [승인] → 줄 안에 승인 카드(acct.js 와 같은 것)
-     🏫 패드 n대 · 로그인 n [모두 종료] → 확인 창 → /hy/acon/out(시각 · 학원 패드가 25초마다 읽고 10초 뒤 저장하고 나감) · 🙋 게스트 켜짐/꺼짐 = /hy/acon/gst
+     🏫 패드 n대 · 로그인 n [모두 종료] → 확인 창 → /hy/acon/out(시각 · 학원 패드가 25초마다 읽고 10초 뒤 저장하고 나감) · 🙋 게스트 켜짐/꺼짐 = /hy/acon/gst (P1 고침: 둘 다 시트 서버 acctAcon 이 씀 · 서버 v34)
      숫자: 목록 전체 = 반별 합 · 계정 있음 + 없음 = 전체 · 정리할 줄은 목록(kidsTbl)에 안 셈 */
   let mcOp={}, mcInf=false, mcDn=null, mcCf=false, mcSay=null; const MCI={fix:1, ac:1};   /* ⓘ = 설명 + 「누구인지」 줄(정리할 줄 · 계정 없음)만 펼침 (시안 3차 ②) */
   function fixPlan(pad){ const T=HyBoss.teams(), K=HyBoss.kids(), has=k=>!!T[K[k].t], del=[], ren=[], full={}, why={};   /* 예전 rsClean 셈 그대로 + 공용 패드 이름(pad) */
@@ -1599,9 +1611,9 @@ var Admin = (function(){
     if(a==="mcOut"){ mcCf=true; try{ SFX.click(); }catch(e){} try{ $("adToast").classList.remove("on"); }catch(e){} mcCfPaint(); return; }   /* 아래 알림 띠가 확인 창을 가리지 않게 */
     if(a==="mcCfNo"){ mcCf=false; mcCfPaint(); return; }
     if(a==="mcOutGo"){ mcCf=false; mcCfPaint(); const at=Date.now(); el.disabled=true;
-      AcctAdm.mcSet("out", at).then(okk=>{ mcSay=okk ? {r:"pad", t:"🚪 보냈어요 — 학원 패드가 40초 안에 저장하고 나가요 ("+HyDay.hm(at)+")"} : {r:"pad", bad:1, t:"⚠️ 못 보냈어요 · 인터넷을 확인해요"}; mcPaint(); setTimeout(()=>{ if(mcSay && mcSay.r==="pad"){ mcSay=null; mcPaint(); } }, 8000); setTimeout(()=>{ try{ AcctAdm.mc(tk, true); }catch(e){} }, 45000); }); return; }
+      AcctAdm.mcSet("out", at).then(okk=>{ mcSay=okk===true ? {r:"pad", t:"🚪 보냈어요 — 학원 패드가 40초 안에 저장하고 나가요 ("+HyDay.hm(at)+")"} : {r:"pad", bad:1, t:okk==="old" ? "⚠️ 시트 서버를 새 판(v34)으로 바꾼 뒤에 돼요" : "⚠️ 못 보냈어요 · 인터넷을 확인해요"}; mcPaint(); setTimeout(()=>{ if(mcSay && mcSay.r==="pad"){ mcSay=null; mcPaint(); } }, 8000); setTimeout(()=>{ try{ AcctAdm.mc(tk, true); }catch(e){} }, 45000); }); return; }
     if(a==="mcGst"){ let I=null; try{ I=AcctAdm.mc(tk); }catch(e){} if(!I || I.gst==null) return; const nv=I.gst ? 0 : 1; el.disabled=true;
-      AcctAdm.mcSet("gst", nv).then(okk=>{ mcSay=okk ? {r:"gst", t:nv ? "🙋 게스트 단추를 켰어요 — 학원 패드 로그인 화면에 나와요" : "🙋 게스트 단추를 껐어요 — 다음 친구부터 안 보여요"} : {r:"gst", bad:1, t:"⚠️ 바꾸지 못했어요 · 인터넷을 확인해요"}; mcPaint(); setTimeout(()=>{ if(mcSay && mcSay.r==="gst"){ mcSay=null; mcPaint(); } }, 6000); }); return; } }
+      AcctAdm.mcSet("gst", nv).then(okk=>{ mcSay=okk===true ? {r:"gst", t:nv ? "🙋 게스트 단추를 켰어요 — 학원 패드 로그인 화면에 나와요" : "🙋 게스트 단추를 껐어요 — 다음 친구부터 안 보여요"} : {r:"gst", bad:1, t:okk==="old" ? "⚠️ 시트 서버를 새 판(v34)으로 바꾼 뒤에 돼요" : "⚠️ 바꾸지 못했어요 · 인터넷을 확인해요"}; mcPaint(); setTimeout(()=>{ if(mcSay && mcSay.r==="gst"){ mcSay=null; mcPaint(); } }, 6000); }); return; } }
   function kidsShell(){ return mcCard()+'<section class="adCard noAcc full a2KCard" id="a2KCard"><div class="a2KTop"><input id="a2Q" type="text" enterkeyhint="search" maxlength="20" placeholder="🔍 이름 찾기" autocomplete="off" aria-label="아이 이름 찾기" value="'+esc(kQ2)+'"></div><div id="a2KList">'+kidsTbl()+'</div></section>'; }
   function kidsTbl(){ const J=mcJunk(), M=kModel().filter(m=>!J[m.k]), E=esc, T=HyBoss.teams(), wd=wdNow(), q=kQ2.trim().toLowerCase(), now=Date.now(); if(!kSort) kSort=v2Pref("sort")||"care";   /* (v753 P1-G) 정리할 줄(겹친 줄 · 선생님 이름 줄)은 목록에 안 셈 */
     const AC=mcAcc(), F={all:()=>true, care:m=>m.R.length && !m.fine, noac:m=>!!AC && !AC[m.k], today:m=>m.did, notyet:m=>!m.did, hw:m=>hwLeft(m)};   /* AC = 계정 있는 명단 번호 (못 불러왔으면 null = 칩 · 「🔐 없음」 안 붙임) */
@@ -1674,8 +1686,12 @@ var Admin = (function(){
       +'</section>'; }   /* (v753 P1-A) 연결 칸은 ⚙️ 설정 → 🔌 연결 (경고는 위 띠 하나) */
   /* (v753 P1-F) ☰ 상태 숫자 한 곳 (시안 P1-4c) — 🏠 오늘(할 일 + 챙길 아이 + 새 기기 승인) · 📝 숙제·시험 · 🎁 보상(todo 와 같은 셈) · 📢 보이는 공지 · ⚙️ 승인 대기 · 연결 */
   function apN(){ try{ return (window.AcctAdm && typeof AcctAdm.pendN==="function") ? (AcctAdm.pendN(tk)|0) : 0; }catch(e){ return 0; } }
+  /* (P1 고침) 🏠 숫자 = 할 일 + 챙길 + 승인 — 할 일 · 챙길은 🏠 오늘 화면이면 그 화면과 같은 셈 · 다른 탭은 쓰는 자료(시트 반 기록(못 받았으면 끝난 것으로) · 오늘 기록 · 숙제 목록 · 숙제 결과)가 다 왔을 때만 새로 · 아니면 마지막 값(없으면 승인만)
+     예전엔 처음 연 탭마다 자료가 덜 와서 🏠 에서 8 · ⚔️ 수업에서 5 · ⚙️ 에서 2 처럼 달랐음 (P1-4c 「화면마다 다르게 셈」) */
+  let tdC=null;
+  function tdFull(){ try{ if(!((rep && rep.d) || (repFail && !repBusy)) || !HyDay.D[HyDay.key()] || !HyHW._at || HyHW._busy) return false; return hwOn().every(c=>!!HyHW._R[c.id]); }catch(e){ return false; } }
   function tabNs(){ const o={td:0, w:{hw:0, ex:0, fin:""}, p:{rw:0, pz:0}, nt:0, ap:apN(), cs:""};
-    try{ o.td=tdCount()+careLeft(); }catch(e){} o.td+=o.ap;
+    try{ if(tab==="today" || tdFull()) tdC=tdCount()+careLeft(); }catch(e){} o.td=(tdC|0)+o.ap;
     try{ const H=hwOn(), c0=H[0]; o.w.hw=H.length; if(c0 && HyHW._R[c0.id]){ const R=HyHW.rows(c0); if(R.length) o.w.fin=R.filter(r=>r.tot>0 && r.done>=r.tot).length+'/'+R.length; } }catch(e){}
     try{ o.w.ex=(HyExam.L||[]).filter(c=>c && c.on && c.st!=="end").length; }catch(e){}
     try{ o.p.rw=HyBoss.rwWait().length; }catch(e){}
@@ -1758,9 +1774,9 @@ var Admin = (function(){
     const G=whGram(t), gids=(W.gs||[]).filter(id=>G.rows.some(x=>x.g.id===id) && Gram.get(id)).slice(0,12); if(!t || !gids.length) return say("단원을 하나 넘게 골라 주세요", true);
     W.busy=true; W.say=["숙제 내는 중…", false]; whPaint();
     const c={id:"g"+Date.now().toString(36), on:1, kind:"gram", set:"@gram", team:t, gids, goal:W.goal|0||2, due, title:gids.map(id=>Gram.get(id).t).join(" · ").slice(0,30), at:Date.now()};
-    HyHW.check(true).then(()=>{ if(HyHW.rdErr){ say("⚠️ 숙제 목록을 못 읽어서 안 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", true); return false; }
-      const next=(HyHW.L||[]).filter(x=>x.on && !(HyHW.isG(x) && !x.kid && (x.team||"all")===t)).concat([c]);
-      return HyHW.save(next).then(()=>HyHW.verify(c.id, true)).then(v=>{ if(!v){ const er=(()=>{ try{ return FB.lastErr(); }catch(e){ return null; } })(); say("⚠️ 문법 숙제가 서버에 저장되지 않았어요"+(er && er.e ? " (오류 "+er.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", true); return false; }
+    HyNowT.hwFresh().then(()=>{ if(HyHW.rdErr){ say("⚠️ 숙제 목록을 못 읽어서 안 냈어요 — 와이파이를 확인하고 다시 눌러 주세요", true); return false; }   /* (P1 고침) 읽는 중이면 기다림 · 이 숙제 칸만 씀 (HyNowT.hwPut) */
+      const old=(HyHW.L||[]).filter(x=>x.on && HyHW.isG(x) && !x.kid && (x.team||"all")===t), next=(HyHW.L||[]).filter(x=>x.on && old.indexOf(x)<0).concat([c]);
+      return HyNowT.hwPut(next, c, old).then(()=>HyHW.verify(c.id, true)).then(v=>{ if(!v){ const er=(()=>{ try{ return FB.lastErr(); }catch(e){ return null; } })(); say("⚠️ 문법 숙제가 서버에 저장되지 않았어요"+(er && er.e ? " (오류 "+er.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", true); return false; }
         HyHW.L=next; HyHW._at=Date.now(); return true; }); }, ()=>false).then(ok=>fin(ok, "📒 "+tn+"에 문법 숙제를 냈어요 (단원 "+gids.length+"개 · 단원마다 ★"+c.goal+") — 아이 Daily 30 맨 위에 보여요"), ()=>fin(false)); }
   function body(){
     if(!ok) return pinBox();
@@ -1779,8 +1795,8 @@ var Admin = (function(){
     /* (v474) 💬 마을 대화 저절로 — (v629) 📊 기록 탭으로 */
     if(repTab()){ loadRep(); try{ HyBoss.refresh(true).then(()=>Promise.all([HyExam.loadLast(), HyDay.load(HyDay.key()), HyHW.check(true)])).then(()=>{ if(repTab() && $("shAdmin").classList.contains("on")){ keepScroll=true; draw(); } }, ()=>{}); }catch(e){} }
     if(tab==="work") Promise.all([HyExam.check(true), HyHW.check(true)]).then(()=>{ if(tab==="work") draw(); });
-    if(tab==="today" || tab==="class"){ const t0=tab;   /* (v735) 숙제 끝낸 아이 — 🏠 오늘 · 👥 아이들 표 (열 때마다 새로) */
-      HyHW.check(true).then(()=>Promise.all((HyHW.L||[]).filter(c=>c && c.on).map(c=>FB.get("/hy/hw/res/"+c.id).then(R=>{ HyHW._R[c.id]=R||{}; }, ()=>{})))).then(()=>{ if(tab!==t0 || !$("shAdmin").classList.contains("on")) return; if(tab==="class"){ paintTeam(); } else { keepScroll=true; draw(); } }, ()=>{}); }
+    if(repTab()){ const t0=tab;   /* (v735) 숙제 끝낸 아이 — 🏠 오늘 · 👥 아이들 표 (열 때마다 새로) · (P1 고침) 시트 반 기록을 쓰는 다른 탭도 = 🏠 숫자가 탭마다 같게 (그 탭은 숫자만) */
+      HyHW.check(true).then(()=>Promise.all((HyHW.L||[]).filter(c=>c && c.on).map(c=>FB.get("/hy/hw/res/"+c.id).then(R=>{ HyHW._R[c.id]=R||{}; }, ()=>{})))).then(()=>{ if(tab!==t0 || !$("shAdmin").classList.contains("on")) return; if(tab==="class"){ paintTeam(); } else if(tab==="today"){ keepScroll=true; draw(); } else tabNums(); }, ()=>{}); }
     try{ FB.ready().then(()=>connPaint(), ()=>connPaint()); }catch(e){} }
   let sendWho="";
   const needSrv=()=>tab==="now"||tab==="class"||tab==="rec"||tab==="prize"||tab==="send"||tab==="today"||tab==="more"||(tab==="set" && /^(key|rlv|tag)$/.test(sub));   /* (v753 P1-F) 🏆 · 🏷 도 ⚙️ 설정 */

@@ -1149,3 +1149,39 @@ span.mcT{cursor:default}
 .tvNo p{margin:0;text-align:center;font-weight:900;font-size:3vw;color:#cfc6f5}
 .tvNo small{display:block;margin-top:1vw;font-size:1.7vw;color:#8d82b8}
 .tvF{flex:0 0 auto;display:flex;justify-content:space-between;gap:2vw;font-weight:800;font-size:1.6vw;color:#8d82b8}
+
+/* ══ (v753 P1 고침) 점검 V3 · V4 · V5 · V6 · V7 — 이 칸만 더함 (위 줄은 그대로) ══ */
+/* V3 820 패드: 펼친 📖 공부 묶음은 반 칸 — 「🆘 콩콩 13/30」 · 점 10개 · 💡 가 한 줄에 다 (예전: 「13…」 · 점 9개 반) · 시안 P1-1b 820 */
+.nwSh.pad .n3C.op .n3K{gap:6px}
+.nwSh.pad .n3C.op .n3K .nk{max-width:40%;font-size:14px}
+.nwSh.pad .n3C.op .n3K small{flex:0 0 auto;font-size:12.5px}
+.nwSh.pad .n3C.op .n3K .dt{gap:2px}
+.nwSh.pad .n3C.op .n3K .dt i{width:9px;height:9px}
+.nwSh.pad .n3C.op .n3K .mini{padding:0 8px}
+/* V4 📺 TV: 「🏡 My Town」 이 「My To…」 로 잘리던 것 — 하는 곳 줄 글자를 시안 P1-6 TV 크기로(2.45 → 2.1vw) · 그래도 모자라면 하는 곳 값이 먼저 줄어듦 */
+.tvW{font-size:2.1vw}
+.tvW .lb{font-style:normal}
+.tvW span{flex:0 0 auto;max-width:64%}
+.tvW em{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.tvG.sm .tvC.m .tvW .lb,.tvG.xs .tvC.m .tvW .lb{display:none}   /* 카드가 좁아지면(아이 10명 넘게 · 낮은 TV) 「My Town」 글자는 빼고 🏡 + 하는 곳 */
+/* V5 ⚔️ 🔁 최근: ⭐ 즐겨찾기 = 줄 안 왼쪽 (누르는 곳 44 · 보이는 원 30) — 예전 26 원이 카드 모서리 밖으로 반쯤 나가 잘못 누르기 쉬웠음 */
+#adBody .a3Re .adFavC:not(.fav)>button:first-child{padding-left:52px}
+#adBody .a3Re .adFavX.star{top:50%;left:5px;right:auto;width:44px;height:44px;margin-top:-22px;border:0;background:radial-gradient(circle,#3b2c74 0,#3b2c74 13px,rgba(255,211,106,.7) 13.5px,rgba(255,211,106,.7) 15px,transparent 15.5px);font-size:14px}
+/* V7 🔁 최근 줄 제목: 820 에서 「… 5분…」 로 잘려 「· 🐬 3반」 이 안 보이던 것 → 두 줄까지 */
+#adBody .a3Re .adFavC>button:first-child b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+/* V6 누르는 곳 44 (P1 새 단추) — 모양을 지켜야 하는 것은 ::after 로 누르는 곳만 넓힘 */
+.nwBar,.nwX2{height:44px}
+.n3C.op .n3H{position:relative}
+.n3C.op .n3H::after{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
+.n3K{padding-top:0}
+.n3K .nk,.n3K .mini{min-height:44px}
+.mtV h5 .lnk{position:relative;min-height:44px}
+.kshTop .mini{min-height:44px}
+#adBody .wkSw{padding:2px}
+#adBody .wkSw button{min-height:44px}
+.whC,.whWs span{min-height:44px}
+.whWs button{position:relative}
+.whWs button::after{content:"";position:absolute;inset:-6px}
+.mcI{line-height:1;font-size:14px}
+.adSub button{min-height:44px}
+.adKid.rmK{min-height:44px}
