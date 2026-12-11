@@ -1,0 +1,261 @@
+{
+ "tool": "move753",
+ "ver": "v752",
+ "tag": "s23",
+ "root": "/home/user/HY-ENG/.wt/p3a",
+ "only": [
+  "1",
+  "4"
+ ],
+ "quick": false,
+ "cpuRate": 4.0,
+ "dur": 24,
+ "dlSec": 60,
+ "botSec": 60,
+ "arenaSec": 10,
+ "load": "1.16, 0.79, 0.83",
+ "sections": {
+  "①": {
+   "hooks": {
+    "NETputQ": true,
+    "NMOVE": true,
+    "vlZone": true,
+    "vlPause": true,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "60fps_circle_old": {
+    "frames": 1321,
+    "jumpMax": 0.212,
+    "jumpP95": 0.063,
+    "jumpMean": 0.014,
+    "lagMean": 1.098,
+    "lagMax": 3.254,
+    "stillMoveSec": 3.05,
+    "snaps": 0,
+    "stepMax": 0.268,
+    "stillMovePerMin": 8.3,
+    "sentPerMin": 177.5,
+    "sentN": 71,
+    "track": {
+     "jumpMax": 0.158,
+     "jumpP95": 0.057,
+     "jumpMean": 0.009,
+     "lagMean": 0.945,
+     "lagMax": 2.574
+    }
+   },
+   "60fps_circle_new": {
+    "frames": 1321,
+    "jumpMax": 0.092,
+    "jumpP95": 0.041,
+    "jumpMean": 0.012,
+    "lagMean": 0.48,
+    "lagMax": 2.719,
+    "stillMoveSec": 1.08,
+    "snaps": 0,
+    "stepMax": 0.106,
+    "stillMovePerMin": 3.0,
+    "sentPerMin": 100.0,
+    "sentN": 40,
+    "track": {
+     "jumpMax": 0.298,
+     "jumpP95": 0.157,
+     "jumpMean": 0.03,
+     "lagMean": 1.32,
+     "lagMax": 3.906
+    }
+   },
+   "60fps_tee_old": {
+    "frames": 1321,
+    "jumpMax": 0.209,
+    "jumpP95": 0.062,
+    "jumpMean": 0.013,
+    "lagMean": 1.067,
+    "lagMax": 3.299,
+    "stillMoveSec": 3.08,
+    "snaps": 0,
+    "stepMax": 0.265,
+    "stillMovePerMin": 8.4,
+    "sentPerMin": 177.5,
+    "sentN": 71,
+    "track": {
+     "jumpMax": 0.133,
+     "jumpP95": 0.057,
+     "jumpMean": 0.008,
+     "lagMean": 0.932,
+     "lagMax": 2.49
+    }
+   },
+   "60fps_tee_new": {
+    "frames": 1321,
+    "jumpMax": 0.102,
+    "jumpP95": 0.041,
+    "jumpMean": 0.012,
+    "lagMean": 0.386,
+    "lagMax": 2.431,
+    "stillMoveSec": 0.93,
+    "snaps": 0,
+    "stepMax": 0.12,
+    "stillMovePerMin": 2.5,
+    "sentPerMin": 95.0,
+    "sentN": 38,
+    "track": {
+     "jumpMax": 0.346,
+     "jumpP95": 0.15,
+     "jumpMean": 0.027,
+     "lagMean": 1.145,
+     "lagMax": 2.82
+    }
+   },
+   "8fps_circle_old": {
+    "frames": 181,
+    "jumpMax": 0.814,
+    "jumpP95": 0.528,
+    "jumpMean": 0.119,
+    "lagMean": 2.074,
+    "lagMax": 3.48,
+    "stillMoveSec": 7.45,
+    "snaps": 0,
+    "stepMax": 0.842,
+    "stillMovePerMin": 20.2,
+    "sentPerMin": 80.0,
+    "sentN": 32,
+    "track": {
+     "jumpMax": 2.541,
+     "jumpP95": 0.84,
+     "jumpMean": 0.168,
+     "lagMean": 1.471,
+     "lagMax": 3.247
+    }
+   },
+   "8fps_circle_new": {
+    "frames": 181,
+    "jumpMax": 0.459,
+    "jumpP95": 0.144,
+    "jumpMean": 0.081,
+    "lagMean": 1.307,
+    "lagMax": 2.482,
+    "stillMoveSec": 7.33,
+    "snaps": 0,
+    "stepMax": 0.544,
+    "stillMovePerMin": 19.9,
+    "sentPerMin": 85.0,
+    "sentN": 34,
+    "track": {
+     "jumpMax": 2.035,
+     "jumpP95": 1.21,
+     "jumpMean": 0.218,
+     "lagMean": 1.377,
+     "lagMax": 3.734
+    }
+   },
+   "8fps_tee_old": {
+    "frames": 181,
+    "jumpMax": 0.796,
+    "jumpP95": 0.53,
+    "jumpMean": 0.109,
+    "lagMean": 1.965,
+    "lagMax": 3.586,
+    "stillMoveSec": 7.32,
+    "snaps": 0,
+    "stepMax": 0.876,
+    "stillMovePerMin": 19.9,
+    "sentPerMin": 82.5,
+    "sentN": 33,
+    "track": {
+     "jumpMax": 1.555,
+     "jumpP95": 0.672,
+     "jumpMean": 0.13,
+     "lagMean": 1.396,
+     "lagMax": 2.903
+    }
+   },
+   "8fps_tee_new": {
+    "frames": 181,
+    "jumpMax": 0.541,
+    "jumpP95": 0.443,
+    "jumpMean": 0.081,
+    "lagMean": 1.269,
+    "lagMax": 3.325,
+    "stillMoveSec": 6.6,
+    "snaps": 0,
+    "stepMax": 0.544,
+    "stillMovePerMin": 17.9,
+    "sentPerMin": 95.0,
+    "sentN": 38,
+    "track": {
+     "jumpMax": 2.111,
+     "jumpP95": 1.255,
+     "jumpMean": 0.229,
+     "lagMean": 1.278,
+     "lagMax": 3.279
+    }
+   },
+   "errs": []
+  },
+  "④": {
+   "walkSec": 60,
+   "standSec": 60,
+   "hooks": {
+    "NETputQ": true,
+    "NMOVE": true,
+    "vlZone": true,
+    "vlPause": true,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "walk": {
+    "sec": 60.0,
+    "puts": 150,
+    "putsPerSec": 2.5,
+    "putBodyBytes": 31.0,
+    "putSilent": true,
+    "events": 150,
+    "eventsPerSec": 2.5,
+    "eventBytes": 77.0,
+    "walkedM": 6.6
+   },
+   "stand": {
+    "sec": 60.0,
+    "puts": 6,
+    "putsPerSec": 0.1,
+    "putBodyBytes": 29.0,
+    "putSilent": true,
+    "events": 6,
+    "eventsPerSec": 0.1,
+    "eventBytes": 75.0,
+    "walkedM": 0.0
+   },
+   "initBytesAtB": 436,
+   "MBperHour": {
+    "n15_walk50": 112.6,
+    "n15_walk70": 154.2,
+    "n15_walk100": 216.7,
+    "n30_walk50": 450.4,
+    "overheadGuessB": 30
+   },
+   "recordBytes": 200,
+   "errs": []
+  }
+ },
+ "wallS": 375,
+ "merged": [
+  {
+   "only": [
+    "1"
+   ],
+   "load": "1.04, 0.94, 0.95",
+   "wallS": 214
+  },
+  {
+   "only": [
+    "1"
+   ],
+   "load": "2.06, 1.02, 0.90",
+   "wallS": 214
+  }
+ ]
+}
