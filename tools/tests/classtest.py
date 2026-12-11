@@ -48,6 +48,8 @@ async def main():
                 await pg.reload(); await pg.wait_for_timeout(1000)
                 await pg.evaluate("(R)=>{ Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:R} : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
                 await pg.wait_for_timeout(500); await pg.click('#adTabs [data-t="now"]'); await pg.wait_for_timeout(400)
+                # (v753 P1-E) 방이 ● 진행 중 띠로 접힘 → 이 기기가 TV 인 방(띠에 📺) 띠를 펼치면 카드 안 「📺 TV 화면」
+                await pg.evaluate("()=>{ if(document.querySelector('[data-ad=tvBack]')) return; const B=[...document.querySelectorAll('#adRemote .rmBar[data-ad=rmOpen]')], b=B.find(x=>x.textContent.indexOf('📺')>=0)||B[0]; if(b) b.click(); }"); await pg.wait_for_timeout(400)
                 has=await pg.evaluate("()=>!!document.querySelector('[data-ad=tvBack]')")
                 if not has: bad.append("📺 방 다시 열기 버튼 없음")
                 else:

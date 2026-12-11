@@ -187,7 +187,7 @@ def files_part():
     ok('url.searchParams.has("hyr")' in sw, "① sw.js: ?hyr= 다시 받기는 맨 주소 자리에 넣음(옛 저장본을 바꿈)")
     # (0-2c) CSS 순서 지킴 — 옮기면 원래 뒤에 있던 같은 세기 규칙을 이기게 되는 규칙은 index.html 에 남음(전후 계산된 모양 비교로 찾은 7곳)
     cs = "".join(open(os.path.join(ROOT, "css", k + ".css"), encoding="utf-8").read() for k in ("gramui", "paper", "admin"))
-    keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]
+    keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{position:relative", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]   # (v753 P1 합치기) .a3T 는 남긴 규칙 첫 칸까지 봄 — P1-E 가 css/admin.css 에 따로 더한 #adBody .a3T{isolation:isolate} 는 다른 규칙
     hy = open(os.path.join(ROOT, "css", "hy.css"), encoding="utf-8").read()   # (0-2e) 남긴 규칙은 이제 css/hy.css 로 같이 감
     ok(all(k in hy and k not in cs for k in keep), "① 순서 지킴: " + " · ".join(k.strip() for k in keep) + " 는 핵심 모양(css/hy.css)에 남음")
     ok("url(assets/" not in cs and "url(../assets/" in cs, "① css/ 파일의 그림 주소는 ../assets/ (파일 자리 기준)")

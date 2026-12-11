@@ -1105,9 +1105,9 @@ async def part_D(br):
     ok((await E(WD))["last"], "⑥ 수업 탭에 갔다 와도 단어 카드는 고른 주 그대로")
     hw = await E("()=>{ const b=document.querySelector('#adBody .a2RcM [data-ad=wkHw]'); return b ? [b.dataset.c, b.dataset.o, b.dataset.w] : null; }")
     await E("()=>document.querySelector('#adBody .a2RcM [data-ad=wkHw]').click()"); await pg.wait_for_timeout(500)
-    v = await E("()=>{ const s=document.getElementById('adWh'); if(!s || !s.classList.contains('on')) return null; return {on:(s.querySelector('.whTabs .on')||{}).innerText||'', ws:[...s.querySelectorAll('.whWs span')].map(e=>e.firstChild.textContent), cls:[...s.querySelectorAll('.whC.on[data-ad=whT]')].map(b=>b.textContent), tab:sessionStorage.getItem('hyeng_admin_tab')}; }")
+    v = await E("()=>{ const s=document.getElementById('adWh'); if(!s || !s.classList.contains('on')) return null; return {on:(s.querySelector('.whTabs .on')||{}).innerText||'', ws:[...s.querySelectorAll('.whWs span')].map(e=>e.firstChild.textContent), cls:[...s.querySelectorAll('.whC.on[data-ad=whT]')].map(b=>b.textContent), wk:!!document.querySelector('#adBody .a2RcV[data-rv=week]:not([hidden]) .a2RcM')}; }")
     hl = (hw or ["", "", ""])[2].split(",")
-    ok(hw and hw[0] == "t1" and hw[1] == "1" and v is not None and "단어" in v["on"] and v["cls"] == ["🐬 3반 ✓"] and v["ws"] and v["ws"] == [w for w in hl if w in v["ws"]] and v["ws"][:2] == ["because", "tomorrow"] and v["tab"] == "rec",
+    ok(hw and hw[0] == "t1" and hw[1] == "1" and v is not None and "단어" in v["on"] and v["cls"] == ["🐬 3반 ✓"] and v["ws"] and v["ws"] == [w for w in hl if w in v["ws"]] and v["ws"][:2] == ["because", "tomorrow"] and v["wk"],
        "⑥ 📌 이 단어로 숙제 → P1-F 한 장 (📕 단어 탭 · 🐬 3반 · 지난주 단어 그대로 · 📊 기록 그대로) %s %s" % (hw, v))
     await E("()=>{ const x=document.querySelector('#adWh [data-ad=whX]'); if(x) x.click(); }"); await pg.wait_for_timeout(200)
     await ctx.close()
