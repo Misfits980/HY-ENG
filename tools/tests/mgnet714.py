@@ -3,6 +3,7 @@
    ② MG.liveSync / MG.room 받기: Firebase 계속 받기(put/patch/null) 그대로 맞춤 · 받기가 살아 있으면 방 전체 GET 안 함
    ③ 계속 받기가 안 되는 곳(503) → 예전 받기로 · 하나 끝나야 다음(겹친 GET 0) · 내 칸 PUT 동시에 3개까지
    ④ 물총 아레나 둘이 같이 (가짜 계속 받기): 방 만들기 → 들어가기 → 시작 → 친구 모습이 따라옴 · 오류 없음
+      (v753 P3-3) 따라옴 = 「튄 거리」(B 화면의 한 프레임 움직임 − A 진짜 움직임) 최대 ≤0.2m · 95% ≤0.08m — 그림 간격(rAF)과 상관없음 · rAF 간격도 남김
    ⑤ 얼굴 사진(4줄 팡 · 컬러팡 · 그림 맞히기)은 표정이 바뀔 때만 다시 그림"""
 import asyncio, sys, os, json
 os.environ["HY_REAL3D"]="1"
@@ -117,15 +118,28 @@ async def main():
         g0=CNT["get"]
         for x in (A,B): await x.evaluate("()=>{ renderer.render=()=>{}; }")   # 그리기 끔 (느린 swiftshader) — 계산·받기는 그대로
         await A.wait_for_timeout(8500)   # 소개 끝
-        await A.evaluate("()=>{ const me=MG.run.me, x0=me.p.x, t0=performance.now(); window.__drv=setInterval(()=>{ me.p.x=x0+3*Math.sin((performance.now()-t0)/1000*Math.PI/2); me.v.set(0,0,0); }, 16); }")
-        r=await B.evaluate("""(ms)=>new Promise(res=>{ const R=MG.run, L=[]; const t0=performance.now(); const f=()=>{ const a=Object.values(R.PEER)[0]; if(a) L.push(a.p.x); if(performance.now()-t0<ms) requestAnimationFrame(f); else { let mx=0, mv=0; for(let i=1;i<L.length;i++){ mx=Math.max(mx, Math.abs(L[i]-L[i-1])); } res({n:L.length, maxStep:+mx.toFixed(3), span:+(Math.max(...L)-Math.min(...L)).toFixed(2), legs:!!(a=>a&&a.c)(Object.values(R.PEER)[0])}); } }; requestAnimationFrame(f); })""", 5000)
+        # (v753 P3-3) A 는 x0+3·sin(πt/2) 로 왔다 갔다 (최고 4.71m/s) — 시계는 두 페이지가 같은 Date.now() (예전 performance.now() 는 페이지마다 0 이 달라 B 가 A 의 진짜 자리를 못 셈)
+        #   A 는 보호(prot) 를 켜 둠: 봇 물총에 젖어 다시 나오면(spawn) 진짜 순간이동이라 B 화면에서 몇 m 건너뜀 → 「그물 때문에 튐」 과 섞이지 않게 (S7a 에서 12번 중 1번 4.9m)
+        d=await A.evaluate("()=>{ const me=MG.run.me, x0=me.p.x, t0=Date.now(); window.__drv=setInterval(()=>{ me.p.x=x0+3*Math.sin((Date.now()-t0)/1000*Math.PI/2); me.v.set(0,0,0); me.prot=9; }, 16); return [x0, t0]; }")
+        # 튄 거리 = B 화면에서 A 가 한 프레임에 움직인 양 − 그 프레임 동안 A 가 진짜 움직인 양(3·sin 식) → 그림 간격(rAF)과 상관없음 (예전 「한 프레임 최대 < 0.35m」 은 간격 16.7ms 면 진짜 움직임만 0.08m · 80ms 면 0.38m 라 흔들림)
+        r=await B.evaluate("""([ms, x0, t0])=>new Promise(res=>{ const R=MG.run, X=t=>x0+3*Math.sin((t-t0)/1000*Math.PI/2), L=[], J=[], G=[]; let lp=null, lt=0, DN=0; const T0=performance.now();
+            const f=()=>{ const a=Object.values(R.PEER)[0], now=Date.now(), pn=performance.now(); if(lt) G.push(pn-lt); lt=pn;
+              if(a && a.alive){ const x=a.p.x; L.push(x); if(lp) J.push(Math.max(0, Math.abs(x-lp[0])-Math.abs(X(now)-X(lp[1])))); lp=[x, now]; } else { lp=null; DN++; }
+              if(pn-T0<ms) requestAnimationFrame(f); else { const q=(A,p)=>{ if(!A.length) return null; const S=A.slice().sort((a,b)=>a-b); return S[Math.min(S.length-1, Math.floor(p*S.length))]; }, r3=v=>v==null?null:+v.toFixed(3), r1=v=>v==null?null:+v.toFixed(1);
+                res({n:L.length, dead:DN, jumpMax:r3(J.length?Math.max(...J):null), jumpP95:r3(q(J,.95)), span:+(Math.max(...L)-Math.min(...L)).toFixed(2), rafMean:r1(G.reduce((a,b)=>a+b,0)/Math.max(1,G.length)), rafP95:r1(q(G,.95)), rafMax:r1(G.length?Math.max(...G):null)}); } };
+            requestAnimationFrame(f); })""", [5000, d[0], d[1]])
         net=[await x.evaluate("()=>MG.run.NETR.net()") for x in (A,B)]
         ok(st and all(n["stream"] for n in net), f"④ 계속 받기로 방 만들기·들어가기·시작 {net}")
         FESN="()=>[VLN.paused, (window.__fesL||[]).filter(e=>!e.closed && /\\/hy\\/day\\/i5/.test(e.url)).length, (window.__fesL||[]).filter(e=>!e.closed).length]"
         fe=[await x.evaluate(FESN) for x in (A,B)]
         ok(all(v[0] and v[1]==0 for v in fe), f"④ (v753) 같이 하기 중 섬 친구 계속 받기 닫힘 [멈춤, 섬, 열린 것 모두] {fe}")
         ok(CNT["get"]-g0<=2, f"④ 노는 동안 방 전체 GET 안 함 (계속 받기) {CNT['get']-g0}")
-        ok(r["n"]>100 and r["span"]>4 and r["maxStep"]<0.35, f"④ B 화면의 A 가 왔다 갔다 따라옴 · 한 프레임 최대 {r['maxStep']}m {r}")
+        # (v753 P3-3) 기준 = 튄 거리 최대 ≤0.2m · 95% ≤0.08m (notes/S7a.md)
+        #   · S1 바탕 숫자(move753 ⑤ 아레나 · 같은 식 · 10초) 최대 0.105 · 95% 0.03 → 짐작 0.12 였지만, 이 컴퓨터(다른 담당과 같이 돎)에서 5초 창 25번 재 보니 최대 0.046~0.137 (0.12 넘음 2번) → 0.12 면 열에 한 번쯤 흔들림
+        #     이 시험 자체(내 칸 PUT 을 0.25초 늦춤 → 더 들쭉날쭉)는 3번 최대 0.119·0.137·0.121 · 95% 0.053·0.053·0.055
+        #   · 계산 흉내(tools/plan753/helpers/P3/jump_sim.js: 진짜 MG.track vs 예전 lerp(dt×12) 「툭툭」 · 8초 × 20번) MG.track 최대 0.05~0.15 · 95% ≤0.05 / 예전 lerp 최대 0.10~0.47(가운데 0.35) · 95% 0.11~0.16
+        #     → 최대 0.2 는 흔들림 없이 「툭툭」 대부분을 잡고, 95% 0.08 이 나머지(최대가 작게 나온 lerp)를 잡음 · 예전 지표 「한 프레임 최대 <0.35」 는 진짜 움직임(16.7ms 면 0.08m · 80ms 면 0.38m)이 섞여 rAF 간격 따라 흔들렸음
+        ok(r["n"]>100 and r["span"]>4 and r["jumpMax"] is not None and r["jumpMax"]<=0.2 and r["jumpP95"]<=0.08, f"④ B 화면의 A 가 왔다 갔다 따라옴 · 튄 거리(한 프레임 움직임 − A 진짜 움직임) 최대 {r['jumpMax']}m ≤0.2 · 95% {r['jumpP95']}m ≤0.08 · rAF 간격 평균 {r['rafMean']}ms 95% {r['rafP95']} 최대 {r['rafMax']} {r}")
         await A.evaluate("()=>clearInterval(__drv)")
         for x in (A,B): await x.evaluate("()=>MG.exit()")
         await A.wait_for_timeout(800)

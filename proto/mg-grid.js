@@ -196,15 +196,36 @@ function start(api){
   const shadowD=new THREE.Mesh(new THREE.CircleGeometry(.45,20), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.35, depthWrite:false})); shadowD.rotation.x=-Math.PI/2; scene.add(shadowD); disp.push(shadowD.geometry);
 
   /* ── 판 상태 ── */
-  const st={stage:0, t:0, el:0, left:STAGE_T, lives:DF[DFK].life, score:0, combo:0, comboT:0, blue:0, over:false, clearT:0, intro:(CO||MENU)?0:2.4, flash:0, steps:0, seed:(Math.random()*4294967296)>>>0, pl:null, phase:MENU?"menu":CO?"room":"play", out:false, cleared:0, wipe:9, shake:0, best:0, gold:0};
+  const st={stage:0, t:0, el:0, left:STAGE_T, lives:DF[DFK].life, score:0, combo:0, comboT:0, blue:0, over:false, clearT:0, intro:(CO||MENU)?0:2.4, flash:0, steps:0, seed:(Math.random()*4294967296)>>>0, pl:null, phase:MENU?"menu":CO?"room":"play", tp:0, out:false, cleared:0, wipe:9, shake:0, best:0, gold:0};
   const cell=new Uint8Array(N*N);   /* 0 꺼짐 · 1 파랑 · 2 초록 · 3 지운 칸 */
   const red=new Float32Array(N*N), warn=new Float32Array(N*N), hi=new Float32Array(N*N), wl=new Uint8Array(N*N), wo=new Float32Array(N*N), GT=new Set();   /* GT = 이번 판에 먹은 ⭐ 금빛 칸 */
   let GI=-1;
   const goldAt=q=>{ const L=st.pl && st.pl.GD; if(!L || st.phase!=="play") return -1; for(let i=0;i<L.length;i++){ const g=L[i]; if(g.q===q && st.el>=g.t0 && st.el<g.t0+g.dur && !GT.has(i) && cell[q]!==2) return i; } return -1; };
   function nearGreen(){ const G=st.pl?st.pl.G:[]; if(!G.length) return [cx(0),cx(N-1)]; let best=G[0], bd=1e9; G.forEach(q=>{ const d=Math.hypot(cx(q%N)-P.p.x, cx(Math.floor(q/N))-P.p.z); if(d<bd){ bd=d; best=q; } }); return [cx(best%N), cx(Math.floor(best/N))]; }
+  /* (v753 P3-3) 같이 하기 순간이동 = 판 넘김 · 대기 바닥 · 구경 뒤 다시 → tp(순간이동 번호)를 올려 친구 화면이 미끄러지지 않고 바로 그 자리로 (받는 쪽 applyRoom) */
+  function tpBump(){ st.tp=(st.tp|0)+1; R.sendT=0; }
+  /* (v753 P3-3) 판 시작 자리: 예전엔 모두 「나에게 가장 가까운 초록 칸」 → 같은 칸에 겹쳐 섬. 이제 자리 번호(slotOf)마다 다른 🟩 칸 (모든 기기가 같은 순서로 셈)
+     · 가운데에 가까운 칸부터 · 앞에 고른 칸과 2칸 넘게 떨어진 것 먼저 · 초록 칸이 사람보다 적으면 한 칸을 네 귀퉁이로 나눠 섬 */
+  const chb=(a,b)=>Math.max(Math.abs(a%N-b%N), Math.abs((a-a%N)/N-(b-b%N)/N));
+  function startCells(G){ const c=(N-1)/2, dc=q=>Math.max(Math.abs(q%N-c), Math.abs((q-q%N)/N-c)), L=G.slice().sort((a,b)=>dc(a)-dc(b)||a-b), S=[];
+    L.forEach(q=>{ if(S.every(p=>chb(p,q)>=2)) S.push(q); }); L.forEach(q=>{ if(S.indexOf(q)<0) S.push(q); }); return S; }
+  function startSpot(){ const G=st.pl?st.pl.G:[]; if(!G.length) return nearGreen(); const S=startCells(G), n=Math.max(1, livePeers(true).length), s=slotOf(code), q=S[s%S.length], k=Math.floor(s/S.length);
+    let ox=0, oz=0; if(n>S.length){ const O=[[-1,-1],[1,1],[1,-1],[-1,1]][k%4]; ox=O[0]*TS*.24; oz=O[1]*TS*.24; } return [cx(q%N)+ox, cx((q-q%N)/N)+oz]; }
+  /* (v753 P3-3) 대기 바닥: 예전엔 모두 같은 칸(cx(1),cx(N-2))에서 겹쳐 시작 → 아래 줄에 2칸씩 떨어진 6칸 · 자리 번호 칸부터 · 친구가 서 있으면 다음 빈 칸 */
+  const WAITC=[1,3,5,7,9,11].map(i=>(N-2)*N+i);
+  function waitSpot(){ const s=slotOf(code), d=R.d||{}, t=now(), O=[]; Object.keys(d.p||{}).forEach(k=>{ const p=d.p[k]; if(k!==code && p && t-(p.t||0)<10000) O.push(p); });
+    for(let j=0;j<WAITC.length;j++){ const q=WAITC[(s+j)%WAITC.length], x=cx(q%N), z=cx((q-q%N)/N); if(O.every(p=>Math.hypot((p.x||0)-x, (p.z||0)-z)>TS*.75)) return [x,z]; }
+    const q=WAITC[s%WAITC.length]; return [cx(q%N), cx((q-q%N)/N)]; }
+  function toWait(g){ g=g||waitSpot(); P.p.set(g[0],0,g[1]); P.vy=0; P.onG=true; R.wq=g; R.wqT=Date.now(); tpBump(); }
+  /* 둘이 거의 같이 들어오면 서로를 못 보고 같은 칸을 고를 수 있음 → 아직 안 움직인 아이 중 코드가 뒤인 쪽만 다음 빈 칸으로 (빈 칸이 없으면 그대로)
+     · 들어온 뒤 8초 안 · 친구도 대기 칸 한가운데(막 들어와 서 있음)일 때만 → 친구가 걸어서 내 칸을 지나가도 나는 안 옮겨짐 */
+  const atWaitC=(x,z)=>WAITC.some(q=>Math.hypot(cx(q%N)-x, cx((q-q%N)/N)-z)<.1);
+  function waitFix(){ const q=R.wq, d=R.d||{}, t=now(); if(!q) return; if(Date.now()-(R.wqT||0)>8000){ R.wq=null; return; } if(Math.hypot(P.p.x-q[0], P.p.z-q[1])>.05) return;
+    if(!Object.keys(d.p||{}).some(k=>{ const p=d.p[k]; return k<code && p && t-(p.t||0)<10000 && Math.hypot((p.x||0)-q[0], (p.z||0)-q[1])<TS*.75 && atWaitC(p.x||0, p.z||0); })) return;
+    const g=waitSpot(); if(Math.hypot(g[0]-q[0], g[1]-q[1])>.05) toWait(g); else R.wq=null; }
   function newStage(s, first){ GT.clear(); st.nohit=true; st.clrS=-1; st.goS=-1; st.stage=s; st.pl=plan(st.seed, s, DFK); cell.set(st.pl.cell); st.blue=st.pl.blue; st.blue0=st.pl.blue; st.el=0; st.left=STAGE_T; st.clearT=0; st.wipe=0; red.fill(0); warn.fill(0);
     if(st.out){ st.out=false; st.lives=DF[DFK].life; P.inv=1.5; }   /* 같이 하기: 구경하던 아이 = 다음 판에 ❤️3 으로 다시 */
-    if(first || CO){ const g=nearGreen(); P.p.set(g[0],0,g[1]); } if(me) me.act="idle";
+    if(CO){ const g=startSpot(); P.p.set(g[0],0,g[1]); tpBump(); } else if(first){ const g=nearGreen(); P.p.set(g[0],0,g[1]); } if(me) me.act="idle";
     api.msg('<b class="gStg">'+(s+1)+' 판</b><small>'+GREEN_T[st.pl.th]+' · '+HZ_T[st.pl.th]+'</small>', 1900); try{ api.sfx.up(); }catch(e){} drawHud(); }
 
   /* ── 화면 글자 ── */
@@ -285,18 +306,18 @@ function start(api){
   const esc=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
   eRoom.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b || R.busy) return; try{ api.sfx.tick(); }catch(_){} if(b.dataset.bk){ api.restart({}); return; } if(b.dataset.mk) mkRoom(); else if(b.dataset.j) joinRoom(b.dataset.j); else if(b.dataset.st) startRoom(); else if(b.dataset.lv) leaveRoom(true); });
   eRoom.addEventListener("pointerdown", e=>e.stopPropagation());
-  function meNode(){ return {n:nm, x:+P.p.x.toFixed(2), z:+P.p.z.toFixed(2), y:+P.p.y.toFixed(2), f:+P.face.toFixed(2), l:st.lives, o:st.out?1:0, t:now()}; }
+  function meNode(){ return {n:nm, x:+P.p.x.toFixed(2), z:+P.p.z.toFixed(2), y:+P.p.y.toFixed(2), f:+P.face.toFixed(2), l:st.lives, o:st.out?1:0, tp:st.tp|0, t:now()}; }
   async function listRooms(){ if(!NETOK) return; let d=null; try{ d=await NET.get(BASE()); }catch(e){ return; } const t=now(), L=[];
     let cut=0; Object.keys(d||{}).forEach(id=>{ const r=d[id]; if(r && r.h && cut<4 && ((r.h.st && t-r.h.st>40*60000) || (!r.h.st && t-(r.h.hb||r.h.at||0)>10*60000))){ cut++; NET.del(BASE()+"/"+id).catch(()=>{}); return; }   /* (v736) 오래된 방 지우기 (목록이 커지지 않게) */
       if(!r || !r.h || r.h.st) return; if(t-(r.h.hb||0)>15000) return; const c=Object.values(r.p||{}).filter(p=>p && t-(p.t||0)<10000).length; if(c<MAXP) L.push({id, n:r.h.n||"친구", c, df:r.h.df||"normal"}); });
     R.rooms=L.sort((a,b)=>b.c-a.c).slice(0,6); if(st.phase==="room") roomUI(); }
   async function mkRoom(){ if(!NETOK){ api.msg("서버에 연결이 안 돼요<small>혼자 하기로 해 봐요</small>", 1800); return; } R.busy=true; const id=code+"_"+(Date.now()%100000);
-    R.id=id; R.path=BASE()+"/"+id; R.host=true; const h={c:code, n:nm, st:0, hb:now(), at:now(), df:DFK};
+    R.id=id; R.path=BASE()+"/"+id; R.host=true; const h={c:code, n:nm, st:0, hb:now(), at:now(), df:DFK}; toWait();
     try{ await NET.put(R.path, {h, p:{[code]:meNode()}}); }catch(e){} R.d={h, p:{[code]:meNode()}}; st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); }
   async function joinRoom(id){ R.busy=true; const path=BASE()+"/"+id; let d=null; try{ d=await NET.get(path); }catch(e){}
     const t=now(), c=d && d.p ? Object.values(d.p).filter(p=>p && t-(p.t||0)<10000).length : 0;
     if(!d || !d.h || d.h.st || c>=MAXP){ R.busy=false; api.msg(d && d.h && d.h.st?"이미 시작한 방이에요":"방이 꽉 찼어요 (최대 "+MAXP+"명)", 1500); listRooms(); return; }
-    R.id=id; R.path=path; R.host=false; R.d=d; try{ await NET.put(path+"/p/"+code, meNode()); }catch(e){} st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); }
+    R.id=id; R.path=path; R.host=false; R.d=d; toWait(); try{ await NET.put(path+"/p/"+code, meNode()); }catch(e){} st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); }
   async function startRoom(){ if(!R.host || !R.path) return; const at=now()+WAIT, seed=(Math.random()*4294967296)>>>0;
     try{ await NET.patch(R.path+"/h", {st:at, seed, sg:{s:0, at}}); }catch(e){} R.d.h=Object.assign({}, R.d.h, {st:at, seed, sg:{s:0, at}}); roomUI(); }
   function leaveRoom(toList){ if(SYNC) SYNC.stop(); if(R.path && NETOK){ const last=!!(R.d && R.d.h && R.d.h.st) && !livePeers(false).length; try{ NET.del(R.path+(last?"":"/p/"+code)).catch(()=>{}); }catch(e){} if(R.host && st.phase==="wait"){ try{ NET.del(R.path).catch(()=>{}); }catch(e){} } }
@@ -311,10 +332,14 @@ function start(api){
     const seen={}; Object.keys(d.p||{}).forEach(k=>{ if(k===code) return; const p=d.p[k]; if(!p || t-(p.t||0)>10000) return; seen[k]=1; let pp=R.peers[k];
       const col=PCOL[slotOf(k)]; if(pp && pp.col!==col){ dropPeer(pp); delete R.peers[k]; pp=null; }
       const pav=(d.a && d.a[k]) || p.av || null; if(pp && pp.noav && pav){ dropPeer(pp); delete R.peers[k]; pp=null; }   /* 옷 정보가 늦게 오면 그때 다시 */
-      if(!pp){ st.tk=0; pp=R.peers[k]={c:avatar(pav||{}, 1.8), noav:!pav, tag:tag(p.n||"친구", col), ring:ring(new THREE.Color(col).getHex()), col, x:p.x||0, z:p.z||0, y:0, trk:MG.track?MG.track():null, st0:null}; } pp.tx=p.x||0; pp.tz=p.z||0; pp.ty=p.y||0; pp.f=p.f||0; pp.o=!!p.o; pp.n=p.n;
+      if(!pp){ st.tk=0; pp=R.peers[k]={c:avatar(pav||{}, 1.8), noav:!pav, tag:tag(p.n||"친구", col), ring:ring(new THREE.Color(col).getHex()), col, x:p.x||0, z:p.z||0, y:0, trk:MG.track?MG.track():null, st0:null, tp:p.tp, tpT:p.t||0}; }
+      /* (v753 P3-3) tp(순간이동 번호)가 바뀜 = 판 넘김 · 대기 바닥 · 구경 뒤 다시 → 이어 그리지 않고 지난 자리를 버리고 그 자리로 바로 (예전: 판마다 친구가 바닥을 미끄러져 가고 앞으로 내다보다 지나쳤다 돌아옴)
+         · 순간이동 전에 보낸 옛 자리가 늦게 오면 버림 · 옛 버전 친구는 tp 가 없음 = 예전처럼 이어 그림 */
+      if(p.tp!=null && p.tp!==pp.tp){ if(p.t && p.t<pp.tpT) return; pp.tp=p.tp; pp.tpT=p.t||0; pp.trk=MG.track?MG.track():null; pp.st0=null; pp.snap=1; }
+      pp.tx=p.x||0; pp.tz=p.z||0; pp.ty=p.y||0; pp.f=p.f||0; pp.o=!!p.o; pp.n=p.n; if(pp.snap){ pp.snap=0; pp.x=pp.tx; pp.y=pp.ty; pp.z=pp.tz; }
       if(pp.trk && p.t && p.t!==pp.st0){ pp.st0=p.t; pp.trk.push(p.t, [pp.tx, pp.ty, pp.tz]); } });
     Object.keys(R.peers).forEach(k=>{ if(!seen[k]){ dropPeer(R.peers[k]); delete R.peers[k]; } });
-    if(st.phase==="wait"){ if(h.df && DF[h.df] && h.df!==DFK){ DFK=h.df; st.lives=DF[DFK].life; } if(h.st){ st.seed=h.seed>>>0; st.lives=DF[DFK].life; st.phase="count"; } roomUI(); drawHud(); }
+    if(st.phase==="wait"){ waitFix(); if(h.df && DF[h.df] && h.df!==DFK){ DFK=h.df; st.lives=DF[DFK].life; } if(h.st){ st.seed=h.seed>>>0; st.lives=DF[DFK].life; st.phase="count"; } roomUI(); drawHud(); }
     if(st.phase==="play" && h.sg && h.sg.s>st.stage && t>=h.sg.at) newStage(h.sg.s);
     /* 밟은 칸 (모두의 것) */
     if(st.phase==="play"){ const gp="g"+st.stage+"_"; Object.keys(d.c||{}).forEach(key=>{ if(key.indexOf(gp)===0) GT.add(+key.slice(gp.length)); }); }
@@ -326,7 +351,7 @@ function start(api){
     if(st.phase==="room"){ R.listT-=dt; if(R.listT<=0){ R.listT=1.5; listRooms(); } return; }
     if(!R.path) return;
     if(R.path && (R._avP!==R.path || Date.now()-(R._avT||0)>15000)){ R._avP=R.path; R._avT=Date.now(); try{ NET.put(R.path+"/a/"+code, api.av||{}).catch(()=>{}); }catch(e){} }   /* (v736) 옷 정보는 방마다 한 번 (전: 0.15초마다 자리 글에 같이) */
-    R.sendT-=dt; if(R.sendT<=0){ R.sendT=.15; const m=meNode(), s=R.lastSent; if(!s || Math.abs(s.x-m.x)+Math.abs(s.z-m.z)+Math.abs(s.y-m.y)>.05 || s.l!==m.l || s.o!==m.o || m.t-s.t>1500){ R.lastSent=m; if(SYNC) SYNC.put("p/"+code, m); else NET.put(R.path+"/p/"+code, m).catch(()=>{}); } }
+    R.sendT-=dt; if(R.sendT<=0){ R.sendT=.15; const m=meNode(), s=R.lastSent; if(!s || Math.abs(s.x-m.x)+Math.abs(s.z-m.z)+Math.abs(s.y-m.y)>.05 || s.l!==m.l || s.o!==m.o || s.tp!==m.tp || m.t-s.t>1500){ R.lastSent=m; if(SYNC) SYNC.put("p/"+code, m); else NET.put(R.path+"/p/"+code, m).catch(()=>{}); } }
     if(SYNC) SYNC.tick(dt, .3, ()=>{ const d=R.d; if(!d || !d.h){ if(st.phase==="wait"){ api.msg("방이 닫혔어요", 1400); leaveRoom(true); } return; } applyRoom(); });
     else { R.pollT-=dt; if(R.pollT<=0){ R.pollT=.3; poll(); } }
     if(R.host && st.phase==="wait"){ R.hbT=(R.hbT||0)-dt; if(R.hbT<=0){ R.hbT=3; NET.put(R.path+"/h/hb", now()).catch(()=>{}); } }
@@ -471,7 +496,7 @@ function start(api){
   else if(CO){ /* 대기 바닥: 안전 칸만 켜 둠 · 걸어 다닐 수 있음 */ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(cx(1),0,cx(N-2)); listRooms(); roomUI(); drawHud(); }
   else newStage(0, true);
   function dispose(){ R.gone=true; try{ api.ui.classList.remove("gMenuOn"); }catch(e){} if(CO) leaveRoom(false); disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
-  return {scene, cam, tick, dispose, pause:(v)=>{ paused=!!v; }, menuShow, howShow, get DFK(){ return DFK; }, st, P, cell, red, warn, newStage, idxAt, N, TS, HALF, cx, R, plan, hzAt, mkRoom, joinRoom, startRoom, listRooms, poll, code}; }
+  return {scene, cam, tick, dispose, pause:(v)=>{ paused=!!v; }, menuShow, howShow, get DFK(){ return DFK; }, st, P, cell, red, warn, newStage, idxAt, N, TS, HALF, cx, R, plan, hzAt, mkRoom, joinRoom, startRoom, listRooms, poll, code, applyRoom, slotOf, startCells, startSpot, waitSpot, WAITC}; }
 
 MG.reg("grid", {menu:true, ic:"🟦", nm:"발판 게임", tag:"LED 바닥 · 밟고 · 피하고 · 점프 · 친구랑 같이 (최대 6명)", bg:"linear-gradient(135deg,#252a5c,#10123a)", big:"🟦🟥🟩",
   how:[["🟦","<b>파란 칸</b>을 모두 밟으면 다음 판 (점점 빨라져요)"],["🟥","<b>빨간 줄·고리·🌀 선풍기</b>가 오면 점프로 넘거나 피하기 · 판마다 무늬가 달라요"],["🟪","<b>높은 보라 벽</b>은 나를 밀어요 · <b>굵은 줄</b>은 점프로 못 넘어요 → 틈·초록 칸으로"],["🟩","<b>초록 칸</b> = 안전 · 판마다 바뀌고 점점 줄어요"],["❤️","3번 맞으면 끝 (같이 하기는 구경하다 다음 판에 다시)"],["👫","같이 하기 = 친구 방에 들어가거나 방 만들기 · 방장이 시작 → 10초 뒤 · 다 같이 얻은 점수"]],
