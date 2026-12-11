@@ -103,7 +103,7 @@ async def main():
                 await tp.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", ROSTER)
                 await tp.reload(); await settle(tp, 1200)
                 await tp.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await tp.wait_for_timeout(800)
-                await tp.evaluate("()=>{ const b=document.querySelector('#shAdmin [data-ad=tab][data-t=class]'); if(b) b.click(); }"); await tp.wait_for_timeout(1500)
+                await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1500)   # (v753 P1-F) 🔐 아이 계정 = ⚙️ 설정 → 🔐 계정 (👥 아이들 아래에서 옮김)
                 t = await tp.evaluate("()=>(document.getElementById('acAdm')||{}).innerText||''")
                 need("아이 계정" in t and "toto" in t, "선생님 관리 → 👥 아이들 → 🔐 아이 계정에 toto")
 

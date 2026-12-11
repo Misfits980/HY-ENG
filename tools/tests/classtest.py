@@ -28,8 +28,9 @@ async def main():
             await pg.evaluate("(R)=>{ window._srvV=3; Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:window._srvV, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? (window._srvV>=3?{ok:true, rep:R}:{ok:false, err:'type'}) : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
             await pg.wait_for_timeout(800); await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(800)   # (v629) 반 기록 = 📊 기록
             txt=await pg.evaluate("()=>document.getElementById('adBody').textContent   /* (v548~) 접힌 카드 글은 innerText 에 안 나옴 */")
-            for want in ["이번 주 출석","오늘 공부한 아이 2명","확인 필요 2건","home","학부모 문자"]:
+            for want in ["이번 주 출석","오늘 공부한 아이 2명","확인 필요 2건","home"]:
                 if want not in txt: bad.append(f"{name} 우리 반에 '{want}' 없음")
+            if "학부모 문자" in txt: bad.append(f"{name} (v753 P1-F) 학부모 문자는 없앴는데 보임")
             tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), b=[...t.querySelectorAll('button')]; return [b.length, new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth]; }")
             print(name, "tabs", tabs)
             if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개

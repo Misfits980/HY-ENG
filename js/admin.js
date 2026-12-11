@@ -726,7 +726,7 @@ var Admin = (function(){
   /* (v404) 🏷 태그 카드 — 시트 '태그' 탭 (서버 v4 tags) · 찾기 · 새 기기로 옮기기 */
   let tagL=null, tagBusy=false, tagQ="";
   function loadTags(force){ if(!ready() || tagBusy) return; if(tagL && !force) return; if(!force && tagFail && Date.now()-tagFail<30000) return; tagBusy=true;   /* (v687) 실패 30초 쉼 (loadRep 과 같은 까닭) */
-    Online.submit({type:"tags", tk}).then(r=>{ tagBusy=false; const got=(r && r.ok && Array.isArray(r.list)); tagL = got ? r.list : (r && r.err==="type" ? "old" : tagL); tagFail = (got || tagL==="old") ? 0 : Date.now(); if(ok && (tab==="class"||tab==="now")){ keepScroll=true; draw(); } }).catch(()=>{ tagBusy=false; tagFail=Date.now(); }); }
+    Online.submit({type:"tags", tk}).then(r=>{ tagBusy=false; const got=(r && r.ok && Array.isArray(r.list)); tagL = got ? r.list : (r && r.err==="type" ? "old" : tagL); tagFail = (got || tagL==="old") ? 0 : Date.now(); if(ok && (tab==="class"||tab==="now"||tab==="set")){ keepScroll=true; draw(); } }).catch(()=>{ tagBusy=false; tagFail=Date.now(); }); }
   /* (v631) 🏆 랭킹 단계 — 사용자: 「애들마다 랭킹 적용 범위를 관리자 창이랑 시트에서」 「위로 올라가는 건 좋아도 아래 걸 하는 걸 방지」
      태그(아이 번호)마다 = 시트 「태그」 탭 「랭킹 단계」 칸 · 정한 단계보다 쉬운 책은 랭킹에 안 셈 · 빼기 = 랭킹에 안 나옴 (서버 v15) */
   let rlvSel={}, rlvQ="", rlvBusy=false;
@@ -1226,7 +1226,7 @@ var Admin = (function(){
   function setPane(){ if(!SUBS.some(x=>x[0]===sub)) sub="key";
     const cs=(()=>{ try{ return conn().st; }catch(e){ return ""; } })(), ap=apN(), bd={key:cs==="g" ? '<em class="sbOk">✓</em>' : cs==="r" ? '<em class="sbN">!</em>' : '', acct:ap ? '<em class="sbN">🔔'+ap+'</em>' : ''};   /* (v753 P1-F) 칩 표시 — 🔌 연결 ✓ · 🔐 계정 🔔n */
     const nav='<div class="adSub full">'+SUBS.map(([k,i,t])=>'<button class="'+(k===sub?'on':'')+'" data-ad="sub" data-s="'+k+'"><span>'+i+'</span>'+t+(bd[k]||'')+'</button>').join('')+'</div>';
-    return nav+({notice, send, key:keyPane, dev, fix, move, acct:acctPane, rlv:()=>'<div class="full">'+rlvCard()+'</div>', tag:()=>'<div class="full">'+tagCard()+'</div>'}[sub])(); }
+    return nav+({notice, send, key:keyPane, dev, fix, move, acct:acctPane, rlv:()=>'<div class="adMsg full" id="adMsg"></div><div class="full">'+rlvCard()+'</div>', tag:()=>'<div class="adMsg full" id="adMsg"></div><div class="full">'+tagCard()+'</div>'}[sub])(); }   /* 🏆 · 🏷 알림 줄(👥 아이들 맨 위에 있던 것) */
   function acctPane(){ try{ return window.AcctAdm ? '<div class="full">'+AcctAdm.card(tk)+'</div>' : ''; }catch(e){ console.error(e); return ''; } }   /* (v753 P1-F) 🔐 계정 = 승인 카드 + 아이 계정 카드 (acct.js) */
   /* (v728) 📱 연결 점 하나 — 시트 서버 · 게임 서버 · 선생님 열쇠 (g 좋음 · y 확인 중 · r 문제) */
   function conn(){ const L=[], fm=(()=>{ try{ return FB.mode(); }catch(e){ return ""; } })();
@@ -1297,7 +1297,7 @@ var Admin = (function(){
     let h=chips+'<section class="adCard full a2RcW"><div class="a2RcH"><h3>📅 이번 주 출석 · 공부</h3><small>'+wk+'</small></div>'+(M.length ? '<div class="a2RwT">'+head+rows+avg+'</div><p class="adSmall">✓ 들어옴 · ✕ 빠짐 · ◌ 오늘 아직 · 줄을 누르면 그 아이 · 붉은 줄 = 🏠 오늘 챙길 아이</p>' : '<p class="adSmall">이 반에 아이가 없어요</p>')+'</section>';
     const W={}; M.forEach(m=>(m.miss||[]).forEach(w=>{ const k=w.toLowerCase(); (W[k]=W[k]||{w, n:0}).n++; }));
     const top=Object.values(W).sort((a,b)=>b.n-a.n || a.w.localeCompare(b.w)).slice(0,8);
-    h+='<section class="adCard full a2RcM"><div class="a2RcH"><h3>📕 반이 많이 틀린 단어</h3><small>'+E(C==="all"?"전체":clsName(C))+' · 이번 주</small></div>'+(top.length ? '<div class="a2RcML">'+top.map(x=>'<span><b>'+E(x.w)+'</b><small>'+x.n+'명</small></span>').join('')+'</div><div class="adRow"><button class="mini go" data-ad="whOpen" data-m="w">📌 이 단어로 숙제</button><button class="mini" data-ad="weakBt">🏫 이 단어로 배틀</button><button class="mini" data-ad="weakRd">⚔️ 레이드 방패로</button></div>' : '<p class="adSmall">이번 주 자주 틀린 단어가 아직 없어요</p>')+'</section>';
+    h+='<section class="adCard full a2RcM"><div class="a2RcH"><h3>📕 반이 많이 틀린 단어</h3><small>'+E(C==="all"?"전체":clsName(C))+' · 이번 주</small></div>'+(top.length ? '<div class="a2RcML">'+top.map(x=>'<span><b>'+E(x.w)+'</b><small>'+x.n+'명</small></span>').join('')+'</div><div class="adRow"><button class="mini go" data-ad="whOpen" data-m="w" data-c="'+E(C)+'" data-w="'+E(top.map(x=>x.w).join(","))+'">📌 이 단어로 숙제</button><button class="mini" data-ad="weakBt">🏫 이 단어로 배틀</button><button class="mini" data-ad="weakRd">⚔️ 레이드 방패로</button></div>' : '<p class="adSmall">이번 주 자주 틀린 단어가 아직 없어요</p>')+'</section>';
     return h; }
   function recPane(){ const V=recV(), sec=(k, html)=>'<div class="full a2RcV" data-rv="'+k+'"'+(V===k?'':' hidden')+'>'+html+'</div>';
     const tryS=f=>{ try{ return f(); }catch(e){ console.error(e); return ''; } };
@@ -1438,8 +1438,8 @@ var Admin = (function(){
      여는 곳: 📊 기록 → 이번 주 「📕 반이 많이 틀린 단어」 · 시트 표 「📒 문법별 정답률」 · 같은 반의 앞 단어(문법) 숙제는 끝나고 바뀜(한 장에 미리 적어 둠) */
   let wh=null;
   const jo=(w,a,b)=>{ const c=String(w||"").charCodeAt(String(w||"").length-1); return (c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28) ? a : b; };   /* 받침 있으면 a (반이 · 반에서) */
-  function whTeam(){ const T=HyBoss.teams(); let t=wh && wh.t; if(!t || !T[t]){ const c=(()=>{ try{ return recC(); }catch(e){ return "all"; } })(), u=curCls(); t=T[c] ? c : T[u] ? u : (Object.keys(T)[0]||""); } return t; }
-  function whWords(t){ const W={}; kModel().filter(m=>m.t===t).forEach(m=>(m.miss||[]).forEach(w=>{ const k=String(w).trim().toLowerCase(); if(k) (W[k]=W[k]||{w:k, n:0}).n++; }));
+  function whTeam(){ const T=HyBoss.teams(); let t=wh && wh.t; if(!t || !T[t]){ const c=wh && T[wh.c0] ? wh.c0 : (()=>{ try{ return recC(); }catch(e){ return "all"; } })(), u=curCls(); t=T[c] ? c : T[u] ? u : (Object.keys(T)[0]||""); } return t; }
+  function whWords(t){ const W={}; if(wh && wh.ws0 && wh.ws0.length && wh.c0===t) wh.ws0.forEach((w,i)=>{ const k=String(w).trim().toLowerCase(); if(k && !W[k]) W[k]={w:k, n:99-i}; }); else kModel().filter(m=>m.t===t).forEach(m=>(m.miss||[]).forEach(w=>{ const k=String(w).trim().toLowerCase(); if(k) (W[k]=W[k]||{w:k, n:0}).n++; }));
     const has=w=>{ try{ return !!(Study.word(w) || WORD_BANK.some(x=>String(x.en).toLowerCase()===w)); }catch(e){ return true; } };
     return Object.values(W).filter(x=>has(x.w)).sort((a,b)=>b.n-a.n || a.w.localeCompare(b.w)).slice(0,8).map(x=>x.w); }
   function whGram(t){ const D=rep && rep.d ? canonRep(rep.d) : null, L=D && D.learn; if(!L) return {rows:[], all:false};
@@ -1475,7 +1475,7 @@ var Admin = (function(){
       document.addEventListener("keydown", e=>{ if(e.key==="Escape" && wh){ whClose(); e.stopPropagation(); } }, true); }
     const sc=el.querySelector(".a3ShB"), y=sc ? sc.scrollTop : 0; el.innerHTML=whHtml(); el.classList.add("on"); const s2=el.querySelector(".a3ShB"); if(s2) s2.scrollTop=y; }
   function whClose(){ wh=null; whPaint(); }
-  function whAct(a, el){ if(a==="whOpen"){ wh={m:el.dataset.m==="g"?"g":"w", t:"", rm:{}, gs:null, goal:2, due:"fri"}; try{ SFX.click(); }catch(e){} whPaint(); setTimeout(()=>{ const b=document.querySelector("#adWh .a3X"); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); return; }
+  function whAct(a, el){ if(a==="whOpen"){ const ds=(el && el.dataset)||{}; wh={m:ds.m==="g"?"g":"w", t:"", c0:String(ds.c||""), ws0:String(ds.w||"").split(",").map(x=>x.trim()).filter(Boolean), rm:{}, gs:null, goal:2, due:"fri"};   /* data-c 반 · data-w 단어(쉼표) — P1-D 📕 카드 「📌 이 단어로 숙제」(wkHwGo)도 이것으로 */ try{ SFX.click(); }catch(e){} whPaint(); setTimeout(()=>{ const b=document.querySelector("#adWh .a3X"); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }, 60); return; }
     if(!wh) return;
     if(a==="whX"){ whClose(); return; }
     if(a==="whGo"){ whGo(); return; }
@@ -1509,6 +1509,7 @@ var Admin = (function(){
       prize:()=>'<div class="adCol">'+raid("boss")+'</div><div class="adCol">'+(()=>{ const D=rep && rep.d ? canonRep(rep.d) : null; try{ return D ? townClassCard(D) : card('🏝 보석 · My Town (반 전체)', '<p class="adSmall">'+(ready() ? '시트에서 불러오는 중…' : '시트 연결이 되면 여기 나와요')+'</p>'); }catch(e){ return ''; } })()+Prize.adminCard()+'<button class="mini adGoSend" data-ad="tab" data-t="send">💎 보석·선물 보내기 · 📢 공지 → 보내기</button></div>',
       send:sendPane, work:()=>'<div class="full adPpTop"><b>🖨 종이로 뽑기</b><span>A4 · 인쇄 · PDF · A형/B형 · 답안지</span><div><button class="mini go" data-ad="paper">📝 단어 시험지</button><button class="mini go" data-ad="paper" data-m="lf">💬 생활영어</button><button class="mini go" data-ad="paper" data-m="gm">📒 문법</button><button class="mini" data-ad="paperKj">✏️ 따라쓰기</button></div></div><div class="adCol adWkHw">'+HyHW.pane()+'</div><div class="adCol adWkEx">'+HyExam.pane()+'</div>', set:setPane}[tab]||nowPane;
     const ph=PH(), back=ph && MORE.indexOf(tab)>=0 && tab!=="set" ? '<div class="full adBackH"><button class="mini" data-ad="tab" data-t="more">← 더보기</button><b>'+({work:"📝 숙제 · 시험", prize:"🎁 보상", send:"📢 보내기"}[tab]||"")+'</b></div>' : '';
+    if(tab==="class") try{ loadTags(); }catch(e){}   /* (v753 P1-F) 🏷 카드가 ⚙️ 설정으로 갔어도 👥 아이들 줄 「#태그」 · 아이 한 장 태그는 그대로 (예전엔 이 탭의 태그 카드가 불러옴) */
     const phBack=!ph && narrow() ? '<div class="full adPhBack"><button class="mini" data-ad="phMode" data-v="1">📱 휴대폰 모양으로 보기 (아래 탭 5개)</button></div>' : '';
     return '<div class="adPane wide adP_'+tab+'">'+back+(tab==="set" ? '<div class="full adSetH">⚙️ 설정 <small>연결 · 계정 · 랭킹 단계 · 태그 · 이 기기 · 고치기 · 옮기기 (반 명단은 👥 아이들)</small>'+(ph ? '<button class="mini" data-ad="tab" data-t="more">← 더보기</button>' : '<button class="mini" data-ad="tab" data-t="now">← 지금 수업</button>')+'</div>' : '')+f()+phBack+'</div>';
   }

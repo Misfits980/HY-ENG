@@ -847,6 +847,7 @@ details.knWk>.adKidInfo{padding:0 12px 12px}
 .acApM>small{font:700 12.5px/1.4 var(--font);color:#d9d0ff;overflow-wrap:anywhere}
 .acApR .mini{flex:none;min-height:44px;margin:0}
 .acApY{padding:0 16px;font-size:14px}
+.acAppr .mini.go.acApY{background:linear-gradient(180deg,#ffe08a,#ffc53d);color:#2a1650;border-color:#ffd166}   /* 시안 P1-4d 3차 = 금색 「✅ 들어오게」 */
 .acApN{width:44px;min-width:44px;padding:0;border-radius:50%}
 @media (max-width:480px) {
   .acApR{flex-wrap:wrap}

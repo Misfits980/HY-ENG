@@ -30,6 +30,7 @@ REP = {"at": 0, "d": {"nicks": [], "weekly": WEEK, "learn": {"days": 14, "kids":
 GRAMT = {"t1": [["중등 문법 · 현재완료", 2, 3, 70], ["중등 문법 · 수동태", 2, 2, 30], ["중등 문법 · to부정사", 1, 1, 50]], "t2": [["중등 문법 · 관계대명사", 1, 1, 20]]}
 LOGIN = "()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); sessionStorage.setItem('hyeng_admin_tab', 'rec'); localStorage.removeItem('hyeng_admin_v2'); localStorage.removeItem('hyeng_admin_v2s'); }"
 MOCK = "(R)=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); window.confirm=()=>true; Online.on=()=>true; Online.submit=o=>Promise.resolve(o && o.type==='report' ? {ok:true, rep:R.d} : {ok:true}); Notice.fetch=()=>Promise.resolve({v:33, notices:[]}); }"
+WBTN = "#adBody [data-ad=whOpen][data-m=w], #adBody [data-ad=wkHw]"   # P1-D 📕 카드를 합치면 data-ad=wkHw (wkHwGo → 이 한 장)
 SHEET = "()=>{ const s=document.getElementById('adWh'); return s && s.classList.contains('on') ? s.innerText.replace(/\\s+/g,' ') : ''; }"
 OVC = """(sel)=>{ const out=[]; document.querySelectorAll(sel).forEach(C=>{ const cr=C.getBoundingClientRect(); if(C.scrollWidth>C.clientWidth+1) out.push(sel+' x '+(C.scrollWidth-C.clientWidth));
   C.querySelectorAll('*').forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width || !e.offsetParent) return; if(r.right>innerWidth+1 || r.left<-1) out.push((e.className||e.tagName)+' '+Math.round(r.left)+'~'+Math.round(r.right)); }); }); return [...new Set(out)].slice(0,6); }"""
@@ -55,9 +56,9 @@ async def main():
         ctx, T = await teacher(br, REP, errs); E = T.evaluate
         # ── ① 📊 기록 → 이번 주 → 「📌 이 단어로 숙제」 ──
         await E("()=>{ const b=document.querySelector('#adBody .a2Seg [data-v=week]'); if(b) b.click(); }"); await T.wait_for_timeout(600)
-        has = await E("()=>!!document.querySelector('#adBody [data-ad=whOpen][data-m=w]')")
+        has = await E("(q)=>!!document.querySelector(q)", WBTN)
         ok(has, "① 📊 기록 · 이번 주 「📕 반이 많이 틀린 단어」 카드에 「📌 이 단어로 숙제」")
-        await E("()=>document.querySelector('#adBody [data-ad=whOpen][data-m=w]').click()"); await T.wait_for_timeout(500)
+        await E("(q)=>document.querySelector(q).click()", WBTN); await T.wait_for_timeout(500)
         r = await E("""()=>{ const s=document.getElementById('adWh'); if(!s || !s.classList.contains('on')) return null; const q=x=>[...s.querySelectorAll(x)];
             return {tabs:q('.whTabs button').map(b=>b.innerText.replace(/\\s+/g,' ')), on:(s.querySelector('.whTabs .on')||{}).innerText, cls:q('.whC.on[data-ad=whT]').map(b=>b.textContent), ws:q('.whWs span').map(e=>e.firstChild.textContent),
               due:q('[data-ad=whDue]').map(b=>b.textContent.replace(' ✓','')), dueOn:(s.querySelector('[data-ad=whDue].on')||{}).dataset, way:(s.querySelector('.whWay')||{}).innerText||'', go:(s.querySelector('[data-ad=whGo]')||{}).textContent, dis:(s.querySelector('[data-ad=whGo]')||{}).disabled,
@@ -73,6 +74,13 @@ async def main():
             ok(r["go"] == "📌 3반에 숙제 내기" and not r["dis"], "① 단추 「📌 3반에 숙제 내기」 %s" % r["go"])
             b = r["box"]; ok(b[1] - b[0] == 560 and abs((b[0] + b[1]) / 2 - b[4] / 2) <= 2 and b[2] > 0 and b[3] < b[5], "① PC 1366 = 가운데 560 창 %s" % b)
         await T.screenshot(path=OUT + "hw753_sheet_1366.png")
+        # P1-D 📕 카드 단추 모양 — data-c(반) · data-w(그 주 단어 · 쉼표) 그대로 (‹ 지난주 보기에서 누른 경우)
+        await E("()=>{ const b=document.createElement('button'); b.id='tWkHw'; b.dataset.ad='whOpen'; b.dataset.m='w'; b.dataset.c='t1'; b.dataset.w='window,garden,zzqx,apple'; b.hidden=true; document.getElementById('adBody').appendChild(b); document.querySelector('#adWh [data-ad=whX]').click(); b.click(); }"); await T.wait_for_timeout(400)
+        r = await E("()=>[[...document.querySelectorAll('#adWh .whWs span')].map(e=>e.firstChild.textContent), [...document.querySelectorAll('#adWh .whC.on[data-ad=whT]')].map(b=>b.textContent)]")
+        ok(r[0] == ["window", "garden", "apple"] and r[1] == ["🐬 3반 ✓"], "① 단추가 준 반·단어(data-c · data-w) 그대로 · 게임에 없는 단어는 빠짐 %s" % r)
+        await E("()=>{ document.querySelector('#adWh [data-ad=whX]').click(); document.getElementById('tWkHw').remove(); }"); await T.wait_for_timeout(200)
+        await E("(q)=>document.querySelector(q).click()", WBTN); await T.wait_for_timeout(400)
+        ok(await E("()=>document.querySelectorAll('#adWh .whWs span').length") == 8, "① 다시 📕 카드 단추 → 이번 주 3반 단어 8개")
         # ✕ 빼기 · 되돌리기
         await E("()=>document.querySelector('#adWh [data-ad=whRm][data-w=banana]').click()"); await T.wait_for_timeout(200)
         r = await E("()=>[[...document.querySelectorAll('#adWh .whWs span')].length, (document.querySelector('#adWh .whTabs button')||{}).innerText, (document.querySelector('#adWh [data-ad=whGo]')||{}).textContent, !!document.querySelector('#adWh [data-ad=whBack]')]")
@@ -92,7 +100,7 @@ async def main():
         WID = wd[0]["id"] if wd else ""
         # 다시 열면 「지금 3반 단어 숙제 … 는 끝나고 이것으로 바뀌어요」
         await E("()=>{ const b=document.querySelector('#adBody .a2Seg [data-v=week]'); if(b) b.click(); }"); await T.wait_for_timeout(400)
-        await E("()=>document.querySelector('#adBody [data-ad=whOpen][data-m=w]').click()"); await T.wait_for_timeout(400)
+        await E("(q)=>document.querySelector(q).click()", WBTN); await T.wait_for_timeout(400)
         ok("틀린 단어 8개" in await E("()=>(document.querySelector('#adWh .whNote')||{}).textContent||''"), "① 같은 반 단어 숙제가 있으면 「… 는 끝나고 이것으로 바뀌어요」 미리 적어 둠")
         # ── ② 📒 문법 탭 (서버 v33 = 반마다 값 없음) ──
         await E("()=>document.querySelector('#adWh .whTabs [data-m=g]').click()"); await T.wait_for_timeout(400)
@@ -201,6 +209,17 @@ async def main():
         await E("()=>{ localStorage.setItem('hyeng_me', JSON.stringify({id:'k3', at:Date.now()})); }"); await E("()=>HyHW.check(true)"); await E("()=>StudyUI.path()"); await K.wait_for_timeout(500)
         r = await E("()=>[document.querySelectorAll('#stPath .hwCard.ww').length, [...document.querySelectorAll('#sbChips .sbChip')].map(x=>x.dataset.sbk)]")
         ok(r[0] == 0 and "ww" not in r[1], "⑤ 콩콩(4반) 에게는 3반 단어 숙제가 안 보임 %s" % r)
+        # P1-C 🔁 복습 (한 아이에게만 · HyNowT.hwWords 와 같은 모양) → 그 아이 칩 「📌 복습 0/3」 · 같은 반 다른 아이는 안 보임
+        await E("()=>FB.set('/hy/hw/cur/rv1', {id:'rv1', kind:'words', set:'@words', ws:['window','garden','apple'], goal:2, from:0, to:2, kid:'k3', team:'t2', due:Date.now()+864e5, title:'🔁 복습 · 틀린 단어 3개', on:1, at:Date.now()})")
+        await E("()=>HyHW.check(true)"); await E("()=>StudyUI.path()"); await K.wait_for_timeout(500)
+        r = await E(CH); rv = [x for x in r if x[0] == "ww"]
+        nx = await E("()=>{ const n=document.querySelector('.sbNext'); return n ? [n.dataset.sbnext, n.innerText.replace(/\\s+/g,' ')] : null; }")
+        ok(rv and rv[0][1] == "📌 복습 0/3" and nx and nx[0] == "ww" and "다음: 복습 숙제" in nx[1], "⑤ 콩콩 한 명 복습 → 칩 「📌 복습 0/3」 · ▶ 「다음: 복습 숙제」 (P1-C 작은 창 글 「📌 복습」과 같음) %s %s" % (rv, nx))
+        await E("()=>{ localStorage.setItem('hyeng_me', JSON.stringify({id:'k4', at:Date.now()})); }")
+        await E("(R)=>{ R.k.k4={n:'마루', t:'t2'}; return FB.set('/hy/roster', R).then(()=>HyBoss.refresh(true)); }", ROSTER)
+        await E("()=>HyHW.check(true)"); await E("()=>StudyUI.path()"); await K.wait_for_timeout(500)
+        r = await E(CH)
+        ok(not [x for x in r if x[0] == "ww"], "⑤ 같은 4반 마루에게는 콩콩 복습이 안 보임 %s" % r)
         await ctx.close()
 
         # ── ⑤ 선생님 📝 숙제 탭 표 · 🖨 쪽지 ──
