@@ -846,7 +846,7 @@ const AdmA={
   teams(){ let T={}; try{ T=HyBoss.teams()||{}; }catch(e){} return T; }, kids(){ try{ return HyBoss.kids()||{}; }catch(e){ return {}; } },
   tn(t){ try{ return HyBoss.tName(t); }catch(e){ return t||"반 없음"; } },
   inner(){ const T=this.teams(), ts=Object.keys(T), L=this.L||[];
-    if(this.err) return '<h3>🔐 아이 계정 <small>로그인 · 비밀번호 · 기기</small></h3><p class="adSmall">'+(this.err==="type"||this.err==="nokey" ? "시트 서버를 v27 로 올려야 써요 (Code.gs 새 버전 배포)" : this.err==="badkey" ? "선생님 열쇠를 확인해요" : "불러오지 못했어요 · 인터넷 확인")+' <button class="mini" data-acx="re">다시</button></p>';
+    if(this.err) return '<h3>🔐 아이 계정 <small>로그인 · 비밀번호 · 기기</small></h3><p class="adSmall">'+(this.err==="type" ? "시트 서버를 v27 로 올려야 써요 (Code.gs 새 버전 배포)" : this.err==="nokey"||this.err==="badkey" ? "선생님 열쇠를 확인해요 (⚙️ 🔌 연결)" : "불러오지 못했어요 · 인터넷 확인")+' <button class="mini" data-acx="re">다시</button></p>';   /* (v753 P1-A) nokey = 열쇠 문제 (「v27 로」는 서버가 acctList 를 모를 때 type 만) */
     if(this.L===null) return '<h3>🔐 아이 계정</h3><p class="adSmall">불러오는 중…</p>';
     if(!this.t || !T[this.t]) this.t=ts[0]||"";
     const live=L.filter(a=>a.st!=="closed"), pend=[]; live.forEach(a=>(a.pend||[]).forEach(p=>pend.push([a,p])));

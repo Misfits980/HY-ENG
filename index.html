@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=bc842156" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=57e99770" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -653,7 +653,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v752";
-const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"6c9e3eaf4fd9da08","css/class.css":"38316ad6a53e9451","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"1d4ed0fef7ffeb6d","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"9f8af1de449fa948","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -13276,6 +13276,52 @@ HyBoss.onChange(()=>{ try{ Prize.paint(); }catch(e){} try{ if(Raid.role==="host"
 
 /* (v753) 📦 선생님 관리 화면(Admin)은 js/admin.js — 열 때 받음(tools/split753.py 대역) · isOn = 이 탭에서 10분 안에 PIN 을 넣었나(받기 전 · 지금과 같게) */
 var Admin = HYMOD.stub("admin", "Admin", {isOn(){ try{ const t=+(sessionStorage.getItem("hyeng_admin_ok")||0); return t>0 && Date.now()-t<10*60*1000; }catch(e){ return false; } }, close(){}, redraw(){}, paintRaid(){}}, ["open", "_tab"]);
+/* (v753 P1-A) 🔒 관리 화면 비밀번호 칸 먼저 (시안 P0a-m2 3차) — 관리 단추를 누르면 비밀번호 칸이 바로 나오고 관리 파일(admin · cls · paper)은 뒤에서 받음.
+   다 받기 전에 확인을 누르면 단추 안에서 작은 막대가 돌고, 받으면 그대로 엶 · 못 받으면 단추가 주황 「🔄 다시」 + 칸 아래 한 줄 (넣은 비밀번호는 그대로).
+   비밀번호 칸 HTML(html)과 확인(go)은 여기 하나 — js/admin.js 의 잠긴 화면(🔒 · 10분 지남)도 이것을 씀. 미리 받기(선생님 기기 8초 뒤)는 그대로. */
+var AdmPin = (function(){
+  const H="2767bcc0af23670ffa42b9523c2ecb7094b07ede9a55dde9232a3bd379d8bd08", SK="hyeng_admin_ok", TK="hyeng_admin_tk", LKEY="hyeng_admin_key";
+  const $$=id=>document.getElementById(id), ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } };
+  const sha=t=>{ try{ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""), ()=>""); }catch(e){ return Promise.resolve(""); } };
+  const keyOf=pin=>{ let k=""; try{ k=localStorage.getItem(LKEY)||""; }catch(e){} return /^[0-9a-f]{40,}$/.test(k) ? Promise.resolve(k) : sha("hyeng-teacher:"+pin); };
+  let busy=false, wired=false;
+  function html(why){ return '<div class="adLock"><div class="adLockIco">🔒</div><p>'+(why||'선생님 비밀번호를 넣어 주세요')+'</p>'
+    +'<div class="adPinRow"><input id="adPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="비밀번호"><button class="mini go adPinGo" data-ad="pin" type="button"><span>확인</span></button></div>'
+    +'<p class="adPinNote" id="adPinNote" hidden>📡 관리 화면을 못 받았어요 · 학원 인터넷이 느릴 수 있어요</p><div class="adMsg" id="adMsg"></div></div>'; }
+  function say(t){ const m=$$("adMsg"); if(m){ m.textContent=t; m.classList.remove("good"); } }
+  function btn(st){ const b=document.querySelector("#adBody .adPinGo"), n=$$("adPinNote"); if(!b) return;
+    b.classList.toggle("busy", st==="busy"); b.classList.toggle("fail", st==="fail"); b.setAttribute("aria-busy", String(st==="busy"));
+    const s=b.querySelector("span"); if(s) s.textContent = st==="fail" ? "🔄 다시" : "확인"; if(n) n.hidden = st!=="fail"; }
+  /* 맞는 비밀번호 → 이 탭 10분 + 열쇠 · 선생님 기기 → 관리 파일을 받았으면 바로 열고, 아니면 받는 동안 단추 안 막대 */
+  function go(){ const inp=$$("adPin"); if(!inp || busy) return; const v=(inp.value||"").trim();
+    busy=true; sha("hyeng-admin:"+v).then(h=>{
+      if(!(h && h===H)){ busy=false; say(h ? "비밀번호가 달라요" : "이 브라우저에서는 확인할 수 없어요 (https 주소로 열어 주세요)"); inp.value=""; btn(""); return; }
+      ss(SK, String(Date.now())); try{ if(!Kid.shared() && !Kid.acPad()) Kid.setTeacher(true); }catch(e){} try{ if(window.Acct && Acct.recheck) Acct.recheck(); }catch(e){}   /* (v476) 🧑‍🏫 이 기기 = 선생님 기기 */
+      return keyOf(v).then(t=>{ ss(TK, t||""); say("");
+        if(HYMOD.done.admin){ busy=false; return Admin.open(); }
+        btn("busy");
+        return HYMOD.need("admin", {quiet: 1}).then(()=>{ busy=false; btn(""); const S=$$("shAdmin"); if(S && S.classList.contains("on")) Admin.open(); },
+          e=>{ busy=false; if(e && (e.stale || e.run)){ btn(""); HYMOD.card("admin", e, ()=>{}); return; }   /* 새 버전 · 돌다가 오류 = 다시 받아도 같음 → 예전 카드(🔄 다시 켜기) */
+            btn("fail"); try{ window.GUARD && GUARD.report && GUARD.report("mod", "못 받음 admin · 비밀번호 뒤 · "+String(e && e.message || e).slice(0,120)); }catch(x){} }); });
+    }).catch(()=>{ busy=false; }); }
+  /* 받기 전(대역) — 관리 창 껍데기만 열고 비밀번호 칸 · 뒤에서 받기 시작 */
+  function shell(){ const S=$$("shAdmin"); if(!S) return; const sc=S.querySelector(".sheetIn");
+    if(sc) sc.classList.remove("okd"); S.classList.remove("adPh");
+    try{ $$("adTabs").style.display="none"; $$("adLockBtn").style.display="none"; $$("adGearBtn").style.display="none"; $$("adConn").hidden=true; $$("adNav").innerHTML=""; $$("adKidSh").hidden=true; }catch(e){}
+    $$("adBody").innerHTML=html(); btn(""); S.classList.add("on"); document.documentElement.classList.add("adOpen");
+    if(!wired){ wired=true; const B=$$("adBody"), off=()=>{ if(HYMOD.done.admin) return; S.classList.remove("on"); document.documentElement.classList.remove("adOpen"); };
+      B.addEventListener("click", e=>{ if(HYMOD.done.admin) return; const b=e.target.closest("[data-ad=pin]"); if(b) go(); });
+      B.addEventListener("keydown", e=>{ if(!HYMOD.done.admin && e.key==="Enter" && e.target.id==="adPin") go(); });
+      ["btnAdminX","btnAdminClose"].forEach(id=>{ const b=$$(id); if(b) b.addEventListener("click", off); }); }
+    setTimeout(()=>{ const p=$$("adPin"); try{ if(p) p.focus(); }catch(e){} }, 50);
+    HYMOD.warm("admin"); }
+  /* (v753 P1-A) html 의 has 선택자 대신 — 관리 창이 열려 있는 동안 <html class="adOpen"> (옛 사파리 15 는 has 선택자를 몰라 뒤 화면이 같이 끌려 왔음) */
+  try{ const S=$$("shAdmin"), R=document.documentElement, sync=()=>R.classList.toggle("adOpen", S.classList.contains("on"));
+    new MutationObserver(sync).observe(S, {attributes: true, attributeFilter: ["class"]}); sync(); }catch(e){}
+  return {html, go, shell, H};
+})();
+/* 받기 전에 Admin.open() = 비밀번호 칸 먼저 (이 탭에서 10분 안에 넣었으면 예전처럼 받고 바로 엶) */
+(function(){ const o=Admin.open; Admin.open=function(){ if(HYMOD.done.admin || Admin.isOn()) return o.apply(Admin, arguments); AdmPin.shell(); return Promise.resolve(false); }; })();
 /* 버전 글씨 2초 길게 누르기 — (v753) 0-2c: 관리 화면(Admin)은 js/admin.js(필요할 때 받기) → 이 줄과 ?admin 은 첫 화면에 남기고 Admin.open() 이 받은 뒤 엶 */
 (function(){ const v=document.querySelector("#scStart .verTag"); if(!v) return; let t=null;
   const go=e=>{ clearTimeout(t); t=setTimeout(()=>Admin.open(), 2000); }, stop=()=>clearTimeout(t);
@@ -14789,7 +14835,7 @@ if("serviceWorker" in navigator){
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=fd3df9f0"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct.js?h=12ccfbf3"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=d0f2df23"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 </body>
 </html>

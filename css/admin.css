@@ -121,7 +121,7 @@
 .adQChips .mini{min-height:38px}
 .adSetH{display:flex;align-items:center;gap:10px;font:900 18px var(--font);color:#fff}
 #shAdmin.adPh{place-items:stretch}
-#shAdmin.adPh .sheetIn.adIn{width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:0 12px;display:flex;flex-direction:column;box-sizing:border-box;scroll-padding-top:80px;scroll-padding-bottom:90px}
+#shAdmin.adPh .sheetIn.adIn{width:100%;max-width:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;border-radius:0;padding:0 12px;display:flex;flex-direction:column;box-sizing:border-box;scroll-padding-top:80px;scroll-padding-bottom:90px}
 #shAdmin.adPh .adTop{position:sticky;top:0;flex:0 0 auto;margin:0 -12px 10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-radius:0;border-bottom:1px solid rgba(255,209,102,.2);box-shadow:none;background:#1a1235}
 #shAdmin.adPh .sheetIn.adIn{overscroll-behavior:none}
 #shAdmin.adPh .adHead{margin:0;gap:8px}
@@ -194,7 +194,7 @@
 .a3Sh{position:fixed;inset:0;z-index:60;display:none}
 .a3Sh.on{display:block}
 .a3ShBg{position:absolute;inset:0;background:rgba(5,3,15,.58)}
-.a3ShIn{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(680px,100%);max-height:88dvh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#221a4a;border-top:2px solid rgba(255,209,102,.55);box-shadow:0 -12px 30px rgba(0,0,0,.55);animation:a3Up .22s ease-out;box-sizing:border-box}
+.a3ShIn{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(680px,100%);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#221a4a;border-top:2px solid rgba(255,209,102,.55);box-shadow:0 -12px 30px rgba(0,0,0,.55);animation:a3Up .22s ease-out;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce) {
   .a3ShIn{animation:none}
 }
@@ -224,7 +224,9 @@
 .a2Scope .adCls{padding:8px 0 0;background:none;border-radius:0;border-top:1px solid rgba(255,255,255,.1)}
 .a2Scope .adCls>b{min-width:32px;font-size:13px;color:#cfc6f5}
 #adBody .a2RcTop{position:relative}
-#adBody .a2Seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06)}
+#adBody .a2Seg{display:flex;flex-wrap:nowrap;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06)}   /* (v753 P1-A) 보기 수만큼 칸 (4칸 틀에 5개라 「시트 표」가 둘째 줄로 밀리던 것) */
+#adBody .a2Seg button{flex:1 1 0;min-width:0;white-space:nowrap}
+@media (max-width:640px){ #adBody .a2Seg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} #adBody .a2Seg::-webkit-scrollbar{display:none} #adBody .a2Seg button{flex:1 0 auto;font-size:13px;padding:0 12px} }
 #adBody .a2RcV{display:contents}
 #adBody .a2RcV[hidden]{display:none!important}
 #adBody .a2RcC{grid-column:1/-1}
@@ -234,7 +236,7 @@
 #adBody .a2RwR.avg{background:rgba(120,100,255,.2);cursor:default}
 #adBody .a2RwR.avg .dd{grid-column:2/7;text-align:left;padding-left:6px}
 #adBody .a2RcML{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
-#adBody:has(.a2RcV[data-rv="today"][hidden]) #adAccBar{display:none}
+#adBody .a2RcV>.adAccBar{grid-column:1/-1}   /* (v753 P1-A) 「모두 펼치기」 띠는 accAll 이 「오늘」 보기 안에만 넣음 (#adBody 의 has 선택자 대신) */
 .a2Live{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 14px;border-radius:14px;background:rgba(62,224,143,.1);border:1px solid rgba(62,224,143,.3);font-size:13.5px}
 .a2Live>i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#3ee08f;animation:a2Pulse 2s infinite}
 .a2Live b{flex:0 0 auto;color:#8ff0bd}
@@ -428,9 +430,6 @@
 .adSetup ol,.adSteps{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.55;font-size:12px;color:#cfc4f2}
 .adSetup code{font:700 12px ui-monospace,Menlo,monospace;color:#ffd37a}
 .adSetup .mini{margin-top:10px}
-.adLock{text-align:center;padding:14px 4px 6px}
-.adLockIco{font-size:40px;margin-bottom:6px}
-.adLock p{font-size:14px;font-weight:800;color:#cfc4f2;margin:0 0 6px}
 .adSetupCard{border-color:rgba(255,211,122,.45);background:rgba(255,211,122,.07)}
 .adInfo{margin:2px 0 8px}
 .adInfo summary{display:inline-block;cursor:pointer;list-style:none;font:800 11.5px var(--font);color:#8fe3ff;padding:3px 9px;border-radius:99px;background:rgba(143,227,255,.1)}
@@ -579,3 +578,30 @@ button.adLineB:hover{border-color:#ffd23f}
 .adRng .adRngD summary::-webkit-details-marker{display:none}
 .adRng .adRngD[open]{flex-basis:100%}
 .adRng .stgPick{margin-top:8px}
+/* (v753 P1-A) 1-7 ② ⚠️ 한 줄 띠 — 머리 줄(🟢 띠) 바로 밑 · 위 탭 위 (시안 P1-7) */
+#shAdmin .adWarn{display:flex;align-items:center;gap:8px;margin:8px 0 0;min-height:44px;padding:4px 6px 4px 12px;border-radius:14px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.5);color:#ffe7a6;font:800 13.5px/1.35 var(--font);box-sizing:border-box}
+#shAdmin:not(.adPh) .adWarn{margin:0 0 10px}
+#shAdmin .adWarn[hidden]{display:none}
+#shAdmin .adWarn>span{flex:1;min-width:0}
+#shAdmin .adWarn>span b{font-weight:900;color:#ffe7a6}
+#shAdmin .adWarn small{color:#d9c48a;font-weight:700;font-size:12px}
+#shAdmin .adWarn .adWarnGo{flex:0 0 auto;min-height:40px;padding:0 6px;border:0;background:none;color:#fff3c4;font:900 13.5px var(--font);white-space:nowrap;cursor:pointer}
+#shAdmin .adWarn .adWarnX{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#efe9ff;font:900 15px var(--font);cursor:pointer}
+/* (v753 P1-A) 1-7 ① 서버 버전을 모를 때(확인 중 · 끊김) 카드 안 한 줄 — 「📶 연결되면 보여요 · 마지막 11/26 14:00」 */
+#adBody .adOff{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.16);font:800 13.5px var(--font);color:#cfc4f2}
+#adBody .adOff small{margin-left:auto;font-size:12px;color:#8d82b8;font-weight:700;white-space:nowrap}
+/* (v753 P1-A) 1-7 ③ 휴대폰 표 → 아이마다 카드 (tblFit: .adTbl.stk · 칸마다 data-h) */
+#adBody .adTbl.stk{overflow:visible;margin:0}
+#adBody .adTbl.stk table,#adBody .adTbl.stk tbody{display:block;width:100%;white-space:normal}
+#adBody .adTbl.stk tr.hd{display:none}
+#adBody .adTbl.stk tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+#adBody .adTbl.stk td{display:block;position:static;max-width:none;padding:0;border:0;background:none;text-align:left;font:900 13px/1.35 var(--font);color:#f1ecff;white-space:normal;overflow:visible;overflow-wrap:anywhere;min-width:0}
+#adBody .adTbl.stk td::before{content:attr(data-h);margin-right:5px;color:#b9b0e0;font-weight:700}
+#adBody .adTbl.stk td:first-child{grid-column:1/-1;font-size:16px;color:#fff}
+#adBody .adTbl.stk td:first-child::before{content:none}
+#adBody .adTbl.stk td:first-child small{font-size:12.5px;color:#9d92c8;font-weight:700}
+#adBody .adTbl.stk td.w{grid-column:1/-1}
+#adBody .adTbl.stk td.e{display:none}
+#adBody .adTbl.stk td.no{color:#ffb3bd}
+/* (v753 P1-A) 화면 꼭대기 「1」 — 🔐 아이 계정 카드 제목의 숫자(.adTabN · 위 탭용 absolute)가 #shAdmin 기준으로 떠 있던 것 → 제목 안 알약 */
+#adBody .adCard h3 .adTabN{position:static;display:inline-block;vertical-align:2px;margin-left:6px}

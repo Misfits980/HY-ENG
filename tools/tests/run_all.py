@@ -29,6 +29,7 @@ FAST += ["arena747c", "arena750"]   # (v747c) 물총 물 잔상 — 다른 가�
 FAST += ["mglazy753"]   # (v753) 0-4 ④ 오락실 게임 파일 나중에 받기 · 「준비 중」/「다시」 카드 · 섬 뜬 뒤 15초 미리 받기 (나머지 오락실 시험은 자동 시험 기본 = 예전처럼 다 받음)
 FAST += ["rules753"]   # (v753) 7-1a 규칙 판정기 — 진짜 server/firebase-rules.json 표 시험(gs_rules753.js) + 가짜 서버가 판정기로 도는지(gs_fakesrv753.js) · 노드만
 FAST += ["swver753"]   # (v753 0-9) 🧷 새 버전 날 모양/단어 파일 섞임 막기 — index ?h= 지문 쪽지 · 옛 서비스 워커(v752)도 새 파일 · 끊기면 저장본으로 켬 · swhash --check
+FAST += ["adm753"]   # (v753 P1) 📋 선생님 관리 화면 — part_A(P1-A 1-7 버그 넷 · 비밀번호 칸 먼저 · 꼭대기 「1」 · :has 없앰) · 줄마다 part_X 를 더함
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}
 

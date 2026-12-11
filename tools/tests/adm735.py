@@ -1,7 +1,7 @@
 """(v735) 📋 관리 화면 v2 — 🏠 오늘(지금 하는 중 · 숫자 셋 · 🚨 챙길 아이 + 까닭 + 바로 문자 · 오늘은 괜찮아요 · 반별 오늘)
    · 👥 아이들 표(칩 · 정렬 · 평균) · 아이 한 명(휴대폰 한 장 / PC·패드 오른쪽 서랍) · 서버 안내 · 같은 id 두 번
    사용자: 「일단 관리자 모드 다시 만들고」 · 시각은 2026-11-26(목) 15:00 으로 고정 · 이름은 지어낸 별명"""
-import asyncio, sys, os
+import asyncio, sys, os, re
 os.environ["HY_ADM_PH"] = "1"          # 휴대폰 모양 (패드는 아래에서 따로)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -134,6 +134,14 @@ async def main():
         await E("()=>document.querySelector('#adNav [data-t=rec]').click()"); await T.wait_for_timeout(1200)
         tx = await E("()=>document.getElementById('adBody').innerText")
         ok("v23 으로 바꾸면" not in tx and "v19 로 올리면" not in tx and "v21 로 올리면" not in tx, "(v735) 서버 v28 인데 「서버를 vNN 으로」 안내 안 나옴")
+        # (v753 P1-A) 인터넷이 잠깐 끊겨도(서버 버전을 모름) 「서버를 vNN 으로」 안내 안 나옴 · 카드 안은 「연결되면 보여요」
+        await E("()=>{ Notice.fetch=()=>Promise.resolve(null); Admin._tab('set'); }"); await T.wait_for_timeout(500)
+        await E("()=>document.querySelector('#adBody [data-ad=recheck]').click()"); await T.wait_for_timeout(900)
+        await E("()=>{ Admin._tab('rec'); const b=document.querySelector('#adBody .a2Seg [data-v=sheet]'); if(b) b.click(); }"); await T.wait_for_timeout(900)
+        tx = await E("()=>document.getElementById('adBody').innerText")
+        ok(not re.search(r"v\d+ ?(으로|로) ?(올리|바꾸)", tx), "(v753) 인터넷 끊김(서버 버전 모름) — 「서버를 vNN 으로」 안내 안 나옴 " + str(re.findall(r"v\d+ ?(?:으로|로) ?(?:올리|바꾸)", tx)))
+        await E("()=>{ Notice.fetch=()=>Promise.resolve({v:28, notices:[]}); Admin._tab('set'); }"); await T.wait_for_timeout(400)
+        await E("()=>{ const b=document.querySelector('#adBody [data-ad=recheck]') || document.querySelector('#adWarn [data-ad=recheck]'); if(b) b.click(); }"); await T.wait_for_timeout(900)
         await E("()=>document.querySelector('#adNav [data-t=now]').click()"); await T.wait_for_timeout(900)
         ok(await E("()=>[document.querySelectorAll('#adFbSt').length, document.querySelectorAll('#adMsg').length]") == [1, 1], "⚔️ 수업 #adFbSt · #adMsg 한 번씩")
         await ctx.close()

@@ -12,6 +12,7 @@
   ⑧ HY_LAZY: 처음엔 Admin·Paper·GramUI·LifeUI·RosterMiss 가 대역 · 아무것도 안 받음 · 문법 카드(GramCard)·생활영어 문제·키 누르기는 받기 없이 됨
      → 버전 글씨 2초 누르기 → js/paper.js 다음 js/admin.js(+css)를 받고 관리 화면이 뜸 · 대역이 진짜로 바뀜 · 모양(css) 들어감
   ⑨ js/admin.js 길이 한 번 끊김 → 다시 받아 열림 · 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄) → 다시 해 보기로 열림
+     (v753 P1-A) ⑨ ⑩ 은 이 탭에서 10분 안에 비밀번호를 넣은 길(Admin.isOn — 받고 바로 엶 · 카드). 비밀번호를 아직 안 넣었으면 받기 전에 비밀번호 칸부터(adm753 G)
   ⑩ js/admin.js 내용이 지문과 다름(옛 저장본 흉내) → 「새 버전」 카드 · 코드는 안 돎(Admin 은 대역 그대로 · 관리 화면 안 뜸)
   ⑪ 문법(GramUI.start) · 생활영어(LifeUI.start) · 시험지(Paper.open) · 숙제 쪽지(HyHW.slip) 가 각각 자기 묶음만 받고 뜸 · ?admin 주소 · 선생님 기기 8초 뒤 미리 받기
   ⑫ 자동 시험(미리 넣기): 켤 때 세 묶음이 진짜 · 넣는 차례 gramui → paper → admin · 오류 없음
@@ -378,7 +379,7 @@ async def real_mods(ctx):
     ok(not jsf("js/admin") and not await pg.evaluate("()=>document.getElementById('shAdmin').classList.contains('on')"), "⑧ 버전 글씨를 1초만 누르면 아무것도 안 함")
     await press_ver(pg)
     for _ in range(30):
-        if await pg.evaluate(SHOWN): break
+        if await pg.evaluate(SHOWN) and await pg.evaluate("()=>!!HYMOD.done.admin"): break   # (v753 P1-A) 비밀번호 칸은 받기 전에 바로 뜸 → 받기 끝까지
         await pg.wait_for_timeout(200)
     order = await pg.evaluate("()=>[...document.querySelectorAll('[data-mod]')].map(e=>e.getAttribute('data-mod')+':'+(e.tagName))")
     want_cls = "cls" in json.loads(re.search(r"const HY_MODS = (\{.*?\});", open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()).group(1)).get("admin", {}).get("deps", [])
@@ -401,7 +402,7 @@ async def real_mods(ctx):
 
     # ⑨ 한 번 끊김 → 다시 받아 열림 · 3번 끊김 → 카드 → 다시 해 보기
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail1"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
     for _ in range(25):
         if await pg.evaluate("()=>window._ao"): break
@@ -410,7 +411,7 @@ async def real_mods(ctx):
        "⑨ js/admin.js 길이 한 번 끊김 → 0.7초 뒤 다시 받아 열림 (카드 없음) %d번" % len(RH.get("js/admin.js", [])))
     await pg.close()
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await press_ver(pg); await pg.wait_for_timeout(3000)
     r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, k:c.dataset.k, t:c.innerText.replace(/\\s+/g,' '), again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
     ok(r and r["why"] == "net" and r["k"] == "admin" and r["again"] and r["re"] and len(RH.get("js/admin.js", [])) == 3 and not await pg.evaluate(SHOWN),
@@ -428,7 +429,7 @@ async def real_mods(ctx):
 
     # ⑩ 내용이 지문과 다름 → 「새 버전」 카드 · 코드는 안 돎
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "old"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
     await pg.wait_for_timeout(1500)
     u = RH.get("js/admin.js", [])

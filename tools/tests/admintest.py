@@ -108,7 +108,8 @@ async def main():
         if g1 != g0 + 10: bad.append("보석 고치기")
         # (v338) 비밀번호에서 만든 열쇠를 쓰는 중 → 📢 공지 맨 위에 「새 열쇠 만들기」 카드 · 누르면 긴 열쇠가 바로 보임 (서버엔 아직 없어 ❌)
         await pg.evaluate("()=>Admin._tab('key')"); await pg.wait_for_timeout(900)   # (v341) ⚙️ 설정 → 🔑 서버 열쇠
-        up = await pg.evaluate("()=>{ const b=document.querySelector('#adBody [data-ad=newKey]'); return b ? Math.round(b.getBoundingClientRect().top) : null; }")
+        # (v753 P1) ⚙️ 🔌 연결 · 열쇠 맨 위는 🔌 연결 카드(#adConnCard) — 새 열쇠 카드는 그 바로 밑 (연결 카드 아래로부터 잼)
+        up = await pg.evaluate("()=>{ const b=document.querySelector('#adBody [data-ad=newKey]'), c=document.getElementById('adConnCard'); return b ? Math.round(b.getBoundingClientRect().top - (c ? c.getBoundingClientRect().bottom - 120 : 0)) : null; }")
         await pg.evaluate("()=>{ window.confirm=()=>true; document.querySelector('#adBody [data-ad=newKey]').click(); }"); await pg.wait_for_timeout(1500)
         nk = await pg.evaluate("()=>{ const i=document.getElementById('adKeyTxt'); return [i ? i.value.length : 0, localStorage.getItem('hyeng_admin_key')===(i&&i.value), !document.querySelector('#adBody [data-ad=newKey]')]; }")
         print("new key", up, nk); await pg.screenshot(path=OUT + "ad_newkey.png")
@@ -119,7 +120,7 @@ async def main():
         st["v2"] = False; n0 = len(st["posts"])
         await pg.evaluate("()=>Admin._tab('notice')"); await pg.evaluate("()=>{ document.querySelector('[data-ad=recheck]').click(); }"); await pg.wait_for_timeout(1200)
         dis = await pg.evaluate("()=>document.querySelector('[data-ad=ntPost]').disabled")
-        print("old server:", await pg.evaluate("()=>document.querySelector('.adSrv').innerText"), "| post disabled", dis, "| posts", len(st["posts"]) - n0)
+        print("old server:", await pg.evaluate("()=>(document.querySelector('#adWarn:not([hidden])')||document.querySelector('.adSrv')).innerText"), "| post disabled", dis, "| posts", len(st["posts"]) - n0)
         await pg.screenshot(path=OUT + "ad_notice_oldserver.png")
         if not dis or len(st["posts"]) != n0: bad.append("예전 서버에 보냄")
         # (v268) 열쇠가 없는 예전 세션: 설정 카드가 위에 펼쳐져 있고, 비밀번호 칸으로 열쇠를 만든다
