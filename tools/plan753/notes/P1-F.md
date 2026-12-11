@@ -59,6 +59,7 @@
 - **옮긴 카드 때문에 고친 옛 시험**(👥 아이들 → ⚙️ 설정): rank631 · tag404(`Admin._tab('rlv'|'tag')`) · acct723 · acct742 · chat751 · audit_c_approve_lost_relogin · audit_c_park_no_restore(`Admin._tab('acct')`) · audit_c_acts_double_dev(🔐 계정 ↔ 👥 아이들 💎 오가기).
 - 결과(flock · HY_WORKERS=1 · HY_RETRY=0 · `run_all.py`, 3D 없는 53개 + 다시 돌린 것):
   - **통과**: hw753 · adm753(A~F 모두) · adm735 · adm728 · admin395 · admin387 · admintest · acctest · classtest · teamtab · parent397 · rank631 · rank601 · rank358 · rank416 · rank618 · tag404 · acct723 · acct726 · acct727 · acct742 · chat751 · pad749 · tour738 · audit_c_approve_lost_relogin · audit_c_acts_double_dev · audit_c_first_fail_nosave · audit_c_lost_ack_selfpark · audit_c_park_fail_wipe · audit_c_park_no_restore · kids361 · today667 · cls668 · cls738 · cls656 · examtest · examclass · gram651 · gram386 · gram626 · paper629 · v243test · v246test · v249test · v256test · classroom · kid448 · kid451 · kid452 · who477 · hw653 · hw355. 기본 검사(문법 · swhash --check · modcheck) 통과.
+  - 3D(flock 3d.lock): who732(⚙️ 설정 → 📊 이 기기) · chat748(📊 기록 → 💬 채팅) **통과**.
   - **econ563g**(FAST): 처음엔 🔸 — 「🏝 My Town (반 전체) 표」를 휴대폰(390)에서 머리 글(🏦 코인 · 강화)을 `innerText` 로 찾는데, P1-A 의 휴대폰 표 → 카드(`.adTbl.stk tr.hd{display:none}`)가 머리 줄을 숨겨 못 찾음. P1-C 커밋(3707b243) 그대로 돌려도 똑같이 실패 = 이번 단계 탓 아님. 시험 한 줄(머리 글은 `textContent` 로 찾기)만 고침 → 통과.
 
 ## 숫자
