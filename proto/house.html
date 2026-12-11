@@ -2837,7 +2837,7 @@ function vlZone(x, z){ let b=null, bd=1e18; vzA().forEach(a=>{ const d=(x-a[0])*
 /* 구역 k 까지 거리(칸) — a = 지금 자리에서 가장 가까운 기준점 · k 의 기준점들과의 이등분선까지 */
 function vzIn(x, z, a, k){ let m=1e18; vzA().forEach(b=>{ if(b[2]!==k) return; const L=Math.hypot(a[0]-b[0], a[1]-b[1])||1, d=((x-b[0])*(x-b[0])+(z-b[1])*(z-b[1])-(x-a[0])*(x-a[0])-(z-a[1])*(z-a[1]))/(2*L); if(d<m) m=d; }); return m; }
 function vlWriteSet(x, z){ const a=vlZone(x, z), S=[a[2]]; if(VLN.zone && S.indexOf(VLN.zone)<0) S.push(VLN.zone);
-  ((window.ISLE_MAP5||{}).NZ||[]).forEach(Z=>{ if(S.indexOf(Z.k)<0 && vzIn(x, z, a, Z.k)<=15) S.push(Z.k); }); return S; }
+  ((window.ISLE_MAP5||{}).NZ||[]).forEach(Z=>{ if(S.indexOf(Z.k)<0 && vzIn(x, z, a, Z.k)<=(VLN.wz[vzPath(Z.k)] ? 17 : 15)) S.push(Z.k); }); return S; }   /* (v753 검토) 이미 쓰던 옆 구역은 17칸까지 계속 씀 — 15칸 줄에서 왔다 갔다 하면 지우기·다시 쓰기(이름·옷 포함)가 0.5초마다 반복되던 것 */
 const vzPath=k=>VLN.base+"z"+k;
 /* 받은 p → [x, z, 얼굴, 동작, 보낸 시각(ms), vx, vz, tp] (옛 모양 5칸 · 새 모양 8칸 · 구역 정수 8칸 모두) — 얼음땡도 이것으로 읽음 */
 function vlP(d){ const p=d && d.p; if(!p || !p.length) return null; if(typeof p[3]!=="number") return p;
@@ -2880,13 +2880,13 @@ function vlNetStop(){ const was=VLN.on; VLN.on=false; clearInterval(VLN.poll); V
   if(was) Object.keys(VLN.wz).forEach(P=>NET.del(P+"/"+myCode).catch(()=>{})); VLN.wz={}; VLN.paused=false;
   try{ vlMgMark([]); }catch(e){}
   Object.values(VLN.peers).forEach(c=>{ sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); }); VLN.peers={}; VLN.sent=null; $("vcFeed").innerHTML=""; VLN.feed=[]; $("vcPane").classList.remove("on"); sayOff(hero); }
-addEventListener("pagehide", ()=>{ try{ if(VLN.on) Object.keys(VLN.wz).forEach(P=>{ NET.del(P+"/"+myCode).catch(()=>{}); }); }catch(e){} });   /* (v753) 구역이면 쓴 구역 모두 */
+addEventListener("pagehide", ()=>{ try{ if(VLN.on){ Object.keys(VLN.wz).forEach(P=>{ NET.del(P+"/"+myCode).catch(()=>{}); }); VLN.wz={}; VLN.sent=null; } }catch(e){} });   /* (v753) 구역이면 쓴 구역 모두 · (검토) 지운 뒤 페이지가 되살아나면(뒤로 가기 캐시) 다음 쓰기에서 이름(i)까지 다시 씀 — 전엔 p 만 써서 친구 화면에 안 보였음 */
 /* 구역 바꾸기 — 새 구역 안으로 6칸 더 들어가야(왔다 갔다 막기) · 순간이동(tp)이면 바로 · 받기를 새 구역으로 다시 엶 (친구 자리는 그대로 두고 이어 그림) */
 function vlZoneCheck(x, z, force){ const a=vlZone(x, z); if(!a || a[2]===VLN.zone) return false; if(!force && VLN.zone && vzIn(x, z, a, VLN.zone)<6) return false;
   VLN.zone=a[2]; VLN.path=vzPath(a[2]); VLN.esTok++; VLN.esOpen=false; if(VLN.es){ try{ VLN.es.close(); }catch(e){} VLN.es=null; }
   if(!VLN.paused){ try{ VLN.go(); VLN.pollF(); }catch(e){} } return true; }
 /* 내 자리 쓰기 — 한 경로 또는 구역들(내 구역 + 경계 15칸 안 옆 구역) · 처음 쓰는 구역엔 i 도 같이(PATCH) · 벗어난 구역의 내 칸은 지움 */
-function vlPut(v, x, z){ if(!VLN.zoned){ NET.putQ(VLN.path+"/"+myCode+"/p", v).catch(()=>{}); return; }
+function vlPut(v, x, z){ if(!VLN.zoned){ const P=VLN.path; if(!VLN.wz[P]){ VLN.wz[P]=1; NET.patchQ(P+"/"+myCode, {i:VLN.me, p:v}).catch(()=>{}); } else NET.putQ(P+"/"+myCode+"/p", v).catch(()=>{}); return; }
   const S=vlWriteSet(x, z).map(vzPath), e=vlEnc(v);
   S.forEach(P=>{ if(!VLN.wz[P]){ VLN.wz[P]=1; NET.patchQ(P+"/"+myCode, {i:VLN.me, p:e}).catch(()=>{}); } else NET.putQ(P+"/"+myCode+"/p", e).catch(()=>{}); });
   Object.keys(VLN.wz).forEach(P=>{ if(S.indexOf(P)<0){ delete VLN.wz[P]; NET.del(P+"/"+myCode).catch(()=>{}); } }); }

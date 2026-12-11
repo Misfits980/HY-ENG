@@ -225,6 +225,10 @@ async def main():
         ok(s1 and zs[:3] == ["plaza", "plaza", "north"], f"⑨ 북쪽 구역 안으로 2칸·4.5칸 = 그대로 광장 · 8칸 = 북쪽으로 바뀜 {zs} (z {zz})")
         ok(len(zt) == 1 and zt[0].endswith("znorth"), f"⑨ 광장 경계에서 15칸 넘게 멀어지면 옛 구역(광장) 칸 지움 {zt}")
         ok(pl["miss"] == 0 and pl["ids"] == ["same"] and pl["n"] > 20, f"⑨ 구역 넘는 동안 친구 콩콩이 한 번도 안 사라짐 · 같은 모습 그대로 {pl}")
+        # (검토) 이미 쓰던 옆 구역은 17칸까지 계속 씀 (15칸 줄에서 왔다 갔다 할 때 지우기·다시 쓰기 반복 막기) · 처음이면 15칸
+        hy = await A.evaluate("""()=>{ const G=ISLE_MAP5.grid, x=G.OX; let zz=null; for(let z=-15; z>-70; z-=0.05){ const a=vlZone(x, z+G.OZ); if(a[2]==='north' && vzIn(x, z+G.OZ, a, 'plaza')>=16.5){ zz=z+G.OZ; break; } }
+            const P=VLN.base+'zplaza', had=VLN.wz[P], r=[]; VLN.wz[P]=1; r.push(vlWriteSet(x, zz).indexOf('plaza')>=0); delete VLN.wz[P]; r.push(vlWriteSet(x, zz).indexOf('plaza')>=0); if(had) VLN.wz[P]=had; return r; }""")
+        ok(hy == [True, False], f"⑨ 경계에서 16.5칸: 이미 쓰던 옆 구역이면 계속 씀 · 처음이면 안 씀 {hy}")
 
         # ── ⑤ 오락실: 받기 멈춤 · 친구 화면 = 문 위 🎮
         await A.evaluate(TP, [door[0] + 2, door[1] + 2.5]); await B.evaluate(TP, [door[0] + 4, door[1] + 3.5])
@@ -285,6 +289,16 @@ async def main():
         old = await V.evaluate("""(p)=>{ /* v752 받는 쪽: tgt=(p[0],p[1]) · lerp(dt×6) · 5m 넘으면 순간이동 */ let P=[p[0]-3, p[1]+2]; for(let i=0;i<120;i++){ const d=Math.hypot(p[0]-P[0], p[1]-P[1]); if(d>5) P=[p[0],p[1]]; else { const k=Math.min(1, 0.05*6); P=[P[0]+(p[0]-P[0])*k, P[1]+(p[1]-P[1])*k]; } } return P; }""", rec) if rec else None
         ok(not st["zoned"] and st["path"] == st["base"] and "z" not in st["path"].split("i5")[-1] and zones_of("MARU5") == [st["path"].split("/")[-1]], f"⑩ ?vz=0 = 예전 한 경로 {st} · 서버 {zones_of('MARU5')}")
         ok(rec and len(rec) == 8 and isinstance(rec[3], str) and old and abs(old[0] - hp[0]) < 0.06 and abs(old[1] - hp[1]) < 0.06, f"② 한 경로 p = 8칸(소수·글자 동작) {rec} · 옛 받는 쪽(앞 5칸 · lerp) 자리 {old} = 내 자리 {hp}")
+        # (검토) 페이지가 숨겨졌다(pagehide · 칸 지움) 되살아나면(뒤로 가기 캐시) 다음 쓰기에서 이름(i)까지 다시 씀 — 예전엔 p 만 써서 친구 화면에 안 보였음
+        await V.evaluate("()=>{ window.__vt=vlTick; window.vlTick=()=>false; dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})); }")
+        await V.wait_for_timeout(1200)
+        gone = fakefb.db_get(st["path"] + "/MARU5")
+        await V.evaluate("()=>{ window.vlTick=window.__vt; }")
+        back = await until(V, "()=>Object.keys(VLN.wz).length===1", 20)
+        await V.wait_for_timeout(1200)
+        node = fakefb.db_get(st["path"] + "/MARU5")
+        ok(gone is None and back and isinstance(node, dict) and node.get("i") and isinstance(node.get("p"), list) and len(node["p"]) == 8,
+           f"⑩ pagehide 뒤 되살아나면 이름(i)+자리(p) 다시 씀 (지운 뒤 {gone} · 다시 {sorted(node.keys()) if isinstance(node, dict) else node})")
         await cV.close(); await cA.close()
         await br.close()
     e = real_errs(errs)
