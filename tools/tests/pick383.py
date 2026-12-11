@@ -1,6 +1,7 @@
 """(v383) 사용자: 공용 패드라 이름 고르기를 많이 씀 → 수업 입장 창 안에서 반을 누르면 그 반 아이 이름이 나오고, 이름을 누르면 고름
   · 공용 패드(한양…/…패드)는 지난 아이 이름을 미리 고르지 않음 · 개인 기기는 내 반이 먼저 열리고 내 이름이 골라져 있음
-  · 이름 고른 뒤 방 번호 4자리 → 바로 들어감 (번호 먼저 넣고 이름을 눌러도 바로)"""
+  · 이름 고른 뒤 방 번호 4자리 → 바로 들어감 (번호 먼저 넣고 이름을 눌러도 바로)
+  · (v753 P1-B2) 개인 기기에 명단 반이 있으면 이름 칩 + 큰 단추 하나 → 「🔢 방 번호로 들어가기」를 누르면 예전 칸(내 기기 · 숫자판)"""
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
@@ -38,6 +39,9 @@ async def main():
         k2 = await ctx.new_page(); k2.on("pageerror", lambda e: errs.append("K2 " + str(e))); await k2.set_viewport_size({"width": 390, "height": 844}); await boot(k2)
         await k2.evaluate("()=>{ localStorage.setItem('hyeng_nick','yuna'); Kid.set({id:'k5', n:'유나', t:'b', pk:Date.now()}); return HyBoss.refresh(true); }"); await k2.wait_for_timeout(300)
         await k2.evaluate("()=>RaidJoin.open()"); await k2.wait_for_timeout(500)
+        r = await k2.evaluate("()=>[document.querySelectorAll('.rjN').length, !!document.querySelector('#rdJoin .rjMe'), !!document.getElementById('rdRoomIn'), !!document.querySelector('#rdJoin [data-rj=num]')]")
+        ok(r == [0, True, False, True], f"(v753 P1-B2) 개인 기기 · 명단에 반 있음: 이름 고르기 · 방 번호 칸 없이 내 이름 칩 + 큰 단추 · 「🔢 방 번호로 들어가기」 {r}")
+        await k2.evaluate("()=>document.querySelector('#rdJoin [data-rj=num]').click()"); await k2.wait_for_timeout(300)   # 🔢 → 예전 칸
         r = await k2.evaluate("()=>[document.querySelectorAll('.rjN').length, document.getElementById('rdJoin') ? document.getElementById('rdJoin').innerText : '']")
         ok(r[0] == 0 and "내 기기" in r[1], f"(v478) 개인 기기: 이름 고르기 없이 「내 기기」 {r[0]} {r[1][:60]!r}")
         await k2.evaluate("()=>{ for(const d of '5678') document.querySelector('[data-rjk=\"'+d+'\"]').click(); }"); await k2.wait_for_timeout(1200)

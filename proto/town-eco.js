@@ -45,6 +45,8 @@ const TECO=(()=>{
   function sum(){ clearTimeout(sumT); sumT=setTimeout(()=>{ try{ const b=bankV(); localStorage.setItem(kk("hyeng_town_sum"), JSON.stringify({coin, bait, bank:Math.floor(b.sv+b.lk), tup:upTxt(), at:Date.now()}));   /* (v751) 💎 는 게임 지갑 하나 — 「은행 보석」 칸 없음 */ }catch(e){} }, 200); }
   /* 공부 보상 받기 — 게임이 넣어 둔 미끼 (Daily 30 한 판 🪱5 · 달리기 15단계 🪱3) */
   function inbox(){ try{ const K2=kk("hyeng_town_inbox"), o=JSON.parse(localStorage.getItem(K2)||"null"); if(!o) return; localStorage.removeItem(K2);
+      /* (v753 P1-C) 🪙 선생님이 보낸 코인 — 게임(Acts 「코인」 · 이 기기 하루 200 까지)이 편지함에 넣어 둔 것 · 미끼보다 먼저 넣음(미끼 쪽이 실패해도 코인은 안 사라짐) · 토스트는 미끼 토스트 뒤에 한 번 */
+      const c=Math.floor(Number(o.coin)||0); if(c>0){ try{ addCoin(c); const t=()=>toast("🧑‍🏫 선생님이 🪙 "+fmt(c)+" 보냈어요", 2200); if((o.bait|0)>0) setTimeout(t, 2700); else t(); }catch(e){} }
       const b=o.bait|0; if(b>0){ const before=bait; setBait(bait+b); const got=bait-before; toast(got>0 ? "📚 공부 선물! 🪱 미끼 +"+got+(got<b?"<br><small>미끼는 "+BAIT_MAX+"개까지 가질 수 있어요</small>":"") : "📚 공부 선물 🪱 — 미끼가 벌써 가득이에요 ("+BAIT_MAX+"개)<br><small>낚시로 미끼를 쓰고 나서 또 공부해요</small>", 2600); } }catch(e){} }
 
   /* ═════════ 🏦 마을 은행 — 환전 ═════════ */

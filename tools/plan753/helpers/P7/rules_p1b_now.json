@@ -1,0 +1,103 @@
+{
+ "_about": "(v753 P1-B) /hy/now · /hy/msg 규칙 초안 — PLAN ⑮ 기본(누구나 쓰기 + 칸 이름·길이·시각·말 4종·💎 0|5 검사). server/firebase-rules.json 에는 아직 넣지 않음: P7 7-1b 가 rules753_draft.json 과 함께 한 번에 옮김(그 전에 넣으면 rules753 시험이 server 파일을 v753 초안 전체로 따져 실패). 판정기 시험: tools/tests/now753_rules.js (now753.py ⑪). 로그인한 아이만 · 자기 칸만으로 닫기는 P7-3 순서표.",
+ "rules": {
+  "hy": {
+   "now": {
+    "$k": {
+     ".write": true,
+     ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['n','w','at'])",
+     "n": {
+      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12 && !newData.val().matches(/선\\s*생\\s*님|쌤|관\\s*리\\s*자|운\\s*영\\s*자|원\\s*장\\s*님|teacher|admin|staff|manager/i)"
+     },
+     "t": {
+      ".validate": "newData.isString() && newData.val().length <= 24"
+     },
+     "w": {
+      ".validate": "newData.isString() && newData.val().matches(/^[srmch]$/)"
+     },
+     "m": {
+      ".validate": "newData.isString() && newData.val().matches(/^(d30|gram|life|read|ph|exam|hw|quick)$/)"
+     },
+     "d": {
+      ".validate": "newData.isString() && newData.val().length <= 30"
+     },
+     "q": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+     },
+     "tot": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+     },
+     "ok": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+     },
+     "ng": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+     },
+     "h": {
+      ".validate": "newData.isString() && newData.val().matches(/^[01]{0,10}$/)"
+     },
+     "x": {
+      ".validate": "newData.hasChildren(['w','k'])",
+      "w": {
+       ".validate": "newData.isString() && newData.val().length <= 24"
+      },
+      "a": {
+       ".validate": "newData.isString() && newData.val().length <= 24"
+      },
+      "k": {
+       ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)"
+      },
+      "s": {
+       ".validate": "newData.isNumber()"
+      },
+      "$o": {
+       ".validate": false
+      }
+     },
+     "li": {
+      ".validate": "newData.isNumber()"
+     },
+     "p": {
+      "$i": {
+       ".validate": "$i.matches(/^[01]$/) && newData.isNumber() && newData.val() >= -9999 && newData.val() <= 9999"
+      }
+     },
+     "f": {
+      "$i": {
+       ".validate": "$i.matches(/^[0-2]$/) && newData.isString() && newData.val().length <= 12"
+      }
+     },
+     "sc": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+     },
+     "at": {
+      ".validate": "newData.isNumber() && newData.val() <= now + 120000"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   },
+   "msg": {
+    "$k": {
+     "$m": {
+      ".write": true,
+      ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && $m.matches(/^[A-Za-z0-9_-]{1,24}$/) && newData.hasChildren(['e','at'])",
+      "e": {
+       ".validate": "newData.isString() && newData.val().matches(/^(clap|tip|come|bye)$/)"
+      },
+      "g": {
+       ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 5)"
+      },
+      "at": {
+       ".validate": "newData.isNumber() && newData.val() <= now + 120000"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -90,7 +90,7 @@ async function peek(){ if(S.open || S.W.length || document.hidden || !can()) ret
 /* ── (v751) 👫 친구 상태 — 사용자: 「아이들이 무슨 상태인지 체크도 · 온라인-데일리30중 · 마이타운중」 → 시안 A(얼굴 줄) ── */
 const ON_ST={town:["🏝","My Town","#3fd28a"], d30:["📚","Daily 30","#ffb84a"], run:["🏃","달리기","#5ab8ff"], class:["🎮","수업 게임","#ff7ab6"], home:["🏠","쉬는 중","#b9aee0"]}, ON_ORD=["town","d30","run","class","home"], ON_TTL=150000;
 const ON={last:"", at:0, list:{}, rt:0, busy:false};
-function stNow(){ if(BASE) return "town"; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
+function stNow(){ try{ if(window.HYNOW) return HYNOW.mode(); }catch(e){}   /* (v753 P1-B) 「지금 무엇을 하나」 판단은 now.js 하나 (선생님 /hy/now 와 같음 · 아래는 now.js 가 없을 때) */ if(BASE) return "town"; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
   if(on("scRaid")) return "class";
   try{ if((typeof G!=="undefined" && G.running) || on("scVs") || on("scVsOver") || on("scOver") || on("scPause")) return "run"; }catch(e){}
   return on("scStudy") ? "d30" : "home"; }

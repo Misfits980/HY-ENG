@@ -822,7 +822,7 @@ body.ui-skin .vsPick.p2 .tile.sel:not(.card):not(.gbtn){filter:drop-shadow(0 0 8
 #scStart .verTag{pointer-events:auto;padding:8px 0 8px 14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* 관리자 (v264 새로) */
 #shAdmin{z-index:30}
-.sheetIn.adIn{max-height:94dvh;padding-top:18px}
+.sheetIn.adIn{max-height:94vh;max-height:94dvh;padding-top:18px}
 .adTop{position:sticky;top:-18px;z-index:3;margin:-18px -20px 12px;padding:16px 16px 8px;background:#1a1235;border-radius:28px 28px 0 0;box-shadow:0 8px 14px -6px rgba(8,5,18,.7)}
 .adHead{display:flex;align-items:center;gap:10px;margin:0 0 10px 4px}
 /* (v738) 🧭 화면 투어: 휴대폰(390)에서 서버 연결이 안 돼 예전 관리 모양이 뜨면 「연결 문제」 칩 때문에 ✕ 닫기가 화면 밖(383~421px)으로 밀림 → 좁으면 제목이 줄고 칩은 점만 */
@@ -1004,7 +1004,7 @@ img.ic{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.28em;display
 
 .adTabs button{position:relative}.adTabN{position:absolute;top:3px;right:calc(50% - 30px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4a6a;color:#fff;font:900 11px/18px var(--font);font-style:normal}
 
-.adCol{display:flex;flex-direction:column;gap:10px;min-width:0}/* (v548) 관리 화면 — 카드 접고 펼치기(촤라락) · 탭 바꿀 때 카드가 차례로 · 탭 밑판이 미끄러짐 · 창 높이 고정 */ .sheetIn.adIn.okd{height:94dvh;box-sizing:border-box} .adIn.okd #btnAdminClose{display:none} .adCard.acc>h3{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative;padding-right:36px;margin-bottom:0;transition:margin-bottom .35s ease;outline:none} .adCard.acc:not(.shut)>h3{margin-bottom:10px} .adCard.acc>h3:focus-visible{box-shadow:0 0 0 2px #8fe3ff;border-radius:8px}          .adCard.acc{transition:background .3s,border-color .3s} .adCard.acc.shut{background:rgba(255,255,255,.03)} .adCard.acc.shut:hover{border-color:rgba(143,227,255,.28)} .adCard.opening>.adAcc>.adAccIn>*{animation:adDrop .5s cubic-bezier(.2,.9,.25,1) both}   @keyframes adDrop{from{opacity:0;transform:translateY(-12px)}} @media (max-width:520px){   .adSetH .mini{white-space:nowrap}  #adBody .adSub button{justify-content:center;padding:8px 4px;font-size:11.5px;gap:3px}  } #shAdmin .sheetIn{scroll-padding-top:120px} @media (max-width:520px){ #shAdmin .sheetIn{scroll-padding-top:150px} } #shAdmin .adCard,#shAdmin .adForm{scroll-margin-top:150px} #shAdmin .adIn select{padding-right:34px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}  #shAdmin .adInfo summary{padding:7px 12px}   #adBody .adMsg:empty,#adBody .adSmall:empty,#adBody #adFbSt:empty{display:none}  .adAccBar .mini{padding:6px 12px;font-size:12px;border-radius:99px;background:rgba(255,255,255,.05);color:#b9b0e0}  .adPane.casc .cI{animation:adCasc .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--ci,0) * 50ms)} @keyframes adCasc{from{opacity:0;transform:translateY(18px) scale(.98)}} #shAdmin details[open]>:not(summary){animation:adDrop .4s cubic-bezier(.2,.9,.25,1) both} .adForms .adForm .adCard{animation:adDrop .45s cubic-bezier(.2,.9,.25,1) both} .adTabs{position:relative}.adTabs button{z-index:1}   .adTabs button{transition:color .25s}.adTabs button span{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.adTabs button.on span{transform:scale(1.18) translateY(-1px)} @media (min-width:760px){ .adPane.adP_work{grid-template-areas:"bar bar" "pp pp" "hw ex";grid-template-rows:auto auto 1fr}    } @media (prefers-reduced-motion:reduce){  .adPane.casc .cI,.adCard.opening>.adAcc>.adAccIn>*,#shAdmin details[open]>:not(summary),.adForms .adForm .adCard{animation:none} }
+.adCol{display:flex;flex-direction:column;gap:10px;min-width:0}/* (v548) 관리 화면 — 카드 접고 펼치기(촤라락) · 탭 바꿀 때 카드가 차례로 · 탭 밑판이 미끄러짐 · 창 높이 고정 */ .sheetIn.adIn.okd{height:94vh;height:94dvh;box-sizing:border-box} .adIn.okd #btnAdminClose{display:none} .adCard.acc>h3{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative;padding-right:36px;margin-bottom:0;transition:margin-bottom .35s ease;outline:none} .adCard.acc:not(.shut)>h3{margin-bottom:10px} .adCard.acc>h3:focus-visible{box-shadow:0 0 0 2px #8fe3ff;border-radius:8px}          .adCard.acc{transition:background .3s,border-color .3s} .adCard.acc.shut{background:rgba(255,255,255,.03)} .adCard.acc.shut:hover{border-color:rgba(143,227,255,.28)} .adCard.opening>.adAcc>.adAccIn>*{animation:adDrop .5s cubic-bezier(.2,.9,.25,1) both}   @keyframes adDrop{from{opacity:0;transform:translateY(-12px)}} @media (max-width:520px){   .adSetH .mini{white-space:nowrap}  #adBody .adSub button{justify-content:center;padding:8px 4px;font-size:11.5px;gap:3px}  } #shAdmin .sheetIn{scroll-padding-top:120px} @media (max-width:520px){ #shAdmin .sheetIn{scroll-padding-top:150px} } #shAdmin .adCard,#shAdmin .adForm{scroll-margin-top:150px} #shAdmin .adIn select{padding-right:34px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}  #shAdmin .adInfo summary{padding:7px 12px}   #adBody .adMsg:empty,#adBody .adSmall:empty,#adBody #adFbSt:empty{display:none}  .adAccBar .mini{padding:6px 12px;font-size:12px;border-radius:99px;background:rgba(255,255,255,.05);color:#b9b0e0}  .adPane.casc .cI{animation:adCasc .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--ci,0) * 50ms)} @keyframes adCasc{from{opacity:0;transform:translateY(18px) scale(.98)}} #shAdmin details[open]>:not(summary){animation:adDrop .4s cubic-bezier(.2,.9,.25,1) both} .adForms .adForm .adCard{animation:adDrop .45s cubic-bezier(.2,.9,.25,1) both} .adTabs{position:relative}.adTabs button{z-index:1}   .adTabs button{transition:color .25s}.adTabs button span{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.adTabs button.on span{transform:scale(1.18) translateY(-1px)} @media (min-width:760px){ .adPane.adP_work{grid-template-areas:"bar bar" "pp pp" "hw ex";grid-template-rows:auto auto 1fr}    } @media (prefers-reduced-motion:reduce){  .adPane.casc .cI,.adCard.opening>.adAcc>.adAccIn>*,#shAdmin details[open]>:not(summary),.adForms .adForm .adCard{animation:none} }
 /* (v395) 관리 화면 편하게 — 📡 리모컨 · ⭐ 즐겨찾기 · 빠른 줄 · 아이 카드 */
 .adFavC>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:54px;padding:8px 16px;border-radius:16px;border:2px solid rgba(143,227,255,.3);background:rgba(143,227,255,.08);color:#fff;font:800 15px var(--font);text-align:left;cursor:pointer}
 .adFavSave{width:100%;margin-top:8px;min-height:42px}
@@ -1038,7 +1038,7 @@ img.ic{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.28em;display
 #adNav{display:none}
 /* (v737) 사용자(아이폰): 「위로 땡기면 카테고리바가 올라가」 · 「옆에 스크롤이 생겨」 · 「위에 바 쪽이 그림자처럼 보여」
    → 관리 화면이 열려 있는 동안 뒤 화면(첫 화면)은 안 움직이게 · 관리 화면 끝에서 더 끌어도 튕기지 않게(탭 바 · 맨 위 바가 같이 딸려 오지 않음) · 맨 위 바 아래 그림자 없앰(밑으로 지나가는 카드가 검게 번져 보였음) */
-html:has(#shAdmin.on),html:has(#shAdmin.on) body{overflow:hidden;overscroll-behavior:none}
+html.adOpen,html.adOpen body{overflow:hidden;overscroll-behavior:none}   /* (v753 P1-A) html 의 has 선택자 → class (옛 사파리 15 는 has 선택자를 모름 · index.html AdmPin 이 #shAdmin.on 을 따라 붙임) */
 /* (v739) 사용자: 「관리자 모드 옆에 스크롤 보이는 거 안 없애 줘?」 — 관리 창 안 굴리는 칸의 막대를 숨김 (굴리기는 그대로) · 옆으로 미는 표(.adTbl)만 가는 막대를 남겨 「옆으로 밀 수 있음」을 보여 줌 */
 #shAdmin,#shAdmin *:not(.adTbl){scrollbar-width:none;-ms-overflow-style:none}
 #shAdmin::-webkit-scrollbar,#shAdmin *:not(.adTbl)::-webkit-scrollbar{display:none;width:0;height:0}
@@ -1223,6 +1223,17 @@ html:has(#shAdmin.on),html:has(#shAdmin.on) body{overflow:hidden;overscroll-beha
 .adKey{display:flex;gap:8px;align-items:center;margin-top:10px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.3)}
 .adKey code{flex:1;min-width:0;font-size:10.5px;word-break:break-all;color:#ffd37a}
 .adLockBtn{display:block;width:100%;opacity:.75}
+/* (v753 P1-A) 🔒 비밀번호 칸 — 관리 파일(css/admin.css)을 받기 전에도 바로 그려지게 여기 (시안 P0a-m2 3차: 받는 중 = 단추 안 작은 막대 · 못 받음 = 주황 「🔄 다시」 + 한 줄) */
+.adLock{text-align:center;padding:14px 4px 6px}
+.adLockIco{font-size:40px;margin-bottom:6px}
+.adLock p{font-size:14px;font-weight:800;color:#cfc4f2;margin:0 0 6px}
+.adLock .adPinGo{position:relative;min-width:64px}
+.adLock .adPinGo.busy{color:transparent;pointer-events:none}
+.adLock .adPinGo.busy::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:5px;margin:-2.5px 0 0 -11px;border-radius:3px;background:linear-gradient(90deg,rgba(16,35,58,.25) 0 30%,#10233a 30% 70%,rgba(16,35,58,.25) 70%);background-size:200% 100%;animation:adPinBar .8s linear infinite}
+@keyframes adPinBar{from{background-position:100% 0}to{background-position:-100% 0}}
+.adLock .adPinGo.fail{background:#ff9a3c;color:#2a1200}
+.adLock .adPinNote{margin:6px 0 0;font-size:13px;font-weight:800;color:#ffb26b}
+.adLock .adPinNote[hidden]{display:none}
 .adMsg{min-height:18px;margin:2px 0;font-size:12.5px;font-weight:800;color:#ffd37a}
 .adMsg.good{color:#7dffb0}
 /* (v341) 관리 화면 다시 짜기 — 설명 접기 · 더 고르기 · 홈 바로가기 · 설정 안 탭 · 아이 카드 */
@@ -3248,6 +3259,61 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
  .rjC.now small{color:#7ee2a8;font-size:11px}
 /* (v382) 수업 입장 숫자판 */
  .rdJoinIn b small{font-size:12px;opacity:.7;font-weight:700;margin-left:4px} .rdJoinIn p small{opacity:.75}
+/* (v753 P1-B2) 수업 입장 창은 js/class.js 를 받기 전에도 첫 화면이 그림 → 숫자판 · 반·이름 · 보드게임 단추 모양을 css/class.css 에서 옮김(차례 그대로 · 이 아래 같은 이름 규칙 없음) */
+.kpMe{width:100%}
+.kpMe small{opacity:.7;font-weight:700}
+.rjWho{appearance:none;display:block;margin:8px auto 0;border:0;background:none;color:#ffd98a;font:800 14px var(--font);text-decoration:underline;cursor:pointer;padding:6px 10px}
+.rjCls{display:flex;flex-wrap:wrap;gap:6px}
+.rjC{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:99px;padding:7px 12px;font:900 14px var(--font);cursor:pointer}
+.rjC.on{background:#6c4cff;border-color:#a99bff}
+.rjKids{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px;max-height:34vh;overflow:auto}
+.rjN{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:42px;padding:6px 4px;font:900 15px var(--font);cursor:pointer;word-break:keep-all}
+.rjN.on{background:rgba(126,226,168,.22);border-color:#7ee2a8;box-shadow:0 0 0 2px #7ee2a8 inset}
+.kpMe.on{border-color:#7ee2a8;background:rgba(126,226,168,.14)}
+.rjPad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.rjBd{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed rgba(255,255,255,.15)}
+.rjBd button{appearance:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:16px;border:3px solid #ffd23f;background:linear-gradient(180deg,rgba(255,210,63,.2),rgba(255,140,40,.12));color:#fff;font:800 17px var(--font);cursor:pointer}
+.rjBd button b{color:#ffd23f}
+.rjBd button small{font-size:12.5px;font-weight:700;opacity:.8}
+.rjBd button[data-rj=bdpad]{border-color:#7fd3ff;background:rgba(127,211,255,.14)}
+.rjK{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:46px;font:900 22px var(--font);cursor:pointer;touch-action:manipulation}
+.rjK:active{transform:scale(.96);background:rgba(255,255,255,.18)}
+.rjK.go{background:#3fae6a;border-color:#7ee2a8}
+.rjK.bk{font-size:18px}
+@media (max-height:640px) {
+  .rjK{min-height:38px;font-size:18px}
+}
+/* (v753 P1-B2) 받는 동안 「들어가기」 단추 안 작은 막대 · 못 받으면 주황 「🔄 다시」 (시안 P0a-m3 3차) */
+.rdJoinIn .stTwo .stCheck.go.ld{position:relative;color:rgba(255,255,255,.55);background:linear-gradient(#5aa651,#3d8a3f);cursor:default}
+.rdJoinIn .stTwo .stCheck.go.ld:after,.rjBar{content:"";position:absolute;left:50%;bottom:8px;width:84px;height:6px;margin-left:-42px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;
+  background-image:linear-gradient(90deg,#eaffdf,#eaffdf);background-repeat:no-repeat;background-size:40% 100%;animation:rjBar 1.1s ease-in-out infinite alternate}
+@keyframes rjBar{from{background-position:0 0}to{background-position:100% 0}}
+.rdJoinIn .stTwo .stCheck.go.bad,.rjGo.bad{color:#fff;background:linear-gradient(#ffb054,#f07f1c);box-shadow:0 5px 0 #a24d0c;text-shadow:0 1px 0 rgba(120,50,0,.45)}
+/* 로그인한 아이 = 「토토 · 🐬 3반」 칩 + 큰 단추 하나 · 아래 닫기 · 🔢 방 번호로 */
+.rjMe{display:flex;justify-content:center;margin:14px 0 0}
+.rjMe>span{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e9e2ff;font:800 15px var(--font)}
+.rjMe>span.nf{padding-left:14px}
+.rjMe .rkPf{width:32px;height:32px}
+.rjMe small{color:#a99ed0;font-weight:700}
+.rjGo{appearance:none;display:block;position:relative;overflow:hidden;width:100%;margin:16px 0 0;min-height:76px;padding:10px 12px;border:0;border-radius:20px;font:900 25px var(--font);color:#08300f;background:linear-gradient(#8ff07a,#43c94a);box-shadow:0 6px 0 #23862c;cursor:pointer;touch-action:manipulation}
+.rjGo small{display:block;font:800 14px var(--font);color:#185c1d;margin-top:2px}
+.rjGo.ld{color:rgba(8,48,15,.55);background:linear-gradient(#6fbf63,#3d9c43);box-shadow:0 6px 0 #23702a;cursor:default;padding-bottom:22px}
+.rjGo.ld .rjBar{width:120px;height:8px;margin-left:-60px;bottom:12px;background-color:rgba(0,0,0,.18)}
+.rjGo.bad{box-shadow:0 6px 0 #a24d0c} .rjGo.bad small{color:#fff3e0}
+.rjGo.none{font-size:19px;color:#e9e2ff;background:linear-gradient(#4a3d86,#382c6c);box-shadow:0 6px 0 #241b4c}
+.rjGo.none small{color:#b9aee6}
+.rjGo:active:not(.ld){transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.rjLT{text-align:center;margin:14px 0 0!important}
+.rjRooms{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rjRm{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:9px 14px;border:0;border-radius:16px;text-align:left;color:#08300f;background:linear-gradient(#8ff07a,#43c94a);box-shadow:0 4px 0 #23862c;cursor:pointer;font:900 18px var(--font)}
+.rdJoinIn .rjRm b{font-size:18px}
+.rjRm small{font:800 13px var(--font);color:#185c1d}
+.rjOne #rdJoinMsg:empty{display:none}
+.rjOne #rdJoinMsg{margin-top:10px;text-align:center}
+.rjRow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.rjRow2 .stLater{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e9e2ff;font:800 15px var(--font);cursor:pointer;width:auto;flex:none;box-shadow:none}
+.rjNum{appearance:none;min-height:44px;border:0;background:none;color:#a99ed0;font:700 15px var(--font);text-decoration:underline;padding:0 4px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){ .rdJoinIn .stTwo .stCheck.go.ld:after,.rjBar,.gwChip i{animation:none;background-position:50% 0} }
 /* (v448) 🎲 아이들끼리 보드게임 — 🎮 수업 게임 창 아래 · 관리 켜기 · 방장 패드 */
 .bdLobKidCfg>span:first-child{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:800}
 #bdTvMG.kh{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#bdTvMG.kh .tmHd img{width:48px;height:48px}#bdTvMG.kh .tmHd b{font-size:22px}#bdTvMG.kh .tmHd em{font-size:30px;min-width:70px}
@@ -4016,6 +4082,29 @@ body.arOn #bpCtl.bl .blB.at b{background:linear-gradient(180deg,#6a4cff,#2c1a90)
 .grEndS i,.grEndS u{font-size:inherit}
 .stRaid.stGN{background:rgba(95,224,176,.16);color:#7ff0c4}
 #stGram{padding:0 2px 34px}
+/* (v753 P1-B2) 📒 문법 처음 열 때 — js/gramui.js 를 받는 동안 문법 화면 틀(GramWait · css/gramui.css 없이 그림) · 글자 자리는 흐린 막대 · 위에 작은 「불러오는 중」 칩 (시안 P0a-m1 3차) */
+.gwF .gwRule{flex:none;align-self:center;border-radius:99px;padding:7px 12px;background:rgba(95,224,176,.18);color:#7ff0c4;font:900 13px var(--font);opacity:.35}
+.gwChip{display:flex;justify-content:center;margin:4px 0 0}
+.gwChip>span,.gwChip>button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#d9d2f5;font:800 14px var(--font);white-space:nowrap}
+.gwChip i{display:inline-block;width:34px;height:6px;border-radius:99px;background:rgba(255,255,255,.14) linear-gradient(90deg,#8fe3ff,#b79cff) no-repeat;background-size:40% 100%;animation:rjBar 1s ease-in-out infinite alternate}
+.gwChip.bad>button{appearance:none;height:44px;padding:0 5px 0 14px;background:rgba(255,120,90,.14);border-color:rgba(255,150,110,.55);color:#ffd9cc;cursor:pointer;touch-action:manipulation}
+.gwChip.bad b{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:linear-gradient(#ffb054,#f07f1c);color:#fff;font:900 15px var(--font);box-shadow:0 3px 0 #a24d0c}
+.gwHead{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 14px}
+.grCard.gwSk{position:relative;overflow:hidden;border-color:rgba(255,214,102,.45)}
+.gwSk u{display:block;border-radius:9px;background:rgba(255,255,255,.10);text-decoration:none}
+.gwSk u.h{height:22px;width:62%;margin:4px 0 14px;background:rgba(255,255,255,.14)}
+.gwSk u.p{height:15px;width:88%;margin:0 0 8px}
+.gwSk u.p2{height:15px;width:54%;margin:0 0 16px}
+.gwRow{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.22);margin-bottom:10px}
+.gwRow>i{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.09)}
+.gwRow>span{flex:1;display:flex;flex-direction:column;gap:9px}
+.gwRow u:first-child{height:18px;width:46%} .gwRow u:last-child{height:13px;width:32%;background:rgba(255,255,255,.07)}
+.gwRv{height:50px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.14);margin-top:4px}
+.gwSk:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:26%;transform:skewX(-16deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.06),rgba(255,255,255,0));animation:gwSh 1.6s linear infinite}
+@keyframes gwSh{to{left:110%}}
+.gwFoot{display:flex;max-width:448px;margin:12px auto 0}
+.gwFoot span{flex:1;display:block;padding:14px;border-radius:16px;text-align:center;font:900 18px var(--font);background:rgba(255,255,255,.08);color:rgba(255,255,255,.35)}
+@media (prefers-reduced-motion:reduce){ .gwSk:after{animation:none;display:none} }
 /* (v627) 💬 생활영어 */
 #scStudy.vLife .stAmb,#scStudy.vLife #g6Bg,#scStudy.vLife .stCut{display:none}
 /* (v630) 가로 화면 QA: 아래 칸이 화면 가운데 뜨던 것 — .stWrap 안이라 position:fixed 가 화면이 아니라 .stWrap 기준이 됨 → 공부 화면 아래 칸처럼 sticky + 세로 꽉 채우기 · 배경은 #scStudy 에 */
@@ -5544,3 +5633,10 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
   body.ui-skin #scStart .subRow #btnNews, #scStart .subRow #btnNews{right:calc(env(safe-area-inset-right,0px) + 13px);top:calc(env(safe-area-inset-top,0px) + 120px)}
   body.ui-skin #scStart .menu #btnGo{min-height:54px;font-size:20px}
 }
+/* (v753 P1-F) 📌 단어 숙제 — 지도 칩(크림 바탕 · 노란 테 · 다 하면 초록 ✓) · 숙제 카드 노란 테 · 폰에서는 칩 줄이 두 줄로 (밀어서 찾지 않게) */
+.sbChip.ww{background:#fff6dc;border-color:#f5b400;color:#5a3a00}
+.sbChip.hot.ww{background:linear-gradient(180deg,#fffaf0,#fff0c2);border:2px solid #f5b400;box-shadow:0 0 0 2px rgba(245,180,0,.3);color:#4a2a00}   /* 시안 P1-4e = 크림 바탕 · 두꺼운 노란 테 */
+.sbChip.ww.ok{background:linear-gradient(180deg,#a5f3c4,#4fd08a);border-color:#2a9a5a;color:#063a1e}
+.hwCard.ww{border-color:#f5b400}
+.hwCard.ww.done{border-color:#4fd08a}
+@media (max-width:560px){ .sbR2{flex-wrap:wrap;overflow-x:visible;touch-action:auto} .sbR2.more{-webkit-mask-image:none;mask-image:none} }

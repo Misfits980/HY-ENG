@@ -28,11 +28,13 @@ async def main():
             await pg.evaluate("(R)=>{ window._srvV=3; Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:window._srvV, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? (window._srvV>=3?{ok:true, rep:R}:{ok:false, err:'type'}) : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
             await pg.wait_for_timeout(800); await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(800)   # (v629) 반 기록 = 📊 기록
             txt=await pg.evaluate("()=>document.getElementById('adBody').textContent   /* (v548~) 접힌 카드 글은 innerText 에 안 나옴 */")
-            for want in ["이번 주 출석","오늘 공부한 아이 2명","확인 필요 2건","home","학부모 문자"]:
+            for want in ["이번 주 출석","오늘 공부한 아이 2명","확인 필요 2건","home"]:
                 if want not in txt: bad.append(f"{name} 우리 반에 '{want}' 없음")
-            tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), b=[...t.querySelectorAll('button')]; return [b.length, new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth]; }")
+            if "학부모 문자" in txt: bad.append(f"{name} (v753 P1-F) 학부모 문자는 없앴는데 보임")
+            tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), rl=document.getElementById('shAdmin').classList.contains('adWd'), b=[...t.querySelectorAll('button[data-t]')].filter(x=>x.dataset.t!=='set'); return [b.length, new Set(b.map(x=>Math.round(rl ? x.getBoundingClientRect().left : x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth, rl]; }")
             print(name, "tabs", tabs)
-            if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개
+            if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개 · (v753 P1-H) 넓은 창(1100~)은 왼쪽 세로 레일 = 왼쪽이 같음
+            if tabs[3]!=(W>=1100): bad.append(f"{name} (v753 P1-H) 레일은 폭 1100 넘을 때만 {tabs}")
             await pg.screenshot(path=OUT+f"class_{name}.png", full_page=False)
             if name=="phone":
                 await pg.evaluate("()=>{ const b=document.querySelector('#adAccBar [data-acc=\"1\"]'); if(b) b.click(); }"); await pg.wait_for_timeout(1500); await pg.evaluate("()=>{ const b=document.querySelector('#adBody .a2Seg [data-v=sheet]'); if(b) b.click(); }"); await pg.click(".a2RcV:not([hidden]) [data-ad=weakBt]")   # (v736) 📊 기록 보기 넷 → 시트 표; await pg.wait_for_timeout(400)
@@ -46,6 +48,8 @@ async def main():
                 await pg.reload(); await pg.wait_for_timeout(1000)
                 await pg.evaluate("(R)=>{ Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:R} : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
                 await pg.wait_for_timeout(500); await pg.click('#adTabs [data-t="now"]'); await pg.wait_for_timeout(400)
+                # (v753 P1-E) 방이 ● 진행 중 띠로 접힘 → 이 기기가 TV 인 방(띠에 📺) 띠를 펼치면 카드 안 「📺 TV 화면」
+                await pg.evaluate("()=>{ if(document.querySelector('[data-ad=tvBack]')) return; const B=[...document.querySelectorAll('#adRemote .rmBar[data-ad=rmOpen]')], b=B.find(x=>x.textContent.indexOf('📺')>=0)||B[0]; if(b) b.click(); }"); await pg.wait_for_timeout(400)
                 has=await pg.evaluate("()=>!!document.querySelector('[data-ad=tvBack]')")
                 if not has: bad.append("📺 방 다시 열기 버튼 없음")
                 else:

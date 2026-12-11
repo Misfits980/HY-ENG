@@ -69,7 +69,7 @@ const C = {}; COLS.forEach((c,i)=>C[c[0]]=i);                     // 이름 → 
    한 기기에서는 한 줄을 한 번만 처리한다 (같은 조치를 또 하려면 새 줄) */
 const ACT_SHEET = "조치";
 const ACT_COLS = [["date","날짜 (비우면 자동)"], ["who","대상 (닉네임·#태그·기기·모두)"], ["kind","조치"], ["value","값"], ["memo","아이에게 보일 말"], ["done","처리 (자동)"]];
-const ACT_KINDS = ["보석","선물","회수","환불회수","캐릭터","이름","이름권"];   // (v225) 이름 = 값으로 바로 바꿈 · 이름권 = 무료 변경권 (값 = 장 수)
+const ACT_KINDS = ["보석","선물","회수","환불회수","캐릭터","이름","이름권","코인"];   // (v225) 이름 = 값으로 바로 바꿈 · 이름권 = 무료 변경권 (값 = 장 수) · (v34 · v753 P1-C) 코인 = My Town 🪙 (게임이 하루 200 까지 받음)
 /* (v225) 이름 탭 — 이름을 처음 정하거나 바꿀 때마다 한 줄 (같은 기기 = 같은 아이) */
 const NAME_SHEET = "이름";
 const NAME_COLS = [["date","날짜"], ["dev","기기"], ["old","전 이름"], ["nick","새 이름"], ["how","방법"], ["ver","버전"], ["tag","태그"]];
@@ -131,7 +131,7 @@ function doPost(e){
   if (["duelFriends","duelSend","duelBox","duelDone"].indexOf(d.type) >= 0) return duel_(d);   // (v636) ⚔️ 스테이지 도전장
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
   if (["acctLogin","acctWait","acctRenew","acctName","acctMyPw","acctPadKids","acctOut","acctFace"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -743,6 +743,29 @@ function rstat_(){
     p.rows = Object.keys(R).map(id=>{ const x = R[id], k = K[id] || {n:String(id).replace(/^#/, ""), tag:"", real:""};
       return {n:k.real || k.n, g:k.real && k.real !== k.n ? k.n : "", tag:k.tag || "", d1:x.d1, w1:x.w1, rk:x.rk, days:x.days, q:x.q, ok:x.q ? Math.round(x.ok / x.q * 100) : 0, r:x.r, sc:x.sc}; })
       .sort((a, b)=>b.q - a.q || b.sc - a.sc); });
+  /* (v753 P1-D · 서버 v34 — SERVER_V 는 P7 이 올림) 📈 관리 📊 기록: 반 4주 흐름 · 지난주 출석 표 · 그 주 많이 틀린 단어
+     이미 읽은 줄(rows · 4주 전 월요일 ≥ from)로 셈 → 시트 읽기 그대로 · per 4개는 그대로 (랭킹 통계 단추 수 그대로)
+     wk.ws[i] = i 주 전 월요일 (0 = 이번 주 … 3 = 3주 전) · 주는 월요일에 시작
+     rows = 아이마다 {n, g, tag (per 와 같은 이름), days[i] 공부한 날 수, dm[i] 요일 (월 1 · 화 2 · 수 4 · 목 8 · 금 16 · 토 32 · 일 64), q[i] 푼 문제, ok[i] 정답률 %, r[i] 끝까지 푼 판,
+       sw[i] 그 주 마지막 Daily 30 판의 Stage (「G5-6 6-2」 — 단어장 칸 「G5-6 Stage 6-2 ★3」에서) · st 가장 최근 Stage · w[i] 그 주 많이 틀린 단어 5개 (문법 판 빼고)}
+     · 반은 서버가 모름 → 관리 화면이 명단(/hy/roster) 이름으로 맞춤 */
+  const W4 = 4, w4 = ws - (W4 - 1) * D7, KW = {};
+  rows.forEach(r=>{ const t = time_(r[C.date]); if (t < w4 || t < from || P.hide(r)) return; const rule = String(r[C.rule] || "");
+    if (String(r[C.diff]) !== "study" || !/^study/.test(rule) || /^study-(battle|raid)/.test(rule)) return;
+    const nk = plain_(r[C.nick]), id = P.id(r); if (!nk || id === "PLAYER" || /^한양|패드$/.test(nk)) return;
+    const rt = Number(r[C.right]) || 0, q = rt + (Number(r[C.wrong]) || 0); if (q <= 0) return;
+    const w = wsOf_(t), i = Math.round((ws - w) / D7), d = Math.floor((t - w) / 864e5); if (i < 0 || i >= W4) return;
+    const x = KW[id] || (KW[id] = {dm:[0, 0, 0, 0], q:[0, 0, 0, 0], ok:[0, 0, 0, 0], r:[0, 0, 0, 0], sw:["", "", "", ""], swt:[0, 0, 0, 0], st:"", stt:0, mw:[{}, {}, {}, {}]});
+    x.dm[i] |= 1 << Math.max(0, Math.min(6, d)); x.q[i] += q; x.ok[i] += rt; if (Number(r[C.clear]) === 1) x.r[i]++;
+    if (rule === "study-grammar") return;
+    const sm = String(r[C.set] || "").match(/^(.*?)\s*Stage\s+([0-9][0-9-]*)/);
+    if (sm){ const sv = (sm[1] + " " + sm[2]).trim().slice(0, 24); if (t >= x.swt[i]){ x.swt[i] = t; x.sw[i] = sv; } if (t >= x.stt){ x.stt = t; x.st = sv; } }
+    String(r[C.miss] || "").split(",").forEach(m=>{ m = m.trim().toLowerCase().slice(0, 30); if (m) x.mw[i][m] = (x.mw[i][m] || 0) + 1; }); });
+  out.wk = {ws:[0, 1, 2, 3].map(i=>ymdK_(ws - i * D7)), rows:Object.keys(KW).map(id=>{ const x = KW[id], k = K[id] || {n:String(id).replace(/^#/, ""), tag:"", real:""};
+      const days = x.dm.map(m=>{ let n = 0; for (let b = 0; b < 7; b++) if (m & (1 << b)) n++; return n; });
+      return {n:k.real || k.n, g:k.real && k.real !== k.n ? k.n : "", tag:k.tag || "", days, dm:x.dm, q:x.q, ok:x.q.map((q, i)=>q ? Math.round(x.ok[i] / q * 100) : 0), r:x.r, sw:x.sw, st:x.st,
+        w:x.mw.map(M=>Object.keys(M).sort((a, b)=>M[b] - M[a] || (a < b ? -1 : 1)).slice(0, 5))}; })
+    .sort((a, b)=>b.q[0] - a.q[0] || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0))};
   return out;
 }
 
@@ -1172,6 +1195,9 @@ function acTok_(uid, dk){ const sec = (String(PropertiesService.getScriptPropert
 let AC_FBC = "";
 function acFb_(path, val){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), val === null ? {method:"delete", muteHttpExceptions:true} : {method:"put", contentType:"application/json", payload:JSON.stringify(val), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
+/* (v34 · v753 P1 고침) 여러 칸만 바꾸기(PATCH · null = 그 칸 지움) — 같은 자리의 다른 칸은 그대로 */
+function acFbPatch_(path, obj){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
+  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {method:"patch", contentType:"application/json", payload:JSON.stringify(obj), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
 /* (v744) 읽기 — 선생님 화면의 📦 맡긴 기록 (아이 기기만 /kacct 를 읽을 수 있어서 시트 서버가 FB_SECRET 으로 대신 읽음 · 열쇠 값은 안 보냄) */
 function acFbGet_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return {ok:false}; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); if (AC_FBC !== 200) return {ok:false}; return {ok:true, v:JSON.parse(r.getContentText() || "null")}; } catch(e){ AC_FBC = "err"; return {ok:false}; } }
@@ -1396,7 +1422,12 @@ function acctT_(d){
       const ps = acRnd_(32); o[dk] = {n, at:Date.now(), u:Date.now(), hs:hex_("hyeng-ps:" + ps)}; acPadsPut_(o); return json_({ok:true, v:SERVER_V, ps, n}); }); }
   if (d.type === "acctPadList"){ const o = acPads_(); return json_({ok:true, v:SERVER_V, list:Object.keys(o).map(k=>({dk:k, n:o[k].n, at:o[k].at, u:o[k].u || 0})).sort((x, y)=>String(x.n).localeCompare(String(y.n)))}); }
   if (d.type === "acctPadDel"){ const dk = acDk_(d.dk); return acLocked_(()=>{ const o = acPads_(); if (!o[dk]) return json_({ok:false, err:"nopad"}); delete o[dk]; acPadsPut_(o); return json_({ok:true, v:SERVER_V}); }); }
-  if (d.type === "acctOn"){ if (!acFb_("/hy/acon", d.on ? {on:1, at:Date.now()} : null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, on:!!d.on}); }
+  /* (v34 · v753 P1 고침) 켜고 끄기는 on · at 칸만 PATCH — 예전 PUT(통째로)은 같은 칸의 gst · out · pc 를 지웠음 (끄기 = on · at 만 지움) */
+  if (d.type === "acctOn"){ if (!acFbPatch_("/hy/acon", d.on ? {on:1, at:Date.now()} : {on:null, at:null})) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, on:!!d.on}); }
+  /* (v34 · v753 P1 고침) 🏫 학원 패드 「🚪 모두 종료」 out = 지금 시각(서버 시계) · 🙋 게스트 단추 gst = 1 / 0 — 선생님 열쇠로만 씀
+     /hy/acon 은 규칙에 기기 쓰기 칸이 없음(누구나 쓰면 아무 기기가 모든 학원 패드를 계속 나가게 할 수 있음) · 패드는 읽기만 (acct.js Idle.outChk · padGst) */
+  if (d.type === "acctAcon"){ const k = String(d.k || ""), o = {}; if (k === "gst") o.gst = Number(d.v) ? 1 : 0; else if (k === "out") o.out = Date.now(); else return json_({ok:false, err:"bad"});
+    if (!acFbPatch_("/hy/acon", o)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V, k:k, val:o[k]}); }
   return acLocked_(()=>{ const {sh, rows} = acRows_();
     if (d.type === "acctMake"){ const L = Array.isArray(d.list) ? d.list.slice(0, 60) : [], res = [], now = new Date(); let made = 0;
       const live = rows.filter(x=>String(x[AI.st]) !== "closed"), ids = {}, nms = {}, bts = {}, rids = {};
@@ -1474,14 +1505,22 @@ function learn_(){
     if (!tot && !sp && !ws.length && !gt) return;
     const tg = String(r[C.tag] || "").trim(), nm = plain_(r[C.nick]), id = tg || nm; if (!id) return;
     const k = K[id] || (K[id] = {n:nm, ok:0, tot:0, sp:0, w:{}, g:{}}); k.n = nm;
-    if (gt){ const a = k.g[gm] || (k.g[gm] = [0, 0]); a[0] += gr; a[1] += gt; const u = GU[gm] || (GU[gm] = {k:{}, n:0, r:0, t:0}); u.k[id] = 1; u.n++; u.r += gr; u.t += gt; } k.ok += Math.min(ok, tot); k.tot += tot; k.sp += sp;
+    if (gt){ const a = k.g[gm] || (k.g[gm] = [0, 0, 0]); a[0] += gr; a[1] += gt; a[2]++; const u = GU[gm] || (GU[gm] = {k:{}, n:0, r:0, t:0}); u.k[id] = 1; u.n++; u.r += gr; u.t += gt; } k.ok += Math.min(ok, tot); k.tot += tot; k.sp += sp;
     ws.forEach(w=>{ k.w[w] = (k.w[w] || 0) + 1; const x = W[w] || (W[w] = {k:{}, n:0}); x.k[id] = 1; x.n++; }); });
   const kids = Object.keys(K).map(id=>{ const k = K[id]; const gw = Object.keys(k.g).filter(u=>k.g[u][1] >= 5).sort((a, b)=>k.g[a][0] / k.g[a][1] - k.g[b][0] / k.g[b][1])[0];
       return {n:k.n, ok:k.ok, tot:k.tot, sp:k.sp, w:Object.keys(k.w).sort((a, b)=>k.w[b] - k.w[a]).slice(0, 5).map(w=>[w, k.w[w]]), g:gw ? [gw, Math.round(k.g[gw][0] / k.g[gw][1] * 100)] : null}; })
     .sort((a, b)=>(a.tot ? a.ok / a.tot : 2) - (b.tot ? b.ok / b.tot : 2));
   const words = Object.keys(W).map(w=>[w, Object.keys(W[w].k).length, W[w].n]).sort((a, b)=>b[1] - a[1] || b[2] - a[2]).slice(0, 12);
   const gram = Object.keys(GU).map(u=>[u, Object.keys(GU[u].k).length, GU[u].n, GU[u].t ? Math.round(GU[u].r / GU[u].t * 100) : 0]).sort((a, b)=>a[3] - b[3]).slice(0, 30);   // [단원, 아이 수, 판 수, 정답률%] 낮은 것부터
-  return {days:14, kids:kids, words:words, gram:gram};
+  /* (v753 P1-D · 서버 v34) 📒 반별 문법 정답률 — gramT = {반 t: gram 과 같은 줄} (관리 📝 문법 숙제 한 장 · P1-F)
+     반 = 명단(/hy/roster/k 의 n · t)을 게임 이름(👤 뗀 · 작은 글자)으로 맞춤 · 명단을 못 읽으면(FB_SECRET 없음 · 끊김) gramT 없음 → 관리 화면은 gram(반 전체) 값 */
+  let gramT = null;
+  if (gram.length){ const RO = acFbGet_("/hy/roster/k"), RK = RO.ok && RO.v && typeof RO.v === "object" ? RO.v : null;
+    if (RK){ const nt = {}, GT = {}; Object.keys(RK).forEach(x=>{ const o = RK[x] || {}, nm = plain_(o.n).toLowerCase(); if (nm && o.t && typeof o.t === "string") nt[nm] = o.t; });
+      Object.keys(K).forEach(id=>{ const k = K[id], t = nt[plain_(k.n).toLowerCase()]; if (!t) return;
+        Object.keys(k.g).forEach(u=>{ const a = k.g[u], G = GT[t] || (GT[t] = {}), x = G[u] || (G[u] = {k:0, n:0, r:0, t:0}); x.k++; x.n += a[2] || 0; x.r += a[0]; x.t += a[1]; }); });
+      gramT = {}; Object.keys(GT).forEach(t=>{ const G = GT[t]; gramT[t] = Object.keys(G).map(u=>[u, G[u].k, G[u].n, G[u].t ? Math.round(G[u].r / G[u].t * 100) : 0]).sort((a, b)=>a[3] - b[3]).slice(0, 30); }); } }
+  return gramT ? {days:14, kids:kids, words:words, gram:gram, gramT:gramT} : {days:14, kids:kids, words:words, gram:gram};
 }
 function report_(){
   const ss = SpreadsheetApp.openById(SHEET_ID);

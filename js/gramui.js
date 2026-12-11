@@ -90,6 +90,8 @@ var GramUI = {
       +'<div class="grGoal">'+this.E(this.goal())+(this.tier===5?'<small>앞에서 배운 문법 문제도 섞여 나와요</small>':this.tier===6?'<small>어려운 문제가 나와요 · 90% 넘어야 해요</small>':this.tier===4?'<small>'+(this.bk()==="mid"?'새 문제: ⌨️ 직접 쓰기 · 틀린 단어 찾기':'새 문제: 틀린 단어 찾기')+'</small>':this.tier===3?'<small>새 문제: 순서대로 문장 만들기</small>':'')+'</div>'
       +'<div class="grFoot"><button class="grBack" data-gr="full">📒 자세히</button><button class="stCheck" data-gr="go">시작 ▶</button></div>'; },
   draw(){ const el=$("stGram"); if(!el || !this.g) return;
+    if(!el._wrMo){ el._wrMo=1; const wr=()=>{ const on=!!el.querySelector(".grQ.wr"), w=el.closest(".stWrap"); el.classList.toggle("grWr", on); if(w) w.classList.toggle("grWr", on); };   /* (v753 P1-A) 쓰기 문제 넓은 틀 — gramui.css 의 has 선택자 대신 class (옛 사파리 15) */
+      try{ new MutationObserver(wr).observe(el, {childList: true, subtree: true}); }catch(e){} typeof queueMicrotask==='function' ? queueMicrotask(wr) : setTimeout(wr, 0); }
     if(this.peek){ el.innerHTML='<div class="grPeek"><div class="grPeekH"><b>📒 '+this.E(this.g.t)+' 규칙</b><button class="stX" data-gr="unpeek" aria-label="닫기">✕</button></div>'
         +this.cards().filter(c=>c.k==="rule").map(c=>this.ruleCard(c)).join('')+'<button class="stCheck" data-gr="unpeek">돌아가기</button></div>'; return; }
     if(this.mode==="recap"){ el.innerHTML=this.recapHtml(); return; }

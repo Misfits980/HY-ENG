@@ -142,7 +142,7 @@ async def main():
         await pg.screenshot(path=OUT + "econ563_admin_dev.png")
         await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(1500)   # (v629) 아이별 이번 주 = 📊 기록 · 반 전체 보석·마을 = 🎁 보상
         await pg.evaluate("()=>{ window._twH=''; }")
-        info = await pg.evaluate("""()=>{ const T=[...document.querySelectorAll('table.kidSum')]; const wk=T.find(t=>/들어온 날/.test(t.innerText)); Admin._tab('prize'); const tw=[...document.querySelectorAll('table.kidSum')].find(t=>/🏦 코인/.test(t.innerText) && /강화/.test(t.innerText));
+        info = await pg.evaluate("""()=>{ const T=[...document.querySelectorAll('table.kidSum')]; const wk=T.find(t=>/들어온 날/.test(t.innerText)); Admin._tab('prize'); const tw=[...document.querySelectorAll('table.kidSum')].find(t=>/🏦 코인/.test(t.textContent) && /강화/.test(t.textContent));   /* (v753 P1-F) 휴대폰 표 → 카드(P1-A .adTbl.stk)는 머리 줄을 숨김 → 머리 글은 textContent 로 찾음 */
           const row=n=>wk ? [...wk.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.innerText.trim())).find(r=>r[0]===n) : null;
           return {head: wk ? [...wk.querySelectorAll('th')].map(x=>x.innerText) : null, yi: row('유이홍'), sy: row('서연'), town: tw ? tw.innerText : null}; }""")
         print("class:", json.dumps(info, ensure_ascii=False)[:500])

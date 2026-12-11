@@ -334,6 +334,7 @@ button{font-family:inherit}
 @keyframes swing{0%{transform:rotate(-9deg)}35%{transform:rotate(6deg)}65%{transform:rotate(-3deg)}100%{transform:none}}
 #toast{top:calc(150px + env(safe-area-inset-top))}   /* (v580) 왼쪽 위 칸이 두 줄이 되어 알림이 💎·🪙 를 가림 → 그 아래로 */
 body.isleOn #toast{top:calc(160px + env(safe-area-inset-top))}   /* (v563) 섬: 알림이 오른쪽 위 💎·🪱·🪙 칸(두 줄)을 가리지 않게 그 아래로 */
+#toast{width:max-content}   /* (v753 P1 고침) left:50% 라 폭이 화면 반(390 → 195)까지라 「🧑‍🏫 선생님이 🪙 20 보냈어요」가 두 줄 → 글 길이만큼 (88vw 까지) */
 body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563) 사용자: 「Mia 말 때문에 조이스틱이랑 점프가 안 보이는 사고」 → 섬에선 조이스틱·점프 위로 */
 @media (max-width:560px) and (min-height:521px){ body.isleOn #coach{left:calc(94px + env(safe-area-inset-left));width:calc(100vw - 104px - env(safe-area-inset-left));transform:translate(0,12px)} body.isleOn #coach.on{transform:none} }   /* (v684) QA: 휴대폰 세로에서 Mia 말풍선이 💬 말하기 단추를 덮음(「말하기」 글자만 삐져나옴) → 말하기 단추 옆으로 */
 #coach{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:4;width:min(360px,calc(100vw - 24px));display:flex;gap:9px;align-items:flex-start;padding:8px 12px 9px 8px;border-radius:22px;background:var(--paper);border:3px solid var(--line2);box-shadow:0 5px 0 rgba(90,60,30,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
@@ -652,6 +653,7 @@ window.HY_DEVK=function(){ let n="", t="", f="", ap=false; try{ n=(localStorage.
 <script src="../guard.js"></script>   <!-- (v623) 🛡 오류 기록 · 멈춤 막기 · 렉 줄이기 -->
 <script src="../acct-sync.js"></script>   <!-- (v744 · C6) 🔐 My Town 에서 한 것도 계정에 저장 (화면을 내릴 때 · 1분마다) · 다른 기기 기록이 있으면 받아 옴 -->
 <script src="../chat.js"></script>   <!-- (v748) 💬 학원 친구들 채팅 — 게임 첫 화면과 같은 방 (💬 말하기 · 말풍선) -->
+<script src="../now.js"></script>   <!-- (v753 P1-B) 🟢 지금 접속(/hy/now) · 선생님 말 띠 — 게임과 같은 파일 (자리·곳 이름은 now.js 가 읽음) -->
 <script>try{ HYSYNC.lite.start(); }catch(e){}
 /* (v749) 🏫 학원 패드 — My Town 에서도 10분 안 만지면 저장하고 게임 첫 화면으로 → 「다 했어요」 (게임 쪽 Idle 과 같은 시간 · 시험 HY_PAD_IDLE) */
 (function(){ let ap=false; try{ ap=HY_DEVK().acpad && !!HYSYNC.lite.acct(); }catch(e){} if(!ap) return; let last=Date.now(), gone=false;

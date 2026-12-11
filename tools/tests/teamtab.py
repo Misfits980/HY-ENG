@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("()=>{ const s=document.getElementById('adTmTo'); const o=[...s.options].find(o=>o.textContent.indexOf('사자반')>=0); s.value=o.value; s.dispatchEvent(new Event('change')); }")
         n = await pg.evaluate("()=>document.querySelectorAll('#adTmNicks [data-ad=tmAdd]').length")
         ok(n == len(nicks), f"시트 게임 이름이 버튼으로 ({n})")
-        await pg.evaluate("()=>{ const sc=document.querySelector('#shAdmin .sheetIn'); sc.scrollTop=400; }")
+        await pg.evaluate("()=>{ const sc=document.querySelector('#shAdmin .sheetIn'); sc.scrollTop=400+((document.getElementById('adFixW')||{}).offsetHeight||0); }")   # (v753 P1-G) 맨 위 👥 명단·계정 카드 높이만큼 더 내려 = 표 위쪽이 지나간 자리(🏫 반 관리를 보는 중)
         await pg.evaluate("()=>{ document.querySelector('#shAdmin .sheetIn').style.overflowAnchor='none'; }")   # (v735) 옛 사파리처럼 스크롤 고정 없이
         top0 = await pg.evaluate("()=>document.getElementById('adTmNicks').getBoundingClientRect().top")   # (v735) 위 표(👥 아이들)가 길어져도 「보이는 자리」가 그대로인지
         for nm in ("SEOWON", "MINJUN"):
@@ -78,7 +78,7 @@ async def main():
         await pg.evaluate("()=>Admin._tab('class')"); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#adTmList [data-ad=tmPick]')].find(b=>/MINJUN/.test(b.textContent)); b.click(); }"); await pg.wait_for_timeout(400)
         info = await pg.evaluate("()=>{ const i=document.querySelector('.adKidInfo'); return i ? i.innerText : ''; }")
-        ok("88%" in info and "학생은 이번 주 4일" in info and "apple" in info, "아이 카드 → 이번 주 기록 · 학부모 문자 " + info[:60].replace("\n"," / "))
+        ok("88%" in info and "학생은 이번 주 4일" not in info and "apple" in info, "아이 카드 → 이번 주 기록 (v753 P1-F 학부모 문자 없음) " + info[:60].replace("\n"," / "))
         await pg.evaluate("()=>{ window.confirm=()=>true; document.querySelector('.adKidInfo [data-ad=kdGem][data-n=\"30\"]').click(); }"); await pg.wait_for_timeout(500)
         ps = await pg.evaluate("()=>window._posts.filter(p=>p.type==='actAdd')")
         ok(ps and ps[-1]["who"] == "MINJUN" and ps[-1]["value"] == "+30" and ps[-1]["kind"] == "보석", f"💎 +30 보내기 {ps[-1:] }")

@@ -12,12 +12,13 @@
   ⑧ HY_LAZY: 처음엔 Admin·Paper·GramUI·LifeUI·RosterMiss 가 대역 · 아무것도 안 받음 · 문법 카드(GramCard)·생활영어 문제·키 누르기는 받기 없이 됨
      → 버전 글씨 2초 누르기 → js/paper.js 다음 js/admin.js(+css)를 받고 관리 화면이 뜸 · 대역이 진짜로 바뀜 · 모양(css) 들어감
   ⑨ js/admin.js 길이 한 번 끊김 → 다시 받아 열림 · 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄) → 다시 해 보기로 열림
+     (v753 P1-A) ⑨ ⑩ 은 이 탭에서 10분 안에 비밀번호를 넣은 길(Admin.isOn — 받고 바로 엶 · 카드). 비밀번호를 아직 안 넣었으면 받기 전에 비밀번호 칸부터(adm753 G)
   ⑩ js/admin.js 내용이 지문과 다름(옛 저장본 흉내) → 「새 버전」 카드 · 코드는 안 돎(Admin 은 대역 그대로 · 관리 화면 안 뜸)
   ⑪ 문법(GramUI.start) · 생활영어(LifeUI.start) · 시험지(Paper.open) · 숙제 쪽지(HyHW.slip) 가 각각 자기 묶음만 받고 뜸 · ?admin 주소 · 선생님 기기 8초 뒤 미리 받기
   ⑫ 자동 시험(미리 넣기): 켤 때 세 묶음이 진짜 · 넣는 차례 gramui → paper → admin · 오류 없음
   (0-2d 수업 게임 묶음 cls = js/class.js + css/class.css)
   ⑬ HY_LAZY: 처음엔 수업 게임 대역 15개(Raid · Battle · Board … ) · 아무것도 안 받음 · 대역 값(수업 게임 중 아님 · Raid.esc · HY_NETTAG 빈 값 · 그림은 아무것도 안 함)
-  ⑭ 메뉴 「🎮 수업 게임」을 받는 동안 세 번 톡톡(느린 길) → 「⚔️ 수업 게임 준비 중」 → class.js·class.css 를 한 번씩 받고 입장 창(RaidJoin) 하나만 · 모양 들어감
+  ⑭ 메뉴 「🎮 수업 게임」을 받는 동안 세 번 톡톡(느린 길) → (P1-B2) 입장 창이 받기 전에 바로 하나만(「⚔️ 수업 게임 준비 중」 표시 없음 · 「들어가기」 안 막대) → class.js·class.css 를 한 번씩 받음 · 모양 들어감
   ⑮ 주간 보스 배지 누르기 → 수업 게임 묶음을 받은 뒤 보스 화면(무대 그림 RaidStage) · 두 번째는 다시 안 받음
   ⑯ 게스트 잠금(acct.js Lock.wrap): 받기 전 대역도 · 받은 뒤 진짜 RaidJoin.open 도 잠김(로그인 화면) · 풀리면 입장 창
   ⑰ 첫 화면 30초 동안 ReferenceError · TypeError 0 · class.js 안 받음 · 미리 넣기 길에선 켤 때 수업 게임이 진짜 · 차례 paper → cls → admin
@@ -186,7 +187,7 @@ def files_part():
     ok('url.searchParams.has("hyr")' in sw, "① sw.js: ?hyr= 다시 받기는 맨 주소 자리에 넣음(옛 저장본을 바꿈)")
     # (0-2c) CSS 순서 지킴 — 옮기면 원래 뒤에 있던 같은 세기 규칙을 이기게 되는 규칙은 index.html 에 남음(전후 계산된 모양 비교로 찾은 7곳)
     cs = "".join(open(os.path.join(ROOT, "css", k + ".css"), encoding="utf-8").read() for k in ("gramui", "paper", "admin"))
-    keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]
+    keep = [".a2KCard{", ".a2Mgr{", "#adBody .a3T{position:relative", ".adFavSave{", ".tdyGo{", ".a2KTop input{", "\n.ppRm{"]   # (v753 P1 합치기) .a3T 는 남긴 규칙 첫 칸까지 봄 — P1-E 가 css/admin.css 에 따로 더한 #adBody .a3T{isolation:isolate} 는 다른 규칙
     hy = open(os.path.join(ROOT, "css", "hy.css"), encoding="utf-8").read()   # (0-2e) 남긴 규칙은 이제 css/hy.css 로 같이 감
     ok(all(k in hy and k not in cs for k in keep), "① 순서 지킴: " + " · ".join(k.strip() for k in keep) + " 는 핵심 모양(css/hy.css)에 남음")
     ok("url(assets/" not in cs and "url(../assets/" in cs, "① css/ 파일의 그림 주소는 ../assets/ (파일 자리 기준)")
@@ -378,7 +379,7 @@ async def real_mods(ctx):
     ok(not jsf("js/admin") and not await pg.evaluate("()=>document.getElementById('shAdmin').classList.contains('on')"), "⑧ 버전 글씨를 1초만 누르면 아무것도 안 함")
     await press_ver(pg)
     for _ in range(30):
-        if await pg.evaluate(SHOWN): break
+        if await pg.evaluate(SHOWN) and await pg.evaluate("()=>!!HYMOD.done.admin"): break   # (v753 P1-A) 비밀번호 칸은 받기 전에 바로 뜸 → 받기 끝까지
         await pg.wait_for_timeout(200)
     order = await pg.evaluate("()=>[...document.querySelectorAll('[data-mod]')].map(e=>e.getAttribute('data-mod')+':'+(e.tagName))")
     want_cls = "cls" in json.loads(re.search(r"const HY_MODS = (\{.*?\});", open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()).group(1)).get("admin", {}).get("deps", [])
@@ -401,7 +402,7 @@ async def real_mods(ctx):
 
     # ⑨ 한 번 끊김 → 다시 받아 열림 · 3번 끊김 → 카드 → 다시 해 보기
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail1"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
     for _ in range(25):
         if await pg.evaluate("()=>window._ao"): break
@@ -410,7 +411,7 @@ async def real_mods(ctx):
        "⑨ js/admin.js 길이 한 번 끊김 → 0.7초 뒤 다시 받아 열림 (카드 없음) %d번" % len(RH.get("js/admin.js", [])))
     await pg.close()
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await press_ver(pg); await pg.wait_for_timeout(3000)
     r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, k:c.dataset.k, t:c.innerText.replace(/\\s+/g,' '), again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
     ok(r and r["why"] == "net" and r["k"] == "admin" and r["again"] and r["re"] and len(RH.get("js/admin.js", [])) == 3 and not await pg.evaluate(SHOWN),
@@ -428,7 +429,7 @@ async def real_mods(ctx):
 
     # ⑩ 내용이 지문과 다름 → 「새 버전」 카드 · 코드는 안 돎
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "old"
-    pg = await lazy_page(ctx, errs)
+    pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
     await pg.wait_for_timeout(1500)
     u = RH.get("js/admin.js", [])
@@ -446,9 +447,9 @@ async def real_mods(ctx):
     await pg.evaluate("()=>{ Online.on=()=>false; localStorage.removeItem('hyeng_gram_v1'); return Gram.load(); }")
     await pg.evaluate("()=>{ StudyUI.open(); GramUI.start('mid-3'); }")
     for _ in range(20):
-        if await pg.evaluate("()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; }"): break
+        if await pg.evaluate("()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100 && !g.querySelector('.gwF'); }"): break   # (P1-B2) 받는 동안 틀(.gwF) 말고 진짜
         await pg.wait_for_timeout(200)
-    r = await pg.evaluate("()=>({g:(()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; })(), stub:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', mode:GramUI.mode, css:!!document.querySelector('style[data-mod=gramui]')})")
+    r = await pg.evaluate("()=>({g:(()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100 && !g.querySelector('.gwF'); })(), stub:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', mode:GramUI.mode, css:!!document.querySelector('style[data-mod=gramui]')})")
     ok(r["g"] and r["stub"] == "" and r["L"] == "" and r["mode"] and r["css"] and jsf("js/") == ["js/gramui.js"],
        "⑪ 문법(GramUI.start 대역) → js/gramui.js 만 받고 문법 화면 · 생활영어도 진짜 %s %s" % (r, jsf("js/")))
     await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} localStorage.removeItem(Life.sk()); const s=Study.load(); s.book='g12'; Study.save(); StudyUI.open(); }"); await pg.wait_for_timeout(600)
@@ -547,12 +548,14 @@ async def cls_mods(ctx):
     vis = await pg.evaluate("()=>{ const c=document.querySelector('#selRule [data-v=join]'); return !!c && c.getBoundingClientRect().height>0; }")
     r = await pg.evaluate("""async()=>{ const c=document.querySelector('#selRule [data-v=join]'), seen=[]; const t=setInterval(()=>{ const w=document.getElementById('hyModWait'); if(w) seen.push(w.textContent); }, 60);
         c.click(); await new Promise(z=>setTimeout(z,150)); c.click(); await new Promise(z=>setTimeout(z,150)); c.click();
-        for(let i=0;i<60 && !document.getElementById('rdJoin');i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,500)); clearInterval(t);
-        return {n:document.querySelectorAll('#rdJoin').length, seen:[...new Set(seen)], stub:RaidJoin.__hyStub||'', raid:Raid.__hyStub||'', done:Object.keys(HYMOD.done).sort().join(','), gone:!document.getElementById('hyModWait'),
+        for(let i=0;i<60 && !document.getElementById('rdJoin');i++) await new Promise(z=>setTimeout(z,100));
+        const early={n:document.querySelectorAll('#rdJoin').length, stub:RaidJoin.__hyStub||'', ld:!!document.querySelector('#rdJoin [data-rj=go].ld')};   /* (P1-B2) 받기 전에 창 */
+        for(let i=0;i<60 && RaidJoin.__hyStub;i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,500)); clearInterval(t);
+        return {early, n:document.querySelectorAll('#rdJoin').length, seen:[...new Set(seen)], stub:RaidJoin.__hyStub||'', raid:Raid.__hyStub||'', done:Object.keys(HYMOD.done).sort().join(','), gone:!document.getElementById('hyModWait'),
           pos:(()=>{ const j=document.getElementById('rdJoin'); return j ? getComputedStyle(j).position : ''; })(), css:!!document.querySelector('style[data-mod=cls]')}; }""")
     ok(vis and r["n"] == 1 and r["stub"] == "" and r["raid"] == "" and r["done"] == "cls,run" and len(RH.get("js/class.js", [])) == 1 and len(RH.get("css/class.css", [])) == 1 and not jsf("js/admin"),
        "⑭ 메뉴 「🎮 수업 게임」 세 번 톡톡(받는 중) → class.js·class.css 한 번씩 · 입장 창 하나 · 대역 → 진짜 %s" % {k: r[k] for k in ("n", "done", "stub")})
-    ok(r["seen"] == ["⚔️ 수업 게임 준비 중…"] and r["gone"], "⑭ 받는 동안 「⚔️ 수업 게임 준비 중」 → 다 받으면 사라짐 %s" % r["seen"])
+    ok(r["early"] == {"n": 1, "stub": "cls", "ld": True} and r["seen"] == [] and r["gone"], "⑭ (P1-B2) 받는 동안: 입장 창이 바로 하나 · 「들어가기」 단추 안 막대 · 「⚔️ 수업 게임 준비 중」 표시 없음 %s %s" % (r["early"], r["seen"]))
     ok(r["pos"] == "fixed" and r["css"], "⑭ 수업 게임 모양(css/class.css → <style data-mod=cls>) 들어감 · 입장 창 %s" % r["pos"])
     ok(not real_errs(errs), "⑭ 오류 없음 %s" % errs[:3])
     await pg.close()

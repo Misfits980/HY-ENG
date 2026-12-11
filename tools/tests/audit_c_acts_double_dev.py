@@ -123,7 +123,7 @@ async def main():
             await tp.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", ROSTER)
             await tp.reload(); await tp.wait_for_timeout(2000)
             await tp.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await tp.wait_for_timeout(800)
-            await tp.click("#shAdmin [data-ad=tab][data-t=class]"); await tp.wait_for_timeout(1500)
+            await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1500)   # (v753 P1-F) 🔐 아이 계정 = ⚙️ 설정 → 🔐 계정 (👥 아이들 아래에서 옮김)
             await tp.click("#acAdm [data-acx=mk]"); await tp.wait_for_timeout(300)
             await tp.fill('#acAdm [data-mki="r1"]', "toto"); await tp.fill('#acAdm [data-mkb="r1"]', "150309")
             await tp.fill('#acAdm [data-mki="r2"]', "byul"); await tp.fill('#acAdm [data-mkb="r2"]', "150410")
@@ -163,11 +163,13 @@ async def main():
 
             # ── 선생님: 👥 토토 카드 💎 두 번 → 💎 +10 ──
             async def praise(want):
+                await tp.evaluate("()=>{ Admin._tab('class'); }"); await tp.wait_for_timeout(1200)   # (v753 P1-F) 👥 아이들 = 💎 카드 · 🔐 계정은 ⚙️ 설정이라 갔다가 돌아옴
                 await tp.click('#shAdmin [data-ad=kdGem1][data-k=r1]'); await tp.wait_for_timeout(400)
                 await tp.click('#shAdmin [data-ad=kdGem1][data-k=r1]'); await tp.wait_for_timeout(1500)
                 m = await tp.evaluate("()=>(document.getElementById('adMsg')||{}).innerText||''")
                 rows = acts_rows(); print("선생님 💎 → 「%s」 · 시트 조치 %d줄" % (m.strip()[:40], len(rows)), flush=True)
                 if len(rows) != want: ok(False, "준비 실패: 선생님 💎 가 시트 「조치」에 안 들어감 (%d줄)" % len(rows)); raise SystemExit
+                await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1200)
             await praise(1)
 
             # ── ① A 가 켜져서 받음 → 저장 → B(새 폰)가 로그인·승인 ──

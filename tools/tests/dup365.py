@@ -1,6 +1,7 @@
 """(v365) 사용자 사진: 이름 고르기에 같은 아이가 두 번 (👤단우 · 단우 …) · 「반 없음」을 못 지움
   ① 이름 고르기: 👤 떼고 · 반 있는 아이와 이름 같은 「반 없음」 아이는 안 보임
   ② 선생님 👥 우리 반: 「⚠️ 같은 아이가 두 번」 → 🧹 정리하기 (두 번 누르기) · 되돌리기 · 「반 없음 모두 빼기」
+     (v753 P1-G) 👥 명단·계정 카드 「🧹 정리할 줄 n [정리]」 한 번 = 바로 + ↩️ 10초 · 공용 패드 이름도 같이 · 「모두 빼기」도 한 번
   ③ 반·아이 넣기에서 👤 붙은 이름은 떼고 · 같은 아이로 봄"""
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,24 +30,21 @@ async def main():
         await T.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }"); await T.reload(); await T.wait_for_timeout(1500)
         await T.evaluate("()=>{ window.confirm=()=>true; Admin.open(); }"); await T.wait_for_timeout(400)
         await T.evaluate("()=>document.querySelector('#adTabs [data-t=\"class\"]').click()"); await T.wait_for_timeout(900)
-        r = await T.evaluate("()=>{ const b=[...document.querySelectorAll('#adTmList .dyWarn')].find(x=>/겹친 줄/.test(x.innerText)); return b ? b.innerText : ''; }")   # (v387) 위에 📱 패드 이름 안내가 먼저 나올 수 있음 · (v751) 「같은 아이가 두 번」 → 「겹친 줄」(선생님 이름 줄도)
-        ok("겹친 줄" in r and "8개" in r, f"맨 위 안내 {r[:40]}")
+        r = await T.evaluate("()=>{ const b=document.querySelector('#adFixW .mcIt[data-r=fix] .mcT'); return b ? b.innerText.replace(/\\s+/g,' ') : ''; }")   # (v753 P1-G) 겹친 줄 안내 → 👥 명단·계정 카드 「🧹 정리할 줄 n」 한 줄
+        ok("정리할 줄 9" in r, f"맨 위 카드 = 겹친 줄 8 + 공용 패드 이름 1 (한 단추로) {r[:40]}")
         await T.screenshot(path=OUT + "dup365_admin.png")
         CL = "()=>document.querySelector('[data-ad=\"rsClean\"]').click()"
-        await T.evaluate(CL); await T.wait_for_timeout(300)
-        n1 = await T.evaluate("()=>FB.get('/hy/roster/k').then(K=>Object.keys(K).length)")
-        ok(n1 == 12, "한 번 누름: 그대로")
-        await T.evaluate(CL); await T.wait_for_timeout(600)
+        await T.evaluate(CL); await T.wait_for_timeout(700)   # (v753 P1-G) 한 번 = 바로 (↩️ 되돌리기 10초)
         k = await T.evaluate("()=>FB.get('/hy/roster/k')")
         names = sorted((v["n"], v.get("t")) for v in k.values())
         print(names)
-        ok(sorted(k.keys()) == ["k1", "k2", "k3", "k4", "k5", "k6", "x4", "x5"] and k["k6"]["n"] == "패트와 매트(패트)" and all(not v["n"].startswith("👤") for v in k.values()), f"정리: 반 없는 겹침 빼고 · 👤 뗌 {names}")
+        ok(sorted(k.keys()) == ["k1", "k2", "k3", "k4", "k5", "k6", "x5"] and k["k6"]["n"] == "패트와 매트(패트)" and all(not v["n"].startswith("👤") for v in k.values()), f"정리: 반 없는 겹침 · 공용 패드 이름 빼고 · 👤 뗌 {names}")
         ok(k["k1"]["n"] == "단우" and k["k1"]["t"] == "a", "반 있는 쪽이 남음 (6세 단우)")
         await T.evaluate("()=>document.querySelector('#adMsg [data-ad=\"undo\"]').click()"); await T.wait_for_timeout(500)
         ok(await T.evaluate("()=>FB.get('/hy/roster/k').then(K=>Object.keys(K).length)") == 12, "되돌리기")
         await T.wait_for_timeout(600)
         NA = "()=>document.querySelector('[data-ad=\"nocAll\"]').click()"
-        await T.evaluate(NA); await T.wait_for_timeout(200); await T.evaluate(NA); await T.wait_for_timeout(600)
+        await T.evaluate(NA); await T.wait_for_timeout(700)   # (v753 P1-G) 한 번 = 바로
         k = await T.evaluate("()=>FB.get('/hy/roster/k')")
         ok(sorted(k.keys()) == ["k1", "k2", "k3", "k4", "k5", "k6"], f"반 없음 모두 빼기 {sorted(k.keys())}")
         # 반·아이 넣기: 👤 붙은 이름은 같은 아이로

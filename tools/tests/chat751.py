@@ -122,7 +122,7 @@ async def main():
             await tp.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>FB.set('/hy/acon', {on:1})).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", ROSTER)
             await tp.reload(); await tp.wait_for_timeout(2000)
             await tp.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await tp.wait_for_timeout(800)
-            await tp.evaluate("()=>{ const b=document.querySelector('#shAdmin [data-ad=tab][data-t=class]'); if(b) b.click(); }"); await tp.wait_for_timeout(1500)
+            await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1500)   # (v753 P1-F) 🔐 아이 계정 = ⚙️ 설정 → 🔐 계정 (👥 아이들 아래에서 옮김)
             await tp.click("#acAdm [data-acx=pads]"); await tp.wait_for_timeout(1500)
             t0 = await tp.evaluate("()=>(document.querySelector('#acAdm .acPads')||{}).innerText||''")
             ok("학원 패드에서 채팅" in t0 and "꺼짐" in t0, "⑦ 선생님 🏫 학원 패드 보기 = 「💬 학원 패드에서 채팅 · 꺼짐」 " + t0[:90].replace("\n", " "))

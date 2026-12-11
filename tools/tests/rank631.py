@@ -22,7 +22,7 @@ MOCK = """(v)=>{ window._posts=[]; window._lv={'0007':'G3-4','0009':'빼기'};
     return Promise.resolve({ok:true}); };
   Notice.fetch=()=>Promise.resolve({v:v, notices:[]}); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); window.confirm=()=>true; }"""
 
-OPEN = """async ()=>{ Admin.open(); Admin._tab('class'); await new Promise(z=>setTimeout(z,1500));
+OPEN = """async ()=>{ Admin.open(); Admin._tab('rlv');   /* (v753 P1-F) 🏆 랭킹 단계 = ⚙️ 설정 한 곳 (👥 아이들 아래에서 옮김) */ await new Promise(z=>setTimeout(z,1500));
   const h=[...document.querySelectorAll('#adBody .adCard > h3')].find(x=>/랭킹 단계/.test(x.textContent)); if(h && h.parentNode.classList.contains('shut')){ h.click(); await new Promise(z=>setTimeout(z,500)); }
   const c=[...document.querySelectorAll('#adBody .adCard')].find(x=>/랭킹 단계/.test((x.querySelector('h3')||{textContent:''}).textContent)); if(c) c.scrollIntoView(); return !!c; }"""
 CARD = """()=>{ const c=[...document.querySelectorAll('#adBody .adCard')].find(x=>/랭킹 단계/.test((x.querySelector('h3')||{textContent:''}).textContent)); if(!c) return null;
@@ -43,7 +43,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg, errs = await setup(b, {"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-        ok(await pg.evaluate(OPEN), "👥 아이들 탭에 🏆 랭킹 단계 카드")
+        ok(await pg.evaluate(OPEN), "⚙️ 설정 → 🏆 랭킹 단계 카드 (v753 P1-F · 예전 👥 아이들 아래)")
         c = await pg.evaluate(CARD)
         rows = {r[0]: r for r in c["rows"]}
         ok(set(rows) == {"0006", "0007", "0008", "0009"}, f"아이만 (선생님 #0000 · 공용 패드 · 빈 태그 빼고) {list(rows)}")

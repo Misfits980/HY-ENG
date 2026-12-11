@@ -966,45 +966,32 @@ addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest || !t.close
   if(t.closest("[data-rdtut]")){ try{ SFX.click(); }catch(er){} RaidTut.open(); return; }
   if(t.closest("[data-rd='leave']")){ const s=Raid.st().s; if(Raid.role==="host" && (s==="run" || s==="pause") && !confirm("레이드를 끝내고 닫을까요?\n(아이들 화면에 시상식이 나와요)")) return; Raid.leave(); return; }   // (v322) 멈춤 중에도 묻기 · 닫으면 끝
 });
-/* 아이 입장 창 */
-var RaidJoin = {
-  open(re){ HyBoss.start(); if(!re){ const had=Object.keys(HyBoss.kids()).length>0; HyBoss.refresh(true).then(()=>{ if($("rdJoin") && had!==(Object.keys(HyBoss.kids()).length>0)){ const v=($("rdRoomIn")||{}).value||""; this.close(); this.open(1); try{ $("rdRoomIn").value=v; }catch(e){} } }); }
-    let nm=""; try{ nm=localStorage.getItem("hyeng_raid_name")||localStorage.getItem("hyeng_nick")||""; }catch(e){} if(/^PLAYER$/i.test(nm)) nm="";
-    let sh=false; try{ sh=Kid.shared(); }catch(e){}
-    const roster=Object.keys(HyBoss.kids()).length>0, me=sh ? null : Kid.get(); this.pick=me; this.cls=null; const last=this.last();   // (v383) 공용 패드는 지난 아이 이름을 미리 고르지 않음 (다른 아이가 그 이름으로 들어가지 않게)
-    const d=document.createElement("div"); d.className="rdJoin"; d.id="rdJoin";
-    /* (v382) 사용자: 교실 배틀 입장이 번거로움 (방 번호는 비밀번호라 그대로 넣어야 함) → 이름을 먼저(명단·지난 이름 기억) · 번호는 큰 숫자판 · 4자리를 다 누르면 바로 들어감 */
-    d.innerHTML='<div class="rdJoinIn"><b>🎮 수업 게임 <small>배틀 · 레이드 · 보드</small></b>'+(last?'<button class="kpMe" data-rj="back">↩ 방 '+Raid.esc(last.r)+' 다시 들어가기</button>':'')
-      +(me && Kid.personal() && !me.tmp ? '<p>① 👤 <b>'+Raid.esc(me.n)+'</b> <small>(내 기기 — 이름 고르기 없음)</small></p>'   /* (v478) 📱 */
-        : roster ? '<p>① 우리 반 → 내 이름</p><div id="rjPick">'+this.pickHtml()+'</div><button class="rjWho" id="rdWho" data-rj="who">🙋 내 이름이 없어요</button>'
-        : '<p>① 내 이름 <small>(같이 쓰는 패드면 꼭 바꿔요)</small></p><input id="rdNameIn" maxlength="10" value="'+Raid.esc(nm)+'" placeholder="이름" autocomplete="off">')
-      +'<p>② 선생님 화면의 방 번호 4자리</p><input id="rdRoomIn" inputmode="none" maxlength="4" placeholder="0000" autocomplete="off">'
-      +'<div class="rjPad">'+["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>'<button class="rjK'+(k==="✓"?' go':k==="⌫"?' bk':'')+'" data-rjk="'+k+'">'+k+'</button>').join('')+'</div>'
-      +'<div class="adMsg" id="rdJoinMsg"></div><div class="stTwo"><button class="stLater" data-rj="x">닫기</button><button class="stCheck go" data-rj="go">들어가기 ▶</button></div>'
-      +'<div class="rjBd"><button data-rj="bdhost">🎲 친구랑 보드게임 <b>방 만들기</b><small>친구들이 내 방 번호로 들어와요 · 2~'+BoardTV.KIDMAX+'명</small></button>'+(BoardKid.padOn() ? '<button data-rj="bdpad">🪑 한 패드로 같이<small>패드 하나에 2~4명</small></button>' : '')+'</div></div>';   /* (v448) */
-    document.body.appendChild(d); },
-  /* (v383) 사용자: 공용 패드라 이름 고르기를 많이 씀 → 창 안에서 반을 누르면 그 반 아이 이름이 바로 나옴 (지금 수업 반 · 내 반이 먼저 열림) */
-  groups(){ const T=HyBoss.teams(), K=HyBoss.kids(), dup={}; try{ HyBoss.dupNoClass().forEach(k=>{ dup[k]=1; }); }catch(e){}
-    const gOf=k=>T[K[k].t] ? K[k].t : "_", G={}; Object.keys(K).forEach(k=>{ if(dup[k]) return; (G[gOf(k)]=G[gOf(k)]||[]).push(k); });
-    Object.keys(G).forEach(t=>G[t].sort((a,b)=>HyBoss.plainN(K[a].n).localeCompare(HyBoss.plainN(K[b].n)))); return G; },
-  pickHtml(){ const T=HyBoss.teams(), K=HyBoss.kids(), G=this.groups(), ks=Object.keys(T).filter(t=>G[t]).concat(G._ ? ["_"] : []), pt=Kid.padT(), me=this.pick;
-    let sk=null; try{ sk=Kid.shared() ? Kid.get() : null; }catch(e){}   /* (v672) 공용 패드: 방금(20분 안) 고른 아이의 반을 먼저 펼침 · 이름은 미리 고르지 않음 (v383) */
-    if(!this.cls || !G[this.cls]) this.cls = (me && G[me.t] && G[me.t].indexOf(me.id)>=0) ? me.t : (sk && G[sk.t] && G[sk.t].indexOf(sk.id)>=0) ? sk.t : (sk && G._ && G._.indexOf(sk.id)>=0) ? "_" : (pt && G[pt]) ? pt : ks[0];
-    const nm=t=>t==="_" ? "반 없음" : ((T[t].e||"")+" "+T[t].n).trim();
-    return '<div class="rjCls">'+ks.map(t=>'<button class="rjC'+(t===this.cls?' on':'')+(t===pt?' now':'')+'" data-rjc="'+Raid.esc(t)+'">'+Raid.esc(nm(t))+(t===pt?' <small>수업 중</small>':'')+'</button>').join('')+'</div>'
-      +'<div class="rjKids">'+(G[this.cls]||[]).map(k=>'<button class="rjN'+(me && me.id===k?' on':'')+'" data-rjn="'+Raid.esc(k)+'">'+Raid.esc(HyBoss.plainN(K[k].n))+'</button>').join('')+'</div>'; },
-  drawPick(){ const d=$("rjPick"); if(d) d.innerHTML=this.pickHtml(); },
-  /* (v382) 숫자판 — 4자리를 다 누르면 이름이 있을 때 바로 들어가기 */
-  key(k){ const ri=$("rdRoomIn"); if(!ri) return; let v=String(ri.value||"").replace(/\D/g,"");
-    if(k==="⌫") v=v.slice(0,-1); else if(k==="✓"){ const g=document.querySelector("[data-rj=go]"); if(g) g.click(); return; } else if(v.length<4) v+=k;
-    ri.value=v; try{ SFX.click(); }catch(e){}
-    if(v.length===4){ const ni=$("rdNameIn"), named = ni ? !!String(ni.value||"").trim() : !!this.pick; if(named){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 120); } } },
-  close(){ const d=$("rdJoin"); if(d) d.remove(); },
-  /* (v322) 마지막으로 들어간 방 (3시간) — 새로고침·튕김 뒤 「↩ 다시 들어가기」 */
-  LK:"hyeng_raid_last",
-  saveLast(r){ try{ if(r) localStorage.setItem(this.LK, JSON.stringify({r:String(r), at:Date.now()})); else localStorage.removeItem(this.LK); }catch(e){} },
-  last(){ try{ const v=JSON.parse(localStorage.getItem(this.LK)); return v && /^\d{4}$/.test(v.r) && Date.now()-(v.at||0)<3*3600e3 ? v : null; }catch(e){ return null; } }
-};
+/* 아이 입장 창 — (v753 P1-B2) 창 그리기 · 숫자판 · 반·이름 고르기 · 누르기는 첫 화면(index.html 의 RaidJoin 대역 — 받기 전에도 창이 바로 뜸 · 로그인한 아이는 큰 단추 하나)
+   여기는 들어가기(방 찾기 · 같은 이름 막기 · Raid/Battle/BoardPad.join)와 보드게임 방 만들기만 — 받으면 대역을 옮겨 담아 진짜가 됨(고른 이름 · 상태 · 게스트 잠금 감싼 open 그대로) */
+var RaidJoin = Object.assign({}, RaidJoin, {
+  /* 방 번호 r 로 들어가기 — 예전 칸(이름 칸 rdNameIn · 고른 이름 pick)이나 로그인한 아이(pick = 나 · 큰 단추 · 열린 방 목록) */
+  go(r){ r=String(r||"").trim(); const ni=$("rdNameIn"), n=ni ? (ni.value||"").trim() : "", msg=$("rdJoinMsg")||{};
+    if(!/^\d{4}$/.test(r)){ msg.textContent="방 번호 4자리를 넣어요"; return; }
+    if(!ni && !RaidJoin.pick){ msg.textContent="내 이름을 골라요"; return; } if(ni && !n){ msg.textContent="이름을 넣어요"; return; }
+    const who = ni ? n : RaidJoin.pick; if(RaidJoin._busy) return; RaidJoin._busy=1; msg.textContent="방 찾는 중…";
+    /* (v305) 방이 정말 있는지 보고 들어감 · 레이드와 배틀 번호가 같으면 더 최근에 만든 쪽 */
+    FB.ready().then(m=>{ if(m!=="fb" && !window.HY_FB_LOCAL) return [null,null,"off"]; return Promise.all([FB.get("/battle/"+r+"/cfg"), FB.get("/raids/"+r+"/cfg"), FB.get("/raids/"+r+"/st")]); }).then(([bc, rc, rs])=>{ RaidJoin._busy=0;
+      if(rs==="off"){ msg.textContent="📡 인터넷(학원 서버)에 연결이 안 돼요 — 와이파이를 확인해요"; return; }
+      const rm = rc ? (rc.made || (rs && rs.made) || 0) : -1, bm = bc ? (+bc.made||0) : -1;   // (v322) made|0 은 32비트로 잘려 엉뚱한 수가 됨 (밀리초 시각)
+      if(rm<0 && bm<0){ msg.textContent="방 번호를 다시 확인해요 (선생님 화면의 4자리)"; return; }
+      const bt = bm>rm, made = bt ? bm : rm;
+      if(made>0 && Date.now()-made>3*3600e3){ msg.textContent="끝난 방이에요 · 선생님 화면의 새 번호를 넣어요"; if((RaidJoin.last()||{}).r===r) RaidJoin.saveLast(null); return; }   // (v322) 3시간 지난 방
+      const nm = typeof who==="object" ? String(who.n||"") : String(who).slice(0,10), myId = typeof who==="object" ? who.id : Raid.idOf(nm), dv=Raid.dev();
+      /* (v322) 같은 이름이 다른 기기에서 30초 안에 접속 중이면 막음 (두 기기가 한 아이 점수를 번갈아 덮어쓰던 것) · 내 기기 새로고침은 그대로 */
+      RaidJoin._busy=1; return FB.get((bt?"/battle/":"/raids/")+r+"/p").then(P=>{ RaidJoin._busy=0; P=P||{};
+        const dup=Object.keys(P).some(k=>{ const p=P[k]||{}; if(!(k===myId || (typeof who!=="object" && p.n===nm))) return false; if(p.dv ? p.dv===dv : k===myId) return false; return Math.abs(Date.now()-(p.at||0))<30000; });
+        if(dup){ msg.textContent="이미 들어온 이름이에요 · 내 이름이 맞는지 확인해요"; return; }
+        RaidJoin.close(); RaidJoin.saveLast(r); if(typeof who!=="object") try{ localStorage.setItem("hyeng_raid_name", nm); }catch(e){}   // (v382) 이름 기억
+        if(bt){ const pk = typeof who==="object" ? who : {id:myId, n:who, t:""}; if(bc && bc.k==="board") BoardPad.join(r, pk); else Battle.join(r, pk); }   // (v433) 📺 파티 보드 수업판   // (v304) 교실 배틀 방이면 배틀로
+        else Raid.join(r, who); }); }).catch(()=>{ RaidJoin._busy=0; msg.textContent="다시 눌러 주세요"; }); },
+  bdHost(){ const ni=$("rdNameIn"), n=ni ? (ni.value||"").trim() : ""; const who = ni ? (n ? {id:Raid.idOf(n), n} : null) : RaidJoin.pick; if(!who){ $("rdJoinMsg").textContent="① 내 이름을 먼저 골라요"; return; } try{ SFX.select(); }catch(er){} BoardKid.host(who); },
+  bdPad(){ try{ SFX.select(); }catch(er){} BoardKid.pad(); }
+});
 /* (v753) 0-2d: 게스트 잠금(acct.js AcctLock.wrap)은 켤 때 대역 RaidJoin.open 을 감쌈 → 진짜 RaidJoin 이 들어오면(js/class.js) 진짜를 다시 감쌈
    (자동 시험 미리 넣기처럼 acct.js 보다 먼저 돌면 AcctLock 이 아직 없어 그냥 지나감 · _acLk 표시로 두 번 안 감쌈) */
 try{ if(window.AcctLock) AcctLock.wrap(); }catch(e){}
@@ -1032,34 +1019,6 @@ var LiveRoom = {
     const c=L && L.cmd; if(!c || !c.at || c.at<=(host._cmdAt||0)) return null; host._cmdAt=c.at; FB.update(this.P(room), {cmd:null}); return c.c; },
   list(){ const L=(HyBoss.R||{}).live||{}; return Object.keys(L).filter(r=>/^\d{4}$/.test(r) && L[r] && Date.now()-(L[r].at||0)<3*3600e3).map(r=>Object.assign({r}, L[r])).sort((a,b)=>(b.at||0)-(a.at||0)); }
 };
-addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest) return; const pk=t.closest("[data-rjk]"); if(pk){ RaidJoin.key(pk.dataset.rjk); return; }
-  const pc=t.closest("[data-rjc]"); if(pc){ RaidJoin.cls=pc.dataset.rjc; RaidJoin.drawPick(); try{ SFX.click(); }catch(er){} return; }   // (v383) 반 누르면 그 반 이름
-  const pn=t.closest("[data-rjn]"); if(pn){ const id=pn.dataset.rjn, K=HyBoss.kids(); if(!K[id]) return; const v={id, n:HyBoss.plainN(K[id].n), t:K[id].t||"all", pk:Date.now()}; Kid.set(v); RaidJoin.pick=v; RaidJoin.drawPick(); try{ SFX.select(); }catch(er){}
-    const ri=$("rdRoomIn"); if(ri && /^\d{4}$/.test(ri.value||"")){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 150); } return; } const j=t.closest("[data-rj]"); if(!j) return;
-  if(j.dataset.rj==="x"){ RaidJoin.close(); return; }
-  if(j.dataset.rj==="bdhost"){ const ni=$("rdNameIn"), n=ni ? (ni.value||"").trim() : ""; const who = ni ? (n ? {id:Raid.idOf(n), n} : null) : RaidJoin.pick; if(!who){ $("rdJoinMsg").textContent="① 내 이름을 먼저 골라요"; return; } try{ SFX.select(); }catch(er){} BoardKid.host(who); return; }
-  if(j.dataset.rj==="bdpad"){ try{ SFX.select(); }catch(er){} BoardKid.pad(); return; }
-  if(j.dataset.rj==="back"){ const v=RaidJoin.last(), ri=$("rdRoomIn"); if(v && ri){ ri.value=v.r; const g=document.querySelector("[data-rj=go]"); if(g) g.click(); } return; }
-  if(j.dataset.rj==="who"){ KidPick.open(v=>{ RaidJoin.pick=v; const b=$("rdWho"); if(b){ b.innerHTML='👤 '+Raid.esc(v.n)+' <small>(바꾸기)</small>'; b.classList.add("on"); } }); return; }
-  const r=($("rdRoomIn").value||"").trim(), ni=$("rdNameIn"), n=ni ? (ni.value||"").trim() : "";
-  if(!/^\d{4}$/.test(r)){ $("rdJoinMsg").textContent="방 번호 4자리를 넣어요"; return; }
-  if(!ni && !RaidJoin.pick){ $("rdJoinMsg").textContent="내 이름을 골라요"; return; } if(ni && !n){ $("rdJoinMsg").textContent="이름을 넣어요"; return; }
-  const who = ni ? n : RaidJoin.pick, msg=$("rdJoinMsg"); if(RaidJoin._busy) return; RaidJoin._busy=1; msg.textContent="방 찾는 중…";
-  /* (v305) 방이 정말 있는지 보고 들어감 · 레이드와 배틀 번호가 같으면 더 최근에 만든 쪽 */
-  FB.ready().then(m=>{ if(m!=="fb" && !window.HY_FB_LOCAL) return [null,null,"off"]; return Promise.all([FB.get("/battle/"+r+"/cfg"), FB.get("/raids/"+r+"/cfg"), FB.get("/raids/"+r+"/st")]); }).then(([bc, rc, rs])=>{ RaidJoin._busy=0;
-    if(rs==="off"){ msg.textContent="📡 인터넷(학원 서버)에 연결이 안 돼요 — 와이파이를 확인해요"; return; }
-    const rm = rc ? (rc.made || (rs && rs.made) || 0) : -1, bm = bc ? (+bc.made||0) : -1;   // (v322) made|0 은 32비트로 잘려 엉뚱한 수가 됨 (밀리초 시각)
-    if(rm<0 && bm<0){ msg.textContent="방 번호를 다시 확인해요 (선생님 화면의 4자리)"; return; }
-    const bt = bm>rm, made = bt ? bm : rm;
-    if(made>0 && Date.now()-made>3*3600e3){ msg.textContent="끝난 방이에요 · 선생님 화면의 새 번호를 넣어요"; if((RaidJoin.last()||{}).r===r) RaidJoin.saveLast(null); return; }   // (v322) 3시간 지난 방
-    const nm = typeof who==="object" ? String(who.n||"") : String(who).slice(0,10), myId = typeof who==="object" ? who.id : Raid.idOf(nm), dv=Raid.dev();
-    /* (v322) 같은 이름이 다른 기기에서 30초 안에 접속 중이면 막음 (두 기기가 한 아이 점수를 번갈아 덮어쓰던 것) · 내 기기 새로고침은 그대로 */
-    RaidJoin._busy=1; return FB.get((bt?"/battle/":"/raids/")+r+"/p").then(P=>{ RaidJoin._busy=0; P=P||{};
-      const dup=Object.keys(P).some(k=>{ const p=P[k]||{}; if(!(k===myId || (typeof who!=="object" && p.n===nm))) return false; if(p.dv ? p.dv===dv : k===myId) return false; return Math.abs(Date.now()-(p.at||0))<30000; });
-      if(dup){ msg.textContent="이미 들어온 이름이에요 · 내 이름이 맞는지 확인해요"; return; }
-      RaidJoin.close(); RaidJoin.saveLast(r); if(typeof who!=="object") try{ localStorage.setItem("hyeng_raid_name", nm); }catch(e){}   // (v382) 이름 기억
-      if(bt){ const pk = typeof who==="object" ? who : {id:myId, n:who, t:""}; if(bc && bc.k==="board") BoardPad.join(r, pk); else Battle.join(r, pk); }   // (v433) 📺 파티 보드 수업판   // (v304) 교실 배틀 방이면 배틀로
-      else Raid.join(r, who); }); }).catch(()=>{ RaidJoin._busy=0; msg.textContent="다시 눌러 주세요"; }); });
 /* (v305) 비어 있는 방 번호 (레이드·배틀 둘 다 3시간 안에 안 쓴 번호) */
 function freeRoom(){ const old=x=>!x || !(x.made>0) || Date.now()-x.made>3*3600e3;
   const one=n=>{ const r=String(1000+Math.floor(Math.random()*9000));

@@ -15,10 +15,10 @@
   #stGram .grQ.wr > .grKb{grid-column:2;grid-row:2/4;margin:0;gap:4px}
   #stGram .grQ.wr > .grChk{grid-column:2;grid-row:4;margin-top:6px;min-height:44px}
   #stGram .grQ.wr .kdK{height:36px}
-  #scStudy .stWrap:has(.grQ.wr){width:min(900px,100%);padding-bottom:8px}
-  #stGram:has(.grQ.wr){padding-bottom:4px}
-  #stGram:has(.grQ.wr) .grHead{margin:2px 0 4px}
-  #stGram:has(.grQ.wr) .grHead small{width:auto}
+  #scStudy .stWrap.grWr{width:min(900px,100%);padding-bottom:8px}   /* (v753 P1-A) has 선택자 → .grWr (gramui.js draw 가 .grQ.wr 이 있으면 붙임 · 옛 사파리 15) */
+  #stGram.grWr{padding-bottom:4px}
+  #stGram.grWr .grHead{margin:2px 0 4px}
+  #stGram.grWr .grHead small{width:auto}
 }
 .grMis{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,236,200,.14);border:1.5px dashed rgba(255,211,122,.6);text-align:left}
 .grMis p{margin:4px 0 0;font-size:14px;line-height:1.35}

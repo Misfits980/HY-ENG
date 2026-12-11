@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=bc842156" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=24af7531" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -653,7 +653,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v752";
-const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"4a43e32f5e826627","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"f15f6a0963743859","js/class.js":"c21454cdeec52fcd","js/gramui.js":"9f8af1de449fa948","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -8933,6 +8933,7 @@ const StudyUI = {
     const bc=$("stBossCard"); if(bc && !bc.hidden && bc.innerHTML){ const bub=bc.querySelector(".cpBub"), hot=bub && /gift|hot/.test(bub.className), dead=bc.classList.contains("dead"); ch.push({k:"boss", t:'👹 보스'+(dead?' ✓':''), b: hot ? (bub.classList.contains("gift")?'🎁':((bub.textContent||'').replace(/\D/g,'')||'!')) : '', dim:dead && !hot}); }
     /* (v653) 숙제 카드(위 칸은 숨겨져 있음)를 위쪽 단추로 — 📌 단어 숙제 · 📒 문법 숙제 */
     if(T) T.querySelectorAll(".hwCard").forEach(hc=>{ const gw=hc.classList.contains("gw"), done=hc.classList.contains("done"), n=(((hc.querySelector(".hwBar span")||{}).textContent||"").match(/\d+ \/ \d+/)||[""])[0].replace(/ /g,"");
+      if(hc.classList.contains("ww")){ ch.push({k:"ww", t:(hc.dataset.kw?'📌 복습 ':'📌 단어 숙제 ')+(done?'✓ ':'')+n, cl:'ww'+(done?' ok':''), hot:!done, pin:1, s:hc.dataset.s||"", hid:hc.dataset.wid||""}); return; }   /* (v753 P1-F) 📌 단어 숙제 — 다 하면 초록 ✓ */
       ch.push({k:gw?"gw":"hw", t:(gw?'📒 문법 숙제 ':'📌 숙제 ')+(done?'끝 ✓':n), dim:done, hot:!done}); });
     const g=document.querySelector("#stHead [data-gnote]"); if(g) ch.push({k:"gram", t:(g.textContent||'').trim()});
     const sy=document.querySelector("#stHead .stSty"); if(sy) ch.push({k:"sty", t:(sy.textContent||'').trim(), b:'NEW', hot:1});   /* (v698) ② 🧭 이야기 */
@@ -8940,8 +8941,8 @@ const StudyUI = {
     if(T && T.querySelector(".stWeek")) ch.push({k:"week", t:'📝 주간 시험', b:'!', hot:1});
     const ck=T && T.querySelector(".stChkRow"); if(ck){ const w=ck.classList.contains("wait"), n=w ? (((ck.textContent||'').match(/(\d+)개/)||[])[1]||'') : ck.querySelectorAll(".stChkB").length; ch.push({k:"chk", t: w ? '⏳ 내일 확인 '+n : '✅ 확인', b: w ? '' : String(n), dim:w, hot:!w}); }
     /* (v699) 폰 폭(390)에서 칩 줄이 넘치면 맨 뒤 「🧭 이야기 NEW」·「🤝 짝」이 화면 밖에 숨던 것 → 할 것(hot)·빨간 표(b) 칩을 앞으로 (같은 무리 안은 원래 순서) · 더 있으면 오른쪽 끝을 흐리게 */
-    const rk=c=>c.hot ? 0 : (c.k==='pq' || (c.b && !c.dim)) ? 1 : 2;   /* 🤝 짝 칩(이번 주 내내)도 앞쪽 */ ch.forEach((c,i)=>c.i=i); ch.sort((a,b)=>rk(a)-rk(b) || a.i-b.i);
-    C.innerHTML=ch.map(c=>'<button class="sbChip'+(c.dim?' dim':'')+(c.hot?' hot':'')+'" data-sbk="'+c.k+'">'+E(c.t)+(c.b?'<em>'+E(c.b)+'</em>':'')+'</button>').join('');
+    const rk=c=>(c.hot || c.pin) ? 0 : (c.k==='pq' || (c.b && !c.dim)) ? 1 : 2;   /* 🤝 짝 칩(이번 주 내내)도 앞쪽 */ ch.forEach((c,i)=>c.i=i); ch.sort((a,b)=>rk(a)-rk(b) || a.i-b.i);
+    C.innerHTML=ch.map(c=>'<button class="sbChip'+(c.dim?' dim':'')+(c.hot?' hot':'')+(c.cl?' '+c.cl:'')+'" data-sbk="'+c.k+'"'+(c.hid?' data-hid="'+E(c.hid)+'"':'')+'>'+E(c.t)+(c.b?'<em>'+E(c.b)+'</em>':'')+'</button>').join('');
     const more=()=>{ const c=$("sbChips"); if(c) c.classList.toggle("more", c.scrollWidth>c.clientWidth+4 && c.scrollLeft+c.clientWidth<c.scrollWidth-4); }; more();
     if(!C._mv){ C._mv=1; C.addEventListener("scroll", more, {passive:true}); } if(!this._mvR){ this._mvR=1; addEventListener("resize", more); }
     /* (v700) ▶ 다음 할 것 — 사용자: QA 제안 ① 「칩이 너무 많아 뭘 먼저 할지 모름」 → 이어 하기가 없으면 오늘 순서대로 한 가지만 큰 띠로 (칩은 그대로 · 작게) */
@@ -8951,6 +8952,7 @@ const StudyUI = {
         nx.innerHTML='<i>'+pk.i+'</i><span><b>'+E(pk.t)+'</b>'+(pk.s?'<small>'+E(pk.s)+'</small>':'')+'</span>'; } } }catch(e){} },
   /* 오늘 순서: 숙제 → 🔁 복습 → 📝 주간 시험 → ✅ 확인 → 📍 다음 Stage → 🧭 이야기 → 🤝 짝 보상 → 끝 */
   nextStep(ch){ const f=k=>ch.find(c=>c.k===k);
+    const ww=ch.find(c=>c.k==="ww" && c.hot); if(ww) return {k:"ww", i:"📌", t:"다음: "+(/^📌 복습/.test(ww.t)?"복습 숙제":"단어 숙제"), s:ww.s||""};   /* (v753 P1-F) */
     const hw=ch.find(c=>(c.k==="hw"||c.k==="gw") && c.hot); if(hw) return {k:hw.k, i:"📌", t:"다음: "+(hw.k==="gw"?"문법 숙제":"숙제"), s:String(hw.t).replace(/^(📌|📒)\s*/,"")};
     const rv=f("rv"); if(rv && rv.b && !rv.dim) return {k:"rv", i:"🔁", t:"다음: 오늘 복습", s:(/^\d+$/.test(rv.b)?rv.b+"단어 · ":"")+"배운 단어부터 한 번 더"};
     if(f("week")) return {k:"week", i:"📝", t:"다음: 주간 시험", s:"이번 주 단어 확인"};
@@ -8964,12 +8966,13 @@ const StudyUI = {
     return {k:"", i:"🎉", t:"오늘 할 것 다 했어요", s:"더 하고 싶으면 아래에서 골라요", done:1}; },
   barClick(e){ const nx=e.target.closest("[data-sbnext]"); if(nx){ e.stopPropagation(); const k=nx.dataset.sbnext; try{ SFX.click(); }catch(er){}   /* (v700) ▶ 다음 할 것 */
       if(k==="stage"){ const d=document.querySelector("#stMap .stDot.now, #stMap .stDot.nowL"); if(d){ try{ const sc=$("scStudy"), bar=sc.querySelector(".stBar"), bb=bar ? bar.getBoundingClientRect().bottom : 0, r=d.getBoundingClientRect(); sc.scrollBy({top:(r.top+r.height/2)-(bb+(innerHeight-bb)/2), behavior:"smooth"}); }catch(er){} setTimeout(()=>d.click(), 260); } return; }
-      if(k){ const c=document.querySelector('#sbChips [data-sbk="'+k+'"]'); if(c) c.click(); return; }
+      if(k){ const c=(k==="ww" && document.querySelector('#sbChips .hot[data-sbk="ww"]')) || document.querySelector('#sbChips [data-sbk="'+k+'"]'); if(c) c.click(); return; }   /* (P1 고침) 📌 단어 숙제 · 🔁 복습이 같이 있으면 안 끝낸 칩 */
       const d=document.querySelector("#stMap .stWN, #stMap .stNode"); if(d) try{ d.scrollIntoView({block:"center", behavior:"smooth"}); }catch(er){} return; }
     const t=e.target.closest("[data-sb],[data-sbk]"); if(!t) return; e.stopPropagation(); const P=$("stPath"), M=$("stMap"), T=M && M.querySelector(":scope > .stTop");
     if(t.dataset.sb==="close"){ const x=$("stClose"); if(x) x.click(); return; }
     if(t.dataset.sb==="book"){ const o=!P.classList.contains("sbOpen"); P.classList.toggle("sbOpen", o); t.setAttribute("aria-expanded", o); try{ SFX.click(); }catch(er){} return; }
     const k=t.dataset.sbk, q=sel=>document.querySelector(sel);
+    if(k==="ww"){ const id=t.dataset.hid||"", hc=id && T ? [...T.querySelectorAll(".hwCard.ww")].find(x=>x.dataset.wid===id) : null, b=id ? (hc && hc.querySelector("[data-hww]")) : (T && T.querySelector(".hwCard.ww:not(.done) [data-hww]")); if(b) b.click(); return; }   /* (v753 P1-F) 📌 단어 숙제 · (P1 고침) 칩 = 그 숙제(📌 복습 칩이 반 숙제를 열던 것 · 끝낸 초록 칩은 안 엶) */
     const tgt = k==="sty" ? q("#stHead .stSty") : k==="pq" ? q("#stHead .stPq") : k==="rv" ? T && T.querySelector(".cpRv .cpChest") : k==="dm" ? $("dmStrip") : k==="boss" ? (q("#stBossCard .cpBub[data-bossclaim], #stBossCard .cpBub[data-kidpick]") || q("#stBossCard .cpBossB")) : k==="gw" ? T && T.querySelector(".hwCard.gw:not(.done) [data-hwg]") : k==="hw" ? T && T.querySelector(".hwCard:not(.gw) [data-hw]") : k==="gram" ? q("#stHead [data-gnote]") : k==="week" ? T && T.querySelector(".stWeek") : k==="chk" ? T && (T.querySelector(".stChkB") || T.querySelector(".stChkRow")) : null;
     if(tgt) tgt.click(); },
   /* (v521) 사용자: G5-6 도 G3-4 처럼 뒤에 한 배경이 고정 — 대신 화면 가운데 있는 구역에 따라 배경이 스르르 바뀜 (숲 → 얼음 → 화산 → 늪 → 하늘 → 성) */
@@ -9063,6 +9066,16 @@ const StudyUI = {
   /* (v234) 틀린 단어만 다시 — 끝난 Stage에서 바로 (별·보석·기록 없음) */
   retry(){ const ws=(this._lastMiss||[]); const qs=Study.quick(ws); if(!qs) return;
     this.qs=qs; this.rv=false; this.wk=false; this.test=false; this.oly=false; this.retryMode=true; this.rdMode=false; this.tier=0; this.ex=null; this.begin(); },
+  /* (v753 P1-F) 📌 단어 숙제 — 틀린 단어만 다시와 같은 길 (단어마다 2문제 · 별·보석·기록 없음) · 끝나면 두 문제 다 맞힌 단어가 숙제 진행 (hwEnd) */
+  hwW(c, ws){ const qs=Study.quick(ws); if(!qs) return; qs.forEach(q=>{ q.hw=c.id; }); this.hwKw=!!c.kid; if(!this.les) this.les={n:0, ws:ws.slice()};
+    this.qs=qs; this.rv=false; this.wk=false; this.test=false; this.oly=false; this.retryMode=true; this.rdMode=false; this.tier=0; this.ex=null; this.duel=null; this.begin(); },
+  hwEnd(){ const id=this.qs[0].hw, c=(HyHW.L||[]).find(x=>x.id===id); try{ HyHW.wOk(id, Object.keys(this.okW||{})); HyHW.reportW(); }catch(e){}
+    const P=c && HyHW.isW(c) ? HyHW.progW(c) : [0,0], f=P[0], t=P[1], left=Math.max(0, t-f), done=t>0 && f>=t; this.view("stDone");
+    const wn=c && c.kid ? '복습' : '단어 숙제'; $("stDoneIn").innerHTML='<div class="stBigT">'+(done?'🎉 '+wn+' 끝!':'📌 '+wn+' '+f+' / '+t)+'</div><p>'+(done?'단어 '+t+'개를 모두 두 번 맞혔어요':'두 번 다 맞힌 단어 '+f+'개 · 남은 단어 '+left+'개')+'</p>'
+      +'<div class="stStat"><div><b>'+f+' / '+t+'</b><small>끝낸 단어</small></div><div><b>'+this.total+'</b><small>문제</small></div><div><b>'+this.secs()+'초</b><small>걸린 시간</small></div></div>'
+      +(left ? '<button class="stRetry" data-hwwr="'+this.esc(id)+'">🔁 남은 단어 하기 ('+left+'단어)</button>' : '')
+      +'<button class="stGo" id="stBack">스테이지로 돌아가기</button>';
+    if(done) try{ confetti(); }catch(e){} },
   /* (v442) 📖 짧은 글 — ★3·💜 를 끝낸 뒤 (별·기록·이어 하기 없음 · 처음 읽은 글은 💎1) */
   readStory(rd, x){ if(!rd) return; this.rd=rd; this._rdx=x||this._rdx; this._think=""; const qs=Study.readQs(rd);
     this.qs=qs; this.rv=false; this.wk=false; this.test=false; this.oly=false; this.retryMode=true; this.rdMode=true; this.tier=0; this.ex=null; this.begin(); },
@@ -9135,7 +9148,7 @@ const StudyUI = {
     this.qs=qs; this.rv=true; this.wk=false; this.test=false; this.oly=false; this.retryMode=false; this.rdMode=false; this.tier=0; this.ex=null; this.les={n:0, ws:[]}; this.set=this.set||"basic"; this.begin(); },
   graded(){ return this.qs.filter(q=>q.t!=="intro" && !q.again).length; },
   bar(){ $("stBar").style.width=Math.min(100, Math.round(this.done/Math.max(1,this.total)*100))+"%";   // (v289) QA: 다시 나온 문제까지 세면 100% 를 넘었다
-    const rl=$("stRnd"); if(rl){ const R=this.rounds(); rl.textContent = (this.tier===3 && this.dl===3) ? "💜3 "+"❤️".repeat(Math.max(0,3-(this.wrong|0)))+"🤍".repeat(Math.min(3,this.wrong|0))   /* (v325) */
+    const rl=$("stRnd"); if(rl){ const R=this.rounds(); rl.textContent = (this.qs[0] && this.qs[0].hw) ? (this.hwKw ? "📌 복습 " : "📌 단어 숙제 ")+Math.min(this.total, this.done+1)+"/"+this.total : (this.tier===3 && this.dl===3) ? "💜3 "+"❤️".repeat(Math.max(0,3-(this.wrong|0)))+"🤍".repeat(Math.min(3,this.wrong|0))   /* (v325) */
       : (R>1 && !this.test && !this.oly && !this.chk && !this.rv) ? "라운드 "+Math.min(R, Math.floor(this.done/this.RND)+1)+"/"+R : ""; }
     const c=$("stCombo"); if(c){ c.textContent = this.combo>=2 ? "🔥 "+this.combo : ""; c.className="stCombo"+(this.combo>=5?" hot":""); } },
   esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); },
@@ -9167,6 +9180,7 @@ const StudyUI = {
     let q=this.qs[this.i]; if(!q){ this.finish(true); return; }
     try{ if(GNote.gate(this, q)){ q=this.qs[this.i]; this.total=Math.max(1, this.qs.filter(x=>x.t!=="intro").length); } }catch(e){ console.error(e); }   // (v555) ① 처음 만나는 문법은 카드 먼저
     try{ this.cardT(q); }catch(e){}   // (v600) 단어·뜻·문장 카드를 얼마나 보고 넘기는지 (시트 「단어 카드 · 끝까지 본 카드 · 카드 평균(초)」)
+    try{ if(window.HYNOW) HYNOW.qOn(this, q); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 새 문제 시작 시각 · 🆘 풀림 (now.js)
     if(q.t==="listen" && !Voice.canListen()){ let k=false; try{ k=Study.bookOf(this.set)==="k"; }catch(e){} q.t = k ? "k2e" : "e2k"; }   // 소리가 안 나는 기기 — 듣기 문제는 글자로 · (v715) 유치부는 한글 뜻 → 영어 (영어 문장·뜻 고르기보다 쉬움)
     this.saveCur();
     this.bar(); this.sel=null; this.locked=false;
@@ -9667,6 +9681,7 @@ const StudyUI = {
       else if(out){ out.textContent = st==="no" ? "「"+String(heard).slice(0,24)+"」처럼 들렸어요 · 🔊 듣고 한 번 더" : st==="none" ? "소리가 안 들렸어요 · 한 번 더 눌러요" : "지금은 말하기를 쓸 수 없어요"; out.className="stMicR no"; } }); },
   rvNote(en, ok){ let r=null; try{ r=Study.ret(en, ok); }catch(e){} if(!r) return; this.rvN=(this.rvN|0)+1; if(ok) this.rvOk=(this.rvOk|0)+1; else (this.rvMiss=this.rvMiss||[]).push(en); },   /* (v650) ① 며칠 뒤 첫 번 */
   try2(q, conf){ q.t2=1; this.combo=0; SFX.tone(240,.14,"square",.035); this.wrong++; this._rm=(this._rm|0)+1; this._fw=(this._fw|0)+1;   /* 선생님 기록·틀린 수는 지금처럼 (처음 틀린 것도 틀림) */
+    try{ if(window.HYNOW) HYNOW.ans(this, false, 1); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 처음 틀림(한 번 더)도 최근 10문제에 ✕ (🆘 은 또 틀릴 때)
     if(!q.rd) try{ Rank.record(q.w.en, false, conf, true); }catch(e){}
     try{ const gk=GNote.keyOf(q); if(gk) GNote.stat(gk, false); }catch(e){}
     const nf=(q.step!=null || q.fam || q.wu); if(!q.up && !q.rd) ((nf ? null : q.ws)||[q.w]).forEach(o=>{ this.rvNote(o.en, false); try{ Study.mark(o.en, false); }catch(e){} this.missed[o.en]=1; delete this.okW[o.en]; });
@@ -9689,6 +9704,7 @@ const StudyUI = {
       if(left<=0){ this.tStop(); q.tout=1; this.sel=-1; try{ Rank.record(q.w.en, false, null, true); }catch(e){} this.result(false); } }, 100); },
   result(ok, isMatch){
     this.tStop();
+    try{ if(window.HYNOW) HYNOW.ans(this, ok); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 최근 10문제 ✓✕ · 다시 문제에서 또 틀림 = 🆘 (now.js)
     const q=this.qs[this.i]; this.locked=true; if(this.ex && q.t!=="intro" && q._r==null){ q._r=ok?1:0; try{ HyExam.prog(this); }catch(e){} }   // (v328) 📝 시험 — 처음 답만
     const nf=(q.step!=null || q.fam || q.wu); if(!q.cmp) this.see(q.w.en); if(q.ws && !nf) q.ws.forEach(o=>this.see(o.en));
     try{ const gk=GNote.keyOf(q); if(gk){ if(!q.retry && !q.again && !q.t2 && !this.test && !this.oly) GNote.stat(gk, ok); if(!ok && !this.test && !this.oly && !this.ex) GNote.again(this, q); } }catch(e){}   // (v555) 문법 노트 기록 · ③ 두 번 틀리면 카드 다시
@@ -10013,6 +10029,7 @@ const StudyUI = {
         +(nx?'<button class="stGo same" data-read="1">📖 다음 짧은 글 <small>'+this.esc(nx.st.t[0])+'</small></button>':'')
         +'<button class="stGo" id="stBack">스테이지로 돌아가기</button>';
       try{ confetti(); }catch(e){} return; }
+    if(this.retryMode && this.qs[0] && this.qs[0].hw){ this.hwEnd(); return; }   // (v753 P1-F) 📌 단어 숙제 끝
     if(this.retryMode){ const acc=Math.round(this.first/Math.max(1,this.total)*100), still=Object.keys(this.missed);   // (v234) 틀린 단어만 다시 — 별·보석·기록 없음
       this._lastMiss=(this._lastMiss||[]).filter(w=>this.missed[w.en]);
       this.view("stDone");
@@ -10323,7 +10340,39 @@ const GramCard = {
       +'<div class="grEx">'+c.ex.map(e=>'<button class="grExR" data-say="'+this.E(this.plain(e[2]).replace(/^→\s*/, ""))+'"><i>'+e[0]+'</i><span>'+(e[1]?'<s>'+this.hl(e[1])+'</s><u>'+(/^→/.test(e[2])?'':'→')+'</u>':'')+'<b>'+this.hl(e[2])+'</b><small>'+this.E(e[3])+'</small></span><em>🔊</em></button>').join('')+'</div></div>'; },
 };
 /* (v753) 📦 문법 화면(GramUI)은 js/gramui.js — 처음 열 때 받음(tools/split753.py 대역) · 카드 그리기는 첫 화면 GramCard */
-var GramUI = HYMOD.stub("gramui", "GramUI", {mode:null, key(){}, ruleCard:(c, big, disc)=>GramCard.ruleCard(c, big, disc), shuf:a=>GramCard.shuf(a)}, ["click", "start", "note"]);
+/* (v753 P1-B2) 📦 화면 안에서 받기 — HYMOD.need 와 같지만 작은 표시(「📦 준비 중」) · 「못 받았어요」 카드 없이 약속만 (부른 화면이 칩 · 단추 안 막대 · 「🔄 다시」로 보여 줌)
+   새 버전(지문 다름) · 돌다가 오류는 다시 받아도 안 되니 카드(🔄 다시 켜기) · 못 받음은 오류 기록(GUARD)만 남김 */
+function hyModIn(k){ if(HYMOD.done[k]) return Promise.resolve(true);
+  return HYMOD.need(k, {quiet:1}).catch(e=>{ if(e && (e.stale || e.run)) HYMOD.card(k, e);
+    else try{ window.GUARD && GUARD.report && GUARD.report("mod", "못 받음 "+k+" · "+String(e && e.message || e).slice(0, 160), {f:String(e && e.f || "")}); }catch(x){}
+    throw e; }); }
+/* (v753 P1-B2) 📒 문법 처음 열 때 (시안 P0a-m1 3차) — 글만 있는 「📦 준비 중」 대신 문법 화면 틀(위 띠 · 제목 · 문제 카드 자리 · 아래 단추)을 바로 그림
+   글자 자리는 흐린 막대 · 위에 작은 「불러오는 중」 칩 · 못 받으면 같은 칩이 「📡 못 받았어요 · 🔄 다시」 단추(44px) · 다 받으면 진짜 GramUI.start 가 그 자리를 그림
+   틀 모양(.gwF)은 css/hy.css(gramui.css 를 받기 전에도) · ✕ = 길로(그 뒤 다 받아도 문법 화면을 안 엶) · 잠긴 단원은 틀 없이 받은 뒤 진짜가 「🔒」 알림 */
+const GramWait = {
+  tk:0, id:null, full:false, g:null, bad:0,
+  start(id, full){ if(HYMOD.done.gramui && !GramUI.__hyStub) return GramUI.start(id, full);
+    const tk=++this.tk; this.id=id; this.full=!!full; this.g=null; this.bad=0;
+    Gram.load().then(()=>{ if(tk!==this.tk || HYMOD.done.gramui) return; const g=Gram.get(id); if(!g || !Gram.open(id)) return;
+      this.g=g; StudyUI.view("stGram"); this.draw(); try{ $("scStudy").scrollTop=0; }catch(e){} }, ()=>{});
+    this.go(tk); },
+  go(tk){ hyModIn("gramui").then(()=>{ if(tk!==this.tk) return; this.tk++; if(this.g && !this.on()) return; this.g=null; GramUI.start(this.id, this.full); },
+      ()=>{ if(tk!==this.tk) return; this.bad=1; if(this.g && this.on()) return this.draw();
+        this.tk++; this.g=null; hyToast("📡 문법 화면을 못 받았어요 — 인터넷을 확인해 주세요"); }); },
+  /* 틀이 아직 보이나 (✕ · 공부 화면 닫기 뒤면 다 받아도 안 엶) */
+  on(){ const el=$("stGram"), sc=$("scStudy"); return !!el && el.style.display!=="none" && !!el.querySelector(".gwF") && !!sc && sc.classList.contains("on"); },
+  draw(){ const el=$("stGram"), g=this.g; if(!el || !g) return; const E=hyEsc, row='<div class="gwRow"><i></i><span><u></u><u></u></span></div>';
+    el.innerHTML='<div class="gwF"><div class="stTop"><button class="stX" data-gw="x" aria-label="그만하기">✕</button><div class="stProg"><i style="width:0%"></i></div><span class="gwRule">📒 규칙</span></div>'
+      +(this.bad ? '<div class="gwChip bad"><button data-gw="again">📡 못 받았어요 <b>🔄 다시</b></button></div>' : '<div class="gwChip" role="status"><span>불러오는 중 <i></i></span></div>')
+      +'<div class="grHead gwHead"><i>'+E(g.emo)+'</i><b>'+E(g.t)+'</b></div>'
+      +'<div class="grCard gwSk" aria-hidden="true"><u class="h"></u><u class="p"></u><u class="p2"></u>'+row+row+row+'<div class="gwRv"></div></div>'
+      +'<div class="gwFoot"><span>'+(this.full || !Gram.stars(g.id) ? '확인 문제 ▶' : '시작 ▶')+'</span></div></div>'; },
+  click(e){ const b=e.target && e.target.closest && e.target.closest("#stGram [data-gw]"); if(!b) return false; const a=b.dataset.gw;
+    if(a==="x"){ try{ SFX.click(); }catch(er){} this.tk++; this.g=null; this.bad=0; StudyUI.path(); }
+    else if(a==="again" && this.bad){ try{ SFX.click(); }catch(er){} this.bad=0; this.draw(); this.go(this.tk); }
+    return true; }
+};
+var GramUI = HYMOD.stub("gramui", "GramUI", {mode:null, key(){}, ruleCard:(c, big, disc)=>GramCard.ruleCard(c, big, disc), shuf:a=>GramCard.shuf(a), start:(id, full)=>GramWait.start(id, full), click(e){ GramWait.click(e); }}, ["note"]);   /* (v753 P1-B2) start · click = 받는 동안 틀(GramWait) */
 /* ══ (v627) 💬 생활영어 — 사용자: 「생활영어도 필요해 · 유치원 g1-6 까지 서로 다르게 수준별로」
    상황마다 3단계: ★1 듣고 배우기(대화 말풍선) → ★2 대답 고르기(유치원 = 듣고 그림 고르기) → ★3 상황 시험(상황 보고 말 고르기 · 빈칸 · G3+ 대화 순서)
    연계: 💎(단계 처음 통과) · 🎯 「한 번에 맞히기」 미션 · 서버 공부 점수(study-life) · 틀린 말 = 🔁 헷갈린 말(다시 맞히면 빠짐) · 처음 틀리면 「한 번 더」(v624 와 같게) ══ */
@@ -10393,6 +10442,7 @@ const _stClick=e=>{
   if(t.closest("[data-review]")){ SFX.select(); StudyUI.review(); return; }
   if(t.closest("[data-weekly]")){ SFX.select(); StudyUI.weekly(); return; }
   { const hg=t.closest("[data-hwg]"); if(hg){ SFX.select(); HyHW.goG(hg.dataset.hwg); return; } }   // (v653) 📒 문법 숙제
+  { const hw=t.closest("[data-hww],[data-hwwr]"); if(hw){ SFX.select(); HyHW.goW(hw.dataset.hww||hw.dataset.hwwr); return; } }   // (v753 P1-F) 📌 단어 숙제
   if(t.closest("[data-hw]")){ SFX.select(); HyHW.go(); return; }   // (v329) 📌 숙제
   if(t.closest("[data-raidjoin]")){ SFX.select(); RaidJoin.open(); return; }
   if(t.closest("[data-kidpick]")){ SFX.click(); KidPick.open(()=>StudyUI.bossCard(), {bind:true}); return; }   /* (v478) 개인 기기는 「같은 이름 여럿」일 때만 이 버튼 */
@@ -10641,6 +10691,13 @@ const Town = {
       try{ o=JSON.parse(localStorage.getItem(K)); }catch(e){} if(!o || typeof o!=="object" || Array.isArray(o)) o={};
       const had=Math.max(0, Math.floor(Number(o.bait)||0)); o.bait=Math.max(had, Math.min(this.BAIT_MAX, had+n)); localStorage.setItem(K, JSON.stringify(o)); return o.bait-had; }catch(e){ return 0; } },
   inbox(){ try{ const o=JSON.parse(localStorage.getItem(this.k(this.IN))); return Math.max(0, Math.floor(Number(o && o.bait)||0)); }catch(e){ return 0; } },
+  /* (v753 P1-C) 🪙 선생님이 보낸 코인(원격 조치 「코인」) — 편지함 {coin} 에 더하고 My Town 이 열 때 TECO.addCoin · 이 기기에서 하루 200 까지(넘는 것은 버림) · 넣은 수 */
+  CIN:"hyeng_town_cday", COIN_DAY:200,
+  coin(n){ try{ n=Math.floor(Number(n)||0); if(n<=0) return 0; let day=""; try{ day=HyDay.key(); }catch(e){ day=new Date().toISOString().slice(0,10); }
+      const CK=this.k(this.CIN); let c=null; try{ c=JSON.parse(localStorage.getItem(CK)); }catch(e){} if(!c || typeof c!=="object" || c.d!==day) c={d:day, n:0};
+      const got=Math.max(0, Math.min(n, this.COIN_DAY-(c.n|0))); if(!got) return 0;
+      const K=this.k(this.IN); let o=null; try{ o=JSON.parse(localStorage.getItem(K)); }catch(e){} if(!o || typeof o!=="object" || Array.isArray(o)) o={};
+      o.coin=Math.max(0, Math.floor(Number(o.coin)||0))+got; localStorage.setItem(K, JSON.stringify(o)); c.n=(c.n|0)+got; localStorage.setItem(CK, JSON.stringify(c)); return got; }catch(e){ return 0; } },
   sum(){ try{ const o=JSON.parse(localStorage.getItem(this.k(this.SUM))); return (o && typeof o==="object" && !Array.isArray(o)) ? o : null; }catch(e){ return null; } },
   /* 시트 줄에 붙이는 칸 — 마을 요약이 없으면 빈 칸(옛 기기·My Town 을 안 연 아이) */
   fields(){ const s=this.sum(); if(!s) return {}; const n=v=>{ v=Math.round(Number(v)); return isFinite(v) && v>0 ? Math.min(v, 1e7) : 0; };
@@ -11366,11 +11423,11 @@ const FB = (function(){
   const MAXES=4, nES=()=>L.filter(x=>x.es && x.es.readyState!==2).length;
   function pollStart(h){ if(h.pt) return; h.poll=true; const go=()=>{ if(L.indexOf(h)<0){ clearInterval(h.pt); h.pt=null; return; } if(h.pb) return; h.pb=1;
       get(h.path).then(v=>{ h.pb=0; if(L.indexOf(h)<0) return; h.at=Date.now(); h.ev=Date.now(); h.up=true; const js=JSON.stringify(v===undefined?null:v); if(js!==h.js){ h.js=js; h.tree=cp(v); h.dirty=1; emit(); } }, ()=>{ h.pb=0; h.up=false; }); };
-    h.pt=setInterval(go, h.lo ? 6000 : 2500); go(); }
+    h.pt=setInterval(go, (h.lo || h.pr) ? 6000 : 2500); go(); }
   function pollStop(h){ if(h.pt){ clearInterval(h.pt); h.pt=null; } h.poll=false; h.js=null; }
   function promote(){ if(mode!=="fb") return; const w=L.filter(x=>x.poll).sort((a,b)=>(a.lo?1:0)-(b.lo?1:0)); for(const h of w){ if(nES()>=MAXES) break; pollStop(h); open1(h); } }
   function open1(h){ const path=h.path; h.at=Date.now();
-    if(!h.es && nES()>=MAXES){ if(!h.lo){ const v=L.find(x=>x!==h && x.lo && x.es && x.es.readyState!==2); if(v){ try{ v.es.close(); }catch(e){} v.es=null; v.up=false; pollStart(v); } } if(nES()>=MAXES){ pollStart(h); return; } }
+    if(!h.es && nES()>=MAXES){ if(!h.lo){ const v=L.slice().reverse().find(x=>x!==h && x.lo && x.es && x.es.readyState!==2); if(v){ try{ v.es.close(); }catch(e){} v.es=null; v.up=false; pollStart(v); } } if(nES()>=MAXES){ pollStart(h); return; } }
     pollStop(h); try{ h.es=new EventSource(U(path)); h.es.addEventListener("auth_revoked", ()=>{ try{ h.es.close(); }catch(e){} h.up=false; h.at=0; FBAuth.token(); });
           const on=(e,mg)=>{ h.at=Date.now(); try{ const d=JSON.parse(e.data); if(!d) return; applyTo(h, parts(path).concat(parts(d.path)).join("/"), d.data, mg); h.up=true; h.ev=Date.now(); emit(); }catch(er){} };
           h.es.addEventListener("put", e=>on(e,false)); h.es.addEventListener("patch", e=>on(e,true)); h.es.addEventListener("keep-alive", ()=>{ h.at=Date.now(); });
@@ -11378,7 +11435,8 @@ const FB = (function(){
   function watch(){ if(mode!=="fb") return; const now=Date.now(); L.forEach(h=>{ if(h.poll) return; const dead = !h.es || h.es.readyState===2 || now-(h.at||0)>45000;
       if(dead){ try{ h.es && h.es.close(); }catch(e){} h.es=null; h.up=false; open1(h); } }); promote(); }
   try{ setInterval(watch, 10000); }catch(e){}
-  function listen(path, cb){ const h={path, cb, tree:null, dirty:0, es:null, up:false, lo:/^\/?hy\//.test(path)};
+  /* (v753 P1-C) o.prio = 실시간 연결을 지킴(🟢 지금 접속 /hy/now) — 자리가 없으면 다른 hy/… 듣기(나중에 단 것부터 · 지난주 데미지)를 6초 읽기로 내림 · 자기가 읽기로 밀려도 6초 */
+  function listen(path, cb, o){ const pr=!!(o && o.prio), h={path, cb, tree:null, dirty:0, es:null, up:false, lo:/^\/?hy\//.test(path) && !pr, pr};
     L.push(h);
     ready().then(m=>{ if(L.indexOf(h)<0) return;
       if(m==="fb") open1(h);
@@ -12576,6 +12634,19 @@ const HyDay = {
         +x.sp.map(s=>'<b class="whS'+(s.old?' old':'')+'" style="left:'+pct(s.a)+';width:max(5px,'+((cl(s.b)-cl(s.a))/span*100).toFixed(2)+'%);background:'+K[s.k][2]+'" title="'+K[s.k][1]+' '+this.hm(s.a)+'~'+this.hm(s.b)+(s.old?' (켜 둔 시간)':'')+'"></b>').join('')+'</div>'
         +'<div class="whTx">'+x.sp.map(s=>'<span'+(s.old?' class="old"':'')+'>'+K[s.k][0]+' '+this.hm(s.a)+(s.b-s.a>=60000?'~'+this.hm(s.b):'')+(s.old?' ⚠️':'')+'</span>').join('')+'<small>'+(Object.keys(sum).map(k=>K[k][0]+' '+sum[k]+'분').join(' · ')||'⚠️ 켜 둔 시간만')+'</small></div></div>'; }).join('');
     return h+'</div></section>'; },
+  /* (v753 P1-C) ⏰ 한 아이 오늘 막대 — 관리 「한 아이 지금」 (시안 P1-1c) · x = merge 한 줄(tl) · o.live = 지금 하는 것(s·r·m·c) → 끝에 줄무늬 · 켜 둔 시간(old)은 분에 안 셈 */
+  bar(x, o){ o=o||{}; const K=this.KD, now=o.now||Date.now(), sp=x ? this.spans(x).filter(s=>!s.old) : [], lv=K[o.live] ? o.live : "";
+    if(lv){ const le=sp.filter(s=>s.k===lv).reduce((m,s)=>Math.max(m, s.b), 0); sp.push({k:lv, a:(le && now-le<20*60000) ? le : now-2*60000, b:now, go:1}); }
+    if(!sp.length) return "";
+    const lo=Math.min(...sp.map(s=>s.a)), hi=Math.max(...sp.map(s=>s.b)), d0=new Date(lo); d0.setMinutes(0,0,0);
+    const A=d0.getTime(), B=Math.max(A+3600e3, Math.ceil(hi/3600e3)*3600e3), span=B-A, hrs=Math.round(span/3600e3), st=hrs<=3 ? 1800e3 : hrs<=6 ? 3600e3 : 7200e3, tk=[];
+    for(let t=A; t<=B; t+=st) tk.push(t);
+    const pc=t=>((Math.max(A, Math.min(B, t))-A)/span*100), sum={};
+    sp.forEach(s=>{ if(!s.go) sum[s.k]=(sum[s.k]|0)+Math.max(1, Math.round((s.b-s.a)/60000)); });
+    const lab=t=>{ const d=new Date(t); return d.getMinutes() ? d.getHours()+":"+String(d.getMinutes()).padStart(2,"0") : d.getHours()+"시"; };
+    return '<div class="dyBar"><div class="dyBarT">'+sp.map(s=>{ const w=Math.max(1.5, pc(s.b)-pc(s.a)); return '<u class="'+(s.go?'go':'')+'" style="left:'+pc(s.a).toFixed(2)+'%;width:'+w.toFixed(2)+'%;background-color:'+K[s.k][2]+'" title="'+K[s.k][1]+' '+this.hm(s.a)+(s.go?'~ 지금':'~'+this.hm(s.b))+'">'+(w>=9?K[s.k][0]:'')+'</u>'; }).join('')+'</div>'
+      +'<div class="dyBarAx">'+tk.map(t=>'<span style="left:'+pc(t).toFixed(2)+'%">'+lab(t)+'</span>').join('')+'</div>'
+      +'<div class="dyBarS">'+(Object.keys(sum).map(k=>'<b>'+K[k][0]+' '+sum[k]+'분</b>').join(' ')||'')+(lv ? '<small>줄무늬 = 지금 하는 중</small>' : '')+'</div></div>'; },
   card(){ const E=x=>Raid.esc(x), today=this.key(), yday=this.key(Date.now()-864e5), day=this.day||today, D=this.D[day];
     const head='<div class="dyTabs"><button class="mini'+(day===today?' on':'')+'" data-ad="dayPick" data-d="'+today+'">오늘</button><button class="mini'+(day===yday?' on':'')+'" data-ad="dayPick" data-d="'+yday+'">어제</button><button class="mini" data-ad="dayPick" data-d="'+day+'">🔄</button></div>';
     if(!D) return '<div class="full">'+'<section class="adCard"><h3>📅 오늘 한 아이<small>달리기 · 공부 · 보스 — 판이 끝날 때마다 바로</small></h3>'+head+'<p class="adSmall">불러오는 중…</p></section></div>';
@@ -12624,6 +12695,27 @@ const HyHW = {
   reportG(){ let me=null; try{ me=HyExam.me(); }catch(e){} if(!me || me.teacher || !Gram.D) return; this.mineG().forEach(c=>{ const [f,t]=this.progG(c), k="hyeng_hwrep_"+c.id+"_"+String(me.id).slice(0,20);
       let last=""; try{ last=localStorage.getItem(k)||""; }catch(e){} if(last===f+"/"+t) return; try{ localStorage.setItem(k, f+"/"+t); }catch(e){}
       FB.set("/hy/hw/res/"+c.id+"/"+me.id, {n:String(me.n||"").slice(0,10), t:me.t||"all", done:f, tot:t, at:Date.now()}); }); },
+  /* (v753 P1-F) 📌 단어 숙제 — 같은 자리(/hy/hw/cur)에 kind:"words" · set:"@words"(옛 게임은 모르는 책이라 지나침) · ws = 영단어(소문자) · goal 2 = 두 번 맞히기 · kid = 한 아이에게만(없으면 반)
+     푸는 것 = Study.quick(남은 단어) (단어마다 2문제) · 두 문제 다 맞힌 단어 = 끝 (기기 hyeng_hww_<id>) · 결과 /hy/hw/res/<id>/<kid> {n, t, done = 끝낸 단어, tot, at} */
+  isW(c){ return !!(c && c.kind==="words" && Array.isArray(c.ws)); },
+  liveW(c){ return this.isW(c) && c.on && Date.now() < (c.due||0)+864e5*3; },
+  mineW(){ let m=null; try{ m=HyExam.me(); }catch(e){} const t=(m && m.t && m.t!=="all") ? m.t : Kid.padT();
+    return (this.L||[]).filter(c=>this.liveW(c) && (c.kid ? !!(m && m.id===c.kid) : (!c.team || c.team==="all" || c.team===t))); },
+  wOf(en){ en=String(en||"").toLowerCase(); let w=null; try{ w=Study.word(en); }catch(e){} if(!w) try{ w=WORD_BANK.find(x=>String(x.en).toLowerCase()===en)||null; }catch(e){} return w; },
+  wGet(id){ let o={}; try{ o=JSON.parse(localStorage.getItem("hyeng_hww_"+id)||"{}")||{}; }catch(e){} return o; },
+  wOk(id, L){ const o=this.wGet(id); let n=0; (L||[]).forEach(en=>{ en=String(en).toLowerCase(); if(en && !o[en]){ o[en]=1; n++; } }); if(n) try{ localStorage.setItem("hyeng_hww_"+id, JSON.stringify(o)); }catch(e){} return n; },
+  progW(c){ const o=this.wGet(c.id); return [c.ws.filter(en=>o[en] || !this.wOf(en)).length, c.ws.length]; },   /* 게임에 없는 단어는 끝난 것으로 (못 끝내는 숙제가 되지 않게) */
+  wDay(c){ const ms=(c.due||0)-Date.now(), d=new Date(c.due||0); return ms<0 ? "마감 지남" : (ms<864e5 && d.getDate()===new Date().getDate()) ? "오늘까지" : "일월화수목금토"[d.getDay()]+"요일까지"; },
+  cardW(){ const L=this.mineW(); if(!L.length) return ""; const E=x=>Raid.esc(x);
+    return L.map(c=>{ const [f,t]=this.progW(c), done=f>=t && t>0;
+      return '<div class="hwCard ww'+(done?' done':'')+((c.due||0)<Date.now() && !done?' late':'')+'"'+(c.kid?' data-kw="1"':'')+' data-wid="'+E(c.id)+'" data-s="'+E((c.title||"")+" · "+this.wDay(c))+'"><div class="hwT"><b>'+(c.kid ? E(c.title||"") : '📌 단어 숙제 · '+E(c.title||""))+'</b><small>🔁 두 번 맞히기 · '+this.dueTxt(c)+'</small></div>'
+        +'<div class="hwBar"><u style="width:'+Math.round(f/Math.max(1,t)*100)+'%"></u><span>'+f+' / '+t+' 단어</span></div>'
+        +(done ? '<div class="hwDone">🎉 '+(c.kid?'복습':'단어 숙제')+' 끝! 잘했어요</div>' : '<button class="hwGo" data-hww="'+E(c.id)+'">▶ '+(c.kid?'복습':'단어 숙제')+' 하기</button>')+'</div>'; }).join(''); },   /* (P1 고침) 🔁 복습(한 아이) = 칩 · 카드 · 푸는 화면 모두 「복습」 · data-wid = 칩이 그 카드를 엶 */
+  goW(id){ const c=this.mineW().find(x=>x.id===id); if(!c) return; const o=this.wGet(c.id), ws=c.ws.filter(en=>!o[en]).map(en=>this.wOf(en)).filter(Boolean);
+    if(!ws.length){ try{ this.reportW(); }catch(e){} return hyToast("🎉 단어 숙제를 다 했어요!"); } StudyUI.hwW(c, ws); },
+  reportW(){ let me=null; try{ me=HyExam.me(); }catch(e){} if(!me || me.teacher) return; this.mineW().forEach(c=>{ const [f,t]=this.progW(c), k="hyeng_hwrep_"+c.id+"_"+String(me.id).slice(0,20);
+      let last=""; try{ last=localStorage.getItem(k)||""; }catch(e){} if(last===f+"/"+t) return; try{ localStorage.setItem(k, f+"/"+t); }catch(e){}
+      FB.set("/hy/hw/res/"+c.id+"/"+me.id, {n:String(me.n||"").slice(0,10), t:me.t||"all", done:f, tot:t, at:Date.now()}); }); },
   who(c){ if(c.kid){ let K={}; try{ K=HyBoss.kids()||{}; }catch(e){} return "👤 "+((K[c.kid]||{}).n||"한 아이"); } return this.tName(c.team); },
   gPane(){ const E=x=>Raid.esc(x); let K={}; try{ K=HyBoss.kids()||{}; }catch(e){} const ks=Object.keys(K).filter(k=>K[k] && K[k].n).sort((a,b)=>String(K[a].n).localeCompare(K[b].n));
     const bk=this._gbk||"mid", L=Gram.list(bk); if(!Gram.D) Gram.load().then(()=>{ try{ Admin.redraw && Admin.redraw(); }catch(e){} });
@@ -12644,7 +12736,7 @@ const HyHW = {
   prog(){ const L=this.list(); return [L.filter(x=>this.ok(x)).length, L.length]; },
   dueTxt(c){ c=c||this.c; const d=new Date(c.due||0), ms=(c.due||0)-Date.now(), W="일월화수목금토";
     return ms<0 ? "마감 지남" : (d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")까지"+(ms<864e5 ? " · 오늘!" : ""); },
-  card(){ let g=""; try{ g=this.cardG(); }catch(e){} if(!this.on()) return g; const c=this.c, [f,t]=this.prog(), E=x=>Raid.esc(x), done=f>=t && t>0;
+  card(){ let g=""; try{ g=this.cardW(); }catch(e){} try{ g+=this.cardG(); }catch(e){} if(!this.on()) return g; const c=this.c, [f,t]=this.prog(), E=x=>Raid.esc(x), done=f>=t && t>0;
     return g+'<div class="hwCard'+(done?' done':'')+((c.due||0)<Date.now() && !done?' late':'')+'"><div class="hwT"><b>📌 숙제 · '+E(c.title||"")+'</b><small>'+E(this.GOAL[c.goal]||"")+'까지 · '+this.dueTxt()+'</small></div>'
       +'<div class="hwBar"><u style="width:'+Math.round(f/Math.max(1,t)*100)+'%"></u><span>'+f+' / '+t+' Stage</span></div>'
       +(done ? '<div class="hwDone">🎉 숙제 끝! 잘했어요</div>' : '<button class="hwGo" data-hw="go">▶ 숙제 하기</button>')+'</div>'; },
@@ -12655,29 +12747,30 @@ const HyHW = {
     StudyUI.path(); setTimeout(()=>{ try{ StudyUI.pop(k); }catch(e){} }, 60); },
   /* 아이 진행 → 서버 (바뀌었을 때만) */
   reportSoon(){ clearTimeout(this._rt); this._rt=setTimeout(()=>{ try{ this.report(); }catch(e){} }, 500); },   // (v396) 별이 오른 직후 (여러 Stage 가 한꺼번에 올라도 한 번)
-  report(){ if(!this.on()) return; let me=null; try{ me=HyExam.me(); }catch(e){} if(!me || me.teacher) return; const [f,t]=this.prog(), k="hyeng_hwrep_"+this.c.id+"_"+String(me.id).slice(0,20);
+  report(){ try{ this.reportW(); }catch(e){} if(!this.on()) return; let me=null; try{ me=HyExam.me(); }catch(e){} if(!me || me.teacher) return; const [f,t]=this.prog(), k="hyeng_hwrep_"+this.c.id+"_"+String(me.id).slice(0,20);
     let last=""; try{ last=localStorage.getItem(k)||""; }catch(e){} if(last===f+"/"+t) return; try{ localStorage.setItem(k, f+"/"+t); }catch(e){}
     FB.set("/hy/hw/res/"+this.c.id+"/"+me.id, {n:String(me.n||"").slice(0,10), t:me.t||"all", done:f, tot:t, at:Date.now()}); },
   /* (v656) 🖨 숙제 안내 쪽지 — 사용자: 「숙제 양식 개선」. 숙제 카드에서 A4 한 장에 8칸(아이 이름이 미리 적힘 · 잘라서 나눠 줌): 범위 · 목표 · 마감 · 한 날 ✔ · 부모님 확인.
-     시험지 창(#paper)·인쇄/PDF 를 그대로 씀 · 📋 = 학부모께 보낼 알림 글 복사 */
-  slipTxt(c){ const G=this.isG(c); return {goal: G ? "단원마다 ★"+(c.goal|0||1)+" 까지" : (this.GOAL[c.goal]||"")+"까지", due:this.dueTxt(c), how:"HY ENG → Daily 30 → 맨 위 "+(G?"📒 문법 숙제":"📌 숙제")}; },
+     시험지 창(#paper)·인쇄/PDF 를 그대로 씀 · (v753 P1-F) 📋 알림 글 복사 · 「부모님 확인」 칸 없앰 (학부모 문자 기능을 뺌) · 📌 단어 숙제 쪽지 */
+  slipTxt(c){ const G=this.isG(c), W=this.isW(c); return {goal: G ? "단원마다 ★"+(c.goal|0||1)+" 까지" : W ? "단어마다 두 번 맞히기 ("+c.ws.length+"개)" : (this.GOAL[c.goal]||"")+"까지", due:this.dueTxt(c), how:"HY ENG → Daily 30 → 맨 위 "+(G?"📒 문법 숙제":W?"📌 단어 숙제":"📌 숙제")}; },
   slip(id){ if(!HYMOD.done.paper) return HYMOD.need("paper").then(()=>this.slip(id));   /* (v753) 0-2c: 🖨 쪽지는 시험지(js/paper.js) 모양·인쇄를 씀 */
     const c=(this.L||[]).find(x=>x.id===id); if(!c) return; const E=x=>Raid.esc(x), T=this.slipTxt(c), G=this.isG(c); let N=[]; try{ N=this.rows(c).map(x=>x.n); }catch(e){}
     if(!N.length) N=new Array(8).fill(""); while(N.length%8) N.push("");
-    const one=n=>'<div class="slip"><div class="slH"><b>'+(G?'📒 문법 숙제':'📌 이번 숙제')+'</b><span>이름 <u>'+E(n)+'</u></span></div><p class="slB">'+E(c.title||"")+'</p><p class="slG">'+E(T.goal)+' · <b>'+E(T.due)+'</b></p>'
-      +'<div class="slM"><small>선생님 메모</small></div><div class="slD"><small>한 날에 ✔</small>'+"월화수목금토일".split("").map(d=>'<i>'+d+'</i>').join('')+'</div><div class="slF"><small>'+E(T.how)+'</small><span>부모님 확인 <u></u></span></div></div>';
+    const one=n=>'<div class="slip"><div class="slH"><b>'+(G?'📒 문법 숙제':this.isW(c)?'📌 단어 숙제':'📌 이번 숙제')+'</b><span>이름 <u>'+E(n)+'</u></span></div><p class="slB">'+E(c.title||"")+'</p><p class="slG">'+E(T.goal)+' · <b>'+E(T.due)+'</b></p>'
+      +'<div class="slM"><small>선생님 메모</small></div><div class="slD"><small>한 날에 ✔</small>'+"월화수목금토일".split("").map(d=>'<i>'+d+'</i>').join('')+'</div><div class="slF"><small>'+E(T.how)+'</small></div></div>';
     let h=""; for(let i=0;i<N.length;i+=8) h+='<section class="pp slipPg"><div class="slipG">'+N.slice(i,i+8).map(one).join('')+'</div><footer class="ppFt">✂ 점선을 따라 잘라 주세요</footer></section>';
     try{ Paper.close(); }catch(e){} const d=document.createElement("div"); d.id="paper"; d.className="ppSlip";
     d.innerHTML='<div class="ppBar"><button class="ppX" data-sl="x" aria-label="닫기">✕</button><b>🖨 숙제 안내 쪽지</b><small id="ppInfo" style="width:auto;flex:1">'+E(c.title||"")+' · '+N.filter(x=>x).length+'명 · '+(N.length/8)+'쪽</small>'
-      +'<button class="ppNew" data-sl="copy">📋 알림 글 복사</button>'+Paper.lightBtn()+'<button class="ppGo" data-pp="print" style="margin-left:0">'+Paper.printLabel()+'</button></div><div class="ppView"><div class="ppWrap" id="ppWrap">'+h+'</div></div>';
+      +Paper.lightBtn()+'<button class="ppGo" data-pp="print" style="margin-left:0">'+Paper.printLabel()+'</button></div><div class="ppView"><div class="ppWrap" id="ppWrap">'+h+'</div></div>';
     document.body.appendChild(d); document.body.classList.add("ppOn"); try{ Paper.fit(); }catch(e){}
     d.addEventListener("click", ev=>{ const b=ev.target.closest("[data-sl],[data-pp]"); if(!b) return; const a=b.dataset.sl||b.dataset.pp;
-      if(a==="x") Paper.close(); else if(a==="print"){ if(Paper.pdfMode()) Paper.pdf(); else Paper.print(); } else if(a==="pdfShare") Paper.pdfShare(); else if(a==="pdfOpen") Paper.pdfOpen(); else if(a==="pdfDl") Paper.pdfDl(); else if(a==="light") Paper.toggleLight(); else if(a==="pdfX"){ const o=$("ppPdf"); if(o) o.remove(); } else if(a==="pdfStop") Paper.pdfStop(); else if(a==="pdfPlain") Paper.pdfPlain();
-      else if(a==="copy"){ const txt="[HY ENG 숙제] "+(c.title||"")+"\n"+T.goal+" · "+T.due+"\n"+T.how+" 를 눌러 주세요 😊";
-        try{ navigator.clipboard.writeText(txt).then(()=>hyToast("📋 알림 글을 복사했어요"), ()=>prompt("복사해 주세요", txt)); }catch(e){ prompt("복사해 주세요", txt); } } }); },
+      if(a==="x") Paper.close(); else if(a==="print"){ if(Paper.pdfMode()) Paper.pdf(); else Paper.print(); } else if(a==="pdfShare") Paper.pdfShare(); else if(a==="pdfOpen") Paper.pdfOpen(); else if(a==="pdfDl") Paper.pdfDl(); else if(a==="light") Paper.toggleLight(); else if(a==="pdfX"){ const o=$("ppPdf"); if(o) o.remove(); } else if(a==="pdfStop") Paper.pdfStop(); else if(a==="pdfPlain") Paper.pdfPlain(); }); },
   /* ── 선생님 (📝 시험·숙제 탭) ── */
   tName(t){ return (!t || t==="all") ? "👥 전체" : HyExam.tName(t); },
   curCard(c){ const E=x=>Raid.esc(x);
+    if(this.isW(c)) return '<section class="adCard hwCur"><h3>📌 '+E(c.title)+'<small>'+E(this.who(c))+' · 🔁 두 번 맞히기 · 단어 '+c.ws.length+'개 · '+this.dueTxt(c)+'</small></h3>'   /* (v753 P1-F) 📌 단어 숙제 */
+      +'<p class="adSmall hwWs">'+c.ws.map(E).join(' · ')+'</p><div id="adHwRes_'+E(c.id)+'" class="hwRes"><p class="adSmall">불러오는 중…</p></div>'
+      +'<div class="adRow"><button class="mini" data-ad="hwCopy" data-id="'+E(c.id)+'">📋 안 한 아이 이름 복사</button><button class="mini" data-ad="hwSlip" data-id="'+E(c.id)+'">🖨 안내 쪽지</button><button class="mini warn" data-ad="hwEnd" data-id="'+E(c.id)+'">■ 숙제 끝내기</button></div></section>';
     if(this.isG(c)) return '<section class="adCard hwCur"><h3>📒 '+E(c.title)+'<small>'+E(this.who(c))+' · 단원마다 ★'+(c.goal|0||1)+' 까지 · '+this.dueTxt(c)+'</small></h3>'
       +'<div id="adHwRes_'+E(c.id)+'" class="hwRes"><p class="adSmall">불러오는 중…</p></div>'
       +'<div class="adRow"><button class="mini" data-ad="hwCopy" data-id="'+E(c.id)+'">📋 안 한 아이 이름 복사</button><button class="mini" data-ad="hwSlip" data-id="'+E(c.id)+'">🖨 안내 쪽지</button><button class="mini warn" data-ad="hwEnd" data-id="'+E(c.id)+'">■ 숙제 끝내기</button></div></section>';
@@ -12686,7 +12779,7 @@ const HyHW = {
       +'<div class="adRow"><button class="mini" data-ad="hwCopy" data-id="'+E(c.id)+'">📋 안 한 아이 이름 복사</button><button class="mini" data-ad="hwSlip" data-id="'+E(c.id)+'">🖨 안내 쪽지</button><button class="mini" data-ad="hwExam" data-id="'+E(c.id)+'">📝 이 범위로 시험</button><button class="mini warn" data-ad="hwEnd" data-id="'+E(c.id)+'">■ 숙제 끝내기</button></div></section>'; },
   /* (v395) ⚡ 다음 숙제 — 반마다 지금(또는 지난) 숙제 바로 다음 범위를 같은 길이로 · 한 번 누르면 냄 */
   rng(set, f, t){ const L=Study.lessons(set), A=L[f], B=L[t]; return Study.label(set)+" "+(A?Study.stageNo(set,A.n):"")+(t>f && B?"~"+Study.stageNo(set,B.n):""); },
-  nextOf(team){ const cur=this.L.filter(c=>c.on && !this.isG(c) && (c.team||"all")===team).pop(), last=cur || (((HyBoss.R||{}).hwl||{})[team]); if(!last || !last.set || !WORD_SETS[last.set]) return null;
+  nextOf(team){ const cur=this.L.filter(c=>c.on && !this.isG(c) && !this.isW(c) && (c.team||"all")===team).pop(), last=cur || (((HyBoss.R||{}).hwl||{})[team]); if(!last || !last.set || !WORD_SETS[last.set]) return null;
     const L=Study.lessons(last.set); if(!L.length) return null; const n=Math.max(1, (last.to|0)-(last.from|0)+1), f=(last.to|0)+1;
     if(f>=L.length) return {team, cur, end:1, set:last.set}; return {team, cur, set:last.set, from:f, to:Math.min(L.length-1, f+n-1), goal:last.goal||3}; },
   nextCard(){ const E=x=>Raid.esc(x); let T={}; try{ T=HyBoss.teams()||{}; }catch(e){} const rows=["all"].concat(Object.keys(T)).map(t=>this.nextOf(t)).filter(Boolean);
@@ -12760,11 +12853,11 @@ const HyHW = {
     return false; },
   /* (v395) 숙제 내기 (📌 숙제 내기 · ⚡ 다음 숙제 같은 길) — 반마다 지난 숙제 범위를 /hy/roster/hwl 에 (다음 숙제 계산) */
   issue(o, msg, redraw, quick){ const team=o.team||"all", set=o.set, f=o.from|0, t=Math.max(f, o.to|0), title=o.title;
-      const same=this.L.filter(c=>c.on && !this.isG(c) && (c.team||"all")===team);
+      const same=this.L.filter(c=>c.on && !this.isG(c) && !this.isW(c) && (c.team||"all")===team);   /* (v753 P1-F) 📌 단어 숙제는 따로 */
       if(same.length && !confirm("「"+this.tName(team)+"」에 내 둔 숙제 「"+same.map(c=>c.title).join(", ")+"」가 있어요.\n\n새 숙제로 바꿀까요? (앞 숙제는 끝나요)")) return true;
       if(quick && !same.length && !confirm("「"+this.tName(team)+"」에 숙제를 낼까요?\n\n"+title+" · "+(this.GOAL[o.goal]||"")+" · 이번 금요일까지")) return true;
       const c={id:"h"+Date.now().toString(36), on:1, team, set, from:f, to:t, goal:o.goal||3, due:o.due, title, at:Date.now()};
-      const next=this.L.filter(x=>x.on && (this.isG(x) || (x.team||"all")!==team)).concat([c]);   /* (v653) 문법 숙제는 그대로 둠 */
+      const next=this.L.filter(x=>x.on && (this.isG(x) || this.isW(x) || (x.team||"all")!==team)).concat([c]);   /* (v653) 문법 숙제는 그대로 둠 */
       /* (v355) 사용자: 숙제를 냈는데 나갔다 들어오면 사라짐 (끌 수도 없음) — 저장이 실패해도 화면에는 낸 것처럼 보였다 → 서버에서 다시 읽어 확인한 뒤에만 「냈어요」, 아니면 이유와 함께 알림 */
       this.save(next).then(ok=>this.verify(c.id, true).then(v=>{
         if(!v){ const E=FB.lastErr(); msg("⚠️ 숙제가 서버에 저장되지 않았어요"+(E && E.e ? " (오류 "+E.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", false); this.check(true).then(redraw); return; }
@@ -13252,18 +13345,116 @@ function hyEsc(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;
 var Raid = HYMOD.stub("cls", "Raid", {role:null, room:null, esc:hyEsc, now:()=>Date.now(), drawHost(){}, drawKid(){}});
 var Battle = HYMOD.stub("cls", "Battle", {role:null, chRow:()=>""}, ["join", "reopen", "setChar"]);
 var Board = HYMOD.stub("cls", "Board", {o:null}, ["setup"]);
-var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null});
+var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null, KIDMAX:6});   /* (v753 P1-B2) KIDMAX = 입장 창 보드게임 단추(받기 전에도 그림) */
 var BoardPad = HYMOD.stub("cls", "BoardPad", {room:null});
 var B3 = HYMOD.stub("cls", "B3", {R:null});
 var RunRace = HYMOD.stub("cls", "RunRace", {frame(){}, done(){}});
-var RaidJoin = HYMOD.stub("cls", "RaidJoin", {}, ["open"]);
+/* (v753 P1-B2) 🎮 수업 게임 입장 창 (시안 P0a-m3 3차) — 창 그리기 · 숫자판 · 반·이름 고르기 · 누르기는 여기(첫 화면)라 js/class.js 를 받기 전에도 창이 바로 뜸
+   받는 동안은 「들어가기」 단추 안에서 작은 막대(누르면 다 받은 뒤 이어서) · 못 받으면 주황 「🔄 다시」 · 새 버전 · 돌다가 오류는 카드(🔄 다시 켜기)
+   로그인한 아이(내 기기 · 명단에 반이 있음 — meCls)는 이름 · 방 번호 칸 없이 「토토 · 🐬 3반」 칩 + 큰 단추 「▶ 토토로 들어가기」 하나:
+   3시간 안에 열린 우리 반 방(LiveRoom.list · 반이 「전체」인 방은 우리 반 방이 없을 때만)을 찾아 하나면 바로 · 둘 이상이면 작은 목록 · 없으면 「아직 열린 방이 없어요」(누르면 다시 찾기)
+   아래 「🔢 방 번호로 들어가기」는 늘 있음(예전 칸) · 공용 패드 · 게스트 · 선생님 기기 · 반이 없는 아이는 예전 칸 그대로 (방 번호가 하던 비밀번호 몫은 로그인한 아이에게는 없음 — 사용자 OK)
+   방 찾기 · 같은 이름 막기 · 들어가기(go · bdHost · bdPad)는 js/class.js — 받으면 이 대역을 옮겨 담은 진짜 RaidJoin(고른 이름 · 상태 · 게스트 잠금 감싼 것 그대로) */
+var RaidJoin = HYMOD.stub("cls", "RaidJoin", {
+  st:"", num:0, rooms:[], pend:null, pick:null, cls:null, _tk:0, _rf:null,
+  meCls(){ try{ if(!Kid.personal()) return null; const me=Kid.get(); return me && !me.tmp && me.t && me.t!=="all" && HyBoss.teams()[me.t] ? me : null; }catch(e){ return null; } },
+  ro(n){ const c=String(n||"").slice(-1).charCodeAt(0)-0xAC00; return c>=0 && c<11172 && c%28 && c%28!==8 ? "으로" : "로"; },   /* 토토로 · 별사탕으로 · 마루로(ㄹ) */
+  tn(t){ const T=HyBoss.teams()[t]||{}; return ((T.e||"")+" "+(T.n||"")).trim(); },
+  open(re){ if(!re && $("rdJoin")) return; HyBoss.start();   /* 받는 동안 여러 번 눌러도 창 하나 */
+    if(!re){ this.num=0; this.pend=null; const had=Object.keys(HyBoss.kids()).length>0, rf=this._rf=HyBoss.refresh(true);
+      rf.then(()=>{ const R=RaidJoin; if($("rdJoin") && R._rf===rf && had!==(Object.keys(HyBoss.kids()).length>0)){ const v=($("rdRoomIn")||{}).value||""; R.close(); R.open(1); try{ $("rdRoomIn").value=v; }catch(e){} } }); }
+    let nm=""; try{ nm=localStorage.getItem("hyeng_raid_name")||localStorage.getItem("hyeng_nick")||""; }catch(e){} if(/^PLAYER$/i.test(nm)) nm="";
+    let sh=false; try{ sh=Kid.shared(); }catch(e){}
+    const roster=Object.keys(HyBoss.kids()).length>0, me=sh ? null : Kid.get(); this.pick=me; this.cls=null; const last=this.last(), one=this.num ? null : this.meCls();   // (v383) 공용 패드는 지난 아이 이름을 미리 고르지 않음 (다른 아이가 그 이름으로 들어가지 않게)
+    const d=document.createElement("div"); d.className="rdJoin"; d.id="rdJoin";
+    /* (v382) 사용자: 교실 배틀 입장이 번거로움 (방 번호는 비밀번호라 그대로 넣어야 함) → 이름을 먼저(명단·지난 이름 기억) · 번호는 큰 숫자판 · 4자리를 다 누르면 바로 들어감 */
+    d.innerHTML='<div class="rdJoinIn'+(one?' rjOne':'')+'"><b>🎮 수업 게임 <small>배틀 · 레이드 · 보드</small></b>'+(one ? this.oneHtml(one)
+      : (last?'<button class="kpMe" data-rj="back">↩ 방 '+Raid.esc(last.r)+' 다시 들어가기</button>':'')
+      +(me && Kid.personal() && !me.tmp ? '<p>① 👤 <b>'+Raid.esc(me.n)+'</b> <small>(내 기기 — 이름 고르기 없음)</small></p>'   /* (v478) 📱 */
+        : roster ? '<p>① 우리 반 → 내 이름</p><div id="rjPick">'+this.pickHtml()+'</div><button class="rjWho" id="rdWho" data-rj="who">🙋 내 이름이 없어요</button>'
+        : '<p>① 내 이름 <small>(같이 쓰는 패드면 꼭 바꿔요)</small></p><input id="rdNameIn" maxlength="10" value="'+Raid.esc(nm)+'" placeholder="이름" autocomplete="off">')
+      +'<p>② 선생님 화면의 방 번호 4자리</p><input id="rdRoomIn" inputmode="none" maxlength="4" placeholder="0000" autocomplete="off">'
+      +'<div class="rjPad">'+["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>'<button class="rjK'+(k==="✓"?' go':k==="⌫"?' bk':'')+'" data-rjk="'+k+'">'+k+'</button>').join('')+'</div>'
+      +'<div class="adMsg" id="rdJoinMsg"></div><div class="stTwo"><button class="stLater" data-rj="x">닫기</button><button class="stCheck go" data-rj="go">들어가기 ▶</button></div>')
+      +'<div class="rjBd">'+this.bdHtml()+'</div></div>';   /* (v448) */
+    document.body.appendChild(d); this.ready(); },
+  /* 로그인한 아이 — 칩 · 큰 단추(paint 가 채움) · 닫기 · 🔢 방 번호로 */
+  oneHtml(me){ let i=-1; try{ i=RankUI.PF.indexOf(G.char); }catch(e){}
+    return '<div class="rjMe"><span'+(i>=0 ? '' : ' class="nf"')+'>'+(i>=0 ? '<i class="rkPf" style="background-position:'+(i*12.5)+'% 0"></i>' : '')+Raid.esc(me.n)+' <small>· '+Raid.esc(this.tn(me.t))+'</small></span></div>'
+      +'<div id="rjOneB"></div><div class="adMsg" id="rdJoinMsg"></div>'
+      +'<div class="rjRow2"><button class="stLater" data-rj="x">닫기</button><button class="rjNum" data-rj="num">🔢 방 번호로 들어가기</button></div>'; },
+  bdHtml(){ return '<button data-rj="bdhost">🎲 친구랑 보드게임 <b>방 만들기</b><small>친구들이 내 방 번호로 들어와요 · 2~'+(BoardTV.KIDMAX||6)+'명</small></button>'
+      +((((HyBoss.R||{}).bd||{}).pad) ? '<button data-rj="bdpad">🪑 한 패드로 같이<small>패드 하나에 2~4명</small></button>' : ''); },   /* = BoardKid.padOn() (받기 전에도) */
+  /* 게임 파일(js/class.js) — 로그인한 아이는 명단(열린 방)도 — 받는 동안 「ld」 · 다 받으면 「ok」(방 하나) · 「list」 · 「none」 · 못 받으면 「bad」 */
+  ready(){ const tk=++this._tk, one=!!$("rjOneB"), rf=this._rf;
+    this.st = HYMOD.done.cls && !one ? "ok" : "ld"; this.paint();
+    Promise.all([hyModIn("cls"), one ? (rf || HyBoss.refresh(true)) : null]).then(()=>{ const R=RaidJoin; if(tk!==R._tk || !$("rdJoin")) return;
+        try{ const b=document.querySelector("#rdJoin .rjBd"); if(b) b.innerHTML=R.bdHtml(); }catch(e){}
+        if(one){ if(!HyBoss.ok || HyBoss.stale){ R.st="bad"; R.pend=null; R.paint(); return; } const me=R.meCls(); R.rooms=me ? R.match(me.t) : []; R.st = !R.rooms.length ? "none" : R.rooms.length>1 ? "list" : "ok"; }
+        else R.st="ok";
+        R.paint(); const p=R.pend; R.pend=null; if(p) R.act(p); },
+      ()=>{ const R=RaidJoin; if(tk!==R._tk || !$("rdJoin")) return; R.st="bad"; R.pend=null; R.paint(); }); },
+  /* 우리 반 방 (3시간 안 · 끝난 방 빼고) — 없으면 반을 안 정하고 연 방(전체) */
+  match(t){ let L=[]; try{ L=LiveRoom.list().filter(x=>x.s!=="end"); }catch(e){} const a=L.filter(x=>x.cls===t); return a.length ? a : L.filter(x=>!x.cls || x.cls==="all"); },
+  kind(x){ return x.k==="raid" ? "⚔️ 레이드" : x.run ? "🏃 달리기 레이스" : "🏫 교실 배틀"; },
+  ago(at){ const m=Math.max(0, Math.round((Date.now()-(+at||0))/60000)); return m<1 ? "방금 열림" : m<60 ? m+"분 전" : Math.floor(m/60)+"시간 전"; },
+  paint(){ const s=this.st, B=$("rjOneB");
+    if(B){ const me=this.meCls()||this.pick||{};
+      if(s==="list"){ B.innerHTML='<p class="rjLT">열린 방이 '+this.rooms.length+'개예요 · 골라서 들어가요</p><div class="rjRooms">'+this.rooms.map(x=>'<button class="rjRm" data-rjr="'+Raid.esc(x.r)+'"><b>'+this.kind(x)+'</b><small>'+(x.lbl ? Raid.esc(x.lbl)+' · ' : '')+this.ago(x.at)+'</small></button>').join('')+'</div>'; }
+      else B.innerHTML='<button class="rjGo '+s+'" data-rj="one"'+(s==="ld" ? ' aria-busy="true"' : '')+'>'+(s==="bad" ? '🔄 다시<small>못 받았어요 · 인터넷을 확인해요</small>'
+        : s==="none" ? '🔍 아직 열린 방이 없어요<small>선생님이 방을 열면 눌러서 다시 찾아요</small>'
+        : '▶ '+Raid.esc(me.n||"")+this.ro(me.n)+' 들어가기'+(s==="ld" ? '<span class="rjBar"></span>' : '<small>'+Raid.esc(this.tn(me.t))+' · 선생님이 연 방</small>'))+'</button>'; }
+    const g=document.querySelector("#rdJoin [data-rj=go]"); if(g){ g.classList.toggle("ld", s==="ld"); g.classList.toggle("bad", s==="bad"); g.textContent = s==="bad" ? "🔄 다시" : "들어가기 ▶"; } },
+  /* 큰 단추 — 방 하나면 들어가기 · 없음 · 못 받음이면 다시 찾기 */
+  one(){ const s=this.st; if(s==="ld" || s==="list") return; try{ SFX.click(); }catch(e){}
+    if(s==="ok" && this.rooms[0]) return this.act({k:"go", r:this.rooms[0].r});
+    const m=$("rdJoinMsg"); if(m) m.textContent=""; this._rf=HyBoss.refresh(true); this.ready(); },
+  /* 들어가기 · 보드게임 — 받는 중이면 다 받은 뒤 이어서 · 못 받았으면 다시 받고 이어서 */
+  act(p){ if(this.st==="bad"){ this.pend=p; if($("rjOneB")) this._rf=HyBoss.refresh(true); this.ready(); return; }
+    if(!HYMOD.done.cls || typeof this.go!=="function"){ this.pend=p; return; }
+    if(p.k==="go") this.go(p.r); else if(p.k==="bdhost") this.bdHost(); else if(p.k==="bdpad") this.bdPad(); },
+  /* (v383) 사용자: 공용 패드라 이름 고르기를 많이 씀 → 창 안에서 반을 누르면 그 반 아이 이름이 바로 나옴 (지금 수업 반 · 내 반이 먼저 열림) */
+  groups(){ const T=HyBoss.teams(), K=HyBoss.kids(), dup={}; try{ HyBoss.dupNoClass().forEach(k=>{ dup[k]=1; }); }catch(e){}
+    const gOf=k=>T[K[k].t] ? K[k].t : "_", G={}; Object.keys(K).forEach(k=>{ if(dup[k]) return; (G[gOf(k)]=G[gOf(k)]||[]).push(k); });
+    Object.keys(G).forEach(t=>G[t].sort((a,b)=>HyBoss.plainN(K[a].n).localeCompare(HyBoss.plainN(K[b].n)))); return G; },
+  pickHtml(){ const T=HyBoss.teams(), K=HyBoss.kids(), G=this.groups(), ks=Object.keys(T).filter(t=>G[t]).concat(G._ ? ["_"] : []), pt=Kid.padT(), me=this.pick;
+    let sk=null; try{ sk=Kid.shared() ? Kid.get() : null; }catch(e){}   /* (v672) 공용 패드: 방금(20분 안) 고른 아이의 반을 먼저 펼침 · 이름은 미리 고르지 않음 (v383) */
+    if(!this.cls || !G[this.cls]) this.cls = (me && G[me.t] && G[me.t].indexOf(me.id)>=0) ? me.t : (sk && G[sk.t] && G[sk.t].indexOf(sk.id)>=0) ? sk.t : (sk && G._ && G._.indexOf(sk.id)>=0) ? "_" : (pt && G[pt]) ? pt : ks[0];
+    const nm=t=>t==="_" ? "반 없음" : ((T[t].e||"")+" "+T[t].n).trim();
+    return '<div class="rjCls">'+ks.map(t=>'<button class="rjC'+(t===this.cls?' on':'')+(t===pt?' now':'')+'" data-rjc="'+Raid.esc(t)+'">'+Raid.esc(nm(t))+(t===pt?' <small>수업 중</small>':'')+'</button>').join('')+'</div>'
+      +'<div class="rjKids">'+(G[this.cls]||[]).map(k=>'<button class="rjN'+(me && me.id===k?' on':'')+'" data-rjn="'+Raid.esc(k)+'">'+Raid.esc(HyBoss.plainN(K[k].n))+'</button>').join('')+'</div>'; },
+  drawPick(){ const d=$("rjPick"); if(d) d.innerHTML=this.pickHtml(); },
+  /* (v382) 숫자판 — 4자리를 다 누르면 이름이 있을 때 바로 들어가기 */
+  key(k){ const ri=$("rdRoomIn"); if(!ri) return; let v=String(ri.value||"").replace(/\D/g,"");
+    if(k==="⌫") v=v.slice(0,-1); else if(k==="✓"){ const g=document.querySelector("[data-rj=go]"); if(g) g.click(); return; } else if(v.length<4) v+=k;
+    ri.value=v; try{ SFX.click(); }catch(e){}
+    if(v.length===4){ const ni=$("rdNameIn"), named = ni ? !!String(ni.value||"").trim() : !!this.pick; if(named){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 120); } } },
+  close(){ const d=$("rdJoin"); if(d) d.remove(); this._tk++; this.pend=null; },
+  /* (v322) 마지막으로 들어간 방 (3시간) — 새로고침·튕김 뒤 「↩ 다시 들어가기」 */
+  LK:"hyeng_raid_last",
+  saveLast(r){ try{ if(r) localStorage.setItem(this.LK, JSON.stringify({r:String(r), at:Date.now()})); else localStorage.removeItem(this.LK); }catch(e){} },
+  last(){ try{ const v=JSON.parse(localStorage.getItem(this.LK)); return v && /^\d{4}$/.test(v.r) && Date.now()-(v.at||0)<3*3600e3 ? v : null; }catch(e){ return null; } }
+});
+addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest) return; const R=RaidJoin, pk=t.closest("[data-rjk]"); if(pk){ R.key(pk.dataset.rjk); return; }
+  const pc=t.closest("[data-rjc]"); if(pc){ R.cls=pc.dataset.rjc; R.drawPick(); try{ SFX.click(); }catch(er){} return; }   // (v383) 반 누르면 그 반 이름
+  const pn=t.closest("[data-rjn]"); if(pn){ const id=pn.dataset.rjn, K=HyBoss.kids(); if(!K[id]) return; const v={id, n:HyBoss.plainN(K[id].n), t:K[id].t||"all", pk:Date.now()}; Kid.set(v); R.pick=v; R.drawPick(); try{ SFX.select(); }catch(er){}
+    const ri=$("rdRoomIn"); if(ri && /^\d{4}$/.test(ri.value||"")){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 150); } return; }
+  const pr=t.closest("[data-rjr]"); if(pr){ try{ SFX.click(); }catch(er){} R.act({k:"go", r:pr.dataset.rjr}); return; }   // (v753 P1-B2) 열린 방 목록에서 고르기
+  const j=t.closest("[data-rj]"); if(!j) return; const a=j.dataset.rj;
+  if(a==="x"){ R.close(); return; }
+  if(a==="one"){ R.one(); return; }
+  if(a==="num"){ try{ SFX.click(); }catch(er){} R.num=1; R.close(); R.open(1); return; }   // 로그인한 아이도 예전 칸(방 번호)으로
+  if(a==="back"){ const v=R.last(), ri=$("rdRoomIn"); if(v && ri){ ri.value=v.r; const g=document.querySelector("[data-rj=go]"); if(g) g.click(); } return; }
+  if(a==="who"){ KidPick.open(v=>{ RaidJoin.pick=v; const b=$("rdWho"); if(b){ b.innerHTML='👤 '+Raid.esc(v.n)+' <small>(바꾸기)</small>'; b.classList.add("on"); } }); return; }
+  if(a==="go"){ R.act({k:"go", r:($("rdRoomIn")||{}).value||""}); return; }
+  if(a==="bdhost" || a==="bdpad") R.act({k:a}); });
 var BossLive = HYMOD.stub("cls", "BossLive", {on:()=>false, press(){}, stop(){}}, ["start"]);
 var RaidStage = HYMOD.stub("cls", "RaidStage", {al:{}, me:null, ensure(){}, state(){}, allies(){}, attack(){}, num(){}, bossHit(){}, bossAtk(){}, warn(){}, guardUp(){}});
 var Cls = HYMOD.stub("cls", "Cls", {});
 var Lob4 = HYMOD.stub("cls", "Lob4", {});
 var TvCast = HYMOD.stub("cls", "TvCast", {});
 var TvRoom = HYMOD.stub("cls", "TvRoom", {});
-var LiveRoom = HYMOD.stub("cls", "LiveRoom", {});
+var LiveRoom = HYMOD.stub("cls", "LiveRoom", {list:()=>[]});   /* (v753 P1-B2) 입장 창은 받은 뒤에 list 를 봄 */
 
 addEventListener("click", e=>{ const t=e.target; if(t && t.closest && t.closest("[data-wbrk]")){ try{ WeekBoss.rkToggle(); SFX.click(); }catch(er){} } });   // (v358) 전체 순위 펼치기
 /* (v303) 학원 보스가 바뀌면 — 레이드 화면 · Daily 30 보스 카드 · 관리 화면을 다시 그림 */
@@ -13276,6 +13467,52 @@ HyBoss.onChange(()=>{ try{ Prize.paint(); }catch(e){} try{ if(Raid.role==="host"
 
 /* (v753) 📦 선생님 관리 화면(Admin)은 js/admin.js — 열 때 받음(tools/split753.py 대역) · isOn = 이 탭에서 10분 안에 PIN 을 넣었나(받기 전 · 지금과 같게) */
 var Admin = HYMOD.stub("admin", "Admin", {isOn(){ try{ const t=+(sessionStorage.getItem("hyeng_admin_ok")||0); return t>0 && Date.now()-t<10*60*1000; }catch(e){ return false; } }, close(){}, redraw(){}, paintRaid(){}}, ["open", "_tab"]);
+/* (v753 P1-A) 🔒 관리 화면 비밀번호 칸 먼저 (시안 P0a-m2 3차) — 관리 단추를 누르면 비밀번호 칸이 바로 나오고 관리 파일(admin · cls · paper)은 뒤에서 받음.
+   다 받기 전에 확인을 누르면 단추 안에서 작은 막대가 돌고, 받으면 그대로 엶 · 못 받으면 단추가 주황 「🔄 다시」 + 칸 아래 한 줄 (넣은 비밀번호는 그대로).
+   비밀번호 칸 HTML(html)과 확인(go)은 여기 하나 — js/admin.js 의 잠긴 화면(🔒 · 10분 지남)도 이것을 씀. 미리 받기(선생님 기기 8초 뒤)는 그대로. */
+var AdmPin = (function(){
+  const H="2767bcc0af23670ffa42b9523c2ecb7094b07ede9a55dde9232a3bd379d8bd08", SK="hyeng_admin_ok", TK="hyeng_admin_tk", LKEY="hyeng_admin_key";
+  const $$=id=>document.getElementById(id), ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } };
+  const sha=t=>{ try{ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""), ()=>""); }catch(e){ return Promise.resolve(""); } };
+  const keyOf=pin=>{ let k=""; try{ k=localStorage.getItem(LKEY)||""; }catch(e){} return /^[0-9a-f]{40,}$/.test(k) ? Promise.resolve(k) : sha("hyeng-teacher:"+pin); };
+  let busy=false, wired=false;
+  function html(why){ return '<div class="adLock"><div class="adLockIco">🔒</div><p>'+(why||'선생님 비밀번호를 넣어 주세요')+'</p>'
+    +'<div class="adPinRow"><input id="adPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="비밀번호"><button class="mini go adPinGo" data-ad="pin" type="button"><span>확인</span></button></div>'
+    +'<p class="adPinNote" id="adPinNote" hidden>📡 관리 화면을 못 받았어요 · 학원 인터넷이 느릴 수 있어요</p><div class="adMsg" id="adMsg"></div></div>'; }
+  function say(t){ const m=$$("adMsg"); if(m){ m.textContent=t; m.classList.remove("good"); } }
+  function btn(st){ const b=document.querySelector("#adBody .adPinGo"), n=$$("adPinNote"); if(!b) return;
+    b.classList.toggle("busy", st==="busy"); b.classList.toggle("fail", st==="fail"); b.setAttribute("aria-busy", String(st==="busy"));
+    const s=b.querySelector("span"); if(s) s.textContent = st==="fail" ? "🔄 다시" : "확인"; if(n) n.hidden = st!=="fail"; }
+  /* 맞는 비밀번호 → 이 탭 10분 + 열쇠 · 선생님 기기 → 관리 파일을 받았으면 바로 열고, 아니면 받는 동안 단추 안 막대 */
+  function go(){ const inp=$$("adPin"); if(!inp || busy) return; const v=(inp.value||"").trim();
+    busy=true; sha("hyeng-admin:"+v).then(h=>{
+      if(!(h && h===H)){ busy=false; say(h ? "비밀번호가 달라요" : "이 브라우저에서는 확인할 수 없어요 (https 주소로 열어 주세요)"); inp.value=""; btn(""); return; }
+      ss(SK, String(Date.now())); try{ if(!Kid.shared() && !Kid.acPad()) Kid.setTeacher(true); }catch(e){} try{ if(window.Acct && Acct.recheck) Acct.recheck(); }catch(e){}   /* (v476) 🧑‍🏫 이 기기 = 선생님 기기 */
+      return keyOf(v).then(t=>{ ss(TK, t||""); say("");
+        if(HYMOD.done.admin){ busy=false; return Admin.open(); }
+        btn("busy");
+        return HYMOD.need("admin", {quiet: 1}).then(()=>{ busy=false; btn(""); const S=$$("shAdmin"); if(S && S.classList.contains("on")) Admin.open(); },
+          e=>{ busy=false; if(e && (e.stale || e.run)){ btn(""); HYMOD.card("admin", e, ()=>{}); return; }   /* 새 버전 · 돌다가 오류 = 다시 받아도 같음 → 예전 카드(🔄 다시 켜기) */
+            btn("fail"); try{ window.GUARD && GUARD.report && GUARD.report("mod", "못 받음 admin · 비밀번호 뒤 · "+String(e && e.message || e).slice(0,120)); }catch(x){} }); });
+    }).catch(()=>{ busy=false; }); }
+  /* 받기 전(대역) — 관리 창 껍데기만 열고 비밀번호 칸 · 뒤에서 받기 시작 */
+  function shell(){ const S=$$("shAdmin"); if(!S) return; const sc=S.querySelector(".sheetIn");
+    if(sc) sc.classList.remove("okd"); S.classList.remove("adPh");
+    try{ $$("adTabs").style.display="none"; $$("adLockBtn").style.display="none"; $$("adGearBtn").style.display="none"; $$("adConn").hidden=true; $$("adNav").innerHTML=""; $$("adKidSh").hidden=true; }catch(e){}
+    $$("adBody").innerHTML=html(); btn(""); S.classList.add("on"); document.documentElement.classList.add("adOpen");
+    if(!wired){ wired=true; const B=$$("adBody"), off=()=>{ if(HYMOD.done.admin) return; S.classList.remove("on"); document.documentElement.classList.remove("adOpen"); };
+      B.addEventListener("click", e=>{ if(HYMOD.done.admin) return; const b=e.target.closest("[data-ad=pin]"); if(b) go(); });
+      B.addEventListener("keydown", e=>{ if(!HYMOD.done.admin && e.key==="Enter" && e.target.id==="adPin") go(); });
+      ["btnAdminX","btnAdminClose"].forEach(id=>{ const b=$$(id); if(b) b.addEventListener("click", off); }); }
+    setTimeout(()=>{ const p=$$("adPin"); try{ if(p) p.focus(); }catch(e){} }, 50);
+    HYMOD.warm("admin"); }
+  /* (v753 P1-A) html 의 has 선택자 대신 — 관리 창이 열려 있는 동안 <html class="adOpen"> (옛 사파리 15 는 has 선택자를 몰라 뒤 화면이 같이 끌려 왔음) */
+  try{ const S=$$("shAdmin"), R=document.documentElement, sync=()=>R.classList.toggle("adOpen", S.classList.contains("on"));
+    new MutationObserver(sync).observe(S, {attributes: true, attributeFilter: ["class"]}); sync(); }catch(e){}
+  return {html, go, shell, H};
+})();
+/* 받기 전에 Admin.open() = 비밀번호 칸 먼저 (이 탭에서 10분 안에 넣었으면 예전처럼 받고 바로 엶) */
+(function(){ const o=Admin.open; Admin.open=function(){ if(HYMOD.done.admin || Admin.isOn()) return o.apply(Admin, arguments); AdmPin.shell(); return Promise.resolve(false); }; })();
 /* 버전 글씨 2초 길게 누르기 — (v753) 0-2c: 관리 화면(Admin)은 js/admin.js(필요할 때 받기) → 이 줄과 ?admin 은 첫 화면에 남기고 Admin.open() 이 받은 뒤 엶 */
 (function(){ const v=document.querySelector("#scStart .verTag"); if(!v) return; let t=null;
   const go=e=>{ clearTimeout(t); t=setTimeout(()=>Admin.open(), 2000); }, stop=()=>clearTimeout(t);
@@ -14119,6 +14356,7 @@ const Acts = {
         else if(a.kind==="캐릭터"){ if(CHARACTERS.some(c=>c.id===v)){ Unlock.give(v); res="해금 "+v; msg="🔓 "+this.name(v)+" 열림"; } }
         else if(a.kind==="이름"){ const r=NameCard.change(v, "선생님"); if(!r){ try{ localStorage.setItem("hyeng_rebind", String(v).slice(0,20)); }catch(e){} res="이름 "+v; msg="✏️ 이름이 '"+NameCard.cur()+"'(으)로 바뀌었어요"; } else res=r; }
         else if(a.kind==="이름권"){ const k=Math.max(1, parseInt(v,10)||1); NameCard.give(k); res="이름권 +"+k; msg="🎫 이름 무료 변경권 +"+k+"장"; }
+        else if(a.kind==="코인"){ const n=parseInt(v.replace(/[^\d]/g,""),10)||0; if(n>0){ const got=Town.coin(n); res=got ? "코인 +"+got+(got<n ? " (하루 "+Town.COIN_DAY+" 넘은 "+(n-got)+" 버림)" : "") : "코인 하루 "+Town.COIN_DAY+" 넘음"; if(got) msg="🪙 코인 +"+got+" — My Town 을 열면 들어가요"; } }   /* (v753 P1-C) 서버 v34 */
       }catch(e){ res="오류"; }
       this.mark(a.id);
       Online.submit({type:"ack", id:a.id, nick:nick||"PLAYER", res, tg:(()=>{ try{ return Tag.pad() ? "" : (Tag.get()||""); }catch(e){ return ""; } })()});   /* (v744 · C5) 태그도 — 서버 v29 는 같은 아이(태그)의 다른 기기에 같은 조치를 다시 안 줌 */
@@ -14789,7 +15027,8 @@ if("serviceWorker" in navigator){
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=fd3df9f0"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
-<script src="chat.js?h=d0f2df23"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
+<script src="acct.js?h=76a447b7"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="chat.js?h=e522aa67"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
+<script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>
 </html>

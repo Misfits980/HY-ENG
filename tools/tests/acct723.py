@@ -62,9 +62,9 @@ async def main():
             await tp.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", ROSTER)
             await tp.reload(); await tp.wait_for_timeout(2000)
             await tp.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await tp.wait_for_timeout(800)
-            await tp.evaluate("()=>{ const b=document.querySelector('#shAdmin [data-ad=tab][data-t=class]'); if(b) b.click(); }"); await tp.wait_for_timeout(1500)
+            await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1500)   # (v753 P1-F) 🔐 아이 계정 = ⚙️ 설정 → 🔐 계정 (👥 아이들 아래에서 옮김)
             t = await tp.evaluate("()=>(document.getElementById('acAdm')||{}).innerText||''")
-            ok("아이 계정" in t and "0명" in t, "관리 👥 아이들에 🔐 아이 계정 카드 (아직 0명) " + t[:80].replace("\n", " "))
+            ok("아이 계정" in t and "0명" in t, "관리 ⚙️ 설정 → 🔐 계정에 아이 계정 카드 (아직 0명) " + t[:80].replace("\n", " "))
             ok(not await tp.evaluate("()=>!!document.getElementById('acctUI') && document.getElementById('acctUI').classList.contains('on')"), "선생님 기기엔 아이 로그인 화면이 안 뜸")
             # (v725) 6자리 코드로 연결한 선생님 휴대폰(열쇠만 있고 「이 기기 = 선생님」은 안 누름)도 로그인 안 뜸
             pctx, pp = await kid(br, errs, "P", "()=>{ localStorage.setItem('hyeng_admin_key', 'ab'.repeat(24)); }")

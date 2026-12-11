@@ -25,7 +25,7 @@ async def main():
             await tp.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", ROSTER)
             await tp.reload(); await tp.wait_for_timeout(2000)
             await tp.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await tp.wait_for_timeout(800)
-            await tp.evaluate("()=>{ const b=document.querySelector('#shAdmin [data-ad=tab][data-t=class]'); if(b) b.click(); }"); await tp.wait_for_timeout(1500)
+            await tp.evaluate("()=>{ Admin._tab('acct'); }"); await tp.wait_for_timeout(1500)   # (v753 P1-F) 🔐 아이 계정 = ⚙️ 설정 → 🔐 계정 (👥 아이들 아래에서 옮김)
             await tp.click("#acAdm [data-acx=mk]"); await tp.wait_for_timeout(300)
             r = await tp.evaluate("()=>({ml:[...document.querySelectorAll('#acAdm [data-mki]')].map(i=>i.maxLength), t:(document.querySelector('#acAdm .acMk')||{}).innerText||''})")
             ok(r["ml"] and all(m == 12 for m in r["ml"]) and "3~12글자" in r["t"], "① 만들기 칸 12글자까지 · 안내 「3~12글자」 %s" % r["ml"])

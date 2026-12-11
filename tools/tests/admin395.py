@@ -48,6 +48,9 @@ async def main():
         kid = await ctx.new_page(); kid.on("pageerror", lambda e: errs.append("K " + str(e))); await kid.set_viewport_size({"width": 390, "height": 844}); await boot(kid)
         await kid.evaluate("()=>Battle.join('4321', {id:'k0', n:'민준', t:'ta'})"); await kid.wait_for_timeout(900)
         await pg.wait_for_timeout(1200)
+        t0 = await pg.evaluate("()=>($('adRemote')||{}).innerText||''")   # (v753 P1-E) ● 진행 중 띠로 접혀 있음 → 누르면 카드
+        ok("4321" in t0 and "들어온 아이 1 / 🦁 사자반 4" in t0.replace("\n", " ") and "민준" not in t0 and not await pg.evaluate("()=>!!document.querySelector('#adRemote .adRm')"), "📡 띠로 접힘: 방 · 들어온 아이 1/4 " + t0.replace("\n", " | ")[:120])
+        await pg.click('[data-ad="rmOpen"]'); await pg.wait_for_timeout(300)
         t = await pg.evaluate("()=>($('adRemote')||{}).innerText||''")
         ok("4321" in t and "민준" in t and "아직 안 들어옴 3명" in t, "📡 리모컨: 방 · 들어온 아이 · 안 들어온 아이 " + t.replace("\n", " | ")[:160])
         await pg.click('[data-ad="rmCmd"][data-c="start"]'); await tv.wait_for_timeout(2200)
@@ -68,6 +71,7 @@ async def main():
         ok(await pg.evaluate("()=>LiveRoom.list().map(x=>x.r)") == [], "TV 가 닫으면 목록에서 빠짐")
         await tv.evaluate("()=>Raid.host('g34', [], 1, '5555', 900, 'ta')"); await tv.wait_for_timeout(1500)
         await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="start"]'); await tv.wait_for_timeout(2000)
+        await pg.click('[data-ad="rmOpen"][data-id="5555:raid"]'); await pg.wait_for_timeout(300)   # (v753 P1-E) 띠를 펼쳐 ⏸ · ➕
         await pg.wait_for_timeout(900); await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="pause"]'); await tv.wait_for_timeout(2000)
         ok(await tv.evaluate("()=>Raid.st().s") == "pause", "📡 레이드 ⏸ 멈춤")
         await pg.wait_for_timeout(900); await pg.click('[data-ad="rmCmd"][data-r="5555"][data-c="plus"]'); await tv.wait_for_timeout(2000)
@@ -101,8 +105,8 @@ async def main():
         P = await pg.evaluate("()=>window._posts.filter(o=>o.type==='actAdd' && o.value==='+30').map(o=>o.who)")
         ok(sorted(P) == sorted(["민준", "하준", "수아"]), f"☑ 여러 명 💎+30 {P}")
         await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(1500)
-        b = await pg.evaluate("()=>{ const b=document.querySelector('[data-ad=copyAllTxt]'); if(!b) return null; b.click(); return b.textContent; }"); await pg.wait_for_timeout(300)
-        ok(b is not None and "[민준]" in await pg.evaluate("()=>window._clip") and "[서연]" in await pg.evaluate("()=>window._clip") and "학생은 이번 주" in await pg.evaluate("()=>window._clip"), "💬 학부모 문자 모두 복사")
+        b = await pg.evaluate("()=>!!document.querySelector('[data-ad=copyAllTxt]') || /학부모 문자/.test(document.getElementById('adBody').textContent)")
+        ok(not b, "(v753 P1-F) 💬 학부모 문자 카드 · 「모두 한 번에 복사」 없음 (사용자: 그 기능 없애도 돼)")
         # ── 📝 다음 숙제 · 숙제 범위로 시험 ──
         await pg.evaluate("()=>FB.set('/hy/hw/cur', {ha:{id:'ha', on:1, team:'ta', set:'elem', from:0, to:3, goal:3, due:Date.now()+3*864e5, title:'초등 1~4', at:1}})"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>Admin._tab('work')"); await pg.wait_for_timeout(1500)
