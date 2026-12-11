@@ -497,7 +497,8 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
         T.e[n]*=k; if(Math.abs(T.e[n])>3) T.e[n]=0; out.push(r[n]+T.e[n]); }
       T.pr=r.slice(); return out; },
     speed(now){ const b=T.b; if(b.length<2) return 0; const rt=(now==null?performance.now():now)/1000-T.delay()-T.off; let i=b.length-1; while(i>1 && b[i-1].st>rt) i--; const A=b[i-1], B=b[i];
-      if(rt-B.st>.25) return 0; return Math.hypot(B.v[0]-A.v[0], B.v[2]-A.v[2])/Math.max(1e-3,B.st-A.st); } };
+      if(rt-B.st>.25) return 0; return Math.hypot(B.v[0]-A.v[0], B.v[2]-A.v[2])/Math.max(1e-3,B.st-A.st); },
+    clear(){ T.b.length=0; T.off=null; T.pr=null; T.j=0; T.lastA=0; } };   /* (v753) 비우기 — 보내는 사람(방장)이 바뀌면 시계 차이·튐 메움도 새로 */
     return T; }
   const angD=a=>{ a=(a+Math.PI)%(Math.PI*2); if(a<0) a+=Math.PI*2; return a-Math.PI; };
   /* (v714) 자기 방 틀을 쓰는 게임(🟦 발판 게임)도 같은 「계속 받기」 + 하나씩 보내기 — R = {path, d} · code = 내 칸 · 붙이면 sync.ok 동안은 받기(GET)를 건너뜀 */

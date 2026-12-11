@@ -563,7 +563,7 @@ function start(api){
     else if(SPAWN.length){ const sc=SPAWN.map(s=>{ let m=1e9; for(const o of ACT){ if(o===a || !o.alive) continue; m=Math.min(m, Math.hypot(o.p.x-s[0], o.p.z-s[1])); } return [m, s]; }).sort((x,y)=>y[0]-x[0]); const top=sc.slice(0, Math.min(3, sc.length)); best=top[Math.floor(Math.random()*top.length)][1]; }
     const gy=groundY(best[0], best[1]);   /* (v731) 높은 곳(워터파크 다리 위) 나오는 자리 — 전엔 높이 0 = 다리 덩어리 속에서 나와 3·2·1 동안 파란 상자 속 · 옆 땅으로 밀려남 */
     a.p.set(best[0], gy, best[1]); a.v.set(0,0,0); a.soak=0; a.alive=true; a.prot=PROT; a.sl=false; a.h=HH; a.onG=true; a.dmgBy.clear(); a.yaw=openYaw(best[0], best[1], gy); a.pitch=0; a.cd=.3;
-    if(a.bot){ a.brain.tg=null; a.brain.path=[]; a.brain.aimY=a.yaw; a.G.visible=true; a.G.rotation.set(0,0,0); } }
+    if(a.bot){ const B=a.brain; B.tg=null; B.path=[]; B.aimY=a.yaw; B.hd=a.yaw; B.wx=B.wz=0; B.sv=B.str; B.hit0=a.lastHit; B.dgT=B.lgT=0; B.los=null; a.G.visible=true; a.G.rotation.set(0,0,0); } }
 
   /* ════ 봇 길 찾기 (0.5m 칸 높이 지도) ════ */
   const NC=100, CS=.5, HT=new Float32Array(NC*NC), BL=new Uint8Array(NC*NC);
@@ -594,25 +594,50 @@ function start(api){
     const W=WP[a.wi]; let goal=null;
     if(B.tg && !B.see && !(B.noReach>time.t)) goal=[B.tg.p.x, B.tg.p.z];
     else if(B.tg && !B.see){ if(!B.roam || Math.hypot(B.roam[0]-a.p.x,B.roam[1]-a.p.z)<2) B.roam=SPAWN[Math.floor(Math.random()*SPAWN.length)]; goal=B.roam; }   /* (v731) 갈 수 없는 곳(상자 위 등)의 상대 = 3초 동안 다른 곳으로 돌아다님 */
-    else if(B.tg && B.see){ const L=Math.hypot(B.tg.p.x-a.p.x, B.tg.p.z-a.p.z); if(L>W.pref+4 || W.t==="melee") goal=[B.tg.p.x, B.tg.p.z]; }
+    else if(B.tg && B.see){ const L=Math.hypot(B.tg.p.x-a.p.x, B.tg.p.z-a.p.z); if(L>W.pref+4 || (B.chase && L>W.pref+2) || W.t==="melee") goal=[B.tg.p.x, B.tg.p.z]; }   /* (v753) 쫓기 시작 pref+4 · 그만 pref+2 (경계에서 길이 켜졌다 꺼졌다 하지 않게) */
     else { if(!B.roam || Math.hypot(B.roam[0]-a.p.x,B.roam[1]-a.p.z)<2) B.roam=SPAWN[Math.floor(Math.random()*SPAWN.length)]; goal=B.roam; }
     if(goal && (time.t>B.pathT || !B.path.length || !B.goal || Math.hypot(goal[0]-B.goal[0],goal[1]-B.goal[1])>3)){ B.path=path(a, goal[0], goal[1]); B.goal=goal; B.pathT=time.t+.8+Math.random()*.4;
       if(!B.path.length && Math.hypot(goal[0]-a.p.x, goal[1]-a.p.z)>2){ if(goal!==B.roam) B.noReach=time.t+3; B.roam=null; } }   /* 길이 없으면(전: 그 자리에 가만히 — 워터파크에서 3초 넘게 멈춘 봇) */
-    if(!goal) B.path=[]; }
+    B.chase=!!(goal && B.tg && B.see); if(!goal) B.path=[]; }
+  /* (v753 S7) 봇 움직임 다듬기 — 전: 0.6~1.7초마다 옆걸음을 확 뒤집고 · 상대가 보이면 아무 때나 점프(초당 0.35번) · 길 꺾이는 곳에서 한 번에 돎 → 지그재그·통통
+     → 가고 싶은 방향은 0.15초 동안 부드럽게 · 옆걸음 뒤집기는 1.2~2.5초마다 0.3초 동안 섞어서(속도를 줄였다가 반대로) · 점프는 막혔을 때·앞에 턱이 있을 때·맞아서 피할 때만
+       · 길 꺾이는 곳 0.8m 전부터 미리 돎 · 고개(몸 방향)는 달리는 방향을 0.2초 늦게 따라감 · 조준(겨누기)은 전과 같음 = 난이도 그대로 */
+  const BM={ease:.15, str0:1.2, str1:2.5, strB:.3, los:2, corner:.8, head:.2, ledge:1.3, ledgeCD:2, dodgeP:.2, dodgeCD:4};
+  function wideOK(a, b){ const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz)||1, ox=-dz/L*.3, oz=dx/L*.3; return lineOK(a, b) && lineOK([a[0]+ox, a[1]+oz], [b[0]+ox, b[1]+oz]) && lineOK([a[0]-ox, a[1]-oz], [b[0]-ox, b[1]-oz]); }   /* 몸 너비만큼 양옆 줄도 (가운데 줄만 보면 벽 모서리를 스침) */
+  function wallAhead(a, dx, dz, d){ const [i0,j0]=cell(a.p.x,a.p.z), h0=HT[j0*NC+i0]; for(const k of [.5, d]){ const [i,j]=cell(a.p.x+dx*k, a.p.z+dz*k), c=j*NC+i; if(BL[c] || HT[c]-h0>.45) return true; } return false; }
   function botTick(a, dt){ const B=a.brain; B.think-=dt; if(B.think<=0){ B.think=.16+Math.random()*.08; botThink(a); }
     let wx=0, wz=0, wl=0, jump=false, slide=false;
     const W=WP[a.wi], tg=B.tg && B.tg.alive ? B.tg : null;
-    if(B.path.length){ const w=B.path[0], dx=w[0]-a.p.x, dz=w[1]-a.p.z, L=Math.hypot(dx,dz); if(L<.5){ B.path.shift(); } else { wx=dx/L; wz=dz/L; wl=1; } }
-    if(tg && B.see){ const dx=tg.p.x-a.p.x, dz=tg.p.z-a.p.z, L=Math.hypot(dx,dz)||1; B.strT-=dt; if(B.strT<=0){ B.str=Math.random()<.5?-1:1; B.strT=.6+Math.random()*1.1; }
-      const sx=-dz/L*B.str, sz=dx/L*B.str; let fx=0, fz=0; if(W.t==="melee"){ fx=dx/L; fz=dz/L; } else if(L<W.pref-3){ fx=-dx/L; fz=-dz/L; } else if(L>W.pref+3 && !B.path.length){ fx=dx/L; fz=dz/L; }
-      if(!B.path.length || W.t!=="melee"){ wx=sx*.85+fx+(B.path.length?wx*.6:0); wz=sz*.85+fz+(B.path.length?wz*.6:0); const m=Math.hypot(wx,wz)||1; wx/=m; wz/=m; wl=1; }
-      if(a.onG && Math.random()<dt*(W.t==="melee"?.9:.35)) jump=true;
+    /* 길: 0.5m 안에 오면 다음 점 · 꺾이는 점 0.8m 전부터 다음 점 쪽을 섞음 */
+    if(B.path.length>1 && Math.hypot(B.path[0][0]-a.p.x, B.path[0][1]-a.p.z)<.5) B.path.shift();
+    if(B.path.length>1 && time.t>(B.lkT||0)){ B.lkT=time.t+.1; if(wideOK([a.p.x, a.p.z], B.path[1])) B.path.shift(); }   /* 다음 점이 곧게 보이면 지금 점은 건너뜀 (길 지그재그 줄이기) */
+    if(B.path.length){ const w=B.path[0], dx=w[0]-a.p.x, dz=w[1]-a.p.z, L=Math.hypot(dx,dz);
+      if(L<.5) B.path.shift();
+      else { wx=dx/L; wz=dz/L; wl=1; const n=B.path[1];
+        if(n && L<BM.corner){ const nx=n[0]-a.p.x, nz=n[1]-a.p.z, nl=Math.hypot(nx,nz)||1, k=Math.min(1,(BM.corner-L)/(BM.corner-.5))*.6; let bx=wx*(1-k)+nx/nl*k, bz=wz*(1-k)+nz/nl*k; const m=Math.hypot(bx,bz)||1; bx/=m; bz/=m; if(wideOK([a.p.x, a.p.z], [a.p.x+bx*.9, a.p.z+bz*.9])){ wx=bx; wz=bz; } } } }   /* 미리 돌 때 모서리에 부딪히면 안 돎 */
+    if(B.sv==null) B.sv=B.str;
+    if(tg && B.see){ const dx=tg.p.x-a.p.x, dz=tg.p.z-a.p.z, L=Math.hypot(dx,dz)||1, la=Math.atan2(dx,dz); B.strT-=dt; if(B.strT<=0){ B.str=-B.str; B.strT=B.strL=BM.str0+Math.random()*(BM.str1-BM.str0); B.los=la; }
+      { const d=B.str-B.sv; B.sv+=Math.sign(d)*Math.min(Math.abs(d), dt*2/BM.strB); }   /* 옆걸음 ±1 사이를 0.3초 동안 */
+      if(B.los==null || B.losT!==tg){ B.los=la; if(B.losT!==tg && Math.abs(B.sv)>.99){ const vs=-a.v.x*Math.cos(la)+a.v.z*Math.sin(la); if(vs*B.sv<0){ B.str=-B.str; B.sv=-B.sv; } } } B.losT=tg; B.los=angN(B.los+angN(la-B.los)*(1-Math.exp(-dt/BM.los)));   /* 옆걸음 줄 = 뒤집을 때 정하고 상대 쪽을 천천히(2초) 따라감 → 빙글빙글 대신 곧게 · 상대가 바뀌면 지금 달리는 쪽과 같은 옆걸음으로 (확 돌아서지 않게) */
+      /* 쫓는 중(길 있음) = 길을 따라 곧게 (전: 옆걸음 0.85 + 길 0.6 → 둘이 반대면 서로 지워져 느릿느릿 흔들림) · 길이 없으면 옆걸음 */
+      if(!B.path.length){ const ux=Math.sin(B.los), uz=Math.cos(B.los), P=W.pref; let f=0;
+        if(W.t==="melee") f=1; else if(L<P-2) f=-Math.min(1,(P-2-L)/2); else if(L>P+2) f=Math.min(1,(L-P-2)/2); f*=Math.abs(B.sv);   /* 가까우면 물러나고 멀면 다가감 — 경계에서 툭 바뀌지 않게 2m 동안 섞음 */
+        wx=-uz*B.sv*.85+ux*f; wz=ux*B.sv*.85+uz*f; const m=Math.hypot(wx,wz); if(m>1e-3){ wx/=m; wz/=m; } wl=Math.min(1, m/.85)*Math.abs(B.sv);   /* 뒤집는 동안(옆걸음 0 근처)은 느려졌다가 반대로 */
+        if(Math.abs(B.sv)>.99 && B.strT<B.strL-.6 && wallAhead(a, wx, wz, 1)){ B.str=-B.str; B.strT=B.strL=BM.str0+Math.random()*(BM.str1-BM.str0); B.los=la; } }   /* 옆걸음 앞이 벽 = 벽에 비비지 않고 일찍 뒤집음 (전: 벽을 따라 미끄러지다 툭 꺾임) */
       if(a.onG && W.t==="melee" && L>5 && L<11 && Math.random()<dt*1.2) slide=true; }
-    /* 막힘 → 점프 + 다시 길 찾기 */
-    B.stuckT+=dt; if(B.stuckT>.9){ if(wl>0 && a.p.distanceTo(B.lastP)<.45){ jump=true; B.pathT=0; B.str=-B.str; B.roam=null; } B.stuckT=0; B.lastP.copy(a.p); }
+    else { B.sv+=(B.str-B.sv)*Math.min(1, dt*2/BM.strB); B.los=null; }
+    /* 가고 싶은 방향(크기 포함)을 0.15초 동안 부드럽게 */
+    { const k=1-Math.exp(-dt/BM.ease); B.wx=(B.wx||0)+(wx*wl-(B.wx||0))*k; B.wz=(B.wz||0)+(wz*wl-(B.wz||0))*k; const m=Math.hypot(B.wx,B.wz); if(m>.02){ wx=B.wx/m; wz=B.wz/m; wl=Math.min(1,m); } else { wx=wz=0; wl=0; }
+      const hs=Math.hypot(a.v.x,a.v.z); if(a.onG && hs>1.2 && wl>0 && (a.v.x*wx+a.v.z*wz)/hs<-.1) wl=0; }   /* 95° 넘게 돌아서야 하면 먼저 멈췄다가 (달리면서 확 꺾지 않게) */
+    /* 점프 = ① 막힘 ② 앞에 올라설 턱(0.55~1.3m · 2초에 한 번까지) ③ 맞았을 때 피하기(4초에 한 번까지 · 20%) */
+    B.stuckT+=dt; if(B.stuckT>.9){ if(wl>.3 && a.p.distanceTo(B.lastP)<.45){ jump=true; B.pathT=0; B.str=-B.str; B.roam=null; } B.stuckT=0; B.lastP.copy(a.p); }
+    if(!jump && a.onG && wl>.5 && time.t>(B.lgT||0)){ const lx=a.p.x+wx*.5, lz=a.p.z+wz*.5, up=groundY(lx,lz)-a.p.y, along=a.v.x*wx+a.v.z*wz; if(up>STEP && up<BM.ledge && ((along<1.5 && wl>.8) || (tg && tg.p.y>a.p.y+STEP)) && free({x:lx, y:a.p.y+up+.02, z:lz}, HH)){ jump=true; B.lgT=time.t+BM.ledgeCD; } }   /* 턱에 막혔거나(앞으로 잘 못 감) 상대가 그 위에 있을 때만 */
+    if(a.lastHit!==B.hit0){ B.hit0=a.lastHit; if(!jump && a.onG && time.t-a.lastHit<.25 && time.t>(B.dgT||0) && Math.random()<BM.dodgeP){ jump=true; B.dgT=time.t+BM.dodgeCD; } }
     moveAct(a, wx, wz, wl*(a.spT>0?1.3:1), jump && a.onG, slide, slide, dt);
+    /* 고개: 달리는 방향을 0.2초 늦게 (겨눌 때는 아래 조준이 이김) */
+    { const hs=Math.hypot(a.v.x,a.v.z), rd=hs>1 ? Math.atan2(-a.v.x,-a.v.z) : wl>.2 ? Math.atan2(-wx,-wz) : null; if(B.hd==null) B.hd=a.yaw; if(rd!=null) B.hd+=angN(rd-B.hd)*(1-Math.exp(-dt/BM.head)); B.hd=angN(B.hd); }
     /* 조준: 몸으로 천천히 · 흔들림(쉬움일수록 큼) */
-    let ty=wl>0?Math.atan2(-wx,-wz):a.yaw, tp=0;
+    let ty=wl>.2?B.hd:a.yaw, tp=0;
     if(tg && (B.see || B.last)){ const c=B.see?new V3(tg.p.x, tg.p.y+.85*(tg.h/HH), tg.p.z):B.last, e=eyeOf(a); if(W.t==="proj"){ c.y-=.6; } const v=c.clone().sub(e), L=v.length();
       B.eT-=dt; if(B.eT<=0){ const tv=Math.hypot(tg.v.x,tg.v.z), k=D.err*(1+Math.min(1.2,tv/8))*D2R; B.ex=(Math.random()*2-1)*k; B.ey=(Math.random()*2-1)*k*.6; B.eT=.25+Math.random()*.35; }
       ty=Math.atan2(-v.x,-v.z)+B.ex; tp=Math.asin(Math.max(-1,Math.min(1,v.y/L)))+B.ey+(W.t==="proj"?Math.min(.35,L*.012):0); }
@@ -646,13 +671,14 @@ function start(api){
     if(h.map && h.map!==MAPK) setMap(h.map); D=DIFF[h.df]||DIFF.normal; const ks=ro.filter(k=>k!==NETR.code).slice(0,5);
     ks.forEach(k=>{ const p=(NETR.d.p||{})[k]||{}; mkPeer(k, p); });
     const nb=Math.max(0, 6-1-ks.length), f0=(h.seed>>>0)%64, rk=ro.slice(0,6); BOTL.slice(0,nb).forEach((a,j)=>{ ACT.push(a); a.G.visible=true; a.rb=!NETR.authority(); spawn(a, rk.length+j, f0); a.prot=0; });
-    spawn(me, Math.max(0, rk.indexOf(NETR.code)), f0); me.prot=0; time.st=h.st+INTRO*1000+3000; drawBoard(); intro(h.st); }
+    spawn(me, Math.max(0, rk.indexOf(NETR.code)), f0); me.prot=0; time.st=h.st+INTRO*1000+3000; botTrkClear(); hostK=hostCode(); drawBoard(); intro(h.st); }
   function netNode(){ return {av:api.av||{}, x:+me.p.x.toFixed(2), y:+me.p.y.toFixed(2), z:+me.p.z.toFixed(2), yw:+me.yaw.toFixed(2), pt:+me.pitch.toFixed(2), wi:me.wi, al:me.alive?1:0, sl:me.sl?1:0, f:me.fc|0, kl:me.kills, sk:Math.round(me.soak)}; }
   function onEv(e){ if(time.over) return; const by=actorOf(e.by), from=new V3(e.fx||0,1.4,e.fz||0);
     if(e.k==="hit"){ hurt(me, e.dm, by||{nm:"친구", net:true}, e.wi|0, !!e.hd, from, true); }
     else if(e.k==="hitb"){ const b=ACT.find(a=>a.bot && a.i===e.i); if(b) hurt(b, e.dm, by, e.wi|0, !!e.hd, from, true); }
     else if(e.k==="kill"){ me.kills++; me.chain=0; killFx(e.vic); if((e.wi|0)>=LAST && me.wi>=LAST){ declareWin(me); return; } up(me); }
     else if(e.k==="bkill"){ const b=ACT.find(a=>a.bot && a.i===e.i); if(!b) return; b.kills++; if((e.wi|0)>=LAST && b.wi>=LAST){ declareWin(b); return; } up(b); } }
+  let hostK=null; const botTrkClear=()=>ACT.forEach(a=>{ if(a.bot){ if(a.trk && a.trk.clear) a.trk.clear(); else if(a.trk) a.trk.b.length=0; a.st0=null; } });
   function netApply(dt){ if(!NETR || !NETR.d || (phase!=="play" && phase!=="intro")) return; const d=NETR.d, host=NETR.authority();
     Object.keys(PEER).forEach(k=>{ const a=PEER[k], p=(d.p||{})[k]; if(!p || NETR.now()-(p.t||0)>10000){ if(a.G.visible){ a.G.visible=false; a.alive=false; } return; }
       a.tp.set(p.x||0,p.y||0,p.z||0); a.ty=p.yw||0; a.pitch=p.pt||0; a.kills=p.kl|0; a.soak=p.sk|0; a.sl=!!p.sl; a.h=a.sl?HS:HH; if((p.wi|0)!==a.gw){ a.wi=p.wi|0; a.gw=a.wi; gunModel(a.gun, a.wi, true); }
@@ -660,7 +686,8 @@ function start(api){
       if(a.trk && p.t && p.t!==a.st0){ a.st0=p.t; a.trk.push(p.t, [a.tp.x, a.tp.y, a.tp.z, a.ty]); }   /* (v714) 새로 온 자리만 쌓음 → netVis 가 부드럽게 이어 그림 */ 
       if((p.f|0)>a.lf){ a.lf=p.f|0; if(a.alive){ const e=eyeOf(a), dd=dirOf(a.yaw, a.pitch), r=trace(a, e, dd, WP[a.wi].rng); stream(muzzle(a), e.clone().addScaledVector(dd, Math.min(r.t, WP[a.wi].rng)), 1, WP[a.wi].t==="beam"); if(e.distanceTo(me.p)<22) api.sfx.shot(WP[a.wi].k, true); } } });
     /* 봇: 방장이 움직이고 나머지는 받아서 그림 */
-    if(host){ ACT.forEach(a=>{ if(a.bot) a.rb=false; }); NETR.bT=(NETR.bT||0)-dt; if(NETR.bT<=0){ NETR.bT=.12; const tb=NETR.now(); NETR.put("b", ACT.filter(a=>a.bot).map(a=>[a.i, +a.p.x.toFixed(2), +a.p.y.toFixed(2), +a.p.z.toFixed(2), +a.yaw.toFixed(2), +a.pitch.toFixed(2), a.wi, a.alive?1:0, a.sl?1:0, a.fc|0, a.kills, Math.round(a.soak), tb])); } }
+    { const hk=hostCode(); if(hk!==hostK){ if(hostK!=null) botTrkClear(); hostK=hk; } }   /* (v753) 방장이 바뀜 = 봇 자리를 보내는 기기(시계)가 바뀜 → 받은 줄을 비우고 새 방장 것부터 (전: 옛 방장 시각 기준으로 늦게 그리거나 새 것을 「옛것」으로 버림) */
+    if(host){ ACT.forEach(a=>{ if(!a.bot) return; if(a.rb && a.brain){ const B=a.brain; B.hd=a.yaw; B.wx=B.wz=0; B.hit0=a.lastHit; B.stuckT=0; B.lastP.copy(a.p); B.pathT=0; } a.rb=false; });   /* (v753) 내가 새 방장 = 받아 그리던 자리에서 봇 머리를 이어받음 (옛 길·옛 방향은 버림) */ NETR.bT=(NETR.bT||0)-dt; if(NETR.bT<=0){ NETR.bT=.12; const tb=NETR.now(); NETR.put("b", ACT.filter(a=>a.bot).map(a=>[a.i, +a.p.x.toFixed(2), +a.p.y.toFixed(2), +a.p.z.toFixed(2), +a.yaw.toFixed(2), +a.pitch.toFixed(2), a.wi, a.alive?1:0, a.sl?1:0, a.fc|0, a.kills, Math.round(a.soak), tb])); } }
     else { (d.b||[]).forEach(r=>{ if(!r) return; const a=ACT.find(x=>x.bot && x.i===r[0]); if(!a) return; a.rb=true; a.tp=a.tp||new V3(); a.tp.set(r[1],r[2],r[3]); a.ty=r[4]; a.pitch=r[5]; if(r[6]!==a.wi){ a.wi=r[6]; gunModel(a.gun, a.wi, true); } a.kills=r[10]; a.soak=r[11]; a.sl=!!r[8]; a.h=a.sl?HS:HH;
         const al=!!r[7]; if(al && !a.alive){ a.alive=true; a.dead=0; a.p.copy(a.tp); a.G.visible=true; if(a.trk) a.trk.b.length=0; } else if(!al && a.alive){ a.alive=false; a.dead=0; }
         if(MG.track){ a.trk=a.trk||MG.track(); const bt=r[12]||(r[1]+","+r[3]+","+r[4]); if(bt!==a.st0){ a.st0=bt; a.trk.push(r[12]||NETR.now(), [r[1], r[2], r[3], r[4]]); } }   /* 방장이 0.12초마다 · 옛 방장(시각 없음) = 받은 시각 */
