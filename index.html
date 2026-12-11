@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=bc842156" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=7cc98b6a" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -653,7 +653,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v752";
-const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"38316ad6a53e9451","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"742a1bb6145ba2b9","css/class.css":"c7992ebb8e01b217","css/gramui.css":"d5f8a66d0be95e3e","css/paper.css":"33875ef6ea7920b5","js/admin.js":"366d37799ceca532","js/class.js":"c21454cdeec52fcd","js/gramui.js":"3aee14ecbeb268a9","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -10326,7 +10326,39 @@ const GramCard = {
       +'<div class="grEx">'+c.ex.map(e=>'<button class="grExR" data-say="'+this.E(this.plain(e[2]).replace(/^→\s*/, ""))+'"><i>'+e[0]+'</i><span>'+(e[1]?'<s>'+this.hl(e[1])+'</s><u>'+(/^→/.test(e[2])?'':'→')+'</u>':'')+'<b>'+this.hl(e[2])+'</b><small>'+this.E(e[3])+'</small></span><em>🔊</em></button>').join('')+'</div></div>'; },
 };
 /* (v753) 📦 문법 화면(GramUI)은 js/gramui.js — 처음 열 때 받음(tools/split753.py 대역) · 카드 그리기는 첫 화면 GramCard */
-var GramUI = HYMOD.stub("gramui", "GramUI", {mode:null, key(){}, ruleCard:(c, big, disc)=>GramCard.ruleCard(c, big, disc), shuf:a=>GramCard.shuf(a)}, ["click", "start", "note"]);
+/* (v753 P1-B2) 📦 화면 안에서 받기 — HYMOD.need 와 같지만 작은 표시(「📦 준비 중」) · 「못 받았어요」 카드 없이 약속만 (부른 화면이 칩 · 단추 안 막대 · 「🔄 다시」로 보여 줌)
+   새 버전(지문 다름) · 돌다가 오류는 다시 받아도 안 되니 카드(🔄 다시 켜기) · 못 받음은 오류 기록(GUARD)만 남김 */
+function hyModIn(k){ if(HYMOD.done[k]) return Promise.resolve(true);
+  return HYMOD.need(k, {quiet:1}).catch(e=>{ if(e && (e.stale || e.run)) HYMOD.card(k, e);
+    else try{ window.GUARD && GUARD.report && GUARD.report("mod", "못 받음 "+k+" · "+String(e && e.message || e).slice(0, 160), {f:String(e && e.f || "")}); }catch(x){}
+    throw e; }); }
+/* (v753 P1-B2) 📒 문법 처음 열 때 (시안 P0a-m1 3차) — 글만 있는 「📦 준비 중」 대신 문법 화면 틀(위 띠 · 제목 · 문제 카드 자리 · 아래 단추)을 바로 그림
+   글자 자리는 흐린 막대 · 위에 작은 「불러오는 중」 칩 · 못 받으면 같은 칩이 「📡 못 받았어요 · 🔄 다시」 단추(44px) · 다 받으면 진짜 GramUI.start 가 그 자리를 그림
+   틀 모양(.gwF)은 css/hy.css(gramui.css 를 받기 전에도) · ✕ = 길로(그 뒤 다 받아도 문법 화면을 안 엶) · 잠긴 단원은 틀 없이 받은 뒤 진짜가 「🔒」 알림 */
+const GramWait = {
+  tk:0, id:null, full:false, g:null, bad:0,
+  start(id, full){ if(HYMOD.done.gramui && !GramUI.__hyStub) return GramUI.start(id, full);
+    const tk=++this.tk; this.id=id; this.full=!!full; this.g=null; this.bad=0;
+    Gram.load().then(()=>{ if(tk!==this.tk || HYMOD.done.gramui) return; const g=Gram.get(id); if(!g || !Gram.open(id)) return;
+      this.g=g; StudyUI.view("stGram"); this.draw(); try{ $("scStudy").scrollTop=0; }catch(e){} }, ()=>{});
+    this.go(tk); },
+  go(tk){ hyModIn("gramui").then(()=>{ if(tk!==this.tk) return; this.tk++; if(this.g && !this.on()) return; this.g=null; GramUI.start(this.id, this.full); },
+      ()=>{ if(tk!==this.tk) return; this.bad=1; if(this.g && this.on()) return this.draw();
+        this.tk++; this.g=null; hyToast("📡 문법 화면을 못 받았어요 — 인터넷을 확인해 주세요"); }); },
+  /* 틀이 아직 보이나 (✕ · 공부 화면 닫기 뒤면 다 받아도 안 엶) */
+  on(){ const el=$("stGram"), sc=$("scStudy"); return !!el && el.style.display!=="none" && !!el.querySelector(".gwF") && !!sc && sc.classList.contains("on"); },
+  draw(){ const el=$("stGram"), g=this.g; if(!el || !g) return; const E=hyEsc, row='<div class="gwRow"><i></i><span><u></u><u></u></span></div>';
+    el.innerHTML='<div class="gwF"><div class="stTop"><button class="stX" data-gw="x" aria-label="그만하기">✕</button><div class="stProg"><i style="width:0%"></i></div><span class="gwRule">📒 규칙</span></div>'
+      +(this.bad ? '<div class="gwChip bad"><button data-gw="again">📡 못 받았어요 <b>🔄 다시</b></button></div>' : '<div class="gwChip" role="status"><span>불러오는 중 <i></i></span></div>')
+      +'<div class="grHead gwHead"><i>'+E(g.emo)+'</i><b>'+E(g.t)+'</b></div>'
+      +'<div class="grCard gwSk" aria-hidden="true"><u class="h"></u><u class="p"></u><u class="p2"></u>'+row+row+row+'<div class="gwRv"></div></div>'
+      +'<div class="gwFoot"><span>'+(this.full || !Gram.stars(g.id) ? '확인 문제 ▶' : '시작 ▶')+'</span></div></div>'; },
+  click(e){ const b=e.target && e.target.closest && e.target.closest("#stGram [data-gw]"); if(!b) return false; const a=b.dataset.gw;
+    if(a==="x"){ try{ SFX.click(); }catch(er){} this.tk++; this.g=null; this.bad=0; StudyUI.path(); }
+    else if(a==="again" && this.bad){ try{ SFX.click(); }catch(er){} this.bad=0; this.draw(); this.go(this.tk); }
+    return true; }
+};
+var GramUI = HYMOD.stub("gramui", "GramUI", {mode:null, key(){}, ruleCard:(c, big, disc)=>GramCard.ruleCard(c, big, disc), shuf:a=>GramCard.shuf(a), start:(id, full)=>GramWait.start(id, full), click(e){ GramWait.click(e); }}, ["note"]);   /* (v753 P1-B2) start · click = 받는 동안 틀(GramWait) */
 /* ══ (v627) 💬 생활영어 — 사용자: 「생활영어도 필요해 · 유치원 g1-6 까지 서로 다르게 수준별로」
    상황마다 3단계: ★1 듣고 배우기(대화 말풍선) → ★2 대답 고르기(유치원 = 듣고 그림 고르기) → ★3 상황 시험(상황 보고 말 고르기 · 빈칸 · G3+ 대화 순서)
    연계: 💎(단계 처음 통과) · 🎯 「한 번에 맞히기」 미션 · 서버 공부 점수(study-life) · 틀린 말 = 🔁 헷갈린 말(다시 맞히면 빠짐) · 처음 틀리면 「한 번 더」(v624 와 같게) ══ */
@@ -13255,18 +13287,116 @@ function hyEsc(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;
 var Raid = HYMOD.stub("cls", "Raid", {role:null, room:null, esc:hyEsc, now:()=>Date.now(), drawHost(){}, drawKid(){}});
 var Battle = HYMOD.stub("cls", "Battle", {role:null, chRow:()=>""}, ["join", "reopen", "setChar"]);
 var Board = HYMOD.stub("cls", "Board", {o:null}, ["setup"]);
-var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null});
+var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null, KIDMAX:6});   /* (v753 P1-B2) KIDMAX = 입장 창 보드게임 단추(받기 전에도 그림) */
 var BoardPad = HYMOD.stub("cls", "BoardPad", {room:null});
 var B3 = HYMOD.stub("cls", "B3", {R:null});
 var RunRace = HYMOD.stub("cls", "RunRace", {frame(){}, done(){}});
-var RaidJoin = HYMOD.stub("cls", "RaidJoin", {}, ["open"]);
+/* (v753 P1-B2) 🎮 수업 게임 입장 창 (시안 P0a-m3 3차) — 창 그리기 · 숫자판 · 반·이름 고르기 · 누르기는 여기(첫 화면)라 js/class.js 를 받기 전에도 창이 바로 뜸
+   받는 동안은 「들어가기」 단추 안에서 작은 막대(누르면 다 받은 뒤 이어서) · 못 받으면 주황 「🔄 다시」 · 새 버전 · 돌다가 오류는 카드(🔄 다시 켜기)
+   로그인한 아이(내 기기 · 명단에 반이 있음 — meCls)는 이름 · 방 번호 칸 없이 「토토 · 🐬 3반」 칩 + 큰 단추 「▶ 토토로 들어가기」 하나:
+   3시간 안에 열린 우리 반 방(LiveRoom.list · 반이 「전체」인 방은 우리 반 방이 없을 때만)을 찾아 하나면 바로 · 둘 이상이면 작은 목록 · 없으면 「아직 열린 방이 없어요」(누르면 다시 찾기)
+   아래 「🔢 방 번호로 들어가기」는 늘 있음(예전 칸) · 공용 패드 · 게스트 · 선생님 기기 · 반이 없는 아이는 예전 칸 그대로 (방 번호가 하던 비밀번호 몫은 로그인한 아이에게는 없음 — 사용자 OK)
+   방 찾기 · 같은 이름 막기 · 들어가기(go · bdHost · bdPad)는 js/class.js — 받으면 이 대역을 옮겨 담은 진짜 RaidJoin(고른 이름 · 상태 · 게스트 잠금 감싼 것 그대로) */
+var RaidJoin = HYMOD.stub("cls", "RaidJoin", {
+  st:"", num:0, rooms:[], pend:null, pick:null, cls:null, _tk:0, _rf:null,
+  meCls(){ try{ if(!Kid.personal()) return null; const me=Kid.get(); return me && !me.tmp && me.t && me.t!=="all" && HyBoss.teams()[me.t] ? me : null; }catch(e){ return null; } },
+  ro(n){ const c=String(n||"").slice(-1).charCodeAt(0)-0xAC00; return c>=0 && c<11172 && c%28 && c%28!==8 ? "으로" : "로"; },   /* 토토로 · 별사탕으로 · 마루로(ㄹ) */
+  tn(t){ const T=HyBoss.teams()[t]||{}; return ((T.e||"")+" "+(T.n||"")).trim(); },
+  open(re){ if(!re && $("rdJoin")) return; HyBoss.start();   /* 받는 동안 여러 번 눌러도 창 하나 */
+    if(!re){ this.num=0; this.pend=null; const had=Object.keys(HyBoss.kids()).length>0, rf=this._rf=HyBoss.refresh(true);
+      rf.then(()=>{ const R=RaidJoin; if($("rdJoin") && R._rf===rf && had!==(Object.keys(HyBoss.kids()).length>0)){ const v=($("rdRoomIn")||{}).value||""; R.close(); R.open(1); try{ $("rdRoomIn").value=v; }catch(e){} } }); }
+    let nm=""; try{ nm=localStorage.getItem("hyeng_raid_name")||localStorage.getItem("hyeng_nick")||""; }catch(e){} if(/^PLAYER$/i.test(nm)) nm="";
+    let sh=false; try{ sh=Kid.shared(); }catch(e){}
+    const roster=Object.keys(HyBoss.kids()).length>0, me=sh ? null : Kid.get(); this.pick=me; this.cls=null; const last=this.last(), one=this.num ? null : this.meCls();   // (v383) 공용 패드는 지난 아이 이름을 미리 고르지 않음 (다른 아이가 그 이름으로 들어가지 않게)
+    const d=document.createElement("div"); d.className="rdJoin"; d.id="rdJoin";
+    /* (v382) 사용자: 교실 배틀 입장이 번거로움 (방 번호는 비밀번호라 그대로 넣어야 함) → 이름을 먼저(명단·지난 이름 기억) · 번호는 큰 숫자판 · 4자리를 다 누르면 바로 들어감 */
+    d.innerHTML='<div class="rdJoinIn'+(one?' rjOne':'')+'"><b>🎮 수업 게임 <small>배틀 · 레이드 · 보드</small></b>'+(one ? this.oneHtml(one)
+      : (last?'<button class="kpMe" data-rj="back">↩ 방 '+Raid.esc(last.r)+' 다시 들어가기</button>':'')
+      +(me && Kid.personal() && !me.tmp ? '<p>① 👤 <b>'+Raid.esc(me.n)+'</b> <small>(내 기기 — 이름 고르기 없음)</small></p>'   /* (v478) 📱 */
+        : roster ? '<p>① 우리 반 → 내 이름</p><div id="rjPick">'+this.pickHtml()+'</div><button class="rjWho" id="rdWho" data-rj="who">🙋 내 이름이 없어요</button>'
+        : '<p>① 내 이름 <small>(같이 쓰는 패드면 꼭 바꿔요)</small></p><input id="rdNameIn" maxlength="10" value="'+Raid.esc(nm)+'" placeholder="이름" autocomplete="off">')
+      +'<p>② 선생님 화면의 방 번호 4자리</p><input id="rdRoomIn" inputmode="none" maxlength="4" placeholder="0000" autocomplete="off">'
+      +'<div class="rjPad">'+["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map(k=>'<button class="rjK'+(k==="✓"?' go':k==="⌫"?' bk':'')+'" data-rjk="'+k+'">'+k+'</button>').join('')+'</div>'
+      +'<div class="adMsg" id="rdJoinMsg"></div><div class="stTwo"><button class="stLater" data-rj="x">닫기</button><button class="stCheck go" data-rj="go">들어가기 ▶</button></div>')
+      +'<div class="rjBd">'+this.bdHtml()+'</div></div>';   /* (v448) */
+    document.body.appendChild(d); this.ready(); },
+  /* 로그인한 아이 — 칩 · 큰 단추(paint 가 채움) · 닫기 · 🔢 방 번호로 */
+  oneHtml(me){ let i=-1; try{ i=RankUI.PF.indexOf(G.char); }catch(e){}
+    return '<div class="rjMe"><span'+(i>=0 ? '' : ' class="nf"')+'>'+(i>=0 ? '<i class="rkPf" style="background-position:'+(i*12.5)+'% 0"></i>' : '')+Raid.esc(me.n)+' <small>· '+Raid.esc(this.tn(me.t))+'</small></span></div>'
+      +'<div id="rjOneB"></div><div class="adMsg" id="rdJoinMsg"></div>'
+      +'<div class="rjRow2"><button class="stLater" data-rj="x">닫기</button><button class="rjNum" data-rj="num">🔢 방 번호로 들어가기</button></div>'; },
+  bdHtml(){ return '<button data-rj="bdhost">🎲 친구랑 보드게임 <b>방 만들기</b><small>친구들이 내 방 번호로 들어와요 · 2~'+(BoardTV.KIDMAX||6)+'명</small></button>'
+      +((((HyBoss.R||{}).bd||{}).pad) ? '<button data-rj="bdpad">🪑 한 패드로 같이<small>패드 하나에 2~4명</small></button>' : ''); },   /* = BoardKid.padOn() (받기 전에도) */
+  /* 게임 파일(js/class.js) — 로그인한 아이는 명단(열린 방)도 — 받는 동안 「ld」 · 다 받으면 「ok」(방 하나) · 「list」 · 「none」 · 못 받으면 「bad」 */
+  ready(){ const tk=++this._tk, one=!!$("rjOneB"), rf=this._rf;
+    this.st = HYMOD.done.cls && !one ? "ok" : "ld"; this.paint();
+    Promise.all([hyModIn("cls"), one ? (rf || HyBoss.refresh(true)) : null]).then(()=>{ const R=RaidJoin; if(tk!==R._tk || !$("rdJoin")) return;
+        try{ const b=document.querySelector("#rdJoin .rjBd"); if(b) b.innerHTML=R.bdHtml(); }catch(e){}
+        if(one){ if(!HyBoss.ok || HyBoss.stale){ R.st="bad"; R.pend=null; R.paint(); return; } const me=R.meCls(); R.rooms=me ? R.match(me.t) : []; R.st = !R.rooms.length ? "none" : R.rooms.length>1 ? "list" : "ok"; }
+        else R.st="ok";
+        R.paint(); const p=R.pend; R.pend=null; if(p) R.act(p); },
+      ()=>{ const R=RaidJoin; if(tk!==R._tk || !$("rdJoin")) return; R.st="bad"; R.pend=null; R.paint(); }); },
+  /* 우리 반 방 (3시간 안 · 끝난 방 빼고) — 없으면 반을 안 정하고 연 방(전체) */
+  match(t){ let L=[]; try{ L=LiveRoom.list().filter(x=>x.s!=="end"); }catch(e){} const a=L.filter(x=>x.cls===t); return a.length ? a : L.filter(x=>!x.cls || x.cls==="all"); },
+  kind(x){ return x.k==="raid" ? "⚔️ 레이드" : x.run ? "🏃 달리기 레이스" : "🏫 교실 배틀"; },
+  ago(at){ const m=Math.max(0, Math.round((Date.now()-(+at||0))/60000)); return m<1 ? "방금 열림" : m<60 ? m+"분 전" : Math.floor(m/60)+"시간 전"; },
+  paint(){ const s=this.st, B=$("rjOneB");
+    if(B){ const me=this.meCls()||this.pick||{};
+      if(s==="list"){ B.innerHTML='<p class="rjLT">열린 방이 '+this.rooms.length+'개예요 · 골라서 들어가요</p><div class="rjRooms">'+this.rooms.map(x=>'<button class="rjRm" data-rjr="'+Raid.esc(x.r)+'"><b>'+this.kind(x)+'</b><small>'+(x.lbl ? Raid.esc(x.lbl)+' · ' : '')+this.ago(x.at)+'</small></button>').join('')+'</div>'; }
+      else B.innerHTML='<button class="rjGo '+s+'" data-rj="one"'+(s==="ld" ? ' aria-busy="true"' : '')+'>'+(s==="bad" ? '🔄 다시<small>못 받았어요 · 인터넷을 확인해요</small>'
+        : s==="none" ? '🔍 아직 열린 방이 없어요<small>선생님이 방을 열면 눌러서 다시 찾아요</small>'
+        : '▶ '+Raid.esc(me.n||"")+this.ro(me.n)+' 들어가기'+(s==="ld" ? '<span class="rjBar"></span>' : '<small>'+Raid.esc(this.tn(me.t))+' · 선생님이 연 방</small>'))+'</button>'; }
+    const g=document.querySelector("#rdJoin [data-rj=go]"); if(g){ g.classList.toggle("ld", s==="ld"); g.classList.toggle("bad", s==="bad"); g.textContent = s==="bad" ? "🔄 다시" : "들어가기 ▶"; } },
+  /* 큰 단추 — 방 하나면 들어가기 · 없음 · 못 받음이면 다시 찾기 */
+  one(){ const s=this.st; if(s==="ld" || s==="list") return; try{ SFX.click(); }catch(e){}
+    if(s==="ok" && this.rooms[0]) return this.act({k:"go", r:this.rooms[0].r});
+    const m=$("rdJoinMsg"); if(m) m.textContent=""; this._rf=HyBoss.refresh(true); this.ready(); },
+  /* 들어가기 · 보드게임 — 받는 중이면 다 받은 뒤 이어서 · 못 받았으면 다시 받고 이어서 */
+  act(p){ if(this.st==="bad"){ this.pend=p; if($("rjOneB")) this._rf=HyBoss.refresh(true); this.ready(); return; }
+    if(!HYMOD.done.cls || typeof this.go!=="function"){ this.pend=p; return; }
+    if(p.k==="go") this.go(p.r); else if(p.k==="bdhost") this.bdHost(); else if(p.k==="bdpad") this.bdPad(); },
+  /* (v383) 사용자: 공용 패드라 이름 고르기를 많이 씀 → 창 안에서 반을 누르면 그 반 아이 이름이 바로 나옴 (지금 수업 반 · 내 반이 먼저 열림) */
+  groups(){ const T=HyBoss.teams(), K=HyBoss.kids(), dup={}; try{ HyBoss.dupNoClass().forEach(k=>{ dup[k]=1; }); }catch(e){}
+    const gOf=k=>T[K[k].t] ? K[k].t : "_", G={}; Object.keys(K).forEach(k=>{ if(dup[k]) return; (G[gOf(k)]=G[gOf(k)]||[]).push(k); });
+    Object.keys(G).forEach(t=>G[t].sort((a,b)=>HyBoss.plainN(K[a].n).localeCompare(HyBoss.plainN(K[b].n)))); return G; },
+  pickHtml(){ const T=HyBoss.teams(), K=HyBoss.kids(), G=this.groups(), ks=Object.keys(T).filter(t=>G[t]).concat(G._ ? ["_"] : []), pt=Kid.padT(), me=this.pick;
+    let sk=null; try{ sk=Kid.shared() ? Kid.get() : null; }catch(e){}   /* (v672) 공용 패드: 방금(20분 안) 고른 아이의 반을 먼저 펼침 · 이름은 미리 고르지 않음 (v383) */
+    if(!this.cls || !G[this.cls]) this.cls = (me && G[me.t] && G[me.t].indexOf(me.id)>=0) ? me.t : (sk && G[sk.t] && G[sk.t].indexOf(sk.id)>=0) ? sk.t : (sk && G._ && G._.indexOf(sk.id)>=0) ? "_" : (pt && G[pt]) ? pt : ks[0];
+    const nm=t=>t==="_" ? "반 없음" : ((T[t].e||"")+" "+T[t].n).trim();
+    return '<div class="rjCls">'+ks.map(t=>'<button class="rjC'+(t===this.cls?' on':'')+(t===pt?' now':'')+'" data-rjc="'+Raid.esc(t)+'">'+Raid.esc(nm(t))+(t===pt?' <small>수업 중</small>':'')+'</button>').join('')+'</div>'
+      +'<div class="rjKids">'+(G[this.cls]||[]).map(k=>'<button class="rjN'+(me && me.id===k?' on':'')+'" data-rjn="'+Raid.esc(k)+'">'+Raid.esc(HyBoss.plainN(K[k].n))+'</button>').join('')+'</div>'; },
+  drawPick(){ const d=$("rjPick"); if(d) d.innerHTML=this.pickHtml(); },
+  /* (v382) 숫자판 — 4자리를 다 누르면 이름이 있을 때 바로 들어가기 */
+  key(k){ const ri=$("rdRoomIn"); if(!ri) return; let v=String(ri.value||"").replace(/\D/g,"");
+    if(k==="⌫") v=v.slice(0,-1); else if(k==="✓"){ const g=document.querySelector("[data-rj=go]"); if(g) g.click(); return; } else if(v.length<4) v+=k;
+    ri.value=v; try{ SFX.click(); }catch(e){}
+    if(v.length===4){ const ni=$("rdNameIn"), named = ni ? !!String(ni.value||"").trim() : !!this.pick; if(named){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 120); } } },
+  close(){ const d=$("rdJoin"); if(d) d.remove(); this._tk++; this.pend=null; },
+  /* (v322) 마지막으로 들어간 방 (3시간) — 새로고침·튕김 뒤 「↩ 다시 들어가기」 */
+  LK:"hyeng_raid_last",
+  saveLast(r){ try{ if(r) localStorage.setItem(this.LK, JSON.stringify({r:String(r), at:Date.now()})); else localStorage.removeItem(this.LK); }catch(e){} },
+  last(){ try{ const v=JSON.parse(localStorage.getItem(this.LK)); return v && /^\d{4}$/.test(v.r) && Date.now()-(v.at||0)<3*3600e3 ? v : null; }catch(e){ return null; } }
+});
+addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest) return; const R=RaidJoin, pk=t.closest("[data-rjk]"); if(pk){ R.key(pk.dataset.rjk); return; }
+  const pc=t.closest("[data-rjc]"); if(pc){ R.cls=pc.dataset.rjc; R.drawPick(); try{ SFX.click(); }catch(er){} return; }   // (v383) 반 누르면 그 반 이름
+  const pn=t.closest("[data-rjn]"); if(pn){ const id=pn.dataset.rjn, K=HyBoss.kids(); if(!K[id]) return; const v={id, n:HyBoss.plainN(K[id].n), t:K[id].t||"all", pk:Date.now()}; Kid.set(v); R.pick=v; R.drawPick(); try{ SFX.select(); }catch(er){}
+    const ri=$("rdRoomIn"); if(ri && /^\d{4}$/.test(ri.value||"")){ const g=document.querySelector("[data-rj=go]"); if(g) setTimeout(()=>g.click(), 150); } return; }
+  const pr=t.closest("[data-rjr]"); if(pr){ try{ SFX.click(); }catch(er){} R.act({k:"go", r:pr.dataset.rjr}); return; }   // (v753 P1-B2) 열린 방 목록에서 고르기
+  const j=t.closest("[data-rj]"); if(!j) return; const a=j.dataset.rj;
+  if(a==="x"){ R.close(); return; }
+  if(a==="one"){ R.one(); return; }
+  if(a==="num"){ try{ SFX.click(); }catch(er){} R.num=1; R.close(); R.open(1); return; }   // 로그인한 아이도 예전 칸(방 번호)으로
+  if(a==="back"){ const v=R.last(), ri=$("rdRoomIn"); if(v && ri){ ri.value=v.r; const g=document.querySelector("[data-rj=go]"); if(g) g.click(); } return; }
+  if(a==="who"){ KidPick.open(v=>{ RaidJoin.pick=v; const b=$("rdWho"); if(b){ b.innerHTML='👤 '+Raid.esc(v.n)+' <small>(바꾸기)</small>'; b.classList.add("on"); } }); return; }
+  if(a==="go"){ R.act({k:"go", r:($("rdRoomIn")||{}).value||""}); return; }
+  if(a==="bdhost" || a==="bdpad") R.act({k:a}); });
 var BossLive = HYMOD.stub("cls", "BossLive", {on:()=>false, press(){}, stop(){}}, ["start"]);
 var RaidStage = HYMOD.stub("cls", "RaidStage", {al:{}, me:null, ensure(){}, state(){}, allies(){}, attack(){}, num(){}, bossHit(){}, bossAtk(){}, warn(){}, guardUp(){}});
 var Cls = HYMOD.stub("cls", "Cls", {});
 var Lob4 = HYMOD.stub("cls", "Lob4", {});
 var TvCast = HYMOD.stub("cls", "TvCast", {});
 var TvRoom = HYMOD.stub("cls", "TvRoom", {});
-var LiveRoom = HYMOD.stub("cls", "LiveRoom", {});
+var LiveRoom = HYMOD.stub("cls", "LiveRoom", {list:()=>[]});   /* (v753 P1-B2) 입장 창은 받은 뒤에 list 를 봄 */
 
 addEventListener("click", e=>{ const t=e.target; if(t && t.closest && t.closest("[data-wbrk]")){ try{ WeekBoss.rkToggle(); SFX.click(); }catch(er){} } });   // (v358) 전체 순위 펼치기
 /* (v303) 학원 보스가 바뀌면 — 레이드 화면 · Daily 30 보스 카드 · 관리 화면을 다시 그림 */

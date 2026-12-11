@@ -30,6 +30,7 @@ FAST += ["mglazy753"]   # (v753) 0-4 ④ 오락실 게임 파일 나중에 받�
 FAST += ["rules753"]   # (v753) 7-1a 규칙 판정기 — 진짜 server/firebase-rules.json 표 시험(gs_rules753.js) + 가짜 서버가 판정기로 도는지(gs_fakesrv753.js) · 노드만
 FAST += ["swver753"]   # (v753 0-9) 🧷 새 버전 날 모양/단어 파일 섞임 막기 — index ?h= 지문 쪽지 · 옛 서비스 워커(v752)도 새 파일 · 끊기면 저장본으로 켬 · swhash --check
 FAST += ["now753", "now753_town"]   # (v753 P1-B) 🟢 지금 접속 — 아이 기기 now.js(/hy/now 쓰기 · 🆘 · 선생님 말 띠 · 규칙 초안 판정) · My Town 쪽(진짜 3D)
+FAST += ["load753"]   # (v753 P1-B2) 📦 받는 동안 화면 안에서 — 문법 처음 열 때 화면 틀 · 수업 게임 입장 창(받기 전에 바로 · 로그인한 아이 큰 단추 하나)
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}
 

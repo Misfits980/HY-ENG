@@ -17,7 +17,7 @@
   ⑫ 자동 시험(미리 넣기): 켤 때 세 묶음이 진짜 · 넣는 차례 gramui → paper → admin · 오류 없음
   (0-2d 수업 게임 묶음 cls = js/class.js + css/class.css)
   ⑬ HY_LAZY: 처음엔 수업 게임 대역 15개(Raid · Battle · Board … ) · 아무것도 안 받음 · 대역 값(수업 게임 중 아님 · Raid.esc · HY_NETTAG 빈 값 · 그림은 아무것도 안 함)
-  ⑭ 메뉴 「🎮 수업 게임」을 받는 동안 세 번 톡톡(느린 길) → 「⚔️ 수업 게임 준비 중」 → class.js·class.css 를 한 번씩 받고 입장 창(RaidJoin) 하나만 · 모양 들어감
+  ⑭ 메뉴 「🎮 수업 게임」을 받는 동안 세 번 톡톡(느린 길) → (P1-B2) 입장 창이 받기 전에 바로 하나만(「⚔️ 수업 게임 준비 중」 표시 없음 · 「들어가기」 안 막대) → class.js·class.css 를 한 번씩 받음 · 모양 들어감
   ⑮ 주간 보스 배지 누르기 → 수업 게임 묶음을 받은 뒤 보스 화면(무대 그림 RaidStage) · 두 번째는 다시 안 받음
   ⑯ 게스트 잠금(acct.js Lock.wrap): 받기 전 대역도 · 받은 뒤 진짜 RaidJoin.open 도 잠김(로그인 화면) · 풀리면 입장 창
   ⑰ 첫 화면 30초 동안 ReferenceError · TypeError 0 · class.js 안 받음 · 미리 넣기 길에선 켤 때 수업 게임이 진짜 · 차례 paper → cls → admin
@@ -446,9 +446,9 @@ async def real_mods(ctx):
     await pg.evaluate("()=>{ Online.on=()=>false; localStorage.removeItem('hyeng_gram_v1'); return Gram.load(); }")
     await pg.evaluate("()=>{ StudyUI.open(); GramUI.start('mid-3'); }")
     for _ in range(20):
-        if await pg.evaluate("()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; }"): break
+        if await pg.evaluate("()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100 && !g.querySelector('.gwF'); }"): break   # (P1-B2) 받는 동안 틀(.gwF) 말고 진짜
         await pg.wait_for_timeout(200)
-    r = await pg.evaluate("()=>({g:(()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100; })(), stub:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', mode:GramUI.mode, css:!!document.querySelector('style[data-mod=gramui]')})")
+    r = await pg.evaluate("()=>({g:(()=>{ const g=document.getElementById('stGram'); return !!g && g.style.display!=='none' && g.innerHTML.length>100 && !g.querySelector('.gwF'); })(), stub:GramUI.__hyStub||'', L:LifeUI.__hyStub||'', mode:GramUI.mode, css:!!document.querySelector('style[data-mod=gramui]')})")
     ok(r["g"] and r["stub"] == "" and r["L"] == "" and r["mode"] and r["css"] and jsf("js/") == ["js/gramui.js"],
        "⑪ 문법(GramUI.start 대역) → js/gramui.js 만 받고 문법 화면 · 생활영어도 진짜 %s %s" % (r, jsf("js/")))
     await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} localStorage.removeItem(Life.sk()); const s=Study.load(); s.book='g12'; Study.save(); StudyUI.open(); }"); await pg.wait_for_timeout(600)
@@ -547,12 +547,14 @@ async def cls_mods(ctx):
     vis = await pg.evaluate("()=>{ const c=document.querySelector('#selRule [data-v=join]'); return !!c && c.getBoundingClientRect().height>0; }")
     r = await pg.evaluate("""async()=>{ const c=document.querySelector('#selRule [data-v=join]'), seen=[]; const t=setInterval(()=>{ const w=document.getElementById('hyModWait'); if(w) seen.push(w.textContent); }, 60);
         c.click(); await new Promise(z=>setTimeout(z,150)); c.click(); await new Promise(z=>setTimeout(z,150)); c.click();
-        for(let i=0;i<60 && !document.getElementById('rdJoin');i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,500)); clearInterval(t);
-        return {n:document.querySelectorAll('#rdJoin').length, seen:[...new Set(seen)], stub:RaidJoin.__hyStub||'', raid:Raid.__hyStub||'', done:Object.keys(HYMOD.done).sort().join(','), gone:!document.getElementById('hyModWait'),
+        for(let i=0;i<60 && !document.getElementById('rdJoin');i++) await new Promise(z=>setTimeout(z,100));
+        const early={n:document.querySelectorAll('#rdJoin').length, stub:RaidJoin.__hyStub||'', ld:!!document.querySelector('#rdJoin [data-rj=go].ld')};   /* (P1-B2) 받기 전에 창 */
+        for(let i=0;i<60 && RaidJoin.__hyStub;i++) await new Promise(z=>setTimeout(z,100)); await new Promise(z=>setTimeout(z,500)); clearInterval(t);
+        return {early, n:document.querySelectorAll('#rdJoin').length, seen:[...new Set(seen)], stub:RaidJoin.__hyStub||'', raid:Raid.__hyStub||'', done:Object.keys(HYMOD.done).sort().join(','), gone:!document.getElementById('hyModWait'),
           pos:(()=>{ const j=document.getElementById('rdJoin'); return j ? getComputedStyle(j).position : ''; })(), css:!!document.querySelector('style[data-mod=cls]')}; }""")
     ok(vis and r["n"] == 1 and r["stub"] == "" and r["raid"] == "" and r["done"] == "cls,run" and len(RH.get("js/class.js", [])) == 1 and len(RH.get("css/class.css", [])) == 1 and not jsf("js/admin"),
        "⑭ 메뉴 「🎮 수업 게임」 세 번 톡톡(받는 중) → class.js·class.css 한 번씩 · 입장 창 하나 · 대역 → 진짜 %s" % {k: r[k] for k in ("n", "done", "stub")})
-    ok(r["seen"] == ["⚔️ 수업 게임 준비 중…"] and r["gone"], "⑭ 받는 동안 「⚔️ 수업 게임 준비 중」 → 다 받으면 사라짐 %s" % r["seen"])
+    ok(r["early"] == {"n": 1, "stub": "cls", "ld": True} and r["seen"] == [] and r["gone"], "⑭ (P1-B2) 받는 동안: 입장 창이 바로 하나 · 「들어가기」 단추 안 막대 · 「⚔️ 수업 게임 준비 중」 표시 없음 %s %s" % (r["early"], r["seen"]))
     ok(r["pos"] == "fixed" and r["css"], "⑭ 수업 게임 모양(css/class.css → <style data-mod=cls>) 들어감 · 입장 창 %s" % r["pos"])
     ok(not real_errs(errs), "⑭ 오류 없음 %s" % errs[:3])
     await pg.close()

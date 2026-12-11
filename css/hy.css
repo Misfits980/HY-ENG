@@ -3248,6 +3248,61 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
  .rjC.now small{color:#7ee2a8;font-size:11px}
 /* (v382) 수업 입장 숫자판 */
  .rdJoinIn b small{font-size:12px;opacity:.7;font-weight:700;margin-left:4px} .rdJoinIn p small{opacity:.75}
+/* (v753 P1-B2) 수업 입장 창은 js/class.js 를 받기 전에도 첫 화면이 그림 → 숫자판 · 반·이름 · 보드게임 단추 모양을 css/class.css 에서 옮김(차례 그대로 · 이 아래 같은 이름 규칙 없음) */
+.kpMe{width:100%}
+.kpMe small{opacity:.7;font-weight:700}
+.rjWho{appearance:none;display:block;margin:8px auto 0;border:0;background:none;color:#ffd98a;font:800 14px var(--font);text-decoration:underline;cursor:pointer;padding:6px 10px}
+.rjCls{display:flex;flex-wrap:wrap;gap:6px}
+.rjC{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:99px;padding:7px 12px;font:900 14px var(--font);cursor:pointer}
+.rjC.on{background:#6c4cff;border-color:#a99bff}
+.rjKids{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px;max-height:34vh;overflow:auto}
+.rjN{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:42px;padding:6px 4px;font:900 15px var(--font);cursor:pointer;word-break:keep-all}
+.rjN.on{background:rgba(126,226,168,.22);border-color:#7ee2a8;box-shadow:0 0 0 2px #7ee2a8 inset}
+.kpMe.on{border-color:#7ee2a8;background:rgba(126,226,168,.14)}
+.rjPad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.rjBd{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed rgba(255,255,255,.15)}
+.rjBd button{appearance:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:16px;border:3px solid #ffd23f;background:linear-gradient(180deg,rgba(255,210,63,.2),rgba(255,140,40,.12));color:#fff;font:800 17px var(--font);cursor:pointer}
+.rjBd button b{color:#ffd23f}
+.rjBd button small{font-size:12.5px;font-weight:700;opacity:.8}
+.rjBd button[data-rj=bdpad]{border-color:#7fd3ff;background:rgba(127,211,255,.14)}
+.rjK{appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:46px;font:900 22px var(--font);cursor:pointer;touch-action:manipulation}
+.rjK:active{transform:scale(.96);background:rgba(255,255,255,.18)}
+.rjK.go{background:#3fae6a;border-color:#7ee2a8}
+.rjK.bk{font-size:18px}
+@media (max-height:640px) {
+  .rjK{min-height:38px;font-size:18px}
+}
+/* (v753 P1-B2) 받는 동안 「들어가기」 단추 안 작은 막대 · 못 받으면 주황 「🔄 다시」 (시안 P0a-m3 3차) */
+.rdJoinIn .stTwo .stCheck.go.ld{position:relative;color:rgba(255,255,255,.55);background:linear-gradient(#5aa651,#3d8a3f);cursor:default}
+.rdJoinIn .stTwo .stCheck.go.ld:after,.rjBar{content:"";position:absolute;left:50%;bottom:8px;width:84px;height:6px;margin-left:-42px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;
+  background-image:linear-gradient(90deg,#eaffdf,#eaffdf);background-repeat:no-repeat;background-size:40% 100%;animation:rjBar 1.1s ease-in-out infinite alternate}
+@keyframes rjBar{from{background-position:0 0}to{background-position:100% 0}}
+.rdJoinIn .stTwo .stCheck.go.bad,.rjGo.bad{color:#fff;background:linear-gradient(#ffb054,#f07f1c);box-shadow:0 5px 0 #a24d0c;text-shadow:0 1px 0 rgba(120,50,0,.45)}
+/* 로그인한 아이 = 「토토 · 🐬 3반」 칩 + 큰 단추 하나 · 아래 닫기 · 🔢 방 번호로 */
+.rjMe{display:flex;justify-content:center;margin:14px 0 0}
+.rjMe>span{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e9e2ff;font:800 15px var(--font)}
+.rjMe>span.nf{padding-left:14px}
+.rjMe .rkPf{width:32px;height:32px}
+.rjMe small{color:#a99ed0;font-weight:700}
+.rjGo{appearance:none;display:block;position:relative;overflow:hidden;width:100%;margin:16px 0 0;min-height:76px;padding:10px 12px;border:0;border-radius:20px;font:900 25px var(--font);color:#08300f;background:linear-gradient(#8ff07a,#43c94a);box-shadow:0 6px 0 #23862c;cursor:pointer;touch-action:manipulation}
+.rjGo small{display:block;font:800 14px var(--font);color:#185c1d;margin-top:2px}
+.rjGo.ld{color:rgba(8,48,15,.55);background:linear-gradient(#6fbf63,#3d9c43);box-shadow:0 6px 0 #23702a;cursor:default;padding-bottom:22px}
+.rjGo.ld .rjBar{width:120px;height:8px;margin-left:-60px;bottom:12px;background-color:rgba(0,0,0,.18)}
+.rjGo.bad{box-shadow:0 6px 0 #a24d0c} .rjGo.bad small{color:#fff3e0}
+.rjGo.none{font-size:19px;color:#e9e2ff;background:linear-gradient(#4a3d86,#382c6c);box-shadow:0 6px 0 #241b4c}
+.rjGo.none small{color:#b9aee6}
+.rjGo:active:not(.ld){transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.rjLT{text-align:center;margin:14px 0 0!important}
+.rjRooms{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rjRm{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:9px 14px;border:0;border-radius:16px;text-align:left;color:#08300f;background:linear-gradient(#8ff07a,#43c94a);box-shadow:0 4px 0 #23862c;cursor:pointer;font:900 18px var(--font)}
+.rdJoinIn .rjRm b{font-size:18px}
+.rjRm small{font:800 13px var(--font);color:#185c1d}
+.rjOne #rdJoinMsg:empty{display:none}
+.rjOne #rdJoinMsg{margin-top:10px;text-align:center}
+.rjRow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.rjRow2 .stLater{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e9e2ff;font:800 15px var(--font);cursor:pointer;width:auto;flex:none;box-shadow:none}
+.rjNum{appearance:none;min-height:44px;border:0;background:none;color:#a99ed0;font:700 15px var(--font);text-decoration:underline;padding:0 4px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){ .rdJoinIn .stTwo .stCheck.go.ld:after,.rjBar,.gwChip i{animation:none;background-position:50% 0} }
 /* (v448) 🎲 아이들끼리 보드게임 — 🎮 수업 게임 창 아래 · 관리 켜기 · 방장 패드 */
 .bdLobKidCfg>span:first-child{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:800}
 #bdTvMG.kh{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:8px}#bdTvMG.kh .tmHd img{width:48px;height:48px}#bdTvMG.kh .tmHd b{font-size:22px}#bdTvMG.kh .tmHd em{font-size:30px;min-width:70px}
@@ -4016,6 +4071,29 @@ body.arOn #bpCtl.bl .blB.at b{background:linear-gradient(180deg,#6a4cff,#2c1a90)
 .grEndS i,.grEndS u{font-size:inherit}
 .stRaid.stGN{background:rgba(95,224,176,.16);color:#7ff0c4}
 #stGram{padding:0 2px 34px}
+/* (v753 P1-B2) 📒 문법 처음 열 때 — js/gramui.js 를 받는 동안 문법 화면 틀(GramWait · css/gramui.css 없이 그림) · 글자 자리는 흐린 막대 · 위에 작은 「불러오는 중」 칩 (시안 P0a-m1 3차) */
+.gwF .gwRule{flex:none;align-self:center;border-radius:99px;padding:7px 12px;background:rgba(95,224,176,.18);color:#7ff0c4;font:900 13px var(--font);opacity:.35}
+.gwChip{display:flex;justify-content:center;margin:4px 0 0}
+.gwChip>span,.gwChip>button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#d9d2f5;font:800 14px var(--font);white-space:nowrap}
+.gwChip i{display:inline-block;width:34px;height:6px;border-radius:99px;background:rgba(255,255,255,.14) linear-gradient(90deg,#8fe3ff,#b79cff) no-repeat;background-size:40% 100%;animation:rjBar 1s ease-in-out infinite alternate}
+.gwChip.bad>button{appearance:none;height:44px;padding:0 5px 0 14px;background:rgba(255,120,90,.14);border-color:rgba(255,150,110,.55);color:#ffd9cc;cursor:pointer;touch-action:manipulation}
+.gwChip.bad b{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:linear-gradient(#ffb054,#f07f1c);color:#fff;font:900 15px var(--font);box-shadow:0 3px 0 #a24d0c}
+.gwHead{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 14px}
+.grCard.gwSk{position:relative;overflow:hidden;border-color:rgba(255,214,102,.45)}
+.gwSk u{display:block;border-radius:9px;background:rgba(255,255,255,.10);text-decoration:none}
+.gwSk u.h{height:22px;width:62%;margin:4px 0 14px;background:rgba(255,255,255,.14)}
+.gwSk u.p{height:15px;width:88%;margin:0 0 8px}
+.gwSk u.p2{height:15px;width:54%;margin:0 0 16px}
+.gwRow{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.22);margin-bottom:10px}
+.gwRow>i{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.09)}
+.gwRow>span{flex:1;display:flex;flex-direction:column;gap:9px}
+.gwRow u:first-child{height:18px;width:46%} .gwRow u:last-child{height:13px;width:32%;background:rgba(255,255,255,.07)}
+.gwRv{height:50px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.14);margin-top:4px}
+.gwSk:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:26%;transform:skewX(-16deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.06),rgba(255,255,255,0));animation:gwSh 1.6s linear infinite}
+@keyframes gwSh{to{left:110%}}
+.gwFoot{display:flex;max-width:448px;margin:12px auto 0}
+.gwFoot span{flex:1;display:block;padding:14px;border-radius:16px;text-align:center;font:900 18px var(--font);background:rgba(255,255,255,.08);color:rgba(255,255,255,.35)}
+@media (prefers-reduced-motion:reduce){ .gwSk:after{animation:none;display:none} }
 /* (v627) 💬 생활영어 */
 #scStudy.vLife .stAmb,#scStudy.vLife #g6Bg,#scStudy.vLife .stCut{display:none}
 /* (v630) 가로 화면 QA: 아래 칸이 화면 가운데 뜨던 것 — .stWrap 안이라 position:fixed 가 화면이 아니라 .stWrap 기준이 됨 → 공부 화면 아래 칸처럼 sticky + 세로 꽉 채우기 · 배경은 #scStudy 에 */
