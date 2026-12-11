@@ -133,6 +133,7 @@ async def main():
         e = real_errs(errs); ok(not e, f"페이지 오류 없음 {e[:2]}")
         await br.close()
     print("ALL OK" if not bad else f"BAD {len(bad)}", flush=True)
+    return 1 if bad else 0
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))
