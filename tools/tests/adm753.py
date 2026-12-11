@@ -683,9 +683,164 @@ async def part_F(br):
     e = real_errs(errs); ok(not e, "part_F 페이지 오류 없음 %s" % e[:3])
 
 
+# ══ part_G — P1-G 👥 명단·계정 카드(시안 P1-5 3차) · 정리 한 번 + ↩️ 10초 · 🔐 없음 · 🏫 모두 종료 · 🙋 게스트 ══
+ACCG = [{"uid": "k_a1", "id": "toto", "n": "토토", "t": "t1", "rid": "r1", "st": "ok", "devs": [], "pend": []},
+        {"uid": "k_a2", "id": "byeol", "n": "별사탕", "t": "t1", "rid": "r2", "st": "ok", "devs": [{"dk": "padonexx01", "n": "🏫 1층 패드"}], "pend": [{"pid": "p1", "n": "안드로이드 폰", "at": 0}]},
+        {"uid": "k_a3", "id": "kong", "n": "콩콩", "t": "t1", "rid": "r3", "st": "ok", "devs": [], "pend": []},
+        {"uid": "k_a6", "id": "jelly", "n": "젤리", "t": "t2", "rid": "r6", "st": "ok", "devs": [], "pend": []},
+        {"uid": "k_a7", "id": "cookie", "n": "쿠키", "t": "t2", "rid": "r7", "st": "ok", "devs": [], "pend": []},
+        {"uid": "k_a8", "id": "maru", "n": "마루", "t": "t2", "rid": "r8", "st": "ok", "devs": [], "pend": []}]
+# 학원 패드 2대(1층 = 별사탕 로그인) · 정리할 줄 2 (r11 「👤토토」 반 없음 = 토토와 겹침 · r12 「콩콩」 반 없음 옛 줄)
+PADSG = "()=>{ const s0=Online.submit; window._padN=0; Online.submit=(o)=>{ if(o && o.type==='acctPadList'){ window._padN++; return Promise.resolve({ok:true, list:[{dk:'padonexx01', n:'1층 패드', at:1, u:0},{dk:'padtwoxx02', n:'2층 패드', at:1, u:0}]}); } return s0(o); }; return FB.update('/hy/roster/k', {r11:{n:'👤토토'}, r12:{n:'콩콩'}}); }"
+MCT = "()=>{ const c=document.getElementById('adFixW'); return c ? c.textContent.replace(/\\s+/g,' ').trim() : ''; }"
+MCR = "()=>[...document.querySelectorAll('#adFixW .mcIt')].map(e=>[e.dataset.r, e.className.replace('mcIt','').trim(), [...e.querySelector('.mcT').children].map(x=>x.textContent).join(' ').replace(/\\s+/g,' ').trim()])"
+RK = "()=>FB.get('/hy/roster/k').then(v=>Object.keys(v||{}).sort())"
+CLK = "(s)=>{ const b=document.querySelector(s); if(!b) return false; b.click(); return true; }"
+
+
+async def part_G(br):
+    print("== part_G · P1-G 👥 명단·계정 카드 · 정리 한 번 + ↩️ · 🔐 없음 · 🏫 모두 종료 · 🙋 게스트")
+    errs = []
+    import datetime
+    css = open(os.path.join(ROOT, "css", "admin.css"), encoding="utf-8").read(); cg = css[css.find("(v753 P1-G)"):]
+    ok(cg and not re.search(r":has\(|color-mix\(|dvh", cg), "⓪ P1-G CSS 에 :has( · color-mix( · dvh 없음 (옛 iPad)")
+    rules = json.load(open(os.path.join(ROOT, "server", "firebase-rules.json"), encoding="utf-8"))["rules"]["hy"]
+    ok(set(rules.get("acon", {}).keys()) >= {"pc", "gst", "out"}, "⓪ 규칙 /hy/acon/{pc,gst,out} 있음 (게시는 P7)")
+    for w, h in ((390, 844), (820, 1180), (1366, 900)):
+        ctx, pg = await pageF(br, w, h, "today", (ACCG, 0, True), errs); E = pg.evaluate
+        await E(PADSG); await E(GO, "class")
+        for _ in range(20):
+            t = await E(MCT)
+            if "계정 없음" in t and "로그인" in t: break
+            await pg.wait_for_timeout(300)
+        await E("()=>{ const s=document.querySelector('#shAdmin .sheetIn'); if(s) s.scrollTop=0; }"); await pg.wait_for_timeout(300)
+        rows = await E(MCR)
+        print("   ", w, rows)
+        R = {r[0]: r[2] for r in rows}
+        first = await E("()=>{ const b=document.getElementById('adBody'); const c=b.querySelector('.adCard'); return c ? c.id : ''; }")
+        ok(first == "adFixW" and await E("()=>document.getElementById('adFixW').classList.contains('mcC')"), "① %d 👥 아이들 맨 위 = 👥 명단·계정 카드(#adFixW) %s" % (w, first))
+        ok("아이 10 · 계정 6" in t, "① %d 제목 「아이 10 · 계정 6」 %s" % (w, t[:40]))
+        ok([r[0] for r in rows] == ["fix", "ac", "ap", "pad", "gst"], "① %d 줄 다섯: 🧹 · 🔐 · 🔔 · 🏫 · 🙋 %s" % (w, [r[0] for r in rows]))
+        ok(R.get("fix") == "🧹 정리할 줄 2" and R.get("ac") == "🔐 계정 없음 4" and R.get("ap") == "🔔 새 기기 1 별사탕" and R.get("pad") == "🏫 패드 2대 · 로그인 1" and R.get("gst") == "🙋 게스트 · 꺼짐",
+           "① %d 「정리할 줄 2 · 계정 없음 4 · 새 기기 1 별사탕 · 패드 2대 · 로그인 1 · 게스트 · 꺼짐」 %s" % (w, R))
+        bt = await E("()=>[...document.querySelectorAll('#adFixW .mcRw > button:not(.mcT)')].map(b=>[b.dataset.ad, b.textContent.trim(), Math.round(b.getBoundingClientRect().height), Math.round(b.getBoundingClientRect().width)])")
+        ok([b[1] for b in bt] == ["🧹 정리", "➕ 추가", "✅ 승인", "🚪 모두 종료", ""] and all(b[2] >= 44 and b[3] >= 44 for b in bt), "① %d 짧은 단추 [정리][추가][승인][모두 종료] + 켜고 끄기 · 44 넘음 %s" % (w, bt))
+        ex = await E("()=>document.querySelectorAll('#adFixW .mcEx, #adFixW .mcTip').length")
+        ok(ex == 0, "① %d 설명은 처음엔 접힘 (%d)" % (w, ex))
+        cols = await E("()=>new Set([...document.querySelectorAll('#adFixW .mcIt')].map(e=>Math.round(e.getBoundingClientRect().left))).size")
+        ok(cols == (1 if w < 700 else 2), "① %d 한 줄에 %d칸 (휴대폰 1 · 패드·PC 2)" % (w, cols))
+        ch = await E("()=>[...document.querySelectorAll('#a2KCard .a2Chips button')].map(b=>b.textContent)")
+        ok(ch[:3] == ["전체 10", "🚨 챙길 6", "🔐 계정 없음 4"] and "🐬 3반 5" in ch and "🦊 4반 5" in ch and not any("반 없음" in c for c in ch), "① %d 목록 칩 전체 10 = 3반 5 + 4반 5 · 🔐 계정 없음 4 · 정리할 줄은 안 셈 %s" % (w, ch))
+        pl = await E("()=>[...document.querySelectorAll('#a2KList .a2KR')].filter(r=>r.querySelector('.a2NoAc')).map(r=>{ const p=r.querySelector('.a2NoAc'), b=p.getBoundingClientRect(), s=p.parentElement.getBoundingClientRect(); return [r.querySelector('.nm b').textContent, b.width>20 && b.right<=s.right+1 && b.left>=s.left-1]; })")
+        ok(sorted(x[0] for x in pl) == sorted(["몽글", "뭉치", "포포", "방울"]) and all(x[1] for x in pl), "① %d 표 「🔐 없음」 4명 (몽글 · 뭉치 · 포포 · 방울) · 잘리지 않고 보임 %s" % (w, pl))
+        ov = await E(OVF, "#shAdmin .sheetIn"); ok(not ov, "① %d 옆 넘침 0 %s" % (w, ov))
+        await pg.screenshot(path=OUT + "adm753_G_%d.png" % w)
+        if w != 390:
+            # 넓은 화면 확인 창 = 가운데 상자
+            await E(CLK, "#adFixW [data-ad=mcOut]"); await pg.wait_for_timeout(400)
+            b = await E("()=>{ const e=document.querySelector('#adMcCf.on .mcCf'); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2), Math.round(r.width)]; }")
+            ok(b and abs(b[0] - w / 2) < 30 and abs(b[1] - h / 2) < 60 and b[2] <= 460, "③ %d 「모두 종료」 확인 = 가운데 상자 %s" % (w, b))
+            await pg.screenshot(path=OUT + "adm753_G_%d_cf.png" % w)
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+            ok(not await E("()=>!!document.querySelector('#adMcCf.on')"), "③ %d Esc → 확인 창 닫힘" % w)
+            await ctx.close(); continue
+
+        # ── 390: 누르기 ──
+        # ⓘ → 설명 + 「누구인지」(정리할 줄 · 계정 없음)만 펼침
+        await E(CLK, "#adFixW [data-ad=mcInf]"); await pg.wait_for_timeout(300)
+        op = await E("()=>[...document.querySelectorAll('#adFixW .mcIt.op')].map(e=>e.dataset.r)"); tip = await E("()=>{ const e=document.querySelector('#adFixW .mcTip'); return e ? e.textContent : ''; }")
+        exs = await E("()=>[...document.querySelectorAll('#adFixW .mcEx')].map(e=>e.textContent.replace(/\\s+/g,' ').trim())")
+        ok(tip and "한곳에서" in tip and op == ["fix", "ac"], "② ⓘ → 설명 한 줄 + 정리할 줄 · 계정 없음 펼침 %s %s" % (op, tip[:30]))
+        ok(len(exs) == 2 and "👤토토" in exs[0] and "토토와 겹친 줄" in exs[0] and "콩콩" in exs[0] and "반 없음" in exs[0] and "몽글 · 뭉치 · 방울 · 포포" in exs[1] and "🔐 없음" in exs[1], "② 펼친 설명 「👤토토 — 토토와 겹친 줄 · 콩콩 옛 줄 — 반 없음」 「몽글 · 뭉치 · 방울 · 포포」 %s" % exs)
+        await pg.screenshot(path=OUT + "adm753_G_390_info.png")
+        await E(CLK, "#adFixW [data-ad=mcRow][data-r=fix]"); await pg.wait_for_timeout(250)
+        op = await E("()=>[...document.querySelectorAll('#adFixW .mcIt.op')].map(e=>e.dataset.r)")
+        ok(op == ["ac"] and not await E("()=>!!document.querySelector('#adFixW .mcTip')"), "② 펼친 줄을 누르면 그 줄만 접힘 (계정 없음은 그대로) %s" % op)
+        await E(CLK, "#adFixW [data-ad=mcRow][data-r=ac]"); await E(CLK, "#adFixW [data-ad=mcRow][data-r=pad]"); await pg.wait_for_timeout(250)
+        pe = await E("()=>{ const e=document.querySelector('#adFixW .mcIt[data-r=pad] .mcEx'); return e ? e.textContent.replace(/\\s+/g,' ') : ''; }")
+        ok("1층 패드 — 별사탕" in pe and "2층 패드 — 없음" in pe and "10초" in pe, "② 🏫 줄을 누르면 「1층 패드 — 별사탕 · 2층 패드 — 없음」 %s" % pe[:80])
+        await E(CLK, "#adFixW [data-ad=mcRow][data-r=pad]"); await pg.wait_for_timeout(200)
+
+        # 🏫 반 관리 「모두 빼기」(nocAll) = 한 번 → 바로 + #adMsg ↩️
+        k0 = await E(RK)
+        ok("r11" in k0 and "r12" in k0, "④ 시작 명단에 반 없는 줄 r11 · r12")
+        await E(CLK, "#a2Mgr [data-ad=nocAll]"); await pg.wait_for_timeout(700)
+        k1 = await E(RK)
+        ok("r11" not in k1 and "r12" not in k1 and len(k1) == 10, "④ 반 관리 「모두 빼기」 한 번 → 바로 뺌 (두 번 안 눌러도) %s" % k1)
+        ok(await E(CLK, "#adMsg [data-ad=undo]"), "④ 「모두 빼기」 뒤 ↩️ 되돌리기 단추")
+        await pg.wait_for_timeout(700); k2 = await E(RK)
+        ok(k2 == k0, "④ ↩️ → 다시 그대로 %s" % k2)
+        await pg.wait_for_timeout(700)
+
+        # 🧹 정리 한 번 → 초록 「정리했어요 · ↩️ 되돌리기 10초」 → ↩️ → 그대로
+        await E(CLK, "#adFixW [data-ad=rsClean]"); await pg.wait_for_timeout(700)
+        k1 = await E(RK); rows = await E(MCR); okT = await E("()=>{ const e=document.querySelector('#adFixW .mcIt.ok'); return e ? e.textContent.replace(/\\s+/g,' ').trim() : ''; }")
+        ok("r11" not in k1 and "r12" not in k1 and len(k1) == 10, "⑤ 🧹 정리 한 번 → 겹친 줄 · 반 없는 옛 줄 바로 지움 %s" % k1)
+        ok(rows and rows[0][0] == "fix" and rows[0][1] == "ok" and "정리했어요" in okT and "2줄 지움" in okT and "되돌리기 10초" in okT, "⑤ 맨 위 줄 = 초록 「✓ 정리했어요 · 2줄 지움 [↩️ 되돌리기 10초]」 %s" % okT)
+        ch = await E("()=>[...document.querySelectorAll('#a2KCard .a2Chips button')].map(b=>b.textContent)")
+        ok(ch[0] == "전체 10", "⑤ 목록 숫자는 그대로 (정리할 줄은 원래 안 셈) %s" % ch[:2])
+        await pg.screenshot(path=OUT + "adm753_G_390_done.png")
+        await E(CLK, "#adFixW .mcIt.ok [data-ad=undo]"); await pg.wait_for_timeout(900)
+        k2 = await E(RK); rows = await E(MCR)
+        ok(k2 == k0 and rows and rows[0][2] == "🧹 정리할 줄 2", "⑤ ↩️ → 두 줄 그대로 돌아옴 · 「정리할 줄 2」 다시 %s %s" % (k2, rows[:1]))
+        # 다시 정리 → 10초 지나면 ↩️ 없어짐
+        await E(CLK, "#adFixW [data-ad=rsClean]"); await pg.wait_for_timeout(600)
+        t0 = datetime.datetime.fromisoformat(NOW)
+        await pg.clock.set_fixed_time(t0 + datetime.timedelta(seconds=11)); await pg.wait_for_timeout(900)
+        u1 = await E("()=>[!!document.querySelector('#adFixW .mcIt.ok'), !!document.querySelector('#adMsg [data-ad=undo]'), [...document.querySelectorAll('#adFixW .mcIt')].map(e=>e.dataset.r)]")
+        ok(u1[0] is False and u1[1] is False and u1[2] == ["ac", "ap", "pad", "gst"], "⑤ 10초 지나면 ↩️ 없어짐 · 정리할 줄 줄도 없어짐 %s" % u1)
+        await pg.clock.set_fixed_time(t0)
+        # 반 지우기 = 두 번 그대로
+        await E(CLK, "#a2Mgr [data-ad=teDel][data-t=t2]"); await pg.wait_for_timeout(500)
+        ok(await E("()=>FB.get('/hy/roster/t/t2').then(v=>!!v)"), "⑥ 「반 지우기」는 한 번 눌러서는 안 지움 (두 번 그대로)")
+
+        # 🔐 칩 → 4명
+        await E(CLK, "#a2KCard [data-ad=v2F][data-f=noac]"); await pg.wait_for_timeout(400)
+        nm = await E("()=>[...document.querySelectorAll('#a2KList .a2KR:not(.avg) .nm b')].map(b=>b.textContent)")
+        ok(sorted(nm) == sorted(["몽글", "뭉치", "포포", "방울"]), "⑦ 「🔐 계정 없음 4」 칩 → 4명만 %s" % nm)
+        await E(CLK, "#a2KCard [data-ad=v2F][data-f=all]"); await pg.wait_for_timeout(300)
+
+        # ✅ 승인 → 그 줄이 펼쳐지며 승인 카드 → 들어오게 → acctApprove
+        await E(CLK, "#adFixW [data-ad=mcRow][data-r=ap]"); await pg.wait_for_timeout(400)
+        a1 = await E("()=>{ const e=document.querySelector('#adFixW .mcIt.op[data-r=ap] .acApprW'); return e ? e.textContent.replace(/\\s+/g,' ') : ''; }")
+        ok("별사탕" in a1 and "들어오게" in a1, "⑧ [✅ 승인] → 줄 안에 승인 카드 「별사탕 … 들어오게」 %s" % a1[:80])
+        await E(CLK, "#adFixW .acApprW [data-acx=ap]"); await pg.wait_for_timeout(900)
+        ap = await E("()=>window._acAp.slice()")
+        ok(ap and ap[0] == {"pid": "p1", "yes": 1, "uid": "k_a2"}, "⑧ 들어오게 → acctApprove {pid p1 · yes 1} %s" % ap)
+
+        # 🚪 모두 종료 → 확인(아래 한 장 · 빨간 단추) · 취소 = 안 씀 · 모두 종료 = /hy/acon/out
+        await E(CLK, "#adFixW [data-ad=mcOut]"); await pg.wait_for_timeout(500)
+        cf = await E("()=>{ const e=document.querySelector('#adMcCf.on .mcCf'); if(!e) return null; const r=e.getBoundingClientRect(), g=e.querySelector('.go'); return [e.textContent.replace(/\\s+/g,' ').trim(), Math.round(r.bottom), Math.round(r.left), Math.round(r.width), getComputedStyle(g).backgroundImage.indexOf('255, 122, 140')>=0 || getComputedStyle(g).backgroundImage.indexOf('232, 72, 94')>=0]; }")
+        ok(cf and "학원 패드 2대를" in cf[0] and "모두 나가게 할까요?" in cf[0] and "취소" in cf[0] and "모두 종료" in cf[0] and cf[1] >= 842 and cf[2] <= 2 and cf[3] >= 386 and cf[4], "⑨ 확인 「학원 패드 2대를 모두 나가게 할까요? [취소] [모두 종료]」 = 아래 한 장 · 빨간 단추 %s" % cf)
+        ok(await E("()=>!document.querySelector('#adToast.on')"), "⑨ 알림 띠가 확인 창을 안 가림")
+        await pg.screenshot(path=OUT + "adm753_G_390_cf.png")
+        await E(CLK, "#adMcCf [data-ad=mcCfNo].no"); await pg.wait_for_timeout(500)
+        ok(await E("()=>FB.get('/hy/acon/out').then(v=>v==null)") and not await E("()=>!!document.querySelector('#adMcCf.on')"), "⑨ 취소 → 안 씀 · 닫힘")
+        await E(CLK, "#adFixW [data-ad=mcOut]"); await pg.wait_for_timeout(300); await E(CLK, "#adMcCf [data-ad=mcOutGo]"); await pg.wait_for_timeout(800)
+        o = await E("()=>Promise.all([FB.get('/hy/acon/out'), Date.now()])"); say = await E("()=>{ const e=document.querySelector('#adFixW .mcSay'); return e ? e.textContent : ''; }")
+        ok(isinstance(o[0], (int, float)) and abs(o[0] - o[1]) < 5000, "⑨ 모두 종료 → /hy/acon/out = 지금 시각 %s" % o)
+        ok("보냈어요" in say and "40초" in say, "⑨ 「🚪 보냈어요 — 학원 패드가 40초 안에 저장하고 나가요」 %s" % say)
+
+        # 🙋 게스트 켜기 · 끄기 → /hy/acon/gst 1 · 0
+        await E(CLK, "#adFixW [data-ad=mcGst]"); await pg.wait_for_timeout(700)
+        g1 = await E("()=>FB.get('/hy/acon/gst')"); r1 = await E(MCR)
+        ok(g1 == 1 and r1[-1][2] == "🙋 게스트 · 켜짐" and await E("()=>document.querySelector('#adFixW [data-ad=mcGst]').getAttribute('aria-checked')") == "true", "⑩ 게스트 켜기 → /hy/acon/gst = 1 · 「켜짐」 %s %s" % (g1, r1[-1]))
+        await E(CLK, "#adFixW [data-ad=mcGst]"); await pg.wait_for_timeout(700)
+        g0 = await E("()=>FB.get('/hy/acon/gst')"); r0 = await E(MCR)
+        ok(g0 == 0 and r0[-1][2] == "🙋 게스트 · 꺼짐", "⑩ 게스트 끄기 → /hy/acon/gst = 0 · 「꺼짐」 %s %s" % (g0, r0[-1]))
+
+        # ➕ 추가 → ⚙️ 🔐 계정 「계정 만들기」가 3반(첫 아이 몽글의 반)으로 펼쳐짐
+        await E(CLK, "#adFixW [data-ad=mcAdd]"); await pg.wait_for_timeout(1200)
+        mk = await E("()=>[document.querySelector('#adBody #acAdm') ? 1 : 0, [...document.querySelectorAll('#acAdm .acMk [data-mki]')].map(e=>e.dataset.mki), (document.getElementById('acE_t')||{}).value||'']")
+        ok(mk[0] == 1 and mk[1] == ["r4", "r5"], "⑪ ➕ 추가 → ⚙️ 🔐 계정 · 계정 만들기 3반(몽글 · 뭉치) 펼침 %s" % mk)
+        await ctx.close()
+    e = real_errs(errs); ok(not e, "part_G 페이지 오류 없음 %s" % e[:3])
+
+
 PARTS = [part_A]
 PARTS.append(part_C)   # P1-C
 PARTS.append(part_F)   # P1-F
+PARTS.append(part_G)   # P1-G
 
 
 async def main():

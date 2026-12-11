@@ -37,8 +37,8 @@ async def main():
         ok(r[1] == ["구름", "별사탕", "토토"], "② 이름 칸 목록도 같음 (예전 닉네임·선생님 이름 없음) %s" % r[1])
         await T.screenshot(path=OUT + "roster751_send.png")
         await T.evaluate("()=>Admin._tab('class')"); await T.wait_for_timeout(1000)
-        r = await T.evaluate("()=>{ const b=[...document.querySelectorAll('#adTmList .dyWarn')].find(x=>/겹친 줄/.test(x.innerText)); return b ? b.innerText : ''; }")
-        ok("선생님 이름 줄" in r and "영어선생님" in r and "쌤" in r, "③ 「겹친 줄」 안내에 선생님 이름 줄 %s" % r[:80])
+        r = await T.evaluate("()=>{ const b=document.querySelector('#adFixW [data-ad=mcRow][data-r=fix]'); if(b) b.click(); const e=document.querySelector('#adFixW .mcIt[data-r=fix] .mcEx'); return e ? e.innerText : ''; }")   # (v753 P1-G) 👥 명단·계정 카드 「🧹 정리할 줄」을 누르면 누구인지
+        ok("선생님 이름 줄" in r and "영어선생님" in r and "쌤" in r, "③ 「정리할 줄」 설명에 선생님 이름 줄 %s" % r[:80])
         r = await T.evaluate("()=>{ const s=[...document.querySelectorAll('#adTmList .adTm')].find(x=>/반 없음/.test(x.querySelector('h3')?.innerText||'')); return s ? s.innerText : ''; }")
         ok("계정을 못 만들고" in r and "김토토" in r, "④ 반 없음 칸 안내 %s" % r[:60].replace("\n", " "))
         await T.screenshot(path=OUT + "roster751_class.png")
@@ -46,12 +46,12 @@ async def main():
         r = await T.evaluate("()=>{ const d=document.getElementById('adTmAdd'); if(d) d.open=true; return [...document.querySelectorAll('[data-ad=\"tmAdd\"]')].map(b=>b.dataset.n); }")
         ok("영어선생님" not in r, "⑤ 반·아이 넣기 목록에 선생님 이름 없음 %s" % r)
         CL = "()=>document.querySelector('[data-ad=\"rsClean\"]').click()"
-        await T.evaluate(CL); await T.wait_for_timeout(300); await T.evaluate(CL); await T.wait_for_timeout(700)
+        await T.evaluate(CL); await T.wait_for_timeout(700)   # (v753 P1-G) 한 번 = 바로 (↩️ 되돌리기 10초)
         k = await T.evaluate("()=>FB.get('/hy/roster/k')")
         ok(sorted(k.keys()) == ["k1", "k2", "k3", "x1"], "③ 🧹 정리하기 = 선생님 이름 줄 빠짐 · 아이는 그대로 %s" % sorted(k.keys()))
         await T.wait_for_timeout(600)
         NA = "()=>document.querySelector('[data-ad=\"nocAll\"]').click()"
-        await T.evaluate(NA); await T.wait_for_timeout(250); await T.evaluate(NA); await T.wait_for_timeout(700)
+        await T.evaluate(NA); await T.wait_for_timeout(700)   # (v753 P1-G) 한 번 = 바로
         k = await T.evaluate("()=>FB.get('/hy/roster/k')")
         ok(sorted(k.keys()) == ["k1", "k2", "k3"], "④ 반 없음 「모두 빼기」 = 반 없는 줄 빠짐 %s" % sorted(k.keys()))
         await br.close()

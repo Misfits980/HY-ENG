@@ -906,3 +906,63 @@ details.knWk>.adKidInfo{padding:0 12px 12px}
   .whSh.on{display:flex;align-items:center;justify-content:center}
   .whSh .a3ShIn{position:relative;left:auto;right:auto;bottom:auto;width:560px;max-height:90vh;border-radius:24px;border:2px solid rgba(255,209,102,.55);animation:none}
 }
+/* (v753 P1-G) 👥 명단·계정 카드 (시안 P1-5 3차) — 한 줄 = 아이콘 · 이름 · 숫자 · 짧은 단추 · 설명은 줄 · ⓘ 를 누를 때만 · 휴대폰 한 줄 · 700 넘으면 두 줄씩 */
+.mcC h3{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin:0 0 8px;white-space:nowrap}
+.mcC h3 small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#a99fd6}
+.mcI{flex:0 0 auto;margin:0 0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#cfc6f5;font:900 15px var(--font);display:grid;place-items:center;cursor:pointer}
+.mcI.on{background:#ffd166;color:#3a1600;border-color:#ffd166}
+.mcI{position:relative}.mcI::after{content:"";position:absolute;inset:-5px;border-radius:50%}   /* 보이는 원은 36 · 누르는 곳은 46 */
+.mcTip{margin:-2px 0 8px;padding:8px 10px;border-radius:12px;background:rgba(143,227,255,.08);border:1px solid rgba(143,227,255,.3);font:700 13px/1.5 var(--font);color:#d6f4ff}
+.mcG{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
+.mcIt{min-width:0;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mcIt.op{border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.06)}
+.mcIt.ok{background:rgba(62,224,143,.12);border-color:rgba(62,224,143,.55)}
+.mcRw{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 5px 4px 0}
+.mcT{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;align-self:stretch;margin:0;padding:0 0 0 10px;border:0;background:none;color:#f1ecff;font:800 15px var(--font);text-align:left;cursor:pointer}
+span.mcT{cursor:default}
+.mcT>i{flex:0 0 auto;width:30px;font-style:normal;font-size:20px;text-align:center}
+.mcT>span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcT em{font-style:normal;color:#ffd166;font-weight:900}
+.mcT u{text-decoration:none;color:#a99fd6;font-weight:700;font-size:13px}
+.mcIt.ok .mcT>i{color:#8ff0b4;font-weight:900}
+.mcIt.ok .mcT>span{white-space:normal}
+.mcIt.ok .mcT b{display:block;color:#c9ffe2;font-weight:900}
+.mcIt.ok .mcT u{display:block;font-size:12.5px;color:#9fe8c0}
+.mcRw .mini{flex:0 0 auto;margin:0;min-height:44px;min-width:84px;padding:0 12px;font-size:14px;font-weight:800;white-space:nowrap}
+.mcRw .mini.y{background:linear-gradient(180deg,#ffe08a,#ffc53d);color:#2a1650;border-color:#ffd166;font-weight:900}
+.mcRw .mini.r{border-color:rgba(255,110,130,.55);color:#ffc2cb;background:rgba(255,90,110,.1)}
+.mcRw .mini.okB{border-color:rgba(62,224,143,.55);color:#c9ffe2;background:rgba(62,224,143,.12)}
+.mcEx{margin:0 10px 8px 50px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.12);font:700 13px/1.5 var(--font);color:#cfc6f5;overflow-wrap:anywhere}
+.mcEx b{color:#fff;font-weight:900}
+.mcEx small{display:block;margin-top:2px;font-size:12px;color:#a99fd6}
+.mcEx .acApprW{margin:2px -4px 0 -40px}
+.mcEx .acAppr{margin:0}
+.mcSw{flex:0 0 auto;position:relative;width:62px;height:44px;margin:0 6px 0 0;padding:0;border:0;background:none;cursor:pointer}
+.mcSw::before{content:"";position:absolute;left:3px;right:3px;top:7px;bottom:7px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);transition:background .2s}
+.mcSw i{position:absolute;left:8px;top:12px;width:20px;height:20px;border-radius:50%;background:#d9cff5;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .2s}
+.mcSw.on::before{background:#3ee08f;border-color:#3ee08f}
+.mcSw.on i{left:34px;background:#fff}
+.mcSw:disabled{opacity:.45}
+.mcSay{margin:8px 2px 0;font:800 13px/1.45 var(--font);color:#8ff0b4}
+.mcSay.bad{color:#ffb3bf}
+.a2NoAc{flex:none;padding:0 6px;border-radius:99px;background:rgba(255,209,102,.14);color:#ffd166;font-style:normal;font-weight:800;font-size:11px;line-height:17px;white-space:nowrap}
+.a2KR .nm small.na{display:flex;align-items:center;gap:6px}
+.a2KR .nm small.na>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:699px){ .a2KR .nm small.na .a2NoAc{order:-1} }   /* 휴대폰은 「🔐 없음」을 앞에 (뒤는 … 로 잘림) */
+@media (min-width:700px){ .mcG{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 「모두 종료」 확인 창 — 휴대폰 = 아래에서 올라오는 한 장 · 넓으면 가운데 */
+.mcCf{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(560px,100%);box-sizing:border-box;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 20px);border-radius:24px 24px 0 0;background:#221a4a;border-top:2px solid rgba(255,110,130,.65);box-shadow:0 -14px 40px rgba(0,0,0,.55);color:#f3ece0;font:15px var(--font);text-align:center;animation:a3Up .22s ease-out}
+.mcCf .grab{display:block;width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.25);margin:4px auto 10px}
+.mcCf .ic{font-size:30px;line-height:1.1}
+.mcCf b{display:block;margin:8px 0 6px;font:900 18px/1.4 var(--font);color:#fff}
+.mcCf p{margin:0 0 16px;font:700 14px/1.5 var(--font);color:#cfc6f5}
+.mcCf .bt{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.mcCf .bt button{min-height:54px;margin:0;border-radius:16px;font:900 16px var(--font);white-space:nowrap;cursor:pointer}
+.mcCf .no{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#efe9ff}
+.mcCf .go{border:0;background:linear-gradient(180deg,#ff7a8c,#e8485e);color:#fff;box-shadow:0 3px 0 #9e2236}
+@media (min-width:700px){
+  .mcCfW.on{display:flex;align-items:center;justify-content:center}
+  .mcCf{position:relative;left:auto;right:auto;bottom:auto;width:440px;padding-bottom:20px;border-radius:24px;border:2px solid rgba(255,110,130,.65);animation:none}
+  .mcCf .grab{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .mcCf{animation:none} .mcSw::before,.mcSw i{transition:none} }

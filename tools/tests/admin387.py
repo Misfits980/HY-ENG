@@ -104,16 +104,13 @@ async def main():
         n = await E("()=>(document.querySelector('#adTabs [data-t=today] .adTabN')||{}).textContent||''")
         ok(n.isdigit() and int(n) >= 3, f"(v735) 🏠 오늘 탭에 할 일 수 {n!r}")
         await T.screenshot(path=OUT + "a387_todo.png")
-        # 📱 빼기 — 두 번 눌러야 (v753 P1: 🏠 「👥 정리 ›」 → 👥 우리 반 정리 카드 #adFixW 에서)
+        # 📱 빼기 — (v753 P1-G) 🏠 「👥 정리 ›」 → 👥 명단·계정 카드(#adFixW) 「🧹 정리」 한 번 = 바로 + ↩️ 되돌리기 10초
         ok(await E("()=>!document.querySelector('#adTodo [data-ad=padClean]') && !!document.querySelector('#adTodo [data-ad=go][data-t=class]')"), "(v753) 🏠 할 일엔 「👥 정리 ›」 만 (빼기 단추는 👥 정리 카드)")
         await E("()=>document.querySelector('#adTodo [data-ad=go][data-t=class]').click()"); await T.wait_for_timeout(900)
-        await E("()=>document.querySelector('#adFixW [data-ad=padClean]').click()"); await T.wait_for_timeout(200)
-        still = await E("()=>HyBoss.padKids().length")
-        ok(still == 2, f"한 번 누르면 아직 안 지움 ({still})")
-        await E("()=>document.querySelector('#adFixW [data-ad=padClean]').click()"); await T.wait_for_timeout(600)
+        await E("()=>document.querySelector('#adFixW [data-ad=rsClean]').click()"); await T.wait_for_timeout(600)
         left = await E("()=>[HyBoss.padKids().length, Object.keys(HyBoss.kids()).length]")
-        ok(left == [0, 4], f"두 번 누르면 패드 이름만 빠짐 {left}")
-        ok(await E("()=>/되돌리기/.test(document.getElementById('adMsg').innerHTML)"), "↩️ 되돌리기 있음")
+        ok(left == [0, 4], f"(v753 P1-G) 한 번 누르면 바로 패드 이름만 빠짐 {left}")
+        ok(await E("()=>/되돌리기/.test(document.getElementById('adMsg').innerHTML) && /되돌리기/.test((document.querySelector('#adFixW .mcIt.ok')||{}).innerText||'')"), "↩️ 되돌리기 있음 (카드 초록 줄 · 알림 줄)")
         await E("()=>Admin._tab('today')"); await T.wait_for_timeout(700)
         td2 = await E("()=>document.getElementById('adTodo').innerText")
         ok("공용 패드" not in td2, "빼고 나면 할 일에서 사라짐")
@@ -146,7 +143,11 @@ async def main():
         ok("손볼 것이 없어요" in td4, f"할 일 없으면 ✅ ({td4[:60]!r})")
         # 👥 우리 반 — 패드 이름 경고 막대
         await E("()=>FB.update('/hy/roster/k/p9', {n:'한양 배려'})"); await E("()=>Admin._tab('class')"); await T.wait_for_timeout(900)
-        ok(await E("()=>/공용 패드 이름이 아이처럼/.test(document.getElementById('adTmList').innerText)"), "👥 우리 반에도 패드 이름 빼기")
+        for _ in range(30):   # (v753 P1-G) 앞에서 누른 정리의 초록 「↩️ 되돌리기 10초」 줄이 끝날 때까지
+            if not await E("()=>!!document.querySelector('#adFixW .mcIt.ok')"): break
+            await T.wait_for_timeout(500)
+        r = await E("()=>{ const b=document.querySelector('#adFixW [data-ad=mcRow][data-r=fix]'); if(b) b.click(); const e=document.querySelector('#adFixW .mcIt[data-r=fix]'); return e ? e.innerText.replace(/\\s+/g,' ') : ''; }")   # (v753 P1-G) 띠 → 👥 명단·계정 카드 「🧹 정리할 줄」
+        ok("정리할 줄 1" in r and "한양 배려" in r and "공용 패드 이름" in r, f"👥 우리 반에도 패드 이름 빼기 (명단·계정 카드 「정리할 줄 1」) {r[:80]}")
         await br.close()
     errs = real_errs(errs)
     ok(not errs, f"에러 없음 {errs[:3]}")
