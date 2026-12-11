@@ -291,6 +291,19 @@ async def main():
         c3 = await pg.evaluate("()=>ISLE.J.on"); await pg.mouse.up(); await pg.wait_for_timeout(200)
         ok(not c1[0] and c1b[1] and not c2 and not c3, f"⑥ 💬 단추 → 조이스틱 안 됨·말하기 열림 {c1}/{c1b} · 💬 위 오목한 자리 {c2} · 구역 밖 {c3}")
         await pg.evaluate("()=>{ document.getElementById('vcPane').classList.remove('on'); const t=document.getElementById('vcTxt'); if(t) t.blur(); }")
+        # (v753 검토) 구역 안에 떠 있는 이름표(화면 #cv 가 아닌 것)를 누르면 조이스틱이 안 됨 — 이름표 흉내(.tl)를 구역 안 (px,py) 에 놓고 진짜로 누름
+        await pg.evaluate("([x,y])=>{ const d=document.createElement('div'); d.id='__tlz'; d.className='tl'; d.textContent='🏠'; d.style.cssText='position:fixed;left:'+(x-40)+'px;top:'+(y-22)+'px;width:80px;height:44px;z-index:5;background:#fff;border-radius:12px;transform:none';   /* .tl 은 원래 위로 옮겨 그림(transform) → 여기선 끔 (누를 자리를 덮게) */ document.body.appendChild(d); }", [px, py])
+        await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(200)
+        c4 = await pg.evaluate("([x,y])=>[ISLE.J.on, (document.elementFromPoint(x,y)||{}).id, getComputedStyle(document.getElementById('ijoy')).transform]", [px, py])
+        await pg.mouse.up(); await pg.wait_for_timeout(250); await pg.evaluate("()=>document.getElementById('__tlz').remove()")
+        ok(c4[1] == "__tlz" and not c4[0] and c4[2] in ("none", "matrix(1, 0, 0, 1, 0, 0)"), f"⑥ 구역 안 이름표를 누르면 조이스틱 안 됨 · 받침도 안 옮김 {c4}")
+        # (v753 검토) 받침으로 옮긴 잡기(setPointerCapture)가 안 먹는 브라우저 흉내 — 누른 뒤 밀기·떼기가 눌린 곳(#cv)으로 감 → 그래도 밀리고 떼어짐
+        await pg.evaluate(SPOT); await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(150)
+        c5 = await pg.evaluate("""([x,y])=>{ const cv=document.getElementById('cv'), id=ISLE.J.id, on0=ISLE.J.on;
+            cv.dispatchEvent(new PointerEvent('pointermove', {pointerId:id, clientX:x, clientY:y-70, bubbles:true, cancelable:true})); const y1=+ISLE.J.y.toFixed(2);
+            cv.dispatchEvent(new PointerEvent('pointerup', {pointerId:id, clientX:x, clientY:y-70, bubbles:true, cancelable:true})); return [on0, y1, ISLE.J.on, ISLE.J.id]; }""", [px, py])
+        await pg.mouse.up(); await pg.wait_for_timeout(250)
+        ok(c5[0] and c5[1] <= -0.9 and c5[2] is False and c5[3] is None, f"⑥ 밀기·떼기가 #cv 로 가도(잡기 안 먹음) 조이스틱이 밀리고 떼어짐 [누름, J.y, 뗀 뒤 J.on, J.id] {c5}")
         # 두 단계 밀기 — 40% = 걷기 60% · 100% = 달리기 100%
         PT = "()=>{ const P=HOUSE.hero().g.position; return [P.x, P.z, performance.now()]; }"
         async def push(frac, ms=900):

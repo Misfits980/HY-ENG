@@ -1138,9 +1138,10 @@ const ISLE=(()=>{
       const r0=joy.getBoundingClientRect(), tf=getComputedStyle(joy).transform, q=tf && tf!=="none" ? tf.match(/-?[\d.]+(e-?\d+)?/g) : null, hx=r0.left+r0.width/2-(q ? +q[4]||0 : 0), hy=r0.top+r0.height/2-(q ? +q[5]||0 : 0), c=jzAt(z, e.clientX, e.clientY, r0.width/2);   /* 제자리 = 지금 자리 − 지금 옮김(돌아가는 중이어도) */
       joy.classList.add("on"); joy.style.transform="translate("+(c[0]-hx).toFixed(1)+"px,"+(c[1]-hy).toFixed(1)+"px)";
       J.on=true; J.id=e.pointerId; J.ax=e.clientX; J.ay=e.clientY; try{ joy.setPointerCapture(e.pointerId); }catch(_){} set(e); hero.path=[]; hero.then=null; jzHint(false); }, true);
-    joy.addEventListener("pointermove", e=>{ if(J.on && e.pointerId===J.id){ e.preventDefault(); set(e); } });
+    /* (v753 검토) 밀기·떼기는 창(window)에서 먼저 받음 — 눌린 곳은 화면(#cv)이고 받침으로 옮긴 잡기(setPointerCapture)가 안 먹는 브라우저에서도(움직임이 #cv 로 감) 손 뗌을 놓치지 않게 (놓치면 J.on 이 남아 조이스틱이 다시 안 됨) */
+    addEventListener("pointermove", e=>{ if(J.on && e.pointerId===J.id){ e.preventDefault(); set(e); } }, true);
     const up=e=>{ if(e.pointerId!==J.id) return; J.on=false; J.x=J.y=0; J.id=null; jzHome(); };
-    joy.addEventListener("pointerup", up); joy.addEventListener("pointercancel", up); joy.addEventListener("lostpointercapture", up);   /* (v753) 잡던 손가락을 놓침 = 손 뗌 */
+    addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true); joy.addEventListener("lostpointercapture", up);   /* (v753) 잡던 손가락을 놓침 = 손 뗌 */
     $("ijump").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); jump(); });
     addEventListener("keydown", e=>{ if(!keyOk(e)) return; const k=keyOf(e); if(k) J.key[k]=1; if(e.code==="Space" || (!e.code && e.key===" ")){ jump(); e.preventDefault(); } });
     addEventListener("keyup", e=>{ const k=keyOf(e); if(k) J.key[k]=0; if(e.key==="Meta") J.key={}; });   /* 맥 ⌘ 를 누른 채 뗀 키는 keyup 이 안 옴 */
