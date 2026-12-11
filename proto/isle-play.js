@@ -118,7 +118,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
   const TAGP=60000;
   function inPG(x,z){ const c=ISLE.SPOT.pgC; return c && Math.hypot(x-c[0],z-c[1])<3.5; }
   function tagPlayers(){ const L=[]; const p=hero.g.position; if(inPG(p.x,p.z)) L.push({k:myCode, x:p.x, z:p.z, me:true, z_:(VLN.tree[myCode]||{}).z, t_:(VLN.tree[myCode]||{}).t});
-    try{ Object.keys(VLN.tree).forEach(k=>{ if(k===myCode) return; const d=VLN.tree[k]; if(!d || !d.p) return; const c=VLN.peers[k]; if(c && c.g.visible===false) return; if(Math.abs(Date.now()-(+d.p[4]||0))>60000) return; if(inPG(+d.p[0],+d.p[1])) L.push({k, x:+d.p[0], z:+d.p[1], z_:d.z, t_:d.t, c}); }); }catch(e){} return L; }
+    try{ Object.keys(VLN.tree).forEach(k=>{ if(k===myCode) return; const d=VLN.tree[k], q=d && (typeof vlP==="function" ? vlP(d) : d.p); if(!q) return; const c=VLN.peers[k]; if(c && c.g.visible===false) return; if(Math.abs(Date.now()-(+q[4]||0))>60000) return; if(inPG(+q[0],+q[1])) L.push({k, x:+q[0], z:+q[1], z_:d.z, t_:d.t, c}); }); }catch(e){} return L; }   /* (v753) 자리는 vlP 로 읽음 (구역 경로 = 정수 모양) · /z·/t 는 VLN.path(= 내 구역) 아래 친구 칸에 씀 */
   /* 술래 = 이번 판에 먼저 「내가 술래」라고 적은 아이 (늦게 보인 친구 때문에 술래가 둘이 되지 않게) · 없으면 해시로 */
   function tagger(L, r){ const C=L.filter(x=>+x.t_===r), P=C.length?C:L; let b=null, bh=1e18; P.forEach(x=>{ const h=H(r+"|"+x.k); if(h<bh){ bh=h; b=x; } }); return b; }
   function frozen(){ if(!inIsle()) return false; const r=Math.floor(T()/TAGP), d=(VLN.tree||{})[myCode]; return !!(d && +d.z===r && inPG(hero.g.position.x, hero.g.position.z)); }

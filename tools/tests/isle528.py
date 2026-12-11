@@ -70,8 +70,10 @@ async def main():
         print("③", r)
         ok(r["hoods"]>=4 and r["me"] and r["me"].startswith("4-"), f"③ 다 차면 4동이 열리고 거기에 내 땅 {r['me']}")
         ok(not r["stuck"] and r["path"], f"③ 집 {r['owned']}채 — 모든 문에서 광장까지 걸어감 {r['stuck']}")
-        # ④ 실시간
-        await A.wait_for_timeout(4000)
+        # ④ 실시간 — (v753 P3-1) 섬 친구 자리는 구역마다 받음(집 앞 = 1동·4동 = 서로 다른 구역) → 셋이 광장에 모여서
+        for pg,o in ((A,[-2,3]),(B,[2,3]),(C,[0,5])): await pg.evaluate("(o)=>{ const G=ISLE_MAP5.grid, h=HOUSE.hero(); h.path=[]; h.g.position.set(o[0]+G.OX,0,o[1]+G.OZ); h.cx=Math.floor(o[0]+G.OX); h.cz=Math.floor(o[1]+G.OZ); }", o)
+        await until(A, "()=>['BBBBB','CCCCC'].every(k=>!!VLN.peers[k]) && VLN.zone==='plaza'", 60)
+        for pg in (B,C): await until(pg, "()=>!!VLN.peers['AAAAA'] && VLN.zone==='plaza'", 60)   # 말풍선은 받는 쪽이 A 를 보고 있어야 뜸 (각자 2초 받기라 보이는 때가 다름)
         r=await A.evaluate("()=>Object.keys(VLN.peers)")
         ok("BBBBB" in r and "CCCCC" in r, f"④ 친구가 보임 {r}")
         await A.evaluate("()=>HOUSE.vcSay('Hello!')");

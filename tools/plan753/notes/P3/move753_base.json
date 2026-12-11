@@ -1,0 +1,1124 @@
+{
+ "tool": "move753",
+ "ver": "v752",
+ "tag": "base",
+ "root": "/home/user/HY-ENG/.wt/p3a",
+ "only": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5"
+ ],
+ "quick": false,
+ "cpuRate": 4.0,
+ "dur": 24,
+ "dlSec": 60,
+ "botSec": 60,
+ "arenaSec": 10,
+ "load": "1.73, 1.68, 1.40",
+ "sections": {
+  "①": {
+   "hooks": {
+    "NETputQ": false,
+    "NMOVE": false,
+    "vlZone": false,
+    "vlPause": false,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "60fps_circle_old": {
+    "frames": 1321,
+    "jumpMax": 0.206,
+    "jumpP95": 0.063,
+    "jumpMean": 0.014,
+    "lagMean": 1.095,
+    "lagMax": 3.253,
+    "stillMoveSec": 3.08,
+    "snaps": 0,
+    "stepMax": 0.263,
+    "stillMovePerMin": 8.4,
+    "sentPerMin": 177.5,
+    "sentN": 71,
+    "track": {
+     "jumpMax": 0.18,
+     "jumpP95": 0.057,
+     "jumpMean": 0.009,
+     "lagMean": 0.957,
+     "lagMax": 2.585
+    }
+   },
+   "60fps_circle_new": {
+    "frames": 1321,
+    "jumpMax": 0.278,
+    "jumpP95": 0.104,
+    "jumpMean": 0.019,
+    "lagMean": 1.365,
+    "lagMax": 4.01,
+    "stillMoveSec": 3.05,
+    "snaps": 0,
+    "stepMax": 0.334,
+    "stillMovePerMin": 8.3,
+    "sentPerMin": 95.0,
+    "sentN": 38,
+    "track": {
+     "jumpMax": 0.356,
+     "jumpP95": 0.162,
+     "jumpMean": 0.032,
+     "lagMean": 1.341,
+     "lagMax": 3.959
+    }
+   },
+   "60fps_tee_old": {
+    "frames": 1321,
+    "jumpMax": 0.212,
+    "jumpP95": 0.062,
+    "jumpMean": 0.013,
+    "lagMean": 1.07,
+    "lagMax": 3.351,
+    "stillMoveSec": 3.07,
+    "snaps": 0,
+    "stepMax": 0.269,
+    "stillMovePerMin": 8.4,
+    "sentPerMin": 177.5,
+    "sentN": 71,
+    "track": {
+     "jumpMax": 0.154,
+     "jumpP95": 0.057,
+     "jumpMean": 0.009,
+     "lagMean": 0.94,
+     "lagMax": 2.545
+    }
+   },
+   "60fps_tee_new": {
+    "frames": 1321,
+    "jumpMax": 0.29,
+    "jumpP95": 0.103,
+    "jumpMean": 0.018,
+    "lagMean": 1.32,
+    "lagMax": 4.139,
+    "stillMoveSec": 3.03,
+    "snaps": 0,
+    "stepMax": 0.347,
+    "stillMovePerMin": 8.3,
+    "sentPerMin": 95.0,
+    "sentN": 38,
+    "track": {
+     "jumpMax": 0.335,
+     "jumpP95": 0.149,
+     "jumpMean": 0.029,
+     "lagMean": 1.253,
+     "lagMax": 2.818
+    }
+   },
+   "8fps_circle_old": {
+    "frames": 181,
+    "jumpMax": 0.811,
+    "jumpP95": 0.527,
+    "jumpMean": 0.118,
+    "lagMean": 2.077,
+    "lagMax": 3.481,
+    "stillMoveSec": 7.45,
+    "snaps": 0,
+    "stepMax": 0.842,
+    "stillMovePerMin": 20.2,
+    "sentPerMin": 80.0,
+    "sentN": 32,
+    "track": {
+     "jumpMax": 2.119,
+     "jumpP95": 0.916,
+     "jumpMean": 0.165,
+     "lagMean": 1.47,
+     "lagMax": 3.247
+    }
+   },
+   "8fps_circle_new": {
+    "frames": 181,
+    "jumpMax": 0.945,
+    "jumpP95": 0.438,
+    "jumpMean": 0.114,
+    "lagMean": 1.988,
+    "lagMax": 3.802,
+    "stillMoveSec": 7.43,
+    "snaps": 0,
+    "stepMax": 0.945,
+    "stillMovePerMin": 20.2,
+    "sentPerMin": 82.5,
+    "sentN": 33,
+    "track": {
+     "jumpMax": 2.082,
+     "jumpP95": 1.291,
+     "jumpMean": 0.229,
+     "lagMean": 1.404,
+     "lagMax": 3.708
+    }
+   },
+   "8fps_tee_old": {
+    "frames": 181,
+    "jumpMax": 0.778,
+    "jumpP95": 0.522,
+    "jumpMean": 0.11,
+    "lagMean": 1.993,
+    "lagMax": 3.638,
+    "stillMoveSec": 7.57,
+    "snaps": 0,
+    "stepMax": 0.837,
+    "stillMovePerMin": 20.5,
+    "sentPerMin": 77.5,
+    "sentN": 31,
+    "track": {
+     "jumpMax": 2.142,
+     "jumpP95": 1.232,
+     "jumpMean": 0.186,
+     "lagMean": 1.4,
+     "lagMax": 3.433
+    }
+   },
+   "8fps_tee_new": {
+    "frames": 181,
+    "jumpMax": 0.677,
+    "jumpP95": 0.45,
+    "jumpMean": 0.113,
+    "lagMean": 1.796,
+    "lagMax": 4.615,
+    "stillMoveSec": 7.47,
+    "snaps": 0,
+    "stepMax": 1.073,
+    "stillMovePerMin": 20.3,
+    "sentPerMin": 95.0,
+    "sentN": 38,
+    "track": {
+     "jumpMax": 2.112,
+     "jumpP95": 1.284,
+     "jumpMean": 0.224,
+     "lagMean": 1.269,
+     "lagMax": 3.093
+    }
+   },
+   "errs": []
+  },
+  "②": {
+   "hooks": {
+    "NETputQ": false,
+    "NMOVE": false,
+    "vlZone": false,
+    "vlPause": false,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "puts_idle": {
+    "sec": 9.0,
+    "puts": 5,
+    "perSec": 0.56
+   },
+   "joyW": 128,
+   "puts_walk": {
+    "sec": 8.9,
+    "puts": 6,
+    "perSec": 0.67,
+    "bodyLen": 40.2,
+    "bodySample": [
+     "[97.51,168.32,3.08,\"walk\",1796941547237]",
+     "[97.81,167.31,2.54,\"walk\",1796941548785]"
+    ]
+   },
+   "cpu1": {
+    "rafMs": 259.2,
+    "pressMs": {
+     "n": 5,
+     "min": 195.5,
+     "median": 218.2,
+     "max": 263.7,
+     "mean": 221.2
+    },
+    "stopMs": {
+     "n": 5,
+     "min": 129.5,
+     "median": 195.6,
+     "max": 211.9,
+     "mean": 179.0
+    },
+    "slideMaxM": 0,
+    "camMs": {
+     "n": 5,
+     "min": 201,
+     "median": 2451,
+     "max": 2734,
+     "mean": 2078.4
+    },
+    "camNullN": 0,
+    "raw": {
+     "press": [
+      195.5,
+      207.7,
+      221.1,
+      218.2,
+      263.7
+     ],
+     "rel": [
+      {
+       "stopMs": 129.5,
+       "slide": 0,
+       "camMs": 2427
+      },
+      {
+       "stopMs": 157.1,
+       "slide": 0,
+       "camMs": 2451
+      },
+      {
+       "stopMs": 195.6,
+       "slide": 0,
+       "camMs": 2579
+      },
+      {
+       "stopMs": 201,
+       "slide": 0,
+       "camMs": 201
+      },
+      {
+       "stopMs": 211.9,
+       "slide": 0,
+       "camMs": 2734
+      }
+     ]
+    }
+   },
+   "cpu4": {
+    "rafMs": 288.7,
+    "pressMs": {
+     "n": 4,
+     "min": 71.5,
+     "median": 242.6,
+     "max": 303.9,
+     "mean": 175.2
+    },
+    "stopMs": {
+     "n": 4,
+     "min": 90.8,
+     "median": 183.4,
+     "max": 228.7,
+     "mean": 170.8
+    },
+    "slideMaxM": 0,
+    "camMs": {
+     "n": 2,
+     "min": 2780,
+     "median": 3285,
+     "max": 3285,
+     "mean": 3032.5
+    },
+    "camNullN": 2,
+    "raw": {
+     "press": [
+      242.6,
+      303.9,
+      71.5,
+      82.8
+     ],
+     "rel": [
+      {
+       "stopMs": 90.8,
+       "slide": 0,
+       "camMs": 2780
+      },
+      {
+       "stopMs": 183.4,
+       "slide": 0,
+       "camMs": null
+      },
+      {
+       "stopMs": 228.7,
+       "slide": 0,
+       "camMs": 3285
+      },
+      {
+       "stopMs": 180.1,
+       "slide": 0,
+       "camMs": null
+      }
+     ]
+    }
+   },
+   "key_ko_W_m": 0.0,
+   "key_en_w_m": 0.586,
+   "key_ArrowUp_m": 0.586,
+   "key_blur_keepsWalking_m": 0.977,
+   "errs": []
+  },
+  "③": {
+   "cpu": 4.0,
+   "hooks": {
+    "NETputQ": false,
+    "NMOVE": false,
+    "vlZone": false,
+    "vlPause": false,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "lv": [
+    2,
+    1,
+    false,
+    false
+   ],
+   "f0": {
+    "frames": 39,
+    "msAvg": 12.14,
+    "msP50": 12.3,
+    "msP95": 17.9,
+    "fps": 9.6,
+    "per": {
+     "updateHero": 0.09,
+     "ISLE.tick": 1.23,
+     "updOcclude": 1.02,
+     "updCam": 0.48,
+     "vlTick": 0.07,
+     "updHud": 0,
+     "updUI": 0.06,
+     "renderer.render": 7.81,
+     "updLabels": 0.67
+    },
+    "main": 105,
+    "shadow": 0,
+    "tri": 149775,
+    "friendDraws": 0,
+    "friendTri": 0,
+    "peers": 0,
+    "vlTickMs": 0.07,
+    "walk1sM": 2.15,
+    "walk1sSettledM": 2.15
+   },
+   "f10": {
+    "frames": 33,
+    "msAvg": 19.56,
+    "msP50": 18.7,
+    "msP95": 30.1,
+    "fps": 8.1,
+    "per": {
+     "updateHero": 0.15,
+     "ISLE.tick": 1.57,
+     "updOcclude": 1.05,
+     "updCam": 0.27,
+     "vlTick": 0.44,
+     "renderer.render": 14.77,
+     "updLabels": 0.37,
+     "updHud": 0,
+     "updUI": 0.09
+    },
+    "main": 175.25,
+    "shadow": 0,
+    "tri": 190796,
+    "friendDraws": 83.25,
+    "friendTri": 48217,
+    "peers": 10,
+    "vlTickMs": 0.44,
+    "walk1sM": 1.955,
+    "walk1sSettledM": 1.955
+   },
+   "errs": []
+  },
+  "④": {
+   "walkSec": 60,
+   "standSec": 60,
+   "hooks": {
+    "NETputQ": false,
+    "NMOVE": false,
+    "vlZone": false,
+    "vlPause": false,
+    "MGtrack": true,
+    "camC": true,
+    "GAME_VER": null
+   },
+   "walk": {
+    "sec": 60.0,
+    "puts": 227,
+    "putsPerSec": 3.783,
+    "putBodyBytes": 40.8,
+    "putSilent": false,
+    "events": 227,
+    "eventsPerSec": 3.783,
+    "eventBytes": 86.7,
+    "walkedM": 6.6
+   },
+   "stand": {
+    "sec": 60.0,
+    "puts": 20,
+    "putsPerSec": 0.333,
+    "putBodyBytes": 41.0,
+    "putSilent": false,
+    "events": 20,
+    "eventsPerSec": 0.333,
+    "eventBytes": 87.0,
+    "walkedM": 0.0
+   },
+   "initBytesAtB": 456,
+   "MBperHour": {
+    "n15_walk50": 194.6,
+    "n15_walk70": 259.8,
+    "n15_walk100": 357.6,
+    "n30_walk50": 778.3,
+    "overheadGuessB": 30
+   },
+   "recordBytes": 197,
+   "errs": []
+  },
+  "⑤": {
+   "bots": {
+    "pool": {
+     "sec": 60,
+     "bots": 5,
+     "revPerMin": 9.59,
+     "jumpPerMin": 14.99,
+     "turnDegPerSecMoving": 113.2,
+     "yawDegPerSec": 48.91,
+     "still1sPerMin": 0.6
+    },
+    "sand": {
+     "sec": 60,
+     "bots": 5,
+     "revPerMin": 13.59,
+     "jumpPerMin": 19.39,
+     "turnDegPerSecMoving": 117.38,
+     "yawDegPerSec": 66.64,
+     "still1sPerMin": 0.6
+    },
+    "toy": {
+     "sec": 60,
+     "bots": 5,
+     "revPerMin": 12.39,
+     "jumpPerMin": 16.39,
+     "turnDegPerSecMoving": 111.08,
+     "yawDegPerSec": 64.95,
+     "still1sPerMin": 0.2
+    },
+    "avg": {
+     "revPerMin": 11.86,
+     "jumpPerMin": 16.92,
+     "turnDegPerSecMoving": 113.89,
+     "yawDegPerSec": 60.17,
+     "still1sPerMin": 0.47
+    }
+   },
+   "errs": [],
+   "arena": {
+    "started": true,
+    "frames": 600,
+    "jumpMax": 0.105,
+    "jumpP95": 0.03,
+    "jumpMean": 0.008,
+    "stepMax": 0.17,
+    "lagMean": 0.589,
+    "lagMax": 1.482,
+    "rafMsMean": 16.7,
+    "rafMsP95": 18.2,
+    "rafMsMax": 28.6
+   },
+   "errs_arena": [],
+   "grid": {
+    "started": true,
+    "teleportM": 12.73,
+    "slideDisplayedPathM": 50.06,
+    "slideMaxFrameStepM": 18.67,
+    "settleMs": 1679,
+    "farthestFromFinalM": 18.67,
+    "framesB": 236,
+    "samples": {
+     "B": [
+      [
+       -188,
+       -9.9,
+       9.9
+      ],
+      [
+       -138,
+       -9.9,
+       9.9
+      ],
+      [
+       -88,
+       -9.9,
+       9.9
+      ],
+      [
+       -38,
+       -9.9,
+       9.9
+      ],
+      [
+       12,
+       -9.9,
+       9.9
+      ],
+      [
+       62,
+       -9.9,
+       9.9
+      ],
+      [
+       112,
+       -9.9,
+       9.9
+      ],
+      [
+       162,
+       -9.9,
+       9.9
+      ],
+      [
+       212,
+       -9.9,
+       9.9
+      ],
+      [
+       262,
+       -9.9,
+       9.9
+      ],
+      [
+       312,
+       -9.26,
+       9.26
+      ],
+      [
+       362,
+       -4.98,
+       4.98
+      ],
+      [
+       412,
+       -3.97,
+       3.97
+      ],
+      [
+       462,
+       0.26,
+       -0.26
+      ],
+      [
+       512,
+       4.9,
+       -4.9
+      ],
+      [
+       562,
+       5.61,
+       -5.61
+      ],
+      [
+       612,
+       10.03,
+       -10.03
+      ],
+      [
+       662,
+       10.76,
+       -10.76
+      ],
+      [
+       727,
+       11.4,
+       -11.4
+      ],
+      [
+       762,
+       11.63,
+       -11.63
+      ],
+      [
+       813,
+       11.86,
+       -11.86
+      ],
+      [
+       862,
+       12.01,
+       -12.01
+      ],
+      [
+       912,
+       12.11,
+       -12.11
+      ],
+      [
+       962,
+       12.17,
+       -12.17
+      ],
+      [
+       1012,
+       12.22,
+       -12.22
+      ],
+      [
+       1062,
+       12.24,
+       -12.24
+      ],
+      [
+       1112,
+       12.26,
+       -12.26
+      ],
+      [
+       1162,
+       12.28,
+       -12.28
+      ],
+      [
+       1212,
+       12.28,
+       -12.28
+      ],
+      [
+       1262,
+       12.29,
+       -12.29
+      ],
+      [
+       1312,
+       12.29,
+       -12.29
+      ],
+      [
+       1362,
+       12.3,
+       -12.3
+      ],
+      [
+       1412,
+       12.3,
+       -12.3
+      ],
+      [
+       1462,
+       12.3,
+       -12.3
+      ],
+      [
+       1512,
+       12.3,
+       -12.3
+      ],
+      [
+       1562,
+       12.3,
+       -12.3
+      ],
+      [
+       1612,
+       12.3,
+       -12.3
+      ],
+      [
+       1662,
+       12.3,
+       -12.3
+      ],
+      [
+       1712,
+       -0.9,
+       0.9
+      ],
+      [
+       1762,
+       -0.9,
+       0.9
+      ],
+      [
+       1812,
+       -0.9,
+       0.9
+      ],
+      [
+       1862,
+       -0.9,
+       0.9
+      ],
+      [
+       1912,
+       -0.9,
+       0.9
+      ],
+      [
+       1962,
+       -0.9,
+       0.9
+      ],
+      [
+       2013,
+       -0.9,
+       0.9
+      ],
+      [
+       2062,
+       -0.9,
+       0.9
+      ],
+      [
+       2112,
+       -0.9,
+       0.9
+      ],
+      [
+       2162,
+       -0.9,
+       0.9
+      ],
+      [
+       2212,
+       -0.9,
+       0.9
+      ],
+      [
+       2263,
+       -0.9,
+       0.9
+      ],
+      [
+       2312,
+       -0.9,
+       0.9
+      ],
+      [
+       2362,
+       -0.9,
+       0.9
+      ],
+      [
+       2412,
+       -0.9,
+       0.9
+      ],
+      [
+       2462,
+       -0.9,
+       0.9
+      ],
+      [
+       2512,
+       -0.9,
+       0.9
+      ],
+      [
+       2562,
+       -0.9,
+       0.9
+      ],
+      [
+       2612,
+       -0.9,
+       0.9
+      ],
+      [
+       2662,
+       -0.9,
+       0.9
+      ],
+      [
+       2712,
+       -0.9,
+       0.9
+      ],
+      [
+       2762,
+       -0.9,
+       0.9
+      ],
+      [
+       2812,
+       -0.9,
+       0.9
+      ],
+      [
+       2862,
+       -0.9,
+       0.9
+      ],
+      [
+       2912,
+       -0.9,
+       0.9
+      ],
+      [
+       2962,
+       -0.9,
+       0.9
+      ],
+      [
+       3013,
+       -0.9,
+       0.9
+      ],
+      [
+       3062,
+       -0.9,
+       0.9
+      ],
+      [
+       3112,
+       -0.9,
+       0.9
+      ],
+      [
+       3162,
+       -0.9,
+       0.9
+      ],
+      [
+       3212,
+       -0.9,
+       0.9
+      ],
+      [
+       3262,
+       -0.9,
+       0.9
+      ],
+      [
+       3312,
+       -0.9,
+       0.9
+      ],
+      [
+       3362,
+       -0.9,
+       0.9
+      ],
+      [
+       3412,
+       -0.9,
+       0.9
+      ],
+      [
+       3462,
+       -0.9,
+       0.9
+      ],
+      [
+       3512,
+       -0.9,
+       0.9
+      ],
+      [
+       3562,
+       -0.9,
+       0.9
+      ],
+      [
+       3612,
+       -0.9,
+       0.9
+      ],
+      [
+       3662,
+       -0.9,
+       0.9
+      ],
+      [
+       3712,
+       -0.9,
+       0.9
+      ]
+     ],
+     "A": [
+      [
+       -588,
+       -9.9,
+       9.9
+      ],
+      [
+       -555,
+       -9.9,
+       9.9
+      ],
+      [
+       -521,
+       -9.9,
+       9.9
+      ],
+      [
+       -488,
+       -9.9,
+       9.9
+      ],
+      [
+       -454,
+       -9.9,
+       9.9
+      ],
+      [
+       -422,
+       -9.9,
+       9.9
+      ],
+      [
+       -388,
+       -9.9,
+       9.9
+      ],
+      [
+       -355,
+       -9.9,
+       9.9
+      ],
+      [
+       -321,
+       -9.9,
+       9.9
+      ],
+      [
+       -288,
+       -9.9,
+       9.9
+      ],
+      [
+       -255,
+       -9.9,
+       9.9
+      ],
+      [
+       -221,
+       -9.9,
+       9.9
+      ],
+      [
+       -188,
+       -9.9,
+       9.9
+      ],
+      [
+       -155,
+       -9.9,
+       9.9
+      ],
+      [
+       -121,
+       -9.9,
+       9.9
+      ],
+      [
+       -88,
+       -9.9,
+       9.9
+      ],
+      [
+       -54,
+       -9.9,
+       9.9
+      ],
+      [
+       -21,
+       -9.9,
+       9.9
+      ],
+      [
+       13,
+       -0.9,
+       0.9
+      ],
+      [
+       46,
+       -0.9,
+       0.9
+      ],
+      [
+       79,
+       -0.9,
+       0.9
+      ],
+      [
+       113,
+       -0.9,
+       0.9
+      ],
+      [
+       146,
+       -0.9,
+       0.9
+      ],
+      [
+       179,
+       -0.9,
+       0.9
+      ],
+      [
+       212,
+       -0.9,
+       0.9
+      ],
+      [
+       246,
+       -0.9,
+       0.9
+      ],
+      [
+       279,
+       -0.9,
+       0.9
+      ],
+      [
+       312,
+       -0.9,
+       0.9
+      ],
+      [
+       346,
+       -0.9,
+       0.9
+      ],
+      [
+       379,
+       -0.9,
+       0.9
+      ],
+      [
+       412,
+       -0.9,
+       0.9
+      ],
+      [
+       445,
+       -0.9,
+       0.9
+      ],
+      [
+       478,
+       -0.9,
+       0.9
+      ],
+      [
+       512,
+       -0.9,
+       0.9
+      ],
+      [
+       546,
+       -0.9,
+       0.9
+      ],
+      [
+       579,
+       -0.9,
+       0.9
+      ]
+     ]
+    }
+   },
+   "errs_grid": []
+  }
+ },
+ "wallS": 613,
+ "merged": [
+  {
+   "only": [
+    "3"
+   ],
+   "load": "1.21, 1.16, 1.22",
+   "wallS": 56
+  }
+ ]
+}
