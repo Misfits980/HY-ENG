@@ -31,9 +31,10 @@ async def main():
             for want in ["이번 주 출석","오늘 공부한 아이 2명","확인 필요 2건","home"]:
                 if want not in txt: bad.append(f"{name} 우리 반에 '{want}' 없음")
             if "학부모 문자" in txt: bad.append(f"{name} (v753 P1-F) 학부모 문자는 없앴는데 보임")
-            tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), b=[...t.querySelectorAll('button')]; return [b.length, new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth]; }")
+            tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), rl=document.getElementById('shAdmin').classList.contains('adWd'), b=[...t.querySelectorAll('button[data-t]')].filter(x=>x.dataset.t!=='set'); return [b.length, new Set(b.map(x=>Math.round(rl ? x.getBoundingClientRect().left : x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth, rl]; }")
             print(name, "tabs", tabs)
-            if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개
+            if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개 · (v753 P1-H) 넓은 창(1100~)은 왼쪽 세로 레일 = 왼쪽이 같음
+            if tabs[3]!=(W>=1100): bad.append(f"{name} (v753 P1-H) 레일은 폭 1100 넘을 때만 {tabs}")
             await pg.screenshot(path=OUT+f"class_{name}.png", full_page=False)
             if name=="phone":
                 await pg.evaluate("()=>{ const b=document.querySelector('#adAccBar [data-acc=\"1\"]'); if(b) b.click(); }"); await pg.wait_for_timeout(1500); await pg.evaluate("()=>{ const b=document.querySelector('#adBody .a2Seg [data-v=sheet]'); if(b) b.click(); }"); await pg.click(".a2RcV:not([hidden]) [data-ad=weakBt]")   # (v736) 📊 기록 보기 넷 → 시트 표; await pg.wait_for_timeout(400)

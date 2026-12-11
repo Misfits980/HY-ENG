@@ -34,6 +34,7 @@ FAST += ["hw753"]   # (v753 P1-F) 📌 틀린 것으로 숙제 — 선생님 한
 FAST += ["acct753"]   # (v753 P1-G) 🏫 학원 패드 「🚪 모두 종료」(/hy/acon/out · 40초 안 저장하고 나감 · 저장 못 하면 안 나감) · 🙋 게스트 단추(/hy/acon/gst) · 규칙 /hy/acon
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}
+TIMEOUT["adm753"] = 1200   # (v753 P1-H) part_A~H 혼자 약 5분 30초 · 여럿 함께 돌면 10분 넘을 수 있음
 
 BAD_LINE = re.compile(r"(\berrs\s*\[(?!\s*\]))|(^\s*BAD\b(?!:\s*0\s*$))|(\bError:)|(^ERR\b)")   # (v684) 「BAD: 0」(나쁜 것 0개) 줄은 실패 아님
 

@@ -354,7 +354,7 @@ async def part_C(br):
         ok("지금 접속 6명" in r["hd"], "③ %s 판 제목 「지금 접속 6명」 %s" % (tg, r["hd"]))
         if w <= 640: ok("ph" in r["cls"] and r["bot"] >= r["ih"] - 1 and r["top"] >= 100 and r["l"] <= 1 and r["r"] >= r["iw"] - 1, "③ 390 휴대폰 = 아래에서 올라온 한 장 (위 %d)" % r["top"])
         elif w < 1100: ok("pad" in r["cls"] and r["w"] <= 680 and abs((r["l"] + r["r"]) / 2 - r["iw"] / 2) <= 2 and r["cols"] == 2, "③ 820 패드 = 가운데 한 장 · 묶음 2줄 %s" % {k: r[k] for k in ("w", "l", "r", "cols")})
-        else: ok("pc" in r["cls"] and r["w"] == 440 and r["r"] >= r["iw"] - 1 and r["top"] <= 1, "③ 1366 PC = 오른쪽 440 서랍 %s" % {k: r[k] for k in ("w", "l", "r", "top")})
+        else: ok("dock" in r["cls"] and r["w"] == 440 and r["r"] <= r["iw"] - 1 and r["top"] >= 100, "③ 1366 PC = 오른쪽 440 칸에 붙음 (P1-H 두 칸 · 서랍 아님) %s" % {k: r[k] for k in ("w", "l", "r", "top")})
         ov = await E(OVC, "#adNowSh .nwPan"); ok(not ov, "③ %s 판 옆 넘침 0 %s" % (tg, ov))
         await pg.screenshot(path=OUT + "adm753_C_%s_panel.png" % tg)
         # 📖 펼치기 → 아이마다 줄 · 10칸 점
@@ -837,10 +837,169 @@ async def part_G(br):
     e = real_errs(errs); ok(not e, "part_G 페이지 오류 없음 %s" % e[:3])
 
 
+# ───────────── part_H — P1-H PC·가로 패드: 왼쪽 세로 탭 + 두 칸 · 📺 TV 로 크게 · 👏 모두에게 칭찬 ─────────────
+# 레일: #adTabs 단추들(왼쪽 같음 · 위에서 아래로) · 🟢 띠 옆 📺 · 👏 단추 · 아래 탭 줄(#adNav) 숨김
+RAIL = """()=>{ const T=document.getElementById('adTabs'), bs=[...T.querySelectorAll('button[data-t]')].filter(b=>b.offsetParent!==null), R=bs.map(b=>b.getBoundingClientRect());
+  return {wd:document.getElementById('shAdmin').classList.contains('adWd'), ts:bs.map(b=>b.dataset.t), L:R.map(r=>Math.round(r.left)), T:R.map(r=>Math.round(r.top)), w:Math.round(T.getBoundingClientRect().width),
+    bot:Math.round(Math.max(0, ...R.map(r=>r.bottom))), ih:innerHeight, sc:T.scrollHeight>T.clientHeight+1, lock:!!T.querySelector('[data-ad=lock]'),
+    nav:(()=>{ const n=document.getElementById('adNav'); return !!(n && n.offsetParent!==null); })(), x:[...document.querySelectorAll('#adNowB [data-ad=nwTv], #adNowB [data-ad=nwClap]')].filter(b=>b.offsetParent!==null).length}; }"""
+# 두 칸: 본문(#adBody) 오른쪽 끝 ≤ 오른쪽 칸(아이 한 장 · 지금 접속 판) 왼쪽 끝
+TWO = """()=>{ const S=document.getElementById('adNowSh'), B=document.getElementById('adBody'), K=document.getElementById('adKidSh'), tp=document.querySelector('#shAdmin .adTop');
+  const vis=e=>!!(e && !e.hidden && e.getClientRects().length), R=e=>{ const r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom), w:Math.round(r.width)}; };
+  return {pan:vis(S), dock:!!(S && S.classList.contains('dock')), kid:vis(K), wd2:!!(K && K.classList.contains('wd2')), kpos:K ? getComputedStyle(K).position : '', body:R(B), S:vis(S) ? R(S) : null, K:vis(K) ? R(K) : null, top:R(tp), iw:innerWidth,
+    hd:((document.getElementById('nwHd')||{}).innerText||'').replace(/\\s+/g,' '), kn:((K && K.querySelector('.kshTop b'))||{}).textContent||''}; }"""
+MSGS = "()=>FB.get('/hy/msg').then(v=>{ const o=[]; Object.keys(v||{}).forEach(id=>Object.values(v[id]||{}).forEach(m=>o.push([id, m.e, m.g]))); return o; })"
+TVQ = """()=>{ const T=document.getElementById('adTv'); if(!T || T.hidden) return null; const r=T.getBoundingClientRect(), G=T.querySelector('.tvG');
+  return {t:T.innerText, l:Math.round(r.left), tp:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height), iw:innerWidth, ih:innerHeight, c:T.querySelectorAll('.tvC').length, p:T.querySelectorAll('.tvP').length,
+    nm:[...T.querySelectorAll('.tvT b')].map(b=>b.textContent), fit:G ? G.scrollHeight<=G.clientHeight+1 : false, cls:G ? G.className : '', fs:!!(document.fullscreenElement||document.webkitFullscreenElement)}; }"""
+# 아이 12명 (TV 1920 에 다 들어가나) — 지어낸 별명만
+NOW12 = """()=>{ const n=Date.now(), N=['토토','별사탕','콩콩','몽글','뭉치','젤리','쿠키','마루','포포','방울','토토 2','별사탕 2'], R={};
+  N.forEach((x,i)=>{ R['t'+i]= i%3===0 ? {n:x,t:i%2?'t2':'t1',w:'s',m:'d30',d:'Stage 2',q:5+i,tot:30,ok:4+i,ng:1,li:n-1000,at:n} : i%3===1 ? {n:x,t:'t2',w:'m',d:'⛲ 광장',li:n-1000,at:n} : {n:x,t:'t1',w:'r',d:'Stage '+i,sc:1000*i,li:n-1000,at:n}; });
+  return FB.set('/hy/now', R); }"""
+
+
+async def part_H(br):
+    print("== part_H · P1-H PC·가로 패드 레일 + 두 칸 · 📺 TV · 👏 모두에게 칭찬")
+    errs = []
+    css = open(os.path.join(ROOT, "css", "admin.css"), encoding="utf-8").read(); ch = css[css.find("(v753 P1-H"):]
+    ok(ch and not re.search(r":has\(|color-mix\(|dvh", ch), "⓪ P1-H CSS 에 :has( · color-mix( · dvh 없음 (옛 iPad)")
+    for w, h in ((1366, 900), (1180, 820)):
+        tg = str(w)
+        ctx, pg = await page(br, w, h, "today", errs=errs); E = pg.evaluate
+        await E("()=>Admin.close()"); await E(NOWSEED); await E(SUB)
+        await E("()=>{ Admin.open(); Admin._tab('today'); }")
+        for _ in range(15):
+            if "지금 6명" in await E(BAND): break
+            await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(600)
+        # ── 레일 ──
+        r = await E(RAIL)
+        ok(r["wd"] and r["ts"] == ["today", "now", "class", "rec", "work", "prize", "send", "set"] and r["lock"] and not r["nav"], "① %s 왼쪽 세로 레일: 탭 7 + ⚙️ 설정 · 🔒 잠그기 · 아래 탭 줄 없음 %s" % (tg, r["ts"]))
+        ok(max(r["L"]) - min(r["L"]) <= 1 and all(b > a for a, b in zip(r["T"], r["T"][1:])) and r["w"] <= 90, "① %s 레일 단추 왼쪽 같음 · 위→아래 · 폭 %d %s %s" % (tg, r["w"], r["L"][:3], r["T"]))
+        ok(r["bot"] <= r["ih"] or r["sc"], "① %s 레일이 창 안 (아래 %d / %d · 넘치면 레일만 내림)" % (tg, r["bot"], r["ih"]))
+        ok(r["x"] == 2, "① %s 🟢 띠 옆 📺 TV 로 크게 · 👏 모두에게 칭찬" % tg)
+        # ── 🏠 오늘 = 챙길 아이 | 지금 접속 ──
+        t = await E(TWO)
+        ok(t["pan"] and t["dock"] and t["S"] and t["S"]["w"] == 440 and t["body"]["r"] <= t["S"]["l"] and t["S"]["r"] <= t["iw"] and t["S"]["t"] >= t["top"]["b"] - 8, "② %s 🏠 오늘 = 챙길 아이 | 지금 접속(오른쪽 440 · 겹침 없음) %s" % (tg, {k: t[k] for k in ("body", "S", "top")}))
+        ok("지금 접속 6명" in t["hd"], "② %s 오른쪽 칸 제목 「지금 접속 6명」 %s" % (tg, t["hd"]))
+        ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "② %s 관리 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_H_%s_today.png" % tg)
+        # Esc 를 눌러도 🏠 오늘의 오른쪽 칸은 그대로
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+        ok((await E(TWO))["pan"], "② %s Esc 에도 🏠 오늘 오른쪽 칸 그대로" % tg)
+        # 🆘 줄 → 오른쪽 칸이 콩콩 한 장으로 · ✕ 닫기 → 다시 지금 접속
+        await E("()=>document.querySelector('#nwSos .n3Sos .t').click()"); await pg.wait_for_timeout(800)
+        t = await E(TWO)
+        ok(t["kid"] and t["wd2"] and t["kpos"] == "sticky" and not t["pan"] and t["kn"] == "콩콩" and t["K"]["w"] == 440 and t["body"]["r"] <= t["K"]["l"], "③ %s 🆘 → 오른쪽 칸 = 콩콩 한 장 (서랍 아님 · 판 닫힘) %s" % (tg, {k: t[k] for k in ("kpos", "body", "K", "kn")}))
+        await E("()=>document.querySelector('#adKidSh .kshTop [data-ad=tmPick]').click()"); await pg.wait_for_timeout(600)
+        t = await E(TWO); ok(not t["kid"] and t["pan"] and t["dock"], "③ %s 아이 한 장 ✕ 닫기 → 지금 접속으로 돌아감" % tg)
+        # ── 👥 아이들 = 표 | 한 아이 ──
+        await E(GO, "class"); await pg.wait_for_timeout(700)
+        t = await E(TWO); ok(not t["pan"] and not t["kid"], "④ %s 👥 아이들로 가면 오른쪽 칸 닫힘 (표가 넓게)" % tg)
+        await E("()=>document.querySelector('#adBody [data-ad=tmPick][data-k=r3]').click()"); await pg.wait_for_timeout(800)
+        t = await E(TWO)
+        ok(t["kid"] and t["wd2"] and t["kn"] == "콩콩" and t["K"]["w"] == 440 and t["body"]["r"] <= t["K"]["l"] and t["K"]["r"] <= t["iw"], "④ %s 👥 표 | 콩콩 한 장 (목록 오른쪽 %d ≤ 아이 칸 왼쪽 %d)" % (tg, t["body"]["r"], t["K"]["l"]))
+        ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "④ %s 표 + 한 아이 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_H_%s_class.png" % tg)
+        # 내려도 오른쪽 칸 · 레일은 보임 (붙어 있음)
+        await E("()=>{ document.querySelector('#shAdmin .sheetIn').scrollTop=600; }"); await pg.wait_for_timeout(400)
+        r = await E("()=>{ const k=document.getElementById('adKidSh').getBoundingClientRect(), t=document.querySelector('#adTabs button[data-t]').getBoundingClientRect(); return [Math.round(k.top), Math.round(t.top), innerHeight]; }")
+        ok(0 <= r[0] < r[2] - 200 and 0 <= r[1] < 300, "④ %s 아래로 내려도 아이 칸 · 레일 그대로 보임 %s" % (tg, r))
+        await E("()=>{ document.querySelector('#shAdmin .sheetIn').scrollTop=0; }")
+        # ── 📊 기록 = 보기 | 고른 아이 ──
+        await E(GO, "rec"); await pg.wait_for_timeout(700)
+        await E("()=>{ const b=document.querySelector('#adBody [data-ad=v2Kid]'); if(b) b.click(); }"); await pg.wait_for_timeout(800)
+        t = await E(TWO)
+        ok(t["kid"] and t["wd2"] and t["body"]["r"] <= t["K"]["l"], "⑤ %s 📊 기록 보기 | 고른 아이(%s)" % (tg, t["kn"]))
+        ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "⑤ %s 기록 + 한 아이 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_H_%s_rec.png" % tg)
+        # 다른 탭(⚙️ 설정)에서 띠 → 오른쪽 칸에 지금 접속 · 탭을 바꾸면 닫힘
+        await E(GO, "set"); await pg.wait_for_timeout(600)
+        await E("()=>document.querySelector('#adNowB .nwBar').click()"); await pg.wait_for_timeout(600)
+        t = await E(TWO); ok(t["pan"] and t["dock"] and t["body"]["r"] <= t["S"]["l"], "⑥ %s ⚙️ 설정에서 띠 → 오른쪽 칸 지금 접속" % tg)
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+        ok(not (await E(TWO))["pan"], "⑥ %s 다른 탭은 Esc 로 오른쪽 칸 닫힘" % tg)
+        await E(GO, "today"); await pg.wait_for_timeout(600)
+        if w == 1366:
+            # ── 📺 TV 로 크게 ──
+            await pg.click("#adNowB [data-ad=nwTv]"); await pg.wait_for_timeout(900)
+            v = await E(TVQ)
+            ok(v is not None and v["l"] <= 0 and v["tp"] <= 0 and v["w"] >= v["iw"] - 1 and v["h"] >= v["ih"] - 1, "⑦ 📺 → 화면 가득 (전체 화면 %s) %s" % (v and v["fs"], v and {k: v[k] for k in ("w", "h")}))
+            if v:
+                t = v["t"]
+                ok("%" not in t and "🆘" not in t and "정답" not in t and "library" not in t and "서점" not in t and "12,400" not in t and "점" not in t, "⑦ 📺 정답률(%) · 🆘 · 틀린 답 · 점수 없음")
+                ok(v["c"] == 6 and sorted(v["nm"]) == sorted(["콩콩", "별사탕", "마루", "쿠키", "젤리", "포포"]) and v["p"] == 2 and "지금 함께 공부 중 6명" in t.replace("\n", " ") and "✕ 나가기" in t,
+                   "⑦ 📺 이름 · 하는 곳 · 진행 막대(공부 2) · 6명 (💤 · 오래된 줄 없음) %s" % v["nm"])
+                ok(v["fit"], "⑦ 📺 카드가 화면 안 %s" % v["cls"])
+            await pg.screenshot(path=OUT + "adm753_H_1366_tv.png")
+            await pg.click("#adTv .tvX"); await pg.wait_for_timeout(500)
+            ok(await E(TVQ) is None and not await E("()=>!!(document.fullscreenElement||document.webkitFullscreenElement)"), "⑦ 📺 ✕ 나가기 → TV 닫힘 · 전체 화면 끝")
+            await pg.click("#adNowB [data-ad=nwTv]"); await pg.wait_for_timeout(700)
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(700)
+            ok(await E(TVQ) is None, "⑦ 📺 Esc → TV 닫힘")
+            # ── 👏 모두에게 칭찬 ──
+            ok(await E(MSGS) == [], "⑧ 시작: /hy/msg 비어 있음")
+            await E("()=>document.querySelector('#adNowB [data-ad=nwClap]').click()"); await pg.wait_for_timeout(900)
+            m = await E(MSGS)
+            ids = sorted(x[0] for x in m)
+            ok(len(m) == 6 and ids == sorted(["r3", "r2", "r8", "r7", "r6", "r9"]) and all(x[1] == "clap" and not x[2] for x in m), "⑧ 👏 → /hy/msg 6줄 = 지금 접속 6명 {e:'clap', g:0} (💤 방울 · 오래된 토토 없음) %s" % m)
+            ok(await E("()=>window._sub.length") == 0, "⑧ 👏 는 💎 안 줌 (actAdd 없음)")
+            r = await E("()=>[document.querySelector('#adNowB [data-ad=nwClap]').className, document.querySelector('#adNowB [data-ad=nwClap]').textContent, document.getElementById('adMsg').textContent]")
+            ok("dn" in r[0] and "보냄" in r[1] and "6명" in r[2], "⑧ 👏 단추 「칭찬 보냄 ✓」 · 알림 6명 %s" % r[1:])
+            await pg.screenshot(path=OUT + "adm753_H_1366_clap.png")
+            await E("()=>document.querySelector('#adNowB [data-ad=nwClap]').click()"); await pg.wait_for_timeout(700)
+            ok(len(await E(MSGS)) == 6 and "5분" in await E("()=>document.getElementById('adMsg').textContent"), "⑧ 5분 안에 또 누름 → 안 보냄 · 「5분에 한 번」")
+            await E("()=>{ Admin.close(); Admin.open(); }"); await pg.wait_for_timeout(1500)
+            await E("()=>{ const b=document.querySelector('#adNowB [data-ad=nwClap]'); if(b) b.click(); }"); await pg.wait_for_timeout(700)
+            ok(len(await E(MSGS)) == 6, "⑧ 관리를 닫았다 열어도 5분 안에는 안 보냄")
+            await E("()=>{ localStorage.setItem('hyeng_admin_clap', String(Date.now()-301000)); HyNowT.clapAt=0; HyNowT.paint(); }"); await pg.wait_for_timeout(300)
+            await E("()=>document.querySelector('#adNowB [data-ad=nwClap]').click()"); await pg.wait_for_timeout(900)
+            ok(len(await E(MSGS)) == 12, "⑧ 5분 지나면 다시 보냄 (12줄)")
+        # ── 1100 아래로 줄이면 서랍 · 다시 넓히면 레일 ──
+        await E(GO, "class"); await pg.wait_for_timeout(500)
+        await E("()=>document.querySelector('#adBody [data-ad=tmPick][data-k=r3]').click()"); await pg.wait_for_timeout(600)
+        await pg.set_viewport_size({"width": 1024, "height": h}); await pg.wait_for_timeout(900)
+        r = await E(RAIL); t = await E(TWO)
+        ok(not r["wd"] and r["x"] == 0 and len(set(r["T"])) == 1 and t["kid"] and not t["wd2"] and t["kpos"] == "fixed" and t["K"]["r"] >= t["iw"] - 1, "⑨ %s → 1024 줄이면 가로 탭 · 오른쪽 서랍 %s" % (tg, {k: t[k] for k in ("kpos", "K")}))
+        await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(900)
+        r = await E(RAIL); t = await E(TWO)
+        ok(r["wd"] and max(r["L"]) - min(r["L"]) <= 1 and t["kid"] and t["wd2"] and t["body"]["r"] <= t["K"]["l"], "⑨ 1024 → %s 다시 넓히면 레일 + 두 칸" % tg)
+        await ctx.close()
+    # ── 1100 아래(세로 패드 820 · 1024 · 휴대폰 390)는 그대로 ──
+    for w, h in ((820, 1180), (1024, 1180), (390, 844)):
+        ctx, pg = await page(br, w, h, "today", errs=errs); E = pg.evaluate
+        await E("()=>Admin.close()"); await E(NOWSEED); await E("()=>{ Admin.open(); Admin._tab('class'); }"); await pg.wait_for_timeout(1500)
+        r = await E(RAIL)
+        ok(not r["wd"] and r["x"] == 0 and not r["lock"], "⑩ %d 레일 아님 · 📺 · 👏 없음 (그대로)" % w)
+        if w > 640:
+            ok(len(set(r["T"])) == 1, "⑩ %d 탭은 가로 한 줄 그대로 %s" % (w, r["T"]))
+            await E("()=>document.querySelector('#adBody [data-ad=tmPick][data-k=r3]').click()"); await pg.wait_for_timeout(800)
+            t = await E(TWO)
+            ok(t["kid"] and not t["wd2"] and t["kpos"] == "fixed" and t["K"]["r"] >= t["iw"] - 1 and t["K"]["t"] <= 1, "⑩ %d 아이 한 장 = 오른쪽 서랍 그대로 %s" % (w, t["K"]))
+            await E("()=>{ document.querySelector('#adKidSh .kshTop [data-ad=tmPick]').click(); Admin._tab('today'); }"); await pg.wait_for_timeout(600)
+            ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "⑩ %d 관리 넘침 0 %s" % (w, ov))
+            await E("()=>document.querySelector('#adNowB .nwBar').click()"); await pg.wait_for_timeout(600)
+            t = await E(TWO)
+            ok(t["pan"] and not t["dock"] and "td" not in await E("()=>document.getElementById('adNowSh').className"), "⑩ %d 띠 → 지금 접속은 겹치는 한 장 그대로" % w)
+        else:
+            ok(await E("()=>document.documentElement.scrollWidth<=innerWidth+1 && !!document.getElementById('adNav') && document.getElementById('adNav').offsetParent!==null"), "⑩ 390 아래 탭 줄 그대로 · 화면 옆 넘침 0")
+        await ctx.close()
+    # ── 📺 TV 1920 · 아이 12명: 카드가 한 화면 ──
+    ctx, pg = await page(br, 1920, 1080, "today", errs=errs); E = pg.evaluate
+    await E("()=>Admin.close()"); await E(NOW12); await E("()=>{ Admin.open(); Admin._tab('today'); }"); await pg.wait_for_timeout(1800)
+    await E("()=>document.querySelector('#adNowB [data-ad=nwTv]').click()"); await pg.wait_for_timeout(900)
+    v = await E(TVQ)
+    ok(v and v["c"] == 12 and v["fit"] and "%" not in v["t"], "⑪ 📺 1920 · 12명 → 카드 12장 한 화면 (%s)" % (v and v["cls"]))
+    await pg.screenshot(path=OUT + "adm753_H_1920_tv12.png")
+    await ctx.close()
+    e = real_errs(errs); ok(not e, "part_H 페이지 오류 없음 %s" % e[:3])
+
+
 PARTS = [part_A]
 PARTS.append(part_C)   # P1-C
 PARTS.append(part_F)   # P1-F
 PARTS.append(part_G)   # P1-G
+PARTS.append(part_H)   # P1-H
 
 
 async def main():

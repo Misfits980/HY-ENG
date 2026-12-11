@@ -94,8 +94,8 @@ const HyNowT = {
   listen(B){ if(B) this.B=B; if(this.h) return; this.first=true; this.R={}; this.rx={}; this.js={};
     try{ this.h=FB.listen("/hy/now", v=>this.got(v), {prio:1}); }catch(e){ console.error(e); }
     clearInterval(this.tk); this.tk=setInterval(()=>this.tick(), this.C.TICK); this.day(true); this.paint();
-    if(!this.keyOn){ this.keyOn=true; document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(this.gv){ this.popX(); e.stopPropagation(); } else if(this.pan){ this.show(false); e.stopPropagation(); } }, true); } },
-  stop(){ try{ this.h && this.h.close(); }catch(e){} this.h=null; clearInterval(this.tk); this.tk=0; clearTimeout(this.pt); this.pt=0; this.R={}; this.rx={}; this.js={}; this.from=""; this.show(false); this.popX(); },
+    if(!this.keyOn){ this.keyOn=true; document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(this.tvOn){ this.tv(false); e.stopPropagation(); } else if(this.gv){ this.popX(); e.stopPropagation(); } else if(this.pan && !(this.dock && this.B && this.B.tab && this.B.tab()==="today")){ this.show(false); e.stopPropagation(); } }, true); } },   /* (v753 P1-H) 📺 TV 먼저 · 🏠 오늘에 붙은 판은 Esc 로 안 닫힘 */
+  stop(){ try{ this.h && this.h.close(); }catch(e){} this.h=null; clearInterval(this.tk); this.tk=0; clearTimeout(this.pt); this.pt=0; this.R={}; this.rx={}; this.js={}; this.from=""; this.show(false); this.popX(); this.tv(false); },
   got(v){ const now=Date.now(), R=(v && typeof v==="object") ? v : {};
     Object.keys(R).forEach(id=>{ const r=R[id]; if(!r || typeof r!=="object") return; const js=JSON.stringify(r); if(js===this.js[id]) return; this.js[id]=js;
       const at=+r.at||0; this.rx[id]=(this.first && at && at<=now && now-at<this.C.FIRST) ? at : now; this.seen[id]={n:this.nm(id, r), at:this.rx[id]}; });
@@ -103,7 +103,7 @@ const HyNowT = {
     this.R=R; this.first=false; this.soon(); },
   soon(){ if(this.pt) return; this.pt=setTimeout(()=>{ this.pt=0; this.paint(); }, this.C.PAINT); },
   tick(){ const B=this.B; if(!B || !B.on()) return; this.paint(); if(this.pan || B.kidK()) this.day(); },
-  paint(){ const B=this.B; if(!B) return; try{ this.band(); if(this.pan) this.panPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
+  paint(){ const B=this.B; if(!B) return; try{ this.band(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
   /* 오늘 하루 기록(/hy/day/<오늘>) — 노랑 · ⏰ 막대 · 「마지막」 · 판이 열렸거나 아이 한 장일 때 1분마다 */
   day(force){ const now=Date.now(); if(this.dayBusy || (!force && now-this.dayAt<this.C.DAYRE)) return; this.dayBusy=true; this.dayAt=now; const dk=this.dk();
     FB.get("/hy/day/"+dk, true).then(D=>{ HyDay.D[dk]=(D && typeof D==="object") ? D : (HyDay.D[dk]||{}); }, ()=>{}).then(()=>{ this.dayBusy=false; this.soon(); }); },
@@ -131,7 +131,7 @@ const HyNowT = {
     if(!B.ok()){ if(w) w.hidden=true; return; }
     if(!w){ w=document.createElement("div"); w.id="adNowB"; w.className="nwBarW"; w.addEventListener("click", e=>this.click(e)); }
     if(w.previousElementSibling!==hd) hd.parentNode.insertBefore(w, hd.nextSibling);
-    w.hidden=false; const h=this.barHtml(); if(w._h!==h){ w._h=h; w.innerHTML=h; } },
+    w.hidden=false; const h=this.barHtml()+(B.wd && B.wd() ? this.xHtml() : ''); if(w._h!==h){ w._h=h; w.innerHTML=h; } },   /* (v753 P1-H) PC · 가로 패드는 띠 오른쪽에 📺 · 👏 */
   barHtml(){ const M=this.model(), E=this.E, by=M.by, up=!!(this.h && this.h.up && this.h.up()), ap=this.appr();
     let cl=""; if(typeof this.cls==="function"){ try{ cl=this.cls()||""; }catch(e){} }
     const apv=ap>0 ? '<span class="apv" data-ad="nwAppr" role="button" title="새 기기 승인 기다림">🔐<span class="lg"> 승인</span> '+ap+'</span>' : '';
@@ -143,14 +143,15 @@ const HyNowT = {
     return '<button class="nwBar'+(M.N?'':' off')+'" type="button" data-ad="nwOpen" aria-label="지금 접속 자세히">'+inner+'<span class="sp"></span>'+cl+apv+opv+'<span class="ch">›</span></button>'; },
 
   /* ── 지금 접속 판 ── */
-  show(on){ let S=this.$("adNowSh"); if(!on){ this.pan=false; if(S) S.hidden=true; return; }
+  show(on){ let S=this.$("adNowSh"); if(!on){ const was=this.pan; this.pan=false; if(S) S.hidden=true; if(was && this.B && this.B.fit) this.B.fit(); return; }
     const B=this.B; if(!B || !B.ok()) return;
     if(!S){ const P=document.querySelector("#shAdmin .sheetIn"); if(!P) return; S=document.createElement("div"); S.id="adNowSh"; S.className="nwSh"; S.hidden=true;
       S.innerHTML='<div class="nwDim" data-ad="nwX"></div><div class="nwPan" role="dialog" aria-label="지금 접속"><div class="n3Grab"></div><div class="n3Hd" id="nwHd"></div><div id="nwSos"></div><div class="n3G" id="nwGs"></div><div id="nwTw"></div><p class="n3Ft" id="nwFt"></p></div>';
       S.addEventListener("click", e=>this.click(e)); P.appendChild(S); }
-    const ph=B.ph(), wd=innerWidth>=1100; S.classList.toggle("ph", ph); S.classList.toggle("pad", !ph && !wd); S.classList.toggle("pc", !ph && wd);
-    const was=S.hidden; this.pan=true; S.hidden=false; this.panPaint(); this.day();
-    if(was){ const p=S.querySelector(".nwPan"); if(p) p.scrollTop=0; try{ S.querySelector("#nwHd .x").focus({preventScroll:true}); }catch(e){} } },
+    const ph=B.ph(), wd=B.wd ? B.wd() : (!ph && innerWidth>=1100); S.classList.toggle("ph", ph); S.classList.toggle("pad", !ph && !wd); S.classList.toggle("pc", !ph && wd);
+    this.dock=!ph && wd; S.classList.toggle("dock", this.dock);   /* (v753 P1-H) PC · 가로 패드(1100↑) = 서랍 대신 오른쪽 칸에 붙음 (관리 wdFit 이 자리를 잡음 · 겹침 없음) */
+    const was=S.hidden; this.pan=true; S.hidden=false; this.panPaint(); this.day(); if(B.fit) B.fit();
+    if(was){ const p=S.querySelector(".nwPan"); if(p) p.scrollTop=0; if(!this.dock){ try{ S.querySelector("#nwHd .x").focus({preventScroll:true}); }catch(e){} } } },
   panPaint(){ const S=this.$("adNowSh"); if(!S || S.hidden) return; const M=this.model(), now=Date.now(), set=(id,h)=>{ const el=this.$(id); if(el && el._h!==h){ el._h=h; el.innerHTML=h; } };
     const gs=["s","m","r","c","z"].filter(g=>M.by[g].length); if(this.grp && !M.by[this.grp].length) this.grp="";
     set("nwHd", '<i></i><b>지금 접속 '+M.N+'명</b><small>· '+this.hm(now)+'</small><span class="sp"></span><button class="x" type="button" data-ad="nwX" aria-label="닫기">✕</button>');
@@ -309,15 +310,68 @@ const HyNowT = {
       return HyHW.save(next).then(()=>HyHW.verify(c.id, true)).then(v=>{ if(!v){ const er=(()=>{ try{ return FB.lastErr(); }catch(e){ return null; } })(); msg("⚠️ 숙제가 서버에 저장되지 않았어요"+(er && er.e ? " (오류 "+er.e+")" : "")+" — 와이파이를 확인하고 다시 눌러 주세요", false); return false; }
         HyHW.L=next; HyHW._at=Date.now(); return true; }); }, ()=>false); },
 
+  /* ── (v753 P1-H · 시안 P1-6) PC · 가로 패드 띠 오른쪽 [📺 TV 로 크게] [👏 모두에게 칭찬] ──
+     📺 = 교실 TV 에 「지금 함께 공부 중」 판 — 이름 · 하는 곳 · 진행 막대만 (정답률 · 🆘 · 틀린 답 · 맞힘/틀림 수 · 💤 는 안 보임 · 아이들이 함께 봄)
+          requestFullscreen(안 되면 화면을 꽉 채운 겹) · 「✕ 나가기」 · Esc · 15초마다 새로(받는 대로)
+     👏 = 지금 접속한 아이 모두에게 /hy/msg {e:'clap', g:0} (💎 없음 · 💎 스위치와 상관없음) · 이 기기에서 5분에 한 번 */
+  CP:{MS:300000, K:"hyeng_admin_clap"}, clapAt:0, tvOn:false, tvFs:false, dock:false,
+  xHtml(){ const cl=this.clapLeft();
+    return '<button class="nwX2 tv" type="button" data-ad="nwTv" aria-label="지금 접속을 TV 로 크게">📺<span class="lg"> TV 로 크게</span></button>'
+      +'<button class="nwX2 cp'+(cl>0 ? ' dn' : '')+'" type="button" data-ad="nwClap"'+(cl>0 ? ' title="5분에 한 번 · '+Math.ceil(cl/60000)+'분 뒤에 다시"' : ' title="지금 접속한 아이 모두에게 👏 잘하고 있어! (💎 없음)"')+'>👏<span class="lg">'+(cl>0 ? ' 칭찬 보냄 ✓' : ' 모두에게 칭찬')+'</span></button>'; },
+  clapLeft(){ let t=0; try{ t=+localStorage.getItem(this.CP.K)||0; }catch(e){} t=Math.max(t, this.clapAt||0); const left=this.CP.MS-(Date.now()-t); return t && left>0 && left<=this.CP.MS ? left : 0; },
+  praiseAll(){ const B=this.B; if(!B) return; const left=this.clapLeft();
+    if(left>0){ const s=Math.ceil(left/1000); B.msg("👏 모두에게 칭찬은 5분에 한 번이에요 — "+(s>=60 ? Math.floor(s/60)+"분 " : "")+(s%60 ? (s%60)+"초 " : "")+"뒤에 다시 보낼 수 있어요", false); return; }
+    const L=this.model().L.filter(o=>o.g!=="z"), M=this.MSG(); if(!L.length){ B.msg("지금 접속한 아이가 없어요 — 아이 기기가 켜져 있으면 15초 안에 나와요", false); return; }
+    const now=Date.now(); this.clapAt=now; try{ localStorage.setItem(this.CP.K, String(now)); }catch(e){}
+    const P=L.map(o=>{ const id=o.id; try{ return (window.HYNOW && typeof HYNOW.tell==="function") ? HYNOW.tell(id, "clap", 0) : FB.set("/hy/msg/"+String(id).replace(/[.#$\[\]\/]/g,"")+"/"+FB.id(), {e:"clap", g:0, at:now}); }catch(x){ return Promise.resolve(false); } });
+    L.forEach(o=>{ this.sent[o.id]={e:"clap", g:0, at:now}; }); try{ SFX.click(); }catch(e){}
+    B.msg((M.clap||["👏"])[0]+" 「"+((M.clap||[0,"잘하고 있어!"])[1])+"」 — 지금 접속한 "+L.length+"명 모두에게 보냈어요 (💎 없음)", true);
+    Promise.all(P.map(p=>Promise.resolve(p).then(v=>v!==false, ()=>false))).then(R=>{ const bad=R.filter(x=>!x).length; if(!bad) return;
+      if(bad===R.length){ this.clapAt=0; try{ localStorage.removeItem(this.CP.K); }catch(e){} L.forEach(o=>{ if(this.sent[o.id] && this.sent[o.id].at===now) delete this.sent[o.id]; }); }   /* 하나도 못 보냈으면 5분 기다리지 않고 다시 */
+      B.msg("⚠️ "+(bad===R.length ? "칭찬을 못 보냈어요" : bad+"명에게는 못 보냈어요")+" — 인터넷을 확인해요", false); this.paint(); });
+    this.paint(); },
+  tv(on){ let T=this.$("adTv");
+    if(!on){ const fs=this.tvFs; this.tvOn=false; this.tvFs=false; if(T){ T.hidden=true; T.innerHTML=""; T._h=""; }
+      try{ if(fs || document.fullscreenElement===T || document.webkitFullscreenElement===T){ if(document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else if(document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen(); } }catch(e){} return; }
+    if(!this.B || !this.B.ok()) return;
+    if(!T){ T=document.createElement("div"); T.id="adTv"; T.className="nwTv"; T.hidden=true; T.setAttribute("role","dialog"); T.setAttribute("aria-label","지금 함께 공부 중 (TV)");
+      T.addEventListener("click", e=>{ const b=e.target.closest("[data-ad]"); if(b && b.dataset.ad==="nwTvX") this.tv(false); });
+      const fc=()=>{ const el=document.fullscreenElement||document.webkitFullscreenElement; if(el && el===this.$("adTv")){ this.tvFs=true; this.tvFit(); } else if(this.tvOn && this.tvFs) this.tv(false); };   /* 브라우저 Esc 로 전체 화면을 나오면 TV 도 닫음 */
+      document.addEventListener("fullscreenchange", fc); document.addEventListener("webkitfullscreenchange", fc); addEventListener("resize", ()=>{ if(this.tvOn) this.tvFit(); }); document.body.appendChild(T); }
+    this.tvOn=true; T.hidden=false; T._h=""; this.tvPaint(); this.day();
+    try{ const rq=T.requestFullscreen||T.webkitRequestFullscreen; if(rq){ const p=rq.call(T); if(p && p.catch) p.catch(()=>{}); } }catch(e){}   /* 안 되면(옛 사파리 · 막힘) 꽉 찬 겹 그대로 */
+    try{ T.querySelector(".tvX").focus({preventScroll:true}); }catch(e){} },
+  tvPaint(){ const T=this.$("adTv"); if(!T || T.hidden) return; const h=this.tvHtml(); if(T._h!==h){ T._h=h; T.innerHTML=h; this.tvFit(); } },
+  tvFit(){ const T=this.$("adTv"), G=T && !T.hidden && T.querySelector(".tvG"); if(!G || G.classList.contains("tvNo")) return;   /* 카드가 화면에 다 들어가게: 보통 → sm → xs (TV 비율 · 아이 수 따라) */
+    const L=["", "sm", "xs"]; for(let i=0;i<L.length;i++){ G.classList.remove("sm", "xs"); if(L[i]) G.classList.add(L[i]); if(G.scrollHeight<=G.clientHeight+1) return; } },
+  tvHtml(){ const E=this.E, M=this.model(), ord={s:0, r:1, c:2, m:3}, L=M.L.filter(o=>o.g!=="z").sort((a,b)=>(ord[a.g]-ord[b.g]) || String(a.n).localeCompare(b.n)), n=L.length;   /* 🆘 먼저 놓지 않음 (누가 막혔는지 TV 로 안 보이게) */
+    const cols=n<=1 ? 1 : n<=4 ? 2 : n<=9 ? 3 : n<=12 ? 4 : n<=20 ? 5 : 6;
+    const card=o=>{ const r=o.r, g=o.g, tn=this.tn(o.t); let ic, lb, val="", p=-1;
+      if(g==="s"){ ic=r.m==="gram" ? "📒" : "📖"; lb=this.MS[r.m]||"공부"; if(r.q && r.tot){ const t=Math.max(1, r.tot|0), q=Math.min(t, Math.max(0, r.q|0)); val=q+" / "+t; p=q/t; } }
+      else if(g==="r"){ ic="🏃"; lb="달리기"; val=String(r.d||""); }
+      else if(g==="m"){ ic="🏡"; lb="My Town"; val=String(r.d||""); }
+      else { ic="⚔️"; lb="수업"; val=String(r.d||"").replace(/^⚔️\s*/,""); }
+      return '<div class="tvC '+g+'"><div class="tvT"><i>'+E(String(o.n||"?").slice(0,1))+'</i><div><b>'+E(o.n)+'</b>'+(tn ? '<small>'+E(tn)+'</small>' : '')+'</div></div>'
+        +'<div class="tvW"><span>'+ic+' '+E(lb)+'</span>'+(val ? '<em>'+E(val.slice(0,18))+'</em>' : '')+'</div>'+(p>=0 ? '<div class="tvP"><u style="width:'+Math.round(p*100)+'%"></u></div>' : '')+'</div>'; };
+    return '<div class="tvH"><i></i><b>지금 함께 공부 중 <em>'+n+'명</em></b><small>'+this.hm(Date.now())+'</small><span class="sp"></span><button class="tvX" type="button" data-ad="nwTvX">✕ 나가기</button></div>'
+      +(n ? '<div class="tvG" style="--tvc:'+cols+'">'+L.map(card).join('')+'</div>' : '<div class="tvG tvNo"><p>지금 게임을 켠 아이가 없어요<small>아이 기기가 켜지면 15초 안에 나와요</small></p></div>')
+      +'<div class="tvF"><span>이름 · 하는 곳 · 진행만 보여요</span><span>15초마다 새로</span></div>'; },
+
   /* ── 누르기 (띠 · 판 · 작은 창은 여기서 · 아이 한 장은 관리 act 를 거쳐 옴) ── */
   click(e){ const b=e.target.closest("[data-ad]"); if(!b || b.disabled || !this.B || !this.B.ok()) return; this.B.touch(); this.act(b.dataset.ad, b); },
   act(a, el){ const B=this.B;
     if(a==="tmPick"){ const k=el && el.dataset.k; if(this.from){ const back=this.from===k && B && B.kidK()===k; this.from=""; if(back) setTimeout(()=>this.show(true), 0); } return false; }   /* 지금 접속 판에서 연 아이 한 장을 닫으면 판으로 돌아감 */
     if(!/^nw[A-Z]/.test(a||"")) return false; if(!B || !B.ok()) return true; const k=el && el.dataset.k;
-    if(a==="nwOpen"){ try{ SFX.click(); }catch(e){} this.show(!this.pan); return true; }
+    if(a==="nwOpen"){ try{ SFX.click(); }catch(e){}
+      if(this.dock && B.wd && B.wd()){ if(B.kidK()){ this.from=""; B.unpick(); this.show(true); return true; }   /* (v753 P1-H) 오른쪽 칸에 아이 한 장이 있으면 판으로 바꿈 */
+        if(this.pan && B.tab()==="today"){ const p=document.querySelector("#adNowSh .nwPan"); if(p){ p.scrollTop=0; p.classList.remove("nwFl"); void p.offsetWidth; p.classList.add("nwFl"); } return true; } }   /* 🏠 오늘은 늘 붙어 있음 → 반짝 */
+      this.show(!this.pan); return true; }
+    if(a==="nwTv"){ try{ SFX.click(); }catch(e){} this.tv(true); return true; }
+    if(a==="nwTvX"){ this.tv(false); return true; }
+    if(a==="nwClap"){ this.praiseAll(); return true; }
     if(a==="nwX"){ this.show(false); return true; }
     if(a==="nwGrp"){ const g=el.dataset.g; this.grp=this.grp===g ? "" : g; this.panPaint(); return true; }
-    if(a==="nwKid"){ if(!this.K()[k]){ B.msg("「"+this.nm(k, this.R[k])+"」는 반 명단에 없어요 — 👥 아이들에서 반에 넣으면 자세히 볼 수 있어요", false); return true; } this.show(false); this.from=k; B.pick(k); return true; }
+    if(a==="nwKid"){ if(!this.K()[k]){ B.msg("「"+this.nm(k, this.R[k])+"」는 반 명단에 없어요 — 👥 아이들에서 반에 넣으면 자세히 볼 수 있어요", false); return true; } this.from=k; B.pick(k); this.show(false); return true; }   /* (v753 P1-H) 아이 한 장을 먼저 열고 판을 닫음 (넓은 화면 오른쪽 칸이 비지 않게) */
     if(a==="nwTip"){ this.send(k, "tip"); return true; }
     if(a==="nwMsg"){ this.send(k, el.dataset.e); return true; }
     if(a==="nwGemTg"){ this.gem=!this.gem; this.kidPaint(B.kidK()); return true; }
@@ -506,14 +560,14 @@ var Admin = (function(){
     return bits.length ? '<small>'+bits.join(' · ')+'</small>' : ''; }
   /* (v728) 📱 아이 자세히 — 화면을 덮는 한 장 (← 뒤로 = 보던 자리 그대로) · 안은 kidV2 (숫자 · 요일 · 💎 · 반 옮기기 · 이름 · 빼기) */
   function kidSheet(){ const sh=$("adKidSh"); if(!sh) return; const K=HyBoss.kids(), k=tmPick, on=ok && (tab==="class"||tab==="today"||tab==="rec"||(!!k && HyNowT.from===k)) && $("shAdmin").classList.contains("on") && !selMode && k && K[k];   /* (v735) PC·패드 = 오른쪽 서랍 · 🏠 오늘에서도 · (v753 P1-C) 🟢 지금 접속 판에서 연 아이는 어느 탭에서나 */
-    if(!on){ if(!sh.hidden){ sh.hidden=true; sh.innerHTML=""; sh._h=""; } return; }
+    if(!on){ if(!sh.hidden){ sh.hidden=true; sh.innerHTML=""; sh._h=""; } wdFit(); return; }   /* (v753 P1-H) 넓은 화면 오른쪽 칸 → 🏠 오늘이면 지금 접속 판으로 */
     const T=HyBoss.teams(), x=K[k], tr=Array.isArray(tagL) ? tagL.find(r=>String(r.nick||"").trim()===String(x.n||"").trim()) : null;
-    sh.classList.toggle("wd", !PH());
+    sh.classList.toggle("wd", !PH()); sh.classList.toggle("wd2", wide());   /* (v753 P1-H) 1100 넘음 = 겹치는 서랍 대신 오른쪽 칸(.wd2 · 목록이 안 가려짐) */
     const nw=HyNowT.kid(k, nowBr());   /* (v753 P1-C) 반 · 지금 칩 · 금색 「주기」 줄 · 지금 하는 중이면 30칸 · 지금 문제 · 정해진 말 · ⏰ (#nwKN) · 이번 주(kidV2)는 접힘 */
     const h='<div class="kshTop"><button class="mini" data-ad="tmPick" data-k="'+esc(k)+'">'+(PH() ? '← 뒤로' : '✕ 닫기')+'</button><b>'+esc(x.n)+'</b>'+nw.top+'</div>'
       +(nw.live ? '' : '<div class="kshHd"><i class="tdyA big">'+esc(String(x.n||"?").replace(/^👤\s*/,"").slice(0,1))+'</i><div><b>'+esc(x.n)+'</b><small>'+[tr ? '#'+esc(tr.tag) : '', esc(T[x.t] ? ((T[x.t].e||"")+" "+T[x.t].n).trim() : "반 없음")].filter(Boolean).join(' · ')+'</small></div></div>')
       +nw.give+'<div class="knW" id="nwKN"></div>'+nw.wk(kidV2(k));
-    if(sh._h!==h){ const y=sh.scrollTop; sh._h=h; sh.innerHTML=h; sh.scrollTop=y; } HyNowT.kidPaint(k); if(sh.hidden){ sh.hidden=false; sh.scrollTop=0; try{ sh.querySelector(".kshTop .mini").focus({preventScroll:true}); }catch(e){} } }
+    if(sh._h!==h){ const y=sh.scrollTop; sh._h=h; sh.innerHTML=h; sh.scrollTop=y; } HyNowT.kidPaint(k); if(sh.hidden){ sh.hidden=false; sh.scrollTop=0; try{ sh.querySelector(".kshTop .mini").focus({preventScroll:true}); }catch(e){} } wdFit(); }
   function paintTeam(){ if(!ok || tab!=="class"){ kidSheet(); return; } try{ paintKV2(); mcPaint(1); }catch(e){ console.error(e); }   /* (v753 P1-G) 👥 명단·계정 카드 */ const T=HyBoss.teams(), K=HyBoss.kids(), L=$("adTmList"), N=$("adTmNicks"), S=$("adTmTo"); if(!L){ kidSheet(); return; }
     const st=$("adFbSt"); if(st) st.innerHTML = FB.mode()==="fb" ? '' : FB.mode() ? '🔴 학원 서버(인터넷)에 연결이 안 돼요 — 와이파이를 확인해 주세요' : '⏳ 연결 확인 중…';
     if(!tmTo || !T[tmTo]) tmTo=Object.keys(T)[0]||"";
@@ -1612,10 +1666,11 @@ var Admin = (function(){
     let el=$("adToast"); if(!el){ el=document.createElement("div"); el.id="adToast"; el.className="adToast"; document.body.appendChild(el); }
     el.textContent=t; el.className="adToast on"+(good===true?" good":good===false?" bad":""); clearTimeout(msg._t); msg._t=setTimeout(()=>{ el.className="adToast"; }, 2600); }
   function draw(){ const ph=PH(); if(!ph && tab==="more") tab="now";   /* (v728) ☰ 더보기 = 휴대폰만 · (v735) 🏠 오늘은 PC·패드도 */
-    const sc=$("shAdmin").querySelector(".sheetIn"), top=sc?sc.scrollTop:0, casc=!keepScroll && draw._k!==tab+"|"+sub; draw._k=tab+"|"+sub; if(sc) sc.classList.toggle("okd", !!ok); $("shAdmin").classList.toggle("adPh", !!(ok && ph));
+    const sc=$("shAdmin").querySelector(".sheetIn"), top=sc?sc.scrollTop:0, casc=!keepScroll && draw._k!==tab+"|"+sub; draw._k=tab+"|"+sub; if(sc) sc.classList.toggle("okd", !!ok); $("shAdmin").classList.toggle("adPh", !!(ok && ph)); const wd=!!(ok && !ph && wide()); $("shAdmin").classList.toggle("adWd", wd);   /* (v753 P1-H) 1100 넘음 = 왼쪽 세로 레일 + 두 칸 */
     const tb=$("adTabs"); tb.style.display = ok ? "" : "none"; try{ $("adLockBtn").style.display = $("adGearBtn").style.display = ok ? "" : "none"; $("adGearBtn").classList.toggle("on", tab==="set"); }catch(e){}
     const NS = ok ? tabNs() : null;   /* (v735) 🏠 숫자 = 할 일 + 챙길 아이 남음 · (v753 P1-F) + 새 기기 승인 · 📝 숙제·시험 · 🎁 보상 숫자 · ⚙️ 빨간 점 */ try{ $("adGearBtn").classList.toggle("dot", !!(NS && (NS.ap>0 || NS.cs==="r"))); }catch(e){}
-    tb.innerHTML = ok ? TABS.map(([k,i,t])=>'<button role="tab" data-ad="tab" data-t="'+k+'" class="'+(k===tab?'on':'')+'" aria-selected="'+(k===tab)+'"><span>'+i+'</span>'+t+tabN(k, NS)+'</button>').join('') : '';
+    tb.innerHTML = ok ? TABS.map(([k,i,t])=>'<button role="tab" data-ad="tab" data-t="'+k+'" class="'+(k===tab?'on':'')+'" aria-selected="'+(k===tab)+'"><span>'+i+'</span>'+t+tabN(k, NS)+'</button>').join('')
+      +(wd ? '<i class="adRailSp" aria-hidden="true"></i><button type="button" class="rx'+(tab==="set"?' on':'')+(NS && (NS.ap>0 || NS.cs==="r")?' dot':'')+'" data-ad="tab" data-t="set" title="설정 (연결 · 계정 · 랭킹 단계 · 태그 · 이 기기 · 고치기 · 옮기기)"><span>⚙️</span>설정</button><button type="button" class="rx" data-ad="lock" title="관리자 잠그기"><span>🔒</span>잠그기</button>' : '') : '';   /* (v753 P1-H) 레일 아래 ⚙️ 설정(빨간 점 = 머리 줄 톱니와 같은 셈) · 🔒 잠그기 */
     const nv=$("adNav"); if(nv) nv.innerHTML = ok && ph ? PTABS.map(([k,i,t])=>{ const on=k===tab || (k==="more" && MORE.indexOf(tab)>=0); return '<button role="tab" data-ad="tab" data-t="'+k+'" class="'+(on?'on':'')+'" aria-selected="'+on+'"><span>'+i+'</span>'+t+tabN(k, NS)+'</button>'; }).join('') : '';
     connPaint(); try{ HyNowT.band(nowBr()); }catch(e){ console.error(e); }   /* (v753 P1-C) 🟢 지금 접속 띠 (머리 줄 밑 · 모든 탭) */
     $("adBody").innerHTML=body(); const p=$("adPin"); if(p) setTimeout(()=>{ try{ p.focus(); }catch(e){} },50);
@@ -1664,14 +1719,29 @@ var Admin = (function(){
   function tabInd(){ const tb=$("adTabs"); if(!tb) return; let i=tb.querySelector(":scope > .adTabInd"); const on=tb.querySelector("button.on");
     if(!on){ tb.classList.remove("ind"); if(i) i.remove(); return; } if(!on.offsetWidth){ requestAnimationFrame(tabInd); return; }
     if(!i){ i=document.createElement("i"); i.className="adTabInd"; tb.insertBefore(i, tb.firstChild); }
-    const x=on.offsetLeft, w=on.offsetWidth, px=tabInd.x; i.style.width=w+"px";
-    if(px!=null && px!==x){ i.style.transition="none"; i.style.transform="translateX("+px+"px)"; void i.offsetWidth; i.style.transition=""; } i.style.transform="translateX("+x+"px)"; tabInd.x=x; tb.classList.add("ind"); }
+    const vt=$("shAdmin").classList.contains("adWd"), tr=v=>(vt ? "translateY(" : "translateX(")+v+"px)";   /* (v753 P1-H) 넓은 화면 = 세로 레일 → 밑판도 위아래로 */
+    if(tabInd.v!==vt){ tabInd.v=vt; tabInd.x=null; } const x=vt ? on.offsetTop : on.offsetLeft, w=vt ? on.offsetHeight : on.offsetWidth, px=tabInd.x; i.style.width=vt ? "" : w+"px"; i.style.height=vt ? w+"px" : "";
+    if(px!=null && px!==x){ i.style.transition="none"; i.style.transform=tr(px); void i.offsetWidth; i.style.transition=""; } i.style.transform=tr(x); tabInd.x=x; tb.classList.add("ind"); }
+  /* (v753 P1-H · 시안 P1-6) PC · 가로 패드(폭 1100 넘음 · 휴대폰 모양 아님) — 왼쪽 세로 레일(#adTabs) + 본문 + 오른쪽 칸 440(아이 한 장 · 지금 접속 판)
+     자리는 css/admin.css #shAdmin.adWd (그리드 · 레일은 붙는 머리 줄 안 · 오른쪽 칸은 sticky) · 여기서는 class 와 높이 값(--adTopH · --adInH)만
+     🏠 오늘 = 챙길 아이 | 지금 접속(늘 붙음) · 👥 아이들 · 📊 기록 = 목록 | 고른 아이 · 그 밖 탭 = 한 칸(띠를 누르면 오른쪽에 판) · 1100 아래는 예전 그대로(서랍 · 가운데 한 장) */
+  function wide(){ try{ return !PH() && matchMedia("(min-width:1100px)").matches; }catch(e){ return false; } }
+  function wdVars(){ const S=$("shAdmin"), sc=S && S.querySelector(".sheetIn"), tp=S && S.querySelector(".adTop"); if(!sc || !tp) return; const a=tp.offsetHeight+"px", b=sc.clientHeight+"px";
+    if(S.style.getPropertyValue("--adTopH")!==a) S.style.setProperty("--adTopH", a); if(S.style.getPropertyValue("--adInH")!==b) S.style.setProperty("--adInH", b); }
+  function wdFit(){ if(wdFit._in) return; wdFit._in=1; try{ const S=$("shAdmin"); if(!S) return; const wd=!!(ok && S.classList.contains("on") && wide()), ks=$("adKidSh"), kOn=!!(ks && !ks.hidden), tch=wdFit._t!==tab; wdFit._t=tab;
+      if(wd!==S.classList.contains("adWd") && S.classList.contains("on")){ wdFit._in=0; draw(); return; }   /* 1100 을 넘나들면 탭 줄부터 다시 */
+      if(ks) ks.classList.toggle("wd2", wd); if(wd && !HyNowT.B) HyNowT.B=nowBr();
+      if(wd){ if(kOn){ if(HyNowT.pan) HyNowT.show(false); } else if(tab==="today"){ if(!HyNowT.pan) HyNowT.show(true); } else if(tch && HyNowT.pan) HyNowT.show(false); }   /* 오른쪽 칸 = 아이 한 장 먼저 · 🏠 오늘은 판 · 다른 탭으로 가면 판 닫음 */
+      else if(wdFit._w && HyNowT.pan && HyNowT.dock) HyNowT.show(false);   /* 넓은 화면에서 좁아짐 → 붙어 있던 판은 닫음 */
+      wdFit._w=wd; const ns=$("adNowSh"), pOn=!!(ns && !ns.hidden); if(ns) ns.classList.toggle("td", wd && tab==="today");
+      S.classList.toggle("adR2", wd && (kOn || pOn)); if(wd){ wdVars(); if(!wdFit._ro && window.ResizeObserver){ try{ wdFit._ro=new ResizeObserver(()=>{ if(S.classList.contains("adWd")) wdVars(); }); wdFit._ro.observe(S.querySelector(".adTop")); wdFit._ro.observe(S.querySelector(".sheetIn")); }catch(e){} } }
+    }catch(e){ console.error(e); } finally{ wdFit._in=0; } }
   (function(){ const B=$("adBody");
     B.addEventListener("click", e=>{ const ab=e.target.closest("[data-acc]"); if(ab && ab.closest("#adAccBar")){ const v=ab.dataset.acc==="1", S=accGet(); B.querySelectorAll("section.adCard.acc").forEach((s,i)=>{ setTimeout(()=>accSet(s, v, false, true), i*45);   /* (v558) QA: 모두 펼치기가 화면을 맨 아래로 끌고 가던 것 */ S[s.dataset.acc]=v?1:0; }); try{ localStorage.setItem(ACC_K, JSON.stringify(S)); }catch(e){} return; }
       const h=e.target.closest("section.adCard.acc > h3"); if(!h || e.target.closest("button,a,input,select,label,textarea,[data-ad]")) return; try{ SFX.click(); }catch(x){} const s=h.parentElement; accSet(s, s.classList.contains("shut"), true); });
     B.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches("section.adCard.acc > h3")){ e.preventDefault(); const s=e.target.parentElement; accSet(s, s.classList.contains("shut"), true); } });
     try{ let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; accAll(false); tblFit(B); }); }).observe(B, {childList:true, subtree:true}); }catch(e){}
-    addEventListener("resize", ()=>{ if($("shAdmin").classList.contains("on")){ tabInd.x=null; tabInd(); } }); })();
+    addEventListener("resize", ()=>{ if($("shAdmin").classList.contains("on")){ wdFit(); tabInd.x=null; tabInd(); } }); })();   /* (v753 P1-H) 1100 을 넘나들면 레일 ↔ 위 탭 */
   /* 입력 칸 연결 (글자 수 · 조치 종류별 안내 · 값 목록) */
   /* (v341) 마지막에 고른 책·Stage·방식 기억 (배틀 · 레이드 · 시험 · 숙제) — 이 기기에 */
   const PREF_K="hyeng_admin_pref", PREF=["adRrSet","adRrBk","adRrFrom","adRrTo","adRrDur","adRrMode","adRrDiff","adBtCls","adRdCls","adBtSet","adBtFrom","adBtTo","adBtDur","adBtLvl","adBtMode","adBtGoal","adRdBook","adRdBoss","adRdHp","adExTeam","adExRng","adExSet","adExFrom","adExTo","adExP","adExN","adExMode","adHwTeam","adHwSet","adHwFrom","adHwTo","adHwGoal","adHwDue"];
@@ -1985,6 +2055,7 @@ var Admin = (function(){
   /* (v753 P1-C) 🟢 지금 접속(HyNowT · 이 파일 위)이 쓰는 관리 화면 안쪽 — 열쇠 · 알림 · 보내기 · 탭 옮기기 · 아이 한 장 · 숙제 칸 채우기 */
   function nowBr(){ if(nowBr._b) return nowBr._b;
     return (nowBr._b={ ok:()=>ok, on:()=>ok && $("shAdmin").classList.contains("on"), tk:()=>tk, ready:()=>!!ready(), need:v=>srvNeed(v), msg, post, ph:()=>PH(), touch:()=>{ if(ok) ss(SK,String(Date.now())); },
+      wd:()=>wide(), tab:()=>tab, fit:()=>wdFit(), unpick:()=>{ tmPick=""; const L=$("adTmList"); if(L) L._h=""; if(tab==="class") paintTeam(); else kidSheet(); },   /* (v753 P1-H) 넓은 화면 레일 · 두 칸 */
       km:k=>{ try{ return kModel().find(x=>x.k===k)||null; }catch(e){ return null; } },
       kidK:()=>{ const s=$("adKidSh"); return tmPick && s && !s.hidden ? tmPick : ""; }, kidSheet:()=>kidSheet(),
       pick:k=>{ if(!HyBoss.kids()[k]) return false; tmPick=k; const L=$("adTmList"); if(L) L._h=""; if(tab==="class") paintTeam(); else kidSheet(); return true; },
@@ -1997,7 +2068,7 @@ var Admin = (function(){
           if(cd && !fl){ fl=1; try{ cd.scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){} cd.classList.add("adFlash"); setTimeout(()=>cd.classList.remove("adFlash"), 1400); msg("📝 「"+(x.n||"")+"」에게 맞춰 숙제 칸을 채웠어요 — 📒 문법은 이 아이 한 명 · 📌 Stage 는 반 전체", true); } };
         [60, 400, 1200, 2500, 4500].forEach(t=>setTimeout(fill, t)); } }); }
   function open(){ devL=null;   /* (v722) 열 때마다 선생님 기기 목록 새로 */ let pinNow=false; if(!ok && fresh()){ ok=true; tk=ss(TK)||""; pinNow=true; }   /* (v753 P1-A) 비밀번호는 AdmPin(index.html)이 확인 → 이 탭 10분 표시를 여기서 읽음 (관리 파일을 미리 받아 둔 뒤 넣은 경우) */ if(ok && !fresh()){ ok=false; tk=""; ss(SK,null); ss(TK,null); } else if(ok) ss(SK,String(Date.now()));
-    draw._k=""; draw(); $("shAdmin").classList.add("on"); try{ noBounce($("shAdmin").querySelector(".sheetIn")); }catch(e){} requestAnimationFrame(tabInd); try{ $("shAdmin").querySelector(".sheetIn").scrollTop=0; }catch(e){} if(ok){ check(pinNow); after(); } try{ if(ok) HyNowT.listen(nowBr()); }catch(e){ console.error(e); } apPoll(ok); }   /* 비밀번호를 막 넣었으면 열쇠 확인을 새로 (예전 act pin 의 check(true)) */
+    draw._k=""; draw(); $("shAdmin").classList.add("on"); wdFit(); try{ noBounce($("shAdmin").querySelector(".sheetIn")); }catch(e){} requestAnimationFrame(tabInd); try{ $("shAdmin").querySelector(".sheetIn").scrollTop=0; }catch(e){} if(ok){ check(pinNow); after(); } try{ if(ok) HyNowT.listen(nowBr()); }catch(e){ console.error(e); } apPoll(ok); }   /* 비밀번호를 막 넣었으면 열쇠 확인을 새로 (예전 act pin 의 check(true)) */
   /* (v737) 옛 아이폰(사파리 16 아래 = overscroll-behavior 없음) — 맨 위·맨 아래에서 더 끌면 화면 전체가 튕기며 탭 바가 딸려 옴 → 그 끌기만 막음 (안쪽 옆 스크롤 표·칩 줄은 그대로) */
   function noBounce(sc){ if(!sc || sc._nb) return; sc._nb=1; let y0=0, x0=0;
     sc.addEventListener("touchstart", e=>{ const t=e.touches[0]; y0=t.clientY; x0=t.clientX; }, {passive:true});

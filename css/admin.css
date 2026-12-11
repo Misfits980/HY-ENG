@@ -966,3 +966,72 @@ span.mcT{cursor:default}
   .mcCf .grab{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .mcCf{animation:none} .mcSw::before,.mcSw i{transition:none} }
+/* (v753 P1-H · 시안 P1-6) PC · 가로 패드(폭 1100 넘음 · #shAdmin.adWd) — 왼쪽 세로 레일 84 + 본문 + 오른쪽 칸 440 · 1100 아래(세로 패드 820 · 1024 · 휴대폰)는 그대로
+   자리: .sheetIn 이 그리드(레일 칸 | 본문 | 오른쪽 칸 auto) · 레일 = #adTabs(붙는 머리 줄 .adTop 안에서 아래로 · 같이 붙음) · 오른쪽 칸 = #adKidSh.wd2 / #adNowSh.dock (sticky · 따로 내림)
+   높이 값 --adTopH(머리 줄) · --adInH(창 안 높이)는 js/admin.js wdVars() 가 넣음 · 옛 iPad(사파리 15)에 없는 것은 안 씀 */
+#shAdmin.adWd .sheetIn.adIn{width:min(1500px,97vw)!important;max-width:1500px!important;display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:start;align-content:start;column-gap:0}
+#shAdmin.adWd .adTop{grid-column:1/-1;grid-row:1}
+#shAdmin.adWd #adBody{grid-column:2;grid-row:2;min-width:0;margin-left:14px}
+#shAdmin.adWd #adNav{display:none}
+#shAdmin.adWd #adGearBtn,#shAdmin.adWd #adLockBtn{display:none!important}   /* ⚙️ · 🔒 는 레일 아래로 */
+/* 왼쪽 세로 레일 (아이콘 + 글자 · 숫자 · 맨 아래 ⚙️ 설정 · 🔒 잠그기) */
+#shAdmin.adWd .adTabs{position:absolute;left:20px;top:calc(100% + 12px);width:84px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:6px 5px;border-radius:18px;max-height:calc(var(--adInH,700px) - var(--adTopH,120px) - 16px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#shAdmin.adWd .adTabs::-webkit-scrollbar{display:none}
+#shAdmin.adWd .adTabs button{flex:0 0 auto;width:100%;min-height:58px;padding:8px 2px 7px!important;font-size:12.5px!important;gap:3px;white-space:normal;line-height:1.15;letter-spacing:-.02em}
+#shAdmin.adWd .adTabs button span{font-size:21px!important}
+#shAdmin.adWd .adTabs .adTabN{top:2px;right:7px}
+#shAdmin.adWd .adTabs .adTabInd{top:0;bottom:auto;left:5px;right:5px;width:auto;transition:transform .45s cubic-bezier(.3,1.25,.5,1),height .45s cubic-bezier(.3,1.25,.5,1)}
+#shAdmin.adWd .adTabs .adRailSp{display:block;flex:0 0 auto;height:1px;margin:6px 12px;background:rgba(255,255,255,.12)}
+#shAdmin.adWd .adTabs button.rx.dot::after{content:"";position:absolute;top:7px;right:18px;width:9px;height:9px;border-radius:50%;background:#ff4a6a;box-shadow:0 0 0 2px #120c28}
+/* 🟢 띠 오른쪽 [📺 TV 로 크게] [👏 모두에게 칭찬] */
+.nwX2{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#efe9ff;font:900 14px var(--font);white-space:nowrap;cursor:pointer}
+.nwX2:hover{border-color:rgba(143,227,255,.5)}
+.nwX2.cp{border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.1);color:#ffe08a}
+.nwX2.cp.dn{border-color:rgba(62,224,143,.45);background:rgba(62,224,143,.1);color:#8ff0bd}
+/* 오른쪽 칸 — 아이 한 장 · 지금 접속 판 (겹치는 서랍 아님 · 목록이 안 가려짐) */
+#shAdmin.adWd #adKidSh.wd2,#shAdmin.adWd #adNowSh.dock{grid-column:3;grid-row:2;position:-webkit-sticky;position:sticky;inset:auto;left:auto;right:auto;bottom:auto;top:calc(var(--adTopH,120px) - 6px);width:440px;margin-left:14px;box-sizing:border-box;max-height:calc(var(--adInH,700px) - var(--adTopH,120px) - 12px);z-index:1}
+#shAdmin.adWd #adKidSh.wd2{left:auto;right:auto;bottom:auto;overflow-y:auto;overscroll-behavior:contain;border:1px solid rgba(255,209,102,.25);border-radius:20px;box-shadow:none;padding:0 14px 18px;animation:wdIn .22s ease both}
+#shAdmin.adWd #adKidSh.wd2 .kshTop{padding-top:10px;border-radius:20px 20px 0 0}
+#shAdmin.adWd #adNowSh.dock{display:flex;flex-direction:column}
+#shAdmin.adWd #adNowSh.dock[hidden]{display:none}
+#shAdmin.adWd #adNowSh.dock .nwDim,#shAdmin.adWd #adNowSh.dock .n3Grab{display:none}
+#shAdmin.adWd #adNowSh.dock .nwPan{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-height:calc(var(--adInH,700px) - var(--adTopH,120px) - 12px);border:1px solid rgba(62,224,143,.3);border-radius:20px;box-shadow:none;padding:8px 16px 18px;animation:wdIn .22s ease both}
+#shAdmin.adWd #adNowSh.dock.td #nwHd .x{display:none}   /* 🏠 오늘은 늘 붙어 있음 */
+#shAdmin.adWd #adNowSh.dock .nwPan.nwFl{animation:wdFl 1s ease}
+@keyframes wdIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes wdFl{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 3px rgba(62,224,143,.55)}}
+/* 오른쪽 칸이 열려 있으면 🏠 오늘 · 👥 아이들 · 📊 기록 본문은 한 줄로 (챙길 아이 | 지금 접속 · 표 | 그 아이 · 보기 | 고른 아이) */
+#shAdmin.adWd.adR2 .adPane.wide.adP_today,#shAdmin.adWd.adR2 .adPane.wide.adP_class,#shAdmin.adWd.adR2 .adPane.wide.adP_rec{grid-template-columns:minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){ #shAdmin.adWd #adKidSh.wd2,#shAdmin.adWd #adNowSh.dock .nwPan,#shAdmin.adWd #adNowSh.dock .nwPan.nwFl{animation:none} #shAdmin.adWd .adTabs .adTabInd{transition:none} }
+/* 📺 TV 로 크게 (교실 TV · 아이들이 함께 봄) — 이름 · 하는 곳 · 진행 막대만 · 정답률 · 🆘 · 틀린 답 없음 · 전체 화면(안 되면 꽉 찬 겹) */
+.nwTv{position:fixed;top:0;left:0;right:0;bottom:0;z-index:95;display:flex;flex-direction:column;box-sizing:border-box;padding:3.2vh 4.6vw 2.6vh;background:#07040f;background:radial-gradient(120% 90% at 25% 0%,#1e1442 0%,#0c0819 55%,#05030b 100%);color:#fff;font-family:var(--font);overflow:hidden}
+.nwTv[hidden]{display:none}
+.tvH{flex:0 0 auto;display:flex;align-items:center;gap:1.4vw;min-width:0}
+.tvH>i{flex:0 0 auto;width:2.6vw;height:2.6vw;min-width:18px;min-height:18px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 .55vw rgba(62,224,143,.18)}
+.tvH b{min-width:0;font-weight:900;font-size:3.5vw;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvH b em{font-style:normal;color:#8ff0bd}
+.tvH small{flex:0 0 auto;font-weight:800;font-size:1.8vw;color:#a99fd6}
+.tvH .sp{flex:1 1 auto}
+.tvX{flex:0 0 auto;min-height:48px;padding:.8vw 1.9vw;border-radius:99px;border:2px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#fff;font:900 max(16px,1.75vw) var(--font);cursor:pointer;white-space:nowrap}
+.tvG{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(var(--tvc,3),minmax(0,1fr));gap:2.4vw;margin:3.4vh 0 2.4vh;align-content:start;overflow-y:auto}
+.tvC{min-width:0;border-radius:2vw;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);padding:2.6vw 2.6vw 2.9vw}
+.tvT{display:flex;align-items:center;gap:1.7vw;min-width:0}
+.tvT>i{flex:0 0 auto;width:7vw;height:7vw;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:3.3vw;color:#fff;background:linear-gradient(180deg,#9b7dff,#6a45e0)}
+.tvC.r .tvT>i{background:linear-gradient(180deg,#ffb54d,#f07a1e)}
+.tvC.m .tvT>i{background:linear-gradient(180deg,#4fe39b,#1ea862)}
+.tvC.c .tvT>i{background:linear-gradient(180deg,#6fb6ff,#3b6fe0)}
+.tvT>div{min-width:0}
+.tvT b{display:block;font-weight:900;font-size:3.3vw;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvT small{display:block;margin-top:.3vw;font-weight:800;font-size:1.75vw;color:#b9b0e0}
+.tvW{display:flex;align-items:baseline;justify-content:space-between;gap:1vw;margin-top:2.2vw;font-weight:900;font-size:2.45vw;white-space:nowrap}
+.tvW span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tvW em{flex:0 0 auto;font-style:normal;color:#8fe3ff}
+.tvC.r .tvW em{color:#ffd166}
+.tvP{height:1.5vw;min-height:8px;margin-top:1.5vw;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.tvP u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8fe3ff,#b48cff)}
+.tvG.sm{gap:1.8vw}.tvG.sm .tvC{padding:1.7vw 2vw 1.9vw}.tvG.sm .tvT>i{width:5vw;height:5vw;font-size:2.4vw}.tvG.sm .tvT b{font-size:2.5vw}.tvG.sm .tvT small{font-size:1.4vw}.tvG.sm .tvW{font-size:1.9vw;margin-top:1.4vw}.tvG.sm .tvP{height:1.2vw;margin-top:1.2vw}
+.tvG.xs{gap:1.2vw}.tvG.xs .tvC{padding:1.1vw 1.4vw 1.2vw;border-radius:1.4vw}.tvG.xs .tvT{gap:1.1vw}.tvG.xs .tvT>i{width:3.4vw;height:3.4vw;font-size:1.7vw}.tvG.xs .tvT b{font-size:1.9vw}.tvG.xs .tvT small{margin-top:0;font-size:1.15vw}.tvG.xs .tvW{font-size:1.5vw;margin-top:.9vw}.tvG.xs .tvP{height:.9vw;min-height:6px;margin-top:.8vw}
+.tvG.tvNo{display:flex;align-items:center;justify-content:center}
+.tvNo p{margin:0;text-align:center;font-weight:900;font-size:3vw;color:#cfc6f5}
+.tvNo small{display:block;margin-top:1vw;font-size:1.7vw;color:#8d82b8}
+.tvF{flex:0 0 auto;display:flex;justify-content:space-between;gap:2vw;font-weight:800;font-size:1.6vw;color:#8d82b8}
