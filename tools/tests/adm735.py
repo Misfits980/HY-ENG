@@ -53,8 +53,8 @@ async def main():
         # ── 🏠 오늘 ──
         st = await E("()=>[...document.querySelectorAll('#adBody .a2S')].map(b=>b.innerText.replace(/\\s+/g,''))")
         ok(st == ["오늘한아이5/10", "숙제끝·🐬3반1/5", "챙길아이6명남음"], "숫자 셋 " + str(st))
-        lv = await E("()=>(document.querySelector('#adBody .a2Live')||{}).innerText||''")
-        ok("지금 하는 중 2명" in lv and "콩콩" in lv and "마루" in lv, "지금 하는 중 (10분 안) 콩콩 · 마루 " + lv)
+        lv = await E("()=>{ const b=document.getElementById('adNowB'); return b && !b.hidden ? b.innerText.replace(/\\s+/g,' ') : ''; }")   # (v753 P1-C) 「지금 하는 중」 줄 → 머리 줄 🟢 띠 (/hy/now · 아무도 없으면 오늘 하루 기록의 마지막)
+        ok("지금 0명" in lv and re.search(r"마지막 \d{1,2}:57 콩콩", lv) and not await E("()=>document.querySelectorAll('#adBody .a2Live').length"), "🟢 띠 = 지금 0명 · 마지막 (14):57 콩콩 (.a2Live 없음 · 이 시험은 브라우저 시간대가 UTC) " + lv)
         c = await E(CARE); print("   ", c)
         ok([x[0] for x in c] == ["몽글", "뭉치", "방울", "별사탕", "콩콩", "젤리"], "챙길 아이 6명 · 빠짐 → 숙제 → 정답률 순 " + str([x[0] for x in c]))
         d = {x[0]: x[1] for x in c}

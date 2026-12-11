@@ -98,8 +98,8 @@ async def part_A(br):
     ok(await E("()=>document.querySelectorAll('#adBody [data-ad=recheck]').length") == 1, "① C ⚙️ 🔌 연결: 「다시 확인」 단추 하나 (설정 카드 단추 겹침 없음)")
     wt = await E("()=>document.getElementById('adWarn').innerText.replace(/\\s+/g,' ')")
     ok("시트 서버 연결 안 됨" in wt and "11/26 14:00" in wt and "다시 확인" in wt, "① C 띠 = 「⚠️ 시트 서버 연결 안 됨 · 마지막으로 받은 기록 (11/26 14:00) · 다시 확인 ›」 %s" % wt)
-    pos = await E("()=>{ const w=document.getElementById('adWarn').getBoundingClientRect(), h=document.querySelector('#shAdmin .adHead').getBoundingClientRect(); return [Math.round(w.top-h.bottom), Math.round(w.height)]; }")
-    ok(-2 <= pos[0] <= 16 and pos[1] >= 40, "① C 띠는 머리 줄 바로 밑 %s" % pos)
+    pos = await E("()=>{ const w=document.getElementById('adWarn').getBoundingClientRect(), n=document.getElementById('adNowB'), h=(n && !n.hidden ? n : document.querySelector('#shAdmin .adHead')).getBoundingClientRect(); return [Math.round(w.top-h.bottom), Math.round(w.height)]; }")   # (P1-C) 🟢 지금 접속 띠가 있으면 그 밑
+    ok(-2 <= pos[0] <= 16 and pos[1] >= 40, "① C 띠는 머리 줄(🟢 띠) 바로 밑 %s" % pos)
     await E("()=>document.querySelector('#adWarn [data-x]').click()"); await pg.wait_for_timeout(300)
     for t in ["today", "rec"]:
         await E(GO, t); await pg.wait_for_timeout(500)
@@ -295,8 +295,220 @@ async def part_A(br):
     await ctx.close()
     e = real_errs(errs); ok(not e, "part_A 페이지 오류 없음 %s" % e[:3])
 
+# ───────────── part_C — P1-C 🟢 띠 · 지금 접속 판 · 한 아이 지금 · My Town 지금 · 주기 작은 창 · 아이 쪽 🪙 받기 ─────────────
+NOWSEED = """()=>{ const n=Date.now(), dk=HyDay.key(), s=Math.round(n/1000);
+  const R={ r3:{n:'콩콩',t:'t1',w:'s',m:'d30',d:'Stage 3',q:13,tot:30,ok:10,ng:3,h:'0111111100',x:{w:'library',a:'서점',k:2,s:n-80000},li:n-5000,at:n},
+    r2:{n:'별사탕',t:'t1',w:'s',m:'d30',d:'Stage 5',q:21,tot:30,ok:18,ng:2,h:'1101111011',li:n-3000,at:n},
+    r8:{n:'마루',t:'t2',w:'m',d:'⛲ 광장',p:[0,0],f:['쿠키'],li:n-2000,at:n}, r7:{n:'쿠키',t:'t2',w:'m',d:'⛲ 광장',p:[2,1],li:n-2000,at:n},
+    r6:{n:'젤리',t:'t2',w:'m',d:'🎣 호수',p:[86,-74],li:n-2000,at:n}, r9:{n:'포포',t:'t2',w:'r',d:'Stage 4',sc:12400,li:n-1000,at:n},
+    r10:{n:'방울',t:'t2',w:'s',m:'d30',li:n-180000,at:n}, r1:{n:'토토',t:'t1',w:'s',m:'d30',li:n-70000,at:n-70000} };
+  return Promise.all([FB.set('/hy/now', R), FB.set('/hy/day/'+dk+'/r7', {n:'쿠키',t:'t2',la:n-480e3,lk:'m',tl:{['m'+(s-3000).toString(36)]:[s-3000, s-480]}}),
+    FB.set('/hy/day/vc'+HyVc.ymd(0), {a1:{n:'마루',m:'hello',at:n-60e3}, a2:{n:'쿠키',m:'hi 마루',at:n-30e3}})]); }"""
+SUB = "()=>{ window._sub=[]; const s=Online.submit; Online.submit=o=>{ if(o && o.type==='actAdd') window._sub.push(o); return s(o); }; }"
+BAND = "()=>{ const b=document.getElementById('adNowB'); return b && !b.hidden ? b.innerText.replace(/\\s+/g,' ').trim() : ''; }"
+# 넘침: 시트 · 판 · 작은 창 · 아이 한 장 — 상자 밖으로 나간 것(svg 안은 svg 하나로)
+OVC = """(sel)=>{ const out=[]; document.querySelectorAll(sel).forEach(C=>{ if(!C.offsetParent && getComputedStyle(C).position!=='fixed') return; const cr=C.getBoundingClientRect(); if(C.scrollWidth>C.clientWidth+1) out.push(sel+' x '+(C.scrollWidth-C.clientWidth));
+    C.querySelectorAll('*').forEach(e=>{ if(e.closest('svg') && e.tagName.toLowerCase()!=='svg') return; const r=e.getBoundingClientRect(); if(!r.width || !e.getClientRects().length) return; if(r.right>cr.right+1.5 || r.left<cr.left-1.5) out.push((e.className && e.className.baseVal===undefined ? e.className : e.tagName)+' '+(e.textContent||'').trim().slice(0,16)+' '+Math.round(r.left)+'~'+Math.round(r.right)+'/'+Math.round(cr.right)); }); });
+  if(document.documentElement.scrollWidth>innerWidth+1) out.push('page x'); return out.slice(0,6); }"""
+
+
+async def part_C(br):
+    print("== part_C · P1-C 🟢 띠 · 지금 접속 판 · 한 아이 지금 · My Town 지금 · 주기")
+    errs = []
+    for w, h in ((390, 844), (820, 1180), (1366, 900)):
+        full = w == 390; tg = str(w)
+        ctx, pg = await page(br, w, h, "today", errs=errs); E = pg.evaluate
+        # ── 아무도 없음: 「지금 0명 · 마지막 14:57 콩콩」(오늘 하루 기록에서) · 🏠 오늘의 옛 「지금 하는 중」 줄은 없음 ──
+        for _ in range(12):
+            bt = await E(BAND)
+            if "마지막" in bt: break
+            await pg.wait_for_timeout(300)
+        ok("지금 0명" in bt and "마지막 14:57 콩콩" in bt, "② %s 아무도 없음 → 🟢 띠 「지금 0명 · 마지막 14:57 콩콩」 %s" % (tg, bt))
+        ok(await E("()=>document.querySelectorAll('#adBody .a2Live').length") == 0, "② %s 🏠 오늘의 「지금 하는 중」 줄은 띠로 옮김 (.a2Live 없음)" % tg)
+        # ── 가짜 /hy/now 8줄 ──
+        await E("()=>Admin.close()"); await E(NOWSEED); await E(SUB)
+        await E("()=>{ Admin.open(); Admin._tab('today'); }")
+        for _ in range(15):
+            bt = await E(BAND)
+            if "지금 6명" in bt: break
+            await pg.wait_for_timeout(300)
+        ok("지금 6명" in bt and "📖 2" in bt and "🏡 3" in bt and "🏃 1" in bt and "🆘 1" in bt and "⚔️" not in bt, "② %s 띠 「지금 6명 · 📖 2 · 🏡 3 · 🏃 1 · 🆘 1」 (💤 · 70초 전 줄은 안 셈) %s" % (tg, bt))
+        r = await E("""()=>{ const T=document.querySelector('#shAdmin .adTop') || document.querySelector('#shAdmin .adHead').parentNode, ids=[...T.children].map(e=>e.id||e.className.split(' ')[0]);
+            const b=document.getElementById('adNowB').getBoundingClientRect(), hd=document.querySelector('#shAdmin .adHead').getBoundingClientRect(), tb=document.getElementById('adTabs').getBoundingClientRect();
+            return {ids, gap:Math.round(b.top-hd.bottom), under:b.bottom<=tb.top+1 || getComputedStyle(document.getElementById('adTabs')).display==='none', h:Math.round(b.height)}; }""")
+        i = r["ids"]
+        ok("adNowB" in i and i.index("adNowB") == i.index("adHead") + 1 and r["gap"] >= -1 and r["under"] and 30 <= r["h"] <= 60, "② %s 띠 자리 = 머리 줄 바로 밑 · 탭 위 %s" % (tg, r))
+        await pg.screenshot(path=OUT + "adm753_C_%s_band.png" % tg)
+        # ── 판 열기 ──
+        await E("()=>document.querySelector('#adNowB .nwBar').click()"); await pg.wait_for_timeout(700)
+        r = await E("""()=>{ const S=document.getElementById('adNowSh'), P=S && S.querySelector('.nwPan'); if(!S || S.hidden) return null; const b=P.getBoundingClientRect();
+            return {cls:S.className, top:Math.round(b.top), bot:Math.round(b.bottom), l:Math.round(b.left), r:Math.round(b.right), w:Math.round(b.width), iw:innerWidth, ih:innerHeight, cols:getComputedStyle(document.getElementById('nwGs')).gridTemplateColumns.split(' ').length,
+              sos:(document.getElementById('nwSos').innerText||'').replace(/\\s+/g,' '), gs:[...document.querySelectorAll('#nwGs [data-g]')].map(b=>b.dataset.g), z:(()=>{ const z=document.querySelector('#nwGs .n3C.z'); return z ? +getComputedStyle(z).opacity : 1; })(),
+              y:[...document.querySelectorAll('#nwGs .nm span.y')].map(e=>e.textContent), rd:[...document.querySelectorAll('#nwGs .nm span.r')].map(e=>e.textContent), hd:document.getElementById('nwHd').innerText.replace(/\\s+/g,' ')}; }""")
+        ok(r is not None, "③ %s 띠 누르면 지금 접속 판 열림" % tg)
+        if r is None: await ctx.close(); continue
+        ok("콩콩" in r["sos"] and "library" in r["sos"] and "2번 틀림" in r["sos"] and "1분 20초" in r["sos"] and "💡" in r["sos"], "③ %s 맨 위 🆘 한 줄 (콩콩 · library · 2번 틀림 · 1분 20초 · 💡 말) %s" % (tg, r["sos"]))
+        ok(r["gs"] == ["s", "m", "r", "z"] and r["z"] < .7 and r["y"] and r["y"][0].startswith("쿠키") and len(r["y"]) == 1 and r["rd"] and "콩콩" in r["rd"][0], "③ %s 묶음 📖 · 🏡 · 🏃 · 💤(흐림 %.2f) · 노랑 = 쿠키(공부 0 + My Town 42분) · 🆘 칩 빨강 %s %s" % (tg, r["z"], r["gs"], r["y"]))
+        ok("지금 접속 6명" in r["hd"], "③ %s 판 제목 「지금 접속 6명」 %s" % (tg, r["hd"]))
+        if w <= 640: ok("ph" in r["cls"] and r["bot"] >= r["ih"] - 1 and r["top"] >= 100 and r["l"] <= 1 and r["r"] >= r["iw"] - 1, "③ 390 휴대폰 = 아래에서 올라온 한 장 (위 %d)" % r["top"])
+        elif w < 1100: ok("pad" in r["cls"] and r["w"] <= 680 and abs((r["l"] + r["r"]) / 2 - r["iw"] / 2) <= 2 and r["cols"] == 2, "③ 820 패드 = 가운데 한 장 · 묶음 2줄 %s" % {k: r[k] for k in ("w", "l", "r", "cols")})
+        else: ok("pc" in r["cls"] and r["w"] == 440 and r["r"] >= r["iw"] - 1 and r["top"] <= 1, "③ 1366 PC = 오른쪽 440 서랍 %s" % {k: r[k] for k in ("w", "l", "r", "top")})
+        ov = await E(OVC, "#adNowSh .nwPan"); ok(not ov, "③ %s 판 옆 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_C_%s_panel.png" % tg)
+        # 📖 펼치기 → 아이마다 줄 · 10칸 점
+        await E("()=>document.querySelector('#nwGs [data-g=s]').click()"); await pg.wait_for_timeout(400)
+        r = await E("()=>[...document.querySelectorAll('#nwGs .n3C.op .n3K')].map(k=>[k.querySelector('.nk').textContent, k.querySelectorAll('.dt i').length, k.querySelectorAll('.dt i.x').length])")
+        ok(len(r) == 2 and all(x[1] == 10 for x in r) and r[0][0].startswith("🆘") and r[0][2] == 3, "③ %s 📖 펼침 → 2줄 · 최근 10문제 점 (🆘 콩콩 먼저 · 틀림 3) %s" % (tg, r))
+        ov = await E(OVC, "#adNowSh .nwPan"); ok(not ov, "③ %s 📖 펼침 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_C_%s_study.png" % tg)
+        # 🏡 펼치기 → My Town 지금 (지도 · 곳마다 · 노랑 · 마을 대화)
+        await E("()=>document.querySelector('#nwGs [data-g=m]').click()")
+        for _ in range(15):
+            if await E("()=>document.querySelectorAll('#nwTw svg.mtMap g.kd').length"): break
+            await pg.wait_for_timeout(300)
+        r = await E("""()=>({kd:[...document.querySelectorAll('#nwTw g.kd')].map(g=>+g.dataset.n), rows:[...document.querySelectorAll('#nwTw .mtR')].map(e=>e.innerText.replace(/\\s+/g,' ')), y:[...document.querySelectorAll('#nwTw .mtY')].map(e=>e.innerText.replace(/\\s+/g,' ')),
+            v:[...document.querySelectorAll('#nwTw .mtV p')].map(e=>e.innerText.replace(/\\s+/g,' ')), open:document.querySelectorAll('#nwGs .n3C.op').length, svgH:Math.round((document.querySelector('#nwTw svg.mtMap')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height)})""")
+        ok(sum(r["kd"]) == 3 and len(r["kd"]) == 2 and len(r["rows"]) == 2 and "광장" in r["rows"][0] and "2명" in r["rows"][0], "④ %s 🏡 My Town 지금: 지도 점 3명(광장 둘은 한 점) · 곳 2줄 %s %s" % (tg, r["kd"], r["rows"]))
+        ok(len(r["y"]) == 1 and "쿠키" in r["y"][0] and "42분" in r["y"][0] and "말 보내기" in r["y"][0], "④ %s 노랑 = 「쿠키 — 오늘 공부 0 · My Town 42분 · 💬 말 보내기」 %s" % (tg, r["y"]))
+        ok(len(r["v"]) == 2 and "hi 마루" in r["v"][0] and r["svgH"] >= 200, "④ %s 💬 마을 대화 방금 (새것 먼저) · 지도 높이 %d %s" % (tg, r["svgH"], r["v"]))
+        ov = await E(OVC, "#adNowSh .nwPan"); ok(not ov, "④ %s My Town 넘침 0 %s" % (tg, ov))
+        await E("()=>{ const t=document.getElementById('nwTw'); if(t) t.scrollIntoView({block:'start'}); }"); await pg.wait_for_timeout(200)
+        await pg.screenshot(path=OUT + "adm753_C_%s_town.png" % tg)
+        if full:
+            # 🆘 줄 💡 말 → /hy/msg/r3 {e:'tip', g:0}
+            await E("()=>document.querySelector('#nwSos .go').click()"); await pg.wait_for_timeout(400)
+            m = await E("()=>FB.get('/hy/msg/r3').then(v=>Object.values(v||{}))")
+            ok(len(m) == 1 and m[0].get("e") == "tip" and m[0].get("g") != 5, "⑤ 💡 말 → /hy/msg/r3 한 줄 {e:'tip', g:0} %s" % m)
+            ok("✓ 보냄" in await E("()=>document.getElementById('nwSos').innerText"), "⑤ 🆘 줄 단추 「✓ 보냄」")
+        # ── 한 아이 지금 (🆘 줄을 누름) ──
+        await E("()=>document.querySelector('#nwSos .n3Sos .t').click()"); await pg.wait_for_timeout(800)
+        r = await E("""()=>{ const s=document.getElementById('adKidSh'); if(!s || s.hidden) return null; const q=x=>[...s.querySelectorAll(x)];
+            return {nm:(s.querySelector('.kshTop b')||{}).textContent, cl:(s.querySelector('.knCl')||{}).textContent, st:(s.querySelector('#nwKSt')||{}).textContent, cells:q('.knGrid i').length, o:q('.knGrid i.o').length, x:q('.knGrid i.x').length, now:q('.knGrid i.now').length,
+              sos:(s.querySelector('.knSos')||{}).innerText||'', give:q('.gvRow button').map(b=>b.dataset.g), wk:q('details.knWk').length, wkOpen:!!(s.querySelector('details.knWk')||{}).open, msg:q('.knMsg button').length, tg:!!s.querySelector('.knTg'), bar:q('.dyBar').length, pan:!document.getElementById('adNowSh').hidden}; }""")
+        ok(r is not None and r["nm"] == "콩콩" and not r["pan"], "⑥ %s 🆘 줄 → 콩콩 한 장 (판은 닫힘) %s" % (tg, r and r["nm"]))
+        if r is None: await ctx.close(); continue
+        ok(r["cells"] == 30 and r["o"] == 10 and r["x"] == 3 and r["now"] == 1, "⑥ %s 30칸 = 맞힘 10 · 틀림 3 · 지금 1 %s" % (tg, {k: r[k] for k in ("cells", "o", "x", "now")}))
+        ok("library" in r["sos"] and "도서관" in r["sos"] and "서점" in r["sos"], "⑥ %s 🆘 지금 문제 = library · 정답 도서관 · 고른 것 서점 %s" % (tg, r["sos"].replace("\n", " ")))
+        ok("지금 📖 Daily 30" in r["st"] and "🐬 3반" in r["cl"], "⑥ %s 이름 옆 반 · 지금 칩 %s %s" % (tg, r["cl"], r["st"]))
+        ok(r["give"] == ["hw", "rv", "gem", "coin"] and r["wk"] == 1 and not r["wkOpen"] and r["msg"] == 4 and r["tg"] and r["bar"] == 1, "⑥ %s 금색 주기 4개 · 💬 말 4개 + 💎 스위치 · ⏰ 오늘 막대 · 📅 이번 주(접힘) %s" % (tg, r))
+        ov = await E(OVC, "#adKidSh"); ok(not ov, "⑥ %s 아이 한 장 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_C_%s_kid.png" % tg)
+        if full:
+            # 💎 스위치 → 👏 → g:5 · 스위치는 다시 꺼짐
+            await E("()=>document.querySelector('#adKidSh .knTg').click()"); await pg.wait_for_timeout(300)
+            ok(await E("()=>document.querySelector('#adKidSh .knTg').classList.contains('on')"), "⑦ 💎+5 스위치 켜짐")
+            await E("()=>document.querySelector('#adKidSh .knMsg [data-e=clap]').click()"); await pg.wait_for_timeout(400)
+            m = await E("()=>FB.get('/hy/msg/r3').then(v=>Object.values(v||{}).filter(x=>x.e==='clap'))")
+            ok(len(m) == 1 and m[0].get("g") == 5, "⑦ 💎 켜고 👏 → /hy/msg/r3 {e:'clap', g:5} %s" % m)
+            r = await E("()=>[document.querySelector('#adKidSh .knTg').classList.contains('on'), (document.querySelector('#adKidSh .knTg small')||{}).textContent, (document.querySelector('#adKidSh .knSent')||{}).textContent||'']")
+            ok(not r[0] and "2번 남음" in r[1] and "💎+5" in r[2], "⑦ 보낸 뒤 스위치 꺼짐 · 오늘 2번 남음 · 「✓ 👏 💎+5 보냄」 %s" % r)
+            # 📅 이번 주 펼침 = 옛 kidV2 그대로
+            await E("()=>document.querySelector('#adKidSh details.knWk summary').click()"); await pg.wait_for_timeout(300)
+            ok(await E("()=>document.querySelector('#adKidSh details.knWk').open && document.querySelector('#adKidSh details.knWk').innerText.length>40"), "⑦ 📅 이번 주 펼치면 예전 아이 기록")
+        # ── 주기 작은 창 ──
+        await E("()=>document.querySelector('#adKidSh .gvRow [data-g=gem]').click()"); await pg.wait_for_timeout(400)
+        r = await E("""()=>{ const P=document.getElementById('adGv'); if(!P || P.hidden) return null; const p=P.querySelector('.gvPop').getBoundingClientRect();
+            return {t:P.innerText.replace(/\\s+/g,' '), amt:[...P.querySelectorAll('.amt button')].map(b=>b.textContent), on:(P.querySelector('.seg .on')||{}).dataset.g, go:!P.querySelector('.go').disabled, l:Math.round(p.left), r:Math.round(p.right), b:Math.round(p.bottom), w:Math.round(p.width), iw:innerWidth, ih:innerHeight}; }""")
+        ok(r and r["on"] == "gem" and r["amt"] == ["💎 +10", "💎 +30", "💎 +50"] and r["go"], "⑧ %s 💎 → 작은 창 (+10 · +30 · +50 · 보내기) %s" % (tg, r and r["amt"]))
+        if r: ok((r["b"] >= r["ih"] - 1 and r["l"] <= 1) if w < 700 else (r["w"] <= 440 and abs((r["l"] + r["r"]) / 2 - r["iw"] / 2) <= 2), "⑧ %s 작은 창 자리 (휴대폰 아래 · 넓으면 가운데) %s" % (tg, r))
+        ov = await E(OVC, "#adGv .gvPop"); ok(not ov, "⑧ %s 작은 창 넘침 0 %s" % (tg, ov))
+        await pg.screenshot(path=OUT + "adm753_C_%s_gem.png" % tg)
+        if full:
+            await E("()=>document.querySelector('#adGv .go').click()"); await pg.wait_for_timeout(500)
+            s = await E("()=>window._sub.slice()")
+            ok(len(s) == 1 and s[0]["kind"] == "보석" and s[0]["value"] == "+10" and s[0]["who"] == "콩콩", "⑧ 💎 +10 보내기 → actAdd 보석 +10 (콩콩) %s" % s)
+            ok("오늘 콩콩에게 보낸 보석 10" in await E("()=>document.getElementById('adGv').innerText"), "⑧ 이 기기 오늘 보낸 보석 10")
+            # 🪙 코인: 서버 v33 = 막힘 · v34 = 보냄
+            await E("()=>document.querySelector('#adGv .seg [data-g=coin]').click()"); await pg.wait_for_timeout(300)
+            r = await E("()=>[document.querySelector('#adGv .go').disabled, document.getElementById('adGv').innerText.replace(/\\s+/g,' ')]")
+            ok(r[0] and "v34" in r[1], "⑨ 🪙 코인: 서버 v33 → 보내기 꺼짐 + 「새 판(v34)」 한 줄 %s" % r[1][-80:])
+            await E("()=>{ Admin._srv().v=34; document.querySelector('#adGv .seg [data-g=coin]').click(); }"); await pg.wait_for_timeout(300)
+            await E("()=>document.querySelector('#adGv .amt [data-n=\"20\"]').click()"); await pg.wait_for_timeout(200)
+            ok(not await E("()=>document.querySelector('#adGv .go').disabled"), "⑨ 서버 v34 → 🪙 보내기 켜짐")
+            await pg.screenshot(path=OUT + "adm753_C_390_coin.png")
+            await E("()=>document.querySelector('#adGv .go').click()"); await pg.wait_for_timeout(500)
+            s = await E("()=>window._sub.slice(1)")
+            ok(len(s) == 1 and s[0]["kind"] == "코인" and s[0]["value"] == "+20" and s[0]["who"] == "콩콩" and s[0].get("tk") == "testkey", "⑨ 🪙 +20 → actAdd 코인 +20 (열쇠 포함) %s" % s)
+            await E("()=>{ const s=Online.submit; Online.submit=o=>o && o.kind==='코인' ? Promise.resolve({ok:false, err:'kind'}) : s(o); document.querySelector('#adGv .go').click(); }"); await pg.wait_for_timeout(500)
+            ok("v34" in await E("()=>document.getElementById('adMsg').textContent"), "⑨ 서버가 코인을 모르면(err kind) 「v34 로 바꾼 뒤」 알림")
+            # 🔁 복습 → /hy/hw/cur 단어 숙제(@words) 콩콩 한 명
+            await E("()=>document.querySelector('#adGv .seg [data-g=rv]').click()"); await pg.wait_for_timeout(300)
+            r = await E("()=>[...document.querySelectorAll('#adGv .wd span')].map(e=>e.textContent)")
+            ok(r and r[0] == "library" and len(r) <= 5, "⑩ 🔁 복습 단어 = 지금 막힌 단어 먼저 + 이번 주 틀린 단어 %s" % r)
+            await pg.screenshot(path=OUT + "adm753_C_390_rv.png")
+            await E("()=>document.querySelector('#adGv .go').click()"); await pg.wait_for_timeout(1500)
+            hw = await E("()=>FB.get('/hy/hw/cur').then(v=>Object.values(v||{}))")
+            wd = [x for x in hw if x.get("kind") == "words"]
+            ok(len(wd) == 1 and wd[0].get("set") == "@words" and wd[0].get("kid") == "r3" and "library" in wd[0].get("ws", []) and wd[0].get("goal") == 2 and wd[0].get("team") == "all"
+               and any(x.get("id") == "hw1" for x in hw), "⑩ 🔁 복습 내기 → /hy/hw/cur 단어 숙제 {set:'@words', kid:r3, goal:2} · 옛 숙제 그대로 %s" % wd)
+            ok(await E("()=>{ const P=document.getElementById('adGv'); return !P || P.hidden; }"), "⑩ 낸 뒤 작은 창 닫힘")
+            # 📝 숙제 → 숙제 탭 · 문법 숙제 칸이 콩콩
+            await E("()=>document.querySelector('#adKidSh .gvRow [data-g=hw]').click()"); await pg.wait_for_timeout(300)
+            await E("()=>document.querySelector('#adGv .go').click()"); await pg.wait_for_timeout(1700)
+            r = await E("()=>({tab:(document.querySelector('#adNav button.on, #adTabs button.on')||{}).dataset, kid:(document.getElementById('adGwKid')||{}).value, team:(document.getElementById('adHwTeam')||{}).value})")
+            ok(r["kid"] == "r3" and r["team"] == "t1", "⑪ 📝 숙제 → 숙제 탭 · 문법 숙제 아이 = 콩콩 · Stage 숙제 반 = 3반 %s" % r)
+            await pg.screenshot(path=OUT + "adm753_C_390_hw.png")
+        else:
+            await E("()=>document.querySelector('#adGv .seg [data-g=coin]').click()"); await pg.wait_for_timeout(300)
+            await pg.screenshot(path=OUT + "adm753_C_%s_coin.png" % tg)
+            ok(await E("()=>document.querySelector('#adGv .go').disabled"), "⑨ %s 서버 v33 → 🪙 보내기 꺼짐" % tg)
+            # 아이 한 장 닫기 → 지금 접속 판으로 돌아감
+            await E("()=>document.querySelector('#adGv .x').click()"); await pg.wait_for_timeout(200)
+            await E("()=>document.querySelector('#adKidSh .kshTop [data-ad=tmPick]').click()"); await pg.wait_for_timeout(500)
+            ok(await E("()=>document.getElementById('adKidSh').hidden && !document.getElementById('adNowSh').hidden"), "⑥ %s 판에서 연 아이 한 장을 닫으면 판으로 돌아감" % tg)
+            # 다른 탭에서도 띠 · ⚙️ 설정 탭에서 판 열기
+            await E("()=>{ document.getElementById('adNowSh').hidden=true; Admin._tab('set'); }"); await pg.wait_for_timeout(500)
+            ok("지금 6명" in await E(BAND), "② %s ⚙️ 설정 탭에도 같은 띠" % tg)
+        # 지금 상태가 바뀜 → 15초 안에 띠가 바뀜 (FB 듣기)
+        await E("()=>FB.set('/hy/now/r9', null)"); await pg.wait_for_timeout(900)
+        bt = await E(BAND)
+        ok("지금 5명" in bt and "🏃" not in bt, "② %s 아이 하나가 나가면 띠가 바로 「지금 5명」 %s" % (tg, bt))
+        ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "② %s 관리 시트 옆 넘침 0 %s" % (tg, ov))
+        # 닫으면 /hy/now 듣기 끝
+        await E("()=>Admin.close()"); await pg.wait_for_timeout(200)
+        st = await E("()=>FB.stat().paths")
+        ok(not any(p.endswith("/hy/now") for p in st), "② %s 관리 닫으면 /hy/now 듣기 끝 %s" % (tg, [p for p in st if 'now' in p]))
+        await ctx.close()
+
+    # ── FB 듣기 prio: 실시간 4개가 hy/… 로 차 있어도 /hy/now 는 실시간 ──
+    from fakefb import fake
+    ctx = await br.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    q = await ctx.new_page(); q.on("pageerror", lambda e: errs.append("es " + str(e)[:300]))
+    await q.add_init_script("window.EventSource=class{ constructor(u){ this.u=u; this.readyState=1; } addEventListener(){} close(){ this.readyState=2; } };")
+    await q.route("**/*", fake); await q.goto(ORIGIN + "index.html"); await q.wait_for_timeout(1500)
+    r = await q.evaluate("""async()=>{ const m=await FB.ready(); if(m!=="fb") return ['mode', m]; const w=t=>new Promise(r=>setTimeout(r,t)); FB.stat().paths.forEach(()=>{});
+        const H=['/hy/dmg/a','/hy/dmg/b','/hy/dmg/c','/hy/dmg/d'].map(p=>FB.listen(p, ()=>{})); await w(150); const s0=FB.stat();
+        const N=FB.listen('/hy/now', ()=>{}, {prio:1}); await w(150); const s1=FB.stat();
+        const X=FB.listen('/hy/dmg/e', ()=>{}); await w(150); const s2=FB.stat();
+        const R=FB.listen('/battle/1234', ()=>{}); await w(150); const s3=FB.stat();
+        R.close(); X.close(); N.close(); H.forEach(h=>h.close()); await w(150);
+        return {es0:s0.es, es1:s1.es, now1:s1.paths.indexOf('/hy/now')>=0, low1:s1.paths.filter(p=>p.indexOf('~/hy/dmg')===0).length, now2:s2.paths.indexOf('/hy/now')>=0, e2:s2.paths.indexOf('~/hy/dmg/e')>=0, now3:s3.paths.indexOf('/hy/now')>=0, bt3:s3.paths.indexOf('/battle/1234')>=0, es3:s3.es}; }""")
+    ok(isinstance(r, dict) and r["es1"] == 4 and r["now1"] and r["low1"] == 1 and r["now2"] and r["e2"] and r["now3"] and r["bt3"] and r["es3"] == 4,
+       "⑫ FB.listen prio: hy/… 실시간 4개 → /hy/now 는 실시간(나중 hy/… 하나를 읽기로) · 새 hy/… 는 읽기 · 방 듣기가 와도 /hy/now 는 그대로 %s" % r)
+    await ctx.close()
+
+    # ── 아이 쪽: Town.coin (하루 200) · 선생님 조치 「코인」 · My Town 받은 편지함 ──
+    ctx = await br.new_context(viewport={"width": 390, "height": 844}, service_workers="block", locale="ko-KR", timezone_id="Asia/Seoul")
+    await ctx.add_init_script("window.HY_FB_LOCAL=true;")
+    pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append("kid " + str(e)[:300])); await pg.clock.set_fixed_time(NOW); await boot(pg); E = pg.evaluate
+    r = await E("""()=>{ const a=Town.coin(150), b=Town.coin(100), c=Town.coin(5); let o=null; try{ o=JSON.parse(localStorage.getItem(Town.k(Town.IN))); }catch(e){} return [a, b, c, o && o.coin]; }""")
+    ok(r == [150, 50, 0, 200], "⑬ Town.coin 하루 200 까지 (150 · 50 · 0) · 받은 편지함 coin 200 %s" % r)
+    r = await E("""()=>{ localStorage.removeItem(Town.k(Town.CIN)); localStorage.removeItem(Town.k(Town.IN)); Online.submit=()=>Promise.resolve({ok:true});
+        const n=Acts.apply([{id:'x1', kind:'코인', value:'+30', memo:''}], '콩콩'); let o=null; try{ o=JSON.parse(localStorage.getItem(Town.k(Town.IN))); }catch(e){}
+        const t=(document.getElementById('actNote')||{}).innerText||''; const n2=Acts.apply([{id:'x1', kind:'코인', value:'+30'}], '콩콩'); return [n, o && o.coin, t.replace(/\\s+/g,' '), n2]; }""")
+    ok(r[0] == 1 and r[1] == 30 and "코인 +30" in r[2] and r[3] == 0, "⑬ 선생님 조치 「코인 +30」 → 받은 편지함 30 · 「📮 🪙 코인 +30」 · 같은 조치 두 번 안 받음 %s" % r)
+    await ctx.close()
+    import subprocess
+    p = subprocess.run(["node", os.path.join(HERE, "adm753_teco.js"), os.path.join(ROOT, "proto", "town-eco.js")], capture_output=True, text=True, timeout=60)
+    try: j = json.loads(p.stdout.strip().splitlines()[-1])
+    except Exception: j = None
+    ok(j and j["stubs"] == 0 and j["a"]["c1"] == 30 and len(j["a"]["toasts"]) == 1 and j["a"]["left"] is True and j["b"]["add"] == 200 and len(j["b"]["toasts"]) == 2 and "미끼" in j["b"]["toasts"][0] and "🪙" in j["b"]["toasts"][1] and j["c"]["add"] == 0,
+       "⑬ My Town 이 열 때 받은 편지함 🪙 → 코인 + 「선생님이 🪙 n 보냈어요」 (미끼 다음 · 두 번 안 받음) %s %s" % (j, p.stderr[-200:]))
+    e = real_errs(errs); ok(not e, "part_C 페이지 오류 없음 %s" % e[:3])
+
 
 PARTS = [part_A]
+PARTS.append(part_C)   # P1-C
 
 
 async def main():

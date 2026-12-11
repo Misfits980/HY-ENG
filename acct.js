@@ -949,6 +949,9 @@ document.addEventListener("click", e=>{ const b=e.target.closest && e.target.clo
 try{ window.HYPAD={Idle, UI, Acct, padOf}; }catch(e){}
 window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acct.enabled().then(v=>{ AdmA.onState=v; AdmA.paint(); }); } return AdmA.card(tk); }, roman };
 
+/* (v753 P1-C) 🟢 관리 머리 줄 띠 「🔐 승인 n」 — 새 기기 승인을 기다리는 수 · 아직 안 불러왔으면 한 번 불러옴(tk) 그동안은 null */
+try{ window.AcctAdm.pendN=tk=>{ try{ if(AdmA.L===null){ if(tk && !AdmA.busy && !AdmA._pn){ AdmA._pn=1; AdmA.tk=AdmA.tk||tk; AdmA.load(); } return null; } let n=0; AdmA.L.forEach(a=>{ if(a && a.st!=="closed") n+=(a.pend||[]).length; }); return n; }catch(e){ return null; } }; }catch(e){}
+
 /* ───────────── 켜기 ───────────── */
 function start(){ try{ const why=sessionStorage.getItem("hyeng_acct_why"); if(why){ sessionStorage.removeItem("hyeng_acct_why"); const a=Acct.get();
       const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", part:"⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];

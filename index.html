@@ -653,7 +653,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v752";
-const HY_MODH = {"css/admin.css":"6c9e3eaf4fd9da08","css/class.css":"38316ad6a53e9451","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"1d4ed0fef7ffeb6d","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"9f8af1de449fa948","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"acafd4428a75b769","css/class.css":"38316ad6a53e9451","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"037682cae7416eac","js/class.js":"3fda9b45ee31ca69","js/gramui.js":"9f8af1de449fa948","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -10641,6 +10641,13 @@ const Town = {
       try{ o=JSON.parse(localStorage.getItem(K)); }catch(e){} if(!o || typeof o!=="object" || Array.isArray(o)) o={};
       const had=Math.max(0, Math.floor(Number(o.bait)||0)); o.bait=Math.max(had, Math.min(this.BAIT_MAX, had+n)); localStorage.setItem(K, JSON.stringify(o)); return o.bait-had; }catch(e){ return 0; } },
   inbox(){ try{ const o=JSON.parse(localStorage.getItem(this.k(this.IN))); return Math.max(0, Math.floor(Number(o && o.bait)||0)); }catch(e){ return 0; } },
+  /* (v753 P1-C) 🪙 선생님이 보낸 코인(원격 조치 「코인」) — 편지함 {coin} 에 더하고 My Town 이 열 때 TECO.addCoin · 이 기기에서 하루 200 까지(넘는 것은 버림) · 넣은 수 */
+  CIN:"hyeng_town_cday", COIN_DAY:200,
+  coin(n){ try{ n=Math.floor(Number(n)||0); if(n<=0) return 0; let day=""; try{ day=HyDay.key(); }catch(e){ day=new Date().toISOString().slice(0,10); }
+      const CK=this.k(this.CIN); let c=null; try{ c=JSON.parse(localStorage.getItem(CK)); }catch(e){} if(!c || typeof c!=="object" || c.d!==day) c={d:day, n:0};
+      const got=Math.max(0, Math.min(n, this.COIN_DAY-(c.n|0))); if(!got) return 0;
+      const K=this.k(this.IN); let o=null; try{ o=JSON.parse(localStorage.getItem(K)); }catch(e){} if(!o || typeof o!=="object" || Array.isArray(o)) o={};
+      o.coin=Math.max(0, Math.floor(Number(o.coin)||0))+got; localStorage.setItem(K, JSON.stringify(o)); c.n=(c.n|0)+got; localStorage.setItem(CK, JSON.stringify(c)); return got; }catch(e){ return 0; } },
   sum(){ try{ const o=JSON.parse(localStorage.getItem(this.k(this.SUM))); return (o && typeof o==="object" && !Array.isArray(o)) ? o : null; }catch(e){ return null; } },
   /* 시트 줄에 붙이는 칸 — 마을 요약이 없으면 빈 칸(옛 기기·My Town 을 안 연 아이) */
   fields(){ const s=this.sum(); if(!s) return {}; const n=v=>{ v=Math.round(Number(v)); return isFinite(v) && v>0 ? Math.min(v, 1e7) : 0; };
@@ -11366,11 +11373,11 @@ const FB = (function(){
   const MAXES=4, nES=()=>L.filter(x=>x.es && x.es.readyState!==2).length;
   function pollStart(h){ if(h.pt) return; h.poll=true; const go=()=>{ if(L.indexOf(h)<0){ clearInterval(h.pt); h.pt=null; return; } if(h.pb) return; h.pb=1;
       get(h.path).then(v=>{ h.pb=0; if(L.indexOf(h)<0) return; h.at=Date.now(); h.ev=Date.now(); h.up=true; const js=JSON.stringify(v===undefined?null:v); if(js!==h.js){ h.js=js; h.tree=cp(v); h.dirty=1; emit(); } }, ()=>{ h.pb=0; h.up=false; }); };
-    h.pt=setInterval(go, h.lo ? 6000 : 2500); go(); }
+    h.pt=setInterval(go, (h.lo || h.pr) ? 6000 : 2500); go(); }
   function pollStop(h){ if(h.pt){ clearInterval(h.pt); h.pt=null; } h.poll=false; h.js=null; }
   function promote(){ if(mode!=="fb") return; const w=L.filter(x=>x.poll).sort((a,b)=>(a.lo?1:0)-(b.lo?1:0)); for(const h of w){ if(nES()>=MAXES) break; pollStop(h); open1(h); } }
   function open1(h){ const path=h.path; h.at=Date.now();
-    if(!h.es && nES()>=MAXES){ if(!h.lo){ const v=L.find(x=>x!==h && x.lo && x.es && x.es.readyState!==2); if(v){ try{ v.es.close(); }catch(e){} v.es=null; v.up=false; pollStart(v); } } if(nES()>=MAXES){ pollStart(h); return; } }
+    if(!h.es && nES()>=MAXES){ if(!h.lo){ const v=L.slice().reverse().find(x=>x!==h && x.lo && x.es && x.es.readyState!==2); if(v){ try{ v.es.close(); }catch(e){} v.es=null; v.up=false; pollStart(v); } } if(nES()>=MAXES){ pollStart(h); return; } }
     pollStop(h); try{ h.es=new EventSource(U(path)); h.es.addEventListener("auth_revoked", ()=>{ try{ h.es.close(); }catch(e){} h.up=false; h.at=0; FBAuth.token(); });
           const on=(e,mg)=>{ h.at=Date.now(); try{ const d=JSON.parse(e.data); if(!d) return; applyTo(h, parts(path).concat(parts(d.path)).join("/"), d.data, mg); h.up=true; h.ev=Date.now(); emit(); }catch(er){} };
           h.es.addEventListener("put", e=>on(e,false)); h.es.addEventListener("patch", e=>on(e,true)); h.es.addEventListener("keep-alive", ()=>{ h.at=Date.now(); });
@@ -11378,7 +11385,8 @@ const FB = (function(){
   function watch(){ if(mode!=="fb") return; const now=Date.now(); L.forEach(h=>{ if(h.poll) return; const dead = !h.es || h.es.readyState===2 || now-(h.at||0)>45000;
       if(dead){ try{ h.es && h.es.close(); }catch(e){} h.es=null; h.up=false; open1(h); } }); promote(); }
   try{ setInterval(watch, 10000); }catch(e){}
-  function listen(path, cb){ const h={path, cb, tree:null, dirty:0, es:null, up:false, lo:/^\/?hy\//.test(path)};
+  /* (v753 P1-C) o.prio = 실시간 연결을 지킴(🟢 지금 접속 /hy/now) — 자리가 없으면 다른 hy/… 듣기(나중에 단 것부터 · 지난주 데미지)를 6초 읽기로 내림 · 자기가 읽기로 밀려도 6초 */
+  function listen(path, cb, o){ const pr=!!(o && o.prio), h={path, cb, tree:null, dirty:0, es:null, up:false, lo:/^\/?hy\//.test(path) && !pr, pr};
     L.push(h);
     ready().then(m=>{ if(L.indexOf(h)<0) return;
       if(m==="fb") open1(h);
@@ -12576,6 +12584,19 @@ const HyDay = {
         +x.sp.map(s=>'<b class="whS'+(s.old?' old':'')+'" style="left:'+pct(s.a)+';width:max(5px,'+((cl(s.b)-cl(s.a))/span*100).toFixed(2)+'%);background:'+K[s.k][2]+'" title="'+K[s.k][1]+' '+this.hm(s.a)+'~'+this.hm(s.b)+(s.old?' (켜 둔 시간)':'')+'"></b>').join('')+'</div>'
         +'<div class="whTx">'+x.sp.map(s=>'<span'+(s.old?' class="old"':'')+'>'+K[s.k][0]+' '+this.hm(s.a)+(s.b-s.a>=60000?'~'+this.hm(s.b):'')+(s.old?' ⚠️':'')+'</span>').join('')+'<small>'+(Object.keys(sum).map(k=>K[k][0]+' '+sum[k]+'분').join(' · ')||'⚠️ 켜 둔 시간만')+'</small></div></div>'; }).join('');
     return h+'</div></section>'; },
+  /* (v753 P1-C) ⏰ 한 아이 오늘 막대 — 관리 「한 아이 지금」 (시안 P1-1c) · x = merge 한 줄(tl) · o.live = 지금 하는 것(s·r·m·c) → 끝에 줄무늬 · 켜 둔 시간(old)은 분에 안 셈 */
+  bar(x, o){ o=o||{}; const K=this.KD, now=o.now||Date.now(), sp=x ? this.spans(x).filter(s=>!s.old) : [], lv=K[o.live] ? o.live : "";
+    if(lv){ const le=sp.filter(s=>s.k===lv).reduce((m,s)=>Math.max(m, s.b), 0); sp.push({k:lv, a:(le && now-le<20*60000) ? le : now-2*60000, b:now, go:1}); }
+    if(!sp.length) return "";
+    const lo=Math.min(...sp.map(s=>s.a)), hi=Math.max(...sp.map(s=>s.b)), d0=new Date(lo); d0.setMinutes(0,0,0);
+    const A=d0.getTime(), B=Math.max(A+3600e3, Math.ceil(hi/3600e3)*3600e3), span=B-A, hrs=Math.round(span/3600e3), st=hrs<=3 ? 1800e3 : hrs<=6 ? 3600e3 : 7200e3, tk=[];
+    for(let t=A; t<=B; t+=st) tk.push(t);
+    const pc=t=>((Math.max(A, Math.min(B, t))-A)/span*100), sum={};
+    sp.forEach(s=>{ if(!s.go) sum[s.k]=(sum[s.k]|0)+Math.max(1, Math.round((s.b-s.a)/60000)); });
+    const lab=t=>{ const d=new Date(t); return d.getMinutes() ? d.getHours()+":"+String(d.getMinutes()).padStart(2,"0") : d.getHours()+"시"; };
+    return '<div class="dyBar"><div class="dyBarT">'+sp.map(s=>{ const w=Math.max(1.5, pc(s.b)-pc(s.a)); return '<u class="'+(s.go?'go':'')+'" style="left:'+pc(s.a).toFixed(2)+'%;width:'+w.toFixed(2)+'%;background-color:'+K[s.k][2]+'" title="'+K[s.k][1]+' '+this.hm(s.a)+(s.go?'~ 지금':'~'+this.hm(s.b))+'">'+(w>=9?K[s.k][0]:'')+'</u>'; }).join('')+'</div>'
+      +'<div class="dyBarAx">'+tk.map(t=>'<span style="left:'+pc(t).toFixed(2)+'%">'+lab(t)+'</span>').join('')+'</div>'
+      +'<div class="dyBarS">'+(Object.keys(sum).map(k=>'<b>'+K[k][0]+' '+sum[k]+'분</b>').join(' ')||'')+(lv ? '<small>줄무늬 = 지금 하는 중</small>' : '')+'</div></div>'; },
   card(){ const E=x=>Raid.esc(x), today=this.key(), yday=this.key(Date.now()-864e5), day=this.day||today, D=this.D[day];
     const head='<div class="dyTabs"><button class="mini'+(day===today?' on':'')+'" data-ad="dayPick" data-d="'+today+'">오늘</button><button class="mini'+(day===yday?' on':'')+'" data-ad="dayPick" data-d="'+yday+'">어제</button><button class="mini" data-ad="dayPick" data-d="'+day+'">🔄</button></div>';
     if(!D) return '<div class="full">'+'<section class="adCard"><h3>📅 오늘 한 아이<small>달리기 · 공부 · 보스 — 판이 끝날 때마다 바로</small></h3>'+head+'<p class="adSmall">불러오는 중…</p></section></div>';
@@ -14165,6 +14186,7 @@ const Acts = {
         else if(a.kind==="캐릭터"){ if(CHARACTERS.some(c=>c.id===v)){ Unlock.give(v); res="해금 "+v; msg="🔓 "+this.name(v)+" 열림"; } }
         else if(a.kind==="이름"){ const r=NameCard.change(v, "선생님"); if(!r){ try{ localStorage.setItem("hyeng_rebind", String(v).slice(0,20)); }catch(e){} res="이름 "+v; msg="✏️ 이름이 '"+NameCard.cur()+"'(으)로 바뀌었어요"; } else res=r; }
         else if(a.kind==="이름권"){ const k=Math.max(1, parseInt(v,10)||1); NameCard.give(k); res="이름권 +"+k; msg="🎫 이름 무료 변경권 +"+k+"장"; }
+        else if(a.kind==="코인"){ const n=parseInt(v.replace(/[^\d]/g,""),10)||0; if(n>0){ const got=Town.coin(n); res=got ? "코인 +"+got+(got<n ? " (하루 "+Town.COIN_DAY+" 넘은 "+(n-got)+" 버림)" : "") : "코인 하루 "+Town.COIN_DAY+" 넘음"; if(got) msg="🪙 코인 +"+got+" — My Town 을 열면 들어가요"; } }   /* (v753 P1-C) 서버 v34 */
       }catch(e){ res="오류"; }
       this.mark(a.id);
       Online.submit({type:"ack", id:a.id, nick:nick||"PLAYER", res, tg:(()=>{ try{ return Tag.pad() ? "" : (Tag.get()||""); }catch(e){ return ""; } })()});   /* (v744 · C5) 태그도 — 서버 v29 는 같은 아이(태그)의 다른 기기에 같은 조치를 다시 안 줌 */
@@ -14835,7 +14857,7 @@ if("serviceWorker" in navigator){
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=12ccfbf3"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct.js?h=47c213c4"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=d0f2df23"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 </body>
 </html>
