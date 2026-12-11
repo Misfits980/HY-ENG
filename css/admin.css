@@ -231,6 +231,57 @@
 #adBody .a2RcH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #adBody .a2RwT{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 #adBody .a2RwR{display:grid;grid-template-columns:minmax(52px,1.3fr) repeat(5,minmax(22px,.55fr)) minmax(40px,.8fr) minmax(46px,.8fr);align-items:center;gap:2px;min-height:40px;padding:0 8px;border-radius:12px;background:rgba(255,255,255,.05);cursor:pointer;font-size:14px}
+/* (v753 P1-D) 📊 기록 · 이번 주 — 📈 반 4주 흐름 · 출석 표(지금 Stage · ▲▼) · [‹ 지난주 | 이번 주 ›] · 📕 단어 단추 (시안 P1-2 · 3차) */
+#adBody .a2Rc4{grid-column:1/-1}
+#adBody .a2RcW .a2RcH,#adBody .a2RcM .a2RcH{align-items:center;gap:6px 8px}
+#adBody .a2RcH .wkT{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;flex:1 1 auto;min-width:0}
+#adBody .a2RcH .wkT small{font:700 12.5px var(--font);color:#a99fd6;white-space:nowrap}
+#adBody .wkSw{flex:0 0 auto;display:inline-flex;gap:3px;padding:3px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+#adBody .wkSw button{min-height:40px;padding:0 12px;border-radius:11px;border:0;background:transparent;color:#cfc6f5;font:800 13.5px var(--font);white-space:nowrap;cursor:pointer}
+#adBody .wkSw button.on{background:linear-gradient(180deg,#ffd36a,#f0a530);color:#3a1600}
+#adBody .wkSw button[aria-disabled="true"]{cursor:default}
+#adBody .wkSw i{font-style:normal;display:inline-block}
+#adBody .wkSw .nx.off,#adBody .wkSw .end .pv{opacity:.25}
+#adBody .a2RcW.last,#adBody .a2RcM.last{border-color:rgba(255,209,102,.35)}
+#adBody .wkPast{display:inline-block;margin-right:2px;padding:1px 7px;border-radius:99px;background:rgba(255,209,102,.14);color:#ffd166;font:800 11.5px var(--font);vertical-align:1px}
+#adBody .a2RwR{min-height:46px}
+#adBody .a2RwR.hd{min-height:30px}
+#adBody .a2RwR .st{min-width:0;overflow:hidden;line-height:1.15}
+#adBody .a2RwR .st .stg{display:flex;flex-direction:column;align-items:center;line-height:1.12;min-width:0}
+#adBody .a2RwR span.st .stg small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a99fd6;font:800 11px var(--font);line-height:1.15}
+#adBody .a2RwR .st .stg b{font:900 13.5px var(--font);color:#efe9ff;overflow:visible}
+#adBody .a2RwR .ac{display:flex;flex-direction:column;align-items:center;line-height:1.12}
+#adBody .a2RwR .ac u{text-decoration:none;font:900 11.5px var(--font)} #adBody .a2RwR .ac u.up{color:#5be3a0} #adBody .a2RwR .ac u.dn{color:#ff8fa0}
+#adBody .a2RwR.pd .dd{grid-column:2/7;text-align:left;padding-left:6px;color:#cfc6f5}
+#adBody .a2RcW.last .a2RwR .ac,#adBody .a2RcW.last .a2RwR .st{color:#e8e1ff}
+#adBody .w4{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:stretch;margin-top:10px}
+#adBody .w4Ch{position:relative;display:flex;padding:0}
+#adBody .w4C{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 3px}
+#adBody .w4Bx{position:relative;width:100%;height:96px;margin-top:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-bottom:1px solid rgba(255,255,255,.14)}
+#adBody .w4Br{width:min(58px,62%);border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,rgba(143,227,255,.75),rgba(143,227,255,.35));display:flex;align-items:flex-start;justify-content:center}
+#adBody .w4Bx b{font:900 13px var(--font);color:#10233a;margin-top:5px}
+#adBody .w4Bx b.out{color:#cfc6f5;margin:0 0 3px}
+#adBody .w4C.now .w4Br{background:repeating-linear-gradient(135deg,rgba(255,209,102,.8) 0 8px,rgba(255,209,102,.55) 8px 16px)}
+#adBody .w4C.now .w4Br b{color:#3a1600}
+#adBody .w4C small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:800 12.5px var(--font);color:#cfc6f5;white-space:nowrap}
+#adBody .w4C em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:700 12px var(--font);font-style:normal;color:#8d82b8;white-space:nowrap}
+#adBody .w4C.now small{color:#ffd166}
+#adBody .w4Ln{position:absolute;left:0;top:0;width:100%;height:54px;pointer-events:none;overflow:visible}
+#adBody .w4Dt{position:absolute;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#adBody .w4Dt i{width:11px;height:11px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25)}
+#adBody .w4Dt span{position:absolute;bottom:13px;font:900 12.5px var(--font);color:#ffe9a8;white-space:nowrap;text-shadow:0 1px 2px #1a1235,0 0 4px #1a1235}
+#adBody .w4Sum{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:150px;padding:10px 12px;border-radius:14px;background:rgba(91,227,160,.08);border:1px solid rgba(91,227,160,.3)}
+#adBody .w4Sum>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+#adBody .w4Sum b{font:900 22px var(--font);color:#8ff0bd;line-height:1.1} #adBody .w4Sum small{font:700 12.5px/1.35 var(--font);color:#b9b0e0}
+#adBody .w4Sum b.dn{color:#ff9fb0} #adBody .w4Sum b.eq{color:#e8e1ff;font-size:18px} #adBody .w4Sum .dy b{color:#ff9fb0}
+#adBody .w4Lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font:700 12.5px var(--font);color:#a99fd6}
+#adBody .w4Lg i{display:inline-block;width:12px;height:10px;border-radius:3px;background:rgba(143,227,255,.6);margin-right:5px;vertical-align:-1px}
+#adBody .w4Lg i.l{width:14px;height:3px;border-radius:2px;background:#ffd166;vertical-align:3px}
+@media (max-width:640px){ #adBody .w4{grid-template-columns:1fr} #adBody .w4Sum{flex-direction:row;align-items:center;justify-content:space-between;min-width:0} #adBody .w4Sum>div{flex-direction:column;align-items:flex-start;gap:0} #adBody .w4Sum>div.dy{align-items:flex-end} }
+#adBody .a2WdB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+#adBody .a2WdB button{min-height:50px;padding:0 8px;border-radius:16px;font:900 15px var(--font);cursor:pointer;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#efe9ff}
+#adBody .a2WdB button.y{background:linear-gradient(180deg,#ffe08a,#ffc53d);border-color:#ffd166;color:#2a1650;box-shadow:0 3px 0 #b07a12}
+#adBody .a2WdS{display:flex;justify-content:flex-end;margin-top:8px}
 #adBody .a2RwR.avg{background:rgba(120,100,255,.2);cursor:default}
 #adBody .a2RwR.avg .dd{grid-column:2/7;text-align:left;padding-left:6px}
 #adBody .a2RcML{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}

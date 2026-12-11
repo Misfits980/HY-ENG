@@ -1016,6 +1016,7 @@ var Admin = (function(){
         if(HyHW._R[c.id]){ const r=HyHW.rows(c).find(r=>nkey(r.n)===nkey(n)); o={c, done:r?(r.done|0):0, tot:r?(r.tot|0):((c.gids?c.gids.length:(c.to-c.from+1))|0)}; }
         if(!hw || (o.done!=null && (hw.done==null || (o.tot-o.done)>(hw.tot-hw.done)))) hw=o; });
       const miss=W ? String(W[10]||"").split(/[,·]+/).map(s=>s.trim()).filter(Boolean) : [];
+      const rq=rkKid(n, k);   /* (v753 P1-D) rk 줄(4주 · 지난주) · 지금 Stage · 지난주 정답률 */
       const R=[];   /* 챙길 까닭 (k = 갈래 · a = 바로 할 일) */
       if(!did){ let last=-1; if(wk) for(let i=wd-1;i>=0;i--){ if(came(wk[i])){ last=i; break; } }
         if(wd>=2 && (wk ? last<0 : days===0) && !(days>0)) R.push({k:"abs", t:"이번 주 아직 안 들어옴", a:"pm"});
@@ -1023,7 +1024,7 @@ var Admin = (function(){
       if(!R.length && !did && days!=null && days>0 && wd>=2 && days<=Math.min(wd, 5)-2) R.push({k:"few", t:"이번 주 "+days+"일만 들어옴", a:"pm"});
       if(hwLeft({hw})){ const left=(hw.c.due||0)-now; if(left<36*36e5) R.push({k:"hw", t:"숙제 "+hw.done+"/"+hw.tot+" · "+(left<0 ? "마감 지남" : HyBoss.dayOf(hw.c.due)===dk ? "오늘 마감" : "내일 마감"), a:"hw"}); }
       if(acc!=null && acc<75 && n30>=3) R.push({k:"acc", t:"정답률 "+Math.round(acc)+"%", a:"kid"});
-      return {k, n, t:x.t, tn:T[x.t] ? ((T[x.t].e||"")+" "+T[x.t].n).trim() : "반 없음", W, C, td, did, la, days, acc, n30, wk, hw, miss, R, fine:!!V.ok[k], dn:V.dn[k]||null}; }); }
+      return {k, n, t:x.t, tn:T[x.t] ? ((T[x.t].e||"")+" "+T[x.t].n).trim() : "반 없음", W, C, td, did, la, days, acc, n30, wk, hw, miss, R, fine:!!V.ok[k], dn:V.dn[k]||null, rw:rq.rw, st:rq.st, aL:rq.aL}; }); }
   const careLeft=M=>(M||kModel()).filter(m=>m.R.length && !m.fine && !m.dn).length;
   /* (v736) 📊 기록 v2 — 사용자: 「기록 카테고리가 안 변해 있어 · 스크롤이 옆에 생기고」 (시안 v2 ④)
      보기 넷(오늘 · 이번 주 · 단어·문법 · 시트 표) · 반 칩 · 이번 주 출석·공부 표(휴대폰 폭에 맞음 — 옆으로 안 밀림) · 반 평균 줄 · 반이 많이 틀린 단어 → 📌 숙제로
@@ -1031,20 +1032,95 @@ var Admin = (function(){
   const RV=[["today","오늘"],["week","이번 주"],["word","단어·문법"],["chat","💬 채팅"],["sheet","시트 표"]];
   const recV=()=>{ const v=v2Pref("rv"); return RV.some(x=>x[0]===v) ? v : "week"; };
   const recC=()=>{ const v=v2Pref("rc"), T=HyBoss.teams(); return v==="all" || T[v] ? v : (Object.keys(T)[0]||"all"); };
+  /* (v753 P1-D) 📊 기록 · 이번 주 보기 — 시안 P1-2 (2차 + 3차 「지난주도 보기」)
+     📈 반 4주 흐름(막대 = 들어온 날 평균 · 선 = 정답률 · 작은 글 = 반 전체 끝낸 판 수 · 지난주보다 ▲▼) · 출석 표(지금 Stage · 정답률 옆 지난주보다 ▲▼)
+     · 출석 표 · 많이 틀린 단어 카드 머리 [‹ 지난주 | 이번 주 ›] — ‹ 를 누를 때마다 한 주씩 (4주 흐름과 같은 범위 · 3주 전까지) · 카드마다 따로 · 지난주를 보면 노란 꼬리표·테
+     자료 = 시트 「주간 체크 · 주간 리포트」(이번 주 표 — 예전 그대로) + report.rk.wk (Code.gs rstat_ · 서버 v34: 4주 · 요일 · 그때 Stage · 그 주 틀린 단어)
+     서버가 v33 이면(rk.wk 없음) rk.per[1](지난주)만: 4주 흐름 = 지난주 · 이번 주 2묶음 · ‹ 는 지난주에서 멈춤 · 지난주 틀린 단어 칸은 안 보임 · 「서버를 v34」 글은 띄우지 않음
+     아이 ↔ rk 줄 = 명단 이름(nkey) ↔ 줄의 n(명단 탭 이름) · g(게임 이름) · 주는 월요일 시작 */
+  let wkA=0, wkW=0, rkIx=null;   /* 보는 주: 0 = 이번 주 · 1 = 지난주 … (출석 표 wkA · 많이 틀린 단어 wkW) */
+  function rkD(){ const K=rep && rep.d && rep.d.rk; return K && typeof K==="object" && !K.err ? K : null; }
+  function wkHas(){ const K=rkD(); return !!(K && K.wk && Array.isArray(K.wk.rows) && Array.isArray(K.wk.ws) && K.wk.ws.length>1); }
+  function wkMax(){ const K=rkD(); if(!K) return 0; if(wkHas()) return Math.min(3, K.wk.ws.length-1); return K.per && K.per[1] && Array.isArray(K.per[1].rows) ? 1 : 0; }
+  function rkIdx(){ const K=rkD(); if(!K) return null; if(rkIx && rkIx.K===K) return rkIx;
+    const by=rows=>{ const o={}; ["n","g"].forEach(f=>(Array.isArray(rows) ? rows : []).forEach(r=>{ const q=r && r[f] ? nkey(r[f]) : ""; if(q && !o[q]) o[q]=r; })); return o; };
+    rkIx={K, w:wkHas() ? by(K.wk.rows) : null, p0:by(K.per && K.per[0] && K.per[0].rows), p1:by(K.per && K.per[1] && K.per[1].rows)}; return rkIx; }
+  /* kModel 이 아이마다 붙임: rw = {w: rk.wk 줄 · p0 · p1: rk.per 이번 주·지난주 줄} · st = 지금 Stage (rk.wk st → /hy/now d (P1-C HyNowT) → 시트 「주간 체크」 끝낸 Stage) · aL = 지난주 정답률 */
+  function rkKid(n, k){ const I=rkIdx(), q=nkey(n), w=I && I.w ? I.w[q]||null : null, p0=I ? I.p0[q]||null : null, p1=I ? I.p1[q]||null : null;
+    let st=w && w.st ? String(w.st) : "";
+    if(!st){ try{ const r=typeof HyNowT!=="undefined" && HyNowT && HyNowT.R ? HyNowT.R[k] : null; if(r && r.w==="s" && (!r.m || r.m==="d30") && (r.tot|0)>0 && /\s\d[\d-]*$/.test(String(r.d||""))) st=String(r.d); }catch(e){} }
+    const aL=w && Array.isArray(w.q) && w.q[1]>0 ? +w.ok[1] : p1 && p1.q>0 ? +p1.ok : null;
+    return {rw:{w, p0, p1}, st, aL}; }
+  const bits5=v=>{ let n=0; for(let b=0;b<5;b++) if((v|0)&(1<<b)) n++; return n; };
+  const wkMd=s=>{ const m=String(s||"").match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1])+"/"+(+m[2]) : ""; };
+  function wkRange(i){ const d=new Date(Date.now()+HyBoss.KST), dow=(d.getUTCDay()+6)%7, a=new Date(d.getTime()-(dow+7*i)*864e5), b=new Date(a.getTime()+6*864e5), f=x=>(x.getUTCMonth()+1)+"/"+x.getUTCDate(); return f(a)+" ~ "+f(b); }
+  /* 한 아이의 i 주 전: {days(월~금) · dm(요일 · v33 은 null) · q · ok · r · st(그 주 끝 Stage) · ws(그 주 틀린 단어 · v33 은 null)} · 기록 없으면 null */
+  function wkRow(m, i){ const R=m.rw||{}, w=R.w;
+    if(wkHas()) return w && Array.isArray(w.dm) && (w.q[i]|0)>0 ? {days:bits5(w.dm[i]), dm:w.dm[i]|0, q:w.q[i]|0, ok:w.ok[i]|0, r:(w.r||[])[i]|0, st:(w.sw||[])[i]||"", ws:(w.w||[])[i]||[]} : null;
+    const p=i===0 ? R.p0 : i===1 ? R.p1 : null; return p && p.q>0 ? {days:p.days|0, dm:null, q:p.q|0, ok:p.ok|0, r:p.r|0, st:"", ws:null} : null; }
+  function wkAgg(M, i){ let dd=0, aS=0, aN=0, r=0; M.forEach(m=>{ const x=wkRow(m, i); if(!x) return; dd+=x.days; r+=x.r; aS+=x.ok; aN++; });
+    return {d:M.length ? dd/M.length : null, a:aN ? Math.round(aS/aN) : null, r}; }
+  function stCell(s){ s=String(s||"").replace(/\s+Stage\s+/i, " ").trim(); if(!s || s==="-") return "—"; const m=s.match(/^(.*\S)\s+(\d[\d-]*)$/);
+    return m ? '<span class="stg"><small>'+esc(m[1])+'</small><b>'+esc(m[2])+'</b></span>' : esc(s); }
+  const accArw=(a, b)=>{ if(a==null || b==null) return ''; const d=Math.round(a)-Math.round(b); return d>0 ? '<u class="up">▲'+d+'</u>' : d<0 ? '<u class="dn">▼'+(-d)+'</u>' : ''; };
+  function wkSw(kind, cur, max){ if(max<1) return ''; const end=cur>=max;
+    return '<div class="wkSw" role="group"><button type="button" class="'+(cur>0?'on':'')+(end?' end':'')+'" data-ad="wkSw" data-c="'+kind+'" data-o="'+Math.min(max, cur+1)+'"'+(end?' aria-disabled="true"':'')+'><i class="pv">‹</i> '+(cur>=2 ? cur+'주 전' : '지난주')+'</button>'
+      +'<button type="button" class="'+(cur?'':'on')+'" data-ad="wkSw" data-c="'+kind+'" data-o="0"'+(cur?'':' aria-disabled="true"')+'>이번 주 <i class="nx'+(cur?'':' off')+'">›</i></button></div>'; }
+  /* 📈 반 4주 흐름 — cur = 이번 주 {d 들어온 날 평균 · a 정답률 · r 판} (출석 표와 같은 수) */
+  function wk4Html(C, M, cur){ const K=rkD(); if(!K || !M.length) return ''; const has=wkHas(), mx=wkMax(), L=has ? [3,2,1,0].filter(i=>i<=mx) : mx>=1 ? [1,0] : []; if(L.length<2) return '';
+    const E=esc, wd=wdNow();
+    const P=L.map(i=>{ if(i===0) return {i, d:cur.d, a:cur.a, r:cur.r|0, lb:'이번 주', sub:(cur.r|0)+'판 · '+KD7[wd]+'까지'};
+      const g=wkAgg(M, i), mon=has ? K.wk.ws[i] : (K.per[1]||{}).from; return {i, d:g.d, a:g.a, r:g.r, lb:(wkMd(mon)||i+'주 전')+(wkMd(mon)?'주':''), sub:(g.r|0)+'판'}; });
+    const N=P.length, xs=j=>Math.round((j+0.5)/N*1000)/10, As=P.filter(p=>p.a!=null).map(p=>p.a); let lo=As.length ? Math.min.apply(null, As) : 0, hi=As.length ? Math.max.apply(null, As) : 1;
+    if(hi-lo<6){ const c=(hi+lo)/2; lo=c-3; hi=c+3; } const y=a=>Math.round((44-(a-lo)/(hi-lo)*22)*10)/10;
+    const pts=P.map((p,j)=>p.a==null ? null : xs(j)+','+y(p.a)).filter(Boolean);
+    const svg=pts.length>1 ? '<svg class="w4Ln" preserveAspectRatio="none" viewBox="0 0 100 54" aria-hidden="true"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#ffd166" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>' : '';
+    const dots=P.map((p,j)=>p.a==null ? '' : '<span class="w4Dt" style="left:'+xs(j)+'%;top:'+y(p.a)+'px"><i></i><span>'+p.a+'%</span></span>').join('');
+    const cols=P.map(p=>{ const v=p.d==null ? null : Math.round(p.d*10)/10, h=v==null ? 0 : Math.max(v>0 ? 6 : 2, Math.min(100, v/5*100)), lb='<b>'+(v==null ? '—' : v.toFixed(1))+'</b>';
+      return '<div class="w4C'+(p.i===0?' now':'')+'"><div class="w4Bx">'+(h<24 ? lb.replace('<b>','<b class="out">') : '')+'<div class="w4Br" style="height:'+h+'%">'+(h<24 ? '' : lb)+'</div></div><small>'+E(p.lb)+'</small><em>'+E(p.sub)+'</em></div>'; }).join('');
+    const a0=P[N-1].a, a1=P[N-2].a, dA=a0!=null && a1!=null ? Math.round(a0)-Math.round(a1) : null, d0=P[N-1].d;
+    const sum='<div class="w4Sum"><div><small>지난주보다 정답률</small><b class="'+(dA>0?'up':dA<0?'dn':'eq')+'">'+(dA==null ? '—' : dA>0 ? '▲'+dA : dA<0 ? '▼'+(-dA) : '그대로')+'</b></div>'
+      +'<div class="dy"><small>들어온 날 ('+KD7[wd]+'까지)</small><b>'+(d0==null ? '—' : (Math.round(d0*10)/10).toFixed(1)+'일')+'</b></div></div>';
+    return '<section class="adCard full a2Rc4"><div class="a2RcH"><h3>📈 반 '+N+'주 흐름 · '+E(C==="all"?"전체":clsName(C))+'</h3><small>막대 = 들어온 날(평균) · 선 = 정답률</small></div>'
+      +'<div class="w4"><div class="w4Ch">'+svg+cols+dots+'</div>'+sum+'</div>'
+      +'<div class="w4Lg"><span><i></i>들어온 날 평균 (5일 중)</span><span><i class="l"></i>정답률</span><span>작은 글 = 반 전체 판 수</span></div></section>'; }
+  /* 📌 이 단어로 숙제 — P1-F 가 단어 숙제 한 장(시안 P1-4a)을 여는 자리 (단어 = el.dataset.w 쉼표 · 반 = el.dataset.c · 주 = el.dataset.o)
+     P1-F 전에는 예전 「📌 숙제로 → 숙제·시험」 단추처럼 📝 숙제·시험 탭으로 감 */
+  function wkHwGo(el){ act("tab", {dataset:{t:"work"}}); }
   function recWeek(){ const T=HyBoss.teams(), C=recC(), wd=wdNow(), E=esc, Mall=kModel(), M=Mall.filter(m=>C==="all" || m.t===C);
     const chips='<div class="a2Chips a2RcC">'+Object.keys(T).map(t=>'<button class="mini'+(C===t?' on':'')+'" data-ad="v2Rc" data-c="'+E(t)+'">'+E(((T[t].e||"")+" "+T[t].n).trim())+'</button>').join('')+'<button class="mini'+(C==="all"?' on':'')+'" data-ad="v2Rc" data-c="all">전체</button></div>';
     if(!rep || !rep.d) return chips+'<section class="adCard full a2RcW"><h3>📅 이번 주 출석 · 공부</h3><p class="adSmall">'+(ready() ? '시트에서 불러오는 중…' : '시트 연결이 되면 여기 나와요 (⚙️ 설정 → 연결)')+'</p></section>';
     const mk=(m,i)=>{ if(i===wd) return m.did ? '<i class="ok">✓</i>' : '<i class="td">◌</i>'; if(i>wd) return '<i class="no">·</i>'; const v=m.wk ? m.wk[i] : ""; return came(v) ? '<i class="ok">✓</i>' : '<i class="x">✕</i>'; };
     const D5=["월","화","수","목","금"], acc=M.filter(m=>m.acc!=null), avgA=acc.length ? Math.round(acc.reduce((a,m)=>a+m.acc,0)/acc.length) : null, dd=M.filter(m=>m.days!=null), avgD=dd.length ? (dd.reduce((a,m)=>a+m.days,0)/dd.length) : null;
-    const stg=m=>{ const v=m.C ? String(m.C[10]||"").trim() : ""; return v ? E(v) : "—"; };
-    const rows=M.slice().sort((a,b)=>(b.R.length?1:0)-(a.R.length?1:0) || String(a.n).localeCompare(String(b.n),"ko")).map(m=>'<div class="a2RwR'+(m.R.length?' care':'')+'" data-ad="v2Kid" data-k="'+E(m.k)+'"><b>'+E(m.n)+'</b>'+D5.map((d,i)=>'<span>'+mk(m,i)+'</span>').join('')+'<span class="st">'+stg(m)+'</span><span class="ac">'+(m.acc==null?'—':Math.round(m.acc)+'%')+'</span></div>').join('');
-    const head='<div class="a2RwR hd"><b>아이</b>'+D5.map((d,i)=>'<span>'+d+(i===wd?'<small>오늘</small>':'')+'</span>').join('')+'<span class="st">Stage</span><span class="ac">정답률</span></div>';
-    const avg='<div class="a2RwR avg"><b>반 평균</b><span class="dd">'+(avgD==null?'—':avgD.toFixed(1)+'일')+'</span><span class="st"></span><span class="ac">'+(avgA==null?'—':avgA+'%')+'</span></div>';
-    const wk=(()=>{ const d=new Date(Date.now()+HyBoss.KST), dow=(d.getUTCDay()+6)%7, a=new Date(d.getTime()-dow*864e5), b=new Date(a.getTime()+6*864e5), f=x=>(x.getUTCMonth()+1)+"/"+x.getUTCDate(); return f(a)+" ~ "+f(b); })();
-    let h=chips+'<section class="adCard full a2RcW"><div class="a2RcH"><h3>📅 이번 주 출석 · 공부</h3><small>'+wk+'</small></div>'+(M.length ? '<div class="a2RwT">'+head+rows+avg+'</div><p class="adSmall">✓ 들어옴 · ✕ 빠짐 · ◌ 오늘 아직 · 줄을 누르면 그 아이 · 붉은 줄 = 🏠 오늘 챙길 아이</p>' : '<p class="adSmall">이 반에 아이가 없어요</p>')+'</section>';
-    const W={}; M.forEach(m=>(m.miss||[]).forEach(w=>{ const k=w.toLowerCase(); (W[k]=W[k]||{w, n:0}).n++; }));
-    const top=Object.values(W).sort((a,b)=>b.n-a.n || a.w.localeCompare(b.w)).slice(0,8);
-    h+='<section class="adCard full a2RcM"><div class="a2RcH"><h3>📕 반이 많이 틀린 단어</h3><small>'+E(C==="all"?"전체":clsName(C))+' · 이번 주</small></div>'+(top.length ? '<div class="a2RcML">'+top.map(x=>'<span><b>'+E(x.w)+'</b><small>'+x.n+'명</small></span>').join('')+'</div><div class="adRow"><button class="mini go" data-ad="tab" data-t="work">📌 숙제로 → 숙제·시험</button><button class="mini" data-ad="weakBt">🏫 이 단어로 배틀</button><button class="mini" data-ad="weakRd">⚔️ 레이드 방패로</button></div>' : '<p class="adSmall">이번 주 자주 틀린 단어가 아직 없어요</p>')+'</section>';
+    const mx=wkMax(), oA=Math.min(wkA, mx), oW=wkHas() ? Math.min(wkW, mx) : 0, g0=wkAgg(M, 0), g1=wkAgg(M, 1), cN=E(C==="all"?"전체":clsName(C));
+    const stg=m=>stCell(m.st || (m.C ? String(m.C[10]||"").trim() : ""));
+    let h=chips;
+    try{ h+=wk4Html(C, M, {d:avgD!=null ? avgD : g0.d, a:avgA!=null ? avgA : g0.a, r:g0.r}); }catch(e){ console.error(e); }
+    /* 📅 출석 · 공부 */
+    let tbl='', foot='';
+    if(!oA){
+      const rows=M.slice().sort((a,b)=>(b.R.length?1:0)-(a.R.length?1:0) || String(a.n).localeCompare(String(b.n),"ko")).map(m=>'<div class="a2RwR'+(m.R.length?' care':'')+'" data-ad="v2Kid" data-k="'+E(m.k)+'"><b>'+E(m.n)+'</b>'+D5.map((d,i)=>'<span>'+mk(m,i)+'</span>').join('')+'<span class="st">'+stg(m)+'</span><span class="ac">'+(m.acc==null?'—':Math.round(m.acc)+'%'+accArw(m.acc, m.aL))+'</span></div>').join('');
+      const head='<div class="a2RwR hd"><b>아이</b>'+D5.map((d,i)=>'<span>'+d+(i===wd?'<small>오늘</small>':'')+'</span>').join('')+'<span class="st">지금<br>Stage</span><span class="ac">정답률</span></div>';
+      const avg='<div class="a2RwR avg"><b>반 평균</b><span class="dd">'+(avgD==null?'—':avgD.toFixed(1)+'일')+'</span><span class="st"></span><span class="ac">'+(avgA==null?'—':avgA+'%'+accArw(avgA, g1.a))+'</span></div>';
+      tbl=head+rows+avg; foot='✓ 들어옴 · ✕ 빠짐 · ◌ 오늘 아직'+(mx ? ' · ▲▼ = 지난주보다 정답률' : '')+' · 줄을 누르면 그 아이 · 붉은 줄 = 🏠 오늘 챙길 아이';
+    } else {
+      const g=wkAgg(M, oA), pd=!wkHas();
+      const rows=M.slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),"ko")).map(m=>{ const x=wkRow(m, oA);
+        const mid=pd ? '<span class="dd">'+(x ? x.days+'일' : '0일')+'</span>' : D5.map((d,i)=>'<span>'+(x && (x.dm>>i)&1 ? '<i class="ok">✓</i>' : '<i class="x">✕</i>')+'</span>').join('');
+        return '<div class="a2RwR'+(pd?' pd':'')+'" data-ad="v2Kid" data-k="'+E(m.k)+'"><b>'+E(m.n)+'</b>'+mid+'<span class="st">'+(x && x.st ? stCell(x.st) : '—')+'</span><span class="ac">'+(x ? x.ok+'%' : '—')+'</span></div>'; }).join('');
+      const head='<div class="a2RwR hd'+(pd?' pd':'')+'"><b>아이</b>'+(pd ? '<span class="dd">들어온 날</span>' : D5.map(d=>'<span>'+d+'</span>').join(''))+'<span class="st">그때<br>Stage</span><span class="ac">정답률</span></div>';
+      const avg='<div class="a2RwR avg"><b>반 평균</b><span class="dd">'+(g.d==null?'—':g.d.toFixed(1)+'일')+'</span><span class="st"></span><span class="ac">'+(g.a==null?'—':g.a+'%')+'</span></div>';
+      tbl=head+rows+avg; foot='<span class="wkPast">'+(oA>=2 ? oA+'주 전' : '지난주')+'</span> 다 끝난 주 · '+(pd ? '들어온 날 = 그 주에 공부한 날 수' : '✓ 들어옴 · ✕ 빠짐 · Stage = 그 주 끝')+(oA<mx ? ' · ‹ 를 또 누르면 그 전 주 ('+(mx+1)+'주까지)' : '');
+    }
+    h+='<section class="adCard full a2RcW'+(oA?' last':'')+'"><div class="a2RcH"><div class="wkT"><h3>📅 출석 · 공부</h3><small>'+(oA ? wkRange(oA) : wkRange(0))+'</small></div>'+wkSw("a", oA, mx)+'</div>'
+      +(M.length ? '<div class="a2RwT">'+tbl+'</div><p class="adSmall">'+foot+'</p>' : '<p class="adSmall">이 반에 아이가 없어요</p>')+'</section>';
+    /* 📕 많이 틀린 단어 (이번 주 = 시트 「주간 리포트」 자주 틀린 단어 · 지난주 … = rk.wk 그 주 틀린 단어) — 아이 수 많은 순 8개 */
+    const W={}; M.forEach(m=>{ const L=oW ? ((wkRow(m, oW)||{}).ws||[]) : (m.miss||[]); const seen={}; L.forEach(w=>{ const k=String(w).trim().toLowerCase(); if(!k || seen[k]) return; seen[k]=1; (W[k]=W[k]||{w:oW ? k : String(w).trim(), n:0}).n++; }); });
+    const top=Object.values(W).sort((a,b)=>b.n-a.n || a.w.localeCompare(b.w)).slice(0,8), ws=E(top.map(x=>x.w).join(","));
+    h+='<section class="adCard full a2RcM'+(oW?' last':'')+'"><div class="a2RcH"><div class="wkT"><h3>📕 많이 틀린 단어</h3><small>'+cN+' · '+(oW ? wkRange(oW) : '이번 주')+'</small></div>'+wkSw("w", oW, wkHas() ? mx : 0)+'</div>'
+      +(top.length ? '<div class="a2RcML">'+top.map(x=>'<span><b>'+E(x.w)+'</b><small>'+x.n+'명</small></span>').join('')+'</div>'
+        +'<div class="a2WdB"><button type="button" class="y" data-ad="wkHw" data-c="'+E(C)+'" data-o="'+oW+'" data-w="'+ws+'">📌 이 단어로 숙제</button><button type="button" data-ad="weakBt" data-w="'+ws+'">🏫 이 단어로 배틀</button></div><div class="a2WdS"><button class="mini" data-ad="weakRd" data-w="'+ws+'">⚔️ 레이드 방패로</button></div>'
+        : '<p class="adSmall">'+(oW ? '이 주에 자주 틀린 단어가 없어요' : '이번 주 자주 틀린 단어가 아직 없어요')+'</p>')+'</section>';
     return h; }
   function recPane(){ const V=recV(), sec=(k, html)=>'<div class="full a2RcV" data-rv="'+k+'"'+(V===k?'':' hidden')+'>'+html+'</div>';
     const tryS=f=>{ try{ return f(); }catch(e){ console.error(e); return ''; } };
@@ -1325,6 +1401,8 @@ var Admin = (function(){
     if(a==="v2F"){ kF=el.dataset.f||"all"; try{ SFX.click(); }catch(e){} paintKV2(true); return; }
     if(a==="v2Rv"){ const v=el.dataset.v; v2Pref("rv", v); try{ SFX.click(); }catch(e){} document.querySelectorAll("#adBody .a2RcV").forEach(x=>{ x.hidden=x.dataset.rv!==v; }); document.querySelectorAll("#adBody .a2RcTop .a2Seg button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); return; }   /* (v736) 📊 기록 보기 (다시 그리지 않음) */
     if(a==="v2Rc"){ v2Pref("rc", el.dataset.c); try{ SFX.click(); }catch(e){} const W=document.querySelector('#adBody .a2RcV[data-rv="week"]'); if(W){ try{ W.innerHTML=recWeek(); }catch(e){ console.error(e); } } return; }
+    if(a==="wkSw"){ const o=Math.max(0, Math.min(wkMax(), +el.dataset.o||0)); if(el.dataset.c==="w") wkW=o; else wkA=o; try{ SFX.click(); }catch(e){} const W=document.querySelector('#adBody .a2RcV[data-rv="week"]'); if(W){ try{ W.innerHTML=recWeek(); }catch(e){ console.error(e); } } return; }   /* (v753 P1-D) [‹ 지난주 | 이번 주 ›] */
+    if(a==="wkHw"){ wkHwGo(el); return; }   /* (v753 P1-D) 📌 이 단어로 숙제 → P1-F 한 장 */
     if(a==="v2Sort"){ const s0=el.dataset.s||"care"; kSort = kSort===s0 ? "care" : s0; v2Pref("sort", kSort); try{ SFX.click(); }catch(e){} paintKV2(true); return; }
     if(a==="tmPick"){ const k=el.dataset.k; if(selMode){ sel[k]=!sel[k]; try{ SFX.click(); }catch(e){} paintTeam(); return; } tmPick = tmPick===k ? "" : k; const L=$("adTmList"); if(L) L._h=""; if(tab==="class") paintTeam(); else kidSheet(); return; }
     /* (v395) 👥 아이 카드 — 💎 두 번 누르면 +10 · ☑ 여러 명 골라 한 번에 보석 */
@@ -1395,7 +1473,7 @@ var Admin = (function(){
     if(a==="copyGs"){ msg("가져오는 중…"); fetch("server/Code.gs", {cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{ const ta=$("adGsTxt"); if(ta){ ta.value=t; ta.style.display="block"; }
         try{ navigator.clipboard.writeText(t).then(()=>msg("Code.gs 를 복사했어요 ("+t.split("\n").length+"줄) — Apps Script 에 붙여 넣으세요", true), ()=>{ try{ ta.focus(); ta.select(); document.execCommand("copy"); msg("복사했어요", true); }catch(e){ msg("아래 칸을 길게 눌러 전체 선택 → 복사", false); } }); }catch(e){ msg("아래 칸을 길게 눌러 전체 선택 → 복사", false); } })
         .catch(()=>msg("못 가져왔어요 · 인터넷 확인", false)); return; }
-    if(a==="weakBt" || a==="weakRd"){ const w=repWeak(a==="weakBt"?12:5); if(!w.length) return msg("약한 단어가 아직 없어요", false); if(a==="weakBt") pre.bt=w.join(", "); else pre.rd=w.join(", ");
+    if(a==="weakBt" || a==="weakRd"){ const dw=String(el.dataset.w||"").split(",").map(x=>x.trim().toLowerCase()).filter(x=>x && Study.word(x)).slice(0, a==="weakBt"?12:5), w=dw.length ? dw : repWeak(a==="weakBt"?12:5);   /* (v753 P1-D) 📕 카드에 보이는 단어 먼저 */ if(!w.length) return msg("약한 단어가 아직 없어요", false); if(a==="weakBt") pre.bt=w.join(", "); else pre.rd=w.join(", ");
       tab="now"; nowOpen = a==="weakBt" ? "bt" : "rd"; ss(TB,tab); draw(); setTimeout(()=>{ const f=$(a==="weakBt"?"adBtWords":"adRdWords"); if(f){ const d=f.closest("details"); if(d) d.open=true; try{ f.scrollIntoView({block:"center"}); }catch(e){} } }, 60); msg(a==="weakBt" ? "배틀 단어 칸에 넣었어요 — 🏫 배틀 방 만들기" : "레이드 방패 단어 칸에 넣었어요 — ⚔️ 레이드 방 만들기", true); return; }
     if(a==="weakIn"){ const inp=$(el.dataset.t), w=repWeak(+el.dataset.n||10); if(!w.length) return msg("약한 단어가 아직 없어요 (📋 우리 반을 한 번 열면 시트에서 가져와요)", false); if(inp) inp.value=w.join(", "); msg("반이 많이 틀린 단어 "+w.length+"개를 넣었어요", true); return; }
     if(a==="wkOn"){ const C0=HyBoss.C||{}; if(C0.on) return msg("벌써 켜져 있어요", true);
