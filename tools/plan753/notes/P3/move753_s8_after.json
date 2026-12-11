@@ -1,0 +1,523 @@
+{
+"tool": "move753",
+"ver": "v752",
+"tag": "s8_after",
+"root": "/home/user/HY-ENG",
+"only": [
+"1",
+"2",
+"3",
+"4",
+"5"
+],
+"quick": false,
+"cpuRate": 4.0,
+"dur": 24,
+"dlSec": 60,
+"botSec": 60,
+"arenaSec": 10,
+"load": "4.77, 3.61, 2.99",
+"sections": {
+"①": {
+"hooks": {
+"NETputQ": true,
+"NMOVE": true,
+"vlZone": true,
+"vlPause": true,
+"MGtrack": true,
+"camC": true,
+"GAME_VER": null
+},
+"60fps_circle_old": {
+"frames": 1321,
+"jumpMax": 0.205,
+"jumpP95": 0.064,
+"jumpMean": 0.014,
+"lagMean": 1.099,
+"lagMax": 3.251,
+"stillMoveSec": 3.03,
+"snaps": 0,
+"stepMax": 0.261,
+"stillMovePerMin": 8.3,
+"sentPerMin": 177.5,
+"sentN": 71,
+"track": {
+"jumpMax": 0.138,
+"jumpP95": 0.057,
+"jumpMean": 0.009,
+"lagMean": 0.973,
+"lagMax": 2.569
+}
+},
+"60fps_circle_new": {
+"frames": 1320,
+"jumpMax": 0.173,
+"jumpP95": 0.04,
+"jumpMean": 0.013,
+"lagMean": 0.415,
+"lagMax": 2.308,
+"stillMoveSec": 0.97,
+"snaps": 0,
+"stepMax": 0.173,
+"stillMovePerMin": 2.6,
+"sentPerMin": 95.0,
+"sentN": 38,
+"track": {
+"jumpMax": 0.335,
+"jumpP95": 0.164,
+"jumpMean": 0.032,
+"lagMean": 1.32,
+"lagMax": 3.907
+}
+},
+"60fps_tee_old": {
+"frames": 1321,
+"jumpMax": 0.211,
+"jumpP95": 0.062,
+"jumpMean": 0.013,
+"lagMean": 1.069,
+"lagMax": 3.298,
+"stillMoveSec": 3.07,
+"snaps": 0,
+"stepMax": 0.268,
+"stillMovePerMin": 8.4,
+"sentPerMin": 177.5,
+"sentN": 71,
+"track": {
+"jumpMax": 0.156,
+"jumpP95": 0.057,
+"jumpMean": 0.009,
+"lagMean": 0.938,
+"lagMax": 2.482
+}
+},
+"60fps_tee_new": {
+"frames": 1321,
+"jumpMax": 0.099,
+"jumpP95": 0.041,
+"jumpMean": 0.012,
+"lagMean": 0.378,
+"lagMax": 2.412,
+"stillMoveSec": 0.95,
+"snaps": 0,
+"stepMax": 0.108,
+"stillMovePerMin": 2.6,
+"sentPerMin": 97.5,
+"sentN": 39,
+"track": {
+"jumpMax": 0.208,
+"jumpP95": 0.15,
+"jumpMean": 0.028,
+"lagMean": 1.213,
+"lagMax": 2.848
+}
+},
+"8fps_circle_old": {
+"frames": 181,
+"jumpMax": 0.813,
+"jumpP95": 0.519,
+"jumpMean": 0.117,
+"lagMean": 2.067,
+"lagMax": 3.476,
+"stillMoveSec": 7.48,
+"snaps": 0,
+"stepMax": 0.846,
+"stillMovePerMin": 20.3,
+"sentPerMin": 77.5,
+"sentN": 31,
+"track": {
+"jumpMax": 2.519,
+"jumpP95": 1.534,
+"jumpMean": 0.238,
+"lagMean": 1.476,
+"lagMax": 3.372
+}
+},
+"8fps_circle_new": {
+"frames": 181,
+"jumpMax": 0.511,
+"jumpP95": 0.145,
+"jumpMean": 0.08,
+"lagMean": 1.326,
+"lagMax": 2.399,
+"stillMoveSec": 7.57,
+"snaps": 0,
+"stepMax": 0.551,
+"stillMovePerMin": 20.5,
+"sentPerMin": 85.0,
+"sentN": 34,
+"track": {
+"jumpMax": 2.084,
+"jumpP95": 1.274,
+"jumpMean": 0.231,
+"lagMean": 1.389,
+"lagMax": 3.687
+}
+},
+"8fps_tee_old": {
+"frames": 181,
+"jumpMax": 0.776,
+"jumpP95": 0.511,
+"jumpMean": 0.108,
+"lagMean": 1.993,
+"lagMax": 3.642,
+"stillMoveSec": 7.48,
+"snaps": 0,
+"stepMax": 0.854,
+"stillMovePerMin": 20.3,
+"sentPerMin": 77.5,
+"sentN": 31,
+"track": {
+"jumpMax": 2.579,
+"jumpP95": 1.239,
+"jumpMean": 0.193,
+"lagMean": 1.395,
+"lagMax": 3.366
+}
+},
+"8fps_tee_new": {
+"frames": 181,
+"jumpMax": 0.542,
+"jumpP95": 0.441,
+"jumpMean": 0.077,
+"lagMean": 1.264,
+"lagMax": 3.197,
+"stillMoveSec": 6.73,
+"snaps": 0,
+"stepMax": 0.543,
+"stillMovePerMin": 18.3,
+"sentPerMin": 95.0,
+"sentN": 38,
+"track": {
+"jumpMax": 2.094,
+"jumpP95": 1.269,
+"jumpMean": 0.22,
+"lagMean": 1.262,
+"lagMax": 3.023
+}
+},
+"errs": []
+},
+"②": {
+"hooks": {
+"NETputQ": true,
+"NMOVE": true,
+"vlZone": true,
+"vlPause": true,
+"MGtrack": true,
+"camC": true,
+"GAME_VER": null
+},
+"puts_idle": {
+"sec": 9.0,
+"puts": 10,
+"perSec": 1.11
+},
+"joyW": 152,
+"puts_walk": {
+"sec": 8.8,
+"puts": 22,
+"perSec": 2.5,
+"bodyLen": 30.5,
+"bodySample": [
+"[976,1676,31,1,779286,2,-40,0]",
+"[977,1656,31,1,779292,2,-31,0]"
+]
+},
+"cpu1": {
+"rafMs": 213.3,
+"pressMs": {
+"n": 0,
+"min": null,
+"median": null,
+"max": null,
+"mean": null
+},
+"stopMs": {
+"n": 5,
+"min": 55.9,
+"median": 99.7,
+"max": 151.3,
+"mean": 96.3
+},
+"slideMaxM": 0,
+"camMs": {
+"n": 5,
+"min": 56,
+"median": 100,
+"max": 151,
+"mean": 96.4
+},
+"camNullN": 0,
+"raw": {
+"press": [],
+"rel": [
+{
+"stopMs": 109.3,
+"slide": 0,
+"camMs": 109
+},
+{
+"stopMs": 151.3,
+"slide": 0,
+"camMs": 151
+},
+{
+"stopMs": 55.9,
+"slide": 0,
+"camMs": 56
+},
+{
+"stopMs": 99.7,
+"slide": 0,
+"camMs": 100
+},
+{
+"stopMs": 65.5,
+"slide": 0,
+"camMs": 66
+}
+]
+}
+},
+"cpu4": {
+"rafMs": 224.2,
+"pressMs": {
+"n": 0,
+"min": null,
+"median": null,
+"max": null,
+"mean": null
+},
+"stopMs": {
+"n": 4,
+"min": 37.2,
+"median": 144.1,
+"max": 311.9,
+"mean": 150.2
+},
+"slideMaxM": 0,
+"camMs": {
+"n": 4,
+"min": 37,
+"median": 144,
+"max": 312,
+"mean": 150.2
+},
+"camNullN": 0,
+"raw": {
+"press": [],
+"rel": [
+{
+"stopMs": 107.6,
+"slide": 0,
+"camMs": 108
+},
+{
+"stopMs": 144.1,
+"slide": 0,
+"camMs": 144
+},
+{
+"stopMs": 37.2,
+"slide": 0,
+"camMs": 37
+},
+{
+"stopMs": 311.9,
+"slide": 0,
+"camMs": 312
+}
+]
+}
+},
+"key_ko_W_m": 1.782,
+"key_en_w_m": 1.582,
+"key_ArrowUp_m": 1.45,
+"key_blur_keepsWalking_m": 0.0,
+"errs": []
+},
+"③": {
+"cpu": 4.0,
+"hooks": {
+"NETputQ": true,
+"NMOVE": true,
+"vlZone": true,
+"vlPause": true,
+"MGtrack": true,
+"camC": true,
+"GAME_VER": null
+},
+"lv": [
+2,
+1,
+false,
+false
+],
+"f0": {
+"frames": 32,
+"msAvg": 15.94,
+"msP50": 15.6,
+"msP95": 34.9,
+"fps": 7.8,
+"per": {
+"updateHero": 0.19,
+"ISLE.tick": 1.37,
+"updOcclude": 1.45,
+"updCam": 0.44,
+"vlTick": 0.11,
+"updHud": 0,
+"updUI": 0.07,
+"renderer.render": 10.85,
+"updLabels": 0.65
+},
+"main": 104,
+"shadow": 0,
+"tri": 138471,
+"friendDraws": 0,
+"friendTri": 0,
+"peers": 0,
+"vlTickMs": 0.11,
+"walk1sM": 4.431,
+"walk1sSettledM": 4.431
+},
+"f10": {
+"frames": 30,
+"msAvg": 18.21,
+"msP50": 18,
+"msP95": 27.7,
+"fps": 7.3,
+"per": {
+"updateHero": 0.16,
+"ISLE.tick": 1.32,
+"updOcclude": 1.09,
+"updCam": 0.41,
+"vlTick": 0.73,
+"renderer.render": 13.3,
+"updLabels": 0.35,
+"updHud": 0,
+"updUI": 0.14
+},
+"main": 173.5,
+"shadow": 0,
+"tri": 189761,
+"friendDraws": 83.5,
+"friendTri": 48217,
+"peers": 10,
+"vlTickMs": 0.73,
+"walk1sM": 4.692,
+"walk1sSettledM": 4.692
+},
+"errs": []
+},
+"④": {
+"walkSec": 60,
+"standSec": 60,
+"hooks": {
+"NETputQ": true,
+"NMOVE": true,
+"vlZone": true,
+"vlPause": true,
+"MGtrack": true,
+"camC": true,
+"GAME_VER": null
+},
+"walk": {
+"sec": 60.0,
+"puts": 150,
+"putsPerSec": 2.5,
+"putBodyBytes": 31.0,
+"putSilent": true,
+"events": 150,
+"eventsPerSec": 2.5,
+"eventBytes": 77.0,
+"walkedM": 6.6
+},
+"stand": {
+"sec": 60.0,
+"puts": 6,
+"putsPerSec": 0.1,
+"putBodyBytes": 29.0,
+"putSilent": true,
+"events": 6,
+"eventsPerSec": 0.1,
+"eventBytes": 75.0,
+"walkedM": 0.0
+},
+"initBytesAtB": 436,
+"MBperHour": {
+"n15_walk50": 112.6,
+"n15_walk70": 154.2,
+"n15_walk100": 216.7,
+"n30_walk50": 450.4,
+"overheadGuessB": 30
+},
+"recordBytes": 200,
+"errs": []
+},
+"⑤": {
+"bots": {
+"pool": {
+"sec": 60,
+"bots": 5,
+"revPerMin": 3.2,
+"jumpPerMin": 5.4,
+"turnDegPerSecMoving": 56.34,
+"yawDegPerSec": 45.57,
+"still1sPerMin": 0.2
+},
+"sand": {
+"sec": 60,
+"bots": 5,
+"revPerMin": 2.6,
+"jumpPerMin": 5.4,
+"turnDegPerSecMoving": 64.03,
+"yawDegPerSec": 54.81,
+"still1sPerMin": 0.2
+},
+"toy": {
+"sec": 60,
+"bots": 5,
+"revPerMin": 3,
+"jumpPerMin": 4.8,
+"turnDegPerSecMoving": 69.75,
+"yawDegPerSec": 59.43,
+"still1sPerMin": 0
+},
+"avg": {
+"revPerMin": 2.93,
+"jumpPerMin": 5.2,
+"turnDegPerSecMoving": 63.37,
+"yawDegPerSec": 53.27,
+"still1sPerMin": 0.13
+}
+},
+"errs": [],
+"arena": {
+"started": true,
+"frames": 600,
+"jumpMax": 0.11,
+"jumpP95": 0.028,
+"jumpMean": 0.008,
+"stepMax": 0.152,
+"lagMean": 0.596,
+"lagMax": 1.453,
+"rafMsMean": 16.7,
+"rafMsP95": 18.9,
+"rafMsMax": 35.4
+},
+"errs_arena": [],
+"grid": {
+"started": true,
+"teleportM": 0,
+"slideDisplayedPathM": 0.0,
+"slideMaxFrameStepM": 0.0,
+"settleMs": null,
+"farthestFromFinalM": 0.0,
+"framesB": 227
+},
+"errs_grid": []
+}
+},
+"wallS": 618
+}
