@@ -1,6 +1,6 @@
 /* HY ENG 서비스워커 — 게임 파일을 캐시해 두 번째부터는 오프라인에서도 실행됩니다.
    게임을 수정한 뒤에는 아래 VERSION 숫자를 꼭 올리세요. 그래야 새 버전이 반영됩니다. */
-const VERSION = "hyeng-v752";
+const VERSION = "hyeng-v753";
 /* (v322) 그림(assets/)은 버전마다 다시 받지 않게 이름이 고정된 캐시에 따로 둔다 — 업데이트마다 그림 130개(약 22MB)를 다시 받았다.
    그림 파일을 '같은 이름으로' 새로 바꿨을 때만 아래 숫자를 올리세요 (새 이름의 그림은 그냥 올리면 됨). */
 const ART = "hyeng-art-v1";
@@ -102,8 +102,8 @@ const fresh = u => new Request(u, {cache: "no-cache"});   /* (v752) reload → n
    ① index.html 은 한 번만 받아 「./」에도 넣음 ② 저장해 둔 파일 내용이 아래 HASH(내용 지문)와 같으면 다시 받지 않고 그대로 옮김.
    HASH 는 tools/swhash.py 가 채움(배포 전에 꼭) — HASH_FOR 가 VERSION 과 다르면(깜빡) 예전처럼 전부 새로 받음 · 지문이 다르면 새로 받음(틀린 파일이 남을 일 없음) */
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HASH_FOR = "hyeng-v752";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gram.json":"db784a793382693f","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/rdst.json":"83e96006c7cd93eb","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"55ffa3dbbd846310","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HASH_FOR = "hyeng-v753";
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"fd3df9f09b280fad","audio/list.json":"757d7b9753f44c1e","chat.js":"d0f2df2389ddb184","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"7ae13d57b3375711","data/dex2.json":"283730923a241549","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"512033f5adca8480","data/gram.json":"db784a793382693f","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/rdst.json":"83e96006c7cd93eb","data/talk.json":"c67618f328e2e18a","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"576b5682f1d5a507","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
