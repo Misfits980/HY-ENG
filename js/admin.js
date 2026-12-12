@@ -563,8 +563,15 @@ var Admin = (function(){
         +'<details class="adMore"><summary>▸ 여러 명 한 번에 붙여 넣기</summary><textarea id="adTmMany" rows="3" placeholder="민준, 서연, 하준 (쉼표나 줄바꿈)"></textarea><button class="mini go" data-ad="tmMany">넣기</button></details>'
       +'</details>'
       +'<div class="full adSecH adGoRec"><button class="mini" data-ad="tab" data-t="rec">📊 오늘 한 아이 · 반 전체 기록 → 기록</button></div>'; }
-  /* 시트 줄에서 그 아이 줄 찾기 (게임 이름 = 명단 이름) */
-  function kidRow(name, rows){ const n=String(name||"").trim().toLowerCase(); return (rows||[]).find(r=>r && String(r[0]||"").trim().toLowerCase()===n) || null; }
+  /* 시트 줄에서 그 아이 줄 찾기 (게임 이름 = 명단 이름)
+     (v753 핫픽스) 사용자: 「아이들칸에서 …라는 아이가 표시가 안 돼 데일리30을 했는데」 — 시트 A칸은 「실명 (게임 이름)」 꼴이라 명단 이름이 게임 이름만이면 못 찾아 회색 점(📊 이번 주 표는 ✕)이 됐음.
+     ① 글자 그대로(앞뒤 빈칸 · 대소문자 무시)가 먼저 · ② 없으면 👤 · 전각 괄호 · 띄어쓰기 · NFC · 보이지 않는 글자를 맞춘 뒤 「괄호 안(게임 이름)」·「괄호 밖(실명)」·명단에 넣을 때 10글자로 잘린 앞부분까지 — 딱 한 줄만 맞을 때만 붙임(두 줄이면 안 붙임) */
+  function kidNm(s){ s=String(s==null?"":s); try{ s=s.normalize("NFC"); }catch(e){} return s.replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/\uFF08/g,"(").replace(/\uFF09/g,")").replace(/^\s*\uD83D\uDC64\s*/,"").replace(/\s+/g," ").trim().toLowerCase(); }
+  function kidPt(s){ const a=kidNm(s), m=a.match(/^(.*?)\s*\(([^()]*)\)$/); return m ? [a, m[2].trim(), m[1].trim()].filter(Boolean) : [a]; }
+  function kidRow(name, rows){ const R=(rows||[]).filter(r=>r && String(r[0]||"").trim()), n=String(name||"").trim().toLowerCase(); if(!n) return null;
+    const ex=R.find(r=>String(r[0]||"").trim().toLowerCase()===n); if(ex) return ex;
+    const A=kidPt(name), one=f=>{ const L=R.filter(f); return L.length===1 ? L[0] : null; };
+    return one(r=>kidPt(r[0]).some(k=>A.indexOf(k)>=0)) || (A[0].length>=8 ? one(r=>kidNm(r[0]).indexOf(A[0])===0) : null); }
   /* (v753 P1-F) 💬 학부모 문자(pMsg · pmOf · 이번 주 글) 없앰 — 사용자: 「그 기능 없애도 돼 · 아이디 바뀌었다」 · 남김: 계정 카드 「🖨 부모님께 로그인 쪽지」 · 채팅 기록 보관 */
 
   function kidSum(k){ const K=HyBoss.kids(), x=K[k]; if(!x) return ""; const D=rep && rep.d ? canonRep(rep.d) : {}, W=kidRow(x.n, D.weekly), td=((HyDay.D||{})[HyDay.key()]||{})[k];
@@ -1453,7 +1460,7 @@ var Admin = (function(){
   function recWeek(){ const T=HyBoss.teams(), C=recC(), wd=wdNow(), E=esc, Mall=kModel(), M=Mall.filter(m=>C==="all" || m.t===C);
     const chips='<div class="a2Chips a2RcC">'+Object.keys(T).map(t=>'<button class="mini'+(C===t?' on':'')+'" data-ad="v2Rc" data-c="'+E(t)+'">'+E(((T[t].e||"")+" "+T[t].n).trim())+'</button>').join('')+'<button class="mini'+(C==="all"?' on':'')+'" data-ad="v2Rc" data-c="all">전체</button></div>';
     if(!rep || !rep.d) return chips+'<section class="adCard full a2RcW"><h3>📅 이번 주 출석 · 공부</h3><p class="adSmall">'+(ready() ? '시트에서 불러오는 중…' : '시트 연결이 되면 여기 나와요 (⚙️ 설정 → 연결)')+'</p></section>';
-    const mk=(m,i)=>{ if(i===wd) return m.did ? '<i class="ok">✓</i>' : '<i class="td">◌</i>'; if(i>wd) return '<i class="no">·</i>'; const v=m.wk ? m.wk[i] : ""; return came(v) ? '<i class="ok">✓</i>' : '<i class="x">✕</i>'; };
+    const mk=(m,i)=>{ if(i===wd) return m.did ? '<i class="ok">✓</i>' : '<i class="td">◌</i>'; if(i>wd) return '<i class="no">·</i>'; if(!m.wk) return '<i class="no" title="시트 주간 체크에서 이 아이 줄을 못 찾았어요">?</i>'; const v=m.wk[i]; return came(v) ? '<i class="ok">✓</i>' : '<i class="x">✕</i>'; };   /* (v753 핫픽스) 시트 줄을 못 찾은 아이는 ✕(빠짐) 대신 ? */
     const D5=["월","화","수","목","금"], acc=M.filter(m=>m.acc!=null), avgA=acc.length ? Math.round(acc.reduce((a,m)=>a+m.acc,0)/acc.length) : null, dd=M.filter(m=>m.days!=null), avgD=dd.length ? (dd.reduce((a,m)=>a+m.days,0)/dd.length) : null;
     const mx=wkMax(), oA=Math.min(wkA, mx), oW=wkHas() ? Math.min(wkW, mx) : 0, g0=wkAgg(M, 0), g1=wkAgg(M, 1), cN=E(C==="all"?"전체":clsName(C));
     const stg=m=>stCell(m.st || (m.C ? String(m.C[10]||"").trim() : ""));
@@ -1465,7 +1472,7 @@ var Admin = (function(){
       const rows=M.slice().sort((a,b)=>(b.R.length?1:0)-(a.R.length?1:0) || String(a.n).localeCompare(String(b.n),"ko")).map(m=>'<div class="a2RwR'+(m.R.length?' care':'')+'" data-ad="v2Kid" data-k="'+E(m.k)+'"><b>'+E(m.n)+'</b>'+D5.map((d,i)=>'<span>'+mk(m,i)+'</span>').join('')+'<span class="st">'+stg(m)+'</span><span class="ac">'+(m.acc==null?'—':Math.round(m.acc)+'%'+accArw(m.acc, m.aL))+'</span></div>').join('');
       const head='<div class="a2RwR hd"><b>아이</b>'+D5.map((d,i)=>'<span>'+d+(i===wd?'<small>오늘</small>':'')+'</span>').join('')+'<span class="st">지금<br>Stage</span><span class="ac">정답률</span></div>';
       const avg='<div class="a2RwR avg"><b>반 평균</b><span class="dd">'+(avgD==null?'—':avgD.toFixed(1)+'일')+'</span><span class="st"></span><span class="ac">'+(avgA==null?'—':avgA+'%'+accArw(avgA, g1.a))+'</span></div>';
-      tbl=head+rows+avg; foot='✓ 들어옴 · ✕ 빠짐 · ◌ 오늘 아직'+(mx ? ' · ▲▼ = 지난주보다 정답률' : '')+' · 줄을 누르면 그 아이 · 붉은 줄 = 🏠 오늘 챙길 아이';
+      tbl=head+rows+avg; foot='✓ 들어옴 · ✕ 빠짐 · ◌ 오늘 아직'+(M.some(m=>!m.wk) ? ' · ? 시트에서 줄을 못 찾음('+M.filter(m=>!m.wk).length+'명 · 줄을 눌러 확인)' : '')+(mx ? ' · ▲▼ = 지난주보다 정답률' : '')+' · 줄을 누르면 그 아이 · 붉은 줄 = 🏠 오늘 챙길 아이';
     } else {
       const g=wkAgg(M, oA), pd=!wkHas();
       const rows=M.slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),"ko")).map(m=>{ const x=wkRow(m, oA);

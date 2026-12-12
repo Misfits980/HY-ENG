@@ -38,6 +38,7 @@ FAST += ["adm753"]   # (v753 P1) 📋 선생님 관리 화면 — part_A(P1-A 1-
 FAST += ["hw753"]   # (v753 P1-F) 📌 틀린 것으로 숙제 — 선생님 한 장(📕 단어 · 📒 문법) · 아이 지도 칩 「📌 단어 숙제」 · 두 번 맞히기 · /hy/hw/res
 FAST += ["acct753"]   # (v753 P1-G) 🏫 학원 패드 「🚪 모두 종료」(/hy/acon/out · 40초 안 저장하고 나감 · 저장 못 하면 안 나감) · 🙋 게스트 단추(/hy/acon/gst) · 규칙 /hy/acon
 FAST += ["p1fix753"]   # (v753 P1 고침) 🏫 모두 종료 · 🙋 게스트 = 시트 서버 acctAcon(기기 쓰기 401) · acctOn 은 on/at 만 · 🪙 「코인」 조치 — gs_p1fix753.js · 노드만
+FAST += ["kidrow753"]   # (v753 핫픽스 · main 쪽 가지 claude/determined-archimedes-cyjj20 c03430a3 와 같음) 🛠 관리 화면 — 시트 「주간 체크」 줄을 이름이 조금 달라도 찾기 · 두 줄이면 안 붙임 · 못 찾으면 ✕ 대신 ?
 SLOW = ["runsweep", "sweep1", "board440full", "ppall"]   # (v738) ppall = 시험지 전체 점검 (혼자 6분)
 TIMEOUT = {"runsweep": 1800, "sweep1": 3600, "board440full": 3600, "tour738": 1500, "ppall": 1500}
 TIMEOUT["adm753"] = 1200   # (v753 P1-H) part_A~H 혼자 약 5분 30초 · 여럿 함께 돌면 10분 넘을 수 있음
