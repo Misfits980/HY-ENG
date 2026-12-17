@@ -59,7 +59,7 @@ async def main():
                 await E("()=>{ document.getElementById('ask').classList.remove('on'); }"); await pg.wait_for_timeout(300)
                 await E("()=>{ document.getElementById('ihMenu').click(); document.querySelector('#ihM [data-m=guest]').click(); }"); await pg.wait_for_timeout(500)
                 r=await E("()=>[document.getElementById('gbP') && document.getElementById('gbP').classList.contains('on'), document.querySelectorAll('#gbP .gC').length]")
-                ok(r==[True,17], f"④ 🐾 단어 손님 앱 {r}")
+                ok(r==[True,40], f"④ 🐾 단어 손님 앱 {r}")   # (v754 P6-3) 17 → 40
                 await E("()=>document.getElementById('gbP').classList.remove('on')")
                 # ⑤ 상황 단추
                 await E("()=>TFAC.warp(ISLE.OX+1, ISLE.OZ+30)"); await pg.wait_for_timeout(1200)

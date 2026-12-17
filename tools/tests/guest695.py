@@ -54,17 +54,17 @@ async def main():
         ok(r and r[1]>=30 and r[2]>=5 and r[3], f"② 움직이는 동물 (뼈 {r and r[1]} 중 {r and r[2]}개 움직임) {r}")
         ok(any(k=="p" for _,k,_ in A) or "rabbit" not in [a[0] for a in A], f"② 토끼 = 펫 모형 {A}")
         # ③ 자리
-        r=await E("""()=>GUEST.A().map(G=>{ const p=G.g.position, d=Math.hypot(p.x-ISLE.OX, p.z-ISLE.OZ); return [G.w, +d.toFixed(1), ISLE.blocked(Math.floor(p.x),Math.floor(p.z)), ISLE.busyAt(p.x,p.z,.3)]; })""")
+        r=await E("""()=>GUEST.A().filter(G=>!G.yard).map(G=>{ const p=G.g.position, d=Math.hypot(p.x-ISLE.OX, p.z-ISLE.OZ); return [G.w, +d.toFixed(1), ISLE.blocked(Math.floor(p.x),Math.floor(p.z)), ISLE.busyAt(p.x,p.z,.3)]; })""")
         ok(all(3<=x[1]<=9.6 and not x[2] and not x[3] for x in r), f"③ 광장 둘레 · 막힌 칸/장식 아님 {r}")
         await E("()=>TFAC.warp(ISLE.OX+1, ISLE.OZ+10)"); await pg.wait_for_timeout(800)
-        r=await E("""()=>{ const p0=GUEST.A().map(G=>G.g.position.clone()); let mx=0; for(let i=0;i<600;i++){ GUEST.tick(.05); GUEST.A().forEach(G=>{ const p=G.g.position, d=Math.hypot(p.x-ISLE.OX, p.z-ISLE.OZ); if(d>mx) mx=d; if(d<3 || ISLE.blocked(Math.floor(p.x),Math.floor(p.z))) mx=99; }); } return [GUEST.A().filter((G,i)=>G.g.position.distanceTo(p0[i])>.5).length, +mx.toFixed(1)]; }""")
+        r=await E("""()=>{ const p0=GUEST.A().map(G=>G.g.position.clone()); let mx=0; for(let i=0;i<600;i++){ GUEST.tick(.05); GUEST.A().filter(G=>!G.yard).forEach(G=>{ const p=G.g.position, d=Math.hypot(p.x-ISLE.OX, p.z-ISLE.OZ); if(d>mx) mx=d; if(d<3 || ISLE.blocked(Math.floor(p.x),Math.floor(p.z))) mx=99; }); } return [GUEST.A().filter((G,i)=>G.g.position.distanceTo(p0[i])>.5).length, +mx.toFixed(1)]; }""")
         ok(r[0]>=1 and r[1]<=9.8, f"③ 30초 걸어 다님 (움직인 {r[0]}마리 · 가장 먼 {r[1]}) — 광장 둘레 · 막힌 칸 안 밟음")
         # ④ 이름표
         await E("()=>{ const G=GUEST.A().find(g=>g.w==='fox'); TFAC.warp(G.g.position.x+.8, G.g.position.z+2.4); }"); await pg.wait_for_timeout(1800)
         L=await E("()=>[...document.querySelectorAll('#tls .tl')].map(e=>e.textContent.trim()).filter(t=>/fox|deer|cow|horse|rabbit/.test(t))")
         ok(any("fox" in t and "✨" in t for t in L), f"④ 이름표 영어 {L}")
         lb=await E("()=>{ const L=[]; GUEST.labels(L); return L.map(l=>l.t); }")
-        ok(any(t.startswith("cow") and "🆕" in t for t in lb), f"④ 새로 이사 = 🆕 {lb}")
+        ok(any(t.split()[0] in ("cow", "horse", "rabbit") and "🆕" in t for t in lb), f"④ 새로 이사 = 🆕 {lb}")   # (v754) 이사 손님은 날짜로 골라서 cow 가 늘 나오지는 않음 — 셋 중 아무나
         async def until_ch(n=80):
             for _ in range(n):
                 if await E("()=>document.getElementById('dlgCh').classList.contains('on')"): return True
@@ -99,7 +99,7 @@ async def main():
         # ⑤ 모음
         await E("()=>GUEST.openBook()"); await pg.wait_for_timeout(500)
         r=await E("()=>[document.getElementById('gbP').classList.contains('on'), document.querySelectorAll('#gbP .gC').length, document.querySelectorAll('#gbP .gC.home').length, document.querySelectorAll('#gbP .gC.vis').length, document.querySelectorAll('#gbP .gC.lock').length, document.querySelector('#gbP .gHd b').textContent]")
-        ok(r[0] and r[1]==17 and r[2]==3 and r[3]==2 and r[4]>=8 and "3 / 17" in r[5], f"⑤ 📖 단어 손님 모음 {r}")
+        ok(r[0] and r[1]==40 and r[2]==3 and r[3]==2 and r[4]>=8 and "3 / 40" in r[5], f"⑤ 📖 단어 손님 모음 {r}")   # (v754 P6-3) 17 → 40
         await pg.screenshot(path=OUT+"guest695_book.png")
         r=await E("()=>[...document.querySelectorAll('#gbP .gC.lock b')].every(b=>b.textContent==='???')")
         ok(r, "⑤ 모르는 동물 = ???")
@@ -118,4 +118,4 @@ async def main():
         ok("fox" in r[0] and "cow" not in r[0] and "놀러" in r[0] and "fox" in r[1], f"⑦ 끝 화면 한 줄 {r[0][:90]}")
         await br.close()
     print("DONE bad=%d"%len(bad)); sys.exit(1 if bad else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
