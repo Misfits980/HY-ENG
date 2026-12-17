@@ -10,6 +10,8 @@ from harness import *
 from playwright.async_api import async_playwright
 
 VPS = {"phone": (390, 844, True), "pad": (820, 1180, True), "lpad": (1180, 820, True), "tv": (1920, 1080, False)}
+VPS["small"] = (360, 640, True)   # (v754 P2 2-2 H) 작은 안드로이드 휴대폰 — 「python3 tour738.py small」 (기본 목록에는 안 넣음 · 시간)
+LONG = "long" in sys.argv          # (v754 P2 2-2 H) 긴 이름(8글자 · 별명 최대) — 「python3 tour738.py small long」
 SHOT = os.path.join(OUT, "tour"); os.makedirs(SHOT, exist_ok=True)
 # 누르면 다른 페이지로 가거나 판이 시작되는 단추 — 투어에서 뺌 (따로 시험이 있음)
 SKIP = re.compile(r"마을|My Town|타운|달리기 시작|출발|▶ 시작|게임 시작|btnGo|btnTown|전체 화면|⛶")
@@ -35,7 +37,7 @@ CHECK = """()=>{ const W=innerWidth, H=innerHeight, out={ox:document.documentEle
   out.side=out.side.slice(0,4); out.below=out.below.slice(0,4); return out; }"""
 
 async def main():
-    want = [a for a in sys.argv[1:] if a in VPS] or list(VPS)
+    want = [a for a in sys.argv[1:] if a in VPS] or [k for k in VPS if k != "small"]
     probs = []; n = 0; tot = 0
     async with async_playwright() as p:
         br = await p.chromium.launch()
@@ -46,6 +48,8 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append("page: " + str(e)[:160]))
             pg.on("console", lambda m: errs.append("console: " + m.text[:160]) if m.type == "error" else None)
             await boot(pg); E = pg.evaluate
+            if LONG:   # 준비: 긴 이름 · 긴 칭호 (화면이 넘치는지)
+                await E("()=>{ try{ NameCard.write('별사탕별사탕별사', 'test'); }catch(e){ localStorage.setItem('hyeng_nick','별사탕별사탕별사'); } try{ NameCard.draw(); }catch(e){} }")
             await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); try{ Voice.speak=()=>{}; }catch(e){} }"); await E(RESET); await pg.wait_for_timeout(600)
             base = await pg.evaluate("()=>location.href"); n = 0   # 사진 번호는 기기마다 1부터
             async def look(name):

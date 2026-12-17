@@ -4906,7 +4906,7 @@ img.chImg{display:block;max-width:100%;height:auto}
 .dmChest.got .dmCh{filter:none}
 .dmRow{border:1.5px solid rgba(255,255,255,.08)} .dmRow.ok{border-color:rgba(126,217,87,.45);background:rgba(126,217,87,.10)}
 .dmHead b{display:flex;align-items:center;gap:6px}
-.dmIn{overflow:hidden}
+.dmIn{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}   /* (v754 2차 H) 360×640 에서 아래(상자 · 이달의 나 · 닫기)가 잘려 못 누르던 것 — 창 안이 위아래로 굴러감 */
 /* 배틀 끝 화면 리본 = 그림 */
 #scStudy.thB.vDone .vRib{border:solid transparent;border-width:0 34px;border-image:url(../assets/d30/k/ribbon.webp) 0 110 fill / 0 34px stretch;background:none;box-shadow:none;padding:8px 40px 14px;max-width:calc(100% - 20px)}
 #scStudy.thB.vDone .vRib::before,#scStudy.thB.vDone .vRib::after,#scStudy.thB.vDone .vRibS{display:none}
