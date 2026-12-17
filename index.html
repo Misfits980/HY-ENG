@@ -7027,7 +7027,7 @@ const Study = (function(){
   const SIGHT_SENSE={can:/수 ?있|수 ?없|할 줄/, saw:/봤|보았/, well:/잘/, out:/밖|나가|나와/, down:/아래|앉|내려|떨어/, up:/위|일어|올라/, one:/하나|한 |1/, there:/거기|저기|그곳/,
     like:/좋아/, get:/받|얻|생기/, so:/아주|정말|너무|그래서/, new:/새/, all:/모두|모든|다 /, old:/오래|나이|늙/, as:/처럼|만큼/, once:/한 ?번|옛날/};
   /* (v280) 교재마다 그 교재 뜻으로 묻는다 — COURSE_KO[반][과] = {단어: 교재 뜻} (단어장 뜻과 다른 것만. order 순서 → 주문하다, fall 가을 → 떨어지다) → (v753) COURSE_KO 는 맨 위 js/words.js 로 옮겼다 */
-  const PH_SENSE={saw:{ko:"톱", emoji:"🪚"}, round:{ko:"둥근", emoji:"⭕"}, tie:{ko:"넥타이", emoji:"👔"}};   // (v346) 점검: saw 가 '보았다 (see)', round 가 '회' 로 나왔다
+  const PH_SENSE={cook:{emoji:null}, nurse:{emoji:null},   /* (v754 P5-1 ⑦) 👨‍🍳 · 🧑‍⚕️ 붙은 이모지 = 윈도우 10 에서 쪼개짐 → 그림 문제에서 뺌 */ saw:{ko:"톱", emoji:"🪚"}, round:{ko:"둥근", emoji:"⭕"}, tie:{ko:"넥타이", emoji:"👔"}};   // (v346) 점검: saw 가 '보았다 (see)', round 가 '회' 로 나왔다
   Object.keys(COURSE_KO).forEach(set=>Object.keys(COURSE_KO[set]).forEach(n=>{ const K=COURSE_KO[set][n]; Object.keys(K).forEach(en=>{ if(KO_ADD[en]) K[en]=koAdd(K[en], KO_ADD[en]); }); }));   // (v380) 교재 뜻에도 빠진 뜻 더하기
   const koIn = (set, n, w) => { const K=(COURSE_KO[set]||{})[n]; return K && K[w.en] ? Object.assign({}, w, {ko:K[w.en]}) : w; };
   /* 반의 과 목록 — 교재 과가 없으면 단어를 25개(표현은 20개)씩 나눈다 */

@@ -1629,7 +1629,7 @@ const PH_WORLDS = {
     {"k":1,"nm":"a_e","emo":"🎂","hl":"ae","o":"long-1","st":[["-ake","cake|lake|bake|make|wake|rake"],["-ame · -ate","name|game|same|came|gate|late|date"],["-ave · -afe · -ase","cave|wave|save|gave|safe|vase|case"],["-ape · -ane · -ale","tape|cape|lane|sale|tale|pale|male"]]},
     {"k":2,"nm":"i_e","emo":"🚲","hl":"ie","o":"long-2","st":[["-ike · -ite","bike|hike|like|kite|bite|site"],["-ide · -ive","ride|hide|side|wide|five|dive|hive"],["-ine · -ice","nine|line|pine|fine|rice|mice|dice|ice"],["-ime · -ile · -ife","time|lime|mile|pile|life|wife|nice"]]},
     {"k":8,"nm":"o_e","emo":"🦴","hl":"oue","o":"long-3","st":[["-one · -ome","bone|cone|zone|tone|home|dome"],["-ose · -ope · -ote","nose|rose|hose|rope|hope|note|vote"],["-ole · -oke · -obe · -ode","hole|pole|mole|joke|robe|code|rode"]]},
-    {"k":7,"nm":"u_e","emo":"🎶","hl":"oue","st":[["-ute · -ube · -use · -uge","cute|cube|tube|use|huge"],["-ule · -une","rule|mule|June|tune|dune"]]},
+    {"k":7,"nm":"u_e","emo":"🎶","hl":"oue","st":[["u_e (유) -ute · -use · -ule","cute|cube|use|huge|mule"],["u_e (우) -une · -ube","rule|June|tune|dune|tube"]]},
     {"k":6,"nm":"섞어서","emo":"🎲","hl":"mix","o":"long-6","mix":"cake|lake|name|gate|kite|bike|five|nine|nose|bone|home|rope|cute|cube|tube|mule"}
   ],
   digr:[
@@ -1652,7 +1652,7 @@ const PH_WORLDS = {
     {"k":6,"nm":"oi · oy","emo":"🤖","hl":"oi","st":[["oi","coin|oil|soil|boil|point|noise"],["oy","boy|toy|joy|soy|enjoy|oyster"]]},
     {"k":7,"nm":"ar · or","emo":"🚗","hl":"ar","st":[["ar","car|star|farm|park|jar|arm|card|yard"],["or","corn|fork|horn|horse|short|storm|born"]]},
     {"k":8,"nm":"er · ir · ur","emo":"🐯","hl":"er","st":[["er","her|tiger|sister|water|letter|paper|butter|dinner"],["ir · ur","bird|girl|shirt|first|fur|turn|burn|nurse"]]},
-    {"k":10,"nm":"igh · ie","emo":"🌃","hl":"igh","st":[["igh","night|light|right|high|fight|tight|sight|bright"],["ie","pie|tie|lie|die|fries|flies"]]},
+    {"k":10,"nm":"igh · ie","emo":"🌃","hl":"igh","st":[["igh","night|light|right|high|fight|tight|sight|bright"],["ie","pie|tie|lie|fries|flies"]]},
     {"k":11,"nm":"모음 y (아이 · 이)","emo":"🍬","hl":"y","st":[["y (아이)","fly|cry|sky|dry|try|my|why|shy|spy"],["y (이)","baby|happy|candy|funny|sunny|puppy|lady|party"]]},
     {"k":12,"nm":"ue · ew","emo":"🧪","hl":"ue","st":[["ue","blue|glue|true|clue|due"],["ew","new|few|chew|grew|drew|flew|blew|stew"]]},
     {"k":13,"nm":"au · aw","emo":"🎨","hl":"au","st":[["au","sauce|pause|cause|fault|autumn|dinosaur"],["aw","saw|draw|straw|paw|claw|yawn|lawn|hawk"]]},
