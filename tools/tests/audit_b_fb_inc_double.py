@@ -26,6 +26,7 @@ from playwright.async_api import async_playwright
 CTRL = bool(os.environ.get("INC_CTRL"))
 KST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 11, 18, 15, 0, 0, tzinfo=KST)        # 수요일 오후 3시 (한국) — 이번 주 월요일 = 2026-11-16
+_T0 = time.time()
 BID = "w2026-11-16"                                        # 이번 주 보스 칸 (HyBoss.mk: "w"+월요일)
 KID = "k1"; NICK = "솔이"                                   # 지어낸 별명
 STOCK0 = 5                                                 # 처음 공격 기회 (📚 데일리 ss)
@@ -55,7 +56,7 @@ def db_put(path, v):
 def sv(path, v):
     if isinstance(v, dict) and ".sv" in v:
         s = v[".sv"]
-        if s == "timestamp": return int(time.time() * 1000)
+        if s == "timestamp": return int((NOW.timestamp() + (time.time() - _T0)) * 1000)   # (v754) 서버 시각 = 시험 속 「진짜 지금」(기기 시계를 NOW 로 맞춘 것과 같은 때) — 게임이 서버 시각(HYT)을 쓰게 되어 진짜 시계를 주면 날짜가 어긋남 · 판정은 그대로
         if isinstance(s, dict) and "increment" in s:
             cur = db_get(path); return (cur if isinstance(cur, (int, float)) else 0) + s["increment"]
     if isinstance(v, dict): return {k: sv(path + "/" + k, x) for k, x in v.items()}

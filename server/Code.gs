@@ -60,7 +60,7 @@ const TOWN_KEEP = {coin:1, bait:1, bank:1, gbank:1, tup:1};          // 옛 게�
 /* 구매 탭 열 순서 */
 const BUY_SHEET = "구매";
 const BUY_COLS = [["date","날짜"], ["nick","닉네임"], ["kind","종류"], ["name","물건"], ["item","코드"],
-                  ["price","가격"], ["gems","남은 보석"], ["dev","기기"], ["ver","버전"], ["tag","태그"]];
+                  ["price","가격"], ["gems","남은 보석"], ["dev","기기"], ["ver","버전"], ["tag","태그"], ["rid","번호"]];   // (v35) 번호 = 같은 구매를 두 번 안 적기
 const C = {}; COLS.forEach((c,i)=>C[c[0]]=i);                     // 이름 → 열 번호(0부터)
 
 /* (v222) 원격 조치 탭 — 선생님이 한 줄 적으면, 그 아이 게임이 켜질 때 처리하고 "처리" 칸에 기기·시각을 남긴다
@@ -80,7 +80,7 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 34;  // (v754) 34 = P1 관리 기록 칸(rk.wk · gramT · 코인 조치 · acctAcon/acctOn PATCH) · P4 💬 채팅 새 칸(chatCfg · chatMute · chatRep · chatRepOk · 둘이 방·편지 chatGet/chatDel/chatArc · 🧑‍🏫 선생님 기기 chatTok · chatGrant · chatRedeem · chatRenew · chatRevoke · chatTchList) · P7
+const SERVER_V = 35;  // (v754 P2) 35 = 구매 줄 번호(rid · 「구매」 탭 맨 끝 「번호」 칸) — 답이 끊겨 다시 보낸 구매를 두 번 안 적음 · (v754) 34 = P1 관리 기록 칸(rk.wk · gramT · 코인 조치 · acctAcon/acctOn PATCH) · P4 💬 채팅 새 칸(chatCfg · chatMute · chatRep · chatRepOk · 둘이 방·편지 chatGet/chatDel/chatArc · 🧑‍🏫 선생님 기기 chatTok · chatGrant · chatRedeem · chatRenew · chatRevoke · chatTchList) · P7
 // (v751) 33 = 🔐 아는 기기도 기기 비밀(ds)을 봄 · 태그(예전 기기) 믿기는 「승인 없이 N일」 동안만 — 1차 점검 audit_c_known_dev_no_secret
 // (v749) 32 = 🏫 학원 패드 얼굴 로그인(선생님이 패드 등록 acctPadReg · 반→얼굴 목록 acctPadKids · 등록 패드는 처음 기기 승인 없이 · 다 했어요 acctOut) · 얼굴 칸(f) acctFace
 // (v748) 31  // (v748) 31 = 💬 학원 친구들 채팅(선생님 보기 chatGet · 지우기 chatDel · 시트 「채팅 YYYY-MM」 1시간마다 chatArc · 7일 뒤 Firebase 에서 지움) · 비밀번호 영어+숫자 6~12 · 아이 스스로 바꾸기 acctMyPw (유치부 빼고)
@@ -144,6 +144,7 @@ function doPost(e){
     if (k === "nick") return txt_(d.nick, 20) || "PLAYER";
     if (k === "tag") return tag_(d.tag) ? "#" + tag_(d.tag) : "";   // "#0006" — 글자로 남아 0 이 안 없어짐
     if (k === "price" || k === "gems") return num_(d[k], 1000000);
+    if (k === "rid") return txt_(d.rid, 24);
     return txt_(d[k], 40);
   }) : COLS.map(([k])=>{
     if (k === "date") return when;
@@ -161,9 +162,9 @@ function doPost(e){
   try {
     lock.waitLock(10000);                                           // 여러 명이 동시에 보내도 줄이 안 겹치게
     const sh = isBuy ? buySheet_() : sheet_();
-    if (!isBuy && d.rid) {                                         // (v611) 같은 판이 두 번 — 게임이 보냈는데 답을 받기 전에 앱이 뒤로 가면 실패로 알고 다시 보냄 → 최근 600줄에 같은 번호가 있으면 안 적음
-      const rid = txt_(d.rid, 24), last = sh.getLastRow();
-      if (rid && last >= 2){ const n0 = Math.min(600, last - 1), ids = sh.getRange(last - n0 + 1, C.rid + 1, n0, 1).getValues();
+    if (d.rid) {                                                   // (v611) 같은 판이 두 번 — 게임이 보냈는데 답을 받기 전에 앱이 뒤로 가면 실패로 알고 다시 보냄 → 최근 600줄에 같은 번호가 있으면 안 적음 · (v35) 구매도 (번호 칸 = 맨 끝)
+      const rid = txt_(d.rid, 24), last = sh.getLastRow(), rc = isBuy ? BUY_COLS.length : C.rid + 1;
+      if (rid && last >= 2){ const n0 = Math.min(600, last - 1), ids = sh.getRange(last - n0 + 1, rc, n0, 1).getValues();
         for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === rid) return json_({ok:true, dup:true}); }
     }
     if (!isBuy) { try { row[C.rep] = repOf_(sh, row, when); } catch(e3){} }   // (v600) 다시 푼 판
@@ -1209,7 +1210,7 @@ const AC_PK_RE = /^[\w-]{3,60}$/;
 function acPark_(d){ const uid = String(d.uid || ""); if (!/^k_[\w]{6,40}$/.test(uid)) return json_({ok:false, err:"gone"});
   if (d.type === "acctPark"){ const P = acFbGet_("/kacct/" + uid + "/park"); if (!P.ok) return json_({ok:false, err:"fb", why:String(AC_FBC)});
     const M = acFbGet_("/kacct/" + uid + "/main/sm"), R = acFbGet_("/kacct/" + uid + "/main/rev"), T = acFbGet_("/kacct/" + uid + "/main/at");
-    const list = Object.keys(P.v || {}).map(k=>{ const x = P.v[k] || {}; return {k, why:String(x.why || ""), at:Number(x.at) || 0, dev:String(x.dev || "").slice(0, 40), v:String(x.v || "").slice(0, 12), sm:x.sm || {}, used:Number(x.used) || 0}; })
+    const list = Object.keys(P.v || {}).map(k=>{ const x = P.v[k] || {}; return {k, why:String(x.why || ""), at:Number(x.at) || 0, dev:String(x.dev || "").slice(0, 40), v:String(x.v || "").slice(0, 12), sm:x.sm || {}, used:Number(x.used) || 0, own:(x.own && typeof x.own === "object") ? {n:String(x.own.n || "").slice(0, 16), rid:String(x.own.rid || "").slice(0, 40)} : null}; })   // (v35) 원래 주인
       .sort((a, b)=>b.at - a.at).slice(0, 30);
     return json_({ok:true, v:SERVER_V, list, main:{sm:(M.ok && M.v) || {}, rev:(R.ok && R.v) | 0, at:(T.ok && T.v) || 0}}); }
   const k = String(d.k || ""); if (!AC_PK_RE.test(k)) return json_({ok:false, err:"pk"});

@@ -144,6 +144,7 @@ async def main():
             x1 = await X.evaluate(DEV)
             info.append("① 아이패드 로그인(%s) · 설정 화면 효과음 %s · 품질 %s · 기기 %s" % (s, st["sfx"], st["q"], x1))
             if st["sfx"] != "0%" or x1["res"] != "low": raise SystemExit("BAD 시험 준비 실패 — 아이패드 효과음 0% / 가볍게 가 아님 %s %s" % (st, x1))
+            await X.evaluate("()=>{ try{ Wallet.addGems(1, '시험 준비'); }catch(e){} }")   # (v754 P2) 준비: 계정 칸 하나도 바꿈 — 기기 칸만 바뀌면 v744 부터 안 올림(맞음) · 올릴 때 묶음에 기기 칸이 끼는지 보려고
             await X.evaluate(VIS, True)   # 앱을 뒤로 → 스스로 저장
             m2 = await wait_rev(uid, 2)
             if m2.get("rev") != 2: raise SystemExit("BAD 시험 준비 실패 — 아이패드가 뒤로 갈 때 저장 안 됨 (rev %s)" % m2.get("rev"))
@@ -174,6 +175,7 @@ async def main():
             await set_sfx(Q, "End")
             st = await Q.evaluate("()=>({sfx:document.getElementById('valSfx').textContent, q:[...document.querySelectorAll('#setQual .tile.sel')].map(t=>t.dataset.v).join(',')})")
             await Q.click("#btnSetDone"); await Q.wait_for_timeout(400)
+            await Q.evaluate("()=>{ try{ Wallet.addGems(1, '시험 준비'); }catch(e){} }")   # (v754 P2) 준비: 계정 칸 하나도 바꿈 (위와 같은 까닭)
             await Q.evaluate(VIS, True)
             m3 = await wait_rev(uid, 3)
             info.append("② 휴대폰에서 다시 고침 → 설정 화면 효과음 %s · 품질 %s → 뒤로 → 서버 rev %s" % (st["sfx"], st["q"], m3.get("rev")))

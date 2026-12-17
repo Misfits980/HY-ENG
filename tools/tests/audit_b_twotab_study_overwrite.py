@@ -78,7 +78,7 @@ RAW = """(ns)=>{ const K=Kid.k('hyeng_study_v1'), WK=Kid.k('hyeng_wallet_v1'); l
   const t=Study.today(), lv=s.lv||{}, d=s.days||{};
   const fire = !d.last ? 0 : (d.last===t || t-d.last<=1) ? (d.hs||d.n||0) : 0;
   return { lv: ns.map(n=>lv['basic-'+n]||0), tw: (s.tw && s.tw.d===t) ? Object.keys(s.tw.k||{}).length : 0, seen: Object.keys(s.seen||{}).length,
-    fire, fireToday: d.last===t, chest: (s.chest && s.chest.d===t) ? (s.chest.n|0) : 0,
+    fire, fireToday: d.last===t, chest: (typeof HYC!=='undefined') ? HYC.get(s.chest, t) : ((s.chest && s.chest.d===t) ? (s.chest.n|0) : 0),
     gems: w.gems|0, chestLog: (w.log||[]).filter(x=>x[2]==='보물상자').length, log: (w.log||[]).map(x=>x[2]+':'+x[1]) }; }"""
 ST = """()=>{ const U=StudyUI; return {i:U.i, n:(U.qs||[]).length, nOk:U.nOk|0, wrong:U.wrong|0}; }"""
 
