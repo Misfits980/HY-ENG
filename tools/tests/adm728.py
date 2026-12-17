@@ -51,7 +51,8 @@ async def main():
         ok(not c[0] and c[1].split()[-1] in ("g", "y", "r"), "위 연결 점 " + str(c))
         await E("()=>document.getElementById('adConn').click()"); await T.wait_for_timeout(700)
         s = await E(ST); cc = await E("()=>{ const c=document.getElementById('adConnCard'); return c ? c.innerText : ''; }")
-        ok(s["on"] == "more" and "시트 서버" in cc and "v28" in cc and "게임 서버" in cc and "선생님 열쇠" in cc and "있음" in cc, "연결 점 → ⚙️ 설정 🔌 연결 카드 (☰ 켜진 채 · 시트 v28 · 게임 서버 · 열쇠 있음)")
+        # (v754 P7 4차 서버 연결 카드) 줄마다 「이름 · 칩」 — 잘 되는 열쇠·게임 서버 줄은 안 보이고 문제 있을 때만 빨간 줄
+        ok(s["on"] == "more" and "시트 서버" in cc and "v28" in cc and "규칙" in cc and "올리는 순서" in cc and "이 기기에 없어요" not in cc, "연결 점 → ⚙️ 설정 🔌 서버 연결 카드 (☰ 켜진 채 · 시트 v28 · 규칙 · 올리는 순서 · 열쇠 문제 없음) " + repr(cc[:160]))
         ok(await E("()=>{ const p=document.querySelector('#adBody .adPane'); return !!p && p.classList.contains('adP_set') && !document.querySelector('#adBody .adP_more #adConnCard'); }"), "(v753 P1-A) 연결 칸은 ⚙️ 설정 안 (더보기 맨 아래 칸 없앰)")
         await E("()=>Admin._tab('more')"); await T.wait_for_timeout(600)
         # 더보기 → 숙제·시험 → ← 더보기

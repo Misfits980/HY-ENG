@@ -5591,7 +5591,8 @@ function townOpen(){ if(TOWN_OPEN) return true; if(navigator.webdriver && !windo
    들어갈 때 localStorage hyeng_town_ok = 오늘 (공용 패드 주인처럼 공부 칸이 다른 경우에도 house.html 이 알게) · house.html 을 바로 열어도 같은 검사 */
 const TownGate={ NEED:3,
   n(){ let a=0, K=[]; try{ a=Study.townN(); K=Study.townK(); }catch(e){} const m=this.srvM(); if(!m) return a;
-    if(Array.isArray(m.twk)){ const U={}; K.concat(m.twk).forEach(k=>{ U[k]=1; }); return Math.max(a, Object.keys(U).length); }   /* 이 기기에서 센 이름 + 서버(다른 기기)에서 센 이름 = 서로 다른 것만 */
+    if(Array.isArray(m.twk)){ const U={}, canon=k=>{ const x=/^(.+-\d+)-(?:t|o|\d)$/.exec(String(k)); return x ? x[1] : String(k); };   /* (v754 P8) 옛 앱(v753 까지)이 보낸 「Stage-단계」 이름도 같은 Stage 하나로 */
+      K.concat(m.twk).forEach(k=>{ U[canon(k)]=1; }); return Math.max(a, Object.keys(U).length); }   /* 이 기기에서 센 이름 + 서버(다른 기기)에서 센 이름 = 서로 다른 것만 */
     return Math.max(a, Math.min(99, m.tw|0)); },
   /* (v690 · 서버 v24) 사용자: 「바꾸고」 — 학원 패드에서 한 Stage 도 집 기기에서 셈 → 서버 랭킹 답 me.tw(오늘 서로 다른 Stage 수) · me.twk(그 이름들)
      받아 둔 답이 오늘(한국 날짜 twd) 것이고 지금 이 아이 것일 때만 (공용 패드에서 아이가 바뀌면 안 씀) · 옛 서버(v23 까지) = me.tw 없음 = 이 기기 것만 */
@@ -10263,7 +10264,7 @@ const StudyUI = {
       if(why==="quit"){ let last=""; try{ last=localStorage.getItem("hyeng_study_lastquit")||""; }catch(e){} if(last===lk) return; try{ localStorage.setItem("hyeng_study_lastquit", lk); }catch(e){} }
       let nick="PLAYER"; try{ nick=(($("nick").value||"PLAYER").trim().slice(0,10).toUpperCase())||"PLAYER"; }catch(e){}
       let dex=0; try{ dex=Dex.count(1)+Dex.count(2)+Dex.count(3); }catch(e){}
-      const twK = (this.ex || this.wk) ? "" : this.rv ? (why==="quit" ? "" : "rv") : (pass ? Study.key(this.set, this.les.n)+"-"+(this.test?"t":this.oly?"o":(this.tier|0)) : "");   /* (v690) Study.townTick 과 같은 이름 */
+      const twK = (this.ex || this.wk) ? "" : this.rv ? (why==="quit" ? "" : "rv") : (pass ? Study.key(this.set, this.les.n) : "");   /* (v690) Study.townTick 과 같은 이름 · (v754 P8) P2 에서 townTick 이 단계 꼬리(-1 · -t)를 뺐으니 보내는 이름도 같게 — 예전엔 같은 Stage 가 기기 것 1 + 서버 것 1 = 2칸으로 셌음 */
       const tl = this.tier===3 ? " 💜"+(this.dl||1) : this.tier===2 ? " ★3" : this.tier===4 ? " ★2확인" : this.tier===5 ? " 연습" : this.oly ? " ★5시험" : "";   // (v273) 시트에서 어느 단계 판인지 · (v301) 별 5개 이름
       Online.submit({nick, score:this.first*10, diff:"study", rule:this.ex?"study-exam":this.wk?"study-weekly":this.rv?"study-review":this.test?"study-test":this.tier===3?"study-deep":this.tier===4?"study-check":"study", stage:(this.rv||this.wk||this.ex)?0:Study.stageNo(this.set,this.les.n), acc, right:(this.nOk!=null ? this.nOk|0 : this.done), wrong:this.wrong,   /* (v309) 정답 수 = 맞힌 수 (시험·확인·주간은 틀린 것도 done 에 들어가 '푼 문제'가 부풀었음) */
         clear:pass?1:0, end:why||(pass?"clear":"fail"), set:this.ex?("📝 "+(this.ex.title||"시험")):this.wk?(Study.tag(this.set)+" 주간 시험"):this.rv?"복습":(Study.tag(this.set)+" Stage "+Study.stageNo(this.set,this.les.n)+tl), secs:Math.min(3600, this.secs()), dex, gems:Wallet.gems(), earned:Wallet.earned(), ver:GAME_VER,   // (v277) 모은 보석도 — 공부만 하는 아이는 '보석 점검'에 0으로 나왔다

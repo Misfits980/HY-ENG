@@ -24,7 +24,7 @@ async def main():
         ctx=await br.new_context(viewport={"width":820,"height":1180}, has_touch=True); pg=await ctx.new_page(); pg.set_default_timeout(150000)
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
-        await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); const dn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+        await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k)); const dn=Math.floor((Date.now()+3*3600e3)/864e5);   /* (v754 P8) 공부 날 = 한국 새벽 6시 기준(HY_SDAY) */
             localStorage.setItem('hyeng_proto_code', JSON.stringify('QN693')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_dev','dQN693'); localStorage.setItem('hyeng_tag','#0042'); localStorage.setItem('hyeng_me', JSON.stringify({id:'kQN693', t:'A568'})); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_cam','1');
             localStorage.setItem('hyeng_study_v1', JSON.stringify({days:{n:4,tot:6,hs:4,hb:4,last:dn}, sd:{rabbit:dn, apple:dn-3}, srs:{rabbit:[1,dn+1]}})); }""")
         await pg.reload(); await pg.wait_for_timeout(2000)

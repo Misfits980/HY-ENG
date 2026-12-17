@@ -94,7 +94,7 @@ const HOMEX=(()=>{
   function visitStart(d){ vcur="living"; const h=d && d.home; if(h && h.c && h.c!=="living" && h.r && h.r.living) return Object.assign({}, d, h.r.living); return d; }
   function pub(){ const r=Object.assign({}, H.r); r[H.c]=roomData(); return {c:H.c, o:H.o, ax:H.ax||{}, r}; }
   /* 🔥 연속 공부 */
-  function streak(){ try{ const s=JSON.parse(localStorage.getItem("hyeng_study_v1")||"{}"), d=s.days||{}; const today=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+  function streak(){ try{ const s=JSON.parse(localStorage.getItem("hyeng_study_v1")||"{}"), d=s.days||{}; const today=window.HY_SDAY ? HY_SDAY() : Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);   /* (v754 P8) 공부 날 = 한국 새벽 6시 기준 */
       const live=d.last && today-d.last<=3 ? (d.hs||d.n||0) : 0; return {best:Math.max(d.hb||0, d.hs||0, d.n||0), now:live, tot:d.tot||d.n||0}; }catch(e){ return {best:0, now:0, tot:0}; } }
   const floors=()=>1+["f2","f3","f4"].filter(k=>H.o[k]).length;
   const info=id=>SETS[id]||R[id];
