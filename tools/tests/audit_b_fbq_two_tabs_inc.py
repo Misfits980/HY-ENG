@@ -132,6 +132,7 @@ async def main():
         try:
             ctx = await br.new_context(viewport={"width": 800, "height": 1280}, device_scale_factor=1.5, is_mobile=True, has_touch=True,
                                        service_workers="block", timezone_id="Asia/Seoul", locale="ko-KR")
+            await ctx.add_init_script("window.HY_TAB_LOCK=1")   # (v754 P2 2-1-0) v751 탭 덮개를 자동 브라우저에서도 켬 (audit_c_two_tab_stale 과 같게 · 판정은 그대로)
             await ctx.add_init_script(INIT)
             await ctx.clock.install(time=NOW)
 
