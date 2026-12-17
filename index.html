@@ -8872,6 +8872,7 @@ const StudyUI = {
       if(PW && this.book==="mid"){ h+=this.midMap(st, L, c, cl, stars); return; }   /* (v500) 중등 = 깔끔한 학습 로드맵 */
       if(PW){   /* (v243) 슈퍼마리오 월드 지도처럼 — 월드마다 1-1 → 1-2 → … → 🚩 를 왼쪽에서 오른쪽으로 한 줄 */
         const wds=[]; L.forEach(x=>{ if(wds.indexOf(x.wd)<0) wds.push(x.wd); });
+        if(!SPL && Study.BOOKS.k.sets.indexOf(st)>=0) try{ const [sn, sN]=STK.count(); h+='<button class="stkBtn" data-stkbook="1">📒 스티커북 <b>'+sn+' / '+sN+'</b></button>'; }catch(e){}   /* (v754 P5 M13) */
         h+=wds.map(wd=>{ const WL=L.filter(y=>y.wd===wd), W=SPL ? {emo:(st==="basic" ? WORD_SETS[st].icon : '<b class="stWNum">'+wd+'</b>'), nm:(WL[0].title && !RD ? WL[0].title+' · ' : '')+WL[WL.length-1].ws.length+'단어'} : (PW[wd-1]||{}), wf=WL.filter(y=>Study.lv(st,y.n)>0).length, fl=WL.find(y=>y.fin), clr=!!(fl && Study.lv(st,fl.n)>0);
           return '<div class="stWBox'+(clr?' clr':'')+'"><div class="stWorld'+(clr?' clr':'')+'"><i>'+(W.emo||'')+'</i><span><b>'+(SPL?'Stage ':'World ')+wd+'</b><small>'+(W.nm||'')+'</small></span><em>'+(clr?(SPL?'🚩 완성':'🚩 클리어'):wf+' / '+WL.length)+'</em></div>'
             +(()=>{ /* (v245) 굽이치는 길 — 가운데 → 오른쪽 → 가운데 → 왼쪽 → 가운데(🚩) */
@@ -10136,7 +10137,7 @@ const StudyUI = {
         +'<button class="stGo" id="stBack">스테이지로 돌아가기</button>';
       try{ confetti(); }catch(e){} this.bossHit(3); this.log(true, acc); return; }
     const x=this.les, set=this.set, before=Study.lv(set,x.n), acc=this.acc1();
-    let gems=0, title, sub, wc=0, dpNew=false, dpGem=0, dpCap=false, conq=null;
+    let gems=0, title, sub, wc=0, dpNew=false, dpGem=0, dpCap=false, conq=null, stk=null;
     if(this.test){
       if(pass){ const L=Study.lessons(set); L.forEach(y=>{ if(y.n<=x.n) Study.setLv(set,y.n,1); });
         if(!Wallet.paid("stt-"+Study.key(set,x.n))){ Wallet.pay("stt-"+Study.key(set,x.n)); gems=5; }
@@ -10183,6 +10184,7 @@ const StudyUI = {
         title = olv ? "⏱ 시험 "+acc+"점!" : "⏱ 조금만 더!";
         sub = olv ? (nv>before ? B5(nv)+(nv<3?" · "+(nv<2?"80점이면 🌟":"90점이면 ✨"):"") : B5(olv)+" · 지금까지 최고 "+B5(before)) : "50점 넘으면 Stage 완성! 틀린 단어를 보고 다시 도전해요"; }
       /* (v243) 파닉스 월드의 🚩 모아서 복습을 처음 끝내면 — World 클리어 (보석 +5, 한 번만) */
+      if(x.fin && x.wd && nv>0 && !x.pn) try{ stk=STK.add(set, x.wd); }catch(e){}   /* (v754 P5 M13) 유치부 World 🚩 = 스티커 한 장 (보석 아님 · 처음 한 번) */
       if(x.fin && x.wd && nv>0 && before===0){ const wk="wc-"+Study.key(set,x.n), sp=!!x.pn; if(!Wallet.paid(wk)){ Wallet.pay(wk); wc=sp?2:5; Wallet.addGems(wc, (sp?"Stage 완성 ":"World 클리어 ")+Study.key(set,x.n)); }
         title = sp ? "🚩 Stage "+x.wd+" 완성!" : "🚩 World "+x.wd+" 클리어!"; }
     }
@@ -10209,6 +10211,7 @@ const StudyUI = {
       +(dpNew?'<div class="stDpNew">💜 심화가 열렸어요! 아래 보라색 <b>심화 도전</b>으로 바로 할 수 있어요</div>':'')
       +(conq?'<div class="stConq">🏷️ 새 칭호 <b>'+conq.emo+' '+this.esc(conq.name)+'</b> — 상점 칭호에서 골라요</div>':'')
       +(wc?'<div class="stWc">🚩 '+(x.pn?'Stage 완성':'World 클리어')+' 보너스 💎 +'+wc+'</div>':'')
+      +(stk?'<div class="stStk"><i>'+stk.emo+'</i><span><b>스티커북에 붙었어요!</b><small>'+this.esc(stk.nm)+' · '+stk.n+' / '+stk.N+'</small></span><button class="stkGo" data-stkbook="1">📒 보기</button></div>':'')
       +(chest?this.chestHtml(chest):'')
       +(miss.length?'<div class="stMiss"><small>오늘 틀린 단어</small>'+miss.map(en=>{ const w=(x.ws||[]).find(y=>y.en===en)||WORD_BANK.find(y=>y.en===en)||{en,ko:""}; return '<button data-say="'+this.esc(en)+'">🔊 '+this.esc(dispEn(en))+' <i>'+this.esc(w.ko)+'</i></button>'; }).join("")+'</div>':'')+(miss.length && !this.test ? '<button class="stRetry stRevenge" data-retry="1">⚔️ 복수전 · 틀린 단어 '+miss.length+'개 바로 다시</button>' : '')   /* (v530) 개선 2 */
       /* (v275) '틀린 단어만 다시' → '다음 스테이지로 가기' (사용자: 틀리면 그 자리에서 바로 한 번 더 하니까 v272) */
@@ -10279,6 +10282,22 @@ const StudyUI = {
     startGame();
   }
 };
+/* (v754 P5 M13) 📒 유치부 스티커북 — World 🚩 를 깨면 그 World 그림 스티커 한 장 (Study 저장 s.stk · 계정·기기를 따라감) · 보석·뽑기 없음 */
+const STK={
+  all(){ const L=[]; (((Study.BOOKS||{}).k||{}).sets||[]).forEach(st=>{ (PH_WORLDS[st]||[]).forEach((W,i)=>L.push({k:st+"-"+(i+1), set:st, wd:i+1, emo:W.emo||"⭐", nm:W.nm||""})); }); return L; },
+  got(){ let s={}; try{ s=Study.load()||{}; }catch(e){} return s.stk||{}; },
+  count(){ const A=this.all(), G=this.got(); return [A.filter(a=>G[a.k]).length, A.length]; },
+  add(set, wd){ if(!PH_WORLDS[set] || ((((Study.BOOKS||{}).k||{}).sets||[]).indexOf(set)<0)) return null; const s=Study.load(); s.stk=s.stk||{}; const k=set+"-"+wd; if(s.stk[k]) return null;
+    s.stk[k]=Study.today(); Study.save(); const A=this.all(), W=A.find(a=>a.k===k)||{}; const [n, N]=this.count(); return {n, N, emo:W.emo||"⭐", nm:W.nm||""}; },
+  open(){ const A=this.all(), G=this.got(), [n, N]=this.count(); let d=document.getElementById("stkBook"); if(d) d.remove();
+    d=document.createElement("div"); d.id="stkBook"; d.className="rdJoin";
+    const SB=(Study.SUB||{}), sets=[...new Set(A.map(a=>a.set))];
+    d.innerHTML='<div class="rdJoinIn stkIn"><div class="stkHd"><b>📒 스티커북</b><span>'+n+' / '+N+'</span><button class="stkX" data-stkx aria-label="닫기">✕</button></div>'
+      +'<div class="stkBar"><s style="width:'+Math.round(n/Math.max(1,N)*100)+'%"></s></div><p class="stkTip">🚩 World 를 깨면 그 World 스티커가 붙어요</p>'
+      +sets.map(st=>'<div class="stkSet"><h4>'+((SB[st]||{}).emo||"")+' '+((SB[st]||{}).nm||st)+'</h4><div class="stkGrid">'+A.filter(a=>a.set===st).map(a=>G[a.k] ? '<div class="stkC got"><i>'+a.emo+'</i><small>'+StudyUI.esc(a.nm)+'</small></div>' : '<div class="stkC"><i>?</i><small>World '+a.wd+'</small></div>').join("")+'</div></div>').join("")+'</div>';
+    document.body.appendChild(d); d.addEventListener("click", e=>{ if(e.target===d || e.target.closest("[data-stkx]")){ try{ SFX.click(); }catch(er){} d.remove(); } }); }
+};
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-stkbook]"); if(b){ try{ SFX.click(); }catch(er){} STK.open(); } });
 /* (v754 2차 J) 답하기 전(확인 줄이 맞음·틀림·모르겠어요가 아님) = #stLesson.stAsk — 해석 속 정답 뜻 가리기를 :has() 없이 (사파리 15.0~15.3 · 옛 크롬은 :has 규칙을 버려 답이 보이던 것) */
 (function(){ const f=document.getElementById("stFoot"), L=document.getElementById("stLesson"); if(!f || !L) return;
   const up=()=>{ const c=f.classList; const ask=!(c.contains("good") || c.contains("bad") || c.contains("idk")); if(L.classList.contains("stAsk")!==ask) L.classList.toggle("stAsk", ask); };

@@ -50,6 +50,26 @@ async def main():
             await pg.evaluate("()=>window.__solve(false)"); await pg.wait_for_timeout(350)
         ok(bool(got) and "try" in got["cls"] and got["frog"] and "한 번 더" in got["txt"] and "정답" not in got["txt"], f"② 유치부 처음 틀림 = 개구리 + 한 줄 (정답 안 보임) {got}")
         await pg.screenshot(path=OUT + "ph754_try.png")
+        # ④ M13 스티커북 — 단모음 World 1 🚩 를 끝까지(SOLVE · 준비) → 끝 화면 스티커 카드 → 📒 보기 → 1장
+        await pg.reload(); await settle(pg, 800); await pg.evaluate("(s)=>{ window.__solve=new Function('return ('+s+')')(); }", SOLVE)
+        fi = None
+        for run in range(5):   # 🚩 판은 새 단어를 다 배워야 깸 → 몇 판 (준비)
+            fi = await pg.evaluate("""()=>{ Online.on=()=>false; const s=Study.load(); s.book='k'; s.set='short'; s.seen=s.seen||{}; Study.lessons('short').filter(x=>x.wd===1).forEach(x=>x.ws.forEach(w=>{ s.seen[w.en]=1; })); Study.save();   /* 준비: World 1 단어는 다 만남 */ const L=Study.lessons('short'); const i=L.findIndex(x=>x.fin && x.wd===1); StudyUI.open(); StudyUI.start(i,false); return [i, L[i].n, STK.count()]; }""")
+            for _ in range(500):
+                if await pg.evaluate("()=>!!document.querySelector('#stDoneIn .vHero')"): break
+                await pg.evaluate("()=>window.__solve(false)"); await pg.wait_for_timeout(110)
+            if await pg.evaluate("(n)=>Study.lv('short', n)>0", fi[1]): break
+            await pg.evaluate("()=>{ try{ StudyUI.close(); }catch(e){} }"); await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(800)
+        sk = await pg.evaluate("()=>{ const c=document.querySelector('#stDoneIn .stStk'); return c ? c.innerText.replace(/\\s+/g,' ') : null; }")
+        ok(bool(sk) and "스티커북에 붙었어요" in sk, f"④ World 1 🚩 → 스티커 카드 {fi} {sk}")
+        await pg.screenshot(path=OUT + "ph754_sticker.png")
+        if sk:
+            await pg.locator("#stDoneIn .stStk [data-stkbook]").click(); await pg.wait_for_timeout(500)
+            bk = await pg.evaluate("()=>({got:document.querySelectorAll('#stkBook .stkC.got').length, all:document.querySelectorAll('#stkBook .stkC').length, hd:(document.querySelector('#stkBook .stkHd')||{}).innerText})")
+            ok(bk["got"] == 1 and bk["all"] >= 40, f"④ 📒 스티커북 {bk}")
+            await pg.screenshot(path=OUT + "ph754_book.png")
+            await pg.evaluate("()=>document.querySelector('#stkBook [data-stkx]').click()")
         # ③ 자료
         d = await pg.evaluate("""()=>{ const L=Study.lessons('long').filter(x=>/u_e/.test(x.title||'')).map(x=>[x.title, x.ws.map(w=>w.en).join(' ')]);
             const ie=Study.lessons('vowel2').find(x=>x.ws.some(w=>w.en==='pie')); return {ue:L, ie:ie ? ie.ws.map(w=>w.en) : null}; }""")
