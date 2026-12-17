@@ -654,9 +654,13 @@ window.HY_DEVK=function(){ let n="", t="", f="", ap=false; try{ n=(localStorage.
   return {nick:n, shared, teacher:!shared && (f==="1" || (f!=="0" && t==="0000"))}; };</script>
 <script>/* (v601) 🛠 My Town 점검 중 — 북마크·옛 탭으로 바로 열어도 게임 첫 화면으로 (선생님 기기 · 시험은 들어감). 다시 열기 = TOWN_OPEN=true (index.html 도) */
 /* (v678) 🏡 오늘의 30 Stage 3개(서로 다른 판)를 해야 들어옴 — 게임 첫 화면에서 들어오면 hyeng_town_ok = 오늘 · 북마크로 바로 열면 공부 칸을 직접 셈 · 선생님 기기는 그냥 */
-(function(){ if(navigator.webdriver && !window.HY_TOWN_GATE) return; try{ const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+/* (v754 P8) 공부 날은 게임(index.html HYT.sday · P2 2-1-C)처럼 「한국 새벽 6시」 기준 · 서버 시간 차(hyeng_srvoff)도 같이 — 예전엔 기기 밤 12시 기준이라
+   밤 12시~새벽 6시(또는 시간대가 다른 기기)에 Stage 3개를 하고도 My Town 을 누르면 첫 화면으로 튕겼음 · 옛 앱이 남긴 「기기 날짜」 값도 받아 줌 */
+window.HY_SDAY=function(){ let off=0; try{ const o=JSON.parse(localStorage.getItem("hyeng_srvoff")||"null"); if(o && typeof o.o==="number" && Math.abs(o.o)<400*864e5 && Date.now()-(o.at||0)<14*864e5) off=o.o; }catch(e){} return Math.floor((Date.now()+off+3*3600e3)/864e5); };   /* 공부 날(게임 HYT.sday 와 같은 셈) — 손님·마을 단어·🔥 도 이걸 씀 */
+(function(){ if(navigator.webdriver && !window.HY_TOWN_GATE) return; try{
+  const d=HY_SDAY(), dl=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5), okd=v=>String(v)===String(d) || String(v)===String(dl);
   if(HY_DEVK().teacher) return;
-  if(localStorage.getItem("hyeng_town_ok")===String(d)) return;
+  if(okd(localStorage.getItem("hyeng_town_ok"))) return;
   const s=JSON.parse(localStorage.getItem("hyeng_study_v1")||"{}"); if(s.tw && s.tw.d===d && Object.keys(s.tw.k||{}).length>=3) return;
   location.replace("../index.html#townlock"); }catch(e){} })();
 (function(){ const TOWN_OPEN=true;   /* (v663) 다시 엶 */ if(TOWN_OPEN || navigator.webdriver) return; let t=false; try{ t=HY_DEVK().teacher; }catch(e){} if(!t) location.replace("../index.html#townclosed"); })();</script>

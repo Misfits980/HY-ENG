@@ -638,22 +638,13 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
 "use strict";
 try{ HY_BOOT.mark("main"); }catch(e){}
 
-/* (v753) 📦 HYMOD — 필요할 때 받는 파일 (지시서 0-2: 12-10 실제 크롬에서 깃허브 페이지가 아주 느려 index.html 3.8MB 를 받는 데 4분 반 → 첫 화면 1.5MB 아래로 나눔)
-   관리 화면·시험지·문법 화면·수업 게임은 js/<묶음>.js · css/<묶음>.css 로 옮기고, 첫 화면 코드에는 작은 대역(HYMOD.stub)만 남김.
-   HYMOD.need(k): 그 묶음(먼저 deps)을 받아 넣음 → 약속(Promise). 받은 글의 지문(SHA-256 앞 16자리)이 HY_MODH 와 다르면
-   서비스 워커·브라우저 저장본을 건너뛰고 한 번 더(cache:'reload') → 그래도 다르면 「새 버전」 카드(코드는 안 돎).
-   못 받으면 0.7초·1.4초 쉬고 3번까지 → 「못 받았어요」 카드(다시 해 보기 · 🔄). 0.4초 넘게 걸리면 「📦 준비 중」 작은 표시.
-   넣기: css → <style data-mod>, js → <script> 글(textContent) + //# sourceURL (오류 기록에 파일 이름이 남게).
-   돌다가 오류가 나면(끝의 HYMOD.ran 까지 못 감) 다시 넣지 않음 — const 가 반쯤 만들어진 채라 다시 넣으면 「이미 있음」 오류 → 카드만.
-   HY_MODH_FOR 가 GAME_VER 와 다르면(swhash 를 깜빡 · swcache 시험이 GAME_VER 를 바꿈) 지문은 안 봄.
-   자동 시험(navigator.webdriver)은 메인 스크립트 끝에서 모든 묶음을 document.write 로 바로 넣음(예전처럼 Admin.open() 을 바로 부를 수 있게) ·
-   window.HY_LAZY 면 진짜 나중 받기. 카드 글은 한국어만 · 매일 뜨는 창 아님(받기에 실패했을 때만). */
+/* (v753) 📦 HYMOD — 필요할 때 받는 파일 (지시서 0-2: 12-10 실제 크롬에서 깃허브 페이지가 아주 느려 index.html 3.8MB 를 받는 데 4분 반 → 첫 화면 1.5MB 아래로 나눔) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* MODS:start — tools/split753.py 가 고침 (나중 받기 묶음: js · css · deps) */
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v754";
-const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"58a3d2990a05fca0","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -4356,16 +4347,7 @@ function comboColor(c){
 function comboWord(c){
   return c>=20 ? "AMAZING!" : c>=15 ? "EXCELLENT!" : c>=10 ? "GREAT!" : "GOOD!";
 }
-/* =====================================================================
-   (v492) 달리기 손맛 — 사용자: "개선사항 1~4번까지 하고 5·6번은 시안만"
-   ① 💗 연속 정답 10개마다 하트 +1 (보통 이상 · 최대치까지) — 1장 '지대 회복 없음' 규칙은 그대로 두고, 꾸준히 맞히는 아이에게만
-   ② ⚡ RUSH 보이기 — 앞으로 나가면 화면 가장자리 속도선 + 「⚡ RUSH +n」 (보너스는 원래 있었는데 도움말에만 적혀 있었음)
-   ③ ❓ 상자 — 🐢 천천히(다음 문 3개 느리게) · 🧲 별 자석 · 🔥 게이지 +40 · (쉬움·유치원·2장부터) 💗 하트 · 🛡️ 방패 — 정답을 알려 주는 효과는 없음
-   ④ (v493 꺼 둠 — 🔥 게이지는 정답으로만) ⭐ 별 줄 — 문이 생길 때 그 문까지 길의 앞쪽 절반에 한 줄 (줄은 정답과 상관없이 무작위 → 정답 힌트가 아님 · 함정 자리는 비움)
-      별·정답이 🔥 게이지를 채움 → 가득 차면 🔥 FEVER 7초: 정답 점수 2배 · 별 2배 · 함정에 안 걸림 (오답은 그대로 넘어짐)
-   ⑤ 콤보 단계 빛 — 5(민트)·10(금)·15(주황)·FEVER(빨강) 캐릭터 뒤 빛
-   2인용·레이스·보스전에는 별·상자를 놓지 않는다. 문 앞 마지막 40% 구간은 늘 비워 두어 단어 고르기에 집중
-===================================================================== */
+/* (v492) 달리기 손맛 — 사용자: "개선사항 1~4번까지 하고 5·6번은 시안만" … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 var Loot = (function(){
   const HEAL_EVERY=10, FEVER_MAX=100, FEVER_T=7, STAR_N=5, STAR_PTS=10, G_STAR=1, G_RIGHT=10;   // (v493) 별 없이 정답으로만 — 틀리지 않고 10개 맞히면 FEVER
   const BOX_ON=false;    // (v492) 사용자: "아이템은 아직 끄자" — ❓ 상자는 만들어 두고 꺼 둠 (true 로 바꾸면 켜짐)
@@ -5591,7 +5573,8 @@ function townOpen(){ if(TOWN_OPEN) return true; if(navigator.webdriver && !windo
    들어갈 때 localStorage hyeng_town_ok = 오늘 (공용 패드 주인처럼 공부 칸이 다른 경우에도 house.html 이 알게) · house.html 을 바로 열어도 같은 검사 */
 const TownGate={ NEED:3,
   n(){ let a=0, K=[]; try{ a=Study.townN(); K=Study.townK(); }catch(e){} const m=this.srvM(); if(!m) return a;
-    if(Array.isArray(m.twk)){ const U={}; K.concat(m.twk).forEach(k=>{ U[k]=1; }); return Math.max(a, Object.keys(U).length); }   /* 이 기기에서 센 이름 + 서버(다른 기기)에서 센 이름 = 서로 다른 것만 */
+    if(Array.isArray(m.twk)){ const U={}, canon=k=>{ const x=/^(.+-\d+)-(?:t|o|\d)$/.exec(String(k)); return x ? x[1] : String(k); };   /* (v754 P8) 옛 앱(v753 까지)이 보낸 「Stage-단계」 이름도 같은 Stage 하나로 */
+      K.concat(m.twk).forEach(k=>{ U[canon(k)]=1; }); return Math.max(a, Object.keys(U).length); }   /* 이 기기에서 센 이름 + 서버(다른 기기)에서 센 이름 = 서로 다른 것만 */
     return Math.max(a, Math.min(99, m.tw|0)); },
   /* (v690 · 서버 v24) 사용자: 「바꾸고」 — 학원 패드에서 한 Stage 도 집 기기에서 셈 → 서버 랭킹 답 me.tw(오늘 서로 다른 Stage 수) · me.twk(그 이름들)
      받아 둔 답이 오늘(한국 날짜 twd) 것이고 지금 이 아이 것일 때만 (공용 패드에서 아이가 바뀌면 안 씀) · 옛 서버(v23 까지) = me.tw 없음 = 이 기기 것만 */
@@ -6009,19 +5992,7 @@ const TEST_STAGE = (function(){
   try{ const v=parseInt(new URLSearchParams(location.search).get("stage"),10); return (v>=1 && v<=200) ? v : 0; }
   catch(e){ return 0; }
 })();
-/* =====================================================================
-   §BOSS — 50단계 보스 "첫 번째 문지기" (수정 갑옷 기사, 보통 이상 · 기본 모드에서만)
-   - 체력 10 = 정답 10개 (화면에 체력은 표시하지 않음). 5가 되면 2단계로 변신, 0이면 쓰러짐 → 51단계
-   - 공격 (모든 공격은 정답 줄을 비워 둔다)
-     ① 창 내리찍기: 창을 곧게 들어 올렸다가 쾅! → 다가오는 문이 흔들려 정답 문이 옆 한 칸과 자리를 바꾼다
-                    (2단계에서는 그 순간 수정 가시도 솟는다)
-     ② 파편 비: 창을 치켜들면 수정 파편이 떨어진다
-     ③ 발 구르기 (2단계): 충격파가 달려와 옆으로 민다
-     ④ 어둠의 저주 (2단계): 화면이 어두워지고 그 문제의 단어판이 빨리 사라진다
-   - 보스전 단어는 그 판에서 틀린 단어부터. 틀려도 체력은 회복되지 않는다
-   그림: boss-knight-parts.webp — 1단계 조각 5칸(몸·창·팔뚝·주먹·어깨덮개, 칸마다 512×768, 같은 자리)
-         boss-knight.webp (1단계 한 장, 조각이 없을 때) · boss-knight-2.webp (2단계)
-===================================================================== */
+/* §BOSS — 50단계 보스 "첫 번째 문지기" (수정 갑옷 기사, 보통 이상 · 기본 모드에서만) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const BOSS = {
   STAGE:50, NAME:"첫 번째 문지기", SUB:"BOSS",
   HP:10, RAGE_AT:5,
@@ -6166,15 +6137,7 @@ function startGame(){ if(NoGL.on){ if(G.race) throw new Error("NoGL");   /* (v73
   GLWarm.run();
   clock.getDelta();
 }
-/* =====================================================================
-   👥 2인용 (v217) — 키보드 하나로 둘이 같은 길에서 같은 문제를 푼다 (PC). 1P: W A S D · 2P: 방향키
-   - 세계(문·바닥·함정·바위)는 한 번만 움직이고, 사람마다 P·G의 개인 값과 캐릭터 그림을 바꿔 끼워 (VS.use)
-     이동·함정 충돌·문 판정을 한다 → 1인용의 지대·함정·미끼 줄·2·3장이 그대로 따라온다
-   - 틀리거나 함정에 빠지면 그 사람만 떨어지고 제자리에서 다시 달린다. 하트가 0이면 탈락
-   - 둘 다 탈락하거나 끝 단계를 지나면 끝 — 점수가 높은 사람이 이긴다
-   - 보스·장 넘김 연출·보석·도감·랭킹·시트 기록은 없다 (한 기기를 둘이 쓰므로)
-   - 옛 2인용(versus.html, v190대에서 갈라진 파일)은 이 화면으로 넘긴다
-   ===================================================================== */
+/* 👥 2인용 (v217) — 키보드 하나로 둘이 같은 길에서 같은 문제를 푼다 (PC). 1P: W A S D · 2P: 방향키 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const VS = {
   KEY:"hyeng_vs_v1",
   PF:["lives","maxLives","inv","falling","dead","wrongFall","combo","bestCombo","score","right","wrong","lane","rush","passSafe",
@@ -7134,11 +7097,7 @@ const Study = (function(){
   let topicC=null; const BLANK_TOP={people:1, body:1, food:1, home:1, play:1, time:1, place:1, animal:1};
   const topicOf=en=>{ if(!topicC){ topicC={}; try{ DEX_ALBUMS.forEach(A=>String(A.w||"").split(/\s+/).forEach(e=>{ e=e.replace(/_/g," "); if(e && !topicC[e]) topicC[e]=A.id; })); }catch(e){} } return topicC[String(en).toLowerCase()]||""; };
   const posParts=w=>posOf(w).split(/[·,\/\s]+/).filter(Boolean), isNoun=w=>posParts(w).indexOf("명사")>=0;
-  /* (v736) 사용자: 「어제 아이가 데일리 30 에서 맞췄는데 틀렸다고 나온대」 → 시트(G5-6 Stage 6-1 틀린 단어 fair · circus · 7-2 fashionable) + 문제 1만 4천 개 점검:
-     빈칸 보기에 같이 맞는 말이 남아 있었음 — 「Our school will hold a science ___」 fair 인데 보기에 contest(같은 Stage · science contest 도 맞음) ·
-     「We laughed at the clowns at the ___」 circus 인데 보기에 fair(축제) · 「Big jackets are very ___」 fashionable 인데 보기에 comfortable · 「We needed ___ chairs」 more 인데 보기에 enough
-     → ① 행사·모임 이름끼리 ② 수량 말끼리 ③ 품사가 같고 빈칸 바로 앞·뒤 낱말과 예문(bex)에서 같이 쓰인 적이 있는 말(science contest · very comfortable · board game)은 빈칸 보기로 안 씀
-        (st = 그 문제 문장 · sent2 는 두 문장 — 문장을 모르면 ①② 만) */
+  /* (v736) 사용자: 「어제 아이가 데일리 30 에서 맞췄는데 틀렸다고 나온대」 → 시트(G5-6 Stage 6-1 틀린 단어 fair · circus · 7-2 fashionable) + 문제 1만 4천 개 점검: … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
   const BLANK_EV=new Set("fair festival circus carnival contest competition concert show party parade ceremony wedding event match game race tournament championship final exhibition performance picnic camp field_trip trip tour fireworks market".split(" ").map(x=>x.replace(/_/g," ")));
   const BLANK_QN=new Set("more enough many much few some any several all every each most less lots plenty little no".split(" "));
   const FIT_STOP=new Set(("a an the my your his her our their its this that these those to of in on at for with from by into onto over under about after before around near and or but so than as if when while because "
@@ -10263,7 +10222,7 @@ const StudyUI = {
       if(why==="quit"){ let last=""; try{ last=localStorage.getItem("hyeng_study_lastquit")||""; }catch(e){} if(last===lk) return; try{ localStorage.setItem("hyeng_study_lastquit", lk); }catch(e){} }
       let nick="PLAYER"; try{ nick=(($("nick").value||"PLAYER").trim().slice(0,10).toUpperCase())||"PLAYER"; }catch(e){}
       let dex=0; try{ dex=Dex.count(1)+Dex.count(2)+Dex.count(3); }catch(e){}
-      const twK = (this.ex || this.wk) ? "" : this.rv ? (why==="quit" ? "" : "rv") : (pass ? Study.key(this.set, this.les.n)+"-"+(this.test?"t":this.oly?"o":(this.tier|0)) : "");   /* (v690) Study.townTick 과 같은 이름 */
+      const twK = (this.ex || this.wk) ? "" : this.rv ? (why==="quit" ? "" : "rv") : (pass ? Study.key(this.set, this.les.n) : "");   /* (v690) Study.townTick 과 같은 이름 · (v754 P8) P2 에서 townTick 이 단계 꼬리(-1 · -t)를 뺐으니 보내는 이름도 같게 — 예전엔 같은 Stage 가 기기 것 1 + 서버 것 1 = 2칸으로 셌음 */
       const tl = this.tier===3 ? " 💜"+(this.dl||1) : this.tier===2 ? " ★3" : this.tier===4 ? " ★2확인" : this.tier===5 ? " 연습" : this.oly ? " ★5시험" : "";   // (v273) 시트에서 어느 단계 판인지 · (v301) 별 5개 이름
       Online.submit({nick, score:this.first*10, diff:"study", rule:this.ex?"study-exam":this.wk?"study-weekly":this.rv?"study-review":this.test?"study-test":this.tier===3?"study-deep":this.tier===4?"study-check":"study", stage:(this.rv||this.wk||this.ex)?0:Study.stageNo(this.set,this.les.n), acc, right:(this.nOk!=null ? this.nOk|0 : this.done), wrong:this.wrong,   /* (v309) 정답 수 = 맞힌 수 (시험·확인·주간은 틀린 것도 done 에 들어가 '푼 문제'가 부풀었음) */
         clear:pass?1:0, end:why||(pass?"clear":"fail"), set:this.ex?("📝 "+(this.ex.title||"시험")):this.wk?(Study.tag(this.set)+" 주간 시험"):this.rv?"복습":(Study.tag(this.set)+" Stage "+Study.stageNo(this.set,this.les.n)+tl), secs:Math.min(3600, this.secs()), dex, gems:Wallet.gems(), earned:Wallet.earned(), ver:GAME_VER,   // (v277) 모은 보석도 — 공부만 하는 아이는 '보석 점검'에 0으로 나왔다
@@ -10302,13 +10261,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest && e.target.clo
 (function(){ const f=document.getElementById("stFoot"), L=document.getElementById("stLesson"); if(!f || !L) return;
   const up=()=>{ const c=f.classList; const ask=!(c.contains("good") || c.contains("bad") || c.contains("idk")); if(L.classList.contains("stAsk")!==ask) L.classList.toggle("stAsk", ask); };
   try{ new MutationObserver(up).observe(f, {attributes:true, attributeFilter:["class"]}); }catch(e){} up(); })();
-/* (v386) 📒 문법 쉬어 가기 — Daily 30 단어 길 중간(1-2) 옆 땅에 놓인 문법 돌 (G3-4 8개 · G5-6 8개, data/gram.json)
-   사용자: 문법은 설명이 없으면 아이들이 힘들다 · 칸을 따로 만들기보다 옆에 빠져서 나오는 쉬는 Stage · 🚩 피니시 옆은 부담 · 용어(형식 등)는 중등
-   사용자: 별 6개 · 별 하나 통과마다 💎5 · 별이 오를수록 어렵게 · 처음은 설명 위주 · 누가(주어) 바꾸기 · 언제 쓰는지 설명 · ★1 뒤에도 바로 문제가 나오면 당황 → 「기억나요?」 먼저
-   ★1 배우기: 설명 카드마다 확인 문제 1개(틀려도 다시 · 틀리면 💡 · 설명 다시 보기) → 5문제(💡 힌트 보임) · 60%
-   ★2 연습 6문제 · ★3 문장 만들기 8 · ★4 고치기 8(틀린 단어 찾기) · ★5 섞어서 10(앞에서 배운 문법 4) · 80%
-   ★6 마스터 10(어려운 문제 3) · 90% · ★2부터는 「기억나요?」 요약 카드(📒 자세히 = 설명 전부) → 문제
-   틀리면 3문제 뒤에 한 번 더(점수엔 안 들어감) · 📒 규칙은 문제 중 언제든 · 열림: 첫 문법 · 앞 문법 ★1 · 붙은 단어 Stage 시작(★1) */
+/* (v386) 📒 문법 쉬어 가기 — Daily 30 단어 길 중간(1-2) 옆 땅에 놓인 문법 돌 (G3-4 8개 · G5-6 8개, data/gram.json) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const Gram = {
   D:null, _ld:null, KEY:"hyeng_gram_v1", MAX:6, GEM:5,
   /* (v700) ⚠️ 틀리기 쉬운 것(✗ → ✓ + 까닭, used 문제는 빼고) — (v753) 0-2c: 원래 Paper.gmMis · 문법 화면(GramUI)·시험지(Paper) 둘 다 씀 → 첫 화면 */
@@ -11432,24 +11385,8 @@ const Dex = (function(){
   };
 })();
 
-/* =====================================================================
-   🔧 선생님 관리 (v264 새로) — 탭 5개: 📊 이 기기 · 📢 공지 · 📮 보내기 · 🛠 고치기 · 💾 옮기기
-   - 여는 법: 주소 끝에 ?admin  또는  첫 화면 오른쪽 아래 버전 글씨를 2초 길게 누르기 → 비밀번호
-   - 비밀번호는 코드에 숫자로 두지 않고 SHA-256 값만 둔다 (저장소가 공개라서). 바꾸려면 sha256("hyeng-admin:"+새 번호) 를 PIN_H 에
-   - 한 번 맞히면 브라우저를 닫을 때까지 다시 묻지 않는다
-   - 공지·보내기는 서버(Apps Script v2)에 '선생님 열쇠'가 있어야 한다: 열쇠 = sha256("hyeng-teacher:"+비밀번호).
-     코드·저장소에는 열쇠를 두지 않고, Apps Script 프로젝트 설정 → 스크립트 속성 ADMIN_KEY 에만 넣는다 (관리 화면에서 복사)
-   - 보석 기록은 v213부터 쌓인다 (그 전 것은 없음)
-   ===================================================================== */
-/* =====================================================================
-   ⚔️ (v302~v303) 수업 레이드 + 👹 학원 보스 — 반 친구들이 같은 보스를 같이 (기획: 레이드 제안 v2)
-   · (v303) 학원 보스는 오래 사는 보스: 수업 레이드(같은 시간) + 집에서 Daily 30 공부(하루 300까지)로 깎는다. 쓰러지면 선생님이 정한 보석을 나눔(똑같이 / 기여만큼)
-   · (v303) 반 대항전: 선생님이 관리 화면에서 반(팀)과 아이 이름을 묶음 → 반마다 자기 보스(인원 × 한 명당 체력), 깎은 % 로 겨루기
-   · 선생님: 관리 화면 ⚔️ 레이드 → 반 명단 · 학원 보스 만들기 · 수업 레이드 방 만들기 → TV 화면(방 번호 4자리 · 시작 · 멈춤 · 분노 · +3분 · 끝)
-   · 아이: Daily 30 길 위 👹 학원 보스 카드 · ⚔️ 레이드 입장 → 방 번호 + 나는 누구(명단)
-   · 통신: Firebase 실시간 DB (주소는 아래 FB_URLS 중 열리는 것을 자동으로) — REST + EventSource(라이브러리 없음). 안 열리면 이 기기 안 탭끼리(연습)
-   DB: /raids/<방> {cfg, st, p, sh, ev} · /hy/roster {t:{팀:{n,e}}, k:{아이:{n,t}}} · /hy/boss {id,n,per,gems,split,team,max:{팀|all},dead:{팀|all:{at,by}},sh:{w}} · /hy/dmg/<보스>/<아이> {n,t,d,on:{날:n}}
-===================================================================== */
+/* 🔧 선생님 관리 (v264 새로) — 탭 5개: 📊 이 기기 · 📢 공지 · 📮 보내기 · 🛠 고치기 · 💾 옮기기 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
+/* ⚔️ (v302~v303) 수업 레이드 + 👹 학원 보스 — 반 친구들이 같은 보스를 같이 (기획: 레이드 제안 v2) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* (v303) projectId hy-eng-raid (사용자 사진 10/16) — 실시간 DB 위치를 몰라서 차례로 열어 봄 */
 /* (v419) 🔐 Firebase 로그인 — 사용자: "힘든 것도 다 해 버리자" (보안)
    · FB_API_KEY(Firebase 콘솔 → 프로젝트 설정 → 웹 API 키)가 있을 때만 켜짐 — 비어 있으면 지금과 똑같음
@@ -11609,11 +11546,7 @@ const RaidNet = (function(){ let h=null, room=null, subs=[], last=null, tm=0;
     inc:(p,add,plain)=>FB.inc("/raids/"+room+p, add, plain),
     push:(p,v)=>FB.push("/raids/"+room+p, v), close(){ if(h) h.close(); h=null; subs=[]; room=null; last=null; clearTimeout(tm); tm=0; }, on:f=>subs.push(f), get:()=>(h && h.get())||last||{}, mode:()=>FB.mode()==="fb"?"fb":"local", up:()=>!!(h && h.up()), room:()=>room }; })();
 /* (v303) 나는 누구 — 반 명단에서 고름. 같이 쓰는 패드(이름 '한양…' · '…패드')는 앱을 켤 때마다 다시 고름 */
-/* (v476) 사용자: "영어 선생님인데 타운에 박유범으로 들어가져 · 보스도 내가 안 잡았는데 박유범 설정돼서 박유범 보상을 받음 · 플레이어에서 이름 바꾸면 자동으로 그 이름이 뜨게"
-   원인: 이 기기에서 한 번 아이 이름(명단)을 고르면 hyeng_kid 가 localStorage 에 영원히 남음 → 플레이어 이름을 바꿔도 Daily 30·보스·☁️ 백업·🎁 수업 보석·📅 오늘 한 아이·My Town 이 그 아이로 감
-   → ① 선생님 기기(관리 비밀번호를 넣은 기기 · 「🧑‍🏫 선생님이에요」) = 아이 이름은 이번에만(20분 · sessionStorage) · 평소엔 선생님 이름
-     ② 플레이어 이름을 바꾸면 명단 연결을 풀고 새 이름과 같은 명단 아이가 있으면 그 아이로 · ③ 이름에서 저절로 붙은 연결(auto)은 이름이 달라지면 버림
-     ④ 설정 ✏️ 내 이름 아래 「👤 기록이 쌓이는 이름」 + 한 번에 풀기 */
+/* (v476) 선생님 기기가 타운·보스에서 아이 이름으로 들어가던 것 고침 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* (v722) 보안 점검 33 — 아이 이름 · 마을 대화 이름으로 「선생님 · 관리자 · 운영자」 같은 말 막기 (띄어쓰기 · 영어도) */
 const HY_STAFF_NAME=/선\s*생\s*님|쌤|관\s*리\s*자|운\s*영\s*자|원\s*장\s*님|teacher|admin|staff|manager|gm\b/i;
 const HY_PIN_H="2767bcc0af23670ffa42b9523c2ecb7094b07ede9a55dde9232a3bd379d8bd08";
@@ -12279,14 +12212,7 @@ addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest) return; co
   KidPick.close();
   const v={id, n:HyBoss.plainN(K[id].n), t:K[id].t||"all", pk:Date.now()}; Kid.set(v);   /* (v322) pk = 이름을 고른 때 (공용 패드 '민준 맞아요?') */ try{ SFX.select(); }catch(er){} const cb=KidPick.cb; KidPick.cb=null; if(cb) cb(v); });
 
-/* =====================================================================
-   (v307) ⚔️ 레이드 무대 — 문제만 풀던 화면에 '싸우는 장면'
-   · 내 캐릭터(뒷모습 대각, 보스 쪽)가 맞히면 달려가 베고 돌아옴(돌아올 때 뒷걸음질) · 데미지 숫자 · 보스 번쩍 · 콤보 불꽃
-   · 보스 공격: 공격 그림 + 화면 흔들림 + 빨간 경고 → 막으면 방패 반짝 + 반격 / 못 막으면 뒤로 밀림(뒷걸음질) · 하트
-   · 친구들: 다른 아이의 공격(소식)이 오면 그 아이 캐릭터도 달려가 때림 (선생님 TV 는 모두 줄 서서)
-   · 방패(파란 막) · 분노(붉은 빛) · 쓰러뜨리면 보스가 번쩍이며 사라짐
-   DOM + transform 만 (태블릿에서도 가볍게). 화면을 다시 그려도 무대는 그대로 (#rdStage 는 reg 가 안 건드림)
-===================================================================== */
+/* (v307) ⚔️ 레이드 무대 — 문제만 풀던 화면에 '싸우는 장면' … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* (v310) 🏠 주간 보스 화면 — 아이에게 「언제 · 어디서 · 어떻게」 를 보여 주고, 공부·달리기로 깎은 데미지를 보스를 때리는 장면으로 다시 보여 준다.
    여는 곳: 첫 화면 알림(#hbBan) · Daily 30 맨 위 보스 카드 · 달리기 결과 · 선생님 관리 ⚔️ 탭 「📺 TV에 띄우기」(host = 실시간, 아이 이름 모두) */
 const WeekBoss = {
@@ -12523,13 +12449,7 @@ setInterval(()=>{ try{ if(($("scStart").classList.contains("on") || $("scSetup")
 setInterval(()=>{ try{ HyBoss.roll(); }catch(e){} }, 60000);   /* (v322) 월요일 0시가 지나면 열려 있는 화면·TV 도 새 주 보스로 */
 /* (v753) 📦 🖨 시험지(Paper)는 js/paper.js — 관리 화면에서 열 때 받음(tools/split753.py 대역) · 닫기는 아무것도 안 함(안 열렸음) */
 var Paper = HYMOD.stub("paper", "Paper", {close(){}, gmMis:(g, used)=>Gram.mis(g, used)}, ["open", "fit", "lightBtn", "printLabel", "pdfMode", "pdf", "print", "pdfShare", "pdfOpen", "pdfDl", "toggleLight", "pdfPlain", "pdfStop"]);
-/* ══ (v328) 📝 선생님 시험 → (v330) 반마다 따로 (사용자: 반을 정해서 그 반만 · 아이마다 수준이 다름)
-   /hy/exam/open/<id> = {id, on, team('all'|반 id), rng:'stage'|'mine', set, from, to, n, P, seed, title, mode:'live'|'open', st:'wait'|'run'|'end', at, t0, until}
-     · 시험을 여러 개 동시에 열 수 있음 (반마다 다른 책·범위·단계) · 아이는 자기 반(또는 전체) 시험만 봄
-     · rng 'mine' = 🧒 각자 배운 단어 — 아이마다 지금 Daily 30 책에서 배운 단어(최근 것부터) n 개 · 단계도 그 책에 맞게
-   /hy/exam/res/<id>/<아이> = {n, t, st:1(시작), p(푼 수), ok, tot, sc(점수, 끝나면), sec, ab:{A:[맞힘,문제]…}, miss, fin, bk(각자 범위면 그 아이 책)}
-   /hy/exam/hist/<id> = {title, set, n, mode, team, at, end}
-   아이 기기는 계속 붙어 있지 않음 — 첫 화면·Daily 30 에서 GET (평소 38초 · '곧 시작' 이면 3.5초). 선생님 관리 화면만 결과를 실시간(listen). */
+/* (v328) 📝 선생님 시험 → (v330) 반마다 따로 (사용자: 반을 정해서 그 반만 · 아이마다 수준이 다름) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const HyExam = {
   L:[], c:null, _at:0, _pop:{}, _lh:{}, _R:{},
   P_NM:{k:"유치부 (그림·듣기·뜻 · 문장 없음)",ps:"Pre-Starter",st:"Starter",ba:"Basic",jr:"Junior",hj:"High Junior"},
@@ -13134,14 +13054,7 @@ const MonthCard = {
       const pv=this.prev(this.ym()), sk=this.key()+"_seen"; if(localStorage.getItem(sk)===pv) return; const S=this.sum(pv); if(S.nd<3) return;
       localStorage.setItem(sk, pv); this.open(pv); }catch(e){} }, 2600); }
 };
-/* =====================================================================
-   (v640) 🧪 단어 연구소 (중등) — 뿌리 단어 + 붙는 말 = 새 단어
-   - 재료: data/lab.json (tools/make_lab.py 가 xtra.json 낱말 가족에서 뽑음 · 사람이 만든 뜻만)
-   - 한 판 = 주문 8개: 뜻(예: ‘쓸모없는’)을 보고 뿌리 4장 · 붙는 말 4장에서 하나씩 골라 섞기
-     · 다른 진짜 단어가 되면 「💡 다른 발견」(노트에 들어가지만 주문은 그대로) · 없는 단어면 「그런 단어는 없어요」 (2번 틀리면 뿌리 힌트)
-     · 철자가 바뀌는 단어(e 빠짐 · y→i · 끝 글자 겹침 · le→ly)와 e·y 로 끝나는 뿌리는 「어떻게 붙일까요?」 한 번 더
-   - 📒 발견 노트: 붙는 말마다 몇 개 찾았는지 · 하루 첫 판 6개 이상 한 번에 = 💎2 · 발견 30·80·150·300 = 💎5
-===================================================================== */
+/* (v640) 🧪 단어 연구소 (중등) — 뿌리 단어 + 붙는 말 = 새 단어 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const Lab = {
   D:null, N:8,
   GR:[["-ness","-ity","-ment","-ion","-ation","-ance","-ence","-ship"],["-er","-or","-ist"],["-ful","-less","-ous","-y","-al","-ic","-ive","-able","-ible","-ish"],["-ize","-en"],["-ly"],["un-","re-","dis-","im-","in-","mis-","over-","under-"]],
@@ -13322,15 +13235,7 @@ const DM = {
       if(a==="study"){ StudyUI.open(); return; }
       if($("scStudy").classList.contains("on")) StudyUI.close(); show("scStart"); setTimeout(()=>{ try{ $("btnGo").click(); }catch(er){} }, 60); } }
 };
-/* (v392) ⚔️ 실시간 보스전 (BossLive) — 사용자: 막기·이동 버튼이 늘 한 화면에 있어야 · 공격이 올 때 막기가 켜지는 건 넌센스 · 주간 보스가 게임이 아니라 시뮬레이션
-   버튼은 처음부터 끝까지 그대로: ◀ 이동 · ⚔️ 공격(주간 보스) · 🛡 막기 · 이동 ▶ — 공격이 오는지는 보스 몸짓·무대 표시로만 알 수 있음
-   내 자리 3칸(0 뒤 · 1 가운데 · 2 앞=보스 쪽, 피하기용). 보스는 내가 때리는 것과 상관없이 2~4.5초마다(분노 1.4~3초) 공격:
-     내려찍기  → 공격이 시작될 때 내 칸 바닥에 그림자 → 옆 칸으로 피하거나 맞는 순간 🛡
-     휩쓸기    → 가운데·앞 칸 (맞기 직전에만 빨갛게 번쩍) → 뒤 칸으로 물러나거나 맞는 순간 🛡
-     연속 발사 → 공 3개 · 공을 쏘는 순간 내 칸으로 날아옴 → 움직여 피하거나 공마다 🛡
-     필살기    → 모든 칸 · 맞는 순간 딱 맞춘 🛡(완벽)만 버팀 (보스 20% 아래 한 번)
-   🛡 = 누르는 순간 방패 · 판정 = 맞는 순간과의 차이 (학년별 WIN) · 다시 누르려면 잠깐 (연타 막기)
-   ⚔️ = 공격 기회 1 (맨 뒤 칸이면 한 칸 앞으로) · 휘두르는 0.45초 동안은 움직이거나 막을 수 없음 (욕심내면 맞음) */
+/* (v392) ⚔️ 실시간 보스전 (BossLive) — 사용자: 막기·이동 버튼이 늘 한 화면에 있어야 · 공격이 올 때 막기가 켜지는 건 넌센스 · 주간 보스가 게임이 아니라 시뮬레이션 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* (v397) 🧭 오늘의 코스 — 사용자 QA: 공부·달리기·보스·상자가 따로 있어 아이가 다음에 뭘 할지 헤맨다 → 첫 화면 버튼 하나가 「다음 할 일」을 알려 주고 눌러서 바로 간다
    순서: 📚 공부 1번(복습·주간 시험 포함) → 🏃 달리기 1판(맞힘 4개 이상 · 연습 판 제외 = 오늘의 미션과 같은 기준) → ⚔️ 보스 휘두르기(주간 보스가 열려 있고 공격 기회가 있을 때만) → 🎁 미션 상자(미션 3개를 했을 때)
    핵심(공부·달리기·보스)을 다 하면 오늘의 코스 완주 💎5 (하루 한 번 · 아이마다) · 하루 경계·아이 구분은 오늘의 미션(DM)과 같음 */
@@ -13365,11 +13270,7 @@ const Course = {
       if(x && (this.load().s|0)>0 && !((S.ran||{})[Study.key(set,x.n)])){ StudyUI.set=set; StudyUI.run(i); return; } }catch(e){ console.error(e); }
     try{ $("btnGo").click(); }catch(e){} }
 };
-/* (v399) 사용자: 반끼리 말고 랜덤 팀으로, 이름 있는 아이만 → 반 대신 「이번 주 랜덤 팀」 (명단에 있는 아이를 주마다 섞어 팀으로 나눔, 모든 기기가 같은 결과)
-   (v398) 🏫 집에서 하는 반 대항전 + 💌 응원 — 사용자 QA 제안: 수업 시간 말고 집에서도 할 이유 · 친구와 이어져야 오래 한다
-   점수 = 이번 주(월~일) 반 아이들이 맞힌 문제 (공부 한 번에 맞힘 + 달리기 맞힘, /hy/day 의 so + rr) → 반 1인 평균 (못 한 아이도 사람 수에 들어가 인원이 달라도 공정)
-   지난주 우승 반 아이(지난주 1문제 이상)는 💎10 한 번 · 아이마다 반 영웅 3명만 이름을 보임 (꼴찌 이름은 안 보임)
-   응원 = 정해진 이모티콘 6개만 (글자 없음) · 같은 반 친구에게 · 하루 5번 · 같은 친구에게 하루 한 번 · /hy/cheer/<받는 아이>/<날>/<id> {f, fid, e, at} */
+/* (v399) 사용자: 반끼리 말고 랜덤 팀으로, 이름 있는 아이만 → 반 대신 「이번 주 랜덤 팀」 (명단에 있는 아이를 주마다 섞어 팀으로 나눔, 모든 기기가 같은 결과) … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 const Cup = {
   EM:["👏","👍","🔥","💪","🎉","⭐"], MAXD:5, PRIZE:10, _c:{}, _sel:null, _bt:0,
   E(x){ return Raid.esc(x); },
@@ -13488,12 +13389,7 @@ var BoardTV = HYMOD.stub("cls", "BoardTV", {cfg:null, room:null, KIDMAX:6});   /
 var BoardPad = HYMOD.stub("cls", "BoardPad", {room:null});
 var B3 = HYMOD.stub("cls", "B3", {R:null});
 var RunRace = HYMOD.stub("cls", "RunRace", {frame(){}, done(){}});
-/* (v753 P1-B2) 🎮 수업 게임 입장 창 (시안 P0a-m3 3차) — 창 그리기 · 숫자판 · 반·이름 고르기 · 누르기는 여기(첫 화면)라 js/class.js 를 받기 전에도 창이 바로 뜸
-   받는 동안은 「들어가기」 단추 안에서 작은 막대(누르면 다 받은 뒤 이어서) · 못 받으면 주황 「🔄 다시」 · 새 버전 · 돌다가 오류는 카드(🔄 다시 켜기)
-   로그인한 아이(내 기기 · 명단에 반이 있음 — meCls)는 이름 · 방 번호 칸 없이 「토토 · 🐬 3반」 칩 + 큰 단추 「▶ 토토로 들어가기」 하나:
-   3시간 안에 열린 우리 반 방(LiveRoom.list · 반이 「전체」인 방은 우리 반 방이 없을 때만)을 찾아 하나면 바로 · 둘 이상이면 작은 목록 · 없으면 「아직 열린 방이 없어요」(누르면 다시 찾기)
-   아래 「🔢 방 번호로 들어가기」는 늘 있음(예전 칸) · 공용 패드 · 게스트 · 선생님 기기 · 반이 없는 아이는 예전 칸 그대로 (방 번호가 하던 비밀번호 몫은 로그인한 아이에게는 없음 — 사용자 OK)
-   방 찾기 · 같은 이름 막기 · 들어가기(go · bdHost · bdPad)는 js/class.js — 받으면 이 대역을 옮겨 담은 진짜 RaidJoin(고른 이름 · 상태 · 게스트 잠금 감싼 것 그대로) */
+/* (v753 P1-B2) 🎮 수업 게임 입장 창 (시안 P0a-m3 3차) — 창 그리기 · 숫자판 · 반·이름 고르기 · 누르기는 여기(첫 화면)라 js/class.js 를 받기 전에도 창이 바로 뜸 … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 var RaidJoin = HYMOD.stub("cls", "RaidJoin", {
   st:"", num:0, rooms:[], pend:null, pick:null, cls:null, _tk:0, _rf:null,
   meCls(){ try{ if(!Kid.personal()) return null; const me=Kid.get(); return me && !me.tmp && me.t && me.t!=="all" && HyBoss.teams()[me.t] ? me : null; }catch(e){ return null; } },

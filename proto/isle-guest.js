@@ -51,7 +51,7 @@ const GUEST=(()=>{
   const info=w=>{ const r=W_().find(x=>x[0]===w)||[]; return {e:D[w].e||r[2]||"🐾", ko:D[w].ko||r[1]||""}; };
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const day=()=>{ try{ return dayKey(); }catch(e){ return new Date().toISOString().slice(0,10); } };
-  const dn=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+  const dn=()=>window.HY_SDAY ? HY_SDAY() : Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);   /* (v754 P8) 공부 날(sd)과 같은 셈 */
   let S=null; function st(){ if(!S){ S=store("hyeng_proto_guest")||{}; S.home=S.home||{}; S.seen=S.seen||{}; S.f=S.f||{}; } if(!S.td || S.td.d!==day()) S.td={d:day(), pet:{}, fed:{}}; return S; }
   function sv(){ store("hyeng_proto_guest", S); }
   function study(){ let o={}; try{ o=JSON.parse(localStorage.getItem("hyeng_study_v1")||"{}")||{}; }catch(e){} return {sd:o.sd||{}, srs:o.srs||{}}; }

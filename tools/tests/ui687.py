@@ -129,7 +129,7 @@ async def main():
         r=await G.evaluate("()=>getComputedStyle(document.body).wordBreak"); ok(r=="keep-all", f"① 게임 글자: 띄어쓰기에서만 줄바꿈 {r}")
         await G.evaluate("()=>showRank('study')"); await G.wait_for_timeout(700)
         r=await G.evaluate("()=>{ const P=document.querySelector('#scRank .panel'); return [getComputedStyle(P).justifyContent, Math.round(P.firstElementChild.getBoundingClientRect().top - P.getBoundingClientRect().top)]; }")
-        ok(r[0]=="flex-start" and r[1]<60, f"③ 순위표가 위에서부터 {r}")
+        ok(r[0] in ("flex-start","start","flow-start") and r[1]<60, f"③ 순위표가 위에서부터 {r}")   # (v754 P8) 이 크롬은 flex-start 를 「flow-start」로 읽어 줌 — 진짜 볼 것은 위 틈(<60px)
         b=await G.evaluate(BRK, "#scRank"); ok(b==[], f"① 순위표: 낱자 중간 줄바꿈 없음 {b}")
         await G.evaluate("()=>openSettings()"); await G.wait_for_timeout(600)
         b=await G.evaluate(BRK, "#shSettings"); ok(b==[], f"① 설정: 낱자 중간 줄바꿈 없음 {b}")

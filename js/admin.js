@@ -1399,12 +1399,12 @@ var Admin = (function(){
   function loadDevs(){ if(devBusy || !ready()) return; devBusy=true; Online.submit({type:"devList", tk}).then(r=>{ devBusy=false; if(r && r.ok){ devL=r; if(ok && tab==="set"){ keepScroll=true; draw(); } } }).catch(()=>{ devBusy=false; }); }
   function pairCard(){ if(!(srv && srv.v>=26)) return srv && srv.v>0 && srv.key==="ok" ? card('📱 선생님 기기 연결', '<p class="adSmall">시트 서버를 v26 으로 올리면 보여요 (새 Code.gs → 새 버전 배포)</p>') : '';
     const inBox='<div class="adPinRow"><input id="adPairIn" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6자리 코드" aria-label="6자리 코드"><button class="mini go" data-ad="pairUse">연결</button></div>';
-    if(!ready()) return srv.key==="badkey"||srv.key==="wait" ? card('📱 이 기기를 선생님 기기로 연결', '<p class="adSmall">이미 연결된 선생님 기기의 관리 화면 ⚙️ 설정 → 🔑 「🔢 6자리 코드 만들기」 → 그 숫자를 여기 넣어요 (10분 · 한 번)</p>'+inBox) : '';
+    if(!ready()) return srv.key==="badkey"||srv.key==="wait" ? card('📱 이 기기를 선생님 기기로 연결', '<p class="adSmall">이미 연결된 선생님 기기의 관리 화면 ⚙️ 설정 → 🔑 「🔢 관리 기기 연결 코드 만들기」 → 그 숫자를 여기 넣어요 (10분 · 한 번)</p>'+inBox) : '';
     if(!devL) setTimeout(loadDevs, 0);
     const L=(devL && devL.list)||[], legacy=srv.legacy, rows=L.map(x=>'<div class="adPinRow"><span style="flex:1">'+(x.me?'✅ ':'📱 ')+esc(x.n)+(x.me?' <b>(이 기기)</b>':'')+'<br><small>연결 '+when(x.at)+(x.u?' · 마지막 '+when(x.u):'')+'</small></span><button class="mini" data-ad="devDel" data-i="'+(x.i|0)+'">빼기</button></div>').join('');
     let h='';
     if(legacy && devL && !L.length) h+='<p class="adSmall">지금은 비밀번호로 만든 <b>옛 열쇠</b>를 써요. 옛 비밀번호 확인 값이 공개 기록에 남아 있어서, 기기마다 따로 열쇠를 받는 게 안전해요.</p><button class="play adGo" data-ad="pairSelf">📱 이 기기를 첫 선생님 기기로 연결</button><p class="adSmall">그다음 다른 선생님 기기(휴대폰 · 패드)는 이 기기에서 만든 6자리 코드로 연결해요.</p>';
-    else if(legacy) h+='<p class="adSmall">⚠️ 이 기기는 아직 <b>옛 열쇠</b>예요. 연결된 선생님 기기에서 「🔢 6자리 코드 만들기」 → 여기 넣어 주세요.</p>'+inBox;
+    else if(legacy) h+='<p class="adSmall">⚠️ 이 기기는 아직 <b>옛 열쇠</b>예요. 연결된 선생님 기기에서 「🔢 관리 기기 연결 코드 만들기」 → 여기 넣어 주세요.</p>'+inBox;
     else h+='<p class="adSmall">다른 선생님 기기(휴대폰 · 패드)를 <b>관리 기기</b>로 연결하려면 코드를 만들고, 그 기기 관리 화면 ⚙️ 설정 → 🔑 에 넣어요 (10분 · 한 번만) · 채팅만 쓰는 선생님 기기는 💬 채팅 카드 「선생님 채팅 권한」(30분 코드)</p>'
         +(pairCode && Date.now()<pairCode.until ? '<div style="font:900 34px/1.2 var(--font);letter-spacing:8px;text-align:center;margin:8px 0">'+esc(pairCode.code.slice(0,3)+" "+pairCode.code.slice(3))+'</div><p class="adSmall" style="text-align:center">'+Math.max(1,Math.ceil((pairCode.until-Date.now())/60000))+'분 안에 넣어요 · 아이들에게 보여 주지 마세요</p>' : '<button class="play adGo" data-ad="pairMake">🔢 관리 기기 연결 코드 만들기</button><p class="adSmall" style="text-align:center">새 관리 기기 연결 · 10분 · 한 번만</p>');
     if(L.length) h+='<p class="adSmall" style="margin-top:10px">연결된 선생님 기기 '+L.length+'대 — 모르는 기기가 있으면 「빼기」</p>'+rows;

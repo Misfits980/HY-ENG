@@ -106,12 +106,13 @@ async def main():
         B = await open_kid("BBBBB", "주호")
         await B.evaluate("()=>{ HOUSE.setWx(false); HOUSE.go('village'); }"); await until(B, "()=>HOUSE.place()==='village'")
         ok(await until(A, "()=>HOUSE.vlCount()===1", 60) and await until(B, "()=>HOUSE.vlCount()===1", 60), "⑤ 둘 다 마을 → 서로 보임")
-        r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [c.nm, !!c.tag, c.g.visible]; }")
+        # (v754 4차 HUD) c.nm = 「이름|고른 그림」 열쇠 — 이름표 글은 이름만
+        r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [String(c.nm||'').split('|')[0], !!c.tag, c.g.visible]; }")
         ok(r == ["포포", True, True], f"⑤ B 화면의 A = 이름표 「포포」 {r}")
         # ⑧ B 가 가볍게 2단계(옛 기기)로 → 친구 A = 낮은 도형으로 다시 만듦 · 이름표는 그대로 옮김 · 보임 (마을의 나는 보통 그대로)
         r0 = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; window._t473=c.tag.uuid; window._c473=c; GUARD.setLevel(2); return !!c.lo; }")
         ok(await until(B, "()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return !!(c && c.lo); }", 30), "⑧ B 가볍게 2단계 → 친구 A 낮은 도형")
-        r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [c.nm, !!c.tag && c.tag.uuid===window._t473 && c.tag.parent===c.g, c.g.visible, c!==window._c473, !window._c473.g.parent, HOUSE.vlCount(), !!HOUSE.hero().lo]; }")
+        r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [String(c.nm||'').split('|')[0], !!c.tag && c.tag.uuid===window._t473 && c.tag.parent===c.g, c.g.visible, c!==window._c473, !window._c473.g.parent, HOUSE.vlCount(), !!HOUSE.hero().lo]; }")
         ok(r0 is False and r == ["포포", True, True, True, True, 1, False], f"⑧ 다시 만든 친구 = 이름표 「포포」 옮김 · 보임 · 옛 캐릭터는 장면에서 뺌 · 마을의 나는 보통 {r}")
         await E("()=>{ document.getElementById('bChat').click(); }")
         r = await E("()=>[document.getElementById('vcPane').classList.contains('on'), document.querySelectorAll('#vcQuick button').length, document.querySelectorAll('#vcEmo button').length, document.getElementById('vcWho').textContent]")
@@ -133,7 +134,7 @@ async def main():
         ok(r["far"][0] >= 3 and r["far"][1] == 0 and r["far"][2] and r["mid"][1] == 0 and r["near"][1] == r["near"][0] and not r["near"][2], f"⑧ 먼 친구(6칸 넘게) = 테두리 빼기 · 5.8칸 = 그대로 · 5칸 = 다시 {r}")
         # ⑧ 0단계로 돌아오면 = 보통 도형 · 이름표·말풍선 옮김 · 테두리 모두 보임
         r = await B.evaluate("""async ()=>{ const c0=Object.values(HOUSE.VLN.peers)[0], say=!!c0.say; GUARD.setLevel(0); await new Promise(r=>setTimeout(r,500)); const c=Object.values(HOUSE.VLN.peers)[0]; let n=0, v=0; c.g.traverse(m=>{ if(m.userData.ol){ n++; if(m.visible) v++; } });
-            return [!!c.lo, c.nm, !!c.tag && c.tag.uuid===window._t473, n>0 && n===v, c.g.visible, !!c.say===say]; }""")
+            return [!!c.lo, String(c.nm||'').split('|')[0], !!c.tag && c.tag.uuid===window._t473, n>0 && n===v, c.g.visible, !!c.say===say]; }""")
         ok(r == [False, "포포", True, True, True, True], f"⑧ 0단계 → 친구 보통 도형 · 이름표·말풍선 옮김 · 테두리 보임 {r}")
         await A.screenshot(path=OUT + "town473_a.png"); await B.screenshot(path=OUT + "town473_b.png")
         await A.wait_for_timeout(1600)

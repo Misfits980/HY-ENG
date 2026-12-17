@@ -223,7 +223,7 @@ const VIL=(()=>{
   let WT=null;
   function wordToday(){ const d=day(); if(WT && WT.d===d && WT.c===code()) return WT.w; const W=typeof ISLE_WORDS!=="undefined" ? ISLE_WORDS : []; if(!W.length) return null;
     let sd={}, srs={}; try{ const o=JSON.parse(localStorage.getItem("hyeng_study_v1")||"{}"); sd=o.sd||{}; srs=o.srs||{}; }catch(e){}
-    const dn=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5), byE={}; W.forEach((w,i)=>byE[w[0]]=i); const used=st().wu||[];
+    const dn=window.HY_SDAY ? HY_SDAY() : Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5), byE={};   /* (v754 P8) 공부 날(sd)과 같은 셈 */ W.forEach((w,i)=>byE[w[0]]=i); const used=st().wu||[];
     const tiers=[Object.keys(sd).filter(en=>sd[en]===dn), Object.keys(sd).filter(en=>sd[en]>=dn-6), Object.keys(srs), W.filter(w=>w[3]===1).map(w=>w[0])];
     let pick=null; for(const T of tiers){ const L=T.filter(en=>byE[en]!=null && used.indexOf(en)<0); if(L.length){ pick=L.slice().sort((a,b)=>hashf("nw|"+d+"|"+code()+"|"+a)-hashf("nw|"+d+"|"+code()+"|"+b))[0]; break; } }
     if(!pick) pick=W[Math.floor(hashf("nw|"+d)*W.length)][0];
