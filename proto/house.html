@@ -536,6 +536,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 .vcIn button{border:0;border-radius:14px;padding:0 16px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5cc8ff,#2f9be0)}
 .vcNote{color:#8a7055;text-align:center}
 #twUI.hurt::after{content:"";position:fixed;inset:0;background:rgba(255,80,80,.25);z-index:6;pointer-events:none}
+.twNew{display:flex!important;flex-direction:column;align-items:center;width:100%;height:auto!important;min-height:64px;margin:12px 0 2px!important;padding:8px 12px!important;background:linear-gradient(180deg,#7fd8ff,#3fa8f5)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 5px 0 #2a7fbf!important;white-space:normal;line-height:1.25}.twNew b{font-size:18px}.twNew u{text-decoration:none;background:#ff4f6d;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;vertical-align:2px}.twNew small{display:block;font-size:12px;opacity:.95}
 .twPick{display:flex;gap:8px;justify-content:center;margin:12px 0 8px}.twPick .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:110px;flex:1 1 0;height:auto;min-height:62px;white-space:normal;line-height:1.25;padding:8px 10px}.twPick small{display:block;font-size:11px;opacity:.85;white-space:normal;margin-top:2px}#infoT .twPick small{color:inherit;font-size:11px}#infoT .twPick .btn.on small{color:#fff;opacity:.95}
 #bEmo{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:3;width:54px;height:54px;border-radius:50%;border:3px solid var(--line2);background:rgba(255,248,234,.96);font-size:26px;line-height:1;display:none;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}
 #bEmo.on{display:block}
@@ -2244,7 +2245,7 @@ const towerG=new THREE.Group(); scene.add(towerG); towerG.visible=false;
 const TWC=6;   // 타워 가운데 (setShadow·카메라가 N/2 를 쓰므로 6,6)
 const TW={on:false, mode:"easy", secs:[], S:[], cps:[], p:new THREE.Vector3(), v:new THREE.Vector3(), onG:false, gnd:null, coy:0, buf:0, cp:0, t0:0, tEnd:0, fin:false, yaw:0, yawTo:0, dragAt:0,
   inp:{x:0,y:0}, key:{}, joy:null, cam:null, dead:0, fall:0, words:[], top:null, rec:store("hyeng_proto_tower")||{}, hy:0, best:0, side:[0,-1], camY:0, climb:false};
-const TG=26, TJV=9.3, TSPD=4.4, THX=0.24, THY=1.15, TCLIMB=3.8, TCORE=2.3;
+const TG=26, TJV=9.3, TSPD=4.4, THX=0.24, THY=1.15, TCLIMB=3.8, TCORE=2.3, TVCUT=7.21;   /* (v754) TVCUT = 단추를 일찍 떼면 이 빠르기로 (짧은 점프 높이 약 1.0m) */
 const TCOL=["#ff4fa3","#3fa9ff","#2fd27a","#ffc21a","#9b6bff","#ff7a1a","#18d6c4","#ff5d6c","#5b8cff","#8ad61a"];   // 네온 (층마다 한 색) — (v535) 아래 TW_THEME 로 바뀜
 /* (v535) 사용자: "그래픽하면서 타워도 리메이크" → B 동물의 숲 툰: 10층마다 테마 (🌼 꽃 들판 · 🍭 사탕 구름 · 🧊 얼음 하늘 · 🌅 노을) · 파스텔 색 · 빛(네온) 줄임 */
 const TW_THEME=[{nm:"🌼 꽃 들판", c:["#7ccf6a","#ffcf5a","#ff9ab0","#8fd3ff","#b6e36a"]},{nm:"🍭 사탕 구름", c:["#ff9ac8","#c7a6ff","#ffd27a","#8fe3d0","#ffb3a0"]},
@@ -2315,7 +2316,7 @@ function twStarTick(dt){ if(!TW.stars) return; const p=TW.p, T=performance.now()
     if(!TW.bot && Math.hypot(p.x-s.x, (p.y+0.6)-s.y, p.z-s.z)<0.8){ s.got=true; s.sp.visible=false; const L=twStarDay(); let gem=0; if(L.indexOf(s.i)<0){ L.push(s.i); if(twGemOk(1)){ gem=1; try{ TECO.addCoin(5); }catch(e){} }   /* (v563) 사용자: 💎 는 공부로 → 🪙 (💎 × 5) */ saveBag(); store("hyeng_proto_tower", TW.rec); }
       TW.starN=(TW.starN|0)+1; try{ SND.sparkle(); }catch(e){} emote(hero,"⭐"); toast("⭐ <b>숨은 별!</b> "+TW.starN+" / "+TW.stars.length+(gem?" · 🪙 +5":""), 1500); twHud(); } }); }
 /* (v455) 📏 내 최고 높이 선 — 오늘 이 타워에서 가 본 가장 높은 곳에 금색 테 + 「내 최고 n층」 · 넘으면 「새 최고!」 */
-function twHiLine(){ if(TW.hiG){ towerG.remove(TW.hiG); TW.hiG=null; } const d=dayKey(), m=((TW.rec[d]||{})[TW.mode])||{}, hy=m.hi; TW.hi0=hy||0; TW.hiNew=0; if(!hy || TW.bot) return;
+function twHiLine(){ if(TW.hiG){ towerG.remove(TW.hiG); TW.hiG=null; } if(TW.t2) return; const d=dayKey(), m=((TW.rec[d]||{})[TW.mode])||{}, hy=m.hi; TW.hi0=hy||0; TW.hiNew=0; if(!hy || TW.bot) return;
   const G=new THREE.Group(); G.position.set(TWC, hy+0.05, TWC); towerG.add(G); TW.hiG=G; const mat=new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:.85});
   [[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{ const e=new THREE.Mesh(new THREE.BoxGeometry(a?0.1:14.6, 0.1, a?14.6:0.1), mat); e.position.set(a*7.3, 0, b*7.3); G.add(e); });
   let f=0; (TW.ys||[]).forEach((v,i)=>{ if(hy>=v-0.35) f=i; }); const lab=canvasTex(256,64,(g,W,H)=>{ g.fillStyle="rgba(255,210,63,.95)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,W-8,H-12,22); else g.rect(4,6,W-8,H-12); g.fill(); g.fillStyle="#5a3a00"; g.font="bold 30px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("📏 내 최고 "+(f+1)+"층",W/2,H/2+1); });
@@ -2499,7 +2500,8 @@ const TW_N={easy:10, hard:30, sky:40, kid:30}, TW_GROUND=[9,19,29], TW_GND={sky:
 const TW_GENTLE=["steps","gaps","mover","bounce","beam","fade","turn","door"];
 /* (v467) 사용자: "쉬움은 조금 더 쉽게 · 초반 진짜 연습하는 것처럼 체크포인트 있게" — 🟢 쉬움 1~10층 = 🚩 연습 구간: 층마다 깃발 = 체크포인트 (떨어지거나 용암이면 마지막 깃발로) · 11층부터는 🏝 땅 (10층 땅도 체크포인트) */
 const TW_PRACTICE=9;   /* 발판 1~8 = 🚩 깃발 · 9 = 🏝 10층 땅 */   /* (v459) 🗼 sky = 쉬움 9 + 🏝 + 어려움 9 + 🏝 + 어려움 9 + 🏝 + 어려움 10 (사용자: "저번 10층부터 이번 30층까지 붙여 줘") */   /* (v454) 사용자: "어려움이 쉽다 · 10층까지는 아직 쉽대 · 최소 30층" */
-function twBuild(mode){ while(towerG.children.length){ const c=towerG.children[0]; towerG.remove(c); } TW.stars=[]; TW.hiG=null; TW.S=[]; TW.cps=[]; TW.words=[]; TW.mode=mode; TW.hitL=[];
+function twBuild(mode){ TW.t2=null; if(window.TW2 && TW2.is(mode)){ TW2.build(mode); return; }   /* (v754) ☁️ 새 하늘 타워 = tower2.js */
+  while(towerG.children.length){ const c=towerG.children[0]; towerG.remove(c); } TW.stars=[]; TW.hiG=null; TW.S=[]; TW.cps=[]; TW.words=[]; TW.mode=mode; TW.hitL=[];
   TW.secR=[]; TW.grounds=[]; TW.flatAt=[]; const R=twRand("tower|"+(TW.seed||dayKey())+"|"+mode), n=TW_N[mode]||10, pool=(mode==="hard"?TW_HARD:TW_EASY).slice(); const list=[];
   if(mode==="sky" || mode==="kid"){ const bags={}, GL=TW_GND[mode]; for(let i=0;i<n;i++){ if(GL.indexOf(i)>=0){ list.push("ground"); continue; } if(mode==="sky" && i===n-3){ list.push("wall"); continue; }   /* (v469) 사용자: "벽 점프는 쉽게 · 거의 맨 위에서" → 38층 하나만 */ const nm=mode==="kid" ? (i<10?"g":"e") : (i<10?"e":"h"), P0=nm==="g"?TW_GENTLE:nm==="e"?TW_EASY:TW_HARD; let bag=bags[nm]; if(!bag || !bag.length) bag=bags[nm]=P0.filter(k=>!(mode==="sky" && k==="wall"));
       let j, g=0; do{ j=Math.floor(R()*bag.length); g++; }while(g<9 && list.length && bag[j]===list[list.length-1]); list.push(bag.splice(j,1)[0]); } }
@@ -2585,17 +2587,23 @@ function twNightTick(){ if(!TW.on || TW.bot || (TWN8.auto && !TWN8.force) || twU
 twClock(); setInterval(twClock, 10*60e3); setInterval(twNightTick, 1000);
 function towerAsk(){ if(twNightOn()){ twNightAsk(); return; } const r=TW.rec[dayKey()]||{}, b=k=>r[k]&&r[k].best ? '🏆 '+twTime(r[k].best) : '';
   info('<div class="iBig">🗼</div><b>오늘의 하늘 타워</b><br><small>날마다 바뀌어요 · 꼭대기까지 올라가요!</small>'
+    +'<button class="btn twNew" id="tw2Go">☁️ <b>새 하늘 타워</b> <u>NEW</u><small>한 주 같은 탑 · 4구역 40층 · 구름 쉼터 · 별 3개</small></button>'   /* (v754) ☁️ 새 하늘 타워 — 신규 모드 (예전 모드는 아래 그대로) */
     +'<div class="twPick"><button class="btn" id="twK">🟢 쉬움 <small>'+TW_N.kid+'층 · 1~10층 🚩 연습(체크포인트) '+b("kid")+'</small></button><button class="btn on" id="twS">🗼 도전 <small>'+TW_N.sky+'층 · 올라갈수록 어려워요 '+b("sky")+'</small></button></div>'
     +'<div class="twBd" id="twBd">'+twBoard()+'</div><small>🏝 넓은 땅 (쉬움 10·20층 · 도전 20층) — 위에서 떨어지면 여기로 · 🚫 체크포인트 없음<br>🔥 용암·레이저에 닿으면 아래 🏝 땅부터 · 👥 지금 타워에 있는 친구들이 같이 보여요</small>', "나중에", null); twBoardLoad();
-  setTimeout(()=>{ const s=$("twS"), k=$("twK"); if(s) s.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("sky"); }; if(k) k.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("kid"); }; }, 0); }
+  setTimeout(()=>{ const s=$("twS"), k=$("twK"), n2=$("tw2Go"); if(n2) n2.onclick=()=>{ $("info").classList.remove("on"); TW2need().then(()=>TW2.ask(), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); }; if(s) s.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("sky"); }; if(k) k.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("kid"); }; }, 0); }
 function towerGo(){ if(F.st!=="idle" || trip.busy) return; walkTo(TW_DOOR[0], TW_DOOR[1], ()=>{ hero.face=Math.PI; towerAsk(); }); }
-function twEnterGo(mode){ TW.mode=mode; go("tower", [6,6], ()=>{ twBuild(mode); }); }
+function twEnterGo(mode){ if(/^t2/.test(mode) && !window.TW2){ TW2need().then(()=>twEnterGo(mode), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); return; } TW.mode=mode; go("tower", [6,6], ()=>{ twBuild(mode); }); }
+/* (v754) ☁️ 새 하늘 타워 파일 — 처음 들어갈 때 받음 (섬 켤 때 무겁지 않게) */
+let TW2P=null;
+const TW2_V="754";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
+function TW2need(){ if(window.TW2) return Promise.resolve(); if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>window.TW2 ? ok() : no(new Error("TW2")); s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
 function twEnter(){ TW.on=true; TW.fin=false; TW.cp=0; TW.best=0; TW.wallTold=0; TW.kick=0; TW.wallT=0; TW.starN=0; TW.maxY=0; try{ twHiLine(); }catch(e){} TW.lastGY=null; TW.t0=performance.now(); TW.tEnd=0; TW.dead=0; TW.fall=0; if(!TW.bot) TW.clk=(Date.now()%864e5)/1000; TW.inp.x=TW.inp.y=0; TW.key={}; TW.ladTold=0;
   twRespawn(true); TW.yaw=TW.yawTo; TW.camY=TW.p.y; TW.pit=0.42; TW.camD=null; TW.snap=0; twViewSet(store("hyeng_proto_twfp")===1); $("twUI").classList.add("on"); document.body.classList.add("twOn"); twJoyHome(); twHud(); camera.fov=50; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){}
+  if(TW.t2){ try{ TW2.enter(); }catch(e){ console.warn(e); } TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} return; }   /* (v754) ☁️ 새 하늘 타워 */
   { const hc=$("twHelpCp"); if(hc) hc.textContent = TW.mode==="kid" ? "🚩 1~9층 깃발 = 체크포인트 (떨어지면 깃발에서) · 10층부터 🏝 땅" : "🚫 체크포인트 없음 — 떨어지면 거기서 다시 · 🔥 용암은 아래 🏝 땅으로!"; }
   $("twUI").classList.add("help"); clearTimeout(twEnter._h); twEnter._h=setTimeout(()=>$("twUI").classList.remove("help"), 7000);
   toast("🗼 <b>오늘의 하늘 타워</b> — "+(TW.mode==="sky"?TW_N.sky+"층 · 11층부터 한 층 = 한 바퀴 (함정 2개) · 🏝 20층 작은 땅":TW.mode==="kid"?"🟢 쉬움 "+TW_N.kid+"층 · 1~10층은 🚩 연습 (깃발 = 체크포인트)":TW.mode==="hard"?"🔴 어려움 "+TW_N.hard+"층":"🟢 쉬움 "+TW_N.easy+"층")+"<br><small>"+(TW.mode==="kid"?"🚩 깃발에 닿으면 체크포인트 · 떨어지면 깃발에서 다시":"🚫 체크포인트 없음 · 떨어지면 거기서 다시!")+"</small>", 2600); TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} }
-function twExit(){ try{ twHiSave(); }catch(e){} try{ twNetStop(); }catch(e){} $("twEmoBar").classList.remove("on"); TW.on=false; hero.g.visible=true; camera.fov=30; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){} $("twUI").classList.remove("on"); document.body.classList.remove("twOn"); TW.joy=null; TW.cam=null; hero.act="idle"; }
+function twExit(){ try{ if(TW.t2 && window.TW2) TW2.exit(); }catch(e){ console.warn(e); } try{ twHiSave(); }catch(e){} try{ twNetStop(); }catch(e){} $("twEmoBar").classList.remove("on"); TW.on=false; hero.g.visible=true; camera.fov=30; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){} $("twUI").classList.remove("on"); document.body.classList.remove("twOn"); TW.joy=null; TW.cam=null; hero.act="idle"; }
 function twLeave(){ if(!TW.on) return; if(window.ISLE && ISLE.ON) return ISLE.back("tower"); go("village", [TW_DOOR[0], TW_DOOR[1]]); }
 /* ── 몸 ── */
 function twRespawn(first){ const c=TW.cps[TW.cp]||TW.cps[0], ctr=c.mesh.position; TW.p.set(ctr.x, c.max.y+0.001, ctr.z); TW.v.set(0,0,0); TW.onG=true; TW.gnd=c; TW.coy=0; TW.buf=0; TW.climb=false;
@@ -2608,7 +2616,7 @@ function twGroundBelow(){ let c=0; const GL=TW_GND[TW.mode]; if(!GL) return 0; G
 function twSafeIdx(){ let gi=twGroundBelow(); if(TW.mode==="kid") gi=Math.max(gi, Math.min(TW.cp|0, TW_PRACTICE)); return gi; }
 function twViewSet(on){ TW.fp=!!on; camera.fov=TW.fp?70:50; camera.updateProjectionMatrix(); const b=$("twView"); if(b){ b.classList.toggle("fp", TW.fp); b.querySelector("small").textContent=TW.fp?"1인칭":"3인칭"; } }
 function twFi(i){ return (TW.fr && TW.fr[i]!=null) ? TW.fr[i] : i; }   /* (v471) 층 → 첫 면 번호 */
-function twDie(msg){ if(TW.bot){ twRespawn(); return; } const keep=TW.cp, gi=twSafeIdx(), flag=TW.mode==="kid" && gi>0 && gi<=TW_PRACTICE && TW.secs[gi]!=="ground"; TW.cp=gi; twRespawn(); TW.cp=keep; TW.lastGY=null;
+function twDie(msg){ if(TW.t2 && window.TW2){ TW2.die(msg); return; } if(TW.bot){ twRespawn(); return; } const keep=TW.cp, gi=twSafeIdx(), flag=TW.mode==="kid" && gi>0 && gi<=TW_PRACTICE && TW.secs[gi]!=="ground"; TW.cp=gi; twRespawn(); TW.cp=keep; TW.lastGY=null;
   if(msg!=null) toast((msg?msg+" ":"")+(flag?"<b>🚩 "+(gi+1)+"층 깃발</b>":gi?"<b>🏝 "+(gi+1)+"층 땅</b>":"<b>맨 아래</b>")+"부터 다시!", 1500); }
 function twGroundHit(gi){ if(TW.bot || (TW.gSeen=TW.gSeen||{})[gi]) return; TW.gSeen[gi]=1; const d=dayKey(), r=TW.rec[d]||(TW.rec[d]={}), m=r[TW.mode]||(r[TW.mode]={}), L=m.gd||(m.gd=[]); let gem=0; if(L.indexOf(gi)<0){ L.push(gi); if(twGemOk(2)){ gem=2; try{ TECO.addCoin(10); }catch(e){} } saveBag(); store("hyeng_proto_tower", TW.rec); }
   try{ SND.sparkle(); }catch(e){} toast("🏝 <b>"+(gi+1)+"층 넓은 땅!</b> 잠깐 쉬어 가요<br><small>여기서부터는 떨어져도 이 땅으로 와요</small>"+(gem?" · 🪙 +10":""), 2200); }
@@ -2635,6 +2643,7 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
     if(s.inv){ const cx=(s.min.x+s.max.x)/2, cz=(s.min.z+s.max.z)/2, d=Math.hypot(p.x-cx, p.z-cz)+Math.max(0, Math.abs(p.y-s.max.y)-1)*1.5; s.mesh.material.opacity=Math.max(0.05, Math.min(0.8, 0.8-(d-1.3)*0.45)); }   /* (v455) 👀 가까이 가면 보임 */
     if(s.rot){ s.mesh.rotation.y+=s.rot.w*dt; }
     if(s.arrows) s.arrows.forEach(a=>a.material.color.setHSL(0.13,1,0.5+0.12*Math.sin(T*6))); });
+  if(TW.t2 && TW2.step(dt, T, p, v)) return;   /* (v754) ☁️ 새 타워 — 바람 · 직접 움직이는 것 · 떨어짐 */
   // 내가 서 있는 것과 같이 움직임
   if(TW.onG && TW.gnd && TW.gnd.move){ p.x+=TW.gnd.dx||0; p.z+=TW.gnd.dz||0; }
   if(TW.onG && TW.gnd && TW.gnd.rot){ const R0=TW.gnd.rot, a=R0.w*dt, ox=p.x-R0.c[0], oz=p.z-R0.c[1], ca=Math.cos(a), sa=Math.sin(a); p.x=R0.c[0]+ox*ca+oz*sa; p.z=R0.c[1]-ox*sa+oz*ca; hero.face+=a; }   /* (v455) 🎠 원판이 태워서 돎 */
@@ -2651,8 +2660,9 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
         if((tx*cx+tz*cz)/cl/TSPD > 0.2){ TW.climb=true; v.y=TCLIMB; if(!TW.ladTold){ TW.ladTold=1; toast("🪜 사다리 기둥 — 계속 밀면 올라가요!", 1500); } break; } } } }
   // 점프 (코요테 · 미리 누르기)
   TW.coy = TW.onG ? 0.13 : Math.max(0, TW.coy-dt); TW.buf=Math.max(0, TW.buf-dt); TW.wallT=Math.max(0,(TW.wallT||0)-dt);
-  if(TW.buf>0 && (TW.onG || TW.coy>0)){ v.y=TJV; TW.onG=false; TW.coy=0; TW.buf=0; try{ SND.click(); }catch(e){} }
-  else if(TW.buf>0 && TW.wallT>0 && TW.wallN){ v.y=TJV*1.12; v.x=TW.wallN[0]*4.6; v.z=TW.wallN[1]*4.6; TW.kick=0.16; TW.wallT=0; TW.buf=0; try{ SND.click(); }catch(e){} }   /* (v454) 🧗 벽 점프 */
+  if(TW.buf>0 && (TW.onG || TW.coy>0)){ v.y=TJV; TW.jcut=!!TW.t2; TW.onG=false; TW.coy=0; TW.buf=0; try{ SND.click(); }catch(e){} }
+  else if(TW.buf>0 && TW.wallT>0 && TW.wallN){ v.y=TJV*1.12; TW.jcut=false; v.x=TW.wallN[0]*4.6; v.z=TW.wallN[1]*4.6; TW.kick=0.16; TW.wallT=0; TW.buf=0; try{ SND.click(); }catch(e){} }   /* (v454) 🧗 벽 점프 */
+  if(TW.jcut){ if(!TW.jh && v.y>TVCUT) v.y=TVCUT; if(v.y<=0) TW.jcut=false; }   /* (v754) ☁️ 새 타워: 톡 = 짧게(낮게) · 꾹 = 길게 */
   if(!TW.climb) v.y=Math.max(-28, v.y-TG*dt);
   // 축마다 움직이고 부딪힘
   const sol=TW.S.filter(twSolid);
@@ -2670,26 +2680,27 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
   if(TW.onG && TW.gnd && TW.gnd.seg && TW.gnd.seg.noJ && !TW.njTold && !TW.bot){ TW.njTold=1; toast("⛔ 머리 위 <b>빨간 막대</b> — 점프하면 닿아요!<br><small>걸어서 지나가요</small>", 2000); }   /* (v472) */
   // 밟은 것
   const g=TW.gnd; if(g && TW.onG){
-    if(g.kind==="bounce"){ v.y=g.pow||16; TW.onG=false; try{ SND.sparkle(); }catch(e){} }
+    if(TW.t2 && TW2.land(g, p, v)) return;   /* (v754) ☁️ 새 타워 — 그물 · 층 발판 · 쉼터 · 뚜껑 · 거꾸로 점프대 · 스위치 */
+    if(g.kind==="bounce"){ v.y=g.pow||16; TW.jcut=false; if(TW.t2){ TW.coy=0; TW.buf=0; } TW.onG=false; try{ SND.sparkle(); }catch(e){} }
     if(g.kind==="fade" && g.ft<=0 && g.on) g.ft=g.ftd||0.7;
     for(const f of TW.S){ if(f.fake && f.kind==="solid" && f.on && Math.abs(p.y-f.max.y)<0.05 && p.x>f.min.x && p.x<f.max.x && p.z>f.min.z && p.z<f.max.z){ f.on=false; twShatter(f); TW.onG=false; try{ SND.snap(); }catch(e){} break; } }   /* (v463) 🦶 가짜 발판 (발 가운데가 올라가면) */
     if(g.net!=null){ const keep=TW.cp; TW.cp=g.net; twRespawn(true); TW.cp=keep; TW.fall++; TW.lastGY=null; if(!TW.bot) toast("🕸 그물! 이 층 처음부터 — 사라진 칸은 피해요", 1500); return; }
     if(g.kind==="glass" && !g.said){ g.said=1; if(g.ok){ try{ SND.win(); }catch(e){} say(g.word); g.mesh.material.color.setHex(0x7be39a); toast("⭕ <b>"+g.word+"</b>", 900); } else { g.on=false; try{ SND.snap(); }catch(e){} toast("💥 "+g.word+" — 아니에요!", 1200); twShatter(g); TW.onG=false; } }
     if(g.kind==="floor" && TW.cp>0 && TW.bot){ twRespawn(); return; }
     if(g.ground!=null) twGroundHit(g.ground);
-    if((g.kind==="cp"||g.kind==="top") && g.i>TW.cp){ TW.cp=g.i; if(g.flag) g.flag.material.color.setHex(0xffd23f); try{ SND.sparkle(); }catch(e){}
+    if(!TW.t2 && (g.kind==="cp"||g.kind==="top") && g.i>TW.cp){ TW.cp=g.i; if(g.flag) g.flag.material.color.setHex(0xffd23f); try{ SND.sparkle(); }catch(e){}
       if(g.kind==="top") twWin(); else if(TW.mode==="kid" && !TW.bot && g.i<=TW_PRACTICE && TW.secs[g.i]!=="ground") toast("🚩 <b>체크포인트!</b> "+(g.i+1)+"층 — 떨어져도 여기서 다시<br><small>"+TW_NM[TW.secs[g.i]]+"</small>", 1700); else if(TW.bot || g.i>(TW.best|0)) toast("⬆️ <b>"+(g.i+1)+"층</b> "+TW_NM[TW.secs[g.i]], 1600); TW.best=Math.max(TW.best|0, g.i); twHud(); TW.side=twFrame(twFi(g.i)).n.slice(); }
     /* (v453) 높은 데서 뚝 떨어져 내려앉음 = ⬇️ (체크포인트 없음 — 거기서 다시 올라가요) */
-    if(!TW.bot){ if(TW.lastGY!=null && TW.lastGY-g.max.y>2.2){ TW.fall++; if(performance.now()-(TW.fallT||0)>2500){ TW.fallT=performance.now(); toast("⬇️ 앗! 떨어졌어요 — 여기서 다시 올라가요", 1300); try{ SND.plop(); }catch(e){} try{ twEmote("😱"); }catch(e){} } } TW.lastGY=g.max.y; }
+    if(!TW.bot && !TW.t2){ if(TW.lastGY!=null && TW.lastGY-g.max.y>2.2){ TW.fall++; if(performance.now()-(TW.fallT||0)>2500){ TW.fallT=performance.now(); toast("⬇️ 앗! 떨어졌어요 — 여기서 다시 올라가요", 1300); try{ SND.plop(); }catch(e){} try{ twEmote("😱"); }catch(e){} } } TW.lastGY=g.max.y; }
   }
   // 위험
   for(const s of TW.S){ if(s.kind==="kill" && twOverlap(s,p.x,p.y,p.z,0.06)){ twDie("🔥 용암!"); return; }
     if(s.kind==="laser" && twOverlap(s,p.x,p.y,p.z,0.05)){ twDie("🔴 레이저!"); return; }
     if(s.kind==="sweep" && !s.hitT && p.y+THY>s.y0 && p.y<s.y1){ const a=-s.mesh.rotation.y, ex=Math.cos(a), ez=Math.sin(a), dx=p.x-s.c[0], dz=p.z-s.c[1], tt=Math.max(-s.len2, Math.min(s.len, dx*ex+dz*ez)), qx=dx-ex*tt, qz=dz-ez*tt;   /* (v464) 🕐 퉁 */
-      if(Math.abs(tt)>0.3 && Math.hypot(qx,qz)<0.1+THX){ const sg=Math.sign(s.sp*(tt||1))||1, rl=Math.hypot(dx,dz)||1, pw=Math.abs(s.sp)>1.8?5.6:4.4; v.x=(ez*sg)*pw+dx/rl*1.2; v.z=(-ex*sg)*pw+dz/rl*1.2; v.y=Math.max(v.y,4.0); TW.onG=false; TW.kick=0.4; s.hitT=0.45; try{ SND.plop(); }catch(e){} } }
+      if(Math.abs(tt)>0.3 && Math.hypot(qx,qz)<(s.th||0.1)+THX){ const sg=Math.sign(s.sp*(tt||1))||1, rl=Math.hypot(dx,dz)||1, pw=Math.abs(s.sp)>1.8?5.6:4.4; v.x=(ez*sg)*pw+dx/rl*1.2; v.z=(-ex*sg)*pw+dz/rl*1.2; v.y=Math.max(v.y,4.0); TW.onG=false; TW.kick=0.4; s.hitT=0.45; try{ SND.plop(); }catch(e){} } }
     if(s.kind==="pend" && s.bx!=null && !s.hitT){ const qx=Math.max(p.x-THX,Math.min(p.x+THX,s.bx)), qy=Math.max(p.y,Math.min(p.y+THY,s.by)), qz=Math.max(p.z-THX,Math.min(p.z+THX,s.bz));   /* (v463) 🔨 퉁! */
       if(Math.hypot(qx-s.bx,qy-s.by,qz-s.bz)<s.rad){ const sg=Math.sign(s.vth)||1, n=s.F.n, pw=s.sp>1.8?6.0:4.8; v.x=n[0]*sg*pw-s.F.d[0]*1.2; v.z=n[1]*sg*pw-s.F.d[1]*1.2; v.y=Math.max(v.y,4.2); TW.onG=false; TW.kick=0.45; s.hitT=0.5; try{ SND.plop(); }catch(e){} if(!TW.bot){ try{ twEmote("😱"); }catch(e){} } } }
-    if(s.kind==="spin" && p.y+THY>s.y0 && p.y<s.y1){ const a=-s.mesh.rotation.y, ex=Math.cos(a), ez=Math.sin(a), dx=p.x-s.c[0], dz=p.z-s.c[1], t=Math.max(-s.len, Math.min(s.len, dx*ex+dz*ez)), qx=dx-ex*t, qz=dz-ez*t; if(Math.hypot(qx,qz)<0.09+THX){ twDie("🌀 쾅!"); return; } } }
+    if(s.kind==="spin" && p.y+THY>s.y0 && p.y<s.y1){ const a=-s.mesh.rotation.y, ex=Math.cos(a), ez=Math.sin(a), dx=p.x-s.c[0], dz=p.z-s.c[1], t0=Math.max(-s.len, Math.min(s.len, dx*ex+dz*ez)), t=(s.r0 && Math.abs(t0)<s.r0) ? (t0<0?-s.r0:s.r0) : t0, qx=dx-ex*t, qz=dz-ez*t; if(Math.hypot(qx,qz)<0.09+THX){ twDie("🌀 쾅!"); return; } } }
   if(!TW.bot && TW.mode==="kid" && TW.cp>0 && TW.cp<=TW_PRACTICE && TW.secs[TW.cp]!=="ground" && p.y<TW.cps[TW.cp].max.y-3.0 && !TW.onG){ twDie(""); return; }   /* (v467) 🚩 연습 구간: 떨어지면 마지막 깃발로 */
   const cpY=(TW.cps[TW.cp]||TW.cps[0]).max.y; if(TW.bot ? (p.y<cpY-3.5 || p.y<-6) : p.y<-6){ if(TW.bot) twRespawn(); else twDie(""); return; }
   /* (v435) 옆 카메라 자동 돌리기 없앰 */
@@ -2701,7 +2712,7 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
 }
 function twShatter(s){ const c=s.mesh.position.clone(); s.mesh.visible=false; if(s.lab) s.lab.visible=false; for(let k=0;k<8;k++){ const m=new THREE.Mesh(rbox(0.3,0.05,0.3,0.02), s.mesh.material); m.position.set(c.x+rnd(-0.6,0.6), c.y, c.z+rnd(-0.6,0.6)); m.userData.v=new THREE.Vector3(rnd(-1,1), rnd(0,2), rnd(-1,1)); m.userData.shard=1; towerG.add(m); } }
 function twShards(dt){ towerG.children.filter(m=>m.userData.shard).forEach(m=>{ m.userData.v.y-=TG*dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x+=dt*5; if(m.position.y<-8) towerG.remove(m); }); }
-function twWin(){ if(TW.fin) return; TW.fin=true; try{ twHiSave(); twEmote("🎉"); }catch(e){} const t=(performance.now()-TW.t0)/1000, d=dayKey(), r=TW.rec[d]||(TW.rec[d]={}), m=r[TW.mode]||(r[TW.mode]={}); const first=!m.best, rec=!first && t<m.best;
+function twWin(){ if(TW.t2 && window.TW2){ TW2.win(); return; } if(TW.fin) return; TW.fin=true; try{ twHiSave(); twEmote("🎉"); }catch(e){} const t=(performance.now()-TW.t0)/1000, d=dayKey(), r=TW.rec[d]||(TW.rec[d]={}), m=r[TW.mode]||(r[TW.mode]={}); const first=!m.best, rec=!first && t<m.best;
   m.best=first?t:Math.min(m.best,t); m.n=(m.n|0)+1; const g=first && !r.pay ? (TW.mode==="sky"?15:TW.mode==="hard"?12:TW.mode==="kid"?6:4) : 0;   /* (v454) 30층 = 💎 25 · 10층 = 💎 6 → (v559) 💰 하루 한 번(처음 깬 것) · 15/12/6/4 */ if(g){ r.pay=1; try{ TECO.addCoin(g*5); }catch(e){} saveBag(); } else if(first) setTimeout(()=>toast("🏆 꼭대기 🪙 는 하루 한 번 — 오늘은 이미 받았어요", 2400), 1800);
   const all=TW.rec; Object.keys(all).sort().slice(0,-14).forEach(k=>delete all[k]); store("hyeng_proto_tower", all); TW.tEnd=t;
   if(TW.mode==="sky"){ try{ const sN=Object.values(all).reduce((a,x)=>a+((x && x.sky && x.sky.n)|0),0); store("hyeng_proto_twtot", Math.max((+store("hyeng_proto_twtot")||0)+1, sN)); const bb=+store("hyeng_proto_twbest")||0; if(!bb || t<bb) store("hyeng_proto_twbest", t); }catch(e){} }   /* (v734 #44) */
@@ -2715,7 +2726,7 @@ function twConfetti(){ const c=TW.top.mesh.position; if(!TWCF) TWCF={g:new THREE
   for(let k=0;k<40;k++){ const m=new THREE.Mesh(TWCF.g, TWCF.m[k%TWCF.m.length]); m.position.set(c.x+rnd(-0.5,0.5), TW.top.max.y+0.5, c.z+rnd(-0.5,0.5)); m.userData.v=new THREE.Vector3(rnd(-2.5,2.5), rnd(4,8), rnd(-2.5,2.5)); m.userData.shard=1; towerG.add(m); } }
 const twTime=s=>{ const t10=Math.round(Math.max(0,+s||0)*10), m=Math.floor(t10/600), r=t10-m*600; return m+":"+(r<100?"0":"")+(r/10).toFixed(1); };   /* (v734 #46) 0.1초로 먼저 반올림 (예전: 59.98초 = 「0:60.0」 · 9.97초 = 「0:010.0」) */
 function twFloorAt(){ const ys=TW.ys||[]; let f=0; for(let i=0;i<ys.length-1;i++) if(TW.p.y>=ys[i]-0.35) f=i; return f; }   /* (v453) 지금 몸 높이의 층 (0부터) */
-function twHud(){ const n=TW.cps.length-1, f=TW.bot ? TW.cp : twFloorAt(); $("twFloor").textContent=Math.min(f+(TW.fin?0:1), n)+" / "+n+"층"; $("twSec").textContent=TW.fin?"🏆 꼭대기!":(TW_NM[TW.secs[f]]||"")+(TW.secsB&&TW.secsB[f]?" + "+(TW_NM[TW.secsB[f]]||"").split(" ")[0]:"")+((TW.starN|0)?"  ⭐"+TW.starN:""); { const pe=$("twPeers"); if(pe){ const k=twNetCount(); pe.textContent="👥 "+k; pe.classList.toggle("on", k>0); } } $("twBar").style.height=Math.round(Math.max(0,Math.min(1,(TW.p.y)/(TW.hy||1)))*100)+"%"; }
+function twHud(){ if(TW.t2 && window.TW2){ try{ TW2.hud(); }catch(e){} return; } const n=TW.cps.length-1, f=TW.bot ? TW.cp : twFloorAt(); $("twFloor").textContent=Math.min(f+(TW.fin?0:1), n)+" / "+n+"층"; $("twSec").textContent=TW.fin?"🏆 꼭대기!":(TW_NM[TW.secs[f]]||"")+(TW.secsB&&TW.secsB[f]?" + "+(TW_NM[TW.secsB[f]]||"").split(" ")[0]:"")+((TW.starN|0)?"  ⭐"+TW.starN:""); { const pe=$("twPeers"); if(pe){ const k=twNetCount(); pe.textContent="👥 "+k; pe.classList.toggle("on", k>0); } } $("twBar").style.height=Math.round(Math.max(0,Math.min(1,(TW.p.y)/(TW.hy||1)))*100)+"%"; }
 /* 카메라 — 바깥 옆에서 멀리 (내가 끌면 돌림 · 2.5초 뒤 그 면으로) · 화면이 좁으면 더 멀리 (발판 7칸이 보이게) */
 /* (v435) 🎥 뒤에서 따라가는 카메라 (로블록스 타워처럼) — 사용자: "카메라가 저절로 돈다 · 뒤에서 따라가기"
    · 돌리기는 손으로만(오른쪽이든 어디든 끌기: 좌우 = 돌리기, 위아래 = 높이) · 다시 시작(🚩·떨어짐)할 때만 가는 쪽 뒤로 맞춤
@@ -2733,7 +2744,7 @@ function twCam(dt){ TW.camY += (TW.p.y-TW.camY)*Math.min(1, dt*(Math.abs(TW.p.y-
   camera.position.copy(c).addScaledVector(dir, TW.camD); camera.lookAt(c.x, c.y+0.25, c.z); camera.updateMatrixWorld();
 }
 let twAcc=0;
-function twTick(dt){ if(!TW.on) return false; try{ twNetTick(dt); }catch(e){} try{ twStarTick(dt); twHiTick(); }catch(e){} twAcc+=Math.min(0.1, dt); let n=0; while(twAcc>=1/90 && n<9){ if(!TW.fin && !TW.bot) twStep(1/90); twAcc-=1/90; n++; } twShards(dt); twCam(dt); TW.hT=(TW.hT||0)+dt; if(TW.hT>0.1){ TW.hT=0; twHud(); if(!TW.fin) $("twTime").textContent=twTime((performance.now()-TW.t0)/1000); }
+function twTick(dt){ if(!TW.on) return false; try{ twNetTick(dt); }catch(e){} if(TW.t2){ try{ TW2.tick(dt); }catch(e){ console.warn(e); } } try{ twStarTick(dt); twHiTick(); }catch(e){} twAcc+=Math.min(0.1, dt); let n=0; while(twAcc>=1/90 && n<9){ if(!TW.fin && !TW.bot) twStep(1/90); twAcc-=1/90; n++; } twShards(dt); twCam(dt); TW.hT=(TW.hT||0)+dt; if(TW.hT>0.1){ TW.hT=0; twHud(); if(!TW.fin) $("twTime").textContent=twTime((performance.now()-TW.t0)/1000); }
   if(TW.flash>0){ TW.flash-=dt; $("twUI").classList.toggle("hurt", TW.flash>0); } { const gl=TW.wallT>0 && !TW.onG && !TW.fin; if(gl!==TW._glow){ TW._glow=gl; $("twJump").classList.toggle("glow", gl); } } return true; }   /* (v469) 벽에 붙으면 JUMP 반짝 */
 /* 입력 — 왼쪽 아래 조이스틱(늘 그 자리 · 멀리 누르면 그 자리로 옮겨 감) · 오른쪽 = 카메라 · JUMP */
 function twJoyHome(){ const J=$("twJoy"), r=J.getBoundingClientRect(); TW.home=[r.left+r.width/2, r.top+r.height/2]; J.style.transform=""; $("twKnob").style.transform="translate(-50%,-50%)"; }
@@ -2750,19 +2761,20 @@ function twInput(){ const L=$("twTouch"), J=$("twJoy"), K=$("twKnob");
   [L, J].forEach(el=>{ el.addEventListener("pointerdown", start); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
   addEventListener("resize", ()=>{ TW.home=null; });
   $("twView").onclick=()=>{ twViewSet(!TW.fp); store("hyeng_proto_twfp", TW.fp?1:0); toast(TW.fp?"👁 1인칭 — 내 눈으로 봐요":"🎥 3인칭 — 뒤에서 봐요", 1000); };
-  $("twJump").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); TW.buf=0.16; });
+  $("twJump").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); TW.buf=0.16; TW.jh=1; TW.jhT=performance.now(); });
+  ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(k=>$("twJump").addEventListener(k, ()=>{ TW.jh=0; }));   /* (v754) ☁️ 새 타워: 꾹 = 높이 (예전 모드는 그대로) */
   $("twBack").onclick=()=>{ if(TW.fin){ twLeave(); return; } ask("🗼 타워에서 나갈까요?<br><small>처음부터 다시 해야 해요</small>", ()=>twLeave()); };
   $("twRe").onclick=()=>{ if(TW.fin) return; if(TW.bot){ twRespawn(true); return; } const keep=TW.cp; TW.cp=twSafeIdx(); twRespawn(true); TW.cp=keep; TW.lastGY=null; };   /* (v459) 🚩 = 내 아래 🏝 땅 (가장 높이 간 발판으로 순간 이동하던 것 막음) */
   const map={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d"};
-  addEventListener("keydown", e=>{ if(!TW.on) return; if(map[e.code]){ TW.key[map[e.code]]=1; e.preventDefault(); } if(e.code==="Space"){ TW.buf=0.16; e.preventDefault(); } });
-  addEventListener("keyup", e=>{ if(map[e.code]) TW.key[map[e.code]]=0; });
+  addEventListener("keydown", e=>{ if(!TW.on) return; if(map[e.code]){ TW.key[map[e.code]]=1; e.preventDefault(); } if(e.code==="Space"){ if(!e.repeat){ TW.buf=0.16; TW.jh=1; TW.jhT=performance.now(); } e.preventDefault(); } });
+  addEventListener("keyup", e=>{ if(map[e.code]) TW.key[map[e.code]]=0; if(e.code==="Space") TW.jh=0; });
   addEventListener("blur", ()=>{ TW.key={}; TW.inp.x=TW.inp.y=0; TW.joy=null; $("twJoy").classList.remove("on"); }); }
 /* (v453) 👥 그냥 같이 — 같은 날 · 같은 타워(쉬움/어려움)에 들어와 있는 친구들이 보임
    · 쓰기: /hy/day/tw<날짜><e|h>/<집 키>/i = {n, av} (들어갈 때 한 번) · /p = [x,y,z,방향,동작,시각] (움직일 때 0.2초마다, 가만히 있으면 2초마다)
    · 읽기: 같은 곳을 EventSource 로 계속 받음 (안 되면 1.2초마다 읽기) · 12초 동안 소식이 없으면 안 보임 · 나가면 지움
    · 친구 모습 = buildAvatar(그 친구 av) + 이름표 · 위치는 부드럽게 따라감 */
 const TWN={tree:{}, peers:{}, es:null, poll:0, sendT:0, sent:null, path:"", on:false, g:null, seen:{}};
-function twNetPath(){ return "/hy/day/tw"+dayKey().replace(/\D/g,"")+(TW.mode==="sky"?"s":TW.mode==="kid"?"k":TW.mode==="hard"?"h":"e"); }
+function twNetPath(){ return "/hy/day/tw"+dayKey().replace(/\D/g,"")+(TW.mode==="sky"?"s":TW.mode==="kid"?"k":TW.mode==="hard"?"h":TW.mode==="t2c"?"c":TW.mode==="t2p"?"p":"e"); }
 function twNetCount(){ return Object.values(TWN.peers).filter(c=>c.g.visible).length; }
 function twNetApply(path, data, patch){ const P=String(path||"/").split("/").filter(Boolean), now=performance.now();
   if(!P.length){ if(patch) Object.assign(TWN.tree, data||{}); else TWN.tree=Object.assign({}, data||{}); Object.keys(data||{}).forEach(k=>TWN.seen[k]=now); return; }
@@ -3057,12 +3069,12 @@ $("emoBar").innerHTML=EMO.map((x,i)=>'<button data-emo="'+i+'" aria-label="'+x[1
 $("emoBar").onclick=e=>{ const b=e.target.closest("[data-emo]"); if(b) emoDo(+b.dataset.emo); };
 addEventListener("pointerdown", e=>{ const eb=$("emoBar"); if(eb.classList.contains("on") && !(e.target.closest && e.target.closest("#emoBar,#bEmo,#ihM,#ihMenu"))) eb.classList.remove("on"); }, true);   /* (v741) 다른 곳을 누르면 표정 줄 닫힘 */
 /* (v422) 🏆 오늘 친구 타워 기록 — 내 집 데이터(publish)에 tw:{d,e,h} 를 같이 올림 → 반 친구·친구 것을 모아 보여 줌 (새 서버 경로 없음) */
-function twPub(){ const r=TW.rec[dayKey()]; if(!r) return null; const o={d:dayKey()}; if(r.easy && r.easy.best) o.e=Math.round(r.easy.best*10)/10; if(r.hard && r.hard.best) o.h=Math.round(r.hard.best*10)/10; if(r.sky && r.sky.best) o.s=Math.round(r.sky.best*10)/10; if(r.kid && r.kid.best) o.k=Math.round(r.kid.best*10)/10; return (o.e||o.h||o.s||o.k) ? o : null; }
-function twBoard(){ const d=dayKey(), L=[], seen={}; const add=(c,n,tw,me)=>{ if(!tw || tw.d!==d || seen[c]) return; seen[c]=1; L.push({n, e:tw.e, h:tw.h, s:tw.s, k:tw.k, me}); };
+function twPub(){ const r=TW.rec[dayKey()]; if(!r) return null; const o={d:dayKey()}; if(r.easy && r.easy.best) o.e=Math.round(r.easy.best*10)/10; if(r.hard && r.hard.best) o.h=Math.round(r.hard.best*10)/10; if(r.sky && r.sky.best) o.s=Math.round(r.sky.best*10)/10; if(r.kid && r.kid.best) o.k=Math.round(r.kid.best*10)/10; if(r.t2c && r.t2c.best) o.c=Math.round(r.t2c.best*10)/10; if(r.t2p && r.t2p.best) o.p=Math.round(r.t2p.best*10)/10; if(r.t2c && r.t2c.fl) o.cf=r.t2c.fl|0; return (o.e||o.h||o.s||o.k||o.c||o.p||o.cf) ? o : null; }
+function twBoard(){ const d=dayKey(), L=[], seen={}; const add=(c,n,tw,me)=>{ if(!tw || tw.d!==d || seen[c]) return; seen[c]=1; L.push({n, e:tw.e, h:tw.h, s:tw.s, k:tw.k, c:tw.c, p:tw.p, cf:tw.cf, me}); };
   add(myCode, kidInfo().n, twPub(), 1); Object.entries(SOC.cls||{}).forEach(([c,h])=>{ if(h) add(c, h.n, h.tw); }); Object.entries(SOC.who||{}).forEach(([c,h])=>{ if(h) add(c, h.n, h.tw); });
   if(!L.length) return '<small>🏆 오늘 아직 아무도 꼭대기에 안 갔어요 — 첫 번째가 되어 봐요!</small>';
   const row=(k,ic)=>{ const S=L.filter(x=>x[k]).sort((a,b)=>a[k]-b[k]).slice(0,5); return S.length ? '<div class="twLb"><b>'+ic+'</b>'+S.map((x,i)=>'<span'+(x.me?' class="me"':'')+'>'+(["🥇","🥈","🥉"][i]||(i+1)+".")+' '+esc(x.n)+' <em>'+twTime(x[k])+'</em></span>').join("")+'</div>' : ''; };
-  return '<small>🏆 오늘 친구 기록</small>'+row("s","🗼")+row("k","🟢")+row("h","🔴")+row("e","🟢"); }
+  return '<small>🏆 오늘 친구 기록</small>'+row("c","☁️")+row("s","🗼")+row("k","🟢")+row("h","🔴")+row("e","🟢"); }
 let twSocT=0;
 function twBoardLoad(){ if(Date.now()-twSocT<120e3) return; twSocT=Date.now(); loadSocial().then(()=>{ const b=$("twBd"); if(b) b.innerHTML=twBoard(); }).catch(()=>{}); }
 
@@ -5054,7 +5066,7 @@ function loopBody(now){
   fN++; fT+=dt; if(fT>=1){ $("fps").textContent=Math.round(fN/fT)+" fps"; fN=0; fT=0; }
 }
 requestAnimationFrame(loop);
-window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
+window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, TW2need, TVCUT, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
   sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="shop-ui.js"></script>   <!-- (v584) 🧺 가게 계산대 -->

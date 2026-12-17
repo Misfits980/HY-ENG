@@ -1,0 +1,710 @@
+/* (v754) ☁️ 새 하늘 타워 — 사용자 12-17: 「하늘 타워 새 디자인도 2주차에 넣어 줘」 · 「1번은 2단계까지 · 2번은 새로운 신규모드로」
+   디자인 페이지(하늘 타워 새 디자인)의 정한 것:
+   · 떨어지면 구역 쉼터부터 + 구름 방울(구역마다 한 번 → 그 칸 처음) · 시간 제한 없음(목표 시간 안이면 별) · 한 주 같은 탑, 바람만 날마다
+   · 점프 간격 = 점프의 70~95% · 함정 하나를 긴 길에서 여러 번(배우기 → 해 보기 → 꼬기) · 사라지는 발판 0.6초
+   · 위로 갈수록 넓어지는 역피라미드 (1구역 너비 10m → 꼭대기 34m · 층마다 30cm 바깥으로)
+   새 모드 2개 (예전 쉬움·어려움·도전·유치부는 그대로): t2c = 도전 탑 40층 · t2p = 연습 탑 20층(1~2구역 · 칸마다 저장)
+   탑 움직임(twStep · 부딪힘 · 카메라)은 house.html 것을 그대로 쓰고, 여기서는 탑 짓기 · 규칙 · 화면만 함.
+   house.html 은 이 파일을 들어갈 때 처음 받음 (TW2need) — 섬 켤 때 무겁지 않게. */
+(function(){
+"use strict";
+const T2 = window.TW2 = {ver:1};
+const MODES = {t2c:{n:40, nm:"도전 탑", zones:4, star:12*60}, t2p:{n:20, nm:"연습 탑", zones:2, star:6*60}};
+T2.MODES = MODES;
+T2.is = m => !!MODES[m];
+/* 구역 — 이름·색은 지금 탑 10층 테마 그대로 · 칸 모음 · 문지기 · 새로 익히는 것 (디자인 페이지 표) */
+const ZN = [
+  {nm:"꽃 들판", ic:"🌼", c:"#4fbf62", sky:0xbfe8ff, pool:["gaps","mover","bounce","beam","steps"], gate:["bounce","fade"], gnm:"점프대 + 사라지는 발판", learn:"점프 거리", title:"꽃 들판 등반가", strat:[null,"fork"]},   /* 1구역은 면이 짧아서 작전 하나 (바람길은 3구역에) */
+  {nm:"사탕 구름", ic:"🍭", c:"#ff6fae", sky:0xffd9ee, pool:["spinner","pend","crumble","conveyor","tiptoe"], gate:["turn","pend"], gnm:"빙글 원판 + 흔들 공", learn:"박자 맞추기", title:"사탕 구름 모험가", strat:["color","hole"]},
+  {nm:"얼음 하늘", ic:"🧊", c:"#3fa8f5", sky:0xd6efff, pool:["ice","laser","sweep","brick","wall"], gate:["ice","laser"], gnm:"얼음 바닥 + 레이저", learn:"미끄럼과 멈추기", title:"얼음 하늘 탐험가", strat:["seesaw","windR"]},
+  {nm:"노을 하늘", ic:"🌇", c:"#f08a3a", sky:0xffd6b0, pool:["ghost","sweep3","door","mix"], gate:["fade","sweep"], gnm:"노을 다리 (사라지는 발판 + 시계 막대)", learn:"모두 섞기", title:"노을 하늘 정복자", strat:["beat","hole2"]}];
+T2.ZN = ZN;
+/* 점프에 딱 맞게 — 점프(꾹 누름)는 달려서 발판 끝에서 끝까지 약 3.6m (몸 반 폭 0.24 × 2 포함 · 발판 벗어난 뒤 0.13초는 빼고)
+   틈 = 70 · 80 · 88 · 94 % · 발판 1.3 → 0.8m (디자인 「점프는 딱 맞게」 표) */
+const JMAX = 3.62, GAP = [0.70, 0.80, 0.88, 0.94].map(k => +(JMAX*k).toFixed(2)), PAD = [1.3, 1.1, 0.9, 0.8], SPD = [1, 1.12, 1.25, 1.38];
+T2.GAP = GAP; T2.PAD = PAD; T2.JMAX = JMAX;
+const R0 = 5, DR = 0.3;   /* 1구역 반 너비 5m · 층마다 0.3m 바깥 */
+/* 이름표 — 칸에 들어설 때 2초 (이름 + 한 줄) */
+const NM = {gaps:["🦘","징검다리 점프","끝까지 달려서 끝에서 뛰어요"], mover:["↔️","움직이는 발판","가까이 올 때 뛰어요"], bounce:["🚀","점프대","노란 판을 밟으면 높이!"], beam:["🪵","좁은 다리","천천히, 가운데로"],
+  steps:["🪜","계단 오르기","한 칸씩 위로"], spinner:["🌀","빙글 막대","낮은 막대는 톡! 높은 막대는 그냥"], pend:["🔨","흔들 공","공이 지나간 뒤에 달려요"], crumble:["🍂","무너지는 발판","멈추지 말고 쭉!"],
+  conveyor:["➡️","미는 길","밀리는 반대로 버텨요"], tiptoe:["🦶","진짜 발판 찾기","가짜는 사라져요"], ice:["🧊","얼음 바닥","미끄러워요 · 일찍 멈춰요"], laser:["🔴","움직이는 레이저","낮은 빛은 점프 · 높은 빛은 걸어서"],
+  sweep:["🕐","시계 막대","바늘 바로 앞에서 톡!"], brick:["🟥","킬브릭 바닥","흰 칸만 밟아요"], wall:["🧗","벽 점프","벽에 붙으면 점프!"], ghost:["👀","투명 발판","가까이 가면 보여요"],
+  sweep3:["🕐","세 바늘","얇은 바늘 판으로 건너요"], door:["🚪","문 부수기","가짜 문은 와장창"], mix:["🎲","두 함정 섞기","둘 다 조심!"], fade:["👻","사라지는 발판","밟고 0.6초 안에 떠나요"],
+  turn:["🎠","빙글 원판","널빤지가 출구를 볼 때 뛰어요"], fork:["🔀","갈림길","짧고 어려운 길? 길고 쉬운 길?"], windR:["🚩","바람 읽기","깃발 반대쪽으로 꺾어 뛰어요"], color:["🔴","색 바꾸기 스위치","스위치를 밟으면 색이 바뀌어요"],
+  seesaw:["⚖️","시소 발판","올라간 순간 뛰어요"], beat:["🥁","박자 발판","쿵! 할 때 켜져요"], hole:["🧱","다가오는 구멍 벽","구멍 앞에 서서 기다려요"], hole2:["🧱","구멍 벽 둘","구멍 자리가 달라요"],
+  gate:["🔔","문지기 칸","구역에서 가장 어려운 길 · 끝에서 종을 쳐요"]};
+T2.NM = NM;
+/* 깜짝 함정 7가지 — 함정 도감 (속으면 그물 → 그 칸 처음 · 방울 안 씀) */
+const SUR = {lid:["🕳️","열리는 뚜껑 발판","가장자리에 사뿐, 아니면 닿자마자 또 점프"], head:["🧱","숨은 머리 블록","톡! 짧게 뛰면 밑으로 지나가요"], dodge:["💨","도망가는 발판","피하는 쪽으로 미리 꺾어 뛰어요"],
+  thud:["💥","쿵 천장","멈추지 말고 달려요"], rev:["🔄","거꾸로 점프대","스프링 색이 아주 조금 달라요"], petal:["🌸","꽃잎 길","꽃잎을 따라 뛰어요"], troph:["🏆","날아가는 트로피","마지막 점프 하나 더!"]};
+T2.SUR = SUR;
+/* 오늘의 바람 (날마다 하나) */
+const WINDS = [{k:"side", nm:"옆바람", ic:"🌬️", tip:"한쪽으로 살짝 밀려요"}, {k:"feather", nm:"깃털 바람", ic:"🪶", tip:"점프가 높고 길어져요"}, {k:"fast", nm:"빠른 바람", ic:"⚡", tip:"함정이 조금 빨라요"},
+  {k:"night", nm:"밤바람", ic:"🌙", tip:"발판만 빛나요"}, {k:"calm", nm:"잔잔한 날", ic:"🍃", tip:"기록 내기 좋은 날"}];
+T2.WINDS = WINDS;
+
+/* ── 날짜 · 주 ── */
+function wkKey(dk){ const d=new Date((dk||dayKey())+"T00:00:00Z"), w=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-w); return d.toISOString().slice(0,10); }   /* 월요일 */
+T2.wkKey = wkKey;
+function windOf(dk){ const h=hashf("t2wind|"+(dk||dayKey())); return WINDS[Math.floor(h*WINDS.length)%WINDS.length]; }
+T2.windOf = windOf;
+
+/* ── 면(층) 틀 — 층 f = 기둥 둘레 한 면 · 모서리에서 다음 모서리로 d · 바깥 n · v(미터) w(미터) ── */
+function FR(f){ const R=R0+DR*f, d=TDIR[f%4], cs=[Math.sign(TCOR[f%4][0]), Math.sign(TCOR[f%4][1])], n0=[-d[1], d[0]], n=(cs[0]*n0[0]+cs[1]*n0[1])>0 ? n0 : [-n0[0],-n0[1]], cx=TWC+cs[0]*R, cz=TWC+cs[1]*R;
+  return {f, R, L:2*R, d, n, cx, cz, P:(v,w)=>[cx+d[0]*v+n[0]*w, cz+d[1]*v+n[1]*w]}; }
+T2.FR = FR;
+/* 색 약속: 흰·민트 = 밟는 곳 · 빨강 = 위험 · 노랑 = 점프대·별 · 하늘색 = 미끄러움 */
+const COL = {walk:"#f6fffb", mint:"#bff2e2", rest:"#d9f7ec", rail:"#ffffff", spring:"#ffd23f", ice:"#9fdcff", wood:"#d9a46c", red:"#ff4f5e", blue:"#5b8cff"};
+const MC = {};
+function mc(col, o){ const k=col+(o?JSON.stringify(o):""); return MC[k] || (MC[k]=twMat(col, o)); }
+let B = null;   /* 짓는 중 상태 */
+function tagS(s){ if(!s) return s; s.fl=B.f; s.ln=B.ln; s.zn=B.z; if(s.mesh) s.mesh.userData.fl=B.f; return s; }
+function BX(W, v0,v1, w0,w1, y0,y1, kind, col, o){ const a=W.F.P(v0,w0), b=W.F.P(v1,w1);
+  const s=twBox([Math.min(a[0],b[0]),y0,Math.min(a[1],b[1])],[Math.max(a[0],b[0]),y1,Math.max(a[1],b[1])], kind, kind==="kill"||kind==="fade" ? null : "#ffffff", o);
+  if(kind!=="kill" && kind!=="fade") s.mesh.material=mc(col||COL.walk, (o && o.glow) ? {emissiveIntensity:.25} : undefined);
+  return tagS(s); }
+/* 길 차례 (자동 선수 · 시험용) — 밟고 지나가는 판을 차례대로 */
+function rt(s, act, o){ if(!B.route) return s; const n=Object.assign({s, act:act||"go", f:B.f, ln:B.ln}, o||{}); B.route.push(n); if(s) s.onRt=1; return s; }
+/* 걷는 판 (윗면 무늬) — o.noRt = 길 차례에 안 넣음 (갈림길 긴 길 등) */
+function walk(W, v0, v1, y, wd, o){ wd=wd||0.8; const c=(o && o.c)||0; const s=BX(W, v0, v1, c-wd, c+wd, y-0.35, y, "solid", (o && o.col)||COL.walk, o); if(!(o && o.noDecal)) twDecal(s, (o && o.pat)||"grass", 1.0); if(!(o && o.noRt)) rt(s, (o && o.act)||"go"); return s; }
+function addG(o){ towerG.add(o); o.userData.fl=B.f; return o; }
+/* 칸 시작 이름 판 */
+function laneSign(W, v, y, k, zc){ const N=NM[k]||["",k,""];
+  const lab=canvasTex(360,104,(g,Wd,H)=>{ g.fillStyle="rgba(255,255,255,.96)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,Wd-8,H-12,32); else g.rect(4,6,Wd-8,H-12); g.fill(); g.lineWidth=7; g.strokeStyle=zc||"#7b6bd6"; g.stroke();
+    g.font="58px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(N[0],56,H/2+3); g.fillStyle="#2a2440"; let fs=36; g.font="bold "+fs+"px sans-serif"; while(fs>20 && g.measureText(N[1]).width>Wd-116){ fs-=2; g.font="bold "+fs+"px sans-serif"; } g.textAlign="left"; g.fillText(N[1],100,H/2+2); });
+  const c=W.F.P(v,-1.25), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(2.3,0.66,1); sp.position.set(c[0], y+1.9, c[1]); sp.renderOrder=3; addG(sp);
+  const post=new THREE.Mesh(cyl(0.05,0.05,1.6,6), M(0xffffff)); post.position.set(c[0], y+0.8, c[1]); post.castShadow=false; addG(post); return sp; }
+/* 그물 (깜짝 함정·작전 연습 밑) — 닿으면 정한 자리에서 다시 */
+let netMat=null;
+function net(W, v0, v1, y, to, kind){ v0=Math.max(v0, 1.2); v1=Math.min(v1, W.F.L-1.2); if(v1<=v0+0.1) return null; if(!netMat) netMat=new THREE.MeshStandardMaterial({color:0xff9ec0, transparent:true, opacity:.5, roughness:.8});
+  const s=BX(W, v0, v1, -2.0, 2.0, y-1.45, y-1.3, "solid", null, {noWalk:1}); s.mesh.material=netMat; s.t2net={to, kind}; return s; }
+
+/* ══════ 함정 한 번 (encounter) — (W, ph) : ph 0 배우기 · 1 해 보기 · 2 꼬기 · W.v 끝에서 시작 → W.v·W.y 를 다음 끝으로 ══════ */
+const E = {};
+const gz = W => GAP[W.z]*(W.wf||1), pz = W => PAD[W.z], sz = W => SPD[W.z]*(B.spd||1);
+const GL = z => GAP[z]*((B && B.wf)||1);   /* 자리 계산용 틈 (바람 포함) — len() 은 make() 와 똑같이 */
+/* 🦘 징검다리 — 틈 70→94% · 꼬기(3구역부터) = 좌우로 꺾임 */
+E.gaps = {len:(z,ph)=>GAP[z]*(ph?1:0.82)+PAD[z]*(ph?1:1.2), make(W, ph){ const g=gz(W)*(ph?1:0.82), p=pz(W)*(ph?1:1.2), w=W.z>=2 && ph===2 ? (W.side=-(W.side||1))*0.75 : ph===1 ? (W.side=-(W.side||1))*0.25 : 0;
+  const y=W.y+(ph===2?0.25:0.15); walk(W, W.v+g, W.v+g+p, y, W.z>=3?0.5:0.6, {c:w}); W.v+=g+p; W.y=y; W.c=w; }};
+/* ↔️ 움직이는 발판 — 옆으로 · 꼬기 = 앞뒤로도 (틈이 바뀜) */
+E.mover = {len:z=>GL(z)*0.7*2+1.4+PAD[z], make(W, ph){ const g=gz(W)*0.7, sp=(ph?0.9:0.6)*sz(W), y=W.y+0.2, vc=W.v+g+0.7;
+  mv(W, vc, 0, y, 0.7, 0.7, ph===2 ? "v" : "w", ph===2 ? 0.9 : 1.5, sp, W.R()*6.28, ph===2 ? COL.spring : "#ffb84d");
+  W.v=vc+0.7; const y2=y+0.15; walk(W, W.v+g, W.v+g+pz(W), y2, 0.7); W.v+=g+pz(W); W.y=y2; }};
+/* 🚀 점프대 — 노란 판 → 높은 발판 · 꼬기 = 높은 발판이 작고 멀리 */
+E.bounce = {len:(z,ph)=>0.4+0.9+(ph===2?2.4:1.8)+(ph===2?0.8:1.2), make(W, ph){ const y=W.y; walk(W, W.v, W.v+0.4, y, 0.8); const sp=BX(W, W.v+0.4, W.v+1.3, -0.55, 0.55, y-0.35, y+0.05, "bounce", COL.spring); sp.pow=ph===2?16.8:16.0; sp.t2rev=0; rt(sp, "spring");
+  const c=W.F.P(W.v+0.85, 0), spr=new THREE.Mesh(cyl(0.38,0.38,0.06,16), M(0xffffff)); spr.position.set(c[0], y+0.08, c[1]); addG(spr);
+  const far=ph===2 ? 2.4 : 1.8, L=ph===2 ? 0.8 : 1.2, y2=y+2.6; walk(W, W.v+1.3+far, W.v+1.3+far+L, y2, ph===2?0.5:0.8, {pat:"stone"}); W.v+=1.3+far+L; W.y=y2; }};
+/* 🪵 좁은 다리 — 폭 0.7 → 0.42 · 꼬기 = 중간에 옆으로 꺾임 */
+E.beam = {len:(z,ph)=>ph===2?4.6:4.2, make(W, ph){ const bw=[0.36,0.28,0.21][ph], y=W.y;
+  if(ph<2){ walk(W, W.v, W.v+3.6, y, bw, {col:COL.wood, pat:"wood"}); W.v+=3.6; }
+  else { walk(W, W.v, W.v+1.8, y, bw, {col:COL.wood, pat:"wood", c:-0.4}); walk(W, W.v+2.3, W.v+4.0, y+0.2, bw, {col:COL.wood, pat:"wood", c:0.45}); W.v+=4.0; W.y=y+0.2; }
+  walk(W, W.v, W.v+0.6, W.y, 0.7); W.v+=0.6; }};
+/* 🪜 계단 — 한 칸씩 위로 (틈 + 0.55 위) */
+E.steps = {len:(z,ph)=>(ph===2&&z>0?3:2)*(GL(z)*(ph?0.62:0.5)+PAD[z]), make(W, ph){ const g=gz(W)*(ph?0.62:0.5); let y=W.y; for(let k=0;k<(ph===2&&W.z>0?3:2);k++){ y+=0.55; const w=(k%2?0.4:-0.4)*(ph===2?1.6:1); walk(W, W.v+g, W.v+g+pz(W), y, 0.55, {c:w, pat:"stone"}); W.v+=g+pz(W); } W.y=y; }};
+/* 🌀 빙글 막대 — 판 위 낮은 막대 · 꼬기 = 머리 높이 막대가 반대로 (걸으면 지나감 · 뛰면 닿음) */
+E.spinner = {len:()=>4.6+0.2, make(W, ph){ const y=W.y, v0=W.v, L=3.6; walk(W, v0, v0+L, y, 1.4, {pat:"warn"}); const c=W.F.P(v0+L/2, 0), sp=(ph?2.2:1.5)*sz(W), dir=W.R()<0.5?1:-1;
+  spinBar(c, y, 1.5, 0.3, 0.56, dir*sp*(ph===2?0.82:1), 0xff3b30); if(ph===2) spinBar(c, y, 1.5, 1.3, 1.55, -dir*sp*0.55, 0x9b6bff, true, 0.75); walk(W, v0+L, v0+L+1.0, y, 0.8); W.v=v0+L+1.0; }};   /* 꼬기: 높은 막대는 천천히 (걸어서 지나갈 틈) */   /* 막대 끝은 발판 안 0.3m · 다음 판까지 1m = 기다리는 자리 (막대 둘 사이 0.9m 안전) */
+/* 🔨 흔들 공 — 길 폭 2.6 → 1m · 공이 지나간 뒤 달리기 */
+E.pend = {len:()=>3.2, make(W, ph){ const y=W.y, v0=W.v, wd=ph===2?0.5:ph?0.9:1.3; walk(W, v0, v0+3.2, y, wd, {pat:"warn"}); pend(W, v0+1.6, y, (ph===2?2.2:ph?1.8:1.3)*sz(W), ph===2?0.48:0.42, W.R()*6.28); W.v=v0+3.2; }};
+/* 🍂 무너지는 발판 — 멈추지 말고 쭉 */
+E.crumble = {len:()=>0.25+3*1.2+0.4, make(W, ph){ const ftd=[0.9,0.65,0.5][ph]; let y=W.y; for(let k=0;k<3;k++){ const v=W.v+0.25+k*1.2; y+=0.06; const s=BX(W, v, v+1.0, -0.6, 0.6, y-0.3, y, "fade", null, {ft:0, gone:0, ftd, crumble:1}); s.mesh.material.color.set("#e0a060"); twDecal(s,"crack",1.2); rt(s, "hurry"); } W.v+=0.25+3*1.2; W.y=y; walk(W, W.v-0.2, W.v+0.4, y, 0.6); W.v+=0.4; }};
+/* ➡️ 미는 길 — 옆으로 밀림 · 꼬기 = 머리 위 빨간 막대(뛰면 닿음) + 뒤로도 */
+E.conveyor = {len:()=>3.9, make(W, ph){ const y=W.y, v0=W.v, L=3.6, s=rt(BX(W, v0, v0+L, -0.8, 0.8, y-0.3, y, "conv", "#6b7280"), "conv"), pw=(W.R()<0.5?1:-1)*(ph?1.4:1.0)*sz(W), back=ph===2?1.4:0;
+  s.push=[W.F.n[0]*pw-W.F.d[0]*back, W.F.n[1]*pw-W.F.d[1]*back];
+  const sh=new THREE.Shape(); sh.moveTo(0,0.24); sh.lineTo(0.22,-0.1); sh.lineTo(0.07,-0.1); sh.lineTo(0.07,-0.26); sh.lineTo(-0.07,-0.26); sh.lineTo(-0.07,-0.1); sh.lineTo(-0.22,-0.1); sh.lineTo(0,0.24); const ag=new THREE.ShapeGeometry(sh), am=new THREE.MeshBasicMaterial({color:0xffd23f});
+  for(let k=0;k<2;k++){ const a=new THREE.Mesh(ag, am), c=W.F.P(v0+0.9+k*1.8,0); a.rotation.x=-Math.PI/2; a.rotation.z=Math.atan2(-W.F.n[0]*Math.sign(pw),-W.F.n[1]*Math.sign(pw)); a.position.set(c[0], y+0.012, c[1]); addG(a); s.arrows=(s.arrows||[]).concat(a); }
+  if(ph===2){ [0.9,2.7].forEach(u=>{ const b=BX(W, v0+u-0.08, v0+u+0.08, -0.95, 0.95, y+1.28, y+1.5, "kill"); b.noJump=1; }); s.t2noJ=1; }
+  W.v=v0+L; walk(W, W.v, W.v+0.3, y, 0.7); W.v+=0.3; }};
+/* 🦶 진짜 발판 찾기 — 세 칸 중 진짜 하나 · 가짜 = 사라짐 → 그물 → 그 칸 처음 */
+E.tiptoe = {len:(z,ph)=>ph===2?6.1:1.9, make(W, ph){ const y=W.y, rows=ph===2?2:1, tm=mc("#bfe9ff",{emissiveIntensity:.15}); let v=W.v+(ph===2?0.9:0.15), yy=y;
+  for(let r=0;r<rows;r++){ const ok=Math.floor(W.R()*3); yy+=ph===2?0.3:0; for(let k=0;k<3;k++){ const w0=-1.2+k*0.8, s=BX(W, v, v+1.0, w0+0.04, w0+0.76, yy-0.3, yy, "solid", "#bfe9ff", k===ok?null:{fake:1, noWalk:1}); s.mesh.material=tm; twDecal(s,"quest",1.0); if(k===ok) rt(s, "go"); } v+=1.0+(ph===2?1.3:0.15); }
+  net(W, W.v, v, y, "lane", "tiptoe"); W.v=v; walk(W, v, v+0.6, yy, 0.7); W.v+=0.6; W.y=yy; }};
+/* 🧊 얼음 — 미끄러움 · 아래 용암 · 꼬기 = 좁게 */
+E.ice = {len:(z,ph)=>2.2+GL(z)*(ph?0.62:0.5), make(W, ph){ const g=gz(W)*(ph?0.62:0.5), wd=[0.75,0.6,0.48][ph], slip=[1.7,1.45,1.3][ph], y=W.y+0.12;
+  BX(W, W.v+0.05, W.v+g+2.2, -1.6, 1.6, y-0.8, y-0.55, "kill"); const s=BX(W, W.v+g, W.v+g+2.2, -wd, wd, y-0.3, y, "ice", COL.ice, {slip}); twDecal(s,"ice",1.4); rt(s, "ice"); W.v+=g+2.2; W.y=y; }};
+/* 🔴 레이저 — 앞뒤로 오는 낮은 빛 · 꼬기 = 머리 높이 빛이 번갈아 (걸으면 지나감) */
+E.laser = {len:()=>4.8, make(W, ph){ const y=W.y, v0=W.v, L=4.6; walk(W, v0, v0+L, y, 1.1, {pat:"metal"});   /* 레이저 앞뒤 0.7m = 기다리는 자리 */ const sp=(ph?1.3:0.9)*sz(W);
+  laser(W, v0+L/2, 1.2, sp, W.R()*6.28, y+0.08, y+0.36); if(ph===2) laser(W, v0+L/2, 1.2, sp*1.1, W.R()*6.28, y+1.3, y+1.55); W.v=v0+L; }};
+/* 🕐 시계 막대 — 배우기·해 보기 = 지름 3.2m 낮은 바늘 · 꼬기 = 지름 5.2m · 바늘 높이 1m · 두께 0.4m */
+E.sweep = {len:(z,ph)=>ph===2?6.8:5.0, make(W, ph){ const big=ph===2, r=big?2.6:1.6, y=W.y, v0=W.v, c=W.F.P(v0+0.8+r, 0);
+  walk(W, v0, v0+0.8, y, 0.8); clock(c, y, r, (W.R()<0.5?1:-1)*(big?1.7:ph?1.9:1.3)*sz(W), big); W.v=v0+0.8+2*r; walk(W, W.v, W.v+0.8, y, 0.8); W.v+=0.8; }};   /* 바늘 끝 밖 = 기다리는 자리 */
+/* 🟥 킬브릭 — 흰 칸만 · 꼬기 = 머리 위 빨간 막대 (뛰면 닿음) */
+E.brick = {len:()=>3.5, make(W, ph){ const y=W.y, v0=W.v, C=3, Rw=3, cu=1.0, cw=0.8, safe={}; let r=1; W.bpath=[]; for(let c=0;c<C;c++){ safe[c+","+r]=1; W.bpath.push(c+","+r); if(c<C-1 && W.R()<(ph?0.8:0.4)){ const r2=Math.max(0,Math.min(2, r+(W.R()<0.5?-1:1))); if(r2!==r){ r=r2; safe[c+","+r]=1; W.bpath.push(c+","+r); } } }
+  const sf={}; for(let c=0;c<C;c++) for(let rr=0;rr<Rw;rr++){ const u0=v0+0.2+c*cu, w0=-1.2+rr*cw; if(safe[c+","+rr]){ const s=BX(W, u0+0.02,u0+cu-0.02, w0+0.02,w0+cw-0.02, y-0.35,y, "solid", "#f4f4ff"); twDecal(s,"stone",1.0); sf[c+","+rr]=s; } else BX(W, u0+0.02,u0+cu-0.02, w0+0.02,w0+cw-0.02, y-0.47,y-0.14, "kill"); }
+  W.bpath.forEach(k=>rt(sf[k], "brick"));
+  if(ph===2){ [0.7,1.7,2.7].forEach(u=>{ const b=BX(W, v0+u-0.08, v0+u+0.08, -1.25, 1.25, y+1.28, y+1.5, "kill"); b.noJump=1; }); }
+  W.v=v0+0.2+C*cu; walk(W, W.v, W.v+0.3, y, 0.7); W.v+=0.3; }};
+/* 🧗 벽 점프 — 마주 보는 두 벽 */
+E.wall = {len:()=>3.6, make(W, ph){ const y=W.y, v0=W.v, top=[2.25,2.6,3.0][ph]; walk(W, v0, v0+2.6, y, 0.9);
+  const A=BX(W, v0+1.15, v0+1.42, -1.0, 1.0, y+1.35, y+top+0.7, "wall", "#e8e4ff", {noWalk:1}); const Bw=BX(W, v0+2.6, v0+3.6, -1.0, 1.0, y-0.35, y+top, "wall", COL.walk, {wallTop:1}); twDecal(A,"holds",1.0); rt(Bw, "wall", {A});
+  W.v=v0+3.6; W.y=y+top; }};
+/* 👀 투명 발판 — 가까이 가야 보임 */
+E.ghost = {len:(z,ph)=>(ph===2?3:2)*(GL(z)*(ph?0.7:0.55)+PAD[z]), make(W, ph){ let y=W.y; const n=ph===2?3:2, g=gz(W)*(ph?0.7:0.55); for(let k=0;k<n;k++){ y+=0.2; const w=(W.R()<0.5?-1:1)*(ph===2?0.6:0.35), s=rt(BX(W, W.v+g, W.v+g+pz(W), w-0.5, w+0.5, y-0.3, y, "solid", "#dff6ff")); s.inv=1; s.mesh.material=new THREE.MeshStandardMaterial({color:0xdff6ff, transparent:true, opacity:.06, roughness:.2, emissive:0x88ccff, emissiveIntensity:.3}); W.v+=g+pz(W); } W.y=y; }};
+/* 🕐🕐🕐 세 바늘 — 꼬기 = 셋 중 하나만 1m 두꺼운 바늘 (얇은 판으로 건너요) */
+E.sweep3 = {len:()=>5.4, make(W, ph){ const y=W.y, v0=W.v, sp=(ph?1.6:1.2)*sz(W), dir=W.R()<0.5?1:-1, A=W.F.P(v0+1.9,0), Bp=W.F.P(v0+3.6,-1.0), Cp=W.F.P(v0+3.6,1.0), thick=ph===2 ? Math.floor(W.R()*3) : -1;
+  walk(W, v0, v0+0.6, y, 0.8); const pl=[]; [[A,1.3],[Bp,1.1],[Cp,1.1]].forEach(([c,r],k)=>{ clock(c, y, r, (k?(k===1?1:-1):-1)*dir*sp*(k?1:1.1), k===thick, true); pl.push(TW.S[TW.S.length-2]); }); rt(pl[0], "clock"); rt(pl[thick===1?2:1], "clock"); W.v=v0+4.8; walk(W, W.v, W.v+0.6, y, 0.8); W.v+=0.6; }};
+/* 🚪 문 부수기 — 문 세 개 중 가짜(몸으로 밀면 와장창) */
+E.door = {len:()=>2.0, make(W, ph){ const y=W.y, v0=W.v; walk(W, v0, v0+2.0, y, 1.3, {pat:"carpet", act:"door"}); const u=v0+1.0, Wd=[[-1.3,-0.44],[-0.43,0.43],[0.44,1.3]], fk=[0,1,2].sort(()=>W.R()-0.5).slice(0, ph===2?1:2);
+  Wd.forEach(([w0,w1],j)=>{ const s=BX(W, u-0.12, u+0.12, w0+0.02, w1-0.02, y, y+2.2, "door", null, {fake:fk.indexOf(j)>=0}); s.mesh.material=mc(["#ffd23f","#6ec3ff","#ff7aa8"][j],{emissiveIntensity:.18}); });
+  W.v=v0+2.0; }};
+/* 🎲 두 함정 섞기 (4구역) — 투명 발판 다음 시계 */
+E.mix = {len:(z,ph)=>E.ghost.len(z,Math.min(1,ph))+E.sweep.len(z,ph), make(W, ph){ E.ghost.make(W, Math.min(1,ph)); E.sweep.make(W, ph); }};
+/* 👻 사라지는 발판 — 밟고 0.6초 · 틈 2.4m 넘게 · 꼬기 = 쉬지 않고 6번 */
+E.fade = {len:(z,ph)=>(ph===2?(z>=2?6:4):2)*((ph===2?Math.max(2.45,GL(z)*0.85):ph?2.1:1.6)+0.9), make(W, ph){ const n=ph===2?(W.z>=2?6:4):2, g=ph===2?Math.max(2.45,gz(W)*0.85):ph?2.1:1.6, ftd=ph===2?0.6:ph?0.75:1.0; let y=W.y;
+  for(let k=0;k<n;k++){ y+=0.1; const w=(k%2?0.3:-0.3), s=BX(W, W.v+g, W.v+g+0.9, w-0.5, w+0.5, y-0.25, y, "fade", null, {ft:0, gone:0, ftd}); twDecal(s,"dash",1.2); rt(s, "hurry"); W.v+=g+0.9; } W.y=y; }};
+/* 🎠 빙글 원판 — 출구는 하나 (옆으로 비스듬히 2.4m) · 원판이 태워서 돌다가 출구 쪽 끝에 왔을 때 뛰기 */
+E.turn = {len:(z,ph)=>0.3+1.45+Math.cos((ph===2?55:35)*Math.PI/180)*(1.45+2.9)+1.3, make(W, ph){ const y=W.y, v0=W.v, rr=1.45, vc=v0+0.3+rr, c=W.F.P(vc, 0), w=(W.R()<0.5?1:-1)*(ph?1.1:0.7)*sz(W), side=W.R()<0.5?1:-1, ang=(ph===2?55:35)*Math.PI/180;
+  const s=twBox([c[0]-rr,y-0.42,c[1]-rr],[c[0]+rr,y,c[1]+rr],"solid","#ffffff",{rot:{c, w}}); tagS(s); s.mesh.geometry=new THREE.CylinderGeometry(rr*1.06, rr*1.06, 0.42, 32); s.mesh.material=mc(B.zc,{emissiveIntensity:.18});
+  const st=new THREE.Mesh(new THREE.BoxGeometry(rr*2, 0.03, 0.18), new THREE.MeshBasicMaterial({color:0xffffff})); st.position.y=0.22; s.mesh.add(st); const st2=st.clone(); st2.rotation.y=Math.PI/2; s.mesh.add(st2); rt(s, "disc");
+  /* 출구 판 (원판 끝에서 2.4m) → 옆에서 길로 돌아오는 다리 */ const R0=rr+2.4+0.5, ev=vc+Math.cos(ang)*R0, ew=side*Math.sin(ang)*R0;
+  walk(W, ev-0.5, ev+0.5, y, 0.5, {c:ew, act:"go"}); const w0=Math.min(0, ew), w1=Math.max(0, ew), wb=BX(W, ev+0.5, ev+1.3, w0-0.5, w1+0.5, y-0.35, y, "solid", COL.walk); twDecal(wb,"grass",1.0); rt(wb);
+  W.v=ev+1.3; }};
+/* ── 움직이는 것 도우미 ── */
+/* mv2: 직접 움직이는 발판 (ax "w" = 옆 · "v" = 앞뒤) — TW2.step 이 움직이고 태워 줌 */
+function mv(W, vc, wc, y, hv, hw, ax, amp, sp, ph, col){ const s=BX(W, vc-hv, vc+hv, wc-hw, wc+hw, y-0.3, y, "solid", col||"#ffb84d"); twDecal(s,"arrows",1.6); rt(s, "mover");
+  const c=W.F.P(vc, wc), dir=ax==="v" ? W.F.d : W.F.n; s.mv2={c, y, ax:[dir[0],dir[1]], amp, sp, ph, hx:(s.max.x-s.min.x)/2, hz:(s.max.z-s.min.z)/2}; s.dx=s.dz=0; return s; }
+function spinBar(c, y, len, y0, y1, sp, col, high, r0){ const bar=new THREE.Group(); bar.position.set(c[0],y,c[1]); addG(bar);
+  const bm=new THREE.MeshStandardMaterial({color:col, emissive:col, emissiveIntensity:.5});
+  if(!high){ const hub=new THREE.Mesh(cyl(0.25,0.3,0.6,12), M(0x8a8f99)); hub.position.y=0.3; bar.add(hub); }
+  if(r0){ [-1,1].forEach(sg=>{ const b=new THREE.Mesh(rbox(len-r0,y1-y0,0.18,0.06), bm); b.position.set(sg*(r0+len)/2,(y0+y1)/2,0); bar.add(b); const k=new THREE.Mesh(sph(0.13), bm); k.position.set(sg*r0,(y0+y1)/2,0); bar.add(k); }); }   /* 가운데가 빈 막대 (가운데에서는 뛰어도 안 닿음) */
+  else { const b=new THREE.Mesh(rbox(len*2,y1-y0,0.18,0.06), bm); b.position.y=(y0+y1)/2; bar.add(b); }
+  const s={kind:"spin", mesh:bar, c, y0:y+y0, y1:y+y1, len, sp, r0:r0||0, on:true, min:new THREE.Vector3(), max:new THREE.Vector3()}; TW.S.push(tagS(s)); return s; }
+function pend(W, v, y, sp, rad, ph){ const c=W.F.P(v,0), L=2.9, py=y+3.4, G=new THREE.Group(); G.position.set(c[0], py, c[1]); addG(G);
+  const arm=new THREE.Group(); G.add(arm); const rod=new THREE.Mesh(cyl(0.03,0.03,L,6), M(0x8a8f99)); rod.position.y=-L/2; arm.add(rod); const ball=new THREE.Mesh(sph(rad), M(0xff9a3d,{roughness:.4})); ball.position.y=-L; arm.add(ball);
+  const band=new THREE.Mesh(cyl(rad*1.02,rad*1.02,0.12,16), M(0xffffff)); band.position.y=-L; arm.add(band);
+  const a=W.F.P(v-0.6,0), b=W.F.P(v+0.6,0), beam=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(a[0]-b[0])+0.12, 0.12, Math.abs(a[1]-b[1])+0.12), M(0x8a5a34)); beam.position.set((a[0]+b[0])/2, py+0.05, (a[1]+b[1])/2); addG(beam);
+  [-1,1].forEach(sg=>{ const q=W.F.P(v, sg*2.1), post=new THREE.Mesh(cyl(0.06,0.06,3.5,6), M(0x8a5a34)); post.position.set(q[0], y+1.7, q[1]); addG(post); });
+  const s={kind:"pend", F:W.F, u:v, G, arm, L, rad, py, amp:1.0, sp, ph, on:true, hitT:0, min:new THREE.Vector3(), max:new THREE.Vector3()}; TW.S.push(tagS(s)); return s; }
+function laser(W, v, amp, sp, ph, y0, y1){ const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({color:0xff2a3d, emissive:0xff0a1a, emissiveIntensity:1.1, transparent:true, opacity:.9})); addG(m);
+  const s={kind:"laser", mesh:m, F:W.F, u:v, amp, sp, ph, y0, y1, on:true, min:new THREE.Vector3(), max:new THREE.Vector3()}; TW.S.push(tagS(s)); twLaserPos(s, 0);
+  [-1,1].forEach(sg=>{ const q=W.F.P(v, sg*1.25), post=new THREE.Mesh(cyl(0.07,0.07,y1-W.y+0.3,6), M(0x636a79)); post.position.set(q[0], (W.y+y1)/2, q[1]); addG(post); }); return s; }
+/* 둥근 시계 (판 + 바늘) — big = 높이 1m · 두께 0.4m 바늘 */
+function clock(c, y, r, sp, big, noPlate){ const s0=twRound(c, y-0.35, y, r); tagS(s0); if(!noPlate) rt(s0, "clock"); s0.mesh.material=[mc("#ffd9a0"), new THREE.MeshStandardMaterial({map:twClockMake(), roughness:.6}), mc("#ffd9a0")];
+  const bar=new THREE.Group(); bar.position.set(c[0],y,c[1]); addG(bar); const L=r*0.98, hh=big?1.0:0.2, th=big?0.4:0.2;
+  const hub=new THREE.Mesh(cyl(0.2,0.24,big?1.1:0.5,14), M(0xffd23f,{metalness:.3})); hub.position.y=(big?1.1:0.5)/2; bar.add(hub);
+  const hand=new THREE.Mesh(rbox(L,hh,th,0.06), new THREE.MeshStandardMaterial({color:0xff4f6d, emissive:0xa01030, emissiveIntensity:.35})); hand.position.set(L/2, 0.2+hh/2, 0); bar.add(hand);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.17,th*0.6),0.32,4), M(0xff4f6d)); tip.position.set(L+0.08, 0.2+hh/2, 0); tip.rotation.z=-Math.PI/2; bar.add(tip);
+  const s={kind:"sweep", mesh:bar, c, y0:y+0.2, y1:y+0.2+hh, len:L+0.15, len2:0, sp, th:th/2, on:true, hitT:0, min:new THREE.Vector3(), max:new THREE.Vector3()}; TW.S.push(tagS(s)); return s; }
+/* 빙글 원판 널빤지 — 원판과 같이 돎 (작은 판 3개를 돌려 가며) */
+function plank(disc, c, y, rr, len, w){ const segs=[]; for(let k=0;k<3;k++){ const s=twBox([c[0],y-0.25,c[1]],[c[0]+0.4,y,c[1]+0.4],"solid","#ffffff"); tagS(s); s.mesh.material=mc(COL.spring); s.pl={c, r:rr+0.2+k*0.4+0.2, disc}; s.dx=s.dz=0; segs.push(s); }
+  disc.planks=segs; }
+
+/* ══════ 작전 6가지 ══════ */
+const ST = {};
+/* 🔀 갈림길 — 안쪽 = 짧고 어려운 길(큰 틈 둘) · 바깥 = 길고 쉬운 길(작은 틈 넷) · 다시 만남 */
+ST.fork = {len:z=>0.8+2*(Math.min(GAP[z]+0.25, JMAX*0.95)+0.6)+0.9, make(W){ const y=W.y, v0=W.v, gH=Math.min(GAP[W.z]+0.25, JMAX*0.95);
+  walk(W, v0, v0+0.8, y, 1.6, {pat:"grass"});
+  /* 짧고 어려운 길 (안쪽 w=-1.0 · 큰 틈 둘) */ let v=v0+0.8; for(let k=0;k<2;k++){ v+=gH; walk(W, v, v+0.6, y, 0.35, {c:-1.0, col:"#ffe0e6", pat:"warn", noRt:W.forkLong}); v+=0.6; }
+  /* 길고 쉬운 길 (바깥으로 크게 돌아감 · 작은 틈 넷) */ const n=4, step=(v-(v0+0.8))/n; let u=v0+0.8; [1.4,2.4,2.4,1.4].forEach((c,k)=>{ const a=u+step*0.35, b=u+step; walk(W, a, b, y, 0.5, {c, col:COL.mint, noRt:!W.forkLong}); if(k===1||k===2){ walk(W, a, b, y, 0.5, {c:c+0.9, col:COL.mint, noRt:true}); } u=b; });
+  const end=v; walk(W, end, end+0.9, y, 1.6, {pat:"grass"}); W.v=end+0.9;
+  const sg=W.F.P(v0+1.4, 0.2); signTxt(sg[0], y+1.5, sg[1], "⬅ 짧고 어려움 · 길고 쉬움 ➡", "#ff8fb6"); }};
+/* 🚩 바람 읽기 — 깃발이 날리는 쪽으로 세게 미는 돌풍 · 틈 위에서 반대로 꺾기 (위로 갈수록 셈) */
+ST.windR = {len:z=>(z?3:2)*(GL(z)*0.78+1.2)+1.0, make(W){ const y=W.y, v0=W.v, dir=W.R()<0.5?1:-1, pw=[1.4,1.9,2.4,2.8][W.z];
+  walk(W, v0, v0+1.0, y, 0.8); let v=v0+1.0; const g=gz(W)*0.78; const zone={min:null, max:null, push:[W.F.n[0]*dir*pw, W.F.n[1]*dir*pw], per:2.2, on:1.3, ph:W.R()*2};
+  for(let k=0;k<(W.z?3:2);k++){ v+=g; walk(W, v, v+1.2, y, 0.55, {c:-dir*0.35}); v+=1.2; }
+  const a=W.F.P(v0+1.0,-2.0), b=W.F.P(v, 2.0); zone.min=[Math.min(a[0],b[0]), y-2, Math.min(a[1],b[1])]; zone.max=[Math.max(a[0],b[0]), y+4, Math.max(a[1],b[1])];
+  zone.flags=[]; for(let k=0;k<2;k++){ const q=W.F.P(v0+1.2+k*(v-v0-1.6), -1.4), f=flag(q, y, dir, W.F.n); zone.flags.push(f); }
+  (B.gusts=B.gusts||[]).push(zone); zone.fl=B.f; W.v=v; }};
+/* 🔴🔵 색 바꾸기 스위치 — 빨강·파랑 중 한쪽만 · 스위치(가운데 노란 판)를 밟을 때마다 바뀜 */
+ST.color = {len:()=>0.8+3*(1.2+0.9)+2*(0.9+1.0)+0.8, make(W){ const y=W.y, v0=W.v, grp={r:[], b:[], sw:[], on:"r"}; walk(W, v0, v0+0.8, y, 0.8);
+  const seq=["r","sw","b","sw","r"]; let v=v0+0.8; seq.forEach((k,j)=>{ const g=k==="sw"?0.9:1.2; v+=g; if(k==="sw"){ const s=walk(W, v, v+1.0, y+0.05, 0.6, {col:COL.spring, pat:"warn", act:"switch"}); s.t2sw=grp; grp.sw.push(s); v+=1.0; return; }
+      const s=BX(W, v, v+0.9, -0.55, 0.55, y-0.3, y, "solid", k==="r"?COL.red:COL.blue); s.mesh.material=new THREE.MeshStandardMaterial({color:k==="r"?0xff5d6c:0x5b8cff, transparent:true, opacity:1, roughness:.5, emissive:k==="r"?0x801020:0x102080, emissiveIntensity:.25}); s.t2col=k; grp[k].push(s); rt(s, "color"); v+=0.9; });
+  (B.colors=B.colors||[]).push(grp); grp.fl=B.f; W.v=v; walk(W, v, v+0.8, y, 0.8); W.v+=0.8; }};
+/* ⚖️ 시소 — 한쪽에 서면 반대쪽이 올라감(천천히) · 올라간 끝에서 높은 발판으로 */
+ST.seesaw = {len:()=>7.8, make(W){ const y=W.y, v0=W.v, L=4.4, N=17, seg=L/N, tilt=0.3;   /* 기울기 0.3 (끝 +0.6m) · 칸 0.26m = 한 칸 턱 0.08 미만이라 걸어 오름 · 높은 발판 +1.85 = 평평하면 못 닿음 */ walk(W, v0, v0+0.5, y, 0.8);
+  const sw={segs:[], a:tilt, v0:v0+0.5, L, y, F:W.F, tilt}; for(let k=0;k<N;k++){ const s=BX(W, v0+0.5+k*seg, v0+0.5+(k+1)*seg, -0.6, 0.6, y-0.25, y, "solid", COL.mint); s.ss=sw; s.k=k; s.dx=s.dz=0; sw.segs.push(s); } rt(sw.segs[0], "saw0", {sw}); rt(sw.segs[N-1], "saw1", {sw});
+  const piv=W.F.P(v0+0.5+L/2, 0), base=new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 4), M(0x8a8f99)); base.position.set(piv[0], y-0.75, piv[1]); addG(base);
+  const vh=v0+0.5+L+1.5, yh=y+1.85; walk(W, vh, vh+1.4, yh, 0.7, {pat:"stone", act:"sawTop"}); (B.saws=B.saws||[]).push(sw); sw.fl=B.f; W.v=vh+1.4; W.y=yh; }};
+/* 🥁 박자 발판 — 쿵! 소리마다 두 무리가 번갈아 켜짐 · 켜지기 직전에 뛰기 (4구역: 바람·색과 섞음) */
+ST.beat = {len:z=>4*(GL(z)*0.6+1.3)+0.8, make(W){ const y=W.y, v0=W.v, per=1.6, g=gz(W)*0.6; let v=v0; const L=[];   /* 판 1.3m = 꾹 점프(3.15m)로 내려앉아도 판 위 */
+  for(let k=0;k<4;k++){ v+=g; const s=BX(W, v, v+1.3, -0.55, 0.55, y-0.3, y, "solid", "#fff07a"); s.mesh.material=new THREE.MeshStandardMaterial({color:0xfff07a, transparent:true, opacity:1, emissive:0x806000, emissiveIntensity:.2}); s.beat={per, grp:k%2, on:true}; L.push(s); rt(s, "beat"); v+=1.3; }
+  (B.beats=B.beats||[]).push({L, per, fl:B.f}); W.v=v; walk(W, v, v+0.8, y, 0.8); W.v+=0.8; }};
+/* 🧱 다가오는 구멍 벽 — 3m 벽이 저쪽에서 천천히 · 구멍(바닥 / 높은 곳)에 맞춰 서거나 뛰어 들어가기 · 부딪히면 밀려남 */
+function holeWall(W, n){ const y=W.y, v0=W.v, L=9.0, wd=0.8; walk(W, v0, v0+L, y, wd, {pat:"metal", act:"hole"}); const walls=[];
+  for(let i=0;i<n;i++){ const holes=[]; const hs=W.R()<0.5 ? [["low",-0.6],["high",0.25]] : [["high",-0.45],["low",0.4]]; hs.forEach(h=>holes.push(h));
+    walls.push({holes, v1:v0+L-0.2, v0:v0-0.25, sp:0.9*SPD[W.z], ph:i*0.5, boxes:[]}); }   /* 끝까지 지나감 (입구에서 기다려도 벽이 지나감) */
+  walls.forEach(wl=>{ /* 벽 = 구멍 사이 조각들 (w −0.8 ~ 0.8 · 높이 3m) */ const cut=[]; wl.holes.forEach(([k,c])=>cut.push({k, w0:c-0.3, w1:c+0.3, y0:k==="low"?0:0.9, y1:k==="low"?1.55:2.15}));
+    const mk=(w0,w1,y0,y1)=>{ if(w1-w0<0.02 || y1-y0<0.02) return; const s=twBox([0,0,0],[0.3,0.3,0.3],"solid","#ffffff",{noWalk:1}); tagS(s); s.mesh.material=mc("#ff9a3d"); s.hw={wl, w0, w1, y0, y1}; s.dx=s.dz=0; wl.boxes.push(s); };
+    let w=-wd; cut.sort((a,b)=>a.w0-b.w0).forEach(h=>{ mk(w, h.w0, 0, 3.0); mk(h.w0, h.w1, 0, h.y0); mk(h.w0, h.w1, h.y1, 3.0); w=h.w1; }); mk(w, wd, 0, 3.0); wl.F=W.F; wl.y=y; });
+  (B.walls=B.walls||[]).push(...walls.map(w=>Object.assign(w,{fl:B.f}))); W.v=v0+L; }
+ST.hole = {len:()=>9.0, make(W){ holeWall(W, 1); }};
+ST.hole2 = {len:()=>9.0, make(W){ holeWall(W, 2); }};
+
+/* ══════ 깜짝 함정 7가지 ══════ */
+const XS = {};
+/* 🕳️ 열리는 뚜껑 발판 — 가운데에 내려앉으면 쏙 · 가장자리(0.5m · 4구역 0.3m)는 안 열림 */
+XS.lid = {len:z=>GL(z)*0.8+2.2, make(W){ const g=gz(W)*0.8, y=W.y+0.1, e=W.z>=3?0.3:0.5, v=W.v+g, L=2.2; walk(W, v, v+e, y, 0.8, {noDecal:1}); walk(W, v+L-e, v+L, y, 0.8, {noDecal:1});
+  const lid=BX(W, v+e, v+L-e, -0.8, 0.8, y-0.35, y, "solid", COL.walk); twDecal(lid,"grass",1.0); lid.t2lid=1; [v+e, v+L-e].forEach(u=>{ const q=BX(W, u-0.01, u+0.01, -0.8, 0.8, y-0.02, y+0.005, "solid", "#3d9a4e", {noWalk:1}); q.on=false; });
+  net(W, W.v, v+L, y, "lane", "lid"); W.v=v+L; W.y=y; }};
+/* 🧱 숨은 머리 블록 — 꾹 점프면 머리가 닿아 떨어짐 · 톡 짧게 뛰면 밑으로 */
+XS.head = {len:()=>1.2+2.5+1.2, make(W){ const y=W.y; walk(W, W.v, W.v+1.2, y, 0.8); const v=W.v+1.2, g=2.5;
+  const blk=BX(W, v+0.3, v+g-0.4, -0.9, 0.9, y+2.3, y+2.8, "solid", "#fff07a", {noWalk:1}); blk.mesh.visible=false; blk.on=false; blk.t2head={v0:v-1.4, v1:v, F:W.F, y};
+  walk(W, v+g, v+g+1.2, y, 0.8, {act:"tap"}); net(W, v, v+g, y, "lane", "head"); W.v=v+g+1.2; }};
+/* 💨 도망가는 발판 — 내려앉기 직전 옆으로 스르륵 (늘 같은 쪽) · 미리 꺾어 뛰면 잡힘 */
+XS.dodge = {len:z=>GL(z)*0.7+1.2+0.6, make(W){ const y=W.y, g=gz(W)*0.7, v=W.v+g, side=W.R()<0.5?1:-1; const s=BX(W, v, v+1.2, -0.55, 0.55, y-0.3, y, "solid", COL.walk); twDecal(s,"grass",1.0); rt(s, "dodge");
+  s.t2dodge={c0:[s.min.x, s.min.z, s.max.x, s.max.z], dir:[W.F.n[0]*side*1.1, W.F.n[1]*side*1.1], t:0, go:0}; s.dx=s.dz=0; net(W, W.v, v+1.2, y, "lane", "dodge"); W.v=v+1.2; walk(W, W.v, W.v+0.6, y, 0.7); W.v+=0.6; }};
+/* 💥 쿵 천장 — 지나가면 위에서 블록이 쿵 · 멈칫하면 맞음 */
+XS.thud = {len:()=>3.4, make(W){ const y=W.y, v0=W.v; walk(W, v0, v0+3.4, y, 0.9, {pat:"stone", act:"run"}); const c=W.F.P(v0+2.0, 0), m=new THREE.Mesh(rbox(1.6,0.7,1.6,0.08), M(0xa6aebe)); m.position.set(c[0], y+4.5, c[1]); addG(m);
+  const s={kind:"t2thud", mesh:m, c, y, trig:W.F.P(v0+2.0,0), F:W.F, st:0, t:0, on:true, min:new THREE.Vector3(c[0]-0.8, y+4.15, c[1]-0.8), max:new THREE.Vector3(c[0]+0.8, y+4.85, c[1]+0.8)}; TW.S.push(tagS(s)); W.v=v0+3.4; }};
+/* 🔄 거꾸로 점프대 — 똑같아 보이는 점프대 둘 (스프링 색이 아주 조금 다름) · 하나는 뒤로 퉁 */
+XS.rev = {len:()=>5.0, make(W){ const y=W.y, v0=W.v, bad=W.R()<0.5?0:1; walk(W, v0, v0+0.5, y, 1.3);
+  [-0.65, 0.65].forEach((c,k)=>{ const sp=BX(W, v0+0.5, v0+1.5, c-0.5, c+0.5, y-0.35, y+0.05, "bounce", COL.spring); sp.pow=16.0; sp.t2rev=k===bad?1:0; if(k!==bad) rt(sp, "spring"); const q=W.F.P(v0+1.0, c), spr=new THREE.Mesh(cyl(0.36,0.36,0.06,16), M(k===bad?0xffb3d9:0xff64ae)); spr.position.set(q[0], y+0.08, q[1]); addG(spr); });
+  const y2=y+2.6; walk(W, v0+3.6, v0+5.0, y2, 1.0, {pat:"stone"}); net(W, v0-1.0, v0+3.6, y, "lane", "rev"); W.v=v0+5.0; W.y=y2; }};
+/* 🌸 꽃잎 길 — 안 보이는 길 위에 쌓인 꽃잎 */
+XS.petal = {len:z=>(z?3:2)*(GL(z)*0.55+1.0), make(W){ let y=W.y; const g=gz(W)*0.55, pm=new THREE.MeshBasicMaterial({color:0xff8fbf, side:THREE.DoubleSide}), pg=new THREE.CircleGeometry(0.07, 6);
+  const np=W.z?3:2; for(let k=0;k<np;k++){ y+=0.15; const w=(W.R()-0.5)*0.9, s=BX(W, W.v+g, W.v+g+1.0, w-0.5, w+0.5, y-0.3, y, "solid", "#ffffff"); s.mesh.material=new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.02}); rt(s);
+    for(let q=0;q<9;q++){ const p=new THREE.Mesh(pg, pm), c=W.F.P(W.v+g+0.1+W.R()*0.8, w-0.4+W.R()*0.8); p.rotation.x=-Math.PI/2; p.rotation.z=W.R()*6; p.position.set(c[0], y+0.01, c[1]); addG(p); } W.v+=g+1.0; }
+  net(W, W.v-np*(g+1.0), W.v, W.y, "lane", "petal"); W.y=y; }};
+
+/* 깃발 · 글 팻말 */
+function flag(q, y, dir, n){ const G=new THREE.Group(); G.position.set(q[0], y, q[1]); addG(G); const pole=new THREE.Mesh(cyl(0.04,0.04,2.2,6), M(0xffffff)); pole.position.y=1.1; G.add(pole);
+  const cl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5), new THREE.MeshBasicMaterial({color:0xff4f6d, side:THREE.DoubleSide})); cl.position.set(0.45,1.9,0); G.add(cl); G.rotation.y=Math.atan2(-n[1]*dir, n[0]*dir); return {G, cl}; }
+function signTxt(x, y, z, txt, col){ const t=canvasTex(512,96,(g,Wd,H)=>{ g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,Wd-8,H-12,30); else g.rect(4,6,Wd-8,H-12); g.fill(); g.lineWidth=6; g.strokeStyle=col||"#7b6bd6"; g.stroke(); g.fillStyle="#2a2440"; g.font="bold 34px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,Wd/2,H/2+2,Wd-30); });
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false})); s.scale.set(3.0,0.56,1); s.position.set(x,y,z); s.renderOrder=3; addG(s); return s; }
+
+T2.E = E; T2.ST = ST; T2.XS = XS;
+
+/* ══════ 탑 짓기 ══════ */
+/* 층 시작 발판 (모서리) — 아래가 🪜 사다리 기둥 */
+function pad(f, y, yLow, kind){ const F=FR(f), W={F}; const climb=yLow!=null && y-yLow>0.7;
+  const s=BX(W, -1, 1, -1, 1, yLow!=null ? yLow : y-0.4, y, kind||"cp", B.zc, {i:f, pad:1, climb}); twDecal(s, "grass", 1.0); rt(s, climb ? "climb" : "go");
+  if(climb){ const h=y-0.4-yLow; s.mesh.geometry=new THREE.BoxGeometry(1.96,h,1.96); s.mesh.position.y=yLow+h/2; s.mesh.material=twLadder(h); if(s.decal){ s.mesh.remove(s.decal); s.decal=null; }
+    const cap=new THREE.Mesh(rbox(2.02,0.4,2.02,0.06), mc(B.zc)); cap.position.set(s.mesh.position.x, y-0.2, s.mesh.position.z); addG(cap); twDecal({mesh:cap, min:new THREE.Vector3(0,0,0), max:new THREE.Vector3(2.02,0.4,2.02)}, "grass", 1.0); }
+  return s; }
+/* ☁️ 구름 쉼터 — 지금 넓은 땅을 10·20·30층에 · 둘레 구름 (평평한 그림) · 밑에서는 비쳐 보임 */
+let cloudTex=null;
+function shelter(f, y, z){ const F=FR(f), Fp=FR(f-1), Ro=F.R+1.6, C=TWC, y0=y-0.4, L=[];
+  const mat=new THREE.MeshStandardMaterial({color:0x8fdc6a, roughness:.9, emissive:0x1d5a14, emissiveIntensity:.12, transparent:true, opacity:1});
+  /* 땅 = 네모 − 사다리 자리(아래층 끝) − 이 층 길 띠 (길 밑에 있는 함정이 땅에 묻히지 않게) */
+  const rect=(a,b)=>[Math.min(a[0],b[0]), Math.min(a[1],b[1]), Math.max(a[0],b[0]), Math.max(a[1],b[1])];
+  const cuts=[rect(Fp.P(-1.2,-2.4), Fp.P(Fp.L+0.1,2.6)), rect(F.P(1.0,-2.4), F.P(F.L-0.9,2.6))];   /* 아래 면(점프대가 머리를 박지 않게) · 이 층 길 */
+  const xs=[C-Ro, C+Ro], zs=[C-Ro, C+Ro]; cuts.forEach(c=>{ [c[0],c[2]].forEach(x=>{ if(x>C-Ro && x<C+Ro) xs.push(x); }); [c[1],c[3]].forEach(z=>{ if(z>C-Ro && z<C+Ro) zs.push(z); }); }); xs.sort((a,b)=>a-b); zs.sort((a,b)=>a-b);
+  const inCut=(x,zz)=>cuts.some(c=>x>c[0] && x<c[2] && zz>c[1] && zz<c[3]);
+  for(let j=0;j<zs.length-1;j++){ const z0=zs[j], z1=zs[j+1]; if(z1-z0<0.05) continue; let run=null;
+    for(let i=0;i<=xs.length-1;i++){ const x0=xs[i], x1=xs[i+1], ok=i<xs.length-1 && x1-x0>0.01 && !inCut((x0+x1)/2,(z0+z1)/2);
+      if(ok){ if(run==null) run=x0; } else if(run!=null){ const s=tagS(twBox([run,y0,z0],[x0,y,z1],"solid",null,{noWalk:1})); s.mesh.material=mat; s.t2sh=z; L.push(s); run=null; } } }
+  const D=new THREE.Group(); addG(D); const rim=new THREE.MeshStandardMaterial({color:0xffffff, roughness:.8, transparent:true, opacity:1, emissive:0xdfe8ff, emissiveIntensity:.35});
+  if(!cloudTex) cloudTex=canvasTex(256,128,(g,W,H)=>{ g.fillStyle="#fff"; [[60,80,46],[118,62,58],[180,82,44],[128,92,40]].forEach(([x,yy,r])=>{ g.beginPath(); g.arc(x,yy,r,0,7); g.fill(); }); });
+  const cm=new THREE.SpriteMaterial({map:cloudTex, depthWrite:false, transparent:true});
+  for(let k=0;k<16;k++){ const sd=TDIR[k%4], t=((k>>2)-1.5)/1.5*(Ro-1.2), x=C+sd[0]*(Ro+0.3)+(sd[1]?t:0), zz=C+sd[1]*(Ro+0.3)+(sd[0]?t:0), sp=new THREE.Sprite(cm.clone()); sp.scale.set(3.2,1.6,1); sp.position.set(x, y-0.2, zz); D.add(sp); (B.clouds=B.clouds||[]).push(sp); }
+  [[C-Ro,C+Ro,C-Ro,C-Ro+0.18],[C-Ro,C+Ro,C+Ro-0.18,C+Ro],[C-Ro,C-Ro+0.18,C-Ro,C+Ro],[C+Ro-0.18,C+Ro,C-Ro,C+Ro]].forEach(([x0,x1,z0,z1])=>{ const s=tagS(twBox([x0,y,z0],[x1,y+0.3,z1],"solid",null,{noWalk:1})); s.mesh.material=rim; });
+  const lab=canvasTex(360,88,(g,W,H)=>{ g.fillStyle="rgba(90,180,240,.96)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,W-8,H-12,30); else g.rect(4,6,W-8,H-12); g.fill(); g.lineWidth=5; g.strokeStyle="#fff"; g.stroke(); g.fillStyle="#fff"; g.font="bold 38px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("☁️ "+f+"층 구름 쉼터",W/2,H/2+2); });
+  const c0=F.P(2.6,1.8), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(2.7,0.66,1); sp.position.set(c0[0], y+1.8, c0[1]); D.add(sp);
+  (TW.grounds=TW.grounds||[]).push({gi:f, y, mat, rim, D}); return L; }
+/* 🔔 종 (문지기 칸 끝) */
+function bell(W, v, y, z){ const q=W.F.P(v, -1.15), G=new THREE.Group(); G.position.set(q[0], y, q[1]); addG(G); const post=new THREE.Mesh(cyl(0.06,0.06,2.0,6), M(0x8a5a34)); post.position.y=1.0; G.add(post);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.07,0.07), M(0x8a5a34)); arm.position.set(0.25,1.95,0); G.add(arm);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.28,14,10,0,Math.PI*2,0,Math.PI*0.62), M(0xffd23f,{metalness:.5, side:THREE.DoubleSide})); b.position.set(0.45,1.78,0); b.rotation.x=Math.PI; G.add(b); G.rotation.y=Math.atan2(W.F.d[0], W.F.d[1]);
+  const o={x:q[0], y, z:q[1], zn:z, G, b, rung:false}; (B.bells=B.bells||[]).push(o); return o; }
+/* ⭐ 숨은 별 — 길 바깥 작은 발판 위 */
+function starAt(W, v0, y, i){ const F=W.F, box=(v, w0, w1)=>{ const a=F.P(v-0.7, w0), b=F.P(v+0.7, w1); return [Math.min(a[0],b[0]), Math.min(a[1],b[1]), Math.max(a[0],b[0]), Math.max(a[1],b[1])]; };
+  /* 별 받침 자리 — 길·함정과 겹치지 않는 옆자리 (빙글 원판 출구 같은 옆길 피하기) */
+  const free=(v, sg)=>{ const q=box(v, sg>0?1.95:-3.35, sg>0?3.35:-1.95); return !TW.S.some(s=>s.min && s.kind!=="floor" && !s.t2sh && s.max.y>y-1.2 && s.min.y<y+2.6 && s.max.x>q[0] && s.min.x<q[2] && s.max.z>q[1] && s.min.z<q[3]); };
+  let v=v0, w=2.65; outer: for(const dv of [0,-1,-2,1,-3,-4,2,-5]) for(const sg of [1,-1]){ const vv=v0+dv; if(vv<1.5 || vv>F.L-2.5) continue; if(free(vv, sg)){ v=vv; w=2.65*sg; break outer; } }
+  const s=BX(W, v-0.3, v+0.3, w-0.3, w+0.3, y+0.15, y+0.45, "solid", "#ffe680", {noWalk:1, starPad:1});
+  if(!window.__t2starTex) window.__t2starTex=canvasTex(128,128,(g,Wd,H)=>{ g.translate(Wd/2,H/2); g.beginPath(); for(let k=0;k<10;k++){ const r=k%2?24:56, a=-Math.PI/2+k*Math.PI/5; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.closePath(); g.fillStyle="#ffd23f"; g.fill(); g.lineWidth=7; g.strokeStyle="#fff"; g.stroke(); });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__t2starTex, depthWrite:false})); sp.scale.set(0.7,0.7,1); const c=W.F.P(v, w); sp.position.set(c[0], y+1.1, c[1]); sp.renderOrder=4; addG(sp);
+  (TW.stars=TW.stars||[]).push({i, sp, x:c[0], y:y+1.1, z:c[1], got:false}); }
+/* 칸 계획: 구역마다 칸 2개(모음에서 이번 주 2개) + 문지기 · 면 수 = 섞어서 (긴·짧은·가장 긴 문지기) */
+function plan(wk, n){ const Z=[], nz=Math.ceil(n/10);
+  for(let z=0; z<nz; z++){ const R=twRand("t2|"+wk+"|z"+z), pool=ZN[z].pool.slice(), a=pool.splice(Math.floor(R()*pool.length),1)[0], b=pool.splice(Math.floor(R()*pool.length),1)[0];
+    const lens=(z<2 ? [[3,3],[3,3],[3,3]] : [[3,3],[2,4],[4,2]])[Math.floor(R()*3)], f0=z*10, surN=z+1;   /* 1·2구역은 면이 짧아서 3·3 */
+    const lanes=[{k:a, nf:lens[0], strat:null}, {k:b, nf:lens[1], strat:ZN[z].strat[0]}, {k:"gate", gk:ZN[z].gate, nf:4, strat:ZN[z].strat[1]}];   /* 첫 칸 = 함정만 (배우기) · 둘째 칸 = 작전 하나 · 관문 = 작전 하나 */
+    let f=f0; lanes.forEach((L,i)=>{ L.f0=f; L.f1=f+L.nf-1; L.z=z; L.i=i; f+=L.nf; });
+    /* 깜짝 함정 자리 — 쉼터 바로 앞뒤 면은 빼고 (구역마다 z+1개) */
+    const SURZ=[["petal","head"],["lid","dodge"],["lid","thud","rev"],["lid","head","petal","dodge"]][z], sur=[]; const cand=[];
+    lanes.forEach((L,i)=>{ if(i===0 && z<2) return; for(let ff=L.f0; ff<=L.f1; ff++){ if((z>0 && ff===f0) || (ff===f0+9 && z<nz-1) || ff===L.f0) continue; cand.push(ff); } });   /* 1·2구역 첫 칸은 좁아서 깜짝 함정 없음 */
+    for(let k=0;k<surN && cand.length;k++){ const j=Math.floor(R()*cand.length); sur.push({f:cand.splice(j,1)[0], k:SURZ[k%SURZ.length]}); }
+    Z.push({z, lanes, sur}); }
+  return Z; }
+T2.plan = plan;
+T2.build = function(mode){
+  const MD=MODES[mode]; while(towerG.children.length){ const c=towerG.children[0]; towerG.remove(c); }
+  Object.assign(TW, {stars:[], hiG:null, S:[], cps:[], words:[], mode, hitL:[], secR:[], grounds:[], flatAt:[], secs:[], secsB:[], fr:null, frEnd:[]});
+  const wk=TW.seed ? wkKey(TW.seed) : wkKey(), dk=TW.seed||dayKey(), wind=TW.t2wind ? WINDS.find(w=>w.k===TW.t2wind)||windOf(dk) : windOf(dk), n=MD.n, P=plan(wk, n);
+  const T=TW.t2={mode, wk, dk, wind, n, zones:P, lanes:[], laneOf:[], flY:[], shelters:{}, segs:[], tags:[], encs:[], bells:[], gusts:[], colors:[], saws:[], beats:[], walls:[], sur:[], flObj:[], flS:[], top:null};
+  B={f:0, ln:-1, z:0, zc:ZN[0].c, seen:{}, route:[], spd:wind.k==="fast"?1.15:1, wf:wind.k==="feather"?1.08:1, segStart:(W, v, y)=>{ const q=W.F.P(v,0), sp={x:q[0], y, z:q[1], f:W.F.f}; T.segs.push(sp); B.lastSeg=sp; return sp; }};
+  const fl=twBox([TWC-40,-0.5,TWC-40],[TWC+40,0,TWC+40],"floor","#7c6cf0"); fl.mesh.visible=false; twIsland();
+  let y=0.4; const frTop={}, wTop={}; const ys=[];
+  const cut=(c0,s0,f)=>{ for(let j=c0;j<towerG.children.length;j++) towerG.children[j].traverse(o=>{ if(o.userData.fl==null) o.userData.fl=f; }); for(let j=s0;j<TW.S.length;j++){ const s=TW.S[j]; if(s.fl==null) s.fl=f; if(s.max && s.max.y<900) frTop[f]=Math.max(frTop[f]==null?-99:frTop[f], s.max.y); if(s.max && s.onRt && s.kind!=="cp") wTop[f]=Math.max(wTop[f]==null?-99:wTop[f], s.max.y); } };   /* wTop = 밟는 길 가장 높은 곳 */
+  let c0=towerG.children.length, s0=TW.S.length; B.f=0; B.z=0; B.zc=ZN[0].c;
+  TW.cps[0]=pad(0, y, null, "cp"); cut(c0, s0, 0);
+  let laneI=0, starI=0;
+  P.forEach(Zo=>{ Zo.lanes.forEach(L=>{ L.id=laneI++; T.lanes.push(L); const LR=twRand("t2|"+wk+"|L"+L.z+"."+L.i); B.ln=L.id; B.z=L.z; B.zc=ZN[L.z].c;
+      /* 이 칸 짜기 — ① 면마다 자리(쉼 길 3m · 깜짝 함정 자리 빼고) ② 작전은 들어가는 면 중 가운데에 가까운 곳 ③ 함정 수 = 차례대로 다 들어가는 가장 큰 수 (배우기 → 해 보기 → 꼬기) */
+      const faces=[]; for(let f=L.f0; f<=L.f1 && f<n; f++) faces.push(f); if(!faces.length) return;
+      const ks=L.k==="gate" ? L.gk : [L.k], surOf=f=>Zo.sur.filter(x=>x.f===f && (mode!=="t2p" || x===P[0].sur[0]));
+      const restL=f=>f===0?0.8:2.2;   /* 칸 첫 면 쉼 길 (맨 아래층은 출발 판이 쉼 자리) */
+      const room0=faces.map((f,i)=>FR(f).L-2.6-(i===0?restL(f):0)-surOf(f).reduce((a,x)=>a+XS[x.k].len(L.z)+0.6,0));   /* 면 끝 1.6m = 빈 길 (다음 층 길이 머리 위라서 거기서는 함정 없음) */
+      let sFace=-1; if(L.strat){ const sl=ST[L.strat].len(L.z)+0.2, mid=(faces.length-1)/2; faces.forEach((f,i)=>{ if(room0[i]>=sl && (sFace<0 || Math.abs(i-mid)<Math.abs(sFace-mid))) sFace=i; }); if(sFace>=0) room0[sFace]-=sl; else console.warn("t2 작전 자리 없음", L.strat, L.f0); }
+      const phOf=(j,c)=>{ const nl=Math.max(1, Math.round(c*0.3)), nt=Math.max(1, Math.round(c*0.25)); return j<nl?0:j>=c-nt?2:1; };
+      const sim=c=>{ let fi=0, room=room0[0]; for(let j=0;j<c;j++){ const len=E[ks[j%ks.length]].len(L.z, phOf(j,c))+0.2; while(len>room){ fi++; if(fi>=faces.length) return false; room=room0[fi]; } room-=len; } return true; };
+      let cnt=L.k==="gate"?9:8; while(cnt>1 && !sim(cnt)) cnt--; if(!sim(cnt)) cnt=0;   /* 하나도 안 들어가면 이 칸은 쉼 길만 (면 끝을 넘지 않게) */
+      const items=[]; for(let j=0;j<cnt;j++) items.push({k:ks[j%ks.length], ph:phOf(j,cnt)}); L.items=items.map(x=>x.k+x.ph); L.sFace=sFace;
+      let fRoom=room0.slice();
+      faces.forEach((f, fi)=>{ c0=towerG.children.length; s0=TW.S.length; B.f=f; T.laneOf[f]=L.id; const F=FR(f), W={F, v:1.0, y, z:L.z, R:LR, f};
+        T.flY[f]=y; ys[f]=y;
+        if(fi===0){ /* 쉼 길 2.2m + 이름 판 */ const rl=restL(f); walk(W, 1.0, 1.0+rl, y, 1.0, {col:COL.rest, pat:"grass"}); laneSign(W, Math.min(1.6, 0.6+rl), y, L.k, B.zc); W.v=1.0+rl; T.tags.push({f, k:L.k, ln:L.id}); }
+        const surF=surOf(f), placeSur=()=>{ const x=surF.shift(), sv=W.v; XS[x.k].make(W); T.sur.push({f, v:sv, k:x.k}); };
+        const strat=()=>{ const vs=W.v, ys0=W.y; T.tags.push({f, v:vs, k:L.strat, ln:L.id}); ST[L.strat].make(W); const sp=B.segStart(W, Math.max(1.2, vs-0.4), ys0); sp.k=L.strat; if(!B.seen[L.strat]){ B.seen[L.strat]=1; net(W, vs+0.3, W.v, ys0, sp, L.strat); } };
+        /* 이 면 = 함정 몇 개 (자리만큼) + 작전(가운데쯤) + 깜짝 함정(뒤쪽) */
+        let room=fRoom[fi]; const mine=[]; while(items.length){ const len=E[items[0].k].len(L.z, items[0].ph)+0.2; if(len>room) break; room-=len; mine.push(items.shift()); }
+        const half=Math.ceil(mine.length/2);
+        mine.forEach((it,j)=>{ if(j===half && fi===sFace) strat(); if(j===Math.max(1,mine.length-1) && surF.length) placeSur(); const vs=W.v; E[it.k].make(W, it.ph); T.encs.push({f, v:vs, ph:it.ph, k:it.k}); });
+        if(fi===sFace && mine.length<=half) strat();
+        while(surF.length) placeSur();
+        if(fi===Math.floor(faces.length/2)) starAt(W, Math.min(W.v-0.5, F.L-2.5), W.y, starI++);
+        /* 면 끝까지 걷는 길 → 다음 층 사다리 */
+        (T.fEnd||(T.fEnd=[]))[f]=[+W.v.toFixed(2), +(F.L-1.6).toFixed(2), mine.map(x=>x.k+x.ph).join(","), fi===sFace?L.strat:"", (Zo.sur.filter(x=>x.f===f).map(x=>x.k)).join(","), +W.y.toFixed(2)];
+        if(W.v<F.L-0.6) { walk(W, W.v, F.L-0.6, W.y, 0.7); W.v=F.L-0.6; }
+        if(L.k==="gate" && fi===faces.length-1) bell(W, F.L-1.6, W.y, L.z);
+        cut(c0, s0, f); c0=towerG.children.length; s0=TW.S.length;
+        const nf=f+1, shN=nf<n && nf%10===0, top=nf===n; let yq=Math.max(y+1.2, W.y+(shN?2.8:2.2)); for(let g=nf-4; g<=nf-3; g++) if(frTop[g]!=null) yq=Math.max(yq, frTop[g]+2.9);
+        if(shN){ for(let g=nf-4; g<nf; g++) if(wTop[g]!=null) yq=Math.max(yq, wTop[g]+0.4+2.95); }   /* 쉼터 구름판은 안쪽을 다 덮음 → 아래 네 면 어디서 뛰어도 머리가 안 닿게 (점프 머리 높이 2.81m) */
+        B.f=nf; if(shN){ B.z=nf/10; B.zc=ZN[B.z].c; }
+        if(top){ T.topY=yq; const tp=pad(nf, yq, W.y-0.4, "top"); TW.cps[nf]=tp; trophy(tp, nf, yq, mode==="t2c"); }
+        else { TW.cps[nf]=pad(nf, yq, W.y-0.4, "cp"); if(shN){ T.shelters[nf]=shelter(nf, yq, B.z); } }
+        cut(c0, s0, nf); y=yq; }); }); });
+  T.flY[n]=y; ys[n]=y; TW.top=TW.cps[n]; TW.hy=y; TW.ys=ys; TW.secs=[]; for(let f=0;f<n;f++){ const L=T.lanes[T.laneOf[f]]; TW.secs[f]=L ? L.k : "gaps"; }
+  ["gusts","colors","saws","beats","walls","bells","route","clouds"].forEach(k=>{ T[k]=B[k]||[]; }); T.route.forEach((n,i)=>{ if(n.s) n.s.rti=i; });
+  /* 가운데 곧은 기둥 */
+  c0=towerG.children.length; twBox([TWC-TCORE,-0.5,TWC-TCORE],[TWC+TCORE,y+3,TWC+TCORE],"solid",null).mesh.visible=false;
+  for(let i=0;i<n;i++){ const h=ys[i+1]-ys[i], m=new THREE.Mesh(new THREE.BoxGeometry(TCORE*2, h, TCORE*2), mc(twCol(i),{emissiveIntensity:.35, roughness:.8})); m.position.set(TWC, ys[i]+h/2, TWC); m.userData.fl=i; m.userData.core=1; towerG.add(m); TW.hitL.push(m); }
+  { const m=new THREE.Mesh(new THREE.BoxGeometry(TCORE*2, ys[0]+0.5, TCORE*2), mc("#ffffff")); m.position.set(TWC, (ys[0]-0.5)/2, TWC); m.userData.core=1; towerG.add(m); TW.hitL.push(m); }
+  const capT=new THREE.Mesh(new THREE.ConeGeometry(TCORE*1.5, 2.6, 4), mc("#ffd23f",{emissiveIntensity:.4})); capT.rotation.y=Math.PI/4; capT.position.set(TWC, y+4.3, TWC); capT.userData.core=1; towerG.add(capT);
+  TW.blob=new THREE.Mesh(new THREE.CircleGeometry(0.38,20), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.4, depthWrite:false})); TW.blob.rotation.x=-Math.PI/2; TW.blob.renderOrder=3; towerG.add(TW.blob);
+  towerG.traverse(m=>{ if(m.isMesh) m.castShadow=false; });
+  /* 층마다 물건 목록 (구역만 그리기 · 움직이기) */
+  T.flG=[]; for(let f=0; f<=n; f++){ const G=new THREE.Group(); G.userData.flG=f; T.flG[f]=G; T.flS[f]=[]; }
+  towerG.children.slice().forEach(o=>{ const f=o.userData.fl; if(f!=null && !o.userData.core && o!==TW.blob && T.flG[f]) T.flG[f].add(o); }); T.flG.forEach(G=>towerG.add(G));
+  TW.S.forEach(s=>{ if(s.fl!=null && T.flS[s.fl]) T.flS[s.fl].push(s); }); T.Sall=TW.S; T.cullZ=-1;
+  if(wind.k==="night") T2.nightOn(true);
+  return T; };
+/* 🏆 꼭대기 — 도전 탑 = 잡으려는 순간 한 층 위로 뿅 (날아가는 트로피) */
+function trophy(tp, f, y, fly){ const c=tp.mesh.position, G=new THREE.Group(); G.position.set(c.x, y, c.z); addG(G);
+  const base=new THREE.Mesh(cyl(0.18,0.24,0.18,12), M(0xffd23f,{metalness:.4})); base.position.y=0.09; G.add(base); const st=new THREE.Mesh(cyl(0.06,0.06,0.3,8), M(0xffd23f,{metalness:.4})); st.position.y=0.33; G.add(st);
+  const cup=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2), M(0xffd23f,{metalness:.5, side:THREE.DoubleSide})); cup.position.y=0.78; cup.rotation.x=Math.PI; G.add(cup); tp.trophy=G;
+  if(fly){ /* 진짜 꼭대기 = 한 층 위 작은 판 (처음엔 숨김) */ const F=FR(f), q=F.P(3.0, 0), y2=y+1.3; const s=tagS(twBox([q[0]-0.6,y2-0.35,q[1]-0.6],[q[0]+0.6,y2,q[1]+0.6],"top",null,{i:f+1})); s.mesh.material=mc("#ffd23f"); s.on=false; s.mesh.visible=false; s.mesh.userData.fl=f;
+    tp.kind="cp"; rt(s, "top"); tp.t2fly={s, G, x:q[0], y:y2, z:q[1], st:0, t:0}; TW.t2.fly=tp.t2fly; TW.t2.sur.push({f, v:0, k:"troph"}); } }
+T2.nightOn = on => { [COL.walk, COL.mint, COL.rest, COL.spring, COL.ice].forEach(c=>{ const m=mc(c); m.emissive.copy(m.color); m.emissiveIntensity=on?0.6:0.03; }); };
+
+/* ══════ 놀이 (규칙) ══════ */
+const RK="hyeng_proto_tw2";
+function rec(){ const r=store(RK)||{}; r.w=r.w||{}; r.dex=r.dex||{}; r.ti=r.ti||{}; return r; }
+function recSave(r){ const ks=Object.keys(r.w).sort(); ks.slice(0,-4).forEach(k=>delete r.w[k]); store(RK, r); }
+function recWk(r, wk, mode){ const w=r.w[wk]||(r.w[wk]={}); return w[mode]||(w[mode]={}); }
+T2.rec = rec;
+const zoneOf = f => Math.floor(Math.max(0, Math.min(f, (TW.t2 ? TW.t2.n : 40)-1))/10);
+T2.zoneOf = zoneOf;
+let AC=null; function tone(fq, dur, vol, type){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime; o.type=type||"sine"; o.frequency.setValueAtTime(fq,t); g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.2)); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+(dur||0.2)+0.02); }catch(e){} }
+const el = id => document.getElementById(id);
+function elapsed(){ return ((TW.fin ? TW.tEnd*1000 : performance.now()-TW.t0))/1000; }
+/* 다시 서기 (자리 + 층) — 모서리 발판이면 발판 가운데 */
+function spawnAt(x, y, z, f, quiet){ const p=TW.p; p.set(x, y+0.001, z); TW.v.set(0,0,0); TW.onG=true; TW.gnd=null; TW.coy=0; TW.buf=0; TW.climb=false; TW.kick=0; TW.jcut=false;
+  hero.g.position.copy(p); const d=TDIR[f%4]; hero.face=Math.atan2(d[0],d[1]); hero.g.rotation.y=hero.face; TW.side=FR(f).n.slice(); TW.yawTo=Math.atan2(-d[0],-d[1]); if(!TW.bot){ TW.snap=1; } TW.cp=f; TW.t2.lastY=y;
+  if(!quiet){ TW.dead++; TW.flash=0.5; try{ SND.plop(); }catch(e){} } TW.lastGY=null; T2.cull(zoneOf(f));
+  const T=TW.t2; T.swLast=null; T.colors.forEach(G=>{ if(G.on!=="r"){ G.on="r"; colorSet(G); } }); T.saws.forEach(sw=>{ sw.a=sw.tilt; }); }   /* 다시 서면 색 스위치·시소도 처음대로 */
+function padSpawn(f, quiet){ const c=TW.cps[f]; spawnAt((c.min.x+c.max.x)/2, c.max.y, (c.min.z+c.max.z)/2, f, quiet); }
+T2.padSpawn = padSpawn;
+function laneNow(){ const T=TW.t2; return T.lanes[T.laneOf[Math.min(TW.cp, T.n-1)]]; }
+/* 떨어짐 · 빨간 것 — 도전: 구름 방울(구역마다 한 번 → 그 칸 처음) · 없으면 구역 쉼터 / 연습: 늘 그 칸 처음 */
+T2.die = function(msg){ const T=TW.t2; if(!T || TW.fin) return; const L=laneNow(), z=zoneOf(TW.cp); T.ev=(T.ev||[]).slice(-30); T.ev.push(["die", msg, TW.cp, +TW.p.x.toFixed(1), +TW.p.y.toFixed(1), +TW.p.z.toFixed(1)]);
+  T.falls++; T.fallLane[L.id]=(T.fallLane[L.id]|0)+1; T.zf[z]=(T.zf[z]|0)+1; TW.fall++;
+  if(TW.bot){ padSpawn(L.f0, true); return; }
+  if(T.mode==="t2p"){ padSpawn(L.f0); card("fall", "칸 처음부터 다시!", (NM[L.k]||[,""])[1]+" 칸 — 연습 탑은 칸마다 저장돼요"); }
+  else if(T.bub[z]){ T.bub[z]=false; padSpawn(L.f0); card("fall", "구름 방울이 받아 줬어요!", (L.k==="gate"?"문지기":(NM[L.k]||[,""])[1])+" 칸 처음부터 다시"); try{ tone(660,.18,.1); tone(990,.25,.08); }catch(e){} }
+  else { const sf=z*10; padSpawn(sf); card("fall", (sf ? sf+"층 구름 쉼터부터" : "맨 아래부터")+" 다시!", (msg?msg+" · ":"")+"방울은 다음 쉼터에서 다시 차요"); }
+  if(T.fallLane[L.id]>=4 && !T.slow && !T.slowAsk[L.id]){ T.slowAsk[L.id]=1; setTimeout(slowOffer, 1600); }
+  try{ twEmote("😱"); }catch(e){} T2.hud(); };
+/* 깜짝 함정 · 작전 연습 그물 — 방울 안 씀 · 떨어짐으로 안 셈 */
+function caught(nt){ const T=TW.t2, L=laneNow(); T.ev=(T.ev||[]).slice(-30); T.ev.push(["net", nt.kind, TW.cp, +elapsed().toFixed(1)]); if(nt.to==="lane") padSpawn(L.f0, TW.bot); else spawnAt(nt.to.x, nt.to.y, nt.to.z, nt.to.f, TW.bot);
+  if(TW.bot) return; const k=nt.kind;
+  if(SUR[k]){ const r=rec(), first=!r.dex[k]; r.dex[k]=(r.dex[k]|0)+1; recSave(r); T.caught[k]=1; card("sur", "헉! "+SUR[k][1], first ? "함정 도감에 새로 모았어요 · "+SUR[k][2] : SUR[k][2]); try{ twEmote("😮"); }catch(e){} }
+  else card("fall", "연습 칸 — 바로 옆에서 다시!", (NM[k]||[,""])[1]+" · "+((NM[k]||[,,""])[2])); }
+T2.caught = caught;
+/* 층 발판 도착 */
+function reach(g){ const T=TW.t2, f=g.i; if(f==null || f<=TW.cp) return; TW.cp=f; TW.best=Math.max(TW.best|0, f);
+  if(g.t2fly && !g.t2fly.st){ flyGo(g.t2fly); }
+  if(g.kind==="top"){ T2.win(); return; }
+  const L=T.lanes[T.laneOf[Math.min(f, T.n-1)]]; if(f%10===0 && f>0 && f<T.n) shelterAt(f/10);
+  else if(L && L.f0===f) tag(L.k, L.k==="gate" ? 2 : 0, L);
+  try{ SND.sparkle(); }catch(e){} T2.hud(); }
+function shelterAt(z){ const T=TW.t2; if(T.zs>=z) return; T.zs=z; const t=elapsed(); T.zt[z-1]=+(t-T.zStart[z-1]).toFixed(1); T.zStart[z]=t; const had=T.bub[z]; T.bub[z]=true; T2.cull(z);
+  card("save", (z*10)+"층 구름 쉼터, 저장!", "방울이 "+(had?"있어요":"다시 찼어요")+". 다음은 "+ZN[z].nm); try{ SND.win(); }catch(e){} }
+/* 🔔 종 */
+function ring(b){ const T=TW.t2; if(b.rung) return; b.rung=true; T.rung[b.zn]=1; let i=0; const sw=()=>{ if(!b.G.parent) return; b.b.rotation.z=Math.sin(i*0.9)*0.5*Math.max(0,1-i/24); if(++i<26) setTimeout(sw, 40); }; sw();
+  tone(784,.5,.12,"triangle"); setTimeout(()=>tone(1175,.6,.1,"triangle"),160);
+  if(TW.bot) return; const r=rec(), first=!r.ti[b.zn]; r.ti[b.zn]=1; recSave(r);
+  card("bell", "🔔 "+(b.zn+1)+"구역 통과!", first ? "새 칭호 · "+ZN[b.zn].title : ZN[b.zn].nm+" 문지기를 넘었어요");
+  try{ if(TWN.on && TWN.path) NET.put(TWN.path+"/"+myCode+"/z", [b.zn+1, Date.now()]).catch(()=>{}); }catch(e){} }
+/* 🏆 날아가는 트로피 */
+function flyGo(F){ F.st=1; F.t=0; F.sx=F.G.position.x; F.sy=F.G.position.y; F.sz=F.G.position.z; F.s.on=true; F.s.mesh.visible=true; try{ tone(1046,.25,.1); }catch(e){} if(!TW.bot){ const r=rec(), first=!r.dex.troph; r.dex.troph=(r.dex.troph|0)+1; recSave(r); TW.t2.caught.troph=1; card("sur", "뿅! 트로피가 날아갔어요", first ? "함정 도감에 새로 모았어요 · 마지막 점프 하나 더!" : "마지막 점프 하나 더!"); } }
+/* 밟은 것 — true = 여기서 끝 (다시 섰음) */
+T2.land = function(g, p, v){ const T=TW.t2; if(!T) return false;
+  if(g.t2net){ caught(g.t2net); return true; }
+  if(g.t2sh!=null && TW.cp<g.t2sh*10){ reach(TW.cps[g.t2sh*10]); }
+  if(g.fl!=null && g.fl<TW.cp && T.lastY!=null && T.lastY-g.max.y>1.6){ T2.die("앗! 떨어졌어요"); return true; }   /* 아래층 길·쉼터 땅에 떨어져도 = 떨어짐 */
+  if(g.t2lid && g.on){ g.on=false; g.mesh.visible=false; g.lidT=1.6; TW.onG=false; try{ SND.snap(); }catch(e){} }
+  if(g.kind==="bounce" && g.t2rev===1){ v.y=g.pow; TW.jcut=false; const d=FR(g.fl).d; v.x=-d[0]*5.2; v.z=-d[1]*5.2; TW.kick=0.7; TW.onG=false; try{ SND.plop(); }catch(e){} return false; }
+  if(g.t2sw){ if(T.swLast!==g){ T.swLast=g; const G=g.t2sw; G.on=G.on==="r"?"b":"r"; colorSet(G); tone(G.on==="r"?520:700,.12,.1,"square"); } } else T.swLast=null;
+  if((g.kind==="cp"||g.kind==="top") && g.i!=null && g.i>TW.cp) reach(g);
+  T.lastY=g.max.y; return false; };
+function colorSet(G){ ["r","b"].forEach(k=>G[k].forEach(s=>{ const on=G.on===k; s.on=on; s.mesh.material.opacity=on?1:0.18; s.mesh.material.depthWrite=on; })); }
+/* 한 걸음 (1/90초) — 바람 · 직접 움직이는 것 · 떨어짐 */
+T2.step = function(dt, Tc, p, v){ const T=TW.t2; if(!T) return false; const z=zoneOf(TW.cp), on=TW.onG;
+  let px=0, pz=0; if(T.wind.k==="side" && !TW.climb){ const k=[0.35,0.5,0.65,0.8][z]*(on?0.45:1); px+=T.wdir[0]*k; pz+=T.wdir[1]*k; }   /* 사다리에서는 바람 없음 */
+  if(!TW.climb) for(const gu of T.gusts){ if(gu.fl<T.cz0 || gu.fl>T.cz1) continue; if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && ((Tc+gu.ph)%gu.per)<gu.on){ const k=on?0.5:1; px+=gu.push[0]*k; pz+=gu.push[1]*k; } }
+  if(px||pz){ p.x+=px*dt; p.z+=pz*dt; }
+  if(T.wind.k==="feather" && !on && !TW.climb) v.y+=TG*0.12*dt;
+  const sl=T.slow?0.6:1;
+  for(const s of TW.S){
+    if(s.mv2){ const m=s.mv2, o=Math.sin(Tc*m.sp*sl+m.ph)*m.amp, cx=m.c[0]+m.ax[0]*o, cz=m.c[1]+m.ax[1]*o, ox=s.min.x, oz=s.min.z; s.min.x=cx-m.hx; s.max.x=cx+m.hx; s.min.z=cz-m.hz; s.max.z=cz+m.hz; s.mesh.position.set(cx, m.y-0.15, cz); s.dx=s.min.x-ox; s.dz=s.min.z-oz; if(on && TW.gnd===s){ p.x+=s.dx; p.z+=s.dz; } }
+    else if(s.pl){ const a=s.pl.disc.mesh.rotation.y, cx=s.pl.c[0]+Math.cos(a)*s.pl.r, cz=s.pl.c[1]-Math.sin(a)*s.pl.r, ox=s.min.x, oz=s.min.z; s.min.x=cx-0.22; s.max.x=cx+0.22; s.min.z=cz-0.22; s.max.z=cz+0.22; s.mesh.position.set(cx, (s.min.y+s.max.y)/2, cz); s.mesh.rotation.y=a; s.dx=s.min.x-ox; s.dz=s.min.z-oz; if(on && TW.gnd===s){ p.x+=s.dx; p.z+=s.dz; } }
+    else if(s.t2dodge){ const D=s.t2dodge, c=s.mesh.position, dx=p.x-c.x, dz=p.z-c.z, hd=Math.hypot(dx,dz);
+      if(!D.go && !on && p.y>s.max.y-0.1 && hd<2.3 && hd>0.6){ D.go=1; D.t=0; try{ tone(420,.15,.08,"sawtooth"); }catch(e){} }
+      if(D.go===1){ D.t=Math.min(0.25, D.t+dt); const k=D.t/0.25, ox=s.min.x, oz=s.min.z; s.min.x=D.c0[0]+D.dir[0]*k; s.max.x=D.c0[2]+D.dir[0]*k; s.min.z=D.c0[1]+D.dir[1]*k; s.max.z=D.c0[3]+D.dir[1]*k; s.mesh.position.x=(s.min.x+s.max.x)/2; s.mesh.position.z=(s.min.z+s.max.z)/2; s.dx=s.min.x-ox; s.dz=s.min.z-oz; if(D.t>=0.25) D.go=2; }
+      else if(D.go===2 && hd>4.5){ D.go=0; s.min.x=D.c0[0]; s.max.x=D.c0[2]; s.min.z=D.c0[1]; s.max.z=D.c0[3]; s.mesh.position.x=(s.min.x+s.max.x)/2; s.mesh.position.z=(s.min.z+s.max.z)/2; } }
+    else if(s.t2head){ const H=s.t2head; if(!s.on && !on){ const vp=(p.x-H.F.cx)*H.F.d[0]+(p.z-H.F.cz)*H.F.d[1], wp=(p.x-H.F.cx)*H.F.n[0]+(p.z-H.F.cz)*H.F.n[1]; if(vp>H.v0 && vp<H.v1+0.6 && Math.abs(wp)<1.3 && p.y>H.y-0.2 && p.y<H.y+1.5){ s.on=true; s.mesh.visible=true; try{ tone(300,.1,.12,"square"); }catch(e){} } } }
+    else if(s.kind==="t2thud"){ const hx=p.x-s.trig[0], hz=p.z-s.trig[1];
+      if(!s.st && Math.hypot(hx,hz)<0.6 && Math.abs(p.y-s.y)<1.2){ s.st=1; s.t=0; try{ tone(220,.12,.1,"square"); }catch(e){} }
+      if(s.st){ s.t+=dt; let yy=s.y+4.5; if(s.st===1 && s.t>0.35){ s.st=2; s.t=0; } if(s.st===2){ const k=Math.min(1, s.t/0.25); yy=s.y+4.5-4.15*k*k; if(k>=1){ s.st=3; s.t=0; try{ SND.snap(); }catch(e){} } } else if(s.st===3){ yy=s.y+0.35; if(s.t>1.2){ s.st=4; s.t=0; } } else if(s.st===4){ yy=s.y+0.35+4.15*Math.min(1,s.t/1.0); if(s.t>1.0){ s.st=0; } }
+        s.mesh.position.y=yy; if(s.st===2 && Math.abs(p.x-s.c[0])<0.8+THX && Math.abs(p.z-s.c[1])<0.8+THX && p.y+THY>yy-0.35 && p.y<yy+0.35){ s.st=3; s.t=0; caught({to:"lane", kind:"thud"}); return true; } } }
+    else if(s.t2lid && !s.on && s.lidT!=null){ s.lidT-=dt; if(s.lidT<=0 && !twOverlap(s,p.x,p.y,p.z)){ s.on=true; s.mesh.visible=true; s.lidT=null; } }
+  }
+  /* ⚖️ 시소 */
+  for(const sw of T.saws){ if(sw.fl<T.cz0 || sw.fl>T.cz1) continue; let tgt=sw.tilt; const gs=on && TW.gnd && TW.gnd.ss===sw;
+    if(gs){ const vp=(p.x-sw.F.cx)*sw.F.d[0]+(p.z-sw.F.cz)*sw.F.d[1], u=(vp-sw.v0)/sw.L; tgt=u<0.45?sw.tilt:u>0.55?-sw.tilt:sw.a; }
+    const da=Math.max(-0.12*dt, Math.min(0.12*dt, tgt-sw.a)); sw.a+=da; const N=sw.segs.length, seg=sw.L/N, sn=Math.sin(sw.a), d=sw.F.d;
+    sw.segs.forEach((s,k)=>{ const off=(k+0.5)*seg-sw.L/2, h=sw.y+off*sn; s.min.y=h-0.25; s.max.y=h; s.mesh.position.y=h-0.125; if(d[1]) s.mesh.rotation.x=-sw.a*d[1]; else s.mesh.rotation.z=sw.a*d[0]; }); }
+  /* 🥁 박자 */
+  for(const bt of T.beats){ if(bt.fl<T.cz0 || bt.fl>T.cz1) continue; const ph=((Tc*sl)%bt.per)<bt.per/2 ? 0 : 1; if(bt.ph!==ph){ bt.ph=ph; const s0=bt.L[0]; if(Math.hypot(p.x-s0.mesh.position.x, p.z-s0.mesh.position.z)<10) tone(ph?98:131,.16,.18,"sine"); }
+    bt.L.forEach(s=>{ const o=s.beat.grp===ph; if(s.on!==o){ s.on=o; s.mesh.material.opacity=o?1:0.2; s.mesh.material.depthWrite=o; } }); }
+  /* 🧱 다가오는 구멍 벽 */
+  for(const wl of T.walls){ if(wl.fl<T.cz0 || wl.fl>T.cz1) continue; const D=wl.v1-wl.v0, vv=wl.v1-((Tc*wl.sp*sl+wl.ph*D)%D);
+    for(const s of wl.boxes){ const h=s.hw, a=wl.F.P(vv-0.15, h.w0), b=wl.F.P(vv+0.15, h.w1), ox=s.min.x, oz=s.min.z; s.min.set(Math.min(a[0],b[0]), wl.y+h.y0, Math.min(a[1],b[1])); s.max.set(Math.max(a[0],b[0]), wl.y+h.y1, Math.max(a[1],b[1]));
+      s.mesh.position.set((s.min.x+s.max.x)/2, (s.min.y+s.max.y)/2, (s.min.z+s.max.z)/2); s.mesh.scale.set((s.max.x-s.min.x)/0.3, (s.max.y-s.min.y)/0.3, (s.max.z-s.min.z)/0.3); s.dx=s.min.x-ox; s.dz=s.min.z-oz;
+      if(on && TW.gnd===s){ p.x+=s.dx; p.z+=s.dz; }
+      else if(twOverlap(s, p.x, p.y, p.z, 0.04) && !(p.y>=s.max.y-0.08)){ const d=wl.F.d; v.x=-d[0]*3.4; v.z=-d[1]*3.4; v.y=Math.max(v.y,3.2); TW.kick=0.5; TW.onG=false; p.x-=d[0]*0.12; p.z-=d[1]*0.12; try{ SND.plop(); }catch(e){} } } }
+  /* 🏆 날아가는 트로피 */
+  if(T.fly && T.fly.st===1){ const F=T.fly, G=F.G; F.t+=dt; const k=Math.min(1, F.t/0.7); G.position.set(F.sx+(F.x-F.sx)*k, F.sy+(F.y-F.sy)*k+Math.sin(k*Math.PI)*1.2, F.sz+(F.z-F.sz)*k); G.rotation.y+=dt*8; if(k>=1){ G.position.set(F.x, F.y, F.z); F.st=2; } }
+  /* 떨어짐 — 지금 층 시작보다 3.2m 아래 */
+  if(!TW.onG && !TW.climb && p.y < (T.flY[TW.cp]!=null ? T.flY[TW.cp] : 0)-3.2){ T2.die("앗! 떨어졌어요"); return true; }
+  return false; };
+
+/* ══════ 들어가기 · 매 프레임 · 나가기 ══════ */
+/* 판 시작 상태 (들어갈 때 · 자동 선수) */
+T2.reset = function(){ const T=TW.t2; if(!T) return;
+  Object.assign(T, {falls:0, fallLane:{}, slowAsk:{}, zf:[], zt:[], zStart:[0], bub:[], zs:0, slow:false, caught:{}, rung:{}, gh:"", gAcc:0, lastY:TW.p.y, tagT:0, fade:[], fadeT:0, zSeen:{}, swLast:null, cullZ:-1});
+  for(let k=0;k<4;k++) T.bub[k]=true; T.t0=TW.t0;
+  { const a=hashf("t2wdir|"+T.dk)*Math.PI*2; T.wdir=[Math.cos(a), Math.sin(a)]; }
+  T.colors.forEach(G=>{ G.on="r"; colorSet(G); }); T.saws.forEach(sw=>{ sw.a=sw.tilt; }); T.bells.forEach(b=>{ b.rung=false; }); };
+T2.enter = function(){ const T=TW.t2; if(!T) return; T2.reset(); T.foot=!!rec().foot;
+  ui(); document.body.classList.add("tw2"); T2.cull(0); padSpawn(0, true); TW.yaw=TW.yawTo; T2.hud();
+  if(T.wind.k==="night"){ try{ skyPaint(0x0b1534, 0x26386a); scene.background=new THREE.Color(0x26386a).convertSRGBToLinear(); }catch(e){} }
+  const r=rec(); if(!r.rules && !TW.bot){ rules(true); } else tag(T.lanes[0].k, 0, T.lanes[0]);
+  toast("☁️ <b>"+MODES[T.mode].nm+" "+T.n+"층</b> · 오늘의 바람: "+T.wind.ic+" "+T.wind.nm+"<br><small>떨어지면 "+(T.mode==="t2p"?"그 칸 처음부터":"구역 쉼터부터 · 구름 방울이 한 번 받아 줘요")+"</small>", 2600); };
+T2.exit = function(){ document.body.classList.remove("tw2"); const T=TW.t2; if(T){ T2.nightOn(false); fadeReset(); } ["t2Sel","t2Res","t2Rule","t2Dex"].forEach(i=>{ const e=el(i); if(e) e.classList.remove("on"); }); };
+/* 구역만 그리기 · 움직이기 — 지금 구역(+앞 1층) 그림 + 다음 구역 그림 · 움직임은 지금 구역 + 다음 3층 */
+T2.cull = function(z){ const T=TW.t2; if(!T || T.cullZ===z) return; T.cullZ=z; const a=z*10-1, b=z*10+19, a2=z*10-1, b2=z*10+12; T.cz0=a2; T.cz1=b2;
+  T.flG.forEach((G,f)=>{ G.visible=f>=a && f<=b; });
+  const S=[]; T.Sall.forEach(s=>{ if(s.fl==null || (s.fl>=a2 && s.fl<=b2)) S.push(s); }); TW.S=S; };
+/* 카메라가 윗길 판에 가리면 그 판만 반투명 */
+const rcF=new THREE.Raycaster();
+function fadeReset(){ const T=TW.t2; if(!T) return; T.fade.forEach(m=>{ if(m.userData.m0){ m.material=m.userData.m0; m.userData.m0=null; } }); T.fade=[]; }
+function fadeTick(){ const T=TW.t2, f=TW.cp, L=[]; for(let g=f+1; g<=f+5 && g<T.flG.length; g++) T.flG[g].traverse(o=>{ if(o.isMesh && o.visible) L.push(o); });
+  const tgt=new THREE.Vector3(TW.p.x, TW.p.y+0.8, TW.p.z), c=camera.position, d=tgt.clone().sub(c), dist=d.length(); rcF.set(c, d.normalize()); rcF.near=0.05; rcF.far=Math.max(0.1, dist-0.3);
+  const hit=new Set(rcF.intersectObjects(L, false).map(h=>h.object)); T.fade.forEach(m=>{ if(!hit.has(m) && m.userData.m0){ m.material=m.userData.m0; m.userData.m0=null; } }); T.fade=T.fade.filter(m=>m.userData.m0);
+  hit.forEach(m=>{ if(m.userData.m0) return; const o=Array.isArray(m.material) ? m.material[0] : m.material; if(!o || !o.clone) return; m.userData.m0=m.material; const cm=o.clone(); cm.transparent=true; cm.opacity=0.25; cm.depthWrite=false; m.material=cm; T.fade.push(m); }); }
+T2.tick = function(dt){ const T=TW.t2; if(!T || !TW.on) return; const p=TW.p;
+  T.zNow=zoneOf(TW.cp); if(T.cullZ!==T.zNow) T2.cull(T.zNow);
+  if(!TW.fin && !TW.bot){ T.gAcc+=dt; if(T.gAcc>=2){ T.gAcc-=2; if(T.gh.length<600) T.gh+=String.fromCharCode(48+Math.min(70, twFloorAt())); } }
+  for(const b of T.bells){ if(!b.rung && Math.abs(p.x-b.x)<1.4 && Math.abs(p.z-b.z)<1.4 && Math.abs(p.y-b.y)<1.6) ring(b); }
+  /* 작전 칸 이름표 (지나갈 때) · 배우기/해 보기/꼬기 점 */
+  const f=TW.cp, F=FR(Math.min(f, T.n-1)), vp=(p.x-F.cx)*F.d[0]+(p.z-F.cz)*F.d[1];
+  if(Math.abs(p.y-(T.flY[f]||0))<4){ T.tags.forEach(t=>{ if(t.f===f && t.v!=null && !t.shown && vp>t.v-0.6 && vp<t.v+2){ t.shown=1; tag(t.k, -1); } });
+    let ph=null; T.encs.forEach(e=>{ if(e.f===f && vp>=e.v-0.4) ph=e.ph; }); if(ph!=null && ph!==T.phNow){ T.phNow=ph; beatsSet(ph); } }
+  T.fadeT+=dt; if(T.fadeT>0.15){ T.fadeT=0; if(!TW.fp) fadeTick(); else fadeReset();
+    /* 카메라 바로 앞 쉼터 구름은 옅게 (길을 가리지 않게) */ const cp=camera.position; for(const c of T.clouds){ if(!c.parent || !c.parent.parent || !c.parent.parent.visible) continue; const d=c.position.distanceTo(cp), o=Math.max(0.15, Math.min(1, (d-3)/6)); if(Math.abs(c.material.opacity-o)>0.02) c.material.opacity=o; } }
+  /* 친구 종 알림 */
+  try{ Object.keys(TWN.tree).forEach(k=>{ if(k===myCode) return; const d=TWN.tree[k]; if(!d || !d.z || !d.i) return; const at=+d.z[1]||0; if(T.zSeen[k]==null){ T.zSeen[k]=at; return; } if(at>T.zSeen[k]){ T.zSeen[k]=at; if(Date.now()-at<60000) toast("🔔 <b>"+esc(d.i.n||"친구")+"</b>이(가) "+(d.z[0]|0)+"구역을 넘었어요!", 2000); } }); }catch(e){}
+  /* ☁️ 구름 발자국 (별 3개 상) — 달릴 때 발밑에 작은 구름이 퐁퐁 · 14개를 돌려 씀 */
+  if(T.foot && !TW.fp){ if(!T.footG || !T.footG.parent){ if(!window.__t2puff) window.__t2puff=canvasTex(64,64,(g,W,H)=>{ const gr=g.createRadialGradient(32,32,4,32,32,30); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(0.6,"rgba(240,236,255,.85)"); gr.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gr; g.beginPath(); g.arc(32,32,30,0,Math.PI*2); g.fill(); });
+      T.footG=new THREE.Group(); towerG.add(T.footG); T.puffs=[]; for(let i=0;i<14;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__t2puff, transparent:true, depthWrite:false, opacity:0})); sp.visible=false; T.footG.add(sp); T.puffs.push({sp, t:9}); } T.puffI=0; T.puffT=0; }
+    T.puffT+=dt; const spd=Math.hypot(TW.v.x, TW.v.z); if(TW.onG && spd>1.5 && T.puffT>0.11){ T.puffT=0; const q=T.puffs[T.puffI++%T.puffs.length]; q.t=0; q.sp.position.set(p.x+(Math.random()-0.5)*0.2, p.y+0.12, p.z+(Math.random()-0.5)*0.2); q.sp.visible=true; }
+    for(const q of T.puffs){ if(q.t>=0.9){ if(q.sp.visible) q.sp.visible=false; continue; } q.t+=dt; const k=Math.min(1,q.t/0.9), s=0.3+0.35*k; q.sp.scale.set(s, s*0.7, 1); q.sp.material.opacity=0.85*(1-k); q.sp.position.y+=dt*0.25; } }
+  /* 점프 링 */
+  { const rg=el("t2RingC"); if(rg){ const k=TW.jh && TW.jhT ? Math.min(1,(performance.now()-TW.jhT)/400) : 0; rg.setAttribute("stroke-dasharray", (k*289).toFixed(0)+" 300"); } }
+  T.hT=(T.hT||0)+dt; if(T.hT>0.25){ T.hT=0; T2.hud(); } };
+
+/* ══════ 화면 ══════ */
+const IC={
+ cloud:(c,s)=>`<svg width="${s||24}" height="${s||24}" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-8 5.5 5.5 0 0 0-10.6 1.6A3.3 3.3 0 0 0 7 18z" fill="${c||'#fff'}"/></svg>`,
+ clock:(c,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="none" stroke="${c||'#30365a'}" stroke-width="2.6"/><path d="M12 8.5V13l3 2" stroke="${c||'#30365a'}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M9.5 2.5h5" stroke="${c||'#30365a'}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+ bub:(s,empty)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="${empty?'#e8eef5':'#7fe3ff'}" stroke="${empty?'#b9c6d6':'#22b0ec'}" stroke-width="2" ${empty?'stroke-dasharray="3 2.5"':''}/>${empty?'':'<path d="M7.5 9.5a5 5 0 0 1 4-3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`,
+ star:(s,on)=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56"><path d="M28 4l6.9 14.6 16 1.9-11.8 11 3.1 15.9L28 39.6 13.8 47.4l3.1-15.9L5.1 20.5l16-1.9z" fill="${on?'#ffc93c':'#e2dccf'}" stroke="${on?'#e09a00':'#c8bfae'}" stroke-width="2.8" stroke-linejoin="round"/>${on?'<path d="M19 22l5-1" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>':''}</svg>`,
+ wind:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+ check:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ x:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#3a4066" stroke-width="3" stroke-linecap="round"/></svg>`,
+ home:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#3a3560"/></svg>`,
+ retry:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" stroke="#4a2a00" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M18.5 3.5v4.4h-4.4" stroke="#4a2a00" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ coin:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ffcf3a" stroke="#d49a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#e8ae10" stroke-width="2"/></svg>`,
+ badge:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z" fill="#ff6fae"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ foot:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M6 18h12a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.6 1.4A3 3 0 0 0 6 18z" fill="#b8a8d8"/><rect x="9" y="3" width="6" height="7" rx="2" fill="none" stroke="#8a7aa8" stroke-width="2"/></svg>`,
+ safe:s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M6 16l14-7 14 7-14 7z" fill="#fff" stroke="#9adfcf" stroke-width="2"/><path d="M6 16v9l14 7v-9z" fill="#7fdcc6"/><path d="M34 16v9l-14 7v-9z" fill="#5cc4ad"/></svg>`,
+ danger:s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><rect x="4" y="15" width="32" height="10" rx="5" fill="#ff4d5e" stroke="#b81f35" stroke-width="2"/><path d="M12 15l-4 10M20 15l-4 10M28 15l-4 10" stroke="#fff" stroke-width="3"/></svg>`,
+ book:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" fill="#ffd56e" stroke="#b58a12" stroke-width="1.6"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z" fill="#fff" stroke="#b58a12" stroke-width="1.6"/><path d="M9 8h7M9 11h5" stroke="#8a6500" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+ q:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#3a4066" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.7 2.7c-.7.3-1 .8-1 1.6v.5" stroke="#3a4066" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="#3a4066"/></svg>`};
+T2.IC = IC;
+const CSS = `
+body.tw2 .twInfo,body.tw2 #twPeers,body.tw2 #twRe,body.tw2 #twMeter,body.tw2 .twHelp{display:none!important}
+#t2H{display:none}body.tw2 #t2H{display:block}
+#t2H{--k:1;font-family:inherit;color:#16213d}
+.t2pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:3px solid #fff;border-radius:999px;padding:5px 14px 5px 6px;box-shadow:0 5px 14px rgba(40,60,120,.22);pointer-events:none;max-width:calc(100vw - 150px)}
+.t2pill .zc{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.t2pill small{display:block;font-size:11px;font-weight:800;color:#5b6488;white-space:nowrap}.t2pill b{display:block;font-size:19px;font-weight:900;line-height:1.05;white-space:nowrap}.t2pill b em{font-style:normal;font-size:13px;color:#8a93b8}
+.t2pill .tm{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;padding-left:8px;border-left:2px solid #e3e8f4}
+@media (max-width:560px){ .t2pill{left:126px;transform:none;padding:5px 12px;gap:6px}.t2pill .zc{display:none} }   /* 휴대폰: 왼쪽 단추 두 개(깃발·시점) 옆에서 시작 · 가리지 않게 */
+.t2bub{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 10px 6px 7px;font-weight:900;font-size:16px;box-shadow:0 4px 10px rgba(40,60,120,.2);pointer-events:none}
+.t2bub.no{display:none}
+.t2map{position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top));bottom:230px;width:16px;border-radius:10px;background:linear-gradient(#f08a3a,#3fa8f5 40%,#ff6fae 70%,#4fbf62);opacity:.92;z-index:6;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.t2map>i{position:absolute;left:-5px;right:-5px;height:3px;background:#fff;border-radius:2px}
+.t2map .mk{position:absolute;left:50%;transform:translate(-50%,50%);width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;font-size:11px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:bottom .25s}
+.t2map .mk.me{width:32px;height:32px;background:#ff5f9e;font-size:12px;z-index:3}.t2map .mk.gh{background:rgba(150,160,200,.75);border-style:dashed}.t2map .mk.fr{width:22px;height:22px;font-size:10px}
+.t2card{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);z-index:7;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.97);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 16px rgba(40,60,120,.25);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:calc(100vw - 90px)}
+.t2card.on{opacity:1;transform:translateX(-50%)}
+.t2card .ib{width:50px;height:50px;border-radius:14px;background:#fff5e8;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.t2card .nm{font-size:18px;font-weight:900;line-height:1.15}.t2card .tp{font-size:13px;font-weight:700;color:#5b6488;margin-top:2px}
+.t2card .beats{display:flex;gap:4px;margin-top:5px}.t2card .beats span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef1f8;color:#8a93b8}.t2card .beats span.on{background:#ffd23f;color:#5a3a00}
+.t2card.fall{background:linear-gradient(#7fe3ff,#3fb2ee);color:#fff}.t2card.fall .tp{color:#eafaff}.t2card.fall .ib{background:rgba(255,255,255,.3)}
+.t2card.save{background:linear-gradient(#7ee08a,#3fb85a);color:#fff}.t2card.save .tp{color:#eaffef}.t2card.save .ib{background:rgba(255,255,255,.3)}
+.t2card.sur{background:linear-gradient(#ffb3d1,#ff6fae);color:#fff}.t2card.sur .tp{color:#fff0f6}.t2card.sur .ib{background:rgba(255,255,255,.3)}
+.t2card.bell{background:linear-gradient(#ffe27a,#ffb800);color:#5a3a00}.t2card.bell .tp{color:#7a5200}.t2card.bell .ib{background:rgba(255,255,255,.4)}
+.t2ring{position:fixed;right:10px;bottom:calc(20px + env(safe-area-inset-bottom));width:148px;height:148px;z-index:8;pointer-events:none}
+.t2hint{position:fixed;right:30px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:7;font-size:12px;font-weight:900;color:#fff;background:rgba(40,50,90,.55);padding:3px 9px;border-radius:999px;pointer-events:none}
+body.tw2 #twEmo{bottom:calc(196px + env(safe-area-inset-bottom))}
+.t2slow{position:fixed;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 10px 8px 14px;box-shadow:0 6px 18px rgba(40,60,120,.28);font-weight:800;font-size:14px}
+.t2slow.on{display:flex}.t2slow button{border:0;border-radius:12px;padding:8px 12px;font-weight:900;font-size:14px}.t2slow .y{background:#7fe3ff;color:#06425e}.t2slow .n{background:#eef1f8;color:#5b6488}
+.t2ov{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(20,30,60,.35)}
+.t2ov.on{display:flex}
+.t2sheet{width:min(560px,100vw);max-height:94vh;overflow-y:auto;background:#f7f9ff;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(20,30,60,.3);padding-bottom:calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.t2ban{position:relative;height:200px;border-radius:26px 26px 0 0;overflow:hidden;background:linear-gradient(#7cc7f7,#cfeeff 70%,#f2fbff)}
+.t2ban svg.tw{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:190px}
+.t2ban .ttl{position:absolute;left:18px;top:16px;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(30,80,140,.35)}
+.t2ban .sub{position:absolute;left:20px;top:56px;font-size:13px;font-weight:800;color:#fff;background:rgba(30,90,160,.35);padding:3px 9px;border-radius:999px}
+.t2ban .best{position:absolute;left:18px;bottom:14px;font-size:14px;font-weight:900;color:#5a3a00;background:#ffd23f;padding:5px 11px;border-radius:999px;box-shadow:0 3px 0 #c99700}
+.t2x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.t2bd{padding:12px 14px 4px;display:flex;flex-direction:column;gap:12px}
+.t2wind{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#5aa8ff,#7ad0ff);color:#fff;border-radius:18px;padding:10px 12px}
+.t2wind .ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:24px}
+.t2wind b{display:block;font-size:16px}.t2wind span{font-size:13px;font-weight:700;opacity:.95}
+.t2modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t2mode{position:relative;background:#fff;border:3px solid #e3e8f4;border-radius:20px;padding:10px 12px;text-align:left;font:inherit;color:inherit}
+.t2mode.on{border-color:#ff6fae;box-shadow:0 0 0 3px rgba(255,111,174,.18)}
+.t2mode .tag{display:inline-block;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px}
+.t2mode .big{font-size:26px;font-weight:900;margin-top:4px}.t2mode .big em{font-style:normal;font-size:13px;color:#8a93b8;margin-left:4px}
+.t2mode .ln{font-size:12px;font-weight:700;color:#5b6488}.t2mode .rec{font-size:12px;font-weight:800;color:#3a4066;margin-top:4px}
+.t2mode .dots{display:flex;gap:4px;margin-top:6px}.t2mode .dots i{width:14px;height:14px;border-radius:50%;background:#e3e8f4}
+.t2mode .chk{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#ff6fae;display:none;align-items:center;justify-content:center}.t2mode.on .chk{display:flex}
+.t2rls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.t2rl{background:#fff;border-radius:16px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:800;color:#3a4066;display:flex;flex-direction:column;align-items:center;gap:4px}
+.t2brd{background:#fff;border-radius:18px;padding:8px 12px}.t2brd h4{margin:0 0 4px;font-size:13px;color:#5b6488}
+.t2rk{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:800;font-size:14px}.t2rk i{width:24px;height:24px;border-radius:50%;color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}.t2rk small{margin-left:auto;color:#5b6488;font-variant-numeric:tabular-nums}
+.t2row{display:flex;gap:8px}.t2row button{flex:1;border:0;border-radius:16px;background:#fff;padding:10px;font-weight:900;font-size:14px;color:#3a4066;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 #dfe5f2}
+.t2cta{border:0;border-radius:20px;background:linear-gradient(#ffd75a,#ffb800);color:#4a2a00;font-size:20px;font-weight:900;padding:15px;box-shadow:0 5px 0 #c98a00;margin:4px 14px 0;width:calc(100% - 28px)}
+.t2cta:active,.t2row button:active,.t2mode:active{transform:translateY(3px)}
+.t2res .top{padding:18px 14px 6px;text-align:center;background:linear-gradient(#7cc7f7,#dff4ff);border-radius:26px 26px 0 0}
+.t2res .rt{font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(30,80,140,.35)}
+.t2stars{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:8px}.t2st{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:12.5px;color:#16213d;width:96px}.t2st small{font-size:11px;color:#5b6488;font-weight:700}.t2st.no{opacity:.75}
+.t2tim{text-align:center;margin:6px 0 2px}.t2tim b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}.t2tim span{display:block;font-size:13px;font-weight:800;color:#2f9b57}
+.t2zl{background:#fff;border-radius:18px;padding:8px 12px}.t2zl h4{margin:0 0 4px;font-size:13px;color:#5b6488}.t2zr{display:grid;grid-template-columns:92px 1fr 52px 64px;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:3px 0}.t2zr .tr{height:10px;border-radius:6px;background:#eef1f8;overflow:hidden}.t2zr .tr i{display:block;height:100%;border-radius:6px}.t2zr .t{font-variant-numeric:tabular-nums;text-align:right}.t2zr .f{color:#5b6488;font-weight:700}
+.t2rw{display:flex;flex-wrap:wrap;gap:6px}.t2rw span{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:6px 11px;font-weight:900;font-size:13px}.t2rw span.lk{opacity:.6}
+.t2btns{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:4px 14px 0}.t2btns button{border:0;border-radius:18px;padding:14px;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px}.t2btns .w{background:#fff;color:#3a3560;box-shadow:0 4px 0 #dfe5f2}.t2btns .y{background:linear-gradient(#ffd75a,#ffb800);color:#4a2a00;box-shadow:0 4px 0 #c98a00}
+.t2cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}.t2rc{background:#fff;border-radius:20px;padding:14px 8px;text-align:center;font-weight:900;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:8px}.t2rc small{font-size:12px;color:#5b6488;font-weight:700}
+.t2dex{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}.t2dx{background:#fff;border-radius:18px;padding:10px;display:flex;gap:10px;align-items:center}.t2dx .e{font-size:32px;width:46px;height:46px;border-radius:14px;background:#fff0f6;display:flex;align-items:center;justify-content:center;flex:none}.t2dx b{display:block;font-size:14px}.t2dx small{font-size:11.5px;color:#5b6488;font-weight:700}.t2dx.no .e{background:#eef1f8;filter:grayscale(1);opacity:.5}.t2dx.no b{color:#8a93b8}
+.t2h2{font-size:20px;font-weight:900;padding:16px 16px 0;display:flex;align-items:center;gap:8px}
+@media (min-width:700px) and (min-height:700px){ .t2pill{padding:7px 18px 7px 8px}.t2pill .zc{width:46px;height:46px}.t2pill small{font-size:13px}.t2pill b{font-size:24px}.t2pill .tm{font-size:18px}
+  .t2card .ib{width:60px;height:60px;font-size:36px}.t2card .nm{font-size:22px}.t2card .tp{font-size:15px}.t2map{width:20px;right:20px}.t2map .mk.me{width:38px;height:38px}
+  .t2sheet{width:min(680px,100vw)}.t2ban{height:260px}.t2ban svg.tw{height:250px}.t2ban .ttl{font-size:40px}.t2mode .big{font-size:32px}.t2cta{font-size:24px;padding:18px}.t2wind b{font-size:19px}.t2rl{font-size:14px} }
+@media (prefers-reduced-motion:reduce){ .t2card{transition:none} }`;
+let uiOn=false;
+function ui(){ if(uiOn) return; uiOn=true; const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
+  const H=document.createElement("div"); H.id="t2H"; H.innerHTML=`<div class="t2pill"><div class="zc" id="t2Zc">${IC.cloud("#fff",24)}</div><div><small id="t2Zn"></small><b id="t2Fl"></b></div><div class="tm">${IC.clock("#30365a",17)}<span id="t2Tm">0:00</span></div></div>
+    <div class="t2bub" id="t2Bub"></div><div class="t2map" id="t2Map"></div><div class="t2card" id="t2Card"></div>
+    <svg class="t2ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6"/><circle id="t2RingC" cx="50" cy="50" r="46" fill="none" stroke="#3fd07a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 300" transform="rotate(-90 50 50)"/></svg>
+    <div class="t2hint">꾹 = 높이</div><div class="t2slow" id="t2Slow"></div>`;
+  (el("twUI")||document.body).appendChild(H); }
+let cardT=0;
+function card(kind, nm, tp, ic, beats){ const c=el("t2Card"); if(!c) return; const I={fall:IC.bub(34), save:IC.cloud("#fff",34), sur:"😮", bell:"🔔", tag:ic||"🗼"}[kind]||ic||"";
+  c.className="t2card on "+kind; c.innerHTML='<div class="ib">'+I+'</div><div><div class="nm">'+nm+'</div><div class="tp">'+(tp||"")+'</div>'+(beats!=null && beats>=0 ? '<div class="beats" id="t2Beats"><span'+(beats===0?' class="on"':'')+'>배우기</span><span'+(beats===1?' class="on"':'')+'>해 보기</span><span'+(beats===2?' class="on"':'')+'>꼬기</span></div>' : '')+'</div>';
+  clearTimeout(cardT); cardT=setTimeout(()=>c.classList.remove("on"), kind==="tag" ? 2200 : 2600); }
+T2.card = card;
+function tag(k, ph, L){ const N=k==="gate" && L ? ["🔔","문지기 칸 · "+ZN[L.z].gnm, "구역 끝 · 종을 쳐요"] : NM[k]; if(!N) return; TW.t2.phNow=ph; card("tag", N[1], N[2], N[0], ph); }
+function beatsSet(ph){ const b=el("t2Beats"); if(!b) return; [...b.children].forEach((s,i)=>s.classList.toggle("on", i===ph)); }
+T2.hud = function(){ const T=TW.t2; if(!T || !el("t2Fl")) return; const z=Math.min(T.zNow!=null?T.zNow:zoneOf(TW.cp), Math.ceil(T.n/10)-1), Z=ZN[z], fl=Math.min(T.n, twFloorAt()+1), sh=TW.cp>0 && TW.cp%10===0 && TW.cp<T.n && Math.abs(TW.p.y-T.flY[TW.cp])<1.2;
+  el("t2Zn").textContent=sh ? "구름 쉼터" : (z+1)+"구역 "+Z.nm; el("t2Fl").innerHTML=(TW.fin?T.n:fl)+"층 <em>/ "+T.n+"</em>"; el("t2Zc").style.background=sh?"#7cc0ef":Z.c;
+  const t=elapsed(), m=Math.floor(t/60), s=Math.floor(t%60); el("t2Tm").textContent=m+":"+(s<10?"0":"")+s;
+  const bb=el("t2Bub"); if(T.mode==="t2p"){ bb.classList.add("no"); } else { bb.classList.remove("no"); const has=T.bub[z]; bb.innerHTML=IC.bub(24, !has)+'<b>'+(has?1:0)+'</b>'; }
+  /* 탑 지도 */ const mp=el("t2Map"); if(mp){ const n=T.n, Y=f=>Math.max(0,Math.min(100,(f-0.5)/n*100)).toFixed(1)+"%"; let h=""; for(let k=10;k<n;k+=10) h+='<i style="bottom:'+(k/n*100)+'%"></i>';
+    const r=rec(), best=recWk(r, T.wk, T.mode); if(best.gh && !TW.fin){ const gi=Math.min(best.gh.length-1, Math.floor(t/2)); if(gi>=0) h+='<div class="mk gh" style="bottom:'+Y(best.gh.charCodeAt(gi)-48+1)+'">👻</div>'; }
+    let nf=0; try{ Object.keys(TWN.tree).forEach(k=>{ if(k===myCode || nf>=8) return; const d=TWN.tree[k]; if(!d || !d.p || !d.i) return; const py=+d.p[1]||0; let f=0; (TW.ys||[]).forEach((yy,i)=>{ if(py>=yy-0.35) f=i; }); nf++; const nm=String(d.i.n||"?"); h+='<div class="mk fr" style="bottom:'+Y(f+1)+';background:'+["#ff7a59","#7b61ff","#2fbf71","#ff9f1c","#3fa8f5","#e056fd","#00b894","#fd79a8"][nf%8]+'">'+esc(nm.slice(0,1))+'</div>'; }); }catch(e){}
+    h+='<div class="mk me" style="bottom:'+Y(fl)+'">나</div>'; mp.innerHTML=h; } };
+function slowOffer(){ const s=el("t2Slow"); if(!s || TW.fin || !TW.on) return; s.innerHTML='🍃 천천히 바람을 불러 볼까요? <button class="y">불러요</button><button class="n">괜찮아요</button>'; s.classList.add("on");
+  s.querySelector(".y").onclick=()=>{ s.classList.remove("on"); TW.t2.slow=true; TW.S.forEach(x=>{ if(x.rot) x.rot.w*=0.6; if(x.kind==="spin"||x.kind==="sweep") x.sp*=0.6; if(x.kind==="laser"||x.kind==="pend") x.sp*=0.6; }); toast("🍃 <b>천천히 바람</b> — 함정이 느려졌어요<br><small>이번 판은 세 번째 별을 못 받아요</small>", 2400); };
+  s.querySelector(".n").onclick=()=>s.classList.remove("on"); setTimeout(()=>s.classList.remove("on"), 9000); }
+/* 🏆 꼭대기 — 별 3개 · 구역별 기록 · 받은 것 */
+T2.win = function(){ if(TW.fin) return; const T=TW.t2; const t=elapsed(); TW.fin=true; TW.tEnd=t; const zl=Math.ceil(T.n/10)-1; T.zt[zl]=+(t-T.zStart[zl]).toFixed(1);
+  if(TW.bot){ T.botWin=t; return; }
+  const MD=MODES[T.mode], st=[true, t<=MD.star, T.falls<=5 && !T.slow], ns=st.filter(Boolean).length, r=rec(), W=recWk(r, T.wk, T.mode), prev=W.best, first=!prev, better=!first && t<prev;
+  W.n=(W.n|0)+1; W.st=Math.max(W.st|0, ns); W.fl=T.n; if(first || better){ W.best=+t.toFixed(1); W.zt=T.zt.slice(); W.zf=T.zf.slice(); W.gh=T.gh; }
+  if(ns===3) r.foot=1; recSave(r);
+  const d=dayKey(), R0=TW.rec[d]||(TW.rec[d]={}), m=R0[T.mode]||(R0[T.mode]={}), dfirst=!m.best; m.best=dfirst?t:Math.min(m.best,t); m.n=(m.n|0)+1; m.fl=T.n;
+  let coin=0; if(!R0.pay){ R0.pay=1; coin=T.mode==="t2c"?75:30; try{ TECO.addCoin(coin); }catch(e){} try{ saveBag(); }catch(e){} } store("hyeng_proto_tower", TW.rec);
+  try{ SND.big(); }catch(e){} try{ act("yay"); emote(hero,"🏆"); say("I did it!"); twConfetti(); }catch(e){} try{ twEmote("🎉"); }catch(e){}
+  if(dfirst || better){ try{ twSocT=0; publish().catch(()=>{}); }catch(e){} }
+  setTimeout(()=>result({t, st, prev, first, better, coin, ns}), 1100); T2.hud(); };
+function zoneTime(s){ s=Math.max(0,+s||0); return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"); }
+function result(o){ const T=TW.t2, MD=MODES[T.mode], r=rec(), nz=Math.ceil(T.n/10); let ov=el("t2Res"); if(!ov){ ov=document.createElement("div"); ov.id="t2Res"; ov.className="t2ov"; document.body.appendChild(ov); }
+  const sd=(on,b,sm)=>'<div class="t2st'+(on?'':' no')+'">'+IC.star(on?84:64,on)+'<b>'+b+'</b><small>'+sm+'</small></div>';
+  const tgt=Math.round(MD.star/60), mx=Math.max(1,...T.zt.slice(0,nz).map(x=>+x||0));
+  const zl=ZN.slice(0,nz).map((Z,i)=>'<div class="t2zr"><span>'+Z.ic+' '+Z.nm+'</span><div class="tr"><i style="width:'+Math.round((+T.zt[i]||0)/mx*100)+'%;background:'+Z.c+'"></i></div><span class="t">'+zoneTime(T.zt[i])+'</span><span class="f">떨어짐 '+(T.zf[i]|0)+'</span></div>').join("");
+  const ti=Object.keys(T.rung).map(z=>ZN[z].title), cs=Object.keys(T.caught);
+  ov.innerHTML='<div class="t2sheet t2res"><div class="top"><div class="rt">꼭대기 도착!</div><div class="t2stars">'+sd(o.st[0],"꼭대기",T.n+"층 도착")+sd(o.st[1],tgt+"분 안",twTime(o.t))+sd(o.st[2],"떨어짐 5번 이하",T.slow?"천천히 바람을 썼어요":(T.falls+"번 떨어짐"))+'</div>'
+    +'<div class="t2tim"><b>'+twTime(o.t)+'</b><span>'+(o.first?"이번 주 첫 기록!":o.better?"내 최고보다 "+(o.prev-o.t).toFixed(1)+"초 빨라요 · 새 기록!":"이번 주 내 최고 "+twTime(o.prev))+'</span></div></div>'
+    +'<div class="t2bd"><div class="t2zl"><h4>구역별 기록</h4>'+zl+'</div><div><h4 style="margin:0 0 6px;font-size:13px;color:#5b6488">받은 것</h4><div class="t2rw">'+(o.coin?'<span>'+IC.coin(18)+'+'+o.coin+'</span>':'<span class="lk">'+IC.coin(18)+'꼭대기 코인은 하루 한 번</span>')
+    +ti.map(x=>'<span>'+IC.badge(18)+'칭호 '+x+'</span>').join("")+(o.ns===3?'<span>'+IC.foot(18)+'구름 발자국!</span>':'<span class="lk">'+IC.foot(18)+'별 3개면 구름 발자국</span>')+(cs.length?'<span>📖 함정 도감 '+cs.length+'개</span>':'')+'</div></div></div>'
+    +'<div class="t2btns"><button class="w" id="t2Home">'+IC.home(20)+'마을로</button><button class="y" id="t2Again">'+IC.retry(20)+'다시 오르기</button></div></div>';
+  ov.classList.add("on"); el("t2Home").onclick=()=>{ ov.classList.remove("on"); twLeave(); }; el("t2Again").onclick=()=>{ ov.classList.remove("on"); twEnterGo(T.mode); }; }
+/* 처음 한 번 — 그림 규칙 세 장 */
+function rules(first){ let ov=el("t2Rule"); if(!ov){ ov=document.createElement("div"); ov.id="t2Rule"; ov.className="t2ov"; document.body.appendChild(ov); }
+  ov.innerHTML='<div class="t2sheet"><div class="t2h2">☁️ 새 하늘 타워 약속 세 가지</div><div class="t2cards"><div class="t2rc">'+IC.safe(64)+'흰·민트<small>밟아요</small></div><div class="t2rc">'+IC.danger(64)+'빨강<small>닿으면 떨어져요</small></div><div class="t2rc">'+IC.bub(64)+'파란 방울<small>한 번 받아 줘요</small></div></div>'
+    +'<div class="t2cards" style="padding-top:0"><div class="t2rc">🟡<small>노랑 = 점프대 · 별</small></div><div class="t2rc">🧊<small>하늘색 = 미끄러움</small></div><div class="t2rc">⬆️<small>톡 = 낮게 · 꾹 = 높이</small></div></div><button class="t2cta" id="t2RuleOk">알겠어요!</button></div>';
+  ov.classList.add("on"); el("t2RuleOk").onclick=()=>{ ov.classList.remove("on"); if(first){ const r=rec(); r.rules=1; recSave(r); } if(TW.t2 && TW.on) tag(TW.t2.lanes[0].k, 0, TW.t2.lanes[0]); }; }
+T2.rules = rules;
+/* 📖 함정 도감 */
+function dex(){ let ov=el("t2Dex"); if(!ov){ ov=document.createElement("div"); ov.id="t2Dex"; ov.className="t2ov"; document.body.appendChild(ov); } const r=rec(), ks=Object.keys(SUR), got=ks.filter(k=>r.dex[k]).length;
+  ov.innerHTML='<div class="t2sheet"><div class="t2h2">'+IC.book(26)+'함정 도감 <small style="font-size:14px;color:#5b6488">'+got+' / '+ks.length+'</small></div><div class="t2dex">'+ks.map(k=>{ const o=r.dex[k]; return '<div class="t2dx'+(o?'':' no')+'"><div class="e">'+(o?SUR[k][0]:'❓')+'</div><div><b>'+(o?SUR[k][1]:'아직 몰라요')+'</b><small>'+(o?SUR[k][2]+' · '+o+'번 속음':'속으면 여기에 모여요')+'</small></div></div>'; }).join("")+'</div><button class="t2cta" id="t2DexX">닫기</button></div>';
+  ov.classList.add("on"); el("t2DexX").onclick=()=>ov.classList.remove("on"); }
+T2.dex = dex;
+/* 탑 그림 (고르기 위) — 위로 갈수록 넓어지는 탑 */
+function towerSvg(){ let s=''; const W=360, cx=W/2; for(let f=0; f<40; f+=2){ const w=40+f*3.2, y=200-f*4.6, c=ZN[Math.floor(f/10)].c; s+='<rect x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="6" rx="3" fill="'+c+'" opacity="'+(0.55+0.45*(f%4===0))+'"/>'; if(f%10===8 && f<38) s+='<ellipse cx="'+cx+'" cy="'+(y-3)+'" rx="'+(w/2+16)+'" ry="7" fill="#fff" opacity=".95"/>'; }
+  return '<svg class="tw" viewBox="0 0 360 214"><rect x="'+(cx-9)+'" y="10" width="18" height="200" rx="4" fill="#ffffff" opacity=".85"/>'+s+'<g transform="translate('+(cx-12)+',0)"><path d="M3 5h18v5q0 9-9 11q-9-2-9-11z" fill="#ffd23f" stroke="#c99a10" stroke-width="1.5"/></g></svg>'; }
+/* 고르기 화면 */
+T2.ask = function(pick){ let ov=el("t2Sel"); if(!ov){ ov=document.createElement("div"); ov.id="t2Sel"; ov.className="t2ov"; document.body.appendChild(ov); } ui();
+  const r=rec(), wk=wkKey(), dk=dayKey(), wd=windOf(dk), Wc=recWk(r, wk, "t2c"), Wp=recWk(r, wk, "t2p"), sel=pick||T2.pick||"t2c"; T2.pick=sel;
+  const d=new Date(wk+"T00:00:00Z"), wl=(d.getUTCMonth()+1)+"월 "+d.getUTCDate()+"일 주";
+  const md=(k, W, tg, col, big, ln, nz)=>'<button class="t2mode'+(sel===k?' on':'')+'" data-m="'+k+'"><div class="chk">'+IC.check(14)+'</div><span class="tag" style="background:'+col+'">'+tg+'</span><div class="big">'+big+'<em>'+nz+'구역</em></div><div class="ln">'+ln+'</div><div class="dots">'+ZN.slice(0,nz).map((Z,i)=>'<i style="'+(r.ti[i]?'background:'+Z.c:'')+'"></i>').join("")+'</div><div class="rec">'+(W.best?'내 기록 '+twTime(W.best)+' · '+'★'.repeat(W.st|0):'아직 기록 없음')+'</div></button>';
+  let L=[]; try{ const seen={}; const add=(c,n,tw)=>{ if(!tw || tw.d!==dk || seen[c] || !(tw.c||tw.cf)) return; seen[c]=1; L.push({n, c:tw.c, cf:tw.cf}); }; add(myCode, kidInfo().n, twPub()); Object.entries(SOC.cls||{}).forEach(([c,h])=>{ if(h) add(c, h.n, h.tw); }); Object.entries(SOC.who||{}).forEach(([c,h])=>{ if(h) add(c, h.n, h.tw); }); }catch(e){}
+  L.sort((a,b)=>(a.c||1e9)-(b.c||1e9) || (b.cf|0)-(a.cf|0)); const rk=L.slice(0,3).map((x,i)=>'<div class="t2rk"><i style="background:'+["#ffb020","#9aa6c0","#d08a50"][i]+'">'+(i+1)+'</i>'+esc(x.n)+'<small>'+(x.c?twTime(x.c):(x.cf|0)+'층')+'</small></div>').join("") || '<div class="t2rk" style="color:#8a93b8">오늘 아직 아무도 없어요 — 첫 번째가 되어 봐요!</div>';
+  const best=Math.max(Wc.fl|0, Wp.fl|0), got=Object.keys(SUR).filter(k=>r.dex[k]).length;
+  ov.innerHTML='<div class="t2sheet"><div class="t2ban">'+towerSvg()+'<div class="ttl">하늘 타워</div><div class="sub">'+wl+' · 이번 주 탑</div>'+(Wc.best?'<div class="best">내 최고 '+twTime(Wc.best)+'</div>':best?'<div class="best">내 최고 '+best+'층</div>':'')+'<button class="t2x" id="t2SelX" aria-label="닫기">'+IC.x(18)+'</button></div>'
+    +'<div class="t2bd"><div class="t2wind"><div class="ic">'+wd.ic+'</div><div><b>오늘의 바람: '+wd.nm+'</b><span>'+wd.tip+'</span></div></div>'
+    +'<div class="t2modes">'+md("t2p", Wp, "연습 탑", "#4fbf62", "20층", "칸마다 저장", 2)+md("t2c", Wc, "도전 탑", "#ff6fae", "40층", "구역마다 저장 · 방울 4개", 4)+'</div>'
+    +'<div class="t2rls"><div class="t2rl">'+IC.safe(36)+'밟아요</div><div class="t2rl">'+IC.danger(36)+'닿으면 떨어져요</div><div class="t2rl">'+IC.bub(36)+'한 번 받아 줘요</div></div>'
+    +'<div class="t2brd"><h4>오늘 우리 반</h4>'+rk+'</div><div class="t2row"><button id="t2DexB">'+IC.book(20)+'함정 도감 '+got+'/7</button><button id="t2RuleB">'+IC.q(20)+'약속</button></div></div>'
+    +'<button class="t2cta" id="t2Go">'+(sel==="t2c"?"도전 탑 오르기":"연습 탑 오르기")+'</button></div>';
+  ov.classList.add("on"); el("t2SelX").onclick=()=>ov.classList.remove("on");
+  ov.querySelectorAll(".t2mode").forEach(b=>b.onclick=()=>T2.ask(b.getAttribute("data-m")));
+  el("t2DexB").onclick=dex; el("t2RuleB").onclick=()=>rules(false);
+  el("t2Go").onclick=()=>{ ov.classList.remove("on"); twEnterGo(T2.pick); }; try{ twBoardLoad(); }catch(e){} };
+
+T2._p = {FR, BX, walk, net, COL, mc, ZN, NM, laneSign, signTxt, flag, spawnAt, rec};
+})();
