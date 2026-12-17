@@ -354,7 +354,9 @@ const ISLE=(()=>{
   function myFieldDraw(){ if(!FLD || typeof plots==="undefined") return; if(FLDME){ FLD.remove(FLDME); FLDME.traverse(m=>{ if(m.isMesh) m.geometry.dispose(); }); FLDME=null; }
     const fd=myFd(); if(fd==null) return; const F=MAP.fields.slots[fd]; if(!F) return; const root=new THREE.Group(), n=Math.min(MAP.fields.cols*MAP.fields.rows, Math.max(plotN, Math.min(LAND_MAX, plotN+2)));
     for(let i=0;i<n;i++){ const [x,z]=fCell(F,i), P=new THREE.Group(); P.position.set(x+OX,0,z+OZ); P.rotation.y=F.face+Math.PI; root.add(P); try{ drawPlotIn(i, P); }catch(e){ console.warn("field", e); } }
-    FLDME=new THREE.Group(); mergeByMat(root).forEach(m=>FLDME.add(m)); FLDME.userData.noFade=1; FLD.add(FLDME); fieldKey=fieldCode()+"|"+plotN; try{ dirty=true; }catch(e){} }
+    FLDME=new THREE.Group(); mergeByMat(root).forEach(m=>FLDME.add(m)); FLDME.userData.noFade=1; FLD.add(FLDME); fieldKey=fieldCode()+"|"+plotN+bugSig(); try{ dirty=true; }catch(e){} }
+  /* (v755 P6-0d) 🐛 애벌레가 앉고 잡히면 내 밭만 다시 그림(서버에 보내는 밭 모양 fc 는 그대로) */
+  function bugSig(){ try{ return "|"+plots.slice(0,plotN).map((pl,i)=>plotBug(pl,i)?1:0).join(""); }catch(e){ return ""; } }
   function fieldsBuild(){ if(!MAP.fields) return; if(FLD){ G.remove(FLD); FLD.traverse(m=>{ if(m.isMesh && m.geometry) m.geometry.dispose(); }); FLDME=null; }
     FLD=new THREE.Group(); FLD.userData.noFade=1; FLD.userData.noSnow=1; G.add(FLD);   /* (v747b) 밭 작물은 눈 안 덮음 */ const own=fieldOwners(), mine=myFd(), C=MAP.fields, L=[], E=new THREE.Euler(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sv=new THREE.Vector3(1,1,1);
     const put=(geo,col,x,y,z,ry,sx,sy,sz)=>{ E.set(0,ry||0,0); Q.setFromEuler(E); V.set(x+OX,y,z+OZ); Sv.set(sx||1,sy||1,sz||1); L.push({g:geo, col, m:new THREE.Matrix4().compose(V.clone(),Q.clone(),Sv.clone())}); };
@@ -374,7 +376,7 @@ const ISLE=(()=>{
   function fieldAt(x,z){ if(!MAP.fields) return null; const C=MAP.fields; for(const F of C.slots){ const dx=x-OX-F.x, dz=z-OZ-F.z, c=Math.cos(F.face), si=Math.sin(F.face), u=dx*c-dz*si, v=dx*si+dz*c;
       if(Math.abs(u)<=C.cols*C.cell/2+.25 && Math.abs(v)<=C.rows*C.cell/2+.25){ const col=Math.max(0,Math.min(C.cols-1,Math.round(u/C.cell+(C.cols-1)/2))), row=Math.max(0,Math.min(C.rows-1,Math.round((C.rows-1)/2-v/C.cell))); return {F, i:row*C.cols+col}; } } return null; }
   let fdT=null; function fieldDirty(){ if(!FLD || place!==PLC) return; clearTimeout(fdT); fdT=setTimeout(()=>{ myFieldDraw(); syncMine(); }, 120); }
-  function fieldTick(){ if(!FLD || myFd()==null) return; const k=fieldCode()+"|"+plotN; if(k!==fieldKey) myFieldDraw(); }
+  function fieldTick(){ if(!FLD || myFd()==null) return; const k=fieldCode()+"|"+plotN+bugSig(); if(k!==fieldKey) myFieldDraw(); }
   async function claimField(F){ const L=myHouse; if(!L){ toast("🏠 먼저 마을에 <b>내 집</b>이 있어야 밭을 받아요 — 📋 게시판에서 땅 고르기", 2600); return; }
     if(myFd()!=null){ toast("🌱 이미 내 밭이 있어요 — 빈 밭은 새 친구 자리예요", 2000); return; }
     ask("🌱 <b>여기를 내 밭으로 할까요?</b><br><small>마당 밭에 심어 둔 작물·칸 수 그대로 이사해요<br>(한 번 고르면 바꾸기 어려워요)</small>", async ()=>{

@@ -86,6 +86,7 @@ async def main():
                 ok(pk["b"] in r[0] and pk["ko"] in r[0], f"틀리면 내가 고른 단어의 뜻 한 줄 「{r[0]}」")
                 ok(r[1] == "cmp" and r[2] and r[3], f"같은 짝을 두 번 바꿔 고름 → 🔀 카드 · 한 번 더 · 둘 중 고르기 {r}")
                 await pg.screenshot(path=OUT + "why_ph.png"); f0 = r[4:]
+                await pg.wait_for_timeout(350)   # (v754 P2 연타) 고른 뒤 0.3초 안의 진짜 손가락 톡은 일부러 무시함
                 await pg.click("#stCheck"); await pg.wait_for_timeout(250)
                 r = await pg.evaluate("()=>[document.querySelector('#stQ .stKind').textContent, document.querySelectorAll('#stQ .stCards.cmp .stMini').length, document.getElementById('scStudy').scrollHeight-document.getElementById('scStudy').clientHeight]")
                 ok("헷갈리는 짝" in r[0] and r[1] == 2 and r[2] <= 1, f"🔀 카드 두 단어 나란히 {r}"); await pg.screenshot(path=OUT + "cmp_ph.png")
