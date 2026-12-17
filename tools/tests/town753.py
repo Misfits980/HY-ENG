@@ -5,6 +5,7 @@
    ③ 게스트(계정 없음) = ✏️ 갈래 없음(문장 만들기만)
    ④ 🐣 유치부 계정 = 말하기 판 글 칸 없음 · 스티커 → 큰 방(/kchat/a) · 학원 채팅 글이 마을 띠에 보임
    ⑤ 띠 글씨: 패드 820 ≥ 16px · 휴대폰 ≥ 14px · ⑥ 💬 말하기 빨간 수(HYCHAT.onBadge)
+   ⑦ (P7 7-1c) 규칙 걸림 훑기: Firebase 전부 가짜 서버 + 진짜 규칙 → 알려진 것 말고 401 0개 (끝에 401 목록 출력)
    스크린샷: tools/tests/out/town753/"""
 import asyncio, sys, os, subprocess, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -164,6 +165,12 @@ async def main():
             ok(any(v.get("u") == SP["uid"] and v.get("m") in ("😀", "😆", "😍", "😢", "😮", "👍", "💖", "🎉") for v in A_.values()), "④ 유치부 스티커 → 큰 방 /kchat/a")
             r = await S.evaluate("()=>HYCHAT.sendK('나는 자유 글')"); ok(r is False, "④ 유치부 자유 글은 안 됨(sendK)")
             await sctx.close()
+            # ── ⑦ (P7 7-1c) 규칙 걸림(401) 훑기 — 이 시험은 Firebase 를 모두 가짜 서버(진짜 규칙 판정기)로 보냄 · 알려진 것 말고 0 ──
+            st, body = http("GET", "/deny"); dn = json.loads(body).get("deny") or []
+            KNOWN = []   # 알려진 거부(일부러 막히는 것)가 생기면 (메서드, 경로 앞부분) 으로 여기에
+            un = [d for d in dn if not any(d["m"] == m and d["p"].startswith(p) for m, p in KNOWN)]
+            print("401 목록:", json.dumps([(d["m"], d["p"], d.get("who")) for d in dn][:30], ensure_ascii=False))
+            ok(not un, "⑦ 규칙 걸림(401) = 0 (게임·My Town·편지·채팅·유치부 길 · 진짜 규칙) %s" % [(d["m"], d["p"]) for d in un][:6])
             ok(not errs, "페이지 오류 없음 %s" % errs[:3])
     finally:
         node.terminate()

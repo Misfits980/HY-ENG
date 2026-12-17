@@ -1,7 +1,7 @@
 """(v753) 0-4 ④ 🕹 오락실 게임 파일 나중에 받기 — mglazy753 (진짜 3D · 죽은 프록시 · ?isle=1&v5=1&mglazy=1)
    ① 섬까지 받은 js 에 오락실 파일 9개(mg-ui·arena·grid·card-art·card·draw·fruit·c4·sport) 없음 · 게임 집 7채·문 빛 7·이름표 7개는 있음
    ⑤ 섬이 뜨고 15초 뒤 미리 받기가 9개를 fetch 만 (실행 안 함 = window.PUI 없음 · MG.GM 비어 있음) · 15초 전에는 0개
-   ④ 🍉 mg-fruit.js 를 503 → 「준비 중」 → 「📶 게임을 못 받았어요 · 🔄 다시 · ◀ 섬으로」(한국어만) → 503 을 풀고 「🔄 다시」 → 메뉴
+   ④ 🍉 mg-fruit.js 를 503 → (v754 4차) 섬 단추 줄 알약 「🎮 받는 중」 → 「🎮 다시 받기 ↻」(한국어만 · 섬 안 가림) → 503 을 풀고 알약 누르기 → 메뉴
    ② 7게임 각각: 문 앞 → 상황 단추 → 「준비 중」 카드 → 메뉴 → 한 판 시작 → 나가기 → 섬
    ③ META[k].nm·ic === GM[k].nm·ic (섬 이름표 = 게임 이름 그대로)
    ⑦ 데이터 절약(saveData) = 15초가 지나도 미리 받기 0개 · 휴대폰 390 「다시」 카드 사진
@@ -32,9 +32,10 @@ START = {   # 메뉴 → 한 판 시작 (메뉴 단추 · 시험 손잡이)
 }
 PLAYING = """()=>{ const M=document.querySelector('#mgUI .puM'), R=MG.run||{}; let ph=''; try{ ph=String(R.phase||''); }catch(e){}
   return {on:MG.on, k:MG.k, puM:M?getComputedStyle(M).display:'none', ph}; }"""
-CARD = """()=>{ const el=document.getElementById('mgLob'); if(!el || !el.classList.contains('on')) return null; const bx=el.querySelector('.bx'), bt=[...el.querySelectorAll('button')];
-  return {st:el.dataset.st||'', w:el.classList.contains('mgW'), t:(bx?bx.innerText:'').replace(/\\s+/g,' ').trim(), bw:bx?Math.round(bx.getBoundingClientRect().width):0,
-    bt:bt.map(b=>[b.innerText.trim(), Math.round(b.getBoundingClientRect().height)]), dots:el.querySelectorAll('.mgDots i').length}; }"""
+# (v754 · 4차 시안 P0b-m1) 「준비 중」 카드 → 섬 단추 줄 작은 알약 #mgPill (받는 중 · 받았어요 · 다시 받기)
+CARD = """()=>{ const el=document.getElementById('mgPill'); if(!el || !el.classList.contains('on')) return null; const r=el.getBoundingClientRect(), R=document.getElementById('ihRes'), rr=R?R.getBoundingClientRect():null;
+  return {st:el.dataset.st||'', k:el.dataset.k||'', t:el.innerText.replace(/\\s+/g,' ').trim(), aria:el.getAttribute('aria-label')||'', h:Math.round(r.height), bars:el.querySelectorAll('.bars i').length,
+    gap:rr ? Math.round(rr.left-r.right) : null, dy:rr ? Math.round((r.top+r.height/2)-(rr.top+rr.height/2)) : null}; }"""
 
 class Net:
     """오락실 파일 요청 기록 · 503 · 받는 데 0.6초 (「준비 중」 카드가 보이게)"""
@@ -147,25 +148,25 @@ async def main():
         b = await door(pg, "fruit", "과일"); ok(b["btn"], "④ 🍉 문 앞 상황 단추 %s" % b)
         await press(pg, "fruit", b)
         c = await wait_card(pg, "load")
-        ok(bool(c) and c["w"] and "과일 합치기" in c["t"] and "게임 준비 중" in c["t"] and "처음 한 번만" in c["t"] and c["dots"] == 3, "④ 「준비 중」 카드 %s" % c)
+        ok(bool(c) and c["k"] == "fruit" and "받는 중" in c["t"] and "과일 합치기" in c["aria"] and c["bars"] == 3, "④ 「🎮 받는 중」 알약 %s" % c)
+        ok(bool(c) and c["gap"] is not None and 0 <= c["gap"] <= 12 and abs(c["dy"]) <= 2 and c["h"] >= 30, "④ 알약 = 돈 칸 바로 왼쪽 · 같은 줄(가운데 높이 차 ≤2) · 높이 ≥30 %s" % c)
         await pg.wait_for_timeout(300); await pg.screenshot(path=OUTD + "load_820.png"); net.delay = 0.6
         c = await wait_card(pg, "fail", 100)
-        ok(bool(c) and "게임을 못 받았어요" in c["t"] and "📶" in c["t"] and "인터넷이 약해요" in c["t"] and [x[0] for x in c["bt"]] == ["🔄 다시", "◀ 섬으로"], "④ 503 → 「못 받았어요 · 🔄 다시 · ◀ 섬으로」 %s" % c)
-        ok(bool(c) and not re.search(r"[A-Za-z]", c["t"]) and c["bt"][0][1] >= 48 and c["bt"][1][1] >= 44, "④ 카드는 한국어만 · 🔄 다시 48px 넘음 %s" % (c and c["bt"]))
+        ok(bool(c) and "다시 받기" in c["t"], "④ 503 → 「🎮 다시 받기 ↻」 알약 (주황) %s" % c)
+        ok(bool(c) and not re.search(r"[A-Za-z]", c["t"]) and await pg.evaluate("()=>{ const p=document.getElementById('mgPill'), r=p.getBoundingClientRect(); return document.elementFromPoint(r.left+r.width/2, r.top-6)===p; }"), "④ 한국어만 · 누르는 자리는 알약보다 위아래로 넓음 %s" % c)
         await pg.screenshot(path=OUTD + "fail_820.png")
         ok(await pg.evaluate("()=>!MG.GM.fruit && !MG.on"), "④ 실패 = 게임 안 들어감")
         net.fail.discard("mg-fruit")
-        await pg.evaluate("()=>document.querySelector('#mgLob .go').click()")
-        c = await wait_card(pg, "load", 20); ok(bool(c), "④ 🔄 다시 → 다시 「준비 중」")
-        ok(await wait_on(pg, "fruit"), "④ 503 을 풀고 🔄 다시 → 🍉 과일 합치기 메뉴 (카드 닫힘)")
+        await pg.evaluate("()=>document.getElementById('mgPill').click()")
+        c = await wait_card(pg, "load", 20); ok(bool(c), "④ 알약 누르면 다시 「받는 중」")
+        ok(await wait_on(pg, "fruit"), "④ 503 을 풀고 다시 받기 → 🍉 과일 합치기 메뉴")
         await play_exit(pg, "fruit", "🍉")
-        # ◀ 섬으로 (카드만 닫힘)
+        # 못 받아도 섬은 그대로 (가리는 카드 없음 · 알약만)
         net.fail.add("mg-c4"); b = await door(pg, "c4", "4줄")
         await press(pg, "c4", b); c = await wait_card(pg, "fail", 100)
-        ok(bool(c), "④ 🔴 503 → 「다시」 카드 (단추 %s · 카드 %s)" % (b, c))
-        await pg.evaluate("()=>{ const b=document.querySelector('#mgLob .no'); if(b) b.click(); }"); await pg.wait_for_timeout(300)
+        ok(bool(c), "④ 🔴 503 → 「다시 받기」 알약 (단추 %s · 알약 %s)" % (b, c))
         st = await pg.evaluate("()=>({card:!!document.querySelector('#mgLob.on'), on:MG.on, place:HOUSE.place()})")
-        ok(bool(c) and not st["card"] and not st["on"] and st["place"] == "isle", "④ ◀ 섬으로 = 카드만 닫힘 %s" % st)
+        ok(bool(c) and not st["card"] and not st["on"] and st["place"] == "isle", "④ 못 받아도 섬 그대로 · 가리는 카드 없음 %s" % st)
         net.fail.discard("mg-c4")
         # ② 나머지 6게임
         for k, sub in GAMES:
@@ -173,7 +174,7 @@ async def main():
             b = await door(pg, k, sub); print("    %s 문 앞: %s" % (k, "상황 단추" if b["btn"] else "이름표 (%s)" % b["t"]), flush=True)
             await press(pg, k, b)
             c = await wait_card(pg, "load")
-            ok(bool(c) and "게임 준비 중" in c["t"], "② %s 「준비 중」 카드" % k)
+            ok(bool(c) and "받는 중" in c["t"], "② %s 「받는 중」 알약" % k)
             ok(await wait_on(pg, k), "② %s 메뉴" % k)
             want = [f for f in (["mg-card-art", "mg-card"] if k == "card" else ["mg-" + ("sport" if k == "bowl" else k)])]
             sc = net.names("script")
@@ -186,7 +187,7 @@ async def main():
         ok(sorted(sc) == sorted(MGF), "③ 다 들어간 뒤 오락실 파일 <script> = 9개 하나씩 %s" % sc)
         # 다시 들어가면 바로 (카드 없음)
         b = await door(pg, "arena", "아레나"); await press(pg, "arena", b); await pg.wait_for_timeout(80)
-        c = await pg.evaluate(CARD); ok(c is None, "② 한 번 받은 게임은 「준비 중」 없이 바로 (%s)" % c)
+        c = await pg.evaluate(CARD); ok(c is None or c["st"] != "load", "② 한 번 받은 게임은 「받는 중」 없이 바로 (%s)" % c)
         ok(await wait_on(pg, "arena"), "② 두 번째 아레나 = 바로 메뉴")
         await pg.evaluate("()=>MG.exit()"); await pg.wait_for_timeout(1600)
         await ctx.close()

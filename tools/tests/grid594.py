@@ -50,15 +50,15 @@ async def main():
         await B.screenshot(path=OUT+"grid594_list.png")
         await B.evaluate("()=>document.querySelector('#mgUI [data-j]').click()"); await B.wait_for_timeout(600)
         rid=await A.evaluate("()=>MG.run.R.id")
-        # 5명 꽉 참 → 못 들어감
-        await A.evaluate("(id)=>{ const t=srvNow(); ['F1','F2','F3','F4'].forEach(k=>NET.put('/hy/day/mgg'+dayKey().replace(/\\D/g,'')+'/'+id+'/p/'+k, {n:k, x:0,z:0,y:0,l:3,o:0,t})); }", rid); await A.wait_for_timeout(300)
+        # 꽉 참 → 못 들어감 (v754 · 최대 8명 = 가짜 6 + A + B)
+        await A.evaluate("(id)=>{ const t=srvNow(); ['F1','F2','F3','F4','F5','F6'].forEach(k=>NET.put('/hy/day/mgg'+dayKey().replace(/\\D/g,'')+'/'+id+'/p/'+k, {n:k, x:0,z:0,y:0,l:3,o:0,t})); }", rid); await A.wait_for_timeout(300)
         await C.evaluate("(id)=>MG.run.joinRoom(id)", rid); await C.wait_for_timeout(600)
         r=await C.evaluate("()=>MG.run.st.phase")
-        ok(r=="room", f"② 6명이면 못 들어감 (C 는 방 목록에 남음) {r}")
-        await A.evaluate("(id)=>{ ['F1','F2','F3','F4'].forEach(k=>NET.del('/hy/day/mgg'+dayKey().replace(/\\D/g,'')+'/'+id+'/p/'+k)); }", rid); await A.wait_for_timeout(300)
+        ok(r=="room", f"② 8명이면 못 들어감 (C 는 방 목록에 남음 · v754 최대 8명) {r}")
+        await A.evaluate("(id)=>{ ['F1','F2','F3','F4','F5','F6'].forEach(k=>NET.del('/hy/day/mgg'+dayKey().replace(/\\D/g,'')+'/'+id+'/p/'+k)); }", rid); await A.wait_for_timeout(300)
         await C.evaluate("(id)=>MG.run.joinRoom(id)", rid); await C.wait_for_timeout(600)
         await steps(P3, 6)
-        r=[await x.evaluate("()=>[MG.run.st.phase, document.querySelectorAll('#mgUI .gRoom .pl span').length, !!document.querySelector('#mgUI [data-st]')]") for x in P3]
+        r=[await x.evaluate("()=>[MG.run.st.phase, document.querySelectorAll('#mgUI .gRoom .sd:not(.e)').length, !!document.querySelector('#mgUI [data-st]')]") for x in P3]
         ok(all(q[0]=="wait" and q[1]==3 for q in r) and r[0][2] and not r[1][2] and not r[2][2], f"② 셋 다 대기방 · 3명 보임 · 「게임 시작」은 방장만 {r}")
         await A.screenshot(path=OUT+"grid594_wait.png")
         # 시작 → 10초 세기

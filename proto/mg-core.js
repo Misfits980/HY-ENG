@@ -138,6 +138,16 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
 #mgLob .sub2{color:#9a7e63;font-size:16px;line-height:1.45;margin-top:2px}
 #mgLob .mgRow{display:flex;flex-direction:column;align-items:center;margin-top:8px}
 #mgLob .mgRow button.go{min-width:210px;min-height:58px;font-size:22px}
+/* (v754 · 4차 시안 P0b-m1) 받는 중 = 섬 단추 줄(돈 칸 왼쪽)에 붙는 작은 알약 — 섬을 가리지 않음 · 받는 중(흰) → 받았어요(초록 ✓ · 1.5초) / 다시 받기(주황 ↻ · 누르면 다시) */
+#mgPill{position:fixed;z-index:5;display:none;align-items:center;gap:6px;height:30px;padding:0 10px 0 8px;box-sizing:border-box;border-radius:999px;border:2.5px solid #3b2433;background:#fffdf7;box-shadow:0 2px 0 #3b2433;font:800 14px var(--kr,sans-serif);color:#3b2433;white-space:nowrap;cursor:default;-webkit-tap-highlight-color:transparent}
+#mgPill.on{display:flex}#mgPill::before{content:"";position:absolute;left:-6px;right:-6px;top:-9px;bottom:-9px}
+#mgPill .gi{font-size:16px}#mgPill .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}#mgPill .bars i{width:3px;background:#9bd36b;border-radius:2px;animation:mgBar 1s infinite}
+#mgPill .bars i:nth-child(1){height:5px}#mgPill .bars i:nth-child(2){height:8px;animation-delay:.15s}#mgPill .bars i:nth-child(3){height:12px;animation-delay:.3s}
+@keyframes mgBar{0%,100%{opacity:.35}50%{opacity:1}}
+#mgPill.ok{border-color:#2f9e55;background:#eafbe9;color:#1f6b39}#mgPill.fail{border-color:#e8742a;background:#fff3e8;color:#b4521a;cursor:pointer}
+#mgPill b{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;font-style:normal}#mgPill.ok b{background:#2f9e55}#mgPill.fail b{background:#e8742a}
+@media (min-width:700px) and (min-height:700px){ #mgPill{height:36px;font-size:16px;padding:0 12px 0 10px} }
+@media (prefers-reduced-motion:reduce){ #mgPill .bars i{animation:none;opacity:1} }
 #mgLob .mgRow button.no{font-size:16px;padding:8px 18px;margin-top:14px}
 `; document.head.appendChild(st); }
 
@@ -251,17 +261,22 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   /* ── (v753) 0-4 ④ 게임 파일 받는 동안 「준비 중」 카드 · 실패면 「다시」 카드 (#mgLob 같은 틀 · 시안 P0b-m1) ── */
   let waitK="", waitT=0;
   function lobEl(){ css(); let el=$$("mgLob"); if(!el){ el=document.createElement("div"); el.id="mgLob"; document.body.appendChild(el); } return el; }
-  function waitHide(){ const el=$$("mgLob"); if(el && el.classList.contains("mgW")){ el.classList.remove("on", "mgW"); el.onclick=null; delete el.dataset.st; } }
+  /* (v754 · 4차 시안 P0b-m1) 가운데 큰 카드 대신 섬 단추 줄의 작은 알약 #mgPill — 돈 칸(#ihRes) 바로 왼쪽 · 같은 높이 · 받는 중에도 섬은 그대로 움직임 */
+  let pillT=0;
+  function pillEl(){ css(); let p=$$("mgPill"); if(!p){ p=document.createElement("div"); p.id="mgPill"; p.setAttribute("role","status"); p.setAttribute("aria-live","polite"); document.body.appendChild(p); } return p; }
+  function pillPlace(p){ const r=$$("ihRes") && $$("ihRes").getBoundingClientRect(); if(r && r.width){ p.style.top=Math.round(r.top+(r.height-p.offsetHeight)/2)+"px"; p.style.right=Math.round(innerWidth-r.left+6)+"px"; } else { p.style.top="calc(68px + env(safe-area-inset-top))"; p.style.right="12px"; } }
+  function pill(k, st){ const p=pillEl(); clearTimeout(pillT); p.className="on"+(st==="load"?"":" "+st); p.dataset.st=st; p.dataset.k=k;
+    p.innerHTML='<span class="gi">🎮</span><span class="tx">'+(st==="ok"?"받았어요":st==="fail"?"다시 받기":"받는 중")+'</span>'+(st==="load"?'<span class="bars"><i></i><i></i><i></i></span>':st==="ok"?'<b>✓</b>':'<b>↻</b>');
+    p.setAttribute("aria-label", META[k] ? META[k].nm+" "+p.querySelector(".tx").textContent : p.querySelector(".tx").textContent);
+    p.onclick=st==="fail" ? e=>{ e.stopPropagation(); wait(k); } : null; pillPlace(p);
+    if(st==="ok") pillT=setTimeout(()=>{ p.className=""; delete p.dataset.st; }, 1500); }
+  function waitHide(){ const p=$$("mgPill"); if(p && p.dataset.st==="load"){ p.className=""; delete p.dataset.st; } }
   function waitEnd(){ waitK=""; clearTimeout(waitT); waitHide(); }
-  function waitCard(k, fail){ const m=META[k], el=lobEl(), top='<h3>'+m.ic+' '+m.nm+'</h3>';
-    el.innerHTML=fail ? '<div class="bx mgWait">'+top+'<div class="mgIco">📶</div><div class="mgBig" style="margin-top:6px">게임을 못 받았어요</div><div class="sub2">인터넷이 약해요 · 조금 뒤에 다시 눌러 봐요</div><div class="mgRow"><button class="go">🔄 다시</button><button class="no">◀ 섬으로</button></div></div>'
-      : '<div class="bx mgWait">'+top+'<div class="mgBig">게임 준비 중…</div><div class="mgDots"><i></i><i></i><i></i></div><div class="sub2">처음 한 번만 받아요</div></div>';
-    el.classList.add("on", "mgW"); el.dataset.st=fail?"fail":"load";
-    el.onclick=e=>{ if(e.target===el && !fail) waitEnd(); };   /* 받는 중 = 바깥(어두운 곳)을 누르면 그만 (받던 것은 끝까지 받아 둠) */
-    if(fail){ el.querySelector(".go").onclick=()=>wait(k); el.querySelector(".no").onclick=()=>waitEnd(); } }
+  function waitCard(k, fail){ pill(k, fail ? "fail" : "load"); }
+  function nearDoor(k){ try{ const D=DOOR[k], h=window.HOUSE && HOUSE.hero && HOUSE.hero(); if(!D || !h || !h.g) return true; return Math.hypot(D[0]-h.g.position.x, D[1]-h.g.position.z)<7; }catch(e){ return true; } }
   function wait(k){ waitK=k; clearTimeout(waitT); waitCard(k, false);
     waitT=setTimeout(()=>{ if(waitK===k) waitCard(k, true); }, 25000);   /* 아주 느린 와이파이 — 25초면 「다시」 카드 (그 뒤에 다 받으면 그대로 로비) */
-    need(k).then(()=>{ if(waitK===k) lobby(k); }, e=>{ console.warn(e && e.message); if(waitK===k){ clearTimeout(waitT); waitCard(k, true); } }); }
+    need(k).then(()=>{ if(waitK===k){ pill(k, "ok"); if(nearDoor(k)) lobby(k); else waitK=""; } }, e=>{   /* 받는 동안 문에서 멀리 갔으면 알약만 (다음에 문 앞에서 바로) */ console.warn(e && e.message); if(waitK===k){ clearTimeout(waitT); waitCard(k, true); } }); }
 
   /* ── 입구 안내 창 (게임 고르기 전) ── */
   function lobby(k){ const def=GM[k]; if(!def){ if(META[k] && !S.on) wait(k); return; }   /* (v753) 아직 안 받은 게임 = 받고 나서 */

@@ -1575,7 +1575,10 @@ var Admin = (function(){
       const avg='<div class="a2RwR avg"><b>반 평균</b><span class="dd">'+(g.d==null?'—':g.d.toFixed(1)+'일')+'</span><span class="st"></span><span class="ac">'+(g.a==null?'—':g.a+'%')+'</span></div>';
       tbl=head+rows+avg; foot='<span class="wkPast">'+(oA>=2 ? oA+'주 전' : '지난주')+'</span> 다 끝난 주 · '+(pd ? '들어온 날 = 그 주에 공부한 날 수' : '✓ 들어옴 · ✕ 빠짐 · Stage = 그 주 끝')+(oA<mx ? ' · ‹ 를 또 누르면 그 전 주 ('+(mx+1)+'주까지)' : '');
     }
-    h+='<section class="adCard full a2RcW'+(oA?' last':'')+'"><div class="a2RcH"><div class="wkT"><h3>📅 출석 · 공부</h3><small>'+(oA ? wkRange(oA) : wkRange(0))+'</small></div>'+wkSw("a", oA, mx)+'</div>'
+    /* (v754 · 2-7 데일리30 ②) 기준 시각 — 시트 「주간 리포트」를 언제 읽었는지 · 못 읽었으면 그대로 보여 주는 것 · 시트 줄을 못 찾은 아이(? 칸) */
+    const rAt=+(rep && rep.at)||0, hmL=t2=>{ const d=new Date(t2); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }, miss=M.filter(m=>!m.wk).length;
+    const base='<p class="a2RcBase'+(repErr||miss?' warn':'')+'">📄 시트 「주간 리포트」 · <b>'+(rAt ? hmL(rAt) : '—')+' 기준</b>'+(repErr==="net" ? ' · ⚠️ 방금 못 읽어서 이 시각 것을 보여 줘요' : repErr==="old" ? ' · ⚠️ 시트 서버가 예전 판이에요' : '')+(miss ? ' · <span title="시트 주간 체크에서 이 아이 줄을 못 찾았어요 (이름·반이 다르거나 새 아이)">? '+miss+'명 = 시트에서 줄을 못 찾음</span>' : '')+(repBusy ? ' · 읽는 중…' : '')+'</p>';
+    h+='<section class="adCard full a2RcW'+(oA?' last':'')+'"><div class="a2RcH"><div class="wkT"><h3>📅 출석 · 공부</h3><small>'+(oA ? wkRange(oA) : wkRange(0))+'</small></div>'+wkSw("a", oA, mx)+'</div>'+base
       +(M.length ? '<div class="a2RwT">'+tbl+'</div><p class="adSmall">'+foot+'</p>' : '<p class="adSmall">이 반에 아이가 없어요</p>')+'</section>';
     /* 📕 많이 틀린 단어 (이번 주 = 시트 「주간 리포트」 자주 틀린 단어 · 지난주 … = rk.wk 그 주 틀린 단어) — 아이 수 많은 순 8개 */
     const W={}; M.forEach(m=>{ const L=oW ? ((wkRow(m, oW)||{}).ws||[]) : (m.miss||[]); const seen={}; L.forEach(w=>{ const k=String(w).trim().toLowerCase(); if(!k || seen[k]) return; seen[k]=1; (W[k]=W[k]||{w:oW ? k : String(w).trim(), n:0}).n++; }); });
