@@ -33,7 +33,7 @@ async def main():
         ok(not any(r[1] for r in R), f"① 공이 거꾸로 안 굴러옴 {[r[1] for r in R]}")
         ok(max(r[2] for r in R) <= 6.5, f"① 느린 공도 6.5초 안에 끝 (굴림 시간 {[r[2] for r in R]})")
         ok(all(0 <= r[0] <= 10 for r in R), f"① 핀 수 0~10 {[r[0] for r in R]}")
-        r = await pg.evaluate(ROLL, [.12, 0, 12]); ok(r[0] == 10, f"① 포켓(가운데 살짝 오른쪽)은 여전히 스트라이크 {r}")
+        rs = [await pg.evaluate(ROLL, [.12, 0, 11.5]) for _ in range(3)]; ok(sum(1 for r in rs if r[0] == 10) >= 2, f"① 포켓(가운데 살짝 오른쪽)·좋은 세기는 여전히 거의 스트라이크 (3번 중 2번 넘게 · v754 첫 핀에서 조금씩 다르게 튐) {rs}")
         # ② ③ ④ 화면 물건
         r = await pg.evaluate("""()=>{ const R=MG.run; let guide=null, sign=null, mon=null, av=null;
             R.scene.traverse(o=>{ if(o.isGroup && o.children.length===14 && o.children.every(c=>c.geometry && c.geometry.type==='CircleGeometry')) guide=o;

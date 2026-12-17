@@ -266,7 +266,11 @@ function start(api){
       for(let i=0;i<NF;i++){ const x=22+i*74; g.strokeStyle="#3ea2ff"; g.lineWidth=2; g.strokeRect(x,84,68,58); g.fillStyle="#fff"; g.fillText((sc.marks[i]||[]).join(" "),x+34,104); g.fillStyle="#ffd23f"; g.fillText(sc.out[i]==null?"":sc.out[i],x+34,130); }
       g.fillStyle="#ff5ce1"; g.font="900 64px sans-serif"; g.textAlign="right"; g.fillText(sc.total, w-22, 52); }
     L.mt.needsUpdate=true; }
-  function throwLane(L, x, vx, vz){ L.bx=clampX(x); L.vx=Math.max(-1.6,Math.min(1.6,vx)); L.vz=-Math.max(5, Math.min(16, vz)); L.ph="roll"; L.t=0; L.hit=false; L.gutter=false; L.ball.position.set(L.bx, BR, .3); L.ball.visible=true; if(L.A) L.A.sw=.55; try{ SFX.noise(1.2, L===BW?.05:.016, 300, .5, 150); }catch(e){} if(SIDE.some(S=>S.on)) sheet(); }
+  /* (v754 P6-0d) 🎳 세기 띠 — 딱 좋은 세기(10~12.5)면 핀끼리 잘 넘김(carry 1) · 느리거나 너무 세면 덜 넘김 (포켓만 맞히면 95% 스트라이크이던 것) */
+  const BWB=[10, 13]; function carryOf(v){ v=Math.abs(v); return v<BWB[0] ? Math.max(.7, 1-(BWB[0]-v)*.1) : v>BWB[1] ? Math.max(.7, 1-(v-BWB[1])*.1) : 1; }
+  /* 느린 공 = 가벼운 것처럼 첫 핀에 튕겨 나감(mf) · 너무 센 공 = 핀이 서로 덜 섞임(carry) */
+  const massOf=L=>Math.abs(L.vz0||0)<BWB[0] ? (L.carry||1)*(L.carry||1) : 1, pinCarry=L=>Math.abs(L.vz0||0)>BWB[1] ? (L.carry||1) : 1;
+  function throwLane(L, x, vx, vz){ L.bx=clampX(x); L.vx=Math.max(-1.6,Math.min(1.6,vx)); L.vz=-Math.max(5, Math.min(16, vz)); L.carry=carryOf(L.vz); L.vz0=L.vz; L.band=Math.abs(L.vz)>=BWB[0] && Math.abs(L.vz)<=BWB[1]; L.ph="roll"; L.t=0; L.hit=false; L.gutter=false; L.ball.position.set(L.bx, BR, .3); L.ball.visible=true; if(L.A) L.A.sw=.55; try{ SFX.noise(1.2, L===BW?.05:.016, 300, .5, 150); }catch(e){} if(SIDE.some(S=>S.on)) sheet(); }
   function throwBall(x, vx, vz){ if(mode!=="bowl" || BW.ph!=="aim") return false; throwLane(BW, x, vx, vz); BW.th={i:BW.rolls.length, x:+BW.bx.toFixed(3), vx:+BW.vx.toFixed(3), vz:+(-BW.vz).toFixed(3)}; BW.rec=[]; arrowM.visible=false; guide.visible=false; AV.sw=.55; say(""); return true; }
   /* 봇 겨냥: 처음 공 = 포켓(가운데 살짝 옆) · 두 번째 공 = 남은 핀 가운데 · 실력만큼 흔들림 */
   function botAim(L){ const S=SKILL[L.sk]||SKILL.easy, up=L.pins.filter(p=>p.up && p.g.visible), tx=up.length>=10||!up.length ? L.pk*.16 : up.reduce((s,p)=>s+p.hx,0)/up.length;
@@ -287,9 +291,9 @@ function start(api){
         else if(L.vz>-BMIN){ L.vz=-BMIN; }   /* (v729) 핀에 부딪혀도 공은 앞으로 (전: 느린 공이 거의 멈춰 5초 · 가끔 거꾸로 굴러와 19초 기다림) */
         /* 공 → 핀 */
         if(!L.gutter && L.ball.visible) P.forEach(p=>{ if(!p.g.visible) return; const dx=p.x-b.x, dz=p.z-b.z, d=Math.hypot(dx,dz), rr=BR+PR; if(d<rr && d>0){ const nx=dx/d, nz=dz/d, ov=rr-d; p.x+=nx*ov; p.z+=nz*ov; const vn=(L.vx-p.vx)*nx+(L.vz-p.vz)*nz;
-          if(vn>0){ const j=1.5*vn/(1/6+1/1.5); p.vx+=j*nx/1.5; p.vz+=j*nz/1.5; L.vx-=j*nx/6; L.vz-=j*nz/6; pop(p, j/1.5); if(!L.hit){ L.hit=true; crash(L, vn); } hitSnd(L); } } }); }
+          if(vn>0){ const mb=6*massOf(L), j=1.5*vn/(1/mb+1/1.5); p.vx+=j*nx/1.5; p.vz+=j*nz/1.5; L.vx-=j*nx/mb; L.vz-=j*nz/mb;   /* (v754 P6-0d) 세기가 띠 밖이면 공이 가볍게 = 첫 핀에 더 튕겨 나가 덜 섞임 */ pop(p, j/1.5); if(!L.hit){ L.hit=true; L.vx+=gauss()*.3; crash(L, vn); } hitSnd(L); } } }); }   /* (v754 P6-0d) 첫 핀에서 공이 조금씩 다르게 튐 — 같은 자리·같은 세기가 늘 같은 결과이던 것 */
       /* 핀 → 핀 */
-      for(let i=0;i<P.length;i++){ const a=P[i]; if(!a.g.visible) continue; for(let j=i+1;j<P.length;j++){ const c=P[j]; if(!c.g.visible) continue; const dx=c.x-a.x, dz=c.z-a.z, d=Math.hypot(dx,dz), rr=PR*2*(a.down||c.down?1.15:1); if(d<rr && d>0){ const nx=dx/d, nz=dz/d, ov=rr-d; a.x-=nx*ov/2; a.z-=nz*ov/2; c.x+=nx*ov/2; c.z+=nz*ov/2; const vn=(a.vx-c.vx)*nx+(a.vz-c.vz)*nz; if(vn>0){ const jj=vn*.75; a.vx-=jj*nx; a.vz-=jj*nz; c.vx+=jj*nx; c.vz+=jj*nz; if(jj>2.4){ pop(c, jj*.7); pop(a, jj*.45); } hitSnd(L); } } } }
+      for(let i=0;i<P.length;i++){ const a=P[i]; if(!a.g.visible) continue; for(let j=i+1;j<P.length;j++){ const c=P[j]; if(!c.g.visible) continue; const dx=c.x-a.x, dz=c.z-a.z, d=Math.hypot(dx,dz), rr=PR*2*(a.down||c.down?1.15:1); if(d<rr && d>0){ const nx=dx/d, nz=dz/d, ov=rr-d; a.x-=nx*ov/2; a.z-=nz*ov/2; c.x+=nx*ov/2; c.z+=nz*ov/2; const vn=(a.vx-c.vx)*nx+(a.vz-c.vz)*nz; if(vn>0){ const jj=vn*.75*pinCarry(L); a.vx-=jj*nx; a.vz-=jj*nz; c.vx+=jj*nx; c.vz+=jj*nz; if(jj>2.4){ pop(c, jj*.7); pop(a, jj*.45); } hitSnd(L); } } } }
       P.forEach(p=>{ if(!p.g.visible) return; p.x+=p.vx*h; p.z+=p.vz*h; const sp=Math.hypot(p.vx,p.vz); if(sp>0){ const k=Math.max(0,sp-(p.air?2.4:3.5)*h)/sp; p.vx*=k; p.vz*=k; } if(!p.down && (sp>.9 || Math.hypot(p.x-p.hx,p.z-p.hz)>.16)){ p.down=true; p.ta=Math.atan2(p.vx,p.vz)||0; }
         if(p.air){ p.y+=p.vy*h; p.vy-=9.8*h; p.rot+=p.spin*h; if(p.y<=0){ p.y=0; if(p.vy<-1.2){ p.vy=-p.vy*.3; p.spin*=.45; try{ if(me) SFX.tone(700+Math.random()*300,.04,"triangle",.02); }catch(e){} } else { p.vy=0; p.air=false; } } }
         if(Math.abs(p.x)>LW/2+.3 || p.z<LZ){ p.vx*=.5; p.vz*=.5; } }); }
@@ -394,8 +398,8 @@ function start(api){
   HIT.addEventListener("pointermove", e=>{ if(!pd || pd.id!==e.pointerId) return; trail.push({x:e.clientX,y:e.clientY,t:performance.now()}); if(trail.length>12) trail.shift();
     if(mode==="bowl" && BW.ph==="aim"){ const p=lanePt(e); if(p && p.z>-2.5) { BW.bx=Math.max(-LW/2+BR, Math.min(LW/2-BR, p.x)); ball.position.x=BW.bx; } const p0=trail[0], dy=p0.y-e.clientY, dx=e.clientX-p0.x; if(dy>20){ const vx=dx/Math.max(dy,1)*3.2; guideTo(BW.bx+vx*HZ/-11, HZ+1.2); } else if(p && p.z<-2) guideTo(p.x, p.z); else guide.visible=false; } if(mode==="dart") dartMove(e); });
   HIT.addEventListener("pointerup", e=>{ if(!pd || pd.id!==e.pointerId) return; const p0=trail[0], dy=p0.y-e.clientY, dx=e.clientX-p0.x, dt=Math.max(30, performance.now()-p0.t);
-    if(mode==="bowl" && BW.ph==="aim"){ if(dy>40){ const sp=dy/dt*1000/innerHeight; throwBall(BW.bx, dx/Math.max(dy,1)*3.2, 6+sp*7); }
-      else { const p=lanePt(e); if(p && p.z<-2){ const dist=-p.z; throwBall(BW.bx, (p.x-BW.bx)/dist*9, 9); } } }
+    if(mode==="bowl" && BW.ph==="aim"){ if(dy>40){ const sp=dy/dt*1000/innerHeight; if(throwBall(BW.bx, dx/Math.max(dy,1)*3.2, 6+sp*7)) say(BW.band ? "💨 딱 좋은 세기!" : Math.abs(BW.vz)<BWB[0] ? "🐢 조금 더 세게!" : "🚀 조금 살살!"); }
+      else { const p=lanePt(e); if(p && p.z<-2){ const dist=-p.z; throwBall(BW.bx, (p.x-BW.bx)/dist*8+gauss()*.12, 8); } } }   /* (v754 P6-0d) 레인을 톡 = 그 자리로 곧장 가서 포켓을 톡 하면 90% 스트라이크이던 것 → 손이 조금 흔들림 · 세기는 밀어야 고를 수 있음 */
     if(mode==="dart") dartUp(e); pd=null; guide.visible=false; });
 
   /* ══ 🎯 다트 ══ (v754 P6-0b) 사용자: 「다트는 자기가 던진 방향 그대로 가서 bull 나오니까」 — 예전: 가운데에 두고 아무 때나 떼도 80% 가 BULL 이상
