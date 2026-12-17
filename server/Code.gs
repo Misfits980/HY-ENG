@@ -1514,9 +1514,9 @@ function chatT_(d){
     if (!acFb_(p, null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); acFb_(pr, null); return json_({ok:true, v:SERVER_V}); }
   if (d.type === "chatArc"){ const r = chatArc_(); return json_(Object.assign({v:SERVER_V}, r)); }
   if (d.type === "chatSetup"){ const r = chatSetup(); return json_(Object.assign({v:SERVER_V}, r)); }
-  /* (v754 P4) ⚙️ 채팅 설정 — cl = 수업 중 잠금(없으면 1) · pc = 학원 패드 채팅(없으면 /hy/acon/pc) · 0 · 1 만 · 준 칸만 바꿈 */
+  /* (v754 P4) ⚙️ 채팅 설정 — cl = 수업 중 잠금(없으면 1) · pc = 학원 패드 채팅(없으면 /hy/acon/pc) · 0 · 1 만 · 준 칸만 바꿈 · get:1 = 읽기만 */
   if (d.type === "chatCfg"){ const o = {}; ["cl", "pc"].forEach(k=>{ if (d[k] === 0 || d[k] === 1 || d[k] === "0" || d[k] === "1") o[k] = +d[k]; });
-    if (!Object.keys(o).length) return json_({ok:false, err:"bad"});
+    if (!Object.keys(o).length){ if (!d.get) return json_({ok:false, err:"bad"}); const C0 = acFbGet_("/kchat/cfg"); return C0.ok ? json_({ok:true, v:SERVER_V, cfg:chObj_(C0.v)}) : json_({ok:false, err:"fb", why:String(AC_FBC)}); }   // get:1 = 읽기만 (관리 🏫 학원 패드 줄)
     if (!acFbPatch_("/kchat/cfg", o)) return json_({ok:false, err:"fb", why:String(AC_FBC)});
     const C = acFbGet_("/kchat/cfg"); return json_({ok:true, v:SERVER_V, cfg:C.ok ? chObj_(C.v) : o}); }
   /* (v754 P4) 🔇 쉬기 — min 10 · 'day'(오늘 = 한국 자정까지) · 1~1440 분 · 0 = 풀기 */
@@ -1543,6 +1543,7 @@ function chatT_(d){
   /* (v754 P4-J) 🧑‍🏫 선생님도 채팅방 안에 — 주인 기기(열쇠) = t_0 */
   if (d.type === "chatTok"){ const n = chTchName_(d.n); if (!n) return json_({ok:false, err:"name"}); return chTchDev_("t_0", n, d.dev, d.dn, false); }
   if (d.type === "chatGrant"){ const n = chTchName_(d.n); if (!n) return json_({ok:false, err:"name"});
+    const want = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY"); if (want && String(d.pw || "") !== want){ badHit_(); return json_({ok:false, err:"pw"}); }   // 주인 비밀번호(관리 비밀번호)를 한 번 더 — 연결된 기기 열쇠만으로는 권한을 못 줌
     const o = chTchGet_(); let t = o.list.find(x=>x.uid !== "t_0" && x.n === n), uid = t ? t.uid : "";
     if (!uid){ let i = 1; while (o.list.some(x=>x.uid === "t_" + i) || acJ_(CacheService.getScriptCache().get("chgu_t_" + i), null)) i++; if (i > 999) return json_({ok:false, err:"full"}); uid = "t_" + i; }
     const code = code6_(), c = CacheService.getScriptCache(); c.put("chg_" + code, JSON.stringify({uid, n}), 1800); c.put("chgu_" + uid, JSON.stringify({n}), 1800);

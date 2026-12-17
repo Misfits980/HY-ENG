@@ -97,6 +97,7 @@ r = T({type:"chatCfg", cl:0}); ok(r.ok && r.cfg.cl === 0 && !("pc" in r.cfg), "c
 r = T({type:"chatCfg", pc:1}); ok(r.ok && r.cfg.cl === 0 && r.cfg.pc === 1, "pc=1 더해도 cl 그대로 (합침) " + JSON.stringify(r.cfg));
 r = T({type:"chatCfg", cl:"1"}); ok(r.ok && r.cfg.cl === 1 && r.cfg.pc === 1, "글자 \"1\" 도 숫자 1 로");
 r = T({type:"chatCfg", cl:5}); ok(!r.ok && r.err === "bad", "0/1 아닌 값 막음");
+r = T({type:"chatCfg", get:1}); ok(r.ok && r.cfg.cl === 1 && r.cfg.pc === 1, "get:1 = 읽기만 (관리 🏫 학원 패드 줄)");
 r = post({type:"chatCfg", tk:"nope", cl:0}); ok(!r.ok && r.err === "badkey", "열쇠 틀리면 못 함");
 ok(K("PUT", "/kchat/cfg", {cl:0}, TO.a) === 401 && fb("GET", "/kchat/cfg", TO.a).code === 200, "아이는 cfg 읽기만 (쓰기 401)");
 
@@ -201,17 +202,18 @@ ok(K("PUT", "/kchat/tch/t_0", {n:"Ann", on:1}, OW.a) === 401 && K("PUT", "/kchat
 ok(K("PUT", "/kchat/a/" + day2 + "/" + mid(NOW, "fake01"), {u:"t_9", n:"Ann", m:"가짜", at:NOW}, TO.a) === 401, "아이가 u 를 t_ 로 바꿔 보내면 401 (u === auth.uid)");
 ok(K("PUT", "/kdev/t_5/x123456", true, TO.a) === 401, "아이는 kdev 에 t_ 기기를 못 만듦 (서버만)");
 // 권한 코드
-r = post({type:"chatGrant", tk:"nope", n:"Mia"}); ok(!r.ok, "열쇠 없으면 chatGrant 못 함");
-const G = T({type:"chatGrant", n:"Mia"}); ok(G.ok && /^\d{6}$/.test(G.code) && G.ttl === 1800 && G.uid === "t_1", "chatGrant = 6자리 · 30분 · t_1 " + G.uid);
+r = post({type:"chatGrant", tk:"nope", n:"Mia", pw:"TK"}); ok(!r.ok, "열쇠 없으면 chatGrant 못 함");
+ok(!T({type:"chatGrant", n:"Mia"}).ok && T({type:"chatGrant", n:"Mia", pw:"nope"}).err === "pw", "chatGrant: 주인 비밀번호 한 번 더 (없거나 틀리면 안 됨)");
+const G = T({type:"chatGrant", n:"Mia", pw:"TK"}); ok(G.ok && /^\d{6}$/.test(G.code) && G.ttl === 1800 && G.uid === "t_1", "chatGrant = 6자리 · 30분 · t_1 " + G.uid);
 for (let i = 0; i < 4; i++) post({type:"chatRedeem", code:"000000" === G.code ? "111111" : "000000", dev:"miaDev01"});
 r = post({type:"chatRedeem", code:G.code, dev:"miaDev01", dn:"Mia 패드"}); ok(r.ok, "틀린 코드 4번까지는 맞는 코드 됨");
 const MI = r; MI.a = who(MI.tok);
 ok(MI.uid === "t_1" && MI.chatOnly === 1 && MI.ds && getN("/kdev/t_1/miaDev01") === true && JSON.stringify(getN("/kchat/tch/t_1")) === '{"n":"Mia","on":1}', "chatRedeem → t_1 · 채팅 전용 · 기기 비밀 ds · kdev · tch");
 r = post({type:"chatRedeem", code:G.code, dev:"otherDev1"}); ok(!r.ok && r.err === "badcode", "같은 코드 두 번째 = 안 됨 (한 번만)");
-const G2 = T({type:"chatGrant", n:"Mia"}); ok(G2.ok && G2.uid === "t_1", "같은 이름 = 같은 t_1 (이름별 하나)");
+const G2 = T({type:"chatGrant", n:"Mia", pw:"TK"}); ok(G2.ok && G2.uid === "t_1", "같은 이름 = 같은 t_1 (이름별 하나)");
 NOW += 31 * 60000; r = post({type:"chatRedeem", code:G2.code, dev:"miaDev02"}); ok(!r.ok && r.err === "badcode", "30분 지난 코드 = 안 됨");
 for (let i = 0; i < 4; i++) post({type:"chatRedeem", code:String(100000 + i), dev:"miaDev02"});   // 30분 지난 코드 1번 + 4번 = 틀림 5번
-const G3 = T({type:"chatGrant", n:"Leo"}); r = post({type:"chatRedeem", code:G3.code, dev:"leoDev001"}); ok(!r.ok && r.err === "wait", "틀린 코드 5번 = 10분 잠금 (맞는 코드도 기다림)");
+const G3 = T({type:"chatGrant", n:"Leo", pw:"TK"}); r = post({type:"chatRedeem", code:G3.code, dev:"leoDev001"}); ok(!r.ok && r.err === "wait", "틀린 코드 5번 = 10분 잠금 (맞는 코드도 기다림)");
 NOW += 11 * 60000; r = post({type:"chatRedeem", code:G3.code, dev:"leoDev001"}); ok(r.ok && r.uid === "t_2", "10분 뒤 = 됨 (t_2 Leo)");
 ok(K("PUT", "/kchat/a/" + kday(NOW) + "/" + mid(NOW, "mia001"), {u:"t_1", n:"Mia", m:"Hi everyone!", at:NOW}, MI.a) === 200, "Mia 기기 보내기 = 됨");
 // 다시 받기(7일) · 끄기 · 켜기 · 빼기

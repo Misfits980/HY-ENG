@@ -516,7 +516,11 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 .vcB{position:absolute;left:0;top:0;max-width:190px;background:#fff;border:3px solid #4b3527;border-radius:16px;padding:5px 11px;font-size:15px;font-weight:800;line-height:1.2;color:#2b1d12;text-align:center;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 0 rgba(75,53,39,.25);transition:opacity .5s;margin-top:-10px}
 .vcB::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:#4b3527;border-bottom:0}
 .vcB.out{opacity:0}
-#vcFeed div{background:rgba(40,30,90,.72);color:#fff;font-size:13px;line-height:1.25;padding:5px 10px;border-radius:12px;animation:vcIn .2s ease-out;word-break:keep-all;overflow-wrap:anywhere}
+#vcFeed div{background:rgba(40,30,90,.72);color:#fff;font-size:14px;line-height:1.3;padding:5px 11px;border-radius:12px;animation:vcIn .2s ease-out;word-break:keep-all;overflow-wrap:anywhere}
+@media (min-width:700px) and (min-height:700px){ #vcFeed{width:min(56vw,520px)} #vcFeed div{font-size:17px;padding:6px 13px;border-radius:14px} .vcB{font-size:17px;max-width:230px} }   /* (v754 P4-H · 시안 P4-M6) 패드 17px · 휴대폰 14px */
+.vcB.stk{background:none;border:none;box-shadow:none;font-size:40px;padding:0}.vcB.stk::after{display:none}
+#bChat{position:relative}#bChat u{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ff4d5e;color:#fff;border:2.5px solid #fff;font:800 12px/17px var(--en);text-decoration:none;box-sizing:border-box}
+.vcBox.kd .vcIn,.vcBox.kd .vcNote{display:none}.vcBox.kd .vcEmo button{font-size:30px;width:54px;height:54px}
 #vcFeed b{color:#ffd23f;margin-right:4px}#vcFeed .me b{color:#9fe7ff}
 @keyframes vcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #vcPane{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(40,25,10,.25)}
@@ -2800,7 +2804,7 @@ function twNetTick(dt){ if(!TWN.on) return false; twNetSend(dt); const now=perfo
     if(lo || c.olOff) peerOl(c, lo && P.distanceTo(TW.p)>(c.olOff?5.5:6)); });
   return anim; }
 /* (v455) 😀 타워 안 감정 표현 — 머리 위 말풍선 (내 것 = emote(hero) · 친구에게 = /e:[이모지, 시각]) · 떨어지면 😱 · 꼭대기 🎉 저절로 */
-const TW_EMO=["👋","👍","💪","😆","😱","❤️"];
+const TW_EMO=["👋","👍","💪","😆","😮","💖"];   /* (v754 P4-E) 스티커 한 세트(chat.js HY_STK) 안에서 고름 (😱→😮 · ❤️→💖) */
 function twEmote(e){ if(!TW.on) return; const now=Date.now(); if(now-(TW.emoT||0)<700) return; TW.emoT=now; emote(hero, e); dirty=true; if(TWN.on && !TW.bot) NET.put(TWN.path+"/"+myCode+"/e", [e, now]).catch(()=>{}); }
 $("twEmoBar").innerHTML=TW_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("");
 $("twEmo").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); $("twEmoBar").classList.toggle("on"); });
@@ -2809,7 +2813,8 @@ $("twEmoBar").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPro
    · 머리 위 말풍선 + 왼쪽 위 대화 띠 · 나쁜 말·전화번호·주소는 *** (원래 글은 선생님만 · 관리자 → 지금 수업 → 💬 마을 대화) · 천천히(1.5초) · 같은 말 3번 = 잠깐 쉬기
    서버: /hy/day/vl<날짜>/<코드> = {i:{n,av,at}, p:[x,z,얼굴,동작,시각]} · /hy/day/vc<날짜>/<id> = {c,n,m,at,(b,r)} */
 const VC_QUICK=[["Hi! 👋","안녕"],["Hello, friends!","친구들 안녕"],["Let's play!","같이 놀자"],["Follow me!","따라와"],["Come here!","이리 와"],["Wait for me!","기다려 줘"],["Let's go to the tower!","타워 가자"],["Let's go fishing!","낚시 가자"],["Visit my house!","우리 집 놀러 와"],["Nice house!","집 멋지다"],["Good job! 👍","잘했어"],["Thank you!","고마워"],["Sorry!","미안해"],["How are you?","잘 지내?"],["I'm good!","잘 지내"],["Yes!","응"],["No!","아니"],["See you! 👋","또 봐"]];
-const VC_EMO=["😀","😆","😍","😢","😮","👍","❤️","🎉"];
+const VC_EMO=["😀","😆","😍","😢","😮","👍","💖","🎉"];   /* (v754 P4-E) HY_STK 안에서 */
+window.VC_QUICK_EN=null;
 const VC_BAD=["씨발","시발","씨빨","씨바","시바","씹","ㅅㅂ","ㅆㅂ","ㅄ","병신","븅신","빙신","ㅂㅅ","개새","새끼","새기","색기","ㅅㄲ","존나","졸라","좆","ㅈㄴ","지랄","ㅈㄹ","미친","미쳤","ㅁㅊ","꺼져","닥쳐","닥처","엠창","느금","니애미","니엄마","니미","애미","애비","썅","등신","찐따","멍청","장애","죽어","죽을래","뒤져","뒈져","fuck","fuk","fck","shit","bitch","asshole","dick","pussy","stupid","idiot","dumb","ugly","loser","kill"];
 function vcClean(s){ s=String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,30); const a=s.split(""), keep=[]; let n="";
   a.forEach((ch,i)=>{ if(/[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]/.test(ch)){ keep.push(i); n+=ch.toLowerCase(); } });
@@ -2983,11 +2988,15 @@ function vcDraw(){ if(!$("vcPane").classList.contains("on")) return; const L=Obj
 /* (v748) 💬 로그인한 초등·중등 아이 = 게임 첫 화면과 같은 「학원 친구들」 채팅(chat.js) — 사용자: 「마이타운에서도 이게 이어질 수 있게」
    유치부·선생님 기기·로그인 안 한 기기는 예전 마을 대화 그대로 */
 const HYC=()=>{ try{ return !!(window.HYCHAT && HYCHAT.can()); }catch(e){ return false; } };
-function vcOpen(){ if(HYC()){ HYCHAT.open(); return; } if(!vlHere()) return; $("vcPane").classList.add("on"); vcDraw(); }
+/* (v754 P4-E·H) 🐣 유치부 계정 = 학원 채팅을 듣고(말풍선 · 띠) 말하기 판은 글 칸 없이 스티커 · 정해진 말만 → 큰 방(HYCHAT.sendK) */
+const HYK=()=>{ try{ return !!(window.HYCHAT && HYCHAT.acct() && !HYCHAT.can() && HYCHAT.canRead() && HYCHAT.kinder()); }catch(e){ return false; } };
+function vcOpen(){ if(HYC()){ HYCHAT.open(); return; } if(!vlHere()) return; $("vcPane").classList.add("on"); $("vcPane").querySelector(".vcBox").classList.toggle("kd", HYK()); vcDraw(); }
 /* 학원 채팅 글 → 그 아이가 마을에 보이면 머리 위 말풍선 · 아래 띠 (집 코드 c 로 찾음) */
 function vcHy(v){ if(!VLN.on || !v) return; let me=""; try{ me=(JSON.parse(localStorage.getItem("hyeng_acct")||"{}")||{}).uid||""; }catch(e){} const mine=!!me && v.u===me;
-  const c=mine ? hero : (v.c ? VLN.peers[v.c] : null); if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); vcFeed(v.n, v.m, mine); }
-function vcHyOn(){ if(!VLN.hy){ if(!HYC()) return; VLN.hy=true; HYCHAT.watch(vcHy); } if(VLN.mes){ try{ VLN.mes.close(); }catch(e){} VLN.mes=null; } }
+  const c=mine ? hero : (v.c ? VLN.peers[v.c] : null); if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); vcFeed(HYCHAT.nmv ? HYCHAT.nmv(v) : v.n, v.m, mine);
+  /* (v754 P4-H) 게스트(계정 없음)도 보게 — 내 스티커 · 정해진 말만 마을 줄(/hy/day/vc)에 복사 (자유 글은 공개 줄에 안 남김 · Q6) */
+  if(mine && VLN.on && (HYCHAT.HY_STK.indexOf(v.m)>=0 || VC_QUICK.some(q=>q[0]===v.m) || /^(👋 안녕!|🎮 같이 하자!|👍 좋아!|Good job!|Let's play!|Thank you!|See you!|😂)$/.test(v.m))){ const K=kidInfo(), now=Date.now(); NET.put(vcPath()+"/"+now.toString(36)+myCode, {c:myCode, n:vcNm(K.n), m:String(v.m).slice(0,30), at:now}).catch(()=>{}); } }
+function vcHyOn(){ if(!VLN.hy){ if(!HYC() && !HYK()) return; VLN.hy=true; HYCHAT.watch(vcHy); } if(VLN.mes && HYC()){ try{ VLN.mes.close(); }catch(e){} VLN.mes=null; } }
 function vcSay(raw){ const now=Date.now(); if(now<VLN.cool){ toast("🙊 잠깐 쉬었다가 말해요", 1200); return false; } if(now-VLN.lastT<1500){ toast("🐢 천천히 말해요", 900); return false; }
   const {m, bad}=vcClean(raw); if(!m.replace(/[\s*]/g,"")){ if(bad) toast("🙅 그 말은 보낼 수 없어요", 1400); return false; }
   VLN.rep=VLN.rep.filter(r=>now-r[1]<20000); if(VLN.rep.filter(r=>r[0]===m).length>=2){ VLN.cool=now+10000; VLN.rep=[]; toast("🙊 같은 말을 너무 많이 했어요 — 10초 쉬어요", 1600); return false; } VLN.rep.push([m, now]);
@@ -2995,8 +3004,12 @@ function vcSay(raw){ const now=Date.now(); if(now<VLN.cool){ toast("🙊 잠깐 
   VLN.msgs[id]=v; sayBubble(hero, m); vcFeed(K.n, m, true); vcDraw(); NET.put(VLN.mp+"/"+id, v).catch(()=>{}); if(bad) toast("🙅 나쁜 말은 *** 로 바꿨어요", 1400); try{ tEv("vchat"); }catch(e){} return true; }
 $("vcQuick").innerHTML=VC_QUICK.map(([en,ko],i)=>'<button data-q="'+i+'">'+en.replace(/</g,"&lt;")+'<small>'+ko+'</small></button>').join("");
 $("vcEmo").innerHTML=VC_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("");
-$("vcQuick").addEventListener("click", e=>{ const b=e.target.closest("[data-q]"); if(b) vcSay(VC_QUICK[+b.dataset.q][0]); });
-$("vcEmo").addEventListener("click", e=>{ const b=e.target.closest("[data-e]"); if(b) vcSay(b.dataset.e); });
+const vcK=m=>HYCHAT.sendK(m).then(ok=>{ if(!ok){ const L=HYCHAT.locked(); toast(L ? "🔒 지금은 수업 시간이에요" : HYCHAT.muted() ? "🔇 선생님이 잠깐 쉬게 했어요" : "🐢 천천히 말해요", 1200); } return ok; });
+$("vcQuick").addEventListener("click", e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const m=VC_QUICK[+b.dataset.q][0]; if(HYK()) vcK(m); else vcSay(m); });
+$("vcEmo").addEventListener("click", e=>{ const b=e.target.closest("[data-e]"); if(!b) return; if(HYK()) vcK(b.dataset.e); else vcSay(b.dataset.e); });
+window.VC_QUICK=VC_QUICK;   /* (v754) chat.js sendK 가 정해진 말 목록으로 씀 */
+/* (v754 P4-H) 💬 말하기 안 읽은 수 — 로그인 아이 = 학원 채팅(큰 방 + 👫 둘이 방) */
+try{ if(window.HYCHAT && HYCHAT.onBadge) HYCHAT.onBadge(n=>{ ["bChat","ihChat"].forEach(id=>{ const b=$(id); if(!b) return; let u=b.querySelector("u"); if(!u){ u=document.createElement("u"); u.hidden=true; b.appendChild(u); } u.hidden=!n; u.textContent=n>9?"9+":String(n); b.setAttribute("aria-label", "말하기"+(n?" · 안 읽은 말 "+n+"개":"")); }); }); }catch(e){}
 $("vcSend").onclick=()=>{ const i=$("vcTxt"); if(vcSay(i.value)) i.value=""; };
 $("vcTxt").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("vcSend").click(); } });
 $("vcX").onclick=()=>$("vcPane").classList.remove("on");
@@ -3697,6 +3710,7 @@ window.HY_NETTAG=()=>{ try{ if(window.MG && MG.on){ const d=(MG.GM && MG.GM[MG.k
   async function query(p, qs){ await ready(); if(mode!=="fb") throw "off"; const r=await fetch(await U(p, qs),{cache:"no-store"}); if(!r.ok) throw r.status; return r.json(); }
   /* (v453) 계속 받기 (Firebase REST 스트리밍) — cb("put"|"patch", {path, data}) */
   async function stream(p, cb, qs){ await ready(); if(mode!=="fb" || typeof EventSource==="undefined") throw "off"; const es=new EventSource(await U(p, qs)); ["put","patch"].forEach(k=>es.addEventListener(k, e=>{ try{ cb(k, JSON.parse(e.data)); }catch(er){} })); es.addEventListener("error", ()=>{ window.HY_NETD=(window.HY_NETD||0)+1; }); return es; }   /* (v721) 끊김 수 → guard.js 연결 재기 */
+  window.HY_PUBGET=p=>req("GET",p);   /* (v754 P4-F) chat-kit.js 👫 친구 목록(/hy/life/fr) 읽기 */
   return {ready, on:()=>mode==="fb", get:p=>req("GET",p), put:(p,v)=>req("PUT",p,v), patch:(p,v)=>req("PATCH",p,v), del:p=>req("DELETE",p), putQ:(p,v)=>reqQ("PUT",p,v), patchQ:(p,v)=>reqQ("PATCH",p,v), query, stream};
 })();
 const CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

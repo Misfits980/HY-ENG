@@ -4,7 +4,7 @@
    👫 둘이 방: My Town 친구(/hy/life/fr/<내 집 코드> — 서로 수락한 친구) 중 계정 있는 아이(/kchat/cu/<집 코드> = uid)
      pair = 'k_작은~k_큰' · 둘 다 /kchat/dk/<pair>/<나>=true 여야 글 · /kchat/d/<pair>/<id> {u,n,f,m≤60,at,b} · 걸린 말 원래 글 /kchat/dr · 받는 아이 알림 /kchat/dl/<받는uid>/<pair> {at,n}
      방이 열려 있는 동안만 듣기(실시간 · 안 되면 5초마다 새 글만) · 7일 지난 글은 안 보임(서버 chatArc 가 지움)
-   📮 편지: /kchat/m/<받는uid>/<id> {u,n,c,f,m≤100,st,at,b} · 걸린 말 /kchat/mr · 받은 아이만 읽고 지움 · 하루 3통 · 같은 친구 1통(town-fac.js 가 셈)
+   📮 편지: /kchat/m/<받는uid>/<id> {u,n,c,f,m≤100,st,at,b} · 걸린 말 /kchat/mr · 받은 아이만 읽음(지우기 못 함 · 🙈 숨기기는 기기에서만) · 하루 3통 · 같은 친구 1통(town-fac.js 가 셈)
    선생님(t_)은 둘이 방·편지에 안 씀 — 관리 💬 에서 읽기만(Code.gs chatGet kind d · m) */
 (function(){
 "use strict";
@@ -152,9 +152,9 @@ async function mailSend(toUid, raw, st, code){ const a=H.acct(); if(!a || !H.can
   const r=await H.fb("/kchat", "PATCH", pv, "print=silent"); return r.ok ? {ok:true, id, m:c.m, bad:c.bad} : {ok:false, err:r.err==="deny" ? "deny" : "net"}; }
 async function mailGet(){ const a=H.acct(); if(!a) return []; const r=await H.fb("/kchat/m/"+a.uid, "GET"); if(!r.ok) return null; const o=r.v||{}, now=Date.now();
   return Object.keys(o).map(id=>Object.assign({id}, o[id])).filter(x=>x && typeof x.m==="string" && now-(+x.at||0)<DAY7).sort((x,y)=>(+y.at||0)-(+x.at||0)); }
-async function mailDel(id){ const a=H.acct(); if(!a || !/^[a-z0-9_]{6,40}$/.test(String(id||""))) return false; const r=await H.fb("/kchat/m/"+a.uid+"/"+id, "DELETE", null, "print=silent"); return r.ok; }
+/* 편지는 받은 아이도 못 지움(규칙) — 「🙈 숨기기」 = 이 기기에서만 (기록은 선생님 시트로 · 7일 뒤 서버가 지움) */
 /* 받는 사람 uid (집 코드 → /kchat/cu) */
 async function uidOf(code){ if(!K.cu || Date.now()-K.cuAt>300000){ const r=await H.fb("/kchat/cu", "GET"); if(r.ok){ K.cu=r.v||{}; K.cuAt=Date.now(); } } return (K.cu||{})[code]||""; }
 
-window.HYCHATKIT={tab, closed, showList, openRoom, openDM, friends2, mailSend, mailGet, mailDel, uidOf, regCode, sendDM, K, opened(){}};
+window.HYCHATKIT={tab, closed, showList, openRoom, openDM, friends2, mailSend, mailGet, uidOf, regCode, sendDM, K, opened(){}};
 })();

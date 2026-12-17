@@ -13478,7 +13478,18 @@ var AdmPin = (function(){
   let busy=false, wired=false;
   function html(why){ return '<div class="adLock"><div class="adLockIco">🔒</div><p>'+(why||'선생님 비밀번호를 넣어 주세요')+'</p>'
     +'<div class="adPinRow"><input id="adPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="비밀번호"><button class="mini go adPinGo" data-ad="pin" type="button"><span>확인</span></button></div>'
-    +'<p class="adPinNote" id="adPinNote" hidden>📡 관리 화면을 못 받았어요 · 학원 인터넷이 느릴 수 있어요</p><div class="adMsg" id="adMsg"></div></div>'; }
+    +'<p class="adPinNote" id="adPinNote" hidden>📡 관리 화면을 못 받았어요 · 학원 인터넷이 느릴 수 있어요</p><div class="adMsg" id="adMsg"></div>'+chHtml()+'</div>'; }
+  /* (v754 P4-J · 시안 P4-M5) 🧑‍🏫 채팅 권한 코드 — 주인이 관리 💬 에서 만든 6자리(30분 · 한 번) → 이 기기 = 「채팅 전용」 선생님 기기(t_<n>) · 관리 비밀번호는 몰라도 됨 */
+  const tchJ=()=>{ try{ return JSON.parse(localStorage.getItem("hyeng_tchat")||"null"); }catch(e){ return null; } };
+  function chHtml(){ const T=tchJ(); if(T && T.co && T.uid) return '<div class="adChIn"><p>💬 채팅 전용 · <b>'+String(T.n||"").replace(/[<>&"]/g,"")+'</b> 선생님 기기</p><button class="mini go" data-ad="chopen" type="button">💬 채팅 열기</button></div>';
+    return '<div class="adChIn"><p>💬 채팅 권한 코드가 있어요</p><div class="adPinRow"><input id="adChIn" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6자리 코드" aria-label="채팅 권한 코드"><button class="mini go" data-ad="chcode" type="button">넣기</button></div><p class="adSmall">코드를 넣으면 이 기기에서 채팅만 열려요</p></div>'; }
+  function chOpen(){ const S=$$("shAdmin"); if(S) S.classList.remove("on"); document.documentElement.classList.remove("adOpen"); try{ HYCHAT.boot(); HYCHAT.open(); }catch(e){} }
+  function redeem(){ const i=$$("adChIn"), c=((i&&i.value)||"").replace(/\D/g,""); if(c.length!==6){ say("6자리 코드를 넣어 주세요"); return; }
+    let dev=""; try{ dev=localStorage.getItem("hyeng_tchat_dev")||""; if(!dev){ dev=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b=>b.toString(16).padStart(2,"0")).join(""); localStorage.setItem("hyeng_tchat_dev", dev); } }catch(e){}
+    say("확인하는 중…"); Promise.resolve(Online.submit({type:"chatRedeem", code:c, dev, dn:"선생님 기기"})).then(r=>{
+      if(!(r && r.ok)){ say(r && r.err==="wait" ? "여러 번 틀려서 잠깐 막혔어요 — 10분 뒤에 다시 해 주세요" : r && r.err==="badcode" ? "코드가 맞지 않거나 30분이 지났어요 — 새 코드를 받아 주세요" : r && r.err==="type" ? "시트 서버를 새 판(v34)으로 바꾼 뒤에 돼요" : r && r.err==="off" ? "이 기기는 권한이 꺼져 있어요 — 주인 선생님께" : "인터넷을 확인해 주세요"); if(i) i.value=""; return; }
+      try{ localStorage.setItem("hyeng_tchat", JSON.stringify({uid:r.uid, tok:r.tok, dk:r.dk, exp:r.exp, n:r.n, ds:r.ds, co:1})); }catch(e){}
+      say(""); chOpen(); }, ()=>say("인터넷을 확인해 주세요")); }
   function say(t){ const m=$$("adMsg"); if(m){ m.textContent=t; m.classList.remove("good"); } }
   function btn(st){ const b=document.querySelector("#adBody .adPinGo"), n=$$("adPinNote"); if(!b) return;
     b.classList.toggle("busy", st==="busy"); b.classList.toggle("fail", st==="fail"); b.setAttribute("aria-busy", String(st==="busy"));
@@ -13501,7 +13512,7 @@ var AdmPin = (function(){
     try{ $$("adTabs").style.display="none"; $$("adLockBtn").style.display="none"; $$("adGearBtn").style.display="none"; $$("adConn").hidden=true; $$("adNav").innerHTML=""; $$("adKidSh").hidden=true; }catch(e){}
     $$("adBody").innerHTML=html(); btn(""); S.classList.add("on"); document.documentElement.classList.add("adOpen");
     if(!wired){ wired=true; const B=$$("adBody"), off=()=>{ if(HYMOD.done.admin) return; S.classList.remove("on"); document.documentElement.classList.remove("adOpen"); };
-      B.addEventListener("click", e=>{ if(HYMOD.done.admin) return; const b=e.target.closest("[data-ad=pin]"); if(b) go(); });
+      B.addEventListener("click", e=>{ if(HYMOD.done.admin) return; const b=e.target.closest("[data-ad=pin]"); if(b) go(); if(e.target.closest("[data-ad=chcode]")) redeem(); if(e.target.closest("[data-ad=chopen]")) chOpen(); });
       B.addEventListener("keydown", e=>{ if(!HYMOD.done.admin && e.key==="Enter" && e.target.id==="adPin") go(); });
       ["btnAdminX","btnAdminClose"].forEach(id=>{ const b=$$(id); if(b) b.addEventListener("click", off); }); }
     setTimeout(()=>{ const p=$$("adPin"); try{ if(p) p.focus(); }catch(e){} }, 50);
@@ -13509,7 +13520,7 @@ var AdmPin = (function(){
   /* (v753 P1-A) html 의 has 선택자 대신 — 관리 창이 열려 있는 동안 <html class="adOpen"> (옛 사파리 15 는 has 선택자를 몰라 뒤 화면이 같이 끌려 왔음) */
   try{ const S=$$("shAdmin"), R=document.documentElement, sync=()=>R.classList.toggle("adOpen", S.classList.contains("on"));
     new MutationObserver(sync).observe(S, {attributes: true, attributeFilter: ["class"]}); sync(); }catch(e){}
-  return {html, go, shell, H};
+  return {html, go, shell, H, redeem, chOpen};
 })();
 /* 받기 전에 Admin.open() = 비밀번호 칸 먼저 (이 탭에서 10분 안에 넣었으면 예전처럼 받고 바로 엶) */
 (function(){ const o=Admin.open; Admin.open=function(){ if(HYMOD.done.admin || Admin.isOn()) return o.apply(Admin, arguments); AdmPin.shell(); return Promise.resolve(false); }; })();

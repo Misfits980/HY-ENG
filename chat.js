@@ -34,7 +34,7 @@ const tone=(f,d)=>{ try{ if(window.SFX && SFX.tone){ SFX.tone(f, d||.06, "triang
 function acct(){ const a=jget("hyeng_acct", null); return a && a.uid && a.tok && a.dk && Date.now()<(a.exp||0)-60000 ? a : null; }
 /* (v754 P4-J) 🧑‍🏫 선생님 채팅 출입증 hyeng_tchat = {uid t_<n>, tok, dk, exp, n, ds?, own?} — 주인 기기(관리 💬 · chatTok) · 코드로 연결한 「채팅 전용」 기기(chatRedeem) */
 function tch(){ const a=jget("hyeng_tchat", null); return a && /^t_\d{1,3}$/.test(String(a.uid||"")) && a.tok && a.dk && Date.now()<(a.exp||0)-60000 ? a : null; }
-const me=()=>acct() || tch();
+const me=()=>(S.tOpen && tch()) || acct() || tch();   /* 선생님으로 연 창(관리 💬 「선생님으로 말하기」)은 이 기기에 아이 계정이 있어도 선생님 출입증 */
 const isT=v=>/^t_/.test(String(v && v.u || ""));
 const kst=()=>new Date(Date.now()+9*3600e3);
 const today=()=>kst().toISOString().slice(0,10).replace(/-/g,"");
@@ -115,7 +115,7 @@ function listen(){ if(!me()) return; if(newDay()){ S.ready=false; stopListen(); 
   if(!openES()) poll();
   S.pt=setInterval(()=>{ if(newDay()){ S.ready=false; stopListen(); listen(); return; } if(S.es) return; if(S.esDead && Date.now()-S.esDead>60000){ S.esDead=Date.now(); if(openES()) return; } poll(); }, 10000); }
 function stopListen(){ if(S.es){ try{ S.es.close(); }catch(e){} S.es=null; } clearInterval(S.pt); S.pt=0; S.esDead=0; }
-function need(){ if((S.open && can()) || (S.W.length && canRead())) listen(); else stopListen(); }   /* (v754 P4-H) 마을은 유치부도 들음(말풍선 · 띠) */
+function need(){ if((S.open && (can() || S.tOpen)) || (S.W.length && canRead())) listen(); else stopListen(); }   /* (v754 P4-H) 마을은 유치부도 들음(말풍선 · 띠) */
 /* 안 읽은 수 — 닫혀 있을 때 30초마다 마지막 글 10개만 (첫 화면이 보일 때만) */
 function count(){ const a=me(); if(!a){ S.un=0; badge(); return; } const k=S.open ? "" : seen(), H=hidden();
   S.un=S.open || locked() ? 0 : Object.keys(S.msgs).filter(id=>id>k && S.msgs[id] && S.msgs[id].u!==a.uid && !H[S.msgs[id].u]).length; badge(); }
@@ -170,6 +170,7 @@ async function send(raw, opt){ const a=me(); if(!a || !(canSend() || (opt && opt
   let r=await fb("/kchat", "PATCH", pv, "print=silent");
   if(!r.ok && r.err==="deny" && pv["last/"+a.uid] && now-(S.prev||0)<4500){ await new Promise(z=>setTimeout(z, 700)); pv["a/"+S.day+"/"+id]=Object.assign({}, v); r=await fb("/kchat", "PATCH", pv, "print=silent"); }   /* 서버 시계로 3초가 살짝 모자람(망 지연) → 한 번 더 */
   if(!r.ok && r.err==="deny" && pv["last/"+a.uid]){ const r2=await fb("/kchat/a/"+S.day+"/"+id, "PUT", v, "print=silent"); if(r2.ok){ S.noLast=true; r=r2; } }
+  if(!r.ok && T && r.err==="deny"){ S.fail[id]=1; S.tOff=true; draw(); paint(); toast("🔒 채팅 권한이 꺼졌어요 · 주인 선생님께 물어봐요"); return false; }   /* (v754 P4-J) 주인이 끈 기기(kdev 지움) */
   if(!r.ok){ S.fail[id]=1; draw(); if(r.err==="deny"){ const mu=await muGet(true); toast(mu ? "🔇 선생님이 채팅을 잠깐 쉬게 했어요 · "+hmK(mu)+" 까지" : now-S.prev<6000 ? "🐢 천천히 말해요 · 3초에 한 번" : "⚠️ 지금은 보낼 수 없어요 · 다시 로그인해 봐요"); if(mu) paint(); } else toast("📡 인터넷이 잠깐 안 돼요 · 못 보냈어요"); S.prev=now; return false; }
   S.prev=now;
   if(bad) fb("/kchat/r/"+S.day+"/"+id, "PUT", {u:a.uid, m:String(raw).slice(0,80)}, "print=silent");
@@ -371,14 +372,15 @@ function paint(){ const d=$("hyc"); if(!d) return; const a=me(); if(!a) return; 
   d.classList.toggle("ngt", n && !L); d.classList.toggle("lk", !!L); d.classList.toggle("mu", !!mu && !L);
   const lk=$("hycLk"); if(lk) lk.innerHTML=L ? '<b>🔒</b><h3>지금은 수업 시간이에요</h3><p>수업이 끝나면 다시 이야기해요</p>'+(L.tn||L.until ? '<small>'+esc(L.tn)+(L.until ? (L.tn?' · ':'')+hmK(L.until)+'에 열려요' : '')+'</small>' : '') : '';
   const mt=$("hycMu"); if(mt) mt.textContent=mu ? "🔇 선생님이 채팅을 잠깐 쉬게 했어요 · "+hmK(mu)+" 까지" : "";
-  const off=n || !!L || !!mu; d.querySelector("#hycTx").disabled=off; d.querySelector('[data-c=go]').disabled=off; d.querySelector('[data-c=emo]').disabled=off;
+  const off=n || !!L || !!mu || (T && !!S.tOff); d.querySelector("#hycTx").disabled=off; d.querySelector('[data-c=go]').disabled=off; d.querySelector('[data-c=emo]').disabled=off;
   d.querySelectorAll(".qk button").forEach(b=>{ b.disabled=off; }); }
-function open(){ if(!can()){ const a=acct(); toast(a ? "💬 채팅은 초등·중등 친구들이 해요" : "🔑 로그인하면 친구들과 채팅해요"); return false; }
+function open(o){ const tOpen=!!(o && o.t && tch()); if(!can() && !tOpen){ const a=acct(); toast(a ? "💬 채팅은 초등·중등 친구들이 해요" : "🔑 로그인하면 친구들과 채팅해요"); return false; }
+  if(tOpen!==!!S.tOpen){ stopListen(); S.msgs={}; S.ready=false; } S.tOpen=tOpen || (!acct() && !!tch());
   const d=build(); S.open=true; newDay(); d.classList.add("on"); d.classList.toggle("pro", !!acct() && !jget("hyeng_chat_ok", 0)); paint(); draw(true); need(); count();
   Promise.all([cfg(), muGet(true)]).then(()=>{ paint(); badge(); }); tabPaint("a"); dmPeek(true);
   paintOn(); onPut(); Promise.all([onGet(), tchGet()]).then(()=>{ paintOn(); draw(); }); clearInterval(S.ot); S.ot=setInterval(()=>{ if(!S.open || document.hidden) return; onGet().then(()=>{ paintOn(); draw(); }); cfg().then(()=>paint()); }, 30000);   /* (v754) 15초 → 30초 */
   try{ if(window.Pop && Pop.close) Pop.close(); }catch(e){} tone(660,.06); tipOff(); place(); try{ if(window.HYCHATKIT && HYCHATKIT.opened) HYCHATKIT.opened(); }catch(e){} return true; }
-function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); try{ if(window.HYCHATKIT) HYCHATKIT.closed(); }catch(e){} tabPaint("a"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
+function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); if(S.tOpen && acct()){ S.tOpen=false; stopListen(); S.msgs={}; S.ready=false; } try{ if(window.HYCHATKIT) HYCHATKIT.closed(); }catch(e){} tabPaint("a"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
 
 /* ── (v751) 💬 첫 화면 밖에서도 — 사용자: 「채팅이 나가야만 보이면 너무 메인 화면만 보는 거 아닐까?」 · 「달리기랑 데일리30 하는 중엔 못 하게 · 데일리30 스테이지 선택 창에서 나오면 좋겠는데 위치가 거기만 다른 곳」
    (12-07 「결과 창은 두 개 다 치워야겠다」 → 달리기 결과엔 없음) 쉬는 화면(무엇을 할까요? · 랭킹) = 왼쪽 아래 떠 있는 💬(#hycFab · My Town 「말하기」와 같은 쪽) · Daily 30 지도(스테이지 고르기) = 위 칩 줄 오른쪽 「💬 채팅」(#hycChip)
@@ -423,7 +425,10 @@ function watch(cb){ if(typeof cb!=="function" || S.W.indexOf(cb)>=0) return; S.W
 function unwatch(cb){ S.W=S.W.filter(f=>f!==cb); need(); }
 
 /* 켤 때: 반 정보 받아 두기(유치부인지) → 단추 · 30초마다 안 읽은 수 */
-async function boot(){ const a=acct(); await padCfg(); if(a && a.t) await teamGet(a.t); try{ const w=$("topPl"); if(w) mount(w); }catch(e){} if(a) await cfg(); peek(); dmPeek(true); badge();
+/* (v754 P4-J) 채팅 전용 선생님 기기 — 출입증(7일)이 2일 안 남으면 기기 비밀(ds)로 다시 (Code.gs chatRenew) · 꺼졌으면 그대로(창이 안 열림) */
+async function tRenew(){ const T=jget("hyeng_tchat", null); if(!T || !T.co || !T.ds || !T.uid || (T.exp||0)-Date.now()>2*864e5 || typeof Online==="undefined" || !Online.submit) return;
+  try{ const r=await Online.submit({type:"chatRenew", uid:T.uid, dev:T.dk, ds:T.ds}); if(r && r.ok){ jset("hyeng_tchat", Object.assign({}, T, {tok:r.tok, exp:r.exp, n:r.n||T.n})); } else if(r && r.err==="gone"){ try{ localStorage.removeItem("hyeng_tchat"); }catch(e){} } }catch(e){} }
+async function boot(){ await tRenew(); const a=acct(); await padCfg(); if(a && a.t) await teamGet(a.t); try{ const w=$("topPl"); if(w) mount(w); }catch(e){} if(a) await cfg(); peek(); dmPeek(true); badge();
   clearInterval(S.ut); S.ut=setInterval(()=>{ try{ const w=$("topPl"); if(w) mount(w); }catch(e){} if(acct() && !document.hidden) cfg().then(()=>{ count(); }); peek(); dmPeek(); badge(); }, 30000);   /* (v754) 잠금 = 60초 저장 */
   clearInterval(S.plt); S.plt=setInterval(()=>{ if(!document.hidden) place(); }, 1000); place();
   onPut(true); clearInterval(S.wt); S.wt=setInterval(()=>{ onPut(); townTag(); }, 15000);

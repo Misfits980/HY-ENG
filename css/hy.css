@@ -1209,6 +1209,7 @@ html.adOpen,html.adOpen body{overflow:hidden;overscroll-behavior:none}   /* (v75
 .mini.warn{border-color:rgba(255,110,130,.5);color:#ffb3bd}
 .mini.go{background:#8fe3ff;color:#10233a;border-color:transparent;font-weight:900}
 .adPinRow{display:flex;gap:6px;margin-top:8px}
+.adChIn{margin-top:18px;padding:12px;border-radius:14px;background:rgba(63,210,178,.1);border:1.5px solid rgba(63,210,178,.5);text-align:center}.adChIn p{margin:0 0 4px;font-weight:800;color:#bff5e6}.adChIn .adSmall{font-size:12px;color:#a99ed0;margin-top:6px}   /* (v754 P4-J) 💬 채팅 권한 코드 */
 /* (v631) 🏆 랭킹 단계 */
 .adPinRow input,.adKTool input,.adIn select,.adIn textarea{flex:1;min-width:0;width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;
   border:1px solid rgba(255,255,255,.14);font-family:var(--font);font-size:16px;font-weight:700}

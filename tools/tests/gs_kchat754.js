@@ -16,7 +16,7 @@ ok(!R.compileAll().length && !RB.compileAll().length, "단계 A · 단계 B 규�
 console.log("── ① ② 거르기 ──");
 const src = fs.readFileSync(path.join(ROOT, "chat.js"), "utf8");
 const BAD = eval(src.match(/const BAD=(\[[^\]]*\]);/)[1]), BADW = BAD, MAX = 60;
-const clean = eval("(" + src.match(/function clean\(s\)\{[\s\S]*?return \{m, bad\}; \}/)[0].replace("function clean(s)", "function(s)") + ")");
+const clean = eval("(" + src.match(/function clean\(s, max\)\{[\s\S]*?return \{m, bad\}; \}/)[0].replace("function clean(s, max)", "function(s, max)") + ")");
 const kc = RJ.rules.kchat, dm = kc.d.$pair.$id.m[".validate"], mm = kc.m.$to.$id.m[".validate"];
 const rx = s=>new RegExp(s.slice(s.indexOf("matches(/") + 9, s.lastIndexOf("/i)")), "i");
 const RX = rx(dm);
@@ -76,7 +76,7 @@ NOW += 4000; const ML1 = mid("mmmm01"); ok(W(R, "PATCH", "/kchat", MP(A, UB, ML1
 ok(!RD("/kchat/m/" + UB, A) && RD("/kchat/m/" + UB, B) && !RD("/kchat/m/" + UB, C), "남의 편지함 읽기 = 거부");
 NOW += 4000; ok(!T(R, "PATCH", "/kchat", MP(A, UA, mid("mmmm02"), "나에게"), A), "나에게 편지 = 거부");
 ok(!T(R, "PATCH", "/kchat", MP(C, UB, mid("mmmm03"), "쉬는 중"), C), "쉬는 중 편지 = 거부");
-ok(T(R, "DELETE", "/kchat/m/" + UB + "/" + ML1, null, B) && !T(R, "DELETE", "/kchat/m/" + UB + "/" + ML1, null, A), "편지: 받은 아이만 지움");
+ok(!T(R, "DELETE", "/kchat/m/" + UB + "/" + ML1, null, B) && !T(R, "DELETE", "/kchat/m/" + UB + "/" + ML1, null, A), "편지: 받은 아이도 보낸 아이도 못 지움 (🙈 숨기기는 기기에서만 · 12-17 기본값 — 시트 기록이 남게)");
 ok(!T(R, "PUT", "/kchat/mr/" + UB + "/" + mid("mmmm04"), {u:UB, m:"남의 uid"}, A) && T(R, "PUT", "/kchat/mr/" + UB + "/" + mid("mmmm04"), {u:UA, m:"원래 글"}, A) && !RD("/kchat/mr/" + UB, B), "mr: 내 uid 만 · 아이는 못 읽음");
 // 집 코드 · cfg · rok
 ok(W(R, "PUT", "/kchat/cu/TOTO7", UA, A) && !T(R, "PUT", "/kchat/cu/TOTO7", UB, B) && !T(R, "PUT", "/kchat/cu/toto7", UA, A) && RD("/kchat/cu", C), "cu: 처음 쓴 아이만 · 모양 · 로그인 읽기");

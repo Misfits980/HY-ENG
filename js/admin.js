@@ -25,40 +25,106 @@ const HyVc = {
 };
 /* (v748) 💬 아이들 채팅 — 선생님(관리 → 🎯 기록 → 💬 채팅): 학원 친구들 방(chat.js)을 원래 글까지 · 날짜 ◀ ▶ · 거른 말 · 🚩 신고 · 🗑 지우기 · 📄 구글 시트로
    사용자: 「자유롭게 연락하는 대신 어드민 룸에서 볼 수 있게 · 채팅 기록 보관은 1주일 · 나한테는 구글 시트에 남기기로」
-   서버 v31(Code.gs chatGet · chatDel · chatArc · chatSetup) — /kchat 은 로그인한 아이 기기만 읽을 수 있어서 시트 서버가 비밀값으로 대신 읽음 */
+   서버 v31(Code.gs chatGet · chatDel · chatArc · chatSetup) — /kchat 은 로그인한 아이 기기만 읽을 수 있어서 시트 서버가 비밀값으로 대신 읽음
+   (v754 P4 · 서버 v34 · 시안 P4-M5) 맨 위 🚩 알린 말(7일 · 큰 방·둘이 방·편지) [✓ 괜찮아요][🗑 지우기][🔇 10분][🔇 오늘] · 🔒 수업 중 잠금 · 🏫 학원 패드 채팅 스위치(chatCfg)
+     · 🎒 큰 방 / 👫 둘이 방 / 📮 편지 (chatGet kind) · 줄마다 🔇 · 🧑‍🏫 선생님으로 말하기(chatTok → 이 기기 = t_0 · chat.js 창) · 선생님 권한(chatTchList · chatGrant 6자리 30분 · chatRevoke)
+     · repN() = P1 맨 위 상태 줄 🚩 수 */
 const HyChatT = {
-  d:0, L:null, busy:false, err:"", del:"", tk:"", f:"all", arcAt:0, trig:null, note:"",
+  d:0, L:null, busy:false, err:"", del:"", tk:"", f:"all", arcAt:0, trig:null, note:"", kind:"a", rooms:null, cfg:null, mute:{}, rep:null, rk:"", tl:null, tOpen:false, gForm:false, grant:null,
   E(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]); },
   ymd(off){ return new Date(Date.now()+9*3600e3-(off|0)*86400e3).toISOString().slice(0,10).replace(/\D/g,""); },
+  dayOf(at){ return new Date((+at||0)+9*3600e3).toISOString().slice(0,10).replace(/\D/g,""); },
+  hm(at){ return new Date((+at||0)+9*3600e3).toISOString().slice(11,16); },
   call(o){ try{ return Online.submit(Object.assign({tk:this.tk}, o)).then(r=>r||{ok:false, err:"net"}).catch(()=>({ok:false, err:"net"})); }catch(e){ return Promise.resolve({ok:false, err:"net"}); } },
-  why(r){ const e=r && r.err; return e==="type" ? "시트 서버가 아직 예전 버전이에요 — Code.gs v31 을 붙여 넣고 새 버전으로 배포해 주세요" : e==="fb" ? "시트 서버가 Firebase 에 못 닿아요 (FB_SECRET · "+this.E(r.why||"")+")" : e==="badkey"||e==="nokey" ? "선생님 열쇠를 다시 확인해요 (⚙️ 설정)" : "불러오지 못했어요 · 인터넷 확인"; },
-  load(){ if(!this.tk){ this.err="선생님 열쇠가 있어야 볼 수 있어요 (⚙️ 설정)"; this.paint(); return; } this.busy=true; this.paint(); const k=this.ymd(this.d);
-    return this.call({type:"chatGet", day:k}).then(r=>{ if(k!==this.ymd(this.d)) return; if(r && r.ok){ this.L=r.list||[]; this.arcAt=+r.arcAt||0; this.trig=r.trig; this.err=""; } else this.err=this.why(r); }).then(()=>{ this.busy=false; this.paint(); }); },
+  why(r){ const e=r && r.err; return e==="type" ? "시트 서버가 아직 예전 버전이에요 — Code.gs v34 를 붙여 넣고 새 버전으로 배포해 주세요" : e==="fb" ? "시트 서버가 Firebase 에 못 닿아요 (FB_SECRET · "+this.E(r.why||"")+")" : e==="badkey"||e==="nokey" ? "선생님 열쇠를 다시 확인해요 (⚙️ 설정)" : e==="pw" ? "관리 비밀번호가 달라요" : e==="name" ? "이름에 「선생님 · 쌤 · teacher」 같은 말은 못 써요 (배지로 따로 보여요)" : "불러오지 못했어요 · 인터넷 확인"; },
+  repN(){ return this.rep ? this.rep.length : 0; },
+  load(){ if(!this.tk){ this.err="선생님 열쇠가 있어야 볼 수 있어요 (⚙️ 설정)"; this.paint(); return; } this.busy=true; this.paint(); const k=this.ymd(this.d), kind=this.kind;
+    return Promise.all([this.call({type:"chatGet", day:k, kind}), this.call({type:"chatRep"})]).then(([r, p])=>{ if(k!==this.ymd(this.d) || kind!==this.kind) return;
+      if(r && r.ok){ this.L=r.list||[]; this.rooms=r.rooms||[]; this.cfg=r.cfg||{}; this.mute=r.mute||{}; this.arcAt=+r.arcAt||0; this.trig=r.trig; this.err=""; } else this.err=this.why(r);
+      this.rep=p && p.ok ? (p.list||[]) : this.rep; try{ HyNowT.band(); }catch(e){} }).then(()=>{ this.busy=false; this.paint(); }); },
+  muteTag(u){ const e=+(this.mute||{})[u]||0; return e>Date.now() ? '<small class="mu">🔇 '+this.hm(e)+' 까지 <button class="mini" data-ad="chMute" data-u="'+this.E(u)+'" data-min="0">풀기</button></small>' : ''; },
+  row(x, T, K, extra){ const E=this.E, tn=(T[x.t]||{}).n||x.t||"", real=x.rid && K[x.rid] ? String(K[x.rid].n||"") : "", tc=x.tch || /^t_/.test(String(x.u||""));
+    return '<div class="adVcRow'+(x.b?' bad':'')+(x.rep?' rep':'')+(tc?' tch':'')+'"><span class="adVcT">'+this.hm(x.at)+'</span><b>'+(tc?'✓ ':'')+E(String(x.n||"?").slice(0,12))+'<small> '+(tc?'선생님':E(tn)+(x.aid?' · '+E(x.aid):'')+(real && real!==x.n?' · 명단 '+E(real):''))+'</small></b>'
+      +'<span class="adVcM">'+E(x.m)+(x.b && x.r ? '<small>원래: '+E(x.r)+'</small>' : '')+(x.rep ? '<small class="rp">🚩 신고 '+x.rep+'</small>' : '')+(tc?'':this.muteTag(x.u))+'</span>'
+      +(tc||!x.u?'':'<button class="mini" data-ad="chMute" data-u="'+E(x.u)+'" data-min="10" title="10분 쉬기">🔇</button>')
+      +'<button class="mini" data-ad="chDel" data-id="'+E(x.id)+'"'+(extra||'')+'>'+(this.del===x.id?'정말?':'🗑')+'</button></div>'; },
   html(tk){ if(tk) this.tk=tk; if(this.L===null && !this.busy && !this.err && this.tk) setTimeout(()=>this.load(), 0);
-    const E=this.E, k=this.ymd(this.d), day=k.slice(4,6)+"/"+k.slice(6), L=this.L||[], bad=L.filter(x=>x.b).length, rep=L.filter(x=>x.rep).length, who=new Set(L.map(x=>x.u)).size;
+    const E=this.E, k=this.ymd(this.d), day=k.slice(4,6)+"/"+k.slice(6), L=this.L||[], bad=L.filter(x=>x.b).length, rep=L.filter(x=>x.rep).length, who=new Set(L.filter(x=>!x.tch).map(x=>x.u)).size;
     let T={}, K={}; try{ T=HyBoss.teams(); K=HyBoss.kids(); }catch(e){}
-    let h='<section class="adCard full adCh"><h3>💬 아이들 채팅 <small>🎒 학원 친구들(초등·중등) · 원래 글까지 · 서버 7일 · 구글 시트 「채팅 '+k.slice(0,4)+'-'+k.slice(4,6)+'」에 계속</small></h3>'
+    let h='<section class="adCard full adCh"><h3>💬 아이들 채팅 <small>🎒 학원 친구들 · 👫 둘이 방 · 📮 편지 · 원래 글까지 · 서버 7일 · 구글 시트 「채팅 '+k.slice(0,4)+'-'+k.slice(4,6)+'」에 계속</small></h3>';
+    /* 🚩 알린 말 */
+    const R=this.rep||[];
+    if(R.length) h+='<div class="adChRep"><b>🚩 알린 말 '+R.length+' <small>아직 안 봄 · 7일</small></b>'+R.slice(0,12).map(x=>'<div class="rr"><span class="adVcT">'+this.hm(x.at)+'</span><span class="m"><b>'+E(x.n||"?")+'</b>'+(x.room?' <small>'+E(x.room)+'</small>':'')+'<br>'+(x.gone?'<i>(지운 글)</i>':E(x.m))+(x.r?'<small>원래: '+E(x.r)+'</small>':'')+'<small class="rp">🚩 '+x.rep+'명</small></span>'
+      +'<span class="bt"><button class="mini go" data-ad="chRepOk" data-k="'+E(x.key)+'" data-how="ok">✓ 괜찮아요</button>'+(x.gone?'':'<button class="mini" data-ad="chRepOk" data-k="'+E(x.key)+'" data-how="del">'+(this.rk==="del"+x.key?'정말?':'🗑 지우기')+'</button>')
+      +(x.tch||!x.u?'':'<button class="mini" data-ad="chRepOk" data-k="'+E(x.key)+'" data-how="m10">🔇 10분</button><button class="mini" data-ad="chRepOk" data-k="'+E(x.key)+'" data-how="mday">🔇 오늘</button>')+'</span></div>').join("")+'</div>';
+    /* 스위치 */
+    const C=this.cfg||{}, cl=C.cl!==0, pc=C.pc===1;
+    h+='<div class="adChSw"><button class="mini'+(cl?' on':'')+'" data-ad="chCl">🔒 수업 중 채팅 잠금 <b>'+(cl?'켜짐':'꺼짐')+'</b></button><button class="mini'+(pc?' on':'')+'" data-ad="chPc">🏫 학원 패드 채팅 <b>'+(pc?'켜짐':C.pc===0?'꺼짐':'예전 설정')+'</b></button>'
+      +'<button class="mini go" data-ad="chTalk">🧑‍🏫 선생님으로 말하기</button></div><p class="adSmall">🔒 = ⚔️ 수업 「지금 수업 반」인 동안 그 반 아이들 채팅이 쉬어요 (■ 수업 끝을 누르면 풀려요)</p>';
+    if(this.nameAsk) h+='<div class="adPinRow adChName"><input id="adChNm" maxlength="12" placeholder="채팅에 보일 내 이름 (예: Ann · 12자)" value="'+E(this.tn())+'" autocomplete="off"><button class="mini go" data-ad="chName">저장하고 열기</button></div>';
+    /* 날짜 · 방 */
+    h+='<div class="adChF adChK">'+[["a","🎒 큰 방"],["d","👫 둘이 방"],["m","📮 편지"]].map(([q,t])=>'<button class="mini'+(this.kind===q?' on':'')+'" data-ad="chK" data-k="'+q+'">'+t+'</button>').join("")+'</div>'
       +'<div class="adVcBar"><button class="mini" data-ad="chDay" data-v="1">◀</button><b>'+(this.d===0?"오늘":this.d===1?"어제":day)+' <small>'+day+'</small></b><button class="mini" data-ad="chDay" data-v="-1"'+(this.d===0?' disabled':'')+'>▶</button><button class="mini go" data-ad="chLoad">'+(this.busy?"…":this.L?"↻ 새로":"불러오기")+'</button></div>';
     if(this.err) h+='<p class="adSmall" style="color:#ff8a9a">'+this.err+'</p>';
-    if(this.L){ h+='<div class="adChF">'+[["all","전체 "+L.length],["bad","⚠️ 거른 말 "+bad],["rep","🚩 신고 "+rep]].map(([f,t])=>'<button class="mini'+(this.f===f?' on':'')+'" data-ad="chF" data-f="'+f+'">'+t+'</button>').join("")+'<small class="adSmall">아이 '+who+'명</small></div>';
+    if(this.L && this.kind==="a"){ h+='<div class="adChF">'+[["all","전체 "+L.length],["bad","⚠️ 거른 말 "+bad],["rep","🚩 신고 "+rep]].map(([f,t])=>'<button class="mini'+(this.f===f?' on':'')+'" data-ad="chF" data-f="'+f+'">'+t+'</button>').join("")+'<small class="adSmall">아이 '+who+'명</small></div>';
       const V=L.filter(x=>this.f==="bad" ? x.b : this.f==="rep" ? x.rep : true).slice().reverse().slice(0,300);
-      h+=V.length ? '<div class="adVcList adChL">'+V.map(x=>{ const tm=new Date((+x.at||0)+9*3600e3).toISOString().slice(11,16), tn=(T[x.t]||{}).n||x.t||"", real=x.rid && K[x.rid] ? String(K[x.rid].n||"") : "";
-        return '<div class="adVcRow'+(x.b?' bad':'')+(x.rep?' rep':'')+'"><span class="adVcT">'+tm+'</span><b>'+E(String(x.n||"?").slice(0,12))+'<small> '+E(tn)+(x.aid?' · '+E(x.aid):'')+(real && real!==x.n?' · 명단 '+E(real):'')+'</small></b>'
-          +'<span class="adVcM">'+E(x.m)+(x.b && x.r ? '<small>원래: '+E(x.r)+'</small>' : '')+(x.rep ? '<small class="rp">🚩 신고 '+x.rep+'</small>' : '')+'</span>'
-          +'<button class="mini" data-ad="chDel" data-id="'+E(x.id)+'">'+(this.del===x.id?'정말?':'🗑')+'</button></div>'; }).join('')+'</div>' : '<p class="adSmall">'+(this.f==="all"?"이날은 채팅이 없어요":"해당하는 말이 없어요")+'</p>'; }
+      h+=V.length ? '<div class="adVcList adChL">'+V.map(x=>this.row(x, T, K)).join('')+'</div>' : '<p class="adSmall">'+(this.f==="all"?"이날은 채팅이 없어요":"해당하는 말이 없어요")+'</p>'; }
+    if(this.L && this.kind!=="a"){ const RM=this.rooms||[];
+      h+=RM.length ? RM.map(g=>{ const nm=g.who.map(w=>E(w.n||w.aid||w.u)).join(this.kind==="d"?" · ":""), ex=this.kind==="d" ? ' data-pair="'+E(g.pair)+'"' : ' data-to="'+E(g.to)+'"';
+          return '<div class="adChRm"><b>'+(this.kind==="d"?"👫 "+nm:"📮 "+nm+" 이(가) 받은 편지")+' <small>'+g.list.length+'</small></b><div class="adVcList adChL">'+g.list.slice().reverse().map(x=>this.row(x, T, K, ex)).join("")+'</div></div>'; }).join("")
+        : '<p class="adSmall">이날은 '+(this.kind==="d"?"둘이 방 이야기가":"편지가")+' 없어요</p>'; }
+    /* 🧑‍🏫 선생님 권한 */
+    h+='<div class="adChT"><button class="mini" data-ad="chTList">🧑‍🏫 선생님 채팅 권한 '+(this.tOpen?'▾':'▸')+'</button>';
+    if(this.tOpen){ const TL=this.tl||[];
+      h+=TL.length ? TL.map(t=>'<div class="tr"><b>'+E(t.n)+'</b><small>'+(t.owner?'주인 기기':'')+'</small>'+t.devs.map(x=>'<span class="dv">'+E(x.n)+' · '+(x.u?this.hm(x.u)+(Date.now()-x.u>864e5?' ('+Math.round((Date.now()-x.u)/864e5)+'일 전)':''):'—')+' <button class="mini'+(x.on?' on':'')+'" data-ad="chTOn" data-u="'+E(t.uid)+'" data-dk="'+E(x.dk)+'" data-on="'+(x.on?0:1)+'">'+(x.on?'켜짐':'꺼짐')+'</button></span>').join("")
+          +(t.owner?'':'<button class="mini" data-ad="chTDel" data-u="'+E(t.uid)+'">'+(this.rk==="tdel"+t.uid?'정말 빼요?':'빼기')+'</button>')+'</div>').join("") : '<p class="adSmall">'+(this.tl?'아직 권한을 준 선생님이 없어요':'불러오는 중…')+'</p>';
+      if(this.grant && Date.now()<this.grant.until) h+='<div class="adChCode"><small>'+E(this.grant.n)+' 선생님 기기에 넣을 코드 · 30분 · 한 번만</small><b>'+E(this.grant.code.slice(0,3)+" "+this.grant.code.slice(3))+'</b><small>① 그 기기에서 관리 단추를 눌러요 ② 비밀번호 칸 아래 「채팅 권한 코드」에 넣어요 → 그 기기는 채팅만 열려요</small></div>';
+      else if(this.gForm) h+='<div class="adChG"><input id="adChGn" maxlength="12" placeholder="선생님 이름 (예: Mia · 12자)" autocomplete="off"><input id="adChGp" type="password" maxlength="40" placeholder="관리 비밀번호 한 번 더" autocomplete="off"><button class="mini go" data-ad="chGrantGo">🔢 코드 만들기</button></div>';
+      else h+='<button class="mini go" data-ad="chGrant">＋ 다른 선생님 기기에 권한 주기</button>'; }
+    h+='</div>';
     const rel=t=>{ if(!t) return "아직 없음"; const m=Math.round((Date.now()-t)/6e4); return m<1?"방금":m<60?m+"분 전":new Date(t+9*3600e3).toISOString().slice(5,16).replace("T"," "); };
     h+='<div class="adChS"><span>📄 구글 시트 「채팅 YYYY-MM」 · 마지막으로 옮긴 때 <b>'+rel(this.arcAt)+'</b>'+(this.trig===true?' · ⏰ 1시간마다 <b class="g">켜짐</b>':this.trig===false?' · ⏰ 1시간마다 <b class="r">꺼짐</b>':'')+'</span>'
       +'<button class="mini go" data-ad="chArc">📄 지금 시트로</button>'+(this.trig===false?'<button class="mini" data-ad="chSetup">⏰ 1시간마다 켜기</button>':'')+'</div>'
       +(this.note?'<p class="adSmall">'+this.note+'</p>':'');
     return h+'</section>'; },
   paint(){ const el=document.getElementById("adCh"); if(el) el.innerHTML=this.html(); },
-  act(a, el){ if(!/^ch(Day|Load|F|Del|Arc|Setup)$/.test(a)) return false;
+  tn(){ try{ return localStorage.getItem("hyeng_tchat_n")||""; }catch(e){ return ""; } },
+  /* 🧑‍🏫 이 기기(주인) = t_0 출입증 → chat.js 창을 선생님으로 엶 */
+  talk(){ const n=this.tn(); if(!n){ this.nameAsk=true; this.paint(); return; }
+    let dev=""; try{ dev=localStorage.getItem("hyeng_tchat_dev")||""; if(!dev){ dev=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b=>b.toString(16).padStart(2,"0")).join(""); localStorage.setItem("hyeng_tchat_dev", dev); } }catch(e){}
+    this.note="🧑‍🏫 채팅방에 들어가는 중…"; this.paint();
+    return this.call({type:"chatTok", n, dev, dn:"주인 기기"}).then(r=>{ if(!(r && r.ok)){ this.note="⚠️ "+this.why(r); this.paint(); return; }
+      try{ localStorage.setItem("hyeng_tchat", JSON.stringify({uid:r.uid, tok:r.tok, dk:r.dk, exp:r.exp, n:r.n, own:1})); }catch(e){}
+      this.note=""; this.paint(); try{ if(window.HYCHAT) HYCHAT.open({t:1}); }catch(e){} }); },
+  act(a, el){ if(!/^ch(Day|Load|F|Del|Arc|Setup|K|RepOk|Mute|Cl|Pc|Talk|Name|TList|TOn|TDel|Grant|GrantGo)$/.test(a)) return false;
+    const E=this.E;
     if(a==="chLoad"){ this.load(); return true; }
     if(a==="chDay"){ this.d=Math.max(0, Math.min(7, this.d+(+el.dataset.v||0))); this.L=null; this.del=""; this.load(); return true; }
+    if(a==="chK"){ this.kind=el.dataset.k||"a"; this.L=null; this.del=""; this.load(); return true; }
     if(a==="chF"){ this.f=el.dataset.f||"all"; this.paint(); return true; }
     if(a==="chDel"){ const id=el.dataset.id; if(this.del!==id){ this.del=id; this.paint(); setTimeout(()=>{ if(this.del===id){ this.del=""; this.paint(); } }, 4000); return true; }
-      this.del=""; this.call({type:"chatDel", day:this.ymd(this.d), id}).then(r=>{ if(r && r.ok) this.L=(this.L||[]).filter(x=>x.id!==id); else this.err=this.why(r); this.paint(); }); return true; }
-    if(a==="chArc"){ this.note="📄 시트로 옮기는 중…"; this.paint(); this.call({type:"chatArc"}).then(r=>{ this.note=r && r.ok ? "📄 시트에 "+(r.added|0)+"줄 더했어요"+(r.gone?" · 7일 지난 날 "+r.gone+"개는 서버에서 지웠어요":"")+" (10분 안 된 말은 다음에)" : "⚠️ "+this.why(r); if(r && r.ok) this.arcAt=Date.now(); this.paint(); }); return true; }
+      this.del=""; const o={type:"chatDel", day:this.ymd(this.d), id, kind:this.kind}; if(el.dataset.pair) o.pair=el.dataset.pair; if(el.dataset.to) o.to=el.dataset.to;
+      this.call(o).then(r=>{ if(r && r.ok){ if(this.kind==="a") this.L=(this.L||[]).filter(x=>x.id!==id); else (this.rooms||[]).forEach(g=>{ g.list=g.list.filter(x=>x.id!==id); }); } else this.err=this.why(r); this.paint(); }); return true; }
+    if(a==="chRepOk"){ const key=el.dataset.k, how=el.dataset.how, x=(this.rep||[]).find(y=>y.key===key); if(!x) return true;
+      if(how==="del" && this.rk!=="del"+key){ this.rk="del"+key; this.paint(); setTimeout(()=>{ if(this.rk==="del"+key){ this.rk=""; this.paint(); } }, 4000); return true; } this.rk="";
+      const steps=[]; if(how==="del"){ const o={type:"chatDel", id:x.id, kind:x.kind, day:this.dayOf(x.at)}; if(x.pair) o.pair=x.pair; if(x.to) o.to=x.to; steps.push(this.call(o)); }
+      if(how==="m10" || how==="mday") steps.push(this.call({type:"chatMute", uid:x.u, min:how==="m10" ? 10 : "day"}));
+      Promise.all(steps).then(rs=>{ const bad=rs.find(r=>!(r && r.ok)); if(bad){ this.err=this.why(bad); this.paint(); return; }
+        return this.call({type:"chatRepOk", day:x.day, rk:key, how:how==="del" ? "del" : how==="ok" ? "ok" : "mute"}).then(r=>{ if(r && r.ok){ this.rep=(this.rep||[]).filter(y=>y.key!==key); this.note=how==="ok" ? "✓ 처리했어요" : how==="del" ? "🗑 지웠어요" : "🔇 "+E(x.n)+" 쉬게 했어요"; this.load(); } else { this.err=this.why(r); this.paint(); } }); }); return true; }
+    if(a==="chMute"){ const u=el.dataset.u, m=el.dataset.min==="day" ? "day" : +el.dataset.min||0; this.call({type:"chatMute", uid:u, min:m}).then(r=>{ if(r && r.ok){ if(r.until) this.mute[u]=r.until; else delete this.mute[u]; this.note=r.until ? "🔇 "+this.hm(r.until)+" 까지 쉬어요" : "🔊 다시 말할 수 있어요"; } else this.err=this.why(r); this.paint(); }); return true; }
+    if(a==="chCl" || a==="chPc"){ const C=this.cfg||{}, o=a==="chCl" ? {cl:C.cl===0 ? 1 : 0} : {pc:C.pc===1 ? 0 : 1};
+      this.call(Object.assign({type:"chatCfg"}, o)).then(r=>{ if(r && r.ok){ this.cfg=r.cfg||Object.assign({}, C, o); this.note=a==="chCl" ? (this.cfg.cl===0 ? "🔓 수업 중에도 채팅이 열려요" : "🔒 수업 중에는 그 반 채팅이 쉬어요") : (this.cfg.pc===1 ? "🏫 학원 패드에서도 채팅이 열려요 (패드는 5분 안에)" : "🏫 학원 패드 채팅을 껐어요"); } else this.err=this.why(r); this.paint(); }); return true; }
+    if(a==="chTalk"){ this.talk(); return true; }
+    if(a==="chName"){ const v=((document.getElementById("adChNm")||{}).value||"").trim().slice(0,12); if(!v || /선\s*생\s*님|쌤|관\s*리\s*자|운\s*영\s*자|원\s*장\s*님|teacher|admin|staff|manager/i.test(v)){ this.note="⚠️ "+this.why({err:"name"}); this.paint(); return true; }
+      try{ localStorage.setItem("hyeng_tchat_n", v); }catch(e){} this.nameAsk=false; this.talk(); return true; }
+    if(a==="chTList"){ this.tOpen=!this.tOpen; this.paint(); if(this.tOpen) this.call({type:"chatTchList"}).then(r=>{ this.tl=r && r.ok ? r.list||[] : []; if(!(r && r.ok)) this.err=this.why(r); this.paint(); }); return true; }
+    if(a==="chTOn" || a==="chTDel"){ const u=el.dataset.u; if(a==="chTDel" && this.rk!=="tdel"+u){ this.rk="tdel"+u; this.paint(); return true; } this.rk="";
+      const o=a==="chTDel" ? {type:"chatRevoke", uid:u, del:1} : {type:"chatRevoke", uid:u, dk:el.dataset.dk, on:+el.dataset.on};
+      this.call(o).then(r=>{ if(!(r && r.ok)){ this.err=this.why(r); this.paint(); return; } return this.call({type:"chatTchList"}).then(q=>{ this.tl=q && q.ok ? q.list||[] : this.tl; this.paint(); }); }); return true; }
+    if(a==="chGrant"){ this.gForm=true; this.grant=null; this.paint(); setTimeout(()=>{ const i=document.getElementById("adChGn"); try{ if(i) i.focus(); }catch(e){} }, 50); return true; }
+    if(a==="chGrantGo"){ const n=((document.getElementById("adChGn")||{}).value||"").trim(), pw=((document.getElementById("adChGp")||{}).value||"").trim(); if(!n){ this.note="선생님 이름을 넣어 주세요"; this.paint(); return true; }
+      this.call({type:"chatGrant", n, pw}).then(r=>{ if(r && r.ok){ this.grant={code:String(r.code), n:r.n||n, until:Date.now()+(+r.ttl||1800)*1000}; this.gForm=false; this.note=""; } else this.note="⚠️ "+this.why(r); this.paint(); }); return true; }
+    if(a==="chArc"){ this.note="📄 시트로 옮기는 중…"; this.paint(); this.call({type:"chatArc"}).then(r=>{ this.note=r && r.ok ? "📄 시트에 "+(r.added|0)+"줄 더했어요"+(r.gone?" · 7일 지난 것 "+r.gone+"개는 서버에서 지웠어요":"")+" (10분 안 된 말은 다음에)" : "⚠️ "+this.why(r); if(r && r.ok) this.arcAt=Date.now(); this.paint(); }); return true; }
     if(a==="chSetup"){ this.note="⏰ 켜는 중…"; this.paint(); this.call({type:"chatSetup"}).then(r=>{ if(r && r.ok){ this.trig=true; this.note="⏰ 1시간마다 저절로 시트에 옮겨요"; } else this.note=r && r.err==="auth" ? "⚠️ 처음 한 번은 Apps Script 편집기에서 <b>chatSetup</b> 을 실행해 권한을 허락해 주세요" : "⚠️ "+this.why(r); this.paint(); }); return true; }
     return false; }
 };
@@ -134,6 +200,7 @@ const HyNowT = {
 
   /* ── 🟢 띠 (.adTop 머리 줄 밑 · ⚠️ 띠와 탭 위) ── */
   band(B){ if(B) this.B=B; B=this.B; if(!B) return; const hd=document.querySelector("#shAdmin .adHead"); if(!hd) return; let w=this.$("adNowB");
+    try{ const now=Date.now(); if(B.ok() && B.tk && B.tk() && now-(HyChatT._rpAt||0)>5*60000){ HyChatT._rpAt=now; HyChatT.tk=HyChatT.tk||B.tk(); HyChatT.call({type:"chatRep"}).then(r=>{ if(r && r.ok){ HyChatT.rep=r.list||[]; this.band(); } }); } }catch(e){}   /* (v754 P4-D) 🚩 알린 말 수 — 관리 화면을 열 때 · 5분마다 */
     if(!B.ok()){ if(w) w.hidden=true; return; }
     if(!w){ w=document.createElement("div"); w.id="adNowB"; w.className="nwBarW"; w.addEventListener("click", e=>this.click(e)); }
     if(w.previousElementSibling!==hd) hd.parentNode.insertBefore(w, hd.nextSibling);
@@ -146,7 +213,8 @@ const HyNowT = {
     let inner;
     if(M.N){ inner='<i></i><b>지금 '+M.N+'명</b>'+[["s","📖"],["m","🏡"],["r","🏃"],["c","⚔️"]].filter(([g])=>by[g].length).map(([g,ic])=>'<span class="s">·</span><span class="c">'+ic+' '+by[g].length+'</span>').join('')+(M.sos.length ? '<span class="sos">🆘 '+M.sos.length+'</span>' : ''); }
     else { const ls=this.lastSeen(); inner='<i></i><b>지금 0명</b><span class="s">·</span><span class="lt">'+(ls ? '마지막 '+this.hm(ls.at)+' '+E(ls.n) : up ? '아직 들어온 아이가 없어요' : '확인 중…')+'</span>'; }
-    return '<button class="nwBar'+(M.N?'':' off')+'" type="button" data-ad="nwOpen" aria-label="지금 접속 자세히">'+inner+'<span class="sp"></span>'+cl+apv+opv+'<span class="ch">›</span></button>'; },
+    const rn=(()=>{ try{ return HyChatT.repN(); }catch(e){ return 0; } })(), rpv=rn>0 ? '<span class="apv rpv" data-ad="nwChRep" role="button" title="아이가 선생님께 알린 채팅">🚩<span class="lg"> 알린 말</span> '+rn+'</span>' : '';   /* (v754 P4-D) */
+    return '<button class="nwBar'+(M.N?'':' off')+'" type="button" data-ad="nwOpen" aria-label="지금 접속 자세히">'+inner+'<span class="sp"></span>'+cl+rpv+apv+opv+'<span class="ch">›</span></button>'; },
 
   /* ── 지금 접속 판 ── */
   show(on){ let S=this.$("adNowSh"); if(!on){ const was=this.pan; this.pan=false; if(S) S.hidden=true; if(was && this.B && this.B.fit) this.B.fit(); return; }
@@ -393,7 +461,8 @@ const HyNowT = {
     if(a==="nwAmt"){ if(this.gv){ this.gv.n=+el.dataset.n||10; this.popPaint(); } return true; }
     if(a==="nwGo"){ this.popGo(); return true; }
     if(a==="nwPopX"){ this.popX(); return true; }
-    if(a==="nwAppr"){ this.show(false); B.appr(); return true; }   /* 🔐 승인 = 🏠 오늘 맨 위 승인 카드 (v753 P1-F · 시안 P1-4d 3차) */
+    if(a==="nwAppr"){ this.show(false); B.appr(); return true; }
+    if(a==="nwChRep"){ this.show(false); try{ B.go("rec"); setTimeout(()=>{ const s=document.querySelector('#adBody [data-ad=v2Rv][data-v=chat]'); if(s && !s.classList.contains("on")) s.click(); setTimeout(()=>{ const c=document.querySelector("#adCh .adChRep"); if(c) c.scrollIntoView({block:"center"}); }, 300); }, 200); }catch(e){} return true; }   /* (v754 P4-D) 🚩 → 💬 채팅 카드 맨 위 */   /* 🔐 승인 = 🏠 오늘 맨 위 승인 카드 (v753 P1-F · 시안 P1-4d 3차) */
     if(a==="nwOpenAc"){ this.show(false); B.setSub("acct"); return true; }   /* 🔓 승인 없이 ~날짜 = ⚙️ 설정 → 🔐 계정 */
     if(a==="nwVcAll"){ this.show(false); B.go("rec"); return true; }
     return true; }
@@ -1944,7 +2013,8 @@ var Admin = (function(){
   let ntDays=7, whoK="nick", armK="", armAt=0, undo=null;
   function undoMsg(t){ msg(t, true); const m=$("adMsg"); if(m){ m.innerHTML=esc(t)+' <button class="mini go" data-ad="undo">↩️ 되돌리기</button>'; m.classList.add("good"); } }
   function act(a, el){ if(ok) ss(SK,String(Date.now()));   // (v308) 쓰는 동안은 10분 잠금이 안 걸리게
-    if(a==="pin"){ AdmPin.go(); return; }   /* (v753 P1-A) 맞으면 AdmPin 이 이 탭 10분 · 열쇠를 넣고 Admin.open() → open() 이 다시 읽음 */
+    if(a==="pin"){ AdmPin.go(); return; }
+    if(a==="chcode"){ AdmPin.redeem(); return; } if(a==="chopen"){ AdmPin.chOpen(); return; }   /* (v754 P4-J) 🧑‍🏫 채팅 권한 코드 (잠긴 화면 아래) */   /* (v753 P1-A) 맞으면 AdmPin 이 이 탭 10분 · 열쇠를 넣고 Admin.open() → open() 이 다시 읽음 */
     if(!ok) return;
     if(a==="dayPick"){ HyDay.load(el.dataset.d).then(()=>{ keepScroll=true; draw(); }); return; }   /* 📅 · ⏰ 같이 씀 */   // (v330) 📅 오늘 / 어제
     try{ const rd=()=>{ keepScroll=true; draw(); }; if(HyExam.act(a, el, msg, rd) || HyHW.act(a, el, msg, rd) || HyVc.act(a, el) || HyChatT.act(a, el) || HyNowT.act(a, el)) return; }catch(e){ console.error(e); }   // (v328) 📝 시험 · (v753 P1-C) 🟢 nw…

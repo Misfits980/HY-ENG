@@ -36,6 +36,12 @@ const TFAC=(()=>{
 .tfCard .big{font-size:56px;line-height:1.1}.tfCard .en{font:800 21px var(--en);margin:6px 0 2px}.tfCard .ko{font-size:14px;color:#8a6a4a}
 .tfBar{height:20px;border-radius:999px;border:2.5px solid #3b2433;background:#efe6d6;overflow:hidden;margin:6px 0}.tfBar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7aa8)}
 .tfRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.tfTwo{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.tfTwo button{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:18px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;text-align:left;font:800 18px var(--kr);color:#3b2433}
+.tfTwo button b{font-size:30px}.tfTwo button small{display:block;font:600 13.5px var(--kr);color:#8a6a4a}
+.tfFree textarea{width:100%;box-sizing:border-box;min-height:96px;border-radius:16px;border:3px solid #3b2433;padding:10px 12px;font:600 17px/1.45 var(--kr);color:#3b2433;resize:none;background:#fffdf7}
+.tfFree .cnt{text-align:right;font-size:13px;color:#8a6a4a;margin:2px 4px 0}
+.tfCard .free{font:700 18px/1.5 var(--kr);margin:6px 0 2px;white-space:pre-wrap;word-break:break-word}
 .tfRow button{min-width:64px;height:48px;padding:0 12px;border-radius:14px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font:800 17px var(--en);color:#3b2433}
 .tfRow button.r{background:#bff0a8}.tfRow button.w{background:#ffc4c4;animation:tfShake .3s}.tfRow button.sel{background:#ffd23f}
 .tfAns{min-height:52px;border:3px dashed #c9b28e;border-radius:16px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;font:800 18px var(--en)}
@@ -202,15 +208,17 @@ const TFAC=(()=>{
     ask("🎤 <b>금요 퀴즈 쇼!</b><br>단어 10문제 · 맞힌 만큼 💎<br><small>오늘 한 번</small>", ()=>{ HLIFE.quiz("🎤 금요 퀴즈 쇼", HLIFE.pickWords(10), ok=>{ store("hyeng_proto_fri", day()); try{ hero.act="dance"; hero.actT=0; emote(hero, ok>=8?"🌟":"👏"); }catch(_){} pay(ok, "🎤 "+ok+" / 10"); }); }); }
 
   /* ═════════ 📮 우체국 ═════════ */
-  const SENT=[["You are my best friend!","너는 내 가장 친한 친구야!"],["Let's play together!","같이 놀자!"],["I like your house!","너네 집 멋져!"],["Thank you!","고마워!"],["Good job!","잘했어!"],["See you tomorrow!","내일 봐!"],["Let's go fishing!","낚시하러 가자!"],["Happy birthday!","생일 축하해!"],["You are so cool!","너 정말 멋져!"],["Have a nice day!","좋은 하루 보내!"],["I miss you!","보고 싶어!"],["Come to my house!","우리 집에 놀러 와!"]];
-  const STK=["🌟","💖","🌈","🐶","🍦","🎉","🌸","⚽"];
+  const SENT=[["You are my best friend!","너는 내 가장 친한 친구야!"],["Let's play together!","같이 놀자!"],["I like your house!","너네 집 멋져!"],["Thank you!","고마워!"],["Good job!","잘했어!"],["See you tomorrow!","내일 봐!"],["Let's go fishing!","낚시하러 가자!"],["You make me happy!","너 덕분에 기뻐!"],["You are so cool!","너 정말 멋져!"],["Have a nice day!","좋은 하루 보내!"],["I miss you!","보고 싶어!"],["Come to my house!","우리 집에 놀러 와!"]];
+  const STK=(window.HY_STK||["🌟","💖","🌈","🐶","🍦","🎉","🌸","⚽"]).slice(0,8);   /* (v754 P4-E) 스티커 한 세트(chat.js HY_STK) 앞 8개 = 예전 그대로 · (P4-G) SENT[7] 「생일」 문장 → 「You make me happy!」(아이 화면에 「생일」 안 씀) */
   const NPCM=[["Mia","Welcome to our town!","우리 마을에 온 걸 환영해!","🌸"],["Leo","Let's go fishing!","낚시하러 가자!","🎣"],["Rosa","I made a cake for you!","너를 위해 케이크를 만들었어!","🍰"],["Max","Your house is so cool!","너네 집 정말 멋져!","🔨"]];
   const MAIL={list:[], unread:0, at:0};
   const readSet=()=>store("hyeng_proto_mailr")||[];
   function localMail(){ let L=store("hyeng_proto_mailL"); if(!L){ L=[{id:"npc0", n:"Mia", en:NPCM[0][1], ko:NPCM[0][2], st:"🌸", t:T(), npc:1}]; store("hyeng_proto_mailL", L); } return L; }
   async function loadMail(){ let v=null; try{ v=await NET.get("/hy/isle/mail/"+myCode); }catch(e){}
     const L=Object.entries(v||{}).filter(([id,o])=>o && SENT[o.s]).map(([id,o])=>({id, f:o.f, n:String(o.n||"친구").slice(0,8), en:SENT[o.s][0], ko:SENT[o.s][1], st:STK[o.st]||"💌", g:SNACK.some(s=>s[0]===o.g)?o.g:null, t:+o.t||0}));
-    MAIL.list=L.concat(localMail()).sort((a,b)=>b.t-a.t); const R=readSet(); MAIL.unread=MAIL.list.filter(m=>R.indexOf(m.id)<0).length; MAIL.at=Date.now();
+    /* (v754 P4-G) ✏️ 자유 편지(/kchat/m/<나> · 계정 아이) 합치기 — 숨긴 것은 빼고 */
+    let F=[]; try{ if(window.HYCHAT && HYCHAT.acct && HYCHAT.acct()){ const X=await HYCHAT.mailGet(); const Hd=store("hyeng_mail_hide")||[]; F=(X||[]).filter(x=>Hd.indexOf("k:"+x.id)<0).map(x=>({id:"k:"+x.id, kid:x.id, f:x.c||("u:"+x.u), u:x.u, n:String(x.n||"친구").slice(0,8), en:x.m, ko:"", st:(window.HY_STK||STK)[x.st]||"💌", t:+x.at||0, free:1})); } }catch(e){}
+    MAIL.list=L.concat(F, localMail()).sort((a,b)=>b.t-a.t); const R=readSet(); MAIL.unread=MAIL.list.filter(m=>R.indexOf(m.id)<0).length; MAIL.at=Date.now();
     if(L.length>30){ L.slice(30).forEach(m=>{ if(R.indexOf(m.id)>=0) NET.del("/hy/isle/mail/"+myCode+"/"+m.id).catch(()=>{}); }); } try{ drawLabels(); }catch(e){} return MAIL; }
   function openPost(tab){ tab=tab||"in"; const d=show("tfPo", hd("📮 우체국", "영어 편지 · 하루 3통 보내기")+'<div class="tfTabs"><button data-tab="in" class="'+(tab==="in"?"on":"")+'">📬 받은 편지'+(MAIL.unread?" ("+MAIL.unread+")":"")+'</button><button data-tab="out" class="'+(tab==="out"?"on":"")+'">✏️ 편지 쓰기</button></div><div id="tfPoB"><p>불러오는 중…</p></div>');
     d.querySelector(".tfTabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(b) openPost(b.dataset.tab); };
@@ -221,21 +229,49 @@ const TFAC=(()=>{
     B.innerHTML=LS.length ? '<div class="hlList">'+LS.slice(0, more?30:LS.length).map(m=>'<button data-m="'+esc(m.id)+'"><span style="font-size:26px">'+(R.indexOf(m.id)<0?"💌":m.st)+'</span><span><b style="font-weight:400">'+esc(m.n)+'</b><br><small style="color:#8a6a4a">'+(R.indexOf(m.id)<0?"새 편지! 눌러서 읽어요":esc(m.en))+'</small></span>'+(m.g?'<em>🎁</em>':'')+'</button>').join("")+'</div>'+(more?'<div class="tfRow"><button data-more style="font-size:15px">📬 편지 더 보기 ('+(LS.length-30)+')</button></div>':'') : '<p style="text-align:center;color:#8a6a4a">아직 편지가 없어요</p>';
     B.onclick=e=>{ if(e.target.closest("[data-more]")){ inboxAll=true; drawInbox(); return; } const b=e.target.closest("[data-m]"); if(!b) return; const m=MAIL.list.find(x=>x.id===b.dataset.m); if(m) readMail(m); }; }
   function readMail(m){ const R=readSet(), fresh=R.indexOf(m.id)<0; if(fresh){ R.push(m.id); store("hyeng_proto_mailr", R.slice(-80)); MAIL.unread=Math.max(0,MAIL.unread-1); }
-    const B=$("tfPoB"); B.innerHTML='<div class="tfCard"><div class="ko">From. <b>'+esc(m.n)+'</b></div><div class="big">'+m.st+'</div><div class="en">'+esc(m.en)+'</div><div class="ko">'+esc(m.ko)+'</div>'+(m.g?'<div style="margin-top:8px;font-size:15px">🎁 선물: '+MAT[m.g].e+' <b>'+esc(m.g)+'</b></div>':'')+'</div><div class="tfRow"><button data-say>🔊 듣기</button><button data-back>📬 목록</button>'+(m.npc?'':'<button data-reply>✏️ 답장</button>')+'</div>';
-    try{ say(m.en); }catch(e){}
+    const EN=/[a-z]/i.test(m.en||"") && !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(m.en||"");   /* 🔊 는 영어 글만 */
+    const B=$("tfPoB"); B.innerHTML='<div class="tfCard"><div class="ko">From. <b>'+esc(m.n)+'</b></div><div class="big">'+m.st+'</div>'+(m.free?'<div class="free">'+esc(m.en)+'</div>':'<div class="en">'+esc(m.en)+'</div><div class="ko">'+esc(m.ko)+'</div>')+(m.g?'<div style="margin-top:8px;font-size:15px">🎁 선물: '+MAT[m.g].e+' <b>'+esc(m.g)+'</b></div>':'')+'</div><div class="tfRow">'+(EN?'<button data-say>🔊 듣기</button>':'')+'<button data-back>📬 목록</button>'+(m.npc?'':'<button data-reply>✏️ 답장</button>')+'</div>'
+      +(m.free?'<div class="tfRow"><button data-rep style="font:800 14px var(--kr)">🚩 선생님께 알리기</button><button data-hide style="font:800 14px var(--kr)">🙈 이 편지 숨기기</button></div>':'');
+    if(EN) try{ say(m.en); }catch(e){}
     if(fresh){ if(m.g){ addMat(m.g,1); saveBag(); toast("🎁 "+MAT[m.g].e+" "+m.g+" → 🎒", 1500); } const D=daily("read"); if(D.n<3){ D.add(); payC(1, "📬 편지 읽기"); } }
-    B.onclick=e=>{ if(e.target.closest("[data-say]")) try{ say(m.en); }catch(_){} if(e.target.closest("[data-back]")) drawInbox(); if(e.target.closest("[data-reply]")) writeTo({c:m.f, n:m.n}); }; try{ drawLabels(); }catch(e){} }
-  async function friends(){ let S={}; try{ await ISLE.loadLots(); S=ISLE.SRV()||{}; }catch(e){} const me=(()=>{ try{ return ISLE.myKey(); }catch(e){ return ""; } })(), seen={};
-    const L=[]; Object.values(S).forEach(v=>{ if(v && v.c && v.k!==me && v.c!==myCode && !seen[v.c]){ seen[v.c]=1; L.push({c:v.c, n:String(v.n||"친구").slice(0,8)}); } }); return L; }
+    B.onclick=e=>{ if(e.target.closest("[data-say]")) try{ say(m.en); }catch(_){} if(e.target.closest("[data-back]")) drawInbox(); if(e.target.closest("[data-reply]")) writeTo({c:m.f, n:m.n, u:m.u});
+      if(e.target.closest("[data-rep]") && m.kid){ const a=window.HYCHAT && HYCHAT.acct(); if(a) HYCHAT.report("m~"+a.uid+"~"+m.kid); }
+      if(e.target.closest("[data-hide]") && m.free){ const Hd=store("hyeng_mail_hide")||[]; Hd.push(m.id); store("hyeng_mail_hide", Hd.slice(-200)); MAIL.list=MAIL.list.filter(x=>x.id!==m.id); toast("🙈 이 편지는 이제 안 보여요", 1500); drawInbox(); } }; try{ drawLabels(); }catch(e){} }
+  async function friends(){ let S={}, FR={}; try{ await ISLE.loadLots(); S=ISLE.SRV()||{}; }catch(e){} try{ FR=(await NET.get("/hy/life/fr/"+myCode))||{}; }catch(e){}   /* (v754 P4-G) 👫 My Town 친구도 (섬에 집이 없어도) */
+    const me=(()=>{ try{ return ISLE.myKey(); }catch(e){ return ""; } })(), seen={};
+    const L=[]; Object.keys(FR).forEach(c=>{ if(c && c!==myCode && !seen[c] && /^[A-Z2-9]{5}$/.test(c)){ seen[c]=1; L.push({c, n:String((FR[c]||{}).n||"친구").slice(0,8), fr:1}); } });
+    Object.values(S).forEach(v=>{ if(v && v.c && v.k!==me && v.c!==myCode && !seen[v.c]){ seen[v.c]=1; L.push({c:v.c, n:String(v.n||"친구").slice(0,8)}); } }); return L; }
   async function writeTo(to){ const B=$("tfPoB"); if(!B) return; const D=daily("mail"), sentTo=(store("hyeng_proto_mails")||{}); const today=sentTo.d===day()?sentTo.to||[]:[];
     if(D.n>=3){ B.innerHTML='<p style="text-align:center">✉️ 오늘은 3통 다 보냈어요 — 내일 또 써요!</p>'; return; }
     if(to && today.indexOf(to.c)>=0){ B.innerHTML='<p style="text-align:center">✉️ <b>'+esc(to.n)+'</b> 에게는 오늘 벌써 보냈어요 — 내일 답장해요!</p><div class="tfRow"><button data-back>📬 목록</button></div>'; B.onclick=e=>{ if(e.target.closest("[data-back]")) drawInbox(); }; return; }   /* (v734 #28) 답장으로는 같은 친구에게 또 보낼 수 있던 것 */
     if(!to){ B.innerHTML='<p>누구에게 보낼까요? <small>(오늘 '+(3-D.n)+'통 더)</small></p><div class="hlList" id="tfTo"><p>찾는 중…</p></div>'; const F=await friends();
       const NP=NPCM.map(x=>({c:"npc:"+x[0], n:x[0], npc:1})); const all=F.concat(NP);
-      $("tfTo").innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
+      $("tfTo").innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":f.fr?"👫":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
       $("tfTo").onclick=e=>{ const b=e.target.closest("[data-c]"); if(b && !b.disabled) writeTo({c:b.dataset.c, n:b.dataset.n}); }; return; }
+    /* (v754 P4-G) ✏️ 내 말로 쓰기(100자 · 계정 있는 초등·중등 → 상대도 계정) · 🧩 영어 문장 만들기(지금 것) — 하루 3통 · 같은 친구 1통은 둘을 합쳐 셈 */
+    if(!to.npc && !to.c.startsWith("npc:") && !to.way && window.HYCHAT && HYCHAT.acct && HYCHAT.acct() && HYCHAT.can()){
+      B.innerHTML='<p>✉️ <b>'+esc(to.n)+'</b> 에게 — 어떻게 쓸까요?</p><div class="tfTwo"><button data-w="free" disabled><b>✏️</b><span>내 말로 쓰기<small>100자까지 · 찾는 중…</small></span></button><button data-w="sent"><b>🧩</b><span>영어 문장 만들기<small>낱말을 순서대로 눌러요</small></span></button></div>';
+      B.onclick=e=>{ const b=e.target.closest("[data-w]"); if(!b || b.disabled) return; if(b.dataset.w==="free") writeFree(to); else writeTo(Object.assign({}, to, {way:"sent"})); };
+      const u=to.u || await HYCHAT.kit().then(K=>K.uidOf(to.c)).catch(()=>""); const fb_=B.querySelector('[data-w=free]'); if(!fb_ || !B.isConnected) return;
+      if(u){ to.u=u; fb_.disabled=false; fb_.querySelector("small").textContent="100자까지 · 친구가 받은 편지에서 봐요"; } else { fb_.querySelector("small").textContent="이 친구는 아직 계정이 없어요"; fb_.style.opacity=".55"; }
+      return; }
     B.innerHTML='<p>✉️ <b>'+esc(to.n)+'</b> 에게 — 무슨 말을 할까요?</p><div class="hlList">'+SENT.map((s,i)=>'<button data-s="'+i+'"><span><b style="font:800 16px var(--en)">'+esc(s[0])+'</b><br><small style="color:#8a6a4a">'+esc(s[1])+'</small></span></button>').join("")+'</div>';
     B.onclick=e=>{ const b=e.target.closest("[data-s]"); if(b) buildSent(to, +b.dataset.s); }; }
+  /* (v754 P4-G) ✏️ 내 말로 쓰기 — 글 칸 100자 · 세는 수 · 스티커 8 → HYCHAT.mailSend(/kchat/m/<받는uid>) · 나쁜 말은 *** (원래 글은 선생님만) */
+  function writeFree(to){ const B=$("tfPoB"); let stk=0;
+    B.innerHTML='<div class="tfFree"><p>✏️ <b>'+esc(to.n)+'</b> 에게 내 말로 써요</p><textarea id="tfFx" maxlength="100" placeholder="친구에게 하고 싶은 말을 써요 (100자까지)"></textarea><div class="cnt" id="tfFc">0/100</div>'
+      +'<p style="margin:4px">스티커</p><div class="tfRow" id="tfFs">'+STK.map((s,i)=>'<button data-st="'+i+'" class="'+(i===0?"sel":"")+'" style="font-size:24px">'+s+'</button>').join("")+'</div><button class="hlBig" data-send>📮 보내기</button>'
+      +'<p style="margin:4px;font-size:13px;color:#8a6a4a;text-align:center">🛡 선생님이 편지를 볼 수 있어요 · 나쁜 말·전화번호는 *** 로 바뀌어요</p></div>';
+    const tx=$("tfFx"), cnt=$("tfFc"); tx.addEventListener("input", ()=>{ if(tx.value.length>100) tx.value=tx.value.slice(0,100); cnt.textContent=tx.value.length+"/100"; });
+    B.onclick=e=>{ const s=e.target.closest("[data-st]"); if(s){ stk=+s.dataset.st; B.querySelectorAll("#tfFs button").forEach((b,i)=>b.classList.toggle("sel", i===stk)); return; } if(e.target.closest("[data-send]")) sendFree(to, tx.value.slice(0,100), stk); }; }
+  async function sendFree(to, m, stk){ const B=$("tfPoB"); if(!String(m||"").trim()){ toast("✏️ 할 말을 먼저 써요", 1400); return; }
+    const D=daily("mail"); if(D.n>=3){ writeTo(); return; }
+    B.innerHTML='<p style="text-align:center">📮 보내는 중…</p>';
+    const r=await HYCHAT.mailSend(to.u, m, stk, myCode).catch(()=>({ok:false, err:"net"}));
+    if(!r || !r.ok){ const why=r && r.err==="lock" ? "🔒 지금은 수업 시간이에요" : r && r.err==="mute" ? "🔇 선생님이 채팅을 잠깐 쉬게 했어요" : r && r.err==="slow" ? "🐢 조금 뒤에 다시 보내요" : r && r.err==="bad" ? "🙅 그 말은 보낼 수 없어요" : "📡 인터넷이 잠깐 안 돼요 — 다시 해 봐요";
+      B.innerHTML='<p style="text-align:center">'+why+'</p><div class="tfRow"><button data-back>✏️ 다시 쓰기</button></div>'; B.onclick=e=>{ if(e.target.closest("[data-back]")) writeFree(to); }; return; }
+    D.add(); let S=store("hyeng_proto_mails")||{}; if(S.d!==day()) S={d:day(), to:[]}; S.to.push(to.c); store("hyeng_proto_mails", S);
+    try{ tEv("mail"); }catch(e){} B.innerHTML='<div class="tfCard"><div class="big">📮✨</div><div class="free">'+esc(r.m)+'</div><div class="ko"><b>'+esc(to.n)+'</b> 에게 편지를 보냈어요</div></div>'+(r.bad?'<p style="text-align:center;font-size:13px;color:#8a6a4a">🙅 나쁜 말·전화번호·주소는 *** 로 바꿨어요</p>':''); payC(1, "✉️ 편지"); }
   /* 낱말 조각을 순서대로 눌러 문장 만들기 */
   function buildSent(to, si){ const B=$("tfPoB"), words=SENT[si][0].split(" "), tiles=words.map((w,i)=>({w,i})).sort(()=>Math.random()-.5); let k=0;
     const draw=()=>{ B.innerHTML='<p>🧩 낱말을 순서대로 눌러 문장을 만들어요 <small>('+esc(SENT[si][1])+')</small></p><div class="tfAns">'+words.slice(0,k).map(w=>'<span>'+esc(w)+'</span>').join("")+'</div><div class="tfRow">'+tiles.map((t,j)=>t.used?'':'<button data-t="'+j+'">'+esc(t.w)+'</button>').join("")+'</div><div class="tfRow"><button data-say style="font-size:15px">🔊 문장 듣기</button></div>'; };
