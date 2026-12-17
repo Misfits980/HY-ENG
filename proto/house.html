@@ -332,7 +332,17 @@ button{font-family:inherit}
 @keyframes tlHop{0%,100%{margin-top:0}50%{margin-top:-6px}}
 .ttl .sign.swing{animation:swing .9s ease-out;transform-origin:50% -14px}
 @keyframes swing{0%{transform:rotate(-9deg)}35%{transform:rotate(6deg)}65%{transform:rotate(-3deg)}100%{transform:none}}
-#toast{top:calc(150px + env(safe-area-inset-top))}   /* (v580) 왼쪽 위 칸이 두 줄이 되어 알림이 💎·🪙 를 가림 → 그 아래로 */
+#toast{top:calc(150px + env(safe-area-inset-top))}
+/* (v755 P6-0d) ⛏ 박자 고리 */
+.mBeat{position:fixed;width:0;height:0;pointer-events:none;z-index:8}
+.mBeat b,.mBeat i{position:absolute;border-radius:50%;box-sizing:border-box}
+.mBeat b{left:-27px;top:-27px;width:54px;height:54px;border:4px solid rgba(255,255,255,.92);box-shadow:0 0 0 2px rgba(74,46,31,.3),inset 0 0 0 2px rgba(74,46,31,.25)}
+.mBeat i{left:-60px;top:-60px;width:120px;height:120px;border:5px solid #FFD23F;box-shadow:0 0 0 2px rgba(74,46,31,.35);animation:mBeatS var(--d,.85s) linear forwards}
+@keyframes mBeatS{0%{transform:scale(1);opacity:.25}35%{opacity:1}100%{transform:scale(.45);opacity:1}}
+.mBeat.go{animation:mBeatF .3s ease-out forwards} .mBeat.go b{border-color:#FFD23F;background:rgba(255,210,63,.35)} .mBeat.go i{display:none}
+@keyframes mBeatF{to{opacity:0;transform:scale(1.5)}}
+.mBeat.off{transition:opacity .25s;opacity:0}
+@media (prefers-reduced-motion:reduce){ .mBeat i{animation-timing-function:steps(4)} }   /* (v580) 왼쪽 위 칸이 두 줄이 되어 알림이 💎·🪙 를 가림 → 그 아래로 */
 body.isleOn #toast{top:calc(160px + env(safe-area-inset-top))}   /* (v563) 섬: 알림이 오른쪽 위 💎·🪱·🪙 칸(두 줄)을 가리지 않게 그 아래로 */
 #toast{width:max-content}   /* (v753 P1 고침) left:50% 라 폭이 화면 반(390 → 195)까지라 「🧑‍🏫 선생님이 🪙 20 보냈어요」가 두 줄 → 글 길이만큼 (88vw 까지) */
 body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563) 사용자: 「Mia 말 때문에 조이스틱이랑 점프가 안 보이는 사고」 → 섬에선 조이스틱·점프 위로 */
@@ -3323,6 +3333,13 @@ const matP=n=>{ let mf=1; try{ mf=TECO.mkF(n); }catch(e){} return Math.max(1, Ma
 function grow(pl){ if(!pl.s || !pl.wt) return; const t=now(), end=pl.wt+WATER_H*3600e3, from=Math.max(pl.le||pl.wt, pl.wt), to=Math.min(t,end); if(to>from) pl.g=(pl.g||0)+(to-from)/3600e3; pl.le=t; if(t>=end){ pl.wt=0; pl.le=0; } }
 function plotStage(pl){ if(!pl.s) return "empty"; grow(pl); const k=(pl.g||0)/SEEDS[pl.s].h; return k>=1?"ripe":k>=0.66?"big":k>=0.33?"small":"sprout"; }
 function plotDry(pl){ return pl.s && !pl.wt && plotStage(pl)!=="ripe"; }
+/* (v755 P6-0d) 🐛 벌레 잡기 — 사용자 12-11 M-P6-12 「가볍게 · 안 거슬리게」: 자라는 밭에 가끔(3시간마다 · 칸마다 정해진 대로 · 열에 셋) 노란 애벌레가 앉음
+   → 그 칸을 누르면 잡아서 쑥쑥 +1시간 · 안 잡아도 그대로 자람(벌 없음) · 보석(💎)은 안 줌 */
+const BUG_H=3, BUG_G=1;
+function bugSlot(){ return dayKey()+"|"+Math.floor(new Date(now()+9*3600e3).getUTCHours()/BUG_H); }
+function plotBug(pl, i){ if(!pl || !pl.s || i>=plotN) return false; if(plotStage(pl)==="ripe") return false; const k=bugSlot(); return pl.bug!==k && hashf(k+"|bug|"+i)<.3; }
+function catchBug(i){ const pl=plots[i]; if(!plotBug(pl,i)) return false; pl.bug=bugSlot(); pl.g=(pl.g||0)+BUG_G; act("yay"); try{ SND.sparkle(); }catch(e){} try{ emote(hero,"🐛"); }catch(e){} saveFarm(); drawPlot(i); splash(i); tEv("bug");
+  const st=plotStage(pl); toast(st==="ripe" ? "🐛 애벌레를 잡았어요! "+MAT[pl.s].e+" 다 자랐어요 — 한 번 더 눌러 거둬요" : "🐛 애벌레를 잡았어요! "+MAT[pl.s].e+" 쑥쑥 +"+BUG_G+"시간", 2000); return true; }
 /* (v457) 🌱 밭 모양 — 나무 틀(진한 나무, 모서리 말뚝) · 흙(알갱이 무늬) · 이랑 */
 function plotFrame(P){ const W=M(0x7a5232), C=M(0x5e3e24); [[0,-0.44,0.92,0.08],[0,0.44,0.92,0.08],[-0.44,0,0.08,0.8],[0.44,0,0.08,0.8]].forEach(([x,z,w,d])=>{ const b=part(P, rbox(w,0.12,d,0.02), W, x,0.06,z); b.castShadow=false; });
   [[-0.44,-0.44],[0.44,-0.44],[-0.44,0.44],[0.44,0.44]].forEach(([x,z])=>part(P, rbox(0.11,0.16,0.11,0.02), C, x,0.08,z).castShadow=false); }
@@ -3368,9 +3385,10 @@ function drawPlotIn(i, P){ const pl=plots[i]||{s:null}; while(P.children.length)
     if(c==="bean"){ for(let k=0;k<4;k++){ const a=k/4*Math.PI*2+0.4, l=part(P, sph(0.11), M(G), Math.cos(a)*0.16,0.16,Math.sin(a)*0.16); l.scale.y=0.6; } [[0.08,0.1],[-0.12,-0.06],[0.02,-0.18]].forEach(([x,z])=>{ const pd=part(P, cyl(0.03,0.03,0.18,8), M(0x9ccf4a), x,0.22,z); pd.rotation.z=1.2; pd.scale.z=0.7; }); }
     const sp=part(P, sph(0.035), M(0xffffff,{emissive:0xffffaa, emissiveIntensity:1}), 0.3,0.6,0.3); sp.userData.spark=true; }
   if(plotDry(pl)){ const d=part(P, sph(0.07), new THREE.MeshBasicMaterial({color:0x4fb8ff}), 0,0.62,0); d.scale.y=1.3; d.userData.drop=true; }
-  P.userData.st=st+(wet?"w":"d"); dirty=true; }
+  const bug=plotBug(pl,i); if(bug){ const y=st==="sprout"?0.17:st==="small"?0.27:0.4, bm=M(0xffd23f); [[-0.07,0],[0,0.015],[0.07,0]].forEach(([x,z])=>part(P, sph(0.05), bm, 0.1+x,y,0.12+z)); part(P, sph(0.055), M(0xff6a3d), 0.21,y+0.02,0.12); [-1,1].forEach(k=>part(P, sph(0.014), M(0x222222), 0.25,y+0.05,0.12+k*0.025)); }
+  P.userData.st=st+(wet?"w":"d")+(bug?"b":""); dirty=true; }
 function drawPlots(){ plots.forEach((_,i)=>drawPlot(i)); }
-function checkPlots(){ let ch=false; plots.forEach((pl,i)=>{ const P=scene.userData.plotG && scene.userData.plotG[i]; if(!P) return; const k=i>=plotN?"lot"+plotN:plotStage(pl)+(pl.wt?"w":"d"); if(P.userData.st!==k){ drawPlot(i); ch=true; } }); if(ch) saveFarm(); }
+function checkPlots(){ let ch=false; plots.forEach((pl,i)=>{ const P=scene.userData.plotG && scene.userData.plotG[i]; if(!P) return; const k=i>=plotN?"lot"+plotN:plotStage(pl)+(pl.wt?"w":"d")+(plotBug(pl,i)?"b":""); if(P.userData.st!==k){ drawPlot(i); ch=true; } }); if(ch) saveFarm(); }
 /* 나무 · 바위 다시 열림 */
 function regen(){ const t=now();
   res.t.forEach((r,i)=>{ if(!scene.userData.trees[i].userData.fruit){ r.a=0; return; } const n=Math.floor((t-r.at)/(8*3600e3)); if(n>0){ r.a=Math.min(3,r.a+n); r.at+=n*8*3600e3; if(r.a>=3) r.at=t; } });
@@ -3400,17 +3418,29 @@ function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], 
     [[0.2,0.42,0.2],[-0.22,0.34,0.2],[0.04,0.56,0.08],[-0.12,0.22,0.32],[0.3,0.2,-0.08]].slice(0,2+n).forEach(([x,y,z],k)=>{ const o=part(R, new THREE.OctahedronGeometry(k?0.13:0.17,0), mat, x*s*1.1,y*s,z*s*1.1); o.rotation.set(k,k*2,0); }); }
   dirty=true; }
 function drawOres(){ ORE_AT.forEach((_,i)=>drawOre(i)); }
+/* (v755 P6-0d) ⛏ 박자 고리 — 사용자 12-11 M-P6-12 「물총 아레나 때처럼 가볍게 · 안 거슬리게」
+   캐면 바위 위에 노란 고리가 줄어듦 → 고리가 흰 원에 닿을 때(0.85초 ± 조금) 같은 바위를 한 번 더 톡 = 💥 딱! 한 개 더
+   안 눌러도 · 늦어도 그대로 캐짐(벌 없음) · 바위 하나에 쓸 수 있는 횟수(3번 · 4시간)는 그대로 · 보석(💎)은 안 줌 */
+const MBEAT=.85; let mBeat=null, mBeatEl=null;
+function beatRing(i){ try{ if(mBeatEl) mBeatEl.remove(); const R=scene.userData.oreG[i]; if(!R) return; const v=new THREE.Vector3(); R.getWorldPosition(v); v.y+=.4; v.project(camera); const cv=renderer.domElement.getBoundingClientRect();
+    const el=document.createElement("div"); el.className="mBeat"; el.style.left=(cv.left+(v.x+1)/2*cv.width)+"px"; el.style.top=(cv.top+(1-v.y)/2*cv.height)+"px"; el.style.setProperty("--d", MBEAT+"s"); el.innerHTML="<b></b><i></i>"; document.body.appendChild(el); mBeatEl=el;
+    setTimeout(()=>{ if(el.isConnected && !el.classList.contains("go")){ el.classList.add("off"); setTimeout(()=>el.remove(), 300); } }, (MBEAT+.2)*1000); }catch(e){} }
 function mineHit(i){ if(!pick){ toast("⛏ 곡괭이가 있어야 캘 수 있어요<br><small>마당 🛠 제작대에서 만들어요 (🪵 branch 3 · 🪨 stone 3)</small>", 2600); return; } tEv("mine");
   regenMine(); const t=oreType(i), R=scene.userData.oreG[i]; wobble(R); act("reel");
-  if(mres.n[i]<=0){ gotList([]); return; } const k=t==="stone"?2:1; if(!canAdd(t,k)){ fullMsg(); return; }
+  let bonus=0; if(mBeat && mBeat.i===i){ const d=(performance.now()-mBeat.t)/1000; if(d>MBEAT-.2 && d<MBEAT+.16) bonus=1; } mBeat=null;
+  if(mres.n[i]<=0){ gotList([]); return; } let k=(t==="stone"?2:1)+bonus; if(!canAdd(t,k)){ if(bonus && canAdd(t,k-1)){ k--; bonus=0; } else { fullMsg(); return; } }
   if(mres.n[i]===3) mres.at[i]=now(); mres.n[i]--; addMat(t,k); store("hyeng_proto_mine", mres); drawOre(i); gotList([[t,k]]);
-  if(t==="gold"||t==="diamond"){ emote(hero,"✨"); } return t; }
+  if(bonus){ try{ if(mBeatEl){ mBeatEl.classList.add("go"); const el=mBeatEl; setTimeout(()=>el.remove(), 320); mBeatEl=null; } }catch(e){} emote(hero,"💥"); try{ SND.sparkle(); }catch(e){} toast("💥 딱! "+matE(t)+" "+t+" +"+k+"<br><small>고리가 흰 원에 닿을 때 톡!</small>", 1500); }
+  else if(t==="gold"||t==="diamond"){ emote(hero,"✨"); }
+  if(mres.n[i]>0){ mBeat={i, t:performance.now()}; beatRing(i); } else if(mBeatEl){ mBeatEl.remove(); mBeatEl=null; }
+  return t; }
 function plant(i, seed){ const pl=plots[i]; if(i>=plotN || pl.s || !has(seed+" seeds",1)) return false; if(yd && !yd.pl){ yd.pl=1; try{ ySave(); }catch(e){} } addMat(seed+" seeds",-1); plots[i]={s:seed, g:0, wt:0}; saveFarm(); drawPlot(i); say(seed); tEv("plant"); return true; }
 function water(i){ const pl=plots[i]; if(!pl.s || pl.wt || plotStage(pl)==="ripe") return false; grow(pl); pl.wt=now(); pl.le=pl.wt; act("reel"); saveFarm(); drawPlot(i); splash(i); return true; }
 function harvest(i){ const pl=plots[i]; if(plotStage(pl)!=="ripe") return 0; let y=SEEDS[pl.s].y; try{ y+=TECO.farmBonus(); }catch(e){}   /* (v563) 🌱 밭 도구 강화 */ if(!canAdd(pl.s,y)){ fullMsg(); return 0; } addMat(pl.s, y); const n=pl.s; plots[i]={s:null}; act("yay"); saveFarm(); drawPlot(i); gotList([[n,y]]); tEv("harvest"); return y; }
 function splash(i){ const [x,z]=PLOTS[i]; for(let k=0;k<3;k++) setTimeout(()=>ring(x+0.5+rnd(-0.2,0.2), z+0.5+rnd(-0.2,0.2)), k*90); }
 function onPlot(i){ const pl=plots[i], st=plotStage(pl);
   if(!pl.s){ openSeeds(i); return; }
+  if(catchBug(i)) return;
   if(st==="ripe"){ harvest(i); return; }
   if(!pl.wt){ water(i); toast("💧 물을 줬어요 — 12시간 동안 자라요"); return; }
   const left=Math.max(0, SEEDS[pl.s].h-(pl.g||0)), wl=Math.max(0,(pl.wt+WATER_H*3600e3-now())/3600e3);
