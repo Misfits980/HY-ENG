@@ -21,7 +21,7 @@
 - 먼저 `cd <작업 폴더> && git status && git log --oneline -3` 로 맞는 가지인지 본다.
 - `index.html` 은 3.8MB 다. 통째로 Read 하지 말고 `grep -n` · `sed -n 'a,bp'` 로 범위만 읽는다. 큰 옮기기·여러 곳 바꾸기는 파이썬 스크립트로(스크립트는 저장소에 남길 가치가 있으면 `tools/` 에, 아니면 작업 폴더 밖 scratchpad 에).
 - 고친 JS 는 문법 검사: `node --check 파일.js` · index.html 안 스크립트는 `python3 tools/tests/run_all.py` 의 basic_checks 와 같은 방식(또는 run_all 을 돌리면 처음에 함).
-- sw.js 의 CORE/OPTIONAL 목록이나 그 안 파일을 바꾸면 `python3 tools/swhash.py` 를 다시 돌려 `--check` 가 통과하게 한다. **GAME_VER · sw.js VERSION 은 바꾸지 않는다**(P8 에서 v753 으로).
+- sw.js 의 CORE/OPTIONAL 목록이나 그 안 파일을 바꾸면 `python3 tools/swhash.py` 를 다시 돌려 `--check` 가 통과하게 한다. **GAME_VER · sw.js VERSION 은 바꾸지 않는다**(P8 에서 **v754** 로 — main 이 12-12 핫픽스로 v753 을 이미 씀 · `HANDOFF_W2.md` §2-8).
 - 시험: `cd tools/tests && python3 <이름>.py` → 로그에서 `BAD` 줄을 직접 본다(rc 만 보지 말 것). 진짜 3D 는 `HY_REAL3D=1`(무거움 · 한 번에 하나). 다른 담당 한 명이 같은 컴퓨터(CPU 4개)에서 같이 돈다 — 무거운 시험은 겹치지 않게 하나씩.
 - FAST 전체(`HY_WORKERS=2 python3 tools/tests/run_all.py`)는 1시간 넘게 걸린다 — 네 단계가 「FAST 전체」라고 적힌 경우에만. 그 밖에는 고친 곳과 관계있는 시험(stages json 의 tests_extend · 계획에 적힌 시험)만.
 - 실패가 나오면 혼자 다시 돌려 흔들림인지 본다. 예전부터 실패(새 것으로 세지 않음): `audit_c_acct_no_move_ask`(준비 실패) · `nb693` ② · `isle521` · FAST 밖 1차 audit 시험.
