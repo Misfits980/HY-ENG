@@ -74,14 +74,14 @@ async def main():
         ok(bool(k) and re.fullmatch(r"[0-9a-f]{64}", k or "") is not None and k == SRV["devs"][0]["k"], "첫 기기 연결 → 이 기기에 무작위 열쇠 저장")
         ok(await A.evaluate("()=>sessionStorage.getItem('hyeng_admin_tk')") == k, "지금 열쇠도 새 열쇠로")
         t = await txt(A)
-        ok("6자리 코드 만들기" in t and "(이 기기)" in t, "연결 뒤: 코드 만들기 · 기기 목록(이 기기)")
-        ok("옛 열쇠 끄기" in t, "🔒 옛 열쇠 끄기 단추")
+        ok("연결 코드 만들기" in t and "(이 기기)" in t, "연결 뒤: 코드 만들기 · 기기 목록(이 기기)")   # (v754) 단추 글 = 「🔢 관리 기기 연결 코드 만들기」(채팅 권한 코드와 나눔)
+        ok("옛 열쇠 끄기" in await A.evaluate("()=>document.querySelector('#shAdmin').textContent"), "🔒 옛 열쇠 끄기 단추 (v754 P7 4차: 접힌 줄 안)")
         await A.click('[data-ad="pairMake"]'); await A.wait_for_timeout(900)
         code = list(SRV["codes"].keys())[0] if SRV["codes"] else ""
         t = await txt(A)
         ok(code and (code[:3] + " " + code[3:]) in t, "6자리 코드가 크게 보임 " + code)
         # ── 둘째 기기: 옛 열쇠를 끈 뒤 ──
-        await A.click('[data-ad="legacyOff"]'); await A.wait_for_timeout(900)
+        await A.evaluate("()=>document.querySelectorAll('#shAdmin details.adOld').forEach(d=>d.open=true)"); await A.click('[data-ad="legacyOff"]'); await A.wait_for_timeout(900)
         ok(SRV["off"] and "옛 열쇠(비밀번호로 만든 것)는 꺼져 있어요" in await txt(A), "🔒 옛 열쇠 끄기 → 꺼짐 표시")
         ctx2 = await br.new_context(has_touch=True); await ctx2.add_init_script("window.HY_FB_LOCAL=true;")   # 다른 기기 = 저장 칸 따로
         B = await admin(ctx2, errs, "B", "LEGACY")
