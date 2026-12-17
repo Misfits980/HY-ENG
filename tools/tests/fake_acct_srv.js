@@ -1,5 +1,5 @@
 // (v723) 시험용 가짜 서버 — 진짜 Code.gs 를 가짜 시트로 돌리고(POST /gs) · 가짜 Firebase REST(/fb/…​.json) 를 규칙처럼 지킴
-// node tools/tests/fake_acct_srv.js <port>  → 첫 줄에 READY 를 찍음. GET /db = 지금 Firebase 통째로 (시험이 확인)
+// node tools/tests/fake_acct_srv.js <port>  → 첫 줄에 READY 를 찍음. GET /db = 지금 Firebase 통째로 (시험이 확인) · (v754 P4-A) GET /log = /fb/ 길별 응답 바이트 (?clear=1 · ?full=1)
 // (v753 · 7-1a) 규칙 = 진짜 server/firebase-rules.json 을 규칙 판정기(fbrules.js)로 따짐 (예전: 손으로 적은 allow() · okMain() 흉내 — /hy 는 다 허락이었음)
 //   · PATCH = 합치기(여러 칸 · 키에 "/") · {".sv":"timestamp"} · {".sv":{"increment":n}} · POST = 새 키({name}) · print=silent
 //   · 쿼리: orderBy("$key" · "$value" · 칸 이름 — 칸 이름은 규칙에 .indexOn 이 있어야 함) · startAt · endAt · equalTo · limitToFirst · limitToLast · shallow
@@ -14,6 +14,9 @@ const fs = require("fs"), vm = require("vm"), path = require("path"), crypto = r
 const ENV = (process && process.env) || (globalThis.process && globalThis.process.env) || {};
 const F = require(path.join(__dirname, "fbrules.js")), MODE = String(ENV.FAKE_RULES || "").toLowerCase(), DLOG = !!ENV.FAKE_RULES_LOG;
 const RULES = F.loadFile(ENV.FAKE_RULES_FILE || F.RULES_FILE), DENY = [], WARN = [];
+/* (v754 P4-A) 받은 양 기록 — /fb/ 요청마다 {m, p, q, b(응답 바이트), who} · GET /log = 길별 합 (P4-B 「줄인 양」 재기 · ?clear=1 비움) */
+const BLOG = [];
+const blog = (m, p, q, b, who_)=>{ BLOG.push({m, p, q, b, who:who_, at:Date.now()}); if (BLOG.length > 5000) BLOG.shift(); };
 const src = fs.readFileSync(path.join(__dirname, "..", "..", "server", "Code.gs"), "utf8");
 const SECRET = "TESTSECRET", PORT = +process.argv[2] || 8799;
 function Sheet(name){ const S = {name, d:[]};
@@ -118,10 +121,13 @@ const srv = http.createServer((req, res)=>{ let body = ""; req.on("data", c=>{ b
     if (u.pathname === "/gs"){ const out = ctx.doPost({postData:{contents:body}}).getContent(); res.end(out); return; }
     if (u.pathname === "/db"){ res.end(JSON.stringify({db:DB, sheet:book["계정"] ? book["계정"].d : [], tags:book["태그"] ? book["태그"].d : [], chat:Object.keys(book).filter(n=>/^채팅 /.test(n)).map(n=>({n, d:book[n].d}))})); return; }
     if (u.pathname === "/tag"){ const o = JSON.parse(body); ctx.tagSheet_(); book["태그"].d.push(o.row); res.end("{}"); return; }
+    if (u.pathname === "/log"){ const by = {}; BLOG.forEach(x=>{ const k = x.m + " " + x.p.split("/").slice(0, 3).join("/"); const o = by[k] = by[k] || {n:0, b:0}; o.n++; o.b += x.b; });
+      res.end(JSON.stringify({by, total:BLOG.reduce((s, x)=>s + x.b, 0), n:BLOG.length, list:u.searchParams.get("full") ? BLOG : BLOG.slice(-200)})); if (u.searchParams.get("clear")) BLOG.length = 0; return; }
     if (u.pathname === "/deny"){ res.end(JSON.stringify({deny:DENY, warn:WARN, mode:MODE || "rules"})); if (u.searchParams.get("clear")){ DENY.length = 0; WARN.length = 0; } return; }
     if (u.pathname.startsWith("/fb/")){ const p = u.pathname.slice(3).replace(/\.json$/, "");
       if (MODE !== "old" && /text\/event-stream/.test(req.headers.accept || "")){ res.statusCode = 503; res.end(JSON.stringify({error:"event stream not supported by fake server (poll)"})); return; }   /* 이벤트 스트림 못 줌 → 앱은 폴링으로 */
       const r = fb(req.method, p, u.searchParams.get("auth"), body, u.searchParams, req.headers); res.statusCode = r.code;
+      { const a_ = who(u.searchParams.get("auth")); blog(req.method, "/" + F.parts(p).join("/"), [...u.searchParams.keys()].filter(k=>k !== "auth").join(","), r.silent ? 0 : Buffer.byteLength(JSON.stringify(r.v === undefined ? null : r.v)), a_ ? (a_.admin ? "admin" : a_.bad ? "bad" : a_.uid) : "-"); }
       if (r.etag && (req.headers["x-firebase-etag"] === "true" || r.code === 412)) res.setHeader("ETag", r.etag);
       if (r.silent){ res.end(); return; } res.end(JSON.stringify(r.v)); return; }
     res.statusCode = 404; res.end("{}");

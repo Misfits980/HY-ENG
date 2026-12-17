@@ -36,7 +36,7 @@ let bad=0, n=0; const ok=(c,m)=>{ n++; console.log((c?"OK  ":"BAD ")+m); if(!c) 
 const NOW=Date.UTC(2026,10,26,6,0,0), KST=d=>Date.UTC(2026,d[0]-1,d[1],d[2]-9,0,0);
 vm.runInContext("Date.now=()=>"+NOW, ctx);
 const V=post({type:"check", tk:"K"}).v;
-ok(V===33, "SERVER_V 는 그대로 33 (v34 는 P7) — 지금 "+V);
+ok(V===34, "SERVER_V 34 (v754 · P1·P4·P7 한 번에) — 지금 "+V);
 const COLS=vm.runInContext("COLS.map(c=>c[0])", ctx), S=book.scores;
 S.d=[vm.runInContext("COLS.map(c=>c[1])", ctx)];
 book["명단"].d=[[],[],[],[],["TT","토토","dT","",""]];   // 명단 이름(토토) ↔ 게임 이름(TT)

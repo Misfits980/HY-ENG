@@ -216,7 +216,8 @@ if (!hasNew){
   ok(!T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", at:T0}, A) && !T("DELETE", "/hy/msg/" + UA + "/m1", null, A), "server: /hy/msg 칸 없음 = 아이 지우기도 거부");
   ok(!T("PUT", "/hy/rv/r753", T0, null), "server: /hy/rv 칸 없음 = 거부 (관리 화면 「규칙 v753 들어감?」 확인용)");
   ok(!T("PUT", "/hy/isle/pack/sw/by/TOTO7", {n:"토토", at:T0, i:{apple:1}}, null), "server: /hy/isle/pack 칸 없음 = 거부");
-  ok(!T("PUT", "/kchat/m/" + UB + "/ml000001", Object.assign(msg(UA, "편지", T0), {c:"TOTO7"}), A) && !T("PUT", "/kchat/last/" + UA, T0, A), "server: /kchat/m · last 칸 없음 = 거부");
+  // (v754 P4-A) /kchat 새 칸은 server 에 들어감 — 자세한 표는 gs_kchat754.js
+  ok(!T("PUT", "/kchat/m/" + UB + "/ml000001", Object.assign(msg(UA, "편지", T0), {c:"TOTO7"}), A) && !T("PUT", "/kchat/last/" + UA, T0 - 5000, A) && T("PUT", "/kchat/last/" + UA, {".sv":"timestamp"}, A), "server: (P4-A) /kchat/m 편지 last 없이 = 거부 · last = 서버 시각만");
   ok(T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:"많이", at:T0}, null), "server: 블록 팡 순위 검사 없음 = 글자 점수도 허락 (7-1b 에서 막음)");
 }
 for (const m of notes) console.log("알림 " + m);

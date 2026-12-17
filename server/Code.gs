@@ -80,7 +80,8 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 33;  // (v751) 33 = 🔐 아는 기기도 기기 비밀(ds)을 봄 · 태그(예전 기기) 믿기는 「승인 없이 N일」 동안만 — 1차 점검 audit_c_known_dev_no_secret
+const SERVER_V = 34;  // (v754) 34 = P1 관리 기록 칸(rk.wk · gramT · 코인 조치 · acctAcon/acctOn PATCH) · P4 💬 채팅 새 칸(chatCfg · chatMute · chatRep · chatRepOk · 둘이 방·편지 chatGet/chatDel/chatArc · 🧑‍🏫 선생님 기기 chatTok · chatGrant · chatRedeem · chatRenew · chatRevoke · chatTchList) · P7
+// (v751) 33 = 🔐 아는 기기도 기기 비밀(ds)을 봄 · 태그(예전 기기) 믿기는 「승인 없이 N일」 동안만 — 1차 점검 audit_c_known_dev_no_secret
 // (v749) 32 = 🏫 학원 패드 얼굴 로그인(선생님이 패드 등록 acctPadReg · 반→얼굴 목록 acctPadKids · 등록 패드는 처음 기기 승인 없이 · 다 했어요 acctOut) · 얼굴 칸(f) acctFace
 // (v748) 31  // (v748) 31 = 💬 학원 친구들 채팅(선생님 보기 chatGet · 지우기 chatDel · 시트 「채팅 YYYY-MM」 1시간마다 chatArc · 7일 뒤 Firebase 에서 지움) · 비밀번호 영어+숫자 6~12 · 아이 스스로 바꾸기 acctMyPw (유치부 빼고)
 //  // (v745) 30 = 선생님이 승인한 기기는 앱을 닫았다 다시 로그인해도 바로 들어감(C12) · 출입증을 새로 받으면 그 기기 「쓴 때」(7번째 기기 때 가장 오래 안 쓴 기기 빼기 · C15) · (v744) 29 = 📦 맡긴 기록 보기·되살리기(acctPark·acctParkUse·acctParkDel) · 선생님 조치를 같은 아이(태그) 다른 기기에 다시 안 줌 · (v742) 28c = 아이디 3~12글자 · (v723) 27 = 🔐 아이 계정(시트 「계정」 탭 · 아이디 + 비밀번호 6자리 HMAC · 새 기기 승인 · 출입증 /kacct) · (v722) 26 = 🔐 선생님 기기 연결(6자리 코드 → 기기마다 무작위 열쇠 · 옛 열쇠 끄기) · 틀린 열쇠 10분에 12번 넘으면 잠깐 막기 ·  // (v698) 25 = 🤝 짝 퀘스트(board 답 me.pq · POST type "cheer" · 「짝 응원」 탭) · (v690) 24 = 🏡 My Town 「Stage 3개」를 기기끼리 합쳐 셈(scores 끝 「마을 칸」 · board 답 me.tw) · (v667) 23 = 🔥 오늘의 대결(board.today: 오늘 올린 점수 순위 · 오늘의 상 · me.today) · 선생님 📊 랭킹 통계(report.rk: 이번 주·지난주·이번 달·지난달 — 하루 1등 · 주 1등 · 한 날 · 푼 문제) · board fresh=1 · (v657) 22 = 🧸 주인 패드(유치부) 아이는 자동 랭킹 단계 = 유치원 (유치원 책도 랭킹에 셈) · (v654) 21 = 🎮 「모드 사용」 탭 (아이·날마다 한 줄: 모드마다 몇 분 · 🏝 마이타운도 같은 줄) · report.use · (v653) 20 = 📒 문법별 정답률 (report.learn.gram · 아이별 약한 문법) · (v650) 19 = 🧠 며칠 뒤에도 기억하나 (scores 끝에 며칠 뒤 맞힘·푼 수·틀린 단어·말한 단어 칸 · 선생님 report.learn) · (v638) 18 = 🏅 나의 리그 「기준」(같은 단계 가운데값 60%) — 낮은 점수로 칭호 못 땀 · (v636) 17 = ⚔️ 스테이지 도전장(「도전장」 탭) · (v635) 16 = 🏅 나의 리그(지난주 나 넘기: me.lg) · (v631) 15 = 🏆 아이마다 랭킹 단계 — 「태그」 탭 「랭킹 단계」 칸(자동·유치원·G1-2·G3-4·G5-6·중등·빼기) · 관리 화면에서도 · 정한 단계보다 쉬운 책은 랭킹에 안 셈(높은 건 셈) · 빼기 = 랭킹에 안 나옴 · (v618) 14 = 🏛 명예의 전당(「명예의 전당」 탭: 날마다 1위 · 주마다 1~3위) · 🔥 연속 1위 · 📅 개근 · 메달 · 📚 오늘의 30 「전체」 · 내 기록 · (v613) 13 = + 같은 Stage 는 한 주에 가장 잘한 판 하나만 · (v611) 13 = 같은 판 두 번 안 적기(기록 번호 rid) · 글자로 들어간 날짜도 읽기 · 「연습」 판은 공부 점수에 안 셈
@@ -130,8 +131,9 @@ function doPost(e){
   if (d.type === "cheer") return cheer_(d);                          // (v698) 🤝 짝 응원                             // (v600) 🏝 마이타운 시간 (아이·날마다 한 줄)
   if (["duelFriends","duelSend","duelBox","duelDone"].indexOf(d.type) >= 0) return duel_(d);   // (v636) ⚔️ 스테이지 도전장
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
+  if (d.type === "chatRedeem" || d.type === "chatRenew") return chatPub_(d);   // (v754 P4-J) 🧑‍🏫 선생님 채팅 기기 — 6자리 코드 · 기기 비밀로 출입증 다시
   if (["acctLogin","acctWait","acctRenew","acctName","acctMyPw","acctPadKids","acctOut","acctFace"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup","chatCfg","chatMute","chatRep","chatRepOk","chatTok","chatGrant","chatRevoke","chatTchList"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -1198,9 +1200,9 @@ function acFb_(path, val){ const P = PropertiesService.getScriptProperties(), se
 /* (v34 · v753 P1 고침) 여러 칸만 바꾸기(PATCH · null = 그 칸 지움) — 같은 자리의 다른 칸은 그대로 */
 function acFbPatch_(path, obj){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return false; }
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {method:"patch", contentType:"application/json", payload:JSON.stringify(obj), muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); return AC_FBC === 200; } catch(e){ AC_FBC = "err"; return false; } }
-/* (v744) 읽기 — 선생님 화면의 📦 맡긴 기록 (아이 기기만 /kacct 를 읽을 수 있어서 시트 서버가 FB_SECRET 으로 대신 읽음 · 열쇠 값은 안 보냄) */
-function acFbGet_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return {ok:false}; }
-  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec), {muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); if (AC_FBC !== 200) return {ok:false}; return {ok:true, v:JSON.parse(r.getContentText() || "null")}; } catch(e){ AC_FBC = "err"; return {ok:false}; } }
+/* (v744) 읽기 — 선생님 화면의 📦 맡긴 기록 · (v754 P4) qs = 쿼리(orderBy · startAt …) 덧붙임 — (아이 기기만 /kacct 를 읽을 수 있어서 시트 서버가 FB_SECRET 으로 대신 읽음 · 열쇠 값은 안 보냄) */
+function acFbGet_(path, qs){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec){ AC_FBC = "nosec"; return {ok:false}; }
+  try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec) + (qs ? "&" + qs : ""), {muteHttpExceptions:true}); AC_FBC = r.getResponseCode(); if (AC_FBC !== 200) return {ok:false}; return {ok:true, v:JSON.parse(r.getContentText() || "null")}; } catch(e){ AC_FBC = "err"; return {ok:false}; } }
 const AC_PK_RE = /^[\w-]{3,60}$/;
 /* (v744 · 1차 점검 C3) 📦 맡긴 기록 — 다른 기기와 부딪히거나 「동생·친구 거예요」로 맡긴 묶음(/kacct/<uid>/park)을 선생님이 보고 되살리기 */
 function acPark_(d){ const uid = String(d.uid || ""); if (!/^k_[\w]{6,40}$/.test(uid)) return json_({ok:false, err:"gone"});
@@ -1364,47 +1366,197 @@ function acct_(d){
      /kchat/r/<YYYYMMDD>/<id> = {u, m}                   (거르기 전 원래 글 — 아이는 못 읽음 · 선생님만)
      /kchat/rep/<YYYYMMDD>/<id>/<uid> = 시각              (🚩 선생님께 알리기)
    선생님(열쇠): chatGet(날) · chatDel(날, id) · chatArc(지금 시트로) · chatSetup(1시간마다 저절로 = 트리거)
-   시트: 「채팅 YYYY-MM」 탭 — 10분 지난 글만(그 사이 신고·원래 글이 붙게) · 마지막으로 옮긴 id = 스크립트 속성 CHAT_ARC · 7일 지난 날은 Firebase 에서 지움 */
+   시트: 「채팅 YYYY-MM」 탭 — 10분 지난 글만(그 사이 신고·원래 글이 붙게) · 마지막으로 옮긴 id = 스크립트 속성 CHAT_ARC · 7일 지난 날은 Firebase 에서 지움
+   (v754 · 서버 v34 · P4) 💬 새 칸 — 약속 = tools/plan753/helpers/P4/api_contract.json · 규칙 = server/firebase-rules.json /kchat
+     /kchat/d/<pair>/<id> 👫 둘이 방(pair = 'k_a~k_b' 작은 것 먼저 · 7일) · /kchat/dr 거르기 전 · /kchat/m/<받는uid>/<id> 📮 편지(7일) · /kchat/mr 거르기 전
+     /kchat/mute/<uid> = 🔇 쉬기 끝 시각 · /kchat/cfg = {cl 수업 중 잠금, pc 학원 패드} · /kchat/rok/<날>/<key> = 🚩 처리함 {at, how}
+     🚩 key = 큰 방 id | 'd~'+pair+'~'+id | 'm~'+받는uid+'~'+id
+     /kchat/tch/<t_n> = 🧑‍🏫 선생님 채팅 기기 {n, on} — t_ uid 는 서버만 만듦(아이는 흉내 못 냄) · 규칙: 쉬기·3초 안 걸림 · 둘이 방·편지는 안 씀
+   선생님(열쇠): chatCfg · chatMute · chatRep · chatRepOk · chatTok(주인 기기 = t_0) · chatGrant(6자리 · 30분 · 한 번) · chatRevoke · chatTchList
+   선생님 기기(코드만): chatRedeem(코드 → t_<n> 출입증 · 채팅만 여는 기기) · chatRenew(기기 비밀 ds 로 출입증 다시 — 7일마다)
+   chatArc: 날마다 지난번 다음 글만 읽음(orderBy $key startAt) · 둘이 방·편지도 같은 시트(방 칸 = 👫 이름·이름 / 📮 이름→이름) · 지우기(7일)는 하루 한 번 얕게(shallow) 봄 */
 const CH_KEEP = 7, CH_COLS = ["날짜","시간","보낸 아이","아이디","반","글","원래 글(거르기 전)","신고","방","id"];
+const CH_PAIR_RE = /^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/, CH_KID_RE = /^k_[0-9a-z]{6,40}$/, CH_ID_RE = /^[a-z0-9_]{6,40}$/, CH_TCH_RE = /^t_[0-9]{1,3}$/;
+const CH_STAFF_RE = /선\s*생\s*님|쌤|관\s*리\s*자|운\s*영\s*자|원\s*장\s*님|teacher|admin|staff|manager/i;   // 규칙 n 막기와 같은 식 (선생님 이름도 이 말은 못 씀 — 표시는 「✓선생님」 배지)
 function chDay_(v){ const s = String(v || ""); return /^20\d{6}$/.test(s) ? s : ""; }
 function chToday_(off){ return new Date(Date.now() + 9 * 3600e3 - (off || 0) * 864e5).toISOString().slice(0, 10).replace(/-/g, ""); }
+function chDayOf_(ms){ return new Date((+ms || 0) + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""); }
+function chIdAt_(id){ return parseInt(String(id || "").split("_")[0], 36) || 0; }   // 글 id 앞 = 보낸 시각(36진수)
+function chObj_(v){ return v && typeof v === "object" ? v : {}; }
+function chQ_(from){ return "orderBy=" + encodeURIComponent('"$key"') + "&startAt=" + encodeURIComponent(JSON.stringify(String(from))); }
 function chFbKeys_(path){ const P = PropertiesService.getScriptProperties(), sec = (String(P.getProperty("FB_SECRET") || "").trim() || null), db = (String(P.getProperty("FB_DB") || "").trim().replace(/\/+$/, "") || "https://hy-eng-raid-default-rtdb.asia-southeast1.firebasedatabase.app"); if (!sec) return null;
   try { const r = UrlFetchApp.fetch(db + path + ".json?auth=" + encodeURIComponent(sec) + "&shallow=true", {muteHttpExceptions:true}); if (r.getResponseCode() !== 200) return null; const v = JSON.parse(r.getContentText() || "null"); return v && typeof v === "object" ? Object.keys(v) : []; } catch(e){ return null; } }
 function chSheet_(day){ const nm = "채팅 " + day.slice(0, 4) + "-" + day.slice(4, 6), ss = SpreadsheetApp.openById(SHEET_ID); let sh = ss.getSheetByName(nm);
   if (!sh){ sh = ss.insertSheet(nm); sh.getRange(1, 1, 1, CH_COLS.length).setValues([CH_COLS]); sh.setFrozenRows(1); try { sh.setTabColor("#2fa36b"); } catch(e){} } return sh; }
 function chUsers_(){ const U = {}; try { acRows_().rows.forEach(r=>{ const a = acObj_(r); if (a.uid) U[a.uid] = {id:a.id, n:a.n, t:a.t, rid:a.rid}; }); } catch(e){} return U; }
 function chDayData_(day){ const A = acFbGet_("/kchat/a/" + day); if (!A.ok) return null; const R = acFbGet_("/kchat/r/" + day), P = acFbGet_("/kchat/rep/" + day);
-  return {a:(A.v && typeof A.v === "object") ? A.v : {}, r:(R.ok && R.v && typeof R.v === "object") ? R.v : {}, p:(P.ok && P.v && typeof P.v === "object") ? P.v : {}}; }
+  return {a:chObj_(A.v), r:R.ok ? chObj_(R.v) : {}, p:P.ok ? chObj_(P.v) : {}}; }
 function chHM_(at){ return new Date((+at || 0) + 9 * 3600e3).toISOString().slice(11, 16); }
+function chYMD_(at){ const d = chDayOf_(at); return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6); }
+/* 보낸 사람 (아이 = 계정 시트 · 선생님 t_ = 이름 그대로 · 아이디 칸 = t_<n>) */
+function chWho_(U, uid, n){ const u = U[uid] || {}; return /^t_/.test(String(uid || "")) ? {n:String(n || ""), aid:String(uid), t:"", tch:1} : {n:String(n || u.n || ""), aid:u.id || "", t:u.t || "", tch:0}; }
+function chPairNm_(U, pair){ return String(pair).split("~").map(x=>(U[x] || {}).n || x).join("·"); }
+/* 🚩 모든 날 신고 수 (key → 아이 수) — chatArc 가 시트 「신고」 칸에 씀 */
+function chRepAll_(){ const out = {}, days = chFbKeys_("/kchat/rep") || [];
+  days.filter(chDay_).forEach(day=>{ const P = acFbGet_("/kchat/rep/" + day); if (!P.ok) return; const v = chObj_(P.v); Object.keys(v).forEach(k=>{ out[k] = (out[k] || 0) + Object.keys(chObj_(v[k])).length; }); });
+  return out; }
+/* 지난번 다음 글만 읽기 (startAt 은 그 키도 주니 뺌) · 10분 지난 것만 */
+function chNew_(path, from, old){ const R = acFbGet_(path, from ? chQ_(from) : ""); if (!R.ok) return null; const v = chObj_(R.v);
+  const ids = Object.keys(v).sort().filter(k=>(!from || k > from) && (+(v[k] || {}).at || 0) <= old); return {v, ids}; }
 function chatArc_(){ const lk = LockService.getScriptLock(); try { if (lk.tryLock && !lk.tryLock(5000)) return {ok:false, err:"busy"}; } catch(e){}
-  try { const P = PropertiesService.getScriptProperties(), st = acJ_(P.getProperty("CHAT_ARC"), {}), U = chUsers_(), now = Date.now(); let added = 0, gone = 0;
+  try { const P = PropertiesService.getScriptProperties(), st = acJ_(P.getProperty("CHAT_ARC"), {}), sd = acJ_(P.getProperty("CHAT_ARC_DM"), {d:{}, m:{}}), U = chUsers_(), now = Date.now(), old = now - 10 * 60000; let added = 0, gone = 0;
+    sd.d = chObj_(sd.d); sd.m = chObj_(sd.m);
     const days = chFbKeys_("/kchat/a"); if (days === null) return {ok:false, err:"fb", why:String(AC_FBC)};
-    days.filter(chDay_).sort().forEach(day=>{ const D = chDayData_(day); if (!D) return;
-      const ids = Object.keys(D.a).sort().filter(k=>(!st[day] || k > st[day]) && now - (+(D.a[k] || {}).at || 0) >= 10 * 60000);
-      if (ids.length){ const sh = chSheet_(day), out = ids.map(k=>{ const v = D.a[k] || {}, u = U[v.u] || {};
-          return [day.slice(0, 4) + "-" + day.slice(4, 6) + "-" + day.slice(6), chHM_(v.at), String(v.n || u.n || ""), u.id || "", String(v.t || u.t || ""), String(v.m || ""), String((D.r[k] || {}).m || ""), Object.keys(D.p[k] || {}).length || "", "학원 친구들", k]; });
-        sh.getRange(sh.getLastRow() + 1, 1, out.length, CH_COLS.length).setValues(out); added += out.length; st[day] = ids[ids.length - 1]; } });
-    const cut = chToday_(CH_KEEP);
-    days.filter(d=>chDay_(d) && d < cut).forEach(day=>{ const D = chDayData_(day); const left = D ? Object.keys(D.a).filter(k=>!st[day] || k > st[day]) : [];
-      if (left.length) return;   // 아직 시트로 못 옮긴 글이 있으면 지우지 않음
-      ["a", "r", "rep"].forEach(x=>acFb_("/kchat/" + x + "/" + day, null)); delete st[day]; gone++; });
-    P.setProperty("CHAT_ARC", JSON.stringify(st)); P.setProperty("CHAT_ARC_AT", String(now)); return {ok:true, added, gone}; }
+    const out = [], REP = chRepAll_();
+    const row = (at, w, m, r, rep, room, id)=>out.push({at:+at || 0, r:[chYMD_(at), chHM_(at), w.n, w.aid, w.t, String(m || ""), String(r || ""), rep || "", room, id]});
+    /* 큰 방 — 날마다 지난번 다음 글만 */
+    days.filter(chDay_).sort().forEach(day=>{ const A = chNew_("/kchat/a/" + day, st[day] || "", old); if (!A || !A.ids.length) return;
+      const R = acFbGet_("/kchat/r/" + day, chQ_(A.ids[0])), raw = R.ok ? chObj_(R.v) : {};
+      A.ids.forEach(k=>{ const v = A.v[k] || {}; row(v.at, chWho_(U, v.u, v.n), v.m, (raw[k] || {}).m, REP[k], "학원 친구들", k); });
+      st[day] = A.ids[A.ids.length - 1]; });
+    /* 👫 둘이 방 — 방마다 지난번 다음 글만 */
+    (chFbKeys_("/kchat/d") || []).filter(p=>CH_PAIR_RE.test(p)).forEach(pair=>{ const D = chNew_("/kchat/d/" + pair, sd.d[pair] || "", old); if (!D || !D.ids.length) return;
+      const R = acFbGet_("/kchat/dr/" + pair, chQ_(D.ids[0])), raw = R.ok ? chObj_(R.v) : {}, room = "👫 " + chPairNm_(U, pair);
+      D.ids.forEach(k=>{ const v = D.v[k] || {}; row(v.at, chWho_(U, v.u, v.n), v.m, (raw[k] || {}).m, REP["d~" + pair + "~" + k], room, k); });
+      sd.d[pair] = D.ids[D.ids.length - 1]; });
+    /* 📮 편지 — 받은 아이마다 지난번 다음 편지만 */
+    (chFbKeys_("/kchat/m") || []).filter(x=>CH_KID_RE.test(x)).forEach(to=>{ const M = chNew_("/kchat/m/" + to, sd.m[to] || "", old); if (!M || !M.ids.length) return;
+      const R = acFbGet_("/kchat/mr/" + to, chQ_(M.ids[0])), raw = R.ok ? chObj_(R.v) : {}, tn = (U[to] || {}).n || to;
+      M.ids.forEach(k=>{ const v = M.v[k] || {}, w = chWho_(U, v.u, v.n); row(v.at, w, v.m, (raw[k] || {}).m, REP["m~" + to + "~" + k], "📮 " + w.n + "→" + tn, k); });
+      sd.m[to] = M.ids[M.ids.length - 1]; });
+    /* 시트: 달마다 탭 · 시각 순 */
+    const by = {}; out.sort((a, b)=>a.at - b.at).forEach(o=>{ const mo = chDayOf_(o.at).slice(0, 6); (by[mo] = by[mo] || []).push(o.r); });
+    Object.keys(by).sort().forEach(mo=>{ const sh = chSheet_(mo + "01"), rows = by[mo]; sh.getRange(sh.getLastRow() + 1, 1, rows.length, CH_COLS.length).setValues(rows); added += rows.length; });
+    /* 7일 지난 것 지우기 — 하루 한 번 (얕게 키만 봄 · 시트로 못 옮긴 글이 있으면 안 지움) */
+    const today = chToday_(0), cut = chToday_(CH_KEEP), cutMs = now - CH_KEEP * 864e5;
+    if (P.getProperty("CHAT_GC") !== today){
+      days.filter(d=>chDay_(d) && d < cut).forEach(day=>{ const ks = chFbKeys_("/kchat/a/" + day); if (ks === null) return; if (ks.some(k=>!st[day] || k > st[day])) return;
+        ["a", "r", "rep", "rok"].forEach(x=>acFb_("/kchat/" + x + "/" + day, null)); delete st[day]; gone++; });
+      (chFbKeys_("/kchat/rep") || []).filter(d=>chDay_(d) && d < cut && days.indexOf(d) < 0).forEach(day=>{ acFb_("/kchat/rep/" + day, null); acFb_("/kchat/rok/" + day, null); });   // 큰 방 글 없는 날의 신고(둘이 방·편지)
+      const gc = (base, rawBase, map)=>(chFbKeys_(base) || []).forEach(k1=>{ const ks = chFbKeys_(base + "/" + k1); if (!ks || !ks.length) return;
+        const del = ks.filter(k=>chIdAt_(k) && chIdAt_(k) < cutMs && map[k1] && k <= map[k1]); if (!del.length) return;
+        const o = {}; del.forEach(k=>{ o[k] = null; }); acFbPatch_(base + "/" + k1, o); acFbPatch_(rawBase + "/" + k1, o); gone += del.length; });
+      gc("/kchat/d", "/kchat/dr", sd.d); gc("/kchat/m", "/kchat/mr", sd.m);
+      P.setProperty("CHAT_GC", today); }
+    P.setProperty("CHAT_ARC", JSON.stringify(st)); P.setProperty("CHAT_ARC_DM", JSON.stringify(sd)); P.setProperty("CHAT_ARC_AT", String(now)); return {ok:true, added, gone}; }
   finally { try { lk.releaseLock(); } catch(e){} } }
 function chatArcRun(){ chatArc_(); }   // ⏰ 1시간마다 (chatSetup 이 만든 트리거)
 /* 처음 한 번: Apps Script 편집기에서 chatSetup 을 실행(권한 허락) — 또는 관리 화면 「⏰ 1시간마다 저장 켜기」 */
 function chatSetup(){ if (typeof ScriptApp === "undefined") return {ok:false, err:"noscript"};
   try { ScriptApp.getProjectTriggers().forEach(t=>{ if (t.getHandlerFunction() === "chatArcRun") ScriptApp.deleteTrigger(t); });
     ScriptApp.newTrigger("chatArcRun").timeBased().everyHours(1).create(); return {ok:true}; } catch(e){ return {ok:false, err:"auth", why:String(e).slice(0, 120)}; } }
+/* 🚩 key 풀기 → {kind, id, pair?, to?} */
+function chKey_(key){ const s = String(key || ""), p = s.split("~");
+  if (p[0] === "d" && p.length === 4 && CH_PAIR_RE.test(p[1] + "~" + p[2]) && CH_ID_RE.test(p[3])) return {kind:"d", pair:p[1] + "~" + p[2], id:p[3]};
+  if (p[0] === "m" && p.length === 3 && CH_KID_RE.test(p[1]) && CH_ID_RE.test(p[2])) return {kind:"m", to:p[1], id:p[2]};
+  if (p.length === 1 && CH_ID_RE.test(s)) return {kind:"a", id:s};
+  return null; }
+function chMsgPath_(k, raw){ if (k.kind === "d") return "/kchat/" + (raw ? "dr" : "d") + "/" + k.pair + "/" + k.id;
+  if (k.kind === "m") return "/kchat/" + (raw ? "mr" : "m") + "/" + k.to + "/" + k.id;
+  return "/kchat/" + (raw ? "r" : "a") + "/" + chDayOf_(chIdAt_(k.id)) + "/" + k.id; }
+/* 🧑‍🏫 선생님 채팅 기기 — 스크립트 속성 CHAT_TCH = {list:[{uid, n, devs:[{dk, n, at, u, off, h(기기 비밀 해시)}]}]} */
+function chTchGet_(){ const o = acJ_(PropertiesService.getScriptProperties().getProperty("CHAT_TCH"), {}); o.list = Array.isArray(o.list) ? o.list : []; return o; }
+function chTchSave_(o){ PropertiesService.getScriptProperties().setProperty("CHAT_TCH", JSON.stringify(o)); }
+function chTchName_(n){ const s = txt_(plain_(n), 12).replace(/^'/, ""); return s && !CH_STAFF_RE.test(s) && !/[<>]/.test(s) ? s : ""; }
+function chTchSync_(t){ const on = t.devs.some(x=>!x.off) ? 1 : 0; return acFb_("/kchat/tch/" + t.uid, {n:t.n, on}); }
+function chTchTok_(t, x){ const k = acTok_(t.uid, x.dk); if (!k) return null; x.u = Date.now(); return {uid:t.uid, dk:x.dk, n:t.n, tok:k.tok, exp:k.exp}; }
+function chNewDk_(){ return Utilities.getUuid().replace(/-/g, "").slice(0, 20); }
+/* 출입증 받기: 주인 기기(열쇠 · uid t_0) 또는 코드로 연결한 기기(chatRedeem · t_<n>) — 기기 하나 = dk 하나 · /kdev/<uid>/<dk> = true 가 있어야 규칙이 받아 줌 */
+function chTchDev_(uid, n, dev, dn, wantDs){ return acLocked_(()=>{ const o = chTchGet_(); let t = o.list.find(x=>x.uid === uid);
+    if (!t){ t = {uid, n, devs:[]}; o.list.push(t); } t.n = n; t.devs = Array.isArray(t.devs) ? t.devs : [];
+    const dk0 = acDk_(dev); let x = dk0 ? t.devs.find(y=>y.dk === dk0) : null;
+    if (x && x.off) return json_({ok:false, err:"off"});   // 꺼 둔 기기는 다시 못 받음 (주인이 켜야)
+    if (!x){ if (t.devs.length >= 6) t.devs.shift(); x = {dk:dk0 || chNewDk_(), n:txt_(dn, 20) || "선생님 기기", at:Date.now()}; t.devs.push(x); }
+    let ds = ""; if (wantDs){ ds = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ""); x.h = hex_("hyeng-tch:" + ds); }
+    if (!acFb_("/kdev/" + uid + "/" + x.dk, true)) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    const r = chTchTok_(t, x); if (!r) return json_({ok:false, err:"fb", why:"nosec"});
+    chTchSave_(o); chTchSync_(t); return json_(Object.assign({ok:true, v:SERVER_V}, r, ds ? {ds, chatOnly:1} : {})); }); }
+function chBadHit_(){ try { const c = CacheService.getScriptCache(), n = (+(c.get("bad_chc") || 0)) + 1; c.put("bad_chc", String(n), 600); return n; } catch(e){ return 0; } }
+function chBadWait_(){ try { return (+(CacheService.getScriptCache().get("bad_chc") || 0)) >= 5; } catch(e){ return false; } }
+/* 선생님 기기(열쇠 없음): chatRedeem(코드) · chatRenew(기기 비밀) */
+function chatPub_(d){
+  if (d.type === "chatRedeem"){ if (chBadWait_()) return json_({ok:false, err:"wait"});   // 틀린 코드 5번 = 10분 쉬기
+    const code = String(d.code || "").replace(/\D/g, ""), c = CacheService.getScriptCache(), g = code.length === 6 ? acJ_(c.get("chg_" + code), null) : null;
+    if (!g || !g.uid){ chBadHit_(); return json_({ok:false, err:"badcode"}); }
+    c.remove("chg_" + code); return chTchDev_(g.uid, g.n, d.dev, d.dn, true); }
+  if (d.type === "chatRenew"){ const uid = String(d.uid || ""), dk = acDk_(d.dev), ds = String(d.ds || "");
+    if (!CH_TCH_RE.test(uid) || uid === "t_0" || !dk || !ds) return json_({ok:false, err:"bad"});
+    return acLocked_(()=>{ const o = chTchGet_(), t = o.list.find(x=>x.uid === uid), x = t && (t.devs || []).find(y=>y.dk === dk);
+      if (!x || x.h !== hex_("hyeng-tch:" + ds)) return json_({ok:false, err:"gone"});
+      if (x.off) return json_({ok:false, err:"off"});
+      const r = chTchTok_(t, x); if (!r) return json_({ok:false, err:"fb", why:"nosec"}); chTchSave_(o); return json_(Object.assign({ok:true, v:SERVER_V, chatOnly:1}, r)); }); }
+  return json_({ok:false, err:"type"}); }
 function chatT_(d){
-  if (d.type === "chatGet"){ const day = chDay_(d.day) || chToday_(0), D = chDayData_(day); if (!D) return json_({ok:false, err:"fb", why:String(AC_FBC)});
-    const U = chUsers_(), list = Object.keys(D.a).sort().map(k=>{ const v = D.a[k] || {}, u = U[v.u] || {};
-      return {id:k, u:String(v.u || ""), aid:u.id || "", rid:u.rid || "", n:String(v.n || ""), t:String(v.t || u.t || ""), m:String(v.m || ""), at:+v.at || 0, b:v.b ? 1 : 0, r:String((D.r[k] || {}).m || ""), rep:Object.keys(D.p[k] || {}).length}; });
+  if (d.type === "chatGet"){ const day = chDay_(d.day) || chToday_(0), kind = d.kind === "d" || d.kind === "m" ? d.kind : "a", U = chUsers_(), now = Date.now();
+    const Pr = acFbGet_("/kchat/rep/" + day), PP = Pr.ok ? chObj_(Pr.v) : {}, rn = k=>Object.keys(chObj_(PP[k])).length;
+    let list = [], rooms = [];
+    if (kind === "a"){ const A = acFbGet_("/kchat/a/" + day); if (!A.ok) return json_({ok:false, err:"fb", why:String(AC_FBC)}); const R = acFbGet_("/kchat/r/" + day), a = chObj_(A.v), r = R.ok ? chObj_(R.v) : {};
+      list = Object.keys(a).sort().map(k=>{ const v = a[k] || {}, w = chWho_(U, v.u, v.n), u = U[v.u] || {};
+        return {id:k, u:String(v.u || ""), aid:w.aid, rid:u.rid || "", n:String(v.n || ""), t:String(v.t || w.t || ""), m:String(v.m || ""), at:+v.at || 0, b:v.b ? 1 : 0, r:String((r[k] || {}).m || ""), rep:rn(k), tch:w.tch}; }); }
+    else { const base = kind === "d" ? "/kchat/d" : "/kchat/m", X = acFbGet_(base); if (!X.ok) return json_({ok:false, err:"fb", why:String(AC_FBC)}); const XR = acFbGet_(base + "r"), x = chObj_(X.v), xr = XR.ok ? chObj_(XR.v) : {};
+      Object.keys(x).sort().forEach(g=>{ const msgs = chObj_(x[g]), raw = chObj_(xr[g]);
+        const L = Object.keys(msgs).sort().filter(k=>chDayOf_((msgs[k] || {}).at) === day).map(k=>{ const v = msgs[k] || {}, w = chWho_(U, v.u, v.n);
+          return {id:k, u:String(v.u || ""), aid:w.aid, n:String(v.n || ""), m:String(v.m || ""), at:+v.at || 0, b:v.b ? 1 : 0, r:String((raw[k] || {}).m || ""), rep:rn((kind === "d" ? "d~" : "m~") + g + "~" + k), st:+v.st || 0}; });
+        if (!L.length) return;
+        const who = (kind === "d" ? g.split("~") : [g]).map(u=>({u, n:(U[u] || {}).n || "", aid:(U[u] || {}).id || ""}));
+        rooms.push(kind === "d" ? {pair:g, who, list:L} : {to:g, who, list:L}); }); }
+    const C = acFbGet_("/kchat/cfg"), Mu = acFbGet_("/kchat/mute"), Ro = acFbGet_("/kchat/rok/" + day), mute = {};
+    Object.keys(Mu.ok ? chObj_(Mu.v) : {}).forEach(u=>{ const e = +Mu.v[u] || 0; if (e > now) mute[u] = e; });
     let trig = null; try { if (typeof ScriptApp !== "undefined") trig = ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction() === "chatArcRun"); } catch(e){}
-    const P = PropertiesService.getScriptProperties(); return json_({ok:true, v:SERVER_V, day, list, arcAt:+(P.getProperty("CHAT_ARC_AT") || 0), trig}); }
-  if (d.type === "chatDel"){ const day = chDay_(d.day), id = String(d.id || ""); if (!day || !/^[\w-]{2,60}$/.test(id)) return json_({ok:false, err:"bad"});
-    if (!acFb_("/kchat/a/" + day + "/" + id, null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); acFb_("/kchat/r/" + day + "/" + id, null); return json_({ok:true, v:SERVER_V}); }
+    const P = PropertiesService.getScriptProperties();
+    return json_({ok:true, v:SERVER_V, day, kind, list, rooms, cfg:C.ok ? chObj_(C.v) : {}, mute, rok:Ro.ok ? chObj_(Ro.v) : {}, arcAt:+(P.getProperty("CHAT_ARC_AT") || 0), trig}); }
+  if (d.type === "chatDel"){ const kind = d.kind === "d" || d.kind === "m" ? d.kind : "a", id = String(d.id || "");
+    if (!CH_ID_RE.test(id) && !/^[\w-]{2,60}$/.test(id)) return json_({ok:false, err:"bad"});
+    let p, pr;
+    if (kind === "a"){ const day = chDay_(d.day); if (!day) return json_({ok:false, err:"bad"}); p = "/kchat/a/" + day + "/" + id; pr = "/kchat/r/" + day + "/" + id; }
+    else if (kind === "d"){ const pair = String(d.pair || ""); if (!CH_PAIR_RE.test(pair)) return json_({ok:false, err:"bad"}); p = "/kchat/d/" + pair + "/" + id; pr = "/kchat/dr/" + pair + "/" + id; }
+    else { const to = String(d.to || ""); if (!CH_KID_RE.test(to)) return json_({ok:false, err:"bad"}); p = "/kchat/m/" + to + "/" + id; pr = "/kchat/mr/" + to + "/" + id; }
+    if (!acFb_(p, null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); acFb_(pr, null); return json_({ok:true, v:SERVER_V}); }
   if (d.type === "chatArc"){ const r = chatArc_(); return json_(Object.assign({v:SERVER_V}, r)); }
   if (d.type === "chatSetup"){ const r = chatSetup(); return json_(Object.assign({v:SERVER_V}, r)); }
+  /* (v754 P4) ⚙️ 채팅 설정 — cl = 수업 중 잠금(없으면 1) · pc = 학원 패드 채팅(없으면 /hy/acon/pc) · 0 · 1 만 · 준 칸만 바꿈 */
+  if (d.type === "chatCfg"){ const o = {}; ["cl", "pc"].forEach(k=>{ if (d[k] === 0 || d[k] === 1 || d[k] === "0" || d[k] === "1") o[k] = +d[k]; });
+    if (!Object.keys(o).length) return json_({ok:false, err:"bad"});
+    if (!acFbPatch_("/kchat/cfg", o)) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    const C = acFbGet_("/kchat/cfg"); return json_({ok:true, v:SERVER_V, cfg:C.ok ? chObj_(C.v) : o}); }
+  /* (v754 P4) 🔇 쉬기 — min 10 · 'day'(오늘 = 한국 자정까지) · 1~1440 분 · 0 = 풀기 */
+  if (d.type === "chatMute"){ const uid = String(d.uid || ""); if (!CH_KID_RE.test(uid)) return json_({ok:false, err:"bad"});
+    const now = Date.now(); let until = 0;
+    if (d.min === "day"){ const k = now + 9 * 3600e3; until = (Math.floor(k / 864e5) + 1) * 864e5 - 9 * 3600e3; }
+    else { const m = Math.round(Number(d.min)); if (!(m >= 0 && m <= 1440)) return json_({ok:false, err:"bad"}); until = m ? now + m * 60000 : 0; }
+    if (!acFb_("/kchat/mute/" + uid, until || null)) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    return json_({ok:true, v:SERVER_V, uid, until}); }
+  /* (v754 P4) 🚩 7일 안 처리 안 한 신고 — 큰 방 · 둘이 방 · 편지 (글이 지워졌으면 gone:1) */
+  if (d.type === "chatRep"){ const U = chUsers_(), cut = chToday_(CH_KEEP), days = chFbKeys_("/kchat/rep"); if (days === null) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+    const list = [];
+    days.filter(x=>chDay_(x) && x >= cut).sort().forEach(day=>{ const P = acFbGet_("/kchat/rep/" + day); if (!P.ok) return; const p = chObj_(P.v), O = acFbGet_("/kchat/rok/" + day), ok = O.ok ? chObj_(O.v) : {};
+      Object.keys(p).forEach(key=>{ if (ok[key]) return; const k = chKey_(key); if (!k) return; const by = chObj_(p[key]);
+        const M = acFbGet_(chMsgPath_(k, false)), v = M.ok ? chObj_(M.v) : {}, R = acFbGet_(chMsgPath_(k, true)), w = chWho_(U, v.u, v.n);
+        const last = Math.max.apply(null, Object.keys(by).map(u=>+by[u] || 0).concat([0]));
+        list.push(Object.assign({day, key, kind:k.kind, id:k.id, u:String(v.u || ""), n:w.n, aid:w.aid, t:String(v.t || w.t || ""), m:String(v.m || ""), r:R.ok ? String(chObj_(R.v).m || "") : "", rep:Object.keys(by).length, at:+v.at || 0, last, gone:M.ok && !v.u ? 1 : 0, tch:w.tch},
+          k.pair ? {pair:k.pair, room:"👫 " + chPairNm_(U, k.pair)} : {}, k.to ? {to:k.to, room:"📮 " + w.n + "→" + ((U[k.to] || {}).n || k.to)} : {})); }); });
+    list.sort((a, b)=>b.last - a.last); return json_({ok:true, v:SERVER_V, list:list.slice(0, 50), n:list.length}); }
+  /* (v754 P4) 🚩 처리함 {day, rk, how} — how: ok(괜찮음) · del(지움) · mute(쉬기) — 목록에서 빠짐 */
+  if (d.type === "chatRepOk"){ const day = chDay_(d.day), key = String(d.rk || ""), how = String(d.how || "ok");   // rk = 🚩 key (「key」 칸은 시트 서버 요청 열쇠 HYENG 이라 못 씀)
+    if (!day || !chKey_(key) || ["ok", "del", "mute"].indexOf(how) < 0) return json_({ok:false, err:"bad"});
+    if (!acFb_("/kchat/rok/" + day + "/" + key, {at:Date.now(), how})) return json_({ok:false, err:"fb", why:String(AC_FBC)}); return json_({ok:true, v:SERVER_V}); }
+  /* (v754 P4-J) 🧑‍🏫 선생님도 채팅방 안에 — 주인 기기(열쇠) = t_0 */
+  if (d.type === "chatTok"){ const n = chTchName_(d.n); if (!n) return json_({ok:false, err:"name"}); return chTchDev_("t_0", n, d.dev, d.dn, false); }
+  if (d.type === "chatGrant"){ const n = chTchName_(d.n); if (!n) return json_({ok:false, err:"name"});
+    const o = chTchGet_(); let t = o.list.find(x=>x.uid !== "t_0" && x.n === n), uid = t ? t.uid : "";
+    if (!uid){ let i = 1; while (o.list.some(x=>x.uid === "t_" + i) || acJ_(CacheService.getScriptCache().get("chgu_t_" + i), null)) i++; if (i > 999) return json_({ok:false, err:"full"}); uid = "t_" + i; }
+    const code = code6_(), c = CacheService.getScriptCache(); c.put("chg_" + code, JSON.stringify({uid, n}), 1800); c.put("chgu_" + uid, JSON.stringify({n}), 1800);
+    return json_({ok:true, v:SERVER_V, code, ttl:1800, uid, n}); }
+  if (d.type === "chatTchList"){ const o = chTchGet_(); return json_({ok:true, v:SERVER_V, list:o.list.map(t=>({uid:t.uid, n:t.n, owner:t.uid === "t_0" ? 1 : 0, devs:(t.devs || []).map(x=>({dk:x.dk, n:x.n, at:+x.at || 0, u:+x.u || 0, on:x.off ? 0 : 1}))}))}); }
+  /* 끄기(on:0) · 다시 켜기(on:1) · 빼기(del:1) — 기기 하나(dk) 또는 그 선생님 모두 · kdev 를 지우면 그 출입증은 규칙에서 바로 막힘 */
+  if (d.type === "chatRevoke"){ const uid = String(d.uid || ""), dk = d.dk ? acDk_(d.dk) : ""; if (!CH_TCH_RE.test(uid) || (d.dk && !dk)) return json_({ok:false, err:"bad"});
+    return acLocked_(()=>{ const o = chTchGet_(), t = o.list.find(x=>x.uid === uid); if (!t) return json_({ok:false, err:"gone"});
+      t.devs = Array.isArray(t.devs) ? t.devs : []; const L = dk ? t.devs.filter(x=>x.dk === dk) : t.devs.slice(); if (dk && !L.length) return json_({ok:false, err:"gone"});
+      const on = !d.del && (d.on === 1 || d.on === "1");
+      for (const x of L){ if (!acFb_("/kdev/" + uid + "/" + x.dk, on ? true : null)) return json_({ok:false, err:"fb", why:String(AC_FBC)}); x.off = on ? 0 : 1; }
+      if (d.del){ t.devs = t.devs.filter(x=>L.indexOf(x) < 0); if (!t.devs.length){ o.list = o.list.filter(x=>x !== t); acFb_("/kchat/tch/" + uid, null); } else chTchSync_(t); }
+      else chTchSync_(t);
+      chTchSave_(o); return json_({ok:true, v:SERVER_V}); }); }
   return json_({ok:false, err:"type"}); }
 
 /* 선생님 쪽 (teacher_ 안에서 열쇠 확인 뒤) */

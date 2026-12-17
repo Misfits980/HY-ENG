@@ -29,10 +29,13 @@ const ctx = { Date:FDate, console, JSON, Math,
   ContentService:{createTextOutput:t=>({setMimeType(){ return this; }, getContent:()=>t}), MimeType:{JSON:1}},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>(k in props ? props[k] : null), setProperty:(k, v)=>{ props[k] = String(v); }, deleteProperty:k=>{ delete props[k]; }})},
   CacheService:{getScriptCache:()=>({get:k=>(cache[k] && cache[k].until > NOW ? cache[k].v : null), put:(k, v, s)=>{ cache[k] = {v:String(v), until:NOW + s * 1000}; }, remove:k=>{ delete cache[k]; }})},
-  UrlFetchApp:{fetch:(u, o)=>{ const m = /^http:\/\/fake(\/[^?]*)\.json\?auth=([^&]*)(&shallow=true)?$/.exec(u); calls.push(u.replace(/auth=[^&]*/, "auth=*"));
-    if (!m || decodeURIComponent(m[2]) !== "SECRET") return {getResponseCode:()=>401, getContentText:()=>"{}"};
+  UrlFetchApp:{fetch:(u, o)=>{ const m = /^http:\/\/fake(\/[^?]*)\.json\?(.*)$/.exec(u); calls.push(u.replace(/auth=[^&]*/, "auth=*"));
+    const q = new URLSearchParams(m ? m[2] : "");
+    if (!m || q.get("auth") !== "SECRET") return {getResponseCode:()=>401, getContentText:()=>"{}"};
     const meth = String((o && o.method) || "get").toLowerCase(); let v = null;
-    if (meth === "get"){ v = getAt(m[1]); if (m[3] && v && typeof v === "object"){ const s = {}; Object.keys(v).forEach(k=>s[k] = true); v = s; } }
+    /* (v754 P4) 쿼리: shallow · orderBy="$key" + startAt (chatArc 새 글만 읽기) */
+    if (meth === "get"){ v = getAt(m[1]); if (q.get("shallow") === "true" && v && typeof v === "object"){ const s = {}; Object.keys(v).forEach(k=>s[k] = true); v = s; }
+      else if (q.get("orderBy") === '"$key"' && q.has("startAt") && v && typeof v === "object"){ const s0 = JSON.parse(q.get("startAt")), s = {}; Object.keys(v).sort().filter(k=>k >= s0).forEach(k=>s[k] = v[k]); v = Object.keys(s).length ? s : null; } }
     else if (meth === "delete") setAt(m[1], null); else { v = JSON.parse(o.payload || "null"); setAt(m[1], v); }
     return {getResponseCode:()=>200, getContentText:()=>JSON.stringify(v)}; }},
   Utilities:{getUuid:()=>crypto.randomUUID(), formatDate:d=>new Date(d).toISOString().slice(0, 10),

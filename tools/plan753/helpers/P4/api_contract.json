@@ -1,7 +1,7 @@
 {
  "firebase": {
   "/kchat/a/<YYYYMMDD>/<id>": "지금 그대로 {u,n,t,tn,c,f,m≤60,at,b} — 새 칸 넣지 말 것($other false · 규칙 전 v753 글 401). 스티커 = m 이 HY_STK 하나와 똑같으면 크게 그림",
-  "/kchat/last/<uid>": "{'.sv':'timestamp'} — 글 쓸 때 같은 PATCH(/kchat 에서 a/… + last/<uid>) · 규칙 3초",
+  "/kchat/last/<uid>": "{'.sv':'timestamp'} — 글 쓸 때 같은 PATCH(/kchat 에서 a/… + last/<uid>) · 규칙 3초 · (P4-A) 지우기 못 함 · 큰 방 a 는 단계 A 느슨(last 를 한 번도 안 쓴 아이 통과) · 둘이 방 d · 편지 m 은 처음부터 last 꼭",
   "/kchat/mute/<uid>": "끝 시각(ms) — Code.gs chatMute 만 씀 · 아이는 자기 것만 읽음",
   "/kchat/cfg": "{cl:0|1 (수업 중 잠금 · 없으면 1), pc:0|1 (학원 패드 채팅 · 없으면 /hy/acon/pc 를 봄)} — Code.gs chatCfg 만 씀 · 로그인 기기 읽기",
   "/kchat/rok/<day>/<id>": "{at, how:'ok'|'del'|'mute'} — 🚩 처리함 · Code.gs chatRepOk 만",
@@ -14,16 +14,21 @@
   "/kchat/m/<받는uid>/<id>": "{u,n,c,f,m≤100,st,at,b,en?} 편지 · 받는 아이만 읽음 · 7일",
   "/kchat/mr/<받는uid>/<id>": "{u,m} 거르기 전 편지(선생님만)",
   "/hy/roster/now": "읽기만 {t,at,until} — 수업 잠금 판단(지금 수업 반 = 내 acct.t && now<until)",
-  "/hy/day/vc<날>/<id>": "게스트 줄 — 로그인 아이의 스티커·정해진 말·문장 만들기만 복사 {c,n,m≤40,at}"
+  "/hy/day/vc<날>/<id>": "게스트 줄 — 로그인 아이의 스티커·정해진 말·문장 만들기만 복사 {c,n,m≤40,at}",
+  "/kchat/tch/<t_n>": "(v754 P4-A · P4-J) {n, on:0|1} 🧑‍🏫 선생님 채팅 기기 — Code.gs 만 씀 · 로그인 기기 읽기 · t_ uid 는 서버만 만듦(아이는 흉내 못 냄) · 규칙: 큰 방 a 에 쓰기(쉬기·3초 안 걸림) · on · d · m · cu 는 안 씀"
  },
  "codegs_teacher_types(Code.gs:134 목록에 더하기 · chatT_ 안)": {
   "chatCfg": "{cl?, pc?} → /kchat/cfg 병합 · 응답 {ok, cfg}",
   "chatMute": "{uid, min:10|'day'|0} → /kchat/mute/<uid> = 끝 시각(오늘 = 한국 자정) · 0 = 풀기",
-  "chatRep": "{} → 7일 안 처리 안 한 🚩 {list:[{day,key,kind:'a'|'d'|'m',n,aid,t,m,r,rep,at}], n}",
-  "chatRepOk": "{day, key, how} → /kchat/rok/<day>/<key>",
-  "chatGet": "{day, kind:'a'(기본)|'d'|'m'} → 지금 것 + cfg · mute · rok (kind d = 방마다 묶음 · kind m = 편지 받은 아이별)",
+  "chatRep": "{} → 7일 안 처리 안 한 🚩 {list:[{day,key,kind:'a'|'d'|'m',n,aid,t,m,r,rep,at}], n} · (P4-A) 항목 = {day,key,kind,id,u,n,aid,t,m,r,rep,at,last,gone,tch, pair?/to?, room?} · 최근 신고 순 50개",
+  "chatRepOk": "{day, rk, how} → /kchat/rok/<day>/<rk>  (P4-A: 「key」 칸은 시트 서버 요청 열쇠(HYENG)라 rk 로 바꿈)",
+  "chatGet": "{day, kind:'a'(기본)|'d'|'m'} → 지금 것 + cfg · mute · rok (kind d = 방마다 묶음 · kind m = 편지 받은 아이별) · (P4-A) 응답 {list(kind a) | rooms(kind d: {pair, who[{u,n,aid}], list} · kind m: {to, who, list}), cfg, mute{uid:끝}, rok, arcAt, trig} · 글마다 tch:1 = 선생님",
   "chatDel": "{day, id, kind?, pair?, to?}",
-  "chatArc": "새 글만 읽기(orderBy $key startAt) · 둘이 방·편지도 시트 「채팅 YYYY-MM」(방 칸 = 👫 이름·이름 / 📮 이름→이름) · 7일 지난 것 지움(shallow)"
+  "chatArc": "새 글만 읽기(orderBy $key startAt) · 둘이 방·편지도 시트 「채팅 YYYY-MM」(방 칸 = 👫 이름·이름 / 📮 이름→이름) · 7일 지난 것 지움(shallow)",
+  "chatTok": "(P4-J) {n(선생님 이름 12자 · 선생님·쌤·teacher… 낱말 안 됨), dev?, dn?} → 주인 기기 uid t_0 출입증 {uid, dk, n, tok, exp} · /kdev/t_0/<dk> · /kchat/tch/t_0",
+  "chatGrant": "(P4-J) {n} → {code 6자리, ttl:1800, uid t_<n>(이름별 하나)} · CacheService 30분 · 한 번만",
+  "chatTchList": "(P4-J) → {list:[{uid, n, owner, devs:[{dk, n, at, u(마지막 출입증), on}]}]}",
+  "chatRevoke": "(P4-J) {uid, dk?, on:0|1 | del:1} → 끄기(kdev 지움 · tch on:0) · 켜기 · 빼기(기기 · 다 빠지면 tch 지움)"
  },
  "HYCHAT_api_new": {
   "HY_STK": "window.HY_STK = 스티커 20개(예전 편지 스티커 8개 순서 그대로 앞)",
@@ -37,5 +42,9 @@
   "mailSend(toUid, m, st, code)": "편지 보내기 → {ok, err}",
   "mailGet()": "받은 편지 [{id,u,n,c,m,st,at}]",
   "kit()": "chat-kit.js 를 한 번만 받기(Promise)"
+ },
+ "codegs_public_types(열쇠 없음 · P4-J 선생님 기기)": {
+  "chatRedeem": "{code, dev, dn?} → {uid t_<n>, dk, n, tok, exp, ds(기기 비밀 · 이 기기에만 둠), chatOnly:1} · 틀린 코드 5번 = 10분 err:'wait' · 지난/쓴 코드 err:'badcode'",
+  "chatRenew": "{uid, dev, ds} → 새 출입증 (7일마다) · 꺼진 기기 err:'off' · 비밀 틀림 err:'gone' · 주인(t_0)은 chatTok 로"
  }
 }
