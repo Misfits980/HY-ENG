@@ -46,7 +46,7 @@ async def main():
         ctx,pg,errs=await boot(br,"포포","BW638A", isle=False)
         await enter(pg)
         r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .puM'); return [MG.run.mode, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), !!M.querySelector('[data-sg]'), !!M.querySelector('.out')]; }")
-        ok(r==["menu","flex","bowl,dart",True,True], f"① 메뉴 (볼링 · 다트 · 범퍼 · 섬으로) {r}")
+        ok(r==["menu","flex","bowl,dart,d301",True,True], f"① 메뉴 (볼링 · 다트 · 다트 301 · 범퍼 · 섬으로) {r}")   # (v754 P6-0b) 다트 301 칸
         await pg.screenshot(path=OUTD+"menu.png")
         r=await pg.evaluate("""()=>{ const R=MG.run, S=x=>R.bowlScore(x).total;
             return [S([10,10,10,10,10,10,10]), S([5,5,5,5,5,5,5,5,5,5,5]), S([3,4,3,4,3,4,3,4,3,4]), S([10,3,4]), R.bowlDone([10,10,10,10,10,10,10]), R.bowlDone([3,4,3,4,3,4,3,4,3,4]), R.bowlDone([3,4,3,4,3,4,3,4,5,5]), R.bowlDone([3,4,3,4,3,4,3,4,5,5,2]),
@@ -101,8 +101,8 @@ async def main():
             if i==1:
                 await pg.evaluate("()=>{ MG.run.fast=false; }"); await pg.evaluate(STEP, 12); await pg.wait_for_timeout(200); await pg.screenshot(path=OUTD+"dart_hit.png"); await pg.evaluate("()=>{ MG.run.fast=true; }")
         await pg.evaluate(STEP, 60)
-        r=await pg.evaluate("()=>{ const el=document.querySelector('#mgUI .puR'); return [MG.run.dt.n, MG.run.dt.sum, !!el, el?el.textContent:'', MG.payLeft('bowl')]; }")
-        ok(r[0]==9 and r[1]==tot and r[2] and str(tot) in r[3] and r[4]==1, f"④ 다트 9개 · 합계 {tot} · 결과 창 {r}")
+        r=await pg.evaluate("()=>{ const el=document.querySelector('#mgUI .puR'); return [MG.run.dt.n, MG.run.dt.sum, !!el, el?el.textContent:'', MG.payLeft('bowl'), MG.run.dt.rb.reduce((a,b)=>a+(b|0),0)]; }")
+        ok(r[0]==9 and r[1]==tot+r[5] and r[5]==50 and r[2] and str(tot+r[5]) in r[3] and r[4]==1, f"④ 다트 9개 · 합계 {tot} + 라운드 목표 보너스(트리플 20 +30 · 더블 +20) · 결과 창 {r[:2]} {r[4:]}")
         await pg.screenshot(path=OUTD+"dart_end.png")
         ok(not errs, f"오류 0 {errs[:5]}")
         await ctx.close()
