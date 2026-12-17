@@ -124,6 +124,9 @@ async def main():
                     s = await ui(pg); a = await eval_ok(pg, ASK)
                     if a["on"]: seen.append(("로그인 중", a)); return seen
                     if s in ("wel", "mine", "wait"): break
+                    st = await eval_ok(pg, STATE)   # (v754 P2) v751 cloudIn: 계정·기기 둘 다 비었으면 묻지 않고 ☁️ 백업으로 시작(새로 켜짐) — 이것도 「가져옴」
+                    if st["on"] and st["g"] == GEMS:
+                        seen.append(("로그인 중", {"on": True, "where": "auto", "t": "☁️ 묻지 않고 저절로 가져옴 (계정·기기 둘 다 빔)"})); return seen
                     await pg.wait_for_timeout(400)
                 need(s == "wel", "%s: 탭으로 아이디 · 생일 → 「어서 와!」 (%s)" % (tag, s))
                 wel = await pg.evaluate("()=>((document.getElementById('acWelS')||{}).innerText||'').replace(/\\s+/g,' ')")
@@ -164,7 +167,8 @@ async def main():
                 where, a = seen[0]
                 print("   A 「가져올까요?」 뜸 (%s · %s): %s" % (where, a["where"], a["t"]), flush=True)
                 await pg.screenshot(path=OUTD + "2_ask.png")
-                if a["where"] == "moveAsk": await tap(pg, '#moveAsk [data-mv=y]')
+                if a["where"] == "auto": pass
+                elif a["where"] == "moveAsk": await tap(pg, '#moveAsk [data-mv=y]')
                 else: await pg.locator('#acctUI .acS.on button', has_text="가져오").first.tap()
                 await pg.wait_for_timeout(1500); await settle(pg, 1500)
                 s4 = await eval_ok(pg, STATE); k4 = srv(U["toto"])

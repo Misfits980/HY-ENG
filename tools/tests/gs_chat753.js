@@ -70,7 +70,7 @@ const lg = (id, pw, dev)=>{ const x = post({type:"acctLogin", id, pw, dev, n:"�
 const TO = lg("toto", "150309", "devToto01"), BY = lg("byeol", "150410", "devByeol01"), KO = lg("kong", "150511", "devKong01");
 ok(TO.ok && BY.ok && KO.ok && TO.a && TO.a.uid === TO.uid && /^k_[0-9a-f]{12}$/.test(TO.uid), "세 아이 로그인 · 출입증 d = {uid, dk}");
 const UT = TO.uid, UB = BY.uid, UK = KO.uid, PAIR = [UT, UB].sort().join("~");
-ok(T({type:"check"}).v === 34, "SERVER_V 34");
+ok(T({type:"check"}).v >= 34, "SERVER_V ≥ 34 (v754 P2 = 35)");
 
 // ── ⑥ 옛 글: v752 처럼 last 없이 PUT (새 칸 없음) ──
 console.log("── ⑥ 옛 글 ──");

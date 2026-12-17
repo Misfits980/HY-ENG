@@ -205,7 +205,8 @@ const TFAC=(()=>{
   function stage(){ const fri=kst().getUTCDay()===5, done=store("hyeng_proto_fri")===day();
     if(!fri){ toast("🎪 금요일엔 여기서 <b>🎤 퀴즈 쇼</b>가 열려요!<br><small>단어 10문제 · 맞힌 만큼 💎</small>", 2600); return; }
     if(done){ toast("🎤 오늘 퀴즈 쇼는 끝났어요 — 다음 금요일에 또!", 2200); return; }
-    ask("🎤 <b>금요 퀴즈 쇼!</b><br>단어 10문제 · 맞힌 만큼 💎<br><small>오늘 한 번</small>", ()=>{ HLIFE.quiz("🎤 금요 퀴즈 쇼", HLIFE.pickWords(10), ok=>{ store("hyeng_proto_fri", day()); try{ hero.act="dance"; hero.actT=0; emote(hero, ok>=8?"🌟":"👏"); }catch(_){} pay(ok, "🎤 "+ok+" / 10"); }); }); }
+    ask("🎤 <b>금요 퀴즈 쇼!</b><br>단어 10문제 · 맞힌 만큼 💎<br><small>오늘 한 번</small>", ()=>{ HLIFE.quiz("🎤 금요 퀴즈 쇼", HLIFE.pickWords(10), ok=>{ if(store("hyeng_proto_fri")===day()){ toast("🎤 오늘 퀴즈 쇼는 벌써 했어요 (다른 창에서) — 💎 는 한 번만!", 2600); return; }   /* (v754 P2) 두 탭이 같이 시작해도 💎 한 번 */
+      store("hyeng_proto_fri", day()); try{ hero.act="dance"; hero.actT=0; emote(hero, ok>=8?"🌟":"👏"); }catch(_){} pay(ok, "🎤 "+ok+" / 10"); }); }); }
 
   /* ═════════ 📮 우체국 ═════════ */
   const SENT=[["You are my best friend!","너는 내 가장 친한 친구야!"],["Let's play together!","같이 놀자!"],["I like your house!","너네 집 멋져!"],["Thank you!","고마워!"],["Good job!","잘했어!"],["See you tomorrow!","내일 봐!"],["Let's go fishing!","낚시하러 가자!"],["You make me happy!","너 덕분에 기뻐!"],["You are so cool!","너 정말 멋져!"],["Have a nice day!","좋은 하루 보내!"],["I miss you!","보고 싶어!"],["Come to my house!","우리 집에 놀러 와!"]];

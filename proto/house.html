@@ -3246,7 +3246,11 @@ const WAL=(()=>{ const K="hyeng_wallet_v1", on=!PAD.shared || !!(PAD.kid && (PAD
   return {on, init, sync, K}; })();
 let bag = store("hyeng_proto_bag") || [], gems = WAL.init(store("hyeng_proto_gems") || 0), tShift = 0;
 /* 게임에서 돌아오면(뒤로 가기 bfcache)·다른 탭에서 바뀌면 지갑 다시 읽음 */
-addEventListener("pageshow", ()=>{ try{ gems=WAL.sync(gems); dirty=true; }catch(e){} });
+/* (v754 P2) 뒤로 가기(bfcache)로 돌아왔는데 그새 아이가 바뀌었으면(로그아웃 → 다른 아이 로그인) 새로 켬 — 가방·집 코드·은행이 앞 아이 것으로 남아 새 아이 칸을 덮던 것 */
+const WHO0=(function(){ try{ return HY_WHO(); }catch(e){ return ""; } })();
+function HY_WHO(){ const g=k=>{ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }; let u=""; try{ u=(JSON.parse(g("hyeng_acct")||"{}")||{}).uid||""; }catch(e){}
+  let sk=""; try{ sk=sessionStorage.getItem("hyeng_kid")||""; }catch(e){} return [u, g("hyeng_nick"), g("hyeng_me"), sk].join("|"); }   /* 집 코드는 처음 켤 때 만들어지므로 빼고(괜한 새로 켜기) — 아이가 바뀌면 uid·이름·명단이 바뀜 */
+addEventListener("pageshow", e=>{ if(e && e.persisted){ let w=""; try{ w=HY_WHO(); }catch(er){} if(w!==WHO0){ location.reload(); return; } } try{ gems=WAL.sync(gems); dirty=true; }catch(er){} });
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) try{ gems=WAL.sync(gems); dirty=true; }catch(e){} });
 addEventListener("storage", e=>{ if(e.key===WAL.K) try{ gems=WAL.sync(gems); dirty=true; }catch(er){} });
 const FRESH_H=2, ROT_H=48, FISH_STACK=10, MAT_STACK=30;   /* (L0-5) 가방 = 칸(슬롯) — 같은 것은 겹쳐 담음(물고기 10 · 나머지 30) · 칸 20개(👜 큰 가방을 만들면 30) */
