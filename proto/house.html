@@ -441,13 +441,9 @@ body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563)
 #jumpFx s{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#bfe9ff;border:2px solid #fff;animation:dropA .7s ease-out forwards}
 #jumpFx s:nth-child(2){--dx:-60px;--dy:-50px} #jumpFx s:nth-child(3){--dx:55px;--dy:-60px} #jumpFx s:nth-child(4){--dx:-30px;--dy:-80px} #jumpFx s:nth-child(5){--dx:35px;--dy:-35px} #jumpFx s:nth-child(6){--dx:-75px;--dy:-20px}
 @keyframes dropA{from{transform:translate(-50%,-50%)}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 40px));opacity:0}}
-#rain{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background-image:repeating-linear-gradient(104deg,rgba(255,255,255,0) 0 26px,rgba(220,236,255,.38) 26px 27.5px);background-size:240px 240px;animation:rainA .45s linear infinite}
-body.rain #rain{display:block}
 #tint{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 55%,rgba(40,50,120,.08),rgba(18,24,70,.42))}
 body.night.isleOn #tint{background:radial-gradient(ellipse at 50% 58%,rgba(30,42,110,.26),rgba(12,18,60,.56))}   /* (v700) 사용자 QA: 「밤인데 섬이 한낮처럼 밝음」 → 섬은 더 어둑하게 (가로등은 그대로 켜짐) */
 body.night #tint{display:block}   /* (v414) 밤 = 화면 가장자리가 어둑하게 */
-@keyframes rainA{from{background-position:0 0}to{background-position:-60px 240px}}
-@media (prefers-reduced-motion:reduce){ #rain{animation:none;opacity:.5} }
 .pill.envP b{font-weight:400;font-size:15px} .pill.envP small{font-size:12px;color:var(--sub)} .pill.envP u{text-decoration:none;color:#b8860b;font:800 13px var(--en)} .pill.envP.ru{border-color:#f0c040;background:#fff6d6}
 #quiz .fishBig span{display:inline-block} #quiz .fishBig span.sh{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ffb000)}
 #quiz.sh .box{border-color:#f0c040;background:linear-gradient(180deg,#fffbe6,var(--paper))} #quiz.rec .box::before{content:"🏆 New record!";background:var(--gem);box-shadow:0 3px 0 #c98a1a}
@@ -613,7 +609,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
   <div class="fgBar"><span class="fgL">🧵 줄</span><div class="fgTen"><i id="fgT"></i><em></em></div></div>
   <div class="fgBar"><span class="fgL">📏 거리</span><div class="fgDist"><b>🧍</b><span id="fgD"><i id="fgFish">🐟</i></span></div></div>
   <button class="btn on" id="fgHold">🎣 꾹 눌러 감기</button></div>
-<div id="jumpFx"></div><div id="rain"></div><div id="tint"></div>
+<div id="jumpFx"></div><div id="tint"></div>
 <button id="bEmo" aria-label="감정 표현">😀</button><div id="emoBar"></div>
 <div id="tls"></div>
 <div id="coach"><span class="cMas">👩‍🌾</span><div class="cTx"><div class="cNm">Mia<small id="coachN"></small><button id="coachSkip">안내 그만</button></div><p id="coachT"></p><div class="cB"><button class="btn on sm2" id="coachNext">다음 ▶</button></div></div></div>
@@ -4200,7 +4196,7 @@ $("shopTop").addEventListener("click", e=>{ if(e.target.closest("#shopBank")){ $
 $("hCoin").onclick=()=>{ try{ TECO.openBank(); }catch(e){} };
 function drawDex(){ const n=FISH.filter(f=>dex[f.en]).length, td=todaySp(), ti=tod(), rn=rainy(), ru=rush(); $("dexN").textContent=" "+n+" / "+FISH.length;
   const hintOf=f=>{ const S=SPEC[f.en]||{}, w=f.at==="sea"?"🌊":f.at==="lake"?"🏝":""; return w+(S.ev ? "✨ 황금 떼" : S.t ? S.t.split("").map(k=>TOD[k][0]).join("") : S.rain ? "🌧 비" : S.mon && w ? S.mon[0]+"~"+S.mon[S.mon.length-1]+"월" : ""); };   /* (v747) 🏝 호수 섬 · 🌊 바다에서만 */
-  $("dexBody").innerHTML='<div class="dexNow">'+TOD[ti][0]+' 지금 <b>'+TOD[ti][1]+'</b>'+(rn?' · 🌧 비':'')+(ru?' · <b>✨ 황금 물고기 떼!</b>':'')+' · ⭐ 오늘의 물고기 '+td.e+' '+(dex[td.en]?td.en:'?')+'</div>'
+  $("dexBody").innerHTML='<div class="dexNow">'+TOD[ti][0]+' 지금 <b>'+TOD[ti][1]+'</b>'+(rn?(wetIc()==="❄️"?' · ❄️ 눈':' · 🌧 비'):'')+(ru?' · <b>✨ 황금 물고기 떼!</b>':'')+' · ⭐ 오늘의 물고기 '+td.e+' '+(dex[td.en]?td.en:'?')+'</div>'
     +FISH.map(f=>{ const c=dex[f.en]|0, r=FR[f.en]||{}, st="★".repeat(f.r>=12?1:f.r>=6?2:f.r>=3?3:4), h=hintOf(f);
       return '<div class="dexC'+(c?'':' no')+(f===td?' td':'')+'"'+(c?' data-say="'+f.en+'"':'')+'><i>'+fishE(f)+'</i><b>'+(c?f.en:'?')+'</b><small>'+(c ? '×'+c+(r.b?' · '+fmtCm(r.b):'') : st)+'</small>'
         +(r.s?'<em class="dS">✨'+r.s+'</em>':'')+(h?'<em class="dH'+(canAppear(f)?' now':'')+'">'+h+'</em>':'')+'</div>'; }).join(""); }
@@ -4905,11 +4901,12 @@ function envApply(force){ const out=place===PL.yard || place===PL.village || pla
   envRuWas=ru; updEnvPill(out, ti, rn, ru); try{ if(yNightOn!==(ti==="n"||ti==="e")) yNight(ti==="n"||ti==="e"); }catch(e){} try{ if(window.ISLE && ISLE.night) ISLE.night(ti==="n"||ti==="e"); }catch(e){}   /* (v575) 섬 가로등 */ const k=place.key+ti+rn+ru; if(k===envK && !force) return; envK=k;
   const E=out ? ENV[ti] : ENV.d; let sky=out ? (E.sky||place.sky||0x8fd3f0) : (place.sky||0xf1e2c8); if(rn) sky=new THREE.Color(sky).lerp(new THREE.Color(0x8796aa), 0.45).getHex();
   scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85;
-  document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } dirty=true; }
-function updEnvPill(out, ti, rn, ru){ const p=$("hEnv"); if(!p) return; p.hidden=!out; if(!out) return; const r=rush(); p.querySelector("b").innerHTML=TOD[ti][0]+(rn?"🌧":"")+(r?' <u>✨ '+Raid_mmss(r.en-now())+'</u>':'')+' <small>'+TOD[ti][1]+'</small>'; p.classList.toggle("ru", !!r); }
+  document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } try{ if(window.RAIN) RAIN.env(rn, place.key, force); }catch(e){} dirty=true; }
+const wetIc=()=>{ try{ return PL.isle && place===PL.isle && ISLE.snowOn() ? "❄️" : "🌧"; }catch(e){ return "🌧"; } };   /* (v754) 겨울 섬은 눈 */
+function updEnvPill(out, ti, rn, ru){ const p=$("hEnv"); if(!p) return; p.hidden=!out; if(!out) return; const r=rush(); p.querySelector("b").innerHTML=TOD[ti][0]+(rn?wetIc():"")+(r?' <u>✨ '+Raid_mmss(r.en-now())+'</u>':'')+' <small>'+TOD[ti][1]+'</small>'; p.classList.toggle("ru", !!r); }
 const Raid_mmss=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
 function envCard(){ const ti=tod(), rn=rainy(), ru=rush(), td=todaySp(), nowL=FISH.filter(f=>{ const S=SPEC[f.en]||{}; return (S.t||S.rain||S.ev) && canAppear(f) && (!S.rain || rn); });
-  info('<div class="iBig">'+TOD[ti][0]+(rn?'🌧':'')+'</div>지금은 <b>'+TOD[ti][1]+'</b>'+(rn?' · <b>비</b>':'')
+  info('<div class="iBig">'+TOD[ti][0]+(rn?wetIc():'')+'</div>지금은 <b>'+TOD[ti][1]+'</b>'+(rn?(wetIc()==="❄️"?' · <b>눈</b>':' · <b>비</b>'):'')
     +'<div class="iBox">⭐ <b>오늘의 물고기</b> '+td.e+' '+(dex[td.en]?td.en:'?')+'<br><small>오늘은 3배 잘 나와요</small></div>'
     +(nowL.length?'<small>지금만 나오는 것: '+nowL.map(f=>dex[f.en]?f.e:'❓').join(' ')+'</small><br>':'')
     +(ru?'<b>✨ 황금 물고기 떼!</b> <small>'+Raid_mmss(ru.en-now())+' 남음 — 반짝이 물고기가 잔뜩</small>':'<small>✨ 황금 물고기 떼는 가끔 5분 동안 와요 · 🌙 밤 · 🌅 아침 · 🌇 저녁 · 🌧 비마다 다른 물고기</small>'), "알겠어요", null); }
@@ -5028,6 +5025,7 @@ function loopBody(now){
   if(place===PL.village){ scene.userData.fwater.material.color.setHSL(0.54,0.62,0.6+Math.sin(now*0.0015)*0.03); idleT+=dt; if(idleT>0.125){ idleT=0; dirty=true; } }
   if(place===PL.yard){ const w=scene.userData.water; w.material.color.setHSL(envRu?0.12:0.53, envRu?0.8:0.78, (envRu?0.6:0.56)+Math.sin(now*(envRu?0.004:0.0012))*(envRu?0.05:0.025)).convertSRGBToLinear(); idleT+=dt; if(idleT>0.05){ idleT=0; dirty=true; } }
   if(place===PL.yard || place===PL.yvisit){ yLinT+=dt; if(yLinT>0.4){ yLinT=0; yLin(); } }   /* (v580) 마당 색 바램 고침 */   // (v414) 물고기 그림자가 부드럽게 (초당 20번) · ✨ 황금 떼 = 금빛 물
+  try{ if(window.RAIN && RAIN.tick(dt, dirty||anim)){ anim=true; idleT=0; } }catch(e){}   /* (v754) 🌧 새 비 */
   if(anim) dirty=true;
   if(!dirty){ fT+=dt; if(fT>1){ $("fps").textContent="멈춤 — 안 그림"; fT=0; fN=0; } return; }
   if(skyDome.visible) skyDome.position.copy(camera.position); if(scene.fog){ FOG.near=camD+place.N*1.3; FOG.far=FOG.near+95; }   /* (v434) */
@@ -5057,7 +5055,8 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="isle-vil.js"></script>   <!-- (v587) 🍄 버섯 마을 · 📌 의뢰 -->
 <script src="isle-ani.js"></script>   <!-- (v694) 🐾 움직이는 동물 (Quaternius CC0) -->
 <script src="isle-guest.js"></script>   <!-- (v694) 🐾 단어 손님 -->
-<script src="isle-day.js"></script>   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
+<script src="isle-day.js"></script>
+<script src="town-rain.js"></script>   <!-- (v754) 🌧 3D 비 · 튀는 물방울 · 물결 · 겨울 섬은 ❄️ 눈 (옛 줄무늬 #rain 뺌) -->   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->
 <script src="shop-in.js"></script>   <!-- (v572) 🏪 가게 안 -->

@@ -152,7 +152,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   let meKey="";
   /* (v696) 왼쪽 위 = 얼굴 + 지금 시각·날씨 (이름 대신 · 이름은 나 꾸미기·친구에서) */
   function clock(){ let t; try{ t=new Date(srvNow()); }catch(e){ t=new Date(); } const h=t.getHours(), m=t.getMinutes(); return {t:(h<12?"오전 ":"오후 ")+((h%12)||12)+":"+String(m).padStart(2,"0"), d:(t.getMonth()+1)+"월 "+t.getDate()+"일 ("+"일월화수목금토"[t.getDay()]+")", h}; }
-  function wx(){ let r=false, k="d"; try{ r=rainy(); }catch(e){} try{ k=tod(); }catch(e){} return r?"🌧":k==="n"?"🌙":k==="e"?"🌇":"☀️"; }
+  function wx(){ let r=false, k="d"; try{ r=rainy(); }catch(e){} try{ k=tod(); }catch(e){} let sn=false; try{ sn=r && window.ISLE && ISLE.snowOn && ISLE.snowOn(); }catch(e){} return r?(sn?"❄️":"🌧"):k==="n"?"🌙":k==="e"?"🌇":"☀️"; }
   function drawMe(){ const w=where(), c=clock(), k=c.t+"|"+w+"|"+wx()+"|"+JSON.stringify(av);
     if(k===meKey) return; meKey=k; $("ihMe").innerHTML=face()+'<div><b>'+c.t+'<em>'+wx()+'</em></b><small>'+w+'</small></div>'; }
   /* ── 할 일 카드 ── */
