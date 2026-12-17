@@ -169,7 +169,7 @@ async def main():
             st, body = http("GET", "/deny"); dn = json.loads(body).get("deny") or []
             KNOWN = []   # 알려진 거부(일부러 막히는 것)가 생기면 (메서드, 경로 앞부분) 으로 여기에
             un = [d for d in dn if not any(d["m"] == m and d["p"].startswith(p) for m, p in KNOWN)]
-            print("401 목록:", json.dumps([(d["m"], d["p"], d.get("who")) for d in dn][:30], ensure_ascii=False))
+            print("401 목록:", json.dumps([(d["m"], d["p"], d.get("who"), d.get("why")) for d in dn][:30], ensure_ascii=False))
             ok(not un, "⑦ 규칙 걸림(401) = 0 (게임·My Town·편지·채팅·유치부 길 · 진짜 규칙) %s" % [(d["m"], d["p"]) for d in un][:6])
             ok(not errs, "페이지 오류 없음 %s" % errs[:3])
     finally:

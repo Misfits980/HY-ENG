@@ -200,17 +200,20 @@ async def grid_coop(br, ok, errs):
         await C.evaluate("(id)=>MG.run.joinRoom(id)", rid); await C.wait_for_timeout(2000)
         # ── ④ 대기 바닥
         me = [await x.evaluate(MYPOS) for x in pgs]
-        waitc = await A.evaluate("()=>MG.run.WAITC")
-        cells = [m["q"] for m in me]
-        ok(all(m["ph"] == "wait" for m in me) and len(set(cells)) == 3 and all(q in waitc for q in cells) and pair_min(me) >= 3.5,
-           f"④ 대기 바닥 3명이 서로 다른 칸 (2칸씩 떨어진 줄) 칸 {cells} · 가장 가까운 둘 {pair_min(me)}m · 자리 번호 {[m['slot'] for m in me]}")
+        waitp = await A.evaluate("()=>MG.run.WAITP")   # (v754 · 4차 시안 P3-gridroom8) 8자리 4칸×2줄 (칸 가운데가 아닌 자리 좌표)
+        seat = lambda x, z: min(range(len(waitp)), key=lambda i: (waitp[i][0]-x)**2 + (waitp[i][1]-z)**2)
+        sd = lambda x, z: min(((p[0]-x)**2 + (p[1]-z)**2) ** .5 for p in waitp)
+        cells = [seat(m["x"], m["z"]) for m in me]
+        ok(len(waitp) == 8 and all(m["ph"] == "wait" for m in me) and len(set(cells)) == 3 and all(sd(m["x"], m["z"]) < .05 for m in me) and pair_min(me) >= 3.5,
+           f"④ 대기 바닥 3명이 서로 다른 자리 (4칸×2줄 · 앞줄부터) 자리 {cells} · 가장 가까운 둘 {pair_min(me)}m · 자리 번호 {[m['slot'] for m in me]}")
         ok(all(m["tp"] >= 1 for m in me), f"④ 대기 바닥으로 옮길 때 tp 올림 {[m['tp'] for m in me]}")
         # 거의 같이 들어와 같은 칸을 고른 경우 (들어온 뒤 8초 안): C 화면에 코드가 앞인 가짜 친구를 C 칸에 세움 → C 만 다음 빈 칸으로 (tp 올림) · 가짜 친구 지우면 끝
         r = await C.evaluate("""()=>{ const G=MG.run, R=G.R, D=R.d, P=G.P, x0=P.p.x, z0=P.p.z, tp0=G.st.tp, t=srvNow(), wt=Date.now()-(R.wqT||0);
             D.p.AAAA0={n:'포포', x:x0, z:z0, y:0, f:0, l:3, o:0, tp:1, t}; G.applyRoom(); const a=[+P.p.x.toFixed(2), +P.p.z.toFixed(2), G.st.tp-tp0, G.idxAt(P.p.x,P.p.z)];
             G.applyRoom(); a.push(G.st.tp-tp0); delete D.p.AAAA0; G.applyRoom(); a.push(Math.hypot(a[0]-x0, a[1]-z0)); a.push(wt); return a; }""")
         others = [m["q"] for m in me[:2]]
-        ok(r[2] == 1 and r[4] == 1 and r[5] > 3.5 and r[3] in waitc and r[3] not in others,
+        others = [seat(m["x"], m["z"]) for m in me[:2]]; r[3] = seat(r[0], r[1])
+        ok(r[2] == 1 and r[4] == 1 and r[5] > 3.5 and sd(r[0], r[1]) < .05 and r[3] not in others,
            f"④ 같은 칸에 겹치면 코드가 뒤인 아이만 다음 빈 칸으로: 옮긴 거리 {r[5]:.2f}m · 새 칸 {r[3]} (A·B 칸 {others}) · tp +{r[2]} · 한 번 더 받아도 +{r[4]} (또 안 옮김) · 들어온 뒤 {r[6]/1000:.1f}초")
         # 걸어서 지나가는 친구는 안 밀어냄: B 화면에서 코드가 앞인 가짜 친구가 B 칸 가운데에서 0.4m 옆에 서도 (대기 칸 한가운데가 아님) B 는 그대로
         r = await B.evaluate("""()=>{ const G=MG.run, R=G.R, D=R.d, P=G.P, x0=P.p.x, z0=P.p.z, tp0=G.st.tp, t=srvNow(), wq=R.wq;

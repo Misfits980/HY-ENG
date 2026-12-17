@@ -3764,8 +3764,8 @@ async function linkKid(){ await ensureTag(); const K=kidInfo(); if(K.shared || !
 const tagOf=h=>h && h.g ? '<u class="tg">#'+esc(h.g)+'</u>' : '';
 const nmTag=(h)=>esc((h&&h.n)||"친구")+tagOf(h);
 async function publish(){ const K=kidInfo(); if(K.shared || visiting) return false; await ensureTag();
-  const d=Object.assign(roomData(), {home:window.HOMEX?HOMEX.pub():null, brag:window.HLIFE?HLIFE.brag():null, pet:window.TFAC?TFAC.petPub():null, y:yd?yData():null, n:K.n, t:K.t, g:myTag, av, fish:FISH.filter(f=>dex[f.en]&&!f.noRot).slice(-6).map(f=>f.e), tw:twPub(), at:Date.now()});
-  try{ await NET.put("/hy/life/h/"+myCode, d); SOC.err=""; return true; }catch(e){ SOC.err=errT(e); return false; } }
+  const d=Object.assign(roomData(), {home:window.HOMEX?HOMEX.pub():null, brag:window.HLIFE?HLIFE.brag():null, pet:window.TFAC?TFAC.petPub():null, y:yd?yData():null, n:K.n, t:K.t, g:/^[0-9]{4}$/.test(myTag||"") ? myTag : undefined, av, fish:FISH.filter(f=>dex[f.en]&&!f.noRot).slice(-6).map(f=>f.e), tw:twPub(), at:Date.now()});
+  try{ await NET.put("/hy/life/h/"+myCode, d); SOC.err=""; return true; }catch(e){ SOC.err=errT(e); return false; } }   /* (v754 · 7-1c 401 훑기에서 찾음) 태그가 아직 없으면(g:"") 규칙 g 검사(4자리)에 걸려 집이 안 올라갔음 → 태그가 있을 때만 g */
 async function loadSocial(){ const g=p=>NET.get(p).then(v=>v||{});
   try{ const [rq,fr,lk,gb]=await Promise.all([g("/hy/life/req/"+myCode), g("/hy/life/fr/"+myCode), g("/hy/life/lk/"+myCode), g("/hy/life/gb/"+myCode)]); Object.assign(SOC,{req:rq, fr, lk, gb, err:""});
     SOC.who={}; await Promise.all(Object.keys(rq).concat(Object.keys(fr)).slice(0,40).map(c=>NET.get("/hy/life/h/"+c).then(h=>{ if(h) SOC.who[c]={n:h.n, g:h.g, t:h.t, tw:h.tw||null}; }).catch(()=>{})));   // 이름이 바뀌어도 지금 이름 + 같은 태그

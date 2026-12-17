@@ -199,7 +199,7 @@ async def main():
         ok(not net.names() and r["stop"] == "saveData" and not r["go"], "⑦ 데이터 절약 = 17초 지나도 미리 받기 0개 %s" % r)
         net.fail.add("mg-ui"); b = await door(pg, "fruit", "과일")
         await press(pg, "fruit", b); c = await wait_card(pg, "fail", 100)
-        ok(bool(c) and 340 <= c["bw"] <= 370, "⑦ 휴대폰 390 「다시」 카드 폭 %s (약 92%%)" % (c and c["bw"]))
+        ok(bool(c) and c["gap"] is not None and 0 <= c["gap"] <= 12 and abs(c["dy"]) <= 2 and c["h"] >= 30, "⑦ 휴대폰 390 「다시 받기」 알약 = 돈 칸 바로 왼쪽 · 같은 줄 %s" % c)
         await pg.screenshot(path=OUTD + "fail_390.png")
         await ctx.close()
         # ── C: ?lite=0 = 예전처럼 처음부터 다 (옛 아이패드 768) ──

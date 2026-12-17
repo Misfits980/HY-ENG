@@ -508,7 +508,7 @@ function start(api){
   else if(CO){ /* 대기 바닥: 안전 칸만 켜 둠 · 걸어 다닐 수 있음 */ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(cx(1),0,cx(N-2)); listRooms(); roomUI(); drawHud(); }
   else newStage(0, true);
   function dispose(){ R.gone=true; try{ api.ui.classList.remove("gMenuOn"); }catch(e){} if(CO) leaveRoom(false); disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
-  return {scene, cam, tick, dispose, pause:(v)=>{ paused=!!v; }, menuShow, howShow, get DFK(){ return DFK; }, st, P, cell, red, warn, newStage, idxAt, N, TS, HALF, cx, R, plan, hzAt, mkRoom, joinRoom, startRoom, listRooms, poll, code, applyRoom, slotOf, startCells, startSpot, waitSpot, WAITC}; }
+  return {scene, cam, tick, dispose, pause:(v)=>{ paused=!!v; }, menuShow, howShow, get DFK(){ return DFK; }, st, P, cell, red, warn, newStage, idxAt, N, TS, HALF, cx, R, plan, hzAt, mkRoom, joinRoom, startRoom, listRooms, poll, code, applyRoom, slotOf, startCells, startSpot, waitSpot, WAITP, SEAT, seatTick}; }
 
 MG.reg("grid", {menu:true, ic:"🟦", nm:"발판 게임", tag:"LED 바닥 · 밟고 · 피하고 · 점프 · 친구랑 같이 (최대 8명)", bg:"linear-gradient(135deg,#252a5c,#10123a)", big:"🟦🟥🟩",
   how:[["🟦","<b>파란 칸</b>을 모두 밟으면 다음 판 (점점 빨라져요)"],["🟥","<b>빨간 줄·고리·🌀 선풍기</b>가 오면 점프로 넘거나 피하기 · 판마다 무늬가 달라요"],["🟪","<b>높은 보라 벽</b>은 나를 밀어요 · <b>굵은 줄</b>은 점프로 못 넘어요 → 틈·초록 칸으로"],["🟩","<b>초록 칸</b> = 안전 · 판마다 바뀌고 점점 줄어요"],["❤️","3번 맞으면 끝 (같이 하기는 구경하다 다음 판에 다시)"],["👫","같이 하기 = 친구 방에 들어가거나 방 만들기 · 방장이 시작 → 10초 뒤 · 다 같이 얻은 점수"]],
