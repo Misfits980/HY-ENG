@@ -150,21 +150,22 @@ function newCells(nm, R, phaseB){
   let db = base(), NOW = T0; const P = s=>nm + ": " + s;
   const W = (m, p, b, a)=>{ const r = R.write(m, p, b, a, db, NOW); if (r.ok) db = r.newRoot || {}; return r; };
   const T = (m, p, b, a)=>R.write(m, p, b, a, db, NOW).ok;
-  const now1 = {n:"토토", t:"-Nx3k2a", r:"r1", w:"s", m:"d30", d:"G5-6 6-2", q:12, tot:30, ok:10, ng:2, h:"1101110111", li:NOW - 60000, at:NOW};
-  ok(T("PUT", "/hy/now/" + UA, now1, A), P("now 내 칸 쓰기 = 허락"));
-  ok(T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {x:{w:"library", a:"도서관 → 서점", k:2}}), A), P("now 막힘 x 칸 = 허락"));
-  ok(T("PUT", "/hy/now/" + UA, {n:"콩콩", w:"m", d:"⛲ 광장", p:[12.5, -4], f:"토토,마루", at:NOW}, A), P("now My Town 자리 p · 같이 f = 허락"));
-  ok(!T("PUT", "/hy/now/" + UA, now1, B) && !T("PUT", "/hy/now/" + UA, now1, null) && !T("PUT", "/hy/now/" + UA, now1, X), P("now 남의 칸 · 로그인 없음 · 승인 안 된 기기 = 거부"));
-  ok(!T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {real:"이름"}), A) && !T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {w:"bank"}), A), P("now 모르는 칸 · 곳 w 목록 밖 = 거부"));
-  ok(!T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {n:"선생님"}), A) && !T("PUT", "/hy/now/" + UA, {n:"토토", at:NOW}, A), P("now 선생님 이름 · w 없음 = 거부"));
+  // (v754 7-1b) /hy/now · /hy/msg = P1-B 모양(helpers/P7/rules_p1b_now.json · 사용자 PLAN ⑮ 기본): 단계 A 는 누구나 쓰기 + 칸 검사
+  //   now.js io() 가 아직 출입증(?auth=)을 안 붙임 → 「로그인한 아이 · 자기 칸만」으로 닫는 것은 7-3 순서(앱이 출입증을 붙인 뒤)
+  const now1 = {n:"토토", t:"-Nx3k2a", w:"s", m:"d30", d:"G5-6 6-2", q:12, tot:30, ok:10, ng:2, h:"1101110111", li:NOW - 60000, at:NOW};
+  ok(T("PUT", "/hy/now/" + UA, now1, A) && T("PUT", "/hy/now/" + UA, now1, null), P("now 쓰기 = 허락 (단계 A · now.js 는 출입증 없이 씀)"));
+  ok(T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {x:{w:"library", a:"도서관 → 서점", k:2, s:NOW}}), A), P("now 막힘 x 칸 = 허락"));
+  ok(T("PUT", "/hy/now/" + UA, {n:"콩콩", w:"m", d:"⛲ 광장", p:[12, -4], f:["토토", "마루"], at:NOW}, A), P("now My Town 자리 p · 같이 f = 허락"));
+  ok(!T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {real:"이름"}), A) && !T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {w:"bank"}), A) && !T("PUT", "/hy/now/a.b", now1, null), P("now 모르는 칸 · 곳 w 목록 밖 · 이상한 칸 이름 = 거부"));
+  ok(!T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {n:"선생님"}), A) && !T("PUT", "/hy/now/" + UA, {n:"토토", at:NOW}, A) && !T("PUT", "/hy/now/" + UA, Object.assign({}, now1, {at:NOW + 600000}), A), P("now 선생님 이름 · w 없음 · 미래 시각 = 거부"));
   W("PUT", "/hy/now/" + UA, now1, A);
   ok(T("DELETE", "/hy/now/" + UA, null, A) && R.read("/hy/now", null, db, NOW), P("now 나가면 지우기 = 허락 · 읽기 = 누구나(/hy)"));
-  ok(!T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", g:5, at:NOW}, A) && !T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", at:NOW}, null), P("msg 아이·기기가 말 만들기 = 거부 (Code.gs 만)"));
+  ok(T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", g:5, at:NOW}, null) && !T("PUT", "/hy/msg/" + UA + "/m1", {e:"hug", at:NOW}, null) && !T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", g:50, at:NOW}, null) && !T("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", at:NOW, z:1}, null), P("msg 말 4종(clap·tip·come·bye) · 💎 0|5 · 모르는 칸 거부 (단계 A · 누구나 쓰기 = 알려진 위험 F7 → 7-3)"));
   W("PUT", "/hy/msg/" + UA + "/m1", {e:"clap", g:5, at:NOW}, ADM);
-  ok(!T("DELETE", "/hy/msg/" + UA + "/m1", null, B) && T("DELETE", "/hy/msg/" + UA + "/m1", null, A), P("msg 받은 아이만 지움"));
+  ok(T("DELETE", "/hy/msg/" + UA + "/m1", null, A), P("msg 받은 줄 지우기 = 허락"));
   ok(T("PUT", "/hy/rv/r753", NOW, null) && !T("PUT", "/hy/rv/r752", NOW, null), P("rv 규칙 버전 표 r753 만"));
-  ok(T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:1840, at:NOW}, null) && T("PUT", "/hy/day/kt2W202650/TOTO7", {n:"토토", s:31, at:NOW}, null), P("블록 팡 · 카트 순위 = 허락"));
-  ok(!T("PUT", "/hy/day/bpW202650/TOTO7", {n:"토토", s:"많이", at:NOW}, null) && !T("PUT", "/hy/day/kt1W202650/toto", {n:"토토", s:10, at:NOW}, null) && !T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:10000000, at:NOW}, null), P("블록 팡 점수 글자 · 카트 이상한 코드 · 점수 천만 = 거부"));
+  ok(T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:1840, at:NOW}, null), P("블록 팡 순위 = 허락 (🏎 꼬마 카트는 사용자 12-17 포기 → 규칙 줄 없음)"));
+  ok(!T("PUT", "/hy/day/bpW202650/TOTO7", {n:"토토", s:"많이", at:NOW}, null) && !T("PUT", "/hy/day/bpW202650/toto", {n:"토토", s:10, at:NOW}, null) && !T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:10000000, at:NOW}, null), P("블록 팡 점수 글자 · 이상한 코드 · 점수 천만 = 거부"));
   ok(T("PUT", "/hy/day/frW202650/TOTO7", {n:"토토", s:5}, null) && T("PATCH", "/hy/day/2026-12-10/r1", {s:{".sv":{increment:1}}}, null), P("예전 /hy/day(과일·하루) 그대로"));
   ok(!T("PUT", "/hy/day/vc20261210/x1", {c:"TOTO7", n:"선생님", m:"hi", at:NOW}, null), P("예전 vc 검사 그대로(선생님 이름 막음)"));
   const P1 = {n:"토토", at:NOW, i:{apple:3, carp:2}};
@@ -201,7 +202,7 @@ function newCells(nm, R, phaseB){
   ok(!T("PATCH", "/kchat", L("x".repeat(101), "ml000003"), A), P("편지 101자 = 거부"));
   ok(!T("PUT", "/kchat/m/" + UB + "/ml000004", Object.assign(msg(UA, "last 없이", NOW), {c:"TOTO7"}), A), P("편지 last 없이 = 거부(새 칸이라 처음부터 3초)"));
   ok(R.read("/kchat/m/" + UB, B, db, NOW) && !R.read("/kchat/m/" + UB, A, db, NOW), P("편지 받은 아이만 읽음"));
-  ok(T("DELETE", "/kchat/m/" + UB + "/ml000001", null, B) && !T("DELETE", "/kchat/m/" + UB + "/ml000001", null, A), P("편지 받은 아이만 지움"));
+  ok(!T("DELETE", "/kchat/m/" + UB + "/ml000001", null, B) && !T("DELETE", "/kchat/m/" + UB + "/ml000001", null, A), P("편지 지우기 = 거부 (받은 아이도 · 🙈 숨기기는 기기에서만 · v754 12-17 기본값)"));
   ok(W("PUT", "/kchat/cu/TOTO7", UA, A).ok && !T("PUT", "/kchat/cu/TOTO7", UB, B), P("집 코드 주인 처음 쓴 아이만"));
   ok(R.read("/kchat/cfg", A, db, NOW) && !R.read("/kchat/cfg", null, db, NOW) && !T("PUT", "/kchat/cfg", {cl:0}, A) && T("PUT", "/kchat/cfg", {cl:0}, ADM), P("cfg 로그인 읽기 · 아이 쓰기 거부 · Code.gs 허락"));
 }
