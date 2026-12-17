@@ -956,6 +956,11 @@ const PH_RE = { a:/a/, e:/e/, i:/i/, o:/o/, u:/u/, ae:/(a)([^aeiou]+)(e)$/, ie:/
 /* magic e 처럼 보이지만 규칙대로 안 읽는 단어 (one · come · have …) — 강조·소리 문제에서 끝 e 를 쓰지 않는다 */
 const G12X={}; "one come some have give live love done gone none move glove above were there where whose lose sure are were".split(" ").forEach(w=>G12X[w]=1);
 /* 단어에서 파닉스 소리 글자를 <u> 로 (HTML 이스케이프는 영어 소문자라 필요 없음) */
+/* (v754 P5 M10) ❤️ 사이트 워드 — 소리 규칙대로 안 읽히는 「외우는 글자」 (Heart Word) · 글자 위치는 앞에서 첫 번째 */
+const SW_HEART={a:"a", the:"e", is:"s", my:"y", to:"o", you:"ou", one:"o", two:"wo", said:"ai", come:"o", find:"i", away:"a", where:"ere", they:"ey", are:"e", was:"a", have:"e", want:"a",
+  there:"ere", what:"a", who:"o", do:"o", four:"ou", pretty:"e", his:"s", has:"s", of:"of", by:"y", from:"o", could:"oul", once:"o", give:"e", put:"u", walk:"l", know:"k", again:"ai", some:"o", any:"a", were:"e", as:"s"};
+function swHeart(en){ const h=SW_HEART[en]; if(!h) return en; let i=en.indexOf(h); if(h==="e" && /e$/.test(en) && en!=="the" && en!=="pretty") i=en.length-1; if(i<0) return en;
+  return en.slice(0,i)+'<em class="hrt">'+en.slice(i,i+h.length)+'</em>'+en.slice(i+h.length); }
 function phonicsMark(en, code){
   const re=PH_RE[code]; if(!re || !/^[a-z]+$/.test(en)) return en;
   return en.replace(re, function(m){ const g=[].slice.call(arguments,1,-2);
@@ -9220,7 +9225,8 @@ const StudyUI = {
   koMark(ko, w, hide){ const k=String(ko||""); for(const p of this.koStems(w)){ const f=this.koFind(k,p); if(f){ const i=f[0], n=f[1]; return this.esc(k.slice(0,i))+'<u class="koU'+(hide?' koH':'')+'">'+this.esc(k.slice(i,i+n))+'</u>'+this.esc(k.slice(i+n)); } } return this.esc(k); },
   say(t){ try{ DexDet.say(t); }catch(e){} },
   /* (v226) 파닉스 Stage 면 소리 글자를 노랗게 */
-  wd(en){ const hl=this.les && this.les.hl; return '<span class="wdW">'+(hl ? phonicsMark(String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
+  wd(en){ const hl=this.les && this.les.hl; if(!hl && this.set==="sight" && SW_HEART[en]) return '<span class="wdW">'+swHeart(String(en))+'</span>';   /* (v754 P5 M10) 사이트 워드 = 외우는 글자만 ❤️ 강조 (사용자 「기존 것에서 강조」) */
+    return '<span class="wdW">'+(hl ? phonicsMark(String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
   /* (v231) 리딩 — 교재 뜻(품사) + 다른 뜻(품사) */
   kp(o){ return this.esc(o.ko)+(o.pos ? ' <em class="stPos">'+this.esc(o.pos)+'</em>' : ''); },
   /* (v234) 응원 캐릭터 — 그림이 있으면 내 캐릭터 그림 (맞히면 만세 · 틀리면 얼굴), 없으면 이모지 */
@@ -9749,7 +9755,11 @@ const StudyUI = {
     if(q.t==="blend"){ const sl=$("bdRow") && $("bdRow").querySelector(".slot"); if(sl){ sl.textContent=""; sl.classList.remove("fill"); } }
     this.sel=null;
     const f=$("stFoot"); f.className="stFoot idk try";
-    f.innerHTML='<div class="stMsg"><b>🤔 앗, 아니에요! 한 번 더 골라 볼까요?</b>'+(wr ? '<small>💡 '+this.esc(wr)+'</small>' : '<small>천천히 다시 읽어 봐요</small>')+'</div><button class="stCheck" id="stCheck" disabled>확인</button>';
+    /* (v754 P5 M12) 유치부 = 개구리가 한 줄로 도와줌 (소리 문제는 「다시 들어 봐요」 · 그림 문제는 「그림을 잘 봐요」) — 따라 쓰기는 안 붙임 */
+    const kid=$("scStudy").classList.contains("thK"), aud=/^(vhear|first|svs|sfs|listen|lmean|dict|hear|last|mid)/.test(String(q.t||"")), pic=/pic/.test(String(q.t||""));
+    const kh=kid && !wr ? (aud ? '🔊 소리를 한 번 더 잘 들어 봐요' : pic ? '👀 그림을 한 번 더 잘 봐요' : '천천히 다시 봐요') : '';
+    f.innerHTML='<div class="stMsg">'+(kid ? this.mas(false) : '')+'<b>🤔 앗, 아니에요! 한 번 더 골라 볼까요?</b>'+(wr ? '<small>💡 '+this.esc(wr)+'</small>' : '<small>'+(kh || '천천히 다시 읽어 봐요')+'</small>')+'</div><button class="stCheck" id="stCheck" disabled>확인</button>';
+    if(kid && aud && !wr) setTimeout(()=>{ try{ if(this.qs[this.i]===q && !q.done) this.say(q.w.en); }catch(e){} }, 650);
     setTimeout(()=>{ try{ this.fitQ(); }catch(e){} }, 30); },
   /* (v257) ⏱ 마지막 시험 — 문제마다 시간. 앱이 뒤로 가 있으면 멈춤. 다 되면 틀린 것으로 */
   tStop(){ clearInterval(this._tm); this._tm=null; },

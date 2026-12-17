@@ -5641,3 +5641,7 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 .hwCard.ww{border-color:#f5b400}
 .hwCard.ww.done{border-color:#4fd08a}
 @media (max-width:560px){ .sbR2{flex-wrap:wrap;overflow-x:visible;touch-action:auto} .sbR2.more{-webkit-mask-image:none;mask-image:none} }
+
+/* (v754 P5 M10) ❤️ 사이트 워드 외우는 글자 — 분홍 + 작은 하트 (기존 글자 위에) */
+.wdW em.hrt{font-style:normal;color:#ff3f74;position:relative;text-decoration:none}
+.wdW em.hrt::after{content:"❤️";position:absolute;left:50%;top:-.42em;font-size:.36em;line-height:1;transform:translateX(-50%);pointer-events:none}
