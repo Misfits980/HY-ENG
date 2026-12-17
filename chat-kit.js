@@ -74,7 +74,7 @@ async function showList(){ const v=box(); if(!v) return; closeRoom(); K.view="li
   const L=await friends2(); if(K.view!=="list") return; const el=$("hycDmL"); if(!el) return;
   if(K.off){ el.innerHTML='<div class="emp2">👫 둘이 방은 곧 열려요</div>'; return; }
   if(!L.length){ el.innerHTML='<div class="emp2">🏝 My Town 에서 친구를 맺으면<br>둘이 이야기할 수 있어요</div>'; return; }
-  el.innerHTML=L.map(x=>'<button type="button" class="fr" data-pair="'+esc(x.pair)+'"><i style="'+H.face(x.f)+'">'+(x.on?'<u>'+onTxt(x.on).split(" ")[0]+'</u>':'')+'</i><div><b>'+esc(x.n)+'</b><small>'+(x.on ? onTxt(x.on) : "💤 지금은 없어요")+((H.S.dl||{})[x.pair] ? ' · '+H.hmK((H.S.dl||{})[x.pair].at) : '')+'</small></div>'+(unread(x.pair)?'<em>N</em>':'')+'</button>').join(""); }
+  el.innerHTML=L.map(x=>'<button type="button" class="fr" data-pair="'+esc(x.pair)+'"><i style="'+H.picSt(x)+'">'+H.picIn(x)+''+(x.on?'<u>'+onTxt(x.on).split(" ")[0]+'</u>':'')+'</i><div><b>'+esc(x.n)+'</b><small>'+(x.on ? onTxt(x.on) : "💤 지금은 없어요")+((H.S.dl||{})[x.pair] ? ' · '+H.hmK((H.S.dl||{})[x.pair].at) : '')+'</small></div>'+(unread(x.pair)?'<em>N</em>':'')+'</button>').join(""); }
 /* 👫 방 */
 function closeRoom(){ if(K.es){ try{ K.es.close(); }catch(e){} K.es=null; } clearInterval(K.pt); K.pt=0; K.room=null; K.msgs={}; K.pend=null; }
 async function openRoom(pair){ const a=H.acct(); if(!a || !/^k_[0-9a-z]{6,40}~k_[0-9a-z]{6,40}$/.test(pair) || pair.split("~").indexOf(a.uid)<0) return false;
@@ -90,7 +90,7 @@ async function openRoom(pair){ const a=H.acct(); if(!a || !/^k_[0-9a-z]{6,40}~k_
 function paintRoom(){ const a=H.acct(); if(!a || !K.room) return; const L=$("hycDmR"); if(!L) return; const near=L.scrollHeight-L.scrollTop-L.clientHeight<80, Hd=H.hidden(), now=Date.now();
   const ids=Object.keys(K.msgs).sort().filter(k=>K.msgs[k] && !Hd[K.msgs[k].u] && now-(+K.msgs[k].at||0)<DAY7).slice(-60);
   L.innerHTML=ids.length ? ids.map(k=>{ const v=K.msgs[k], me=v.u===a.uid, stk=H.HY_STK.indexOf(v.m)>=0;
-      return '<div class="m'+(me?' me':'')+(K.pend===k?' sel':'')+'" data-id="'+esc(k)+'"><i style="'+H.face(v.f)+'"></i><div class="bx"><span class="n">'+esc(H.nm(v.n))+'</span><span class="bb'+(stk?' stk':'')+'">'+esc(v.m)+'</span></div><span class="tm">'+H.hmK(v.at)+'</span></div>'
+      return '<div class="m'+(me?' me':'')+(K.pend===k?' sel':'')+'" data-id="'+esc(k)+'"><i style="'+H.picSt(v)+'">'+H.picIn(v)+'</i><div class="bx"><span class="n">'+esc(H.nm(v.n))+'</span><span class="bb'+(stk?' stk':'')+'">'+esc(v.m)+'</span></div><span class="tm">'+H.hmK(v.at)+'</span></div>'
         +(K.pend===k ? '<div class="pop"><button data-k="rep">🚩 선생님께 알리기</button><button data-k="x">닫기</button></div>' : ''); }).join("")
     : '<div class="emp">아직 둘이 한 말이 없어요<br>먼저 인사해 봐요! 👋</div>';
   if(near) L.scrollTop=L.scrollHeight;
@@ -113,7 +113,7 @@ async function sendDM(raw){ const a=H.acct(), p=K.room; if(!a || !p || !K.ok) re
   const now=Date.now(); if(now-(H.S.last||0)<3000){ H.toast("🐢 천천히 말해요 · 3초에 한 번"); return false; }
   const stk=H.HY_STK.indexOf(String(raw||"").trim())>=0, c=stk ? {m:String(raw).trim(), bad:false} : H.clean(raw, 60); if(!c.m.replace(/[\s*]/g,"")){ if(c.bad) H.toast("🙅 그 말은 보낼 수 없어요"); return false; }
   H.S.last=now; const id=now.toString(36)+"_"+Math.random().toString(36).slice(2,8), to=other(p, a.uid);
-  const v={u:a.uid, n:H.nm(a.n), m:c.m, at:now, f:H.myFace()}; if(c.bad) v.b=1;
+  const v={u:a.uid, n:H.nm(a.n), m:c.m, at:now, f:H.myF()}; if(c.bad) v.b=1;
   const pv={["d/"+p+"/"+id]:v, ["last/"+a.uid]:{".sv":"timestamp"}, ["dl/"+to+"/"+p]:{at:now, n:H.nm(a.n)}}; if(c.bad) pv["dr/"+p+"/"+id]={u:a.uid, m:String(raw).slice(0,120)};
   K.msgs[id]=v; paintRoom(); H.tone(880,.05); if(c.bad) H.toast("🙅 나쁜 말·전화번호·주소는 *** 로 바꿨어요");
   const r=await H.fb("/kchat", "PATCH", pv, "print=silent");
@@ -147,7 +147,7 @@ async function mailSend(toUid, raw, st, code){ const a=H.acct(); if(!a || !H.can
   const now=Date.now(); if(now-(H.S.last||0)<3000) return {ok:false, err:"slow"};
   const c=H.clean(raw, 100); if(!c.m.replace(/[\s*]/g,"")) return {ok:false, err:c.bad ? "bad" : "empty"};
   H.S.last=now; const id=now.toString(36)+"_"+Math.random().toString(36).slice(2,8), my=H.myCode();
-  const v={u:a.uid, n:H.nm(a.n), m:c.m, at:now, f:H.myFace(), st:Math.max(0, Math.min(39, (+st|0)))}; if(/^[A-Z2-9]{5}$/.test(code||my)) v.c=code||my; if(c.bad) v.b=1;
+  const v={u:a.uid, n:H.nm(a.n), m:c.m, at:now, f:H.myF(), st:Math.max(0, Math.min(39, (+st|0)))}; if(/^[A-Z2-9]{5}$/.test(code||my)) v.c=code||my; if(c.bad) v.b=1;
   const pv={["m/"+toUid+"/"+id]:v, ["last/"+a.uid]:{".sv":"timestamp"}}; if(c.bad) pv["mr/"+toUid+"/"+id]={u:a.uid, m:String(raw).slice(0,160)};
   const r=await H.fb("/kchat", "PATCH", pv, "print=silent"); return r.ok ? {ok:true, id, m:c.m, bad:c.bad} : {ok:false, err:r.err==="deny" ? "deny" : "net"}; }
 async function mailGet(){ const a=H.acct(); if(!a) return []; const r=await H.fb("/kchat/m/"+a.uid, "GET"); if(!r.ok) return null; const o=r.v||{}, now=Date.now();

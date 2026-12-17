@@ -445,7 +445,7 @@ function start(api){
     if(any){ const cv=rn.domElement; rn.setScissorTest(false); rn.setViewport(0, 0, cv.clientWidth||innerWidth, cv.clientHeight||innerHeight); } }
   function render(rn){ fitCam(); MG.draw(scene, cam); try{ pipDraw(rn); }catch(e){} }
   function dispose(){ gone=true; TM.length=0; coQuit(); try{ R.remove(); }catch(e){} disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
-  fitCam(); const O=api.opt||{}; if(O.go==="bowl"||O.go==="dart") menuGo(O.go); else menuShow(); ready=true;
+  fitCam(); const O=api.opt||{}; if(O.join){ SET.vs="co"; menuGo("bowl"); } else if(O.go==="bowl"||O.go==="dart") menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   return {scene, cam, tick, render, dispose, pause:v=>{ paused=!!v; },
     get mode(){ return mode; }, get bw(){ return BW; }, get dt(){ return DT; }, get ready(){ return ready; }, get pins(){ return PINS; }, set fast(v){ fast=v?1:0; },
     menuGo, menuShow, throwBall, dart:(x,y)=>dart(x,y), scoreAt, bowlScore, bowlDone, rollsInFrame, get SET(){ return SET; }, fitCam,

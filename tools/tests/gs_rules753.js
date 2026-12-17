@@ -80,6 +80,9 @@ function oldCells(nm, R, phaseB){
   ok(["선생님", "Teacher", "관 리 자", "쌤"].every(x=>!T("PUT", K("abcdef16"), Object.assign({}, m1, {n:x}), A)), P("kchat/a 이름 선생님·Teacher·관 리 자·쌤 = 거부"));
   ok(!T("PUT", K("abcdef17"), msg(UA, "x".repeat(61), NOW), A) && !T("PUT", K("abcdef17"), msg(UA, "", NOW), A) && KT("abcdef17", msg(UA, "x".repeat(60), NOW)), P("kchat/a 글 60자 = 허락 · 61자 · 빈 글 = 거부"));
   ok(!T("PUT", K("abcdef18"), Object.assign({}, m1, {z:1}), A), P("kchat/a 모르는 칸 = 거부"));
+  // (v754 4차 시안 P0b-HUD) 🖼 「내 그림」 p
+  ok(["c3.2", "a015.0", "p5.5", "s0.4"].every((p, i)=>KT("abcdef2" + i, Object.assign({}, m1, {p}))), P("kchat/a 내 그림 p (캐릭터 · 얼굴 · 펫 · 스티커 + 테두리) = 허락"));
+  ok(["c9.0", "a415.0", "p6.1", "s3.0", "c3.6", "c3", "x1.0", "c3.2 ", "<b>"].every(p=>!T("PUT", K("abcdef29"), Object.assign({}, m1, {p}), A)) && !T("PUT", K("abcdef29"), Object.assign({}, m1, {p:3}), A), P("kchat/a 내 그림 이상한 값 · 숫자 = 거부"));
   ok(!T("PUT", K("abcdef18"), Object.assign({}, m1, {b:2}), A) && !T("PUT", K("abcdef18"), Object.assign({}, m1, {f:20}), A), P("kchat/a b=2 · 얼굴 f=20 = 거부"));
   ok(!T("PUT", K("abcdef18"), {u:UA, m:"안녕", at:NOW}, A) && !T("PUT", K("abcdef18"), msg(UB, "안녕", NOW), A), P("kchat/a 이름 없음 · 남의 uid = 거부"));
   ok(!T("PUT", "/kchat/a/" + day, {abcdef19:m1}, A), P("kchat/a 하루 통째 쓰기 = 거부"));
@@ -94,6 +97,7 @@ function oldCells(nm, R, phaseB){
   ok(T("PUT", ON, on1, A) && !T("PUT", ON, on1, B), P("kchat/on 내 칸 = 허락 · 남의 칸 = 거부"));
   ok(!T("PUT", ON, Object.assign({}, on1, {s:"bank"}), A) && !T("PUT", ON, Object.assign({}, on1, {x:1}), A) && !T("PUT", ON, Object.assign({}, on1, {at:NOW + 200000}), A) && !T("PUT", ON, Object.assign({}, on1, {n:"쌤"}), A), P("kchat/on 곳 목록 밖 · 모르는 칸 · 미래 시각 · 쌤 = 거부"));
   W("PUT", ON, on1, A);
+  ok(T("PUT", ON, Object.assign({}, on1, {p:"s1.3"}), A) && !T("PUT", ON, Object.assign({}, on1, {p:"s7.3"}), A) && !T("PUT", ON, Object.assign({}, on1, {p:"https://x"}), A), P("kchat/on 내 그림 p = 허락 · 이상한 값 = 거부"));
   ok(T("PUT", ON + "/at", 0, A) && T("DELETE", ON, null, A), P("kchat/on at 만 (이미 있음 · 나가기) · 지우기 = 허락"));
   ok(RD("/kchat/on", A) && RD("/kchat/on/" + UB, A) && !RD("/kchat/on", null) && !RD("/kchat/on", X), P("kchat/on 읽기 = 로그인 기기만"));
   // /hy 읽기

@@ -78,7 +78,7 @@ async def main():
                 await E("()=>{ try{ closeTalk(); }catch(e){} }")
             if nm=="pad":
                 r=await E("()=>[Math.round(document.getElementById('ihMe').getBoundingClientRect().height), Math.round(document.getElementById('ihMenu').getBoundingClientRect().width)]")
-                ok(r[0]>=60 and r[1]>=60, f"⑦ 패드 HUD 크게 {r}")
+                ok(r[0]>=52 and r[1]>=52, f"⑦ 패드 HUD 크게 (v754 4차 안 A = 휴대폰 42 → 패드 1.32배) {r}")
                 await E("()=>{ const G=GUEST.A().find(g=>g.w==='fox'); TFAC.warp(G.g.position.x+.8, G.g.position.z+1.4); }"); await pg.wait_for_timeout(1200)
                 await E("()=>GUEST.talk('fox')")
                 for _ in range(40):

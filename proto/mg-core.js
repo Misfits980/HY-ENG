@@ -149,6 +149,26 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
 @media (min-width:700px) and (min-height:700px){ #mgPill{height:36px;font-size:16px;padding:0 12px 0 10px} }
 @media (prefers-reduced-motion:reduce){ #mgPill .bars i{animation:none;opacity:1} }
 #mgLob .mgRow button.no{font-size:16px;padding:8px 18px;margin-top:14px}
+
+/* (v754 · 4차 시안 P3-mgfriend) 🎮 오락실 문 위 칩 · 누가 하는지 판 */
+.tl .mgW{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:3px;height:30px;padding:0 9px 0 7px;border-radius:999px;border:2.5px solid #3b2433;background:#fffdf7;box-shadow:0 2px 0 #3b2433;color:#3b2433;font:400 17px/1 var(--kr,sans-serif);text-decoration:none;text-shadow:none;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.tl .mgW b{min-width:20px;height:20px;border-radius:999px;background:#ff8a4c;color:#fff;font:800 12.5px/20px var(--en,sans-serif);text-align:center}
+.tl.far .mgW{bottom:calc(100% + 4px);scale:1.28}
+#mgWho{position:fixed;z-index:30;display:none;width:min(320px,calc(100vw - 16px));box-sizing:border-box;padding:8px 10px 6px;border-radius:20px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 4px 0 #3b2433;color:#3b2433;font-family:var(--kr,sans-serif);text-align:left}
+#mgWho.on{display:block;animation:pop .22s cubic-bezier(.2,.9,.3,1.3)}
+#mgWho .hd{display:flex;align-items:center;gap:7px;padding:0 0 6px;border-bottom:2px dashed #eadfcb}
+#mgWho .hd b{font-size:16px;font-weight:400} #mgWho .hd small{font-size:11.5px;color:#8a6a4a}
+#mgWho .x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:2.5px solid #3b2433;background:#fff;padding:0;font-size:13px;color:#3b2433}
+#mgWho .rw{display:flex;align-items:center;gap:9px;padding:7px 0}#mgWho .rw+.rw{border-top:1.5px solid #f1e8d6}
+#mgWho .pc{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid #8f7be0;box-sizing:border-box;overflow:hidden;background-color:#3d6db3;font-style:normal}
+#mgWho .pc.df{display:flex;align-items:center;justify-content:center;background:#bfe6ff;border-color:#3b2433;font-size:22px}
+#mgWho .pc>.hpS{display:block;width:100%;height:100%} #mgWho .pc>.hpE{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;font-style:normal;font-weight:400;line-height:1}
+#mgWho .tx{flex:1;min-width:0} #mgWho .tx b{display:block;font-size:15px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mgWho .tx small{display:flex;align-items:center;gap:4px;font-size:12px;color:#9a8a7a} #mgWho .tx small s{width:8px;height:8px;border-radius:50%;background:#b9ada0} #mgWho .tx small.g{color:#2f9a4a} #mgWho .tx small.g s{background:#3fc45e}
+#mgWho .rw button{flex:none;min-width:86px;height:40px;padding:0 12px;border-radius:14px;border:2.5px solid #3b2433;font-family:var(--kr,sans-serif);font-size:14px;box-shadow:0 2.5px 0 #3b2433}
+#mgWho .jn{background:linear-gradient(180deg,#ff8fb4,#ff5f95);color:#fff} #mgWho .mt{background:#fff7e6;color:#3b2433}
+@media (min-width:700px) and (min-height:700px){ #mgWho{width:360px;padding:10px 12px 8px} #mgWho .hd b{font-size:18px} #mgWho .rw button{height:44px;font-size:15px} .tl .mgW{height:34px;font-size:19px} }
+@media (prefers-reduced-motion:reduce){ #mgWho.on{animation:none} }
 `; document.head.appendChild(st); }
 
   /* ── 입력: 조이스틱(왼쪽 아무 곳) · 화면 끌기(오른쪽) · 버튼 · 키보드 · 마우스(잠금) ── */
@@ -216,6 +236,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
         try{ S.sun=[sun.intensity, sun.color.getHex()]; sun.intensity=.95; sun.color.setHex(0xfff0d8); TOON.light(); }catch(e){ S.sun=null; }   /* 툰 그림자 기준 = 낮 (섬이 밤이어도 게임은 밝게) */
         S.pr0=renderer.getPixelRatio(); const pr=Math.min(S.pr0, (typeof LOW!=="undefined" && LOW) ? 1 : 1.5); if(pr!==S.pr0){ renderer.setPixelRatio(pr); try{ TOON.resize(); }catch(e){} }
         S.api={I, ui:ROOT, hud:ROOT.querySelector(".mgHud"), topR:ROOT.querySelector(".mgTopR"), msg, sfx:SFX, nick:nick(), av:(typeof av!=="undefined"?Object.assign({},av):{}), opt:opt||{}, renderer, end:(r)=>result(k, r), low:typeof LOW!=="undefined" && LOW, restart:(o)=>restart(k, o)};
+        PW.k=k; PW.s="m"; PW.r=""; PW.c=0; PW.x=0; pwSend(true);   /* (v754 4차 P3-mgfriend) 🎮 누가 하는지 */
         S.run=def.start(S.api); S.last=performance.now(); cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(frame);
         try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(true); }catch(e){}   /* (v753 P3-1) 게임 안 = 섬 친구 받기 멈춤 (내 칸엔 🎮 한 번) */
       }catch(e){ console.warn("MG", e); S.on=false; document.body.classList.remove("mgOn"); }
@@ -227,7 +248,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   /* (v599) 같은 게임을 처음부터 (메뉴로 · 한 판 더) */
   function restart(k, o){ const def=GM[k]; if(!S.on || !def) return; $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
     const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=def.start(S.api); }
-  function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); }
+  function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); if(now-PW.chk>1000){ PW.chk=now; pwSend(false); } }
   function step(dt, show){ const R=S.run; if(!R) return; try{ R.tick(dt); }catch(e){ console.warn("MG tick", e); }
     I.jumpP=I.slideP=I.fireP=0;
     if(show){ const cv=renderer.domElement, w=cv.clientWidth||innerWidth, h=cv.clientHeight||innerHeight; if(R.cam && Math.abs(R.cam.aspect-w/h)>1e-3){ R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); }
@@ -237,7 +258,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     if(T && T.edge && T.rt && T.post){ const u=T.post.material.uniforms; u.n.value=cm.near; u.f.value=cm.far; renderer.setRenderTarget(T.rt); renderer.render(sc, cm); renderer.setRenderTarget(null); renderer.render(T.ps, T.pc); }
     else renderer.render(sc, cm); }
   function exit(){ if(!S.on) return; const fd=$$("fade"); if(fd) fd.classList.add("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); S.run=null; S.on=false; cancelAnimationFrame(S.raf); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
+    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
       $$("mgRes") && $$("mgRes").classList.remove("on"); if(ROOT){ ROOT.remove(); ROOT=null; } document.body.classList.remove("mgOn"); resetI();
       try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); } }catch(e){}
       try{ renderer.autoClear=true; if(renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
@@ -389,6 +410,54 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   /* (v749) 이름표 = 문 앞(지붕 높이) · 가까움은 문에서 잼 — 아레나 문 앞이 볼링장 한가운데보다 가까워서 「🎳 볼링」 단추가 뜨던 것 (게임 집끼리 붙어 있음) */
   function labels(L){ GATES.forEach(g=>{ const p=SPOT[g.k], d=GM[g.k] || META[g.k]; if(!p || !d) return;   /* (v753) 안 받은 게임도 이름표 (META) */ const D=DOOR[g.k], q=D ? [D[0], p[1], D[1]] : p; L.push({k:"mg_"+g.k, ic:d.ic, t:d.nm, p:q, r:D?3.2:4.4, act:()=>walkNear(q, ()=>lobby(g.k))}); }); }
 
+  /* ══ (v754 · 4차 시안 P3-mgfriend) 🎮 오락실 문 위 칩 — 누르면 누가 하는지 · 「같이 하기」(기다리는 방 → 방 목록 없이 바로) / 「나도 하기」
+     내가 게임 안에 있으면 /hy/day/mgw<날>/<내 코드> = {k 게임, n, pc 내 그림, s m(메뉴·혼자)|w(기다리는 방)|p(한 판 중), r 방, c 사람, x 최대, at} — 바뀔 때 · 20초마다 · 나오면 지움
+     섬에선 오락실 문 가까이(30m) 있을 때만 6초마다 한 번 읽음 (그날 게임 중인 아이만 들어 있어 작음) ══ */
+  const MULTI={arena:6, grid:8, card:4, draw:6, c4:2, bowl:3};
+  const PW={k:"", s:"m", r:"", c:0, x:0, t:0, chk:0, sent:"", L:{}, rt:-1e9, busy:false, open:"", cnt:""};
+  const myC=()=>{ try{ return typeof myCode==="string" ? myCode : ""; }catch(e){ return ""; } };
+  const wNow=()=>{ try{ return srvNow(); }catch(e){ return Date.now(); } };
+  const pwBase=()=>"/hy/day/mgw"+today().replace(/\D/g,"");
+  function pwSend(force){ if(typeof NET==="undefined") return; const c=myC(); if(!/^[A-Z2-9]{5}$/.test(c)) return; const t=Date.now();
+    if(!S.on || !PW.k){ if(PW.sent){ PW.sent=""; NET.del(pwBase()+"/"+c).catch(()=>{}); } return; }
+    let pc=""; try{ pc=HYCHAT.myPic(); }catch(e){}
+    const v={k:PW.k, n:nick(), s:PW.s, at:wNow()}; if(PW.r) v.r=PW.r; if(PW.c) v.c=PW.c; if(PW.x) v.x=PW.x; if(pc) v.pc=pc;
+    const j=JSON.stringify([v.k, v.n, v.s, v.r, v.c, v.x, v.pc]); if(!force && j===PW.sent && t-PW.t<20000) return;
+    PW.sent=j; PW.t=t; NET.put(pwBase()+"/"+c, v).catch(()=>{}); }
+  function playSet(o){ if(!S.on) return; Object.assign(PW, o||{}); pwSend(false); }
+  function whoList(k){ const L=PW.L[k]||[]; return L.slice().sort((a,b)=>(a.s==="w"?0:1)-(b.s==="w"?0:1) || (a.n<b.n?-1:1)); }
+  function whoTick(){ if(S.on || typeof NET==="undefined") return; let near=false; try{ const h=hero.g.position; near=Object.keys(DOOR).some(k=>Math.hypot(DOOR[k][0]-h.x, DOOR[k][1]-h.z)<30); }catch(e){}
+    if(!near){ if(PW.cnt){ PW.L={}; chips(); } return; }
+    const t=performance.now(); if(PW.busy || t-PW.rt<6000) return; PW.busy=true; PW.rt=t;
+    NET.get(pwBase()).then(d=>{ const now=wNow(), me=myC(), L={}; let cut=0;
+      Object.keys(d||{}).forEach(c=>{ const v=d[c]; if(!v || typeof v!=="object" || !META[v.k]) return; const age=now-(+v.at||0);
+        if(age>10*60000){ if(cut<4 && c!==me){ cut++; NET.del(pwBase()+"/"+c).catch(()=>{}); } return; }
+        if(c===me || age>45000) return; (L[v.k]=L[v.k]||[]).push({c, n:String(v.n||"친구").slice(0,12), s:v.s==="w"||v.s==="p" ? v.s : "m", r:String(v.r||""), cn:+v.c||0, x:+v.x||MULTI[v.k]||0, pc:String(v.pc||"")}); });
+      PW.L=L; chips(); if(PW.open) whoDraw(PW.open); }).catch(()=>{}).then(()=>{ PW.busy=false; }); }
+  function chips(){ const key=Object.keys(PW.L).map(k=>k+PW.L[k].length).join("|"); if(key===PW.cnt && key!=="") return; PW.cnt=key; if(key) css(); let L=[]; try{ L=LBL; }catch(e){}
+    L.forEach(o=>{ const m=/^mg_(\w+)$/.exec((o.d && o.d.k)||""); if(!m) return; const n=(PW.L[m[1]]||[]).length; let u=o.el.querySelector(".mgW");
+      if(!n){ if(u){ u.remove(); try{ lblKick(); }catch(e){} } return; }
+      if(!u){ u=document.createElement("u"); u.className="mgW"; u.setAttribute("role","button"); u.addEventListener("click", e=>{ e.stopPropagation(); e.preventDefault(); whoOpen(m[1], u); }); o.el.appendChild(u); }
+      u.innerHTML='🎮<b>'+n+'</b>'; u.setAttribute("aria-label", n+"명이 "+META[m[1]].nm+" 하는 중"); try{ lblKick(); }catch(e){} });
+    if(PW.open && !(PW.L[PW.open]||[]).length) whoClose(); }
+  function whoEl(){ css(); let el=$$("mgWho"); if(!el){ el=document.createElement("div"); el.id="mgWho"; document.body.appendChild(el); ["pointerdown","pointerup","wheel"].forEach(ev=>el.addEventListener(ev, e=>e.stopPropagation()));
+      el.addEventListener("click", e=>{ e.stopPropagation(); const b=e.target.closest("[data-w]"); if(!b) return; const k=PW.open; if(b.dataset.w==="x"){ whoClose(); return; } const p=(PW.L[k]||[]).find(x=>x.c===b.dataset.c); whoClose(); if(!p) return;
+        if(b.dataset.w==="join") joinFriend(k, p); else meToo(k); });
+      document.addEventListener("pointerdown", e=>{ if(!PW.open) return; const t=e.target; if(t && t.closest && t.closest("#mgWho,.mgW")) return; whoClose(); }, true); }
+    return el; }
+  const esc3=x=>String(x==null?"":x).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+  function whoDraw(k){ const el=whoEl(), m=META[k], multi=!!MULTI[k], L=whoList(k); let H=null; try{ H=HYCHAT; }catch(e){}
+    el.innerHTML='<div class="hd"><b>'+m.ic+' '+m.nm+'</b><small>'+(multi?"여럿이 하는 게임":"혼자 하는 게임")+'</small><button type="button" class="x" data-w="x" aria-label="닫기">✕</button></div>'
+      +L.map(p=>{ const can=multi && p.s==="w" && p.r && p.cn<p.x, fc=H && H.picOk(p.pc) ? '<i class="pc" style="'+H.picSt({p:p.pc})+'">'+H.picIn({p:p.pc})+'</i>' : '<i class="pc df">🙂</i>';
+        return '<div class="rw">'+fc+'<div class="tx"><b>'+esc3(p.n)+'</b><small class="'+(can?"g":"")+'"><s></s>'+(p.s==="w" ? "기다리는 방 · "+(p.cn||1)+"/"+p.x : "지금 하는 중")+'</small></div><button type="button" class="'+(can?"jn":"mt")+'" data-w="'+(can?"join":"me")+'" data-c="'+p.c+'">'+(can?"같이 하기":"나도 하기")+'</button></div>'; }).join(""); }
+  function whoOpen(k, anchor){ PW.open=k; whoDraw(k); const el=whoEl(); el.classList.add("on"); const r=anchor.getBoundingClientRect(), w=el.offsetWidth;
+    el.style.left=Math.round(Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2)))+"px"; el.style.top=Math.round(Math.min(innerHeight-el.offsetHeight-8, r.bottom+8))+"px"; try{ SFX.tone(880,.05,"triangle",.03); }catch(e){} }
+  function whoClose(){ PW.open=""; const el=$$("mgWho"); if(el) el.classList.remove("on"); }
+  function goDoor(k, then){ const p=SPOT[k], D=DOOR[k], q=D && p ? [D[0], p[1], D[1]] : p; if(!q){ then(); return; } walkNear(q, then); }
+  function meToo(k){ goDoor(k, ()=>lobby(k)); }
+  /* 같이 하기 = 그 게임을 「같이」로 열고 친구 방 번호를 넘김 (게임마다 opt.join → 같이 화면 → room() 이 바로 R.join) */
+  function joinFriend(k, p){ const o={join:p.r, mode:"co", quick:1, go:"co"}; goDoor(k, ()=>{ if(GM[k]){ enter(k, o); return; } wait(k); need(k).then(()=>{ waitEnd(); enter(k, o); }).catch(()=>waitCard(k, true)); }); }
+
   /* ══ (v598) 👫 같이 하기 방 — 방 목록 · 대기방 · 방장 시작 → 10초 · 위치 보내기 · 사건(맞음·잡음) 주고받기 ══
      /hy/day/<pre><날>/<방>/{h:{c 방장, n, st, seed, hb, …}, p:{<코드>:상태}, e:{<코드>:{<id>:사건}}, fd:{<id>:소식}, b: 봇(방장)} — 서버 규칙 /hy/day/$d/$k 그대로 */
   function room(api, cfg){ const MAX=cfg.max||6, WAITMS=cfg.wait||10000, OK=typeof NET!=="undefined", WS=Math.round(WAITMS/1000);   /* (v734 #47) 안내 「10초 뒤」 = 실제 기다림(4줄 팡 4초 · 컬러팡 8초) */
@@ -419,14 +488,14 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     R.make=async()=>{ if(!OK){ api.msg("서버에 연결이 안 돼요", 1500); return; } R.busy=true; const id=code+"_"+(Date.now()%100000); R.id=id; R.path=BASE()+"/"+id; R.host=true;
       const h=Object.assign({c:code, n:nm, st:0, hb:now(), at:now()}, (typeof cfg.h==="function"?cfg.h():cfg.h)||{}); const me=Object.assign({n:nm, t:now()}, R.node?R.node():{});
       try{ await NET.put(R.path, {h, p:{[code]:me}}); }catch(e){ R.id=R.path=null; R.host=false; R.busy=false; api.msg("방을 못 만들었어요 — 와이파이를 보고 다시 눌러요 📶", 1800); ui(); return; }   /* (v734 #9) 예전: 저장이 실패해도 대기실로 → 친구 화면엔 방이 없음 */
-      R.d={h, p:{[code]:me}}; R.phase="wait"; R.busy=false; ui(); live0(); };
+      R.d={h, p:{[code]:me}}; R.phase="wait"; R.busy=false; ui(); live0(); playSet({s:"w", r:id, c:1, x:MAX}); };
     R.join=async(id)=>{ R.busy=true; const path=BASE()+"/"+id; let d=null; try{ d=await NET.get(path); }catch(e){} const t=now(), c=d && d.p ? Object.values(d.p).filter(p=>p && t-(p.t||0)<10000).length : 0;
       if(!d || !d.h || d.h.st || c>=MAX){ R.busy=false; api.msg(!d?"방을 못 찾았어요 — 와이파이를 보고 다시 눌러요 📶":d.h && d.h.st?"이미 시작한 방이에요":"방이 꽉 찼어요 (최대 "+MAX+"명)", 1500); R.list(); return; }
       try{ await NET.put(path+"/p/"+code, Object.assign({n:nm, t:now()}, R.node?R.node():{})); }catch(e){ R.busy=false; api.msg("방에 못 들어갔어요 — 와이파이를 보고 다시 눌러요 📶", 1800); R.list(); return; }   /* (v734 #9) */
-      R.id=id; R.path=path; R.host=false; R.d=d; R.phase="wait"; R.busy=false; ui(); live0(); };
+      R.id=id; R.path=path; R.host=false; R.d=d; R.phase="wait"; R.busy=false; ui(); live0(); playSet({s:"w", r:id, c:c+1, x:MAX}); };
     R.start=async()=>{ if(!R.host || !R.path) return; const at=now()+WAITMS, seed=(Math.random()*4294967296)>>>0; try{ await NET.patch(R.path+"/h", {st:at, seed}); }catch(e){} R.d.h=Object.assign({}, R.d.h, {st:at, seed}); ui(); };
     R.leave=(toList)=>{ liveStop(); if(R.path && OK){ const last=!!(R.d && R.d.h && R.d.h.st) && !live(false).length;   /* (v736) 시작한 방에서 마지막으로 나가는 아이 = 방을 지움 (끝난 방이 쌓이지 않게) */
-        if(last || (R.host && R.phase==="wait")) NET.del(R.path).catch(()=>{}); else NET.del(R.path+"/p/"+code).catch(()=>{}); } R.id=R.path=null; R.d=null; R.host=false; if(toList){ R.phase="room"; R.list(); ui(); } };
+        if(last || (R.host && R.phase==="wait")) NET.del(R.path).catch(()=>{}); else NET.del(R.path+"/p/"+code).catch(()=>{}); } R.id=R.path=null; R.d=null; R.host=false; playSet({s:"m", r:"", c:0}); if(toList){ R.phase="room"; R.list(); ui(); } };
     R.live=live; R.now=now;
     R.authority=()=>{ const h=(R.d&&R.d.h)||{}, L=live(true).map(p=>p.k); return L.indexOf(h.c)>=0 ? h.c===code : L[0]===code; };
     R.ev=(to, o)=>{ if(!R.path || !OK) return; const id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); NET.put(R.path+"/e/"+to+"/"+id, Object.assign({at:now()}, o)).catch(()=>{}); };
@@ -466,7 +535,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       if(R.phase==="wait"){ if(d.h.st) R.phase="count";
         else if(!R.host && d.h.c && d.h.c!==code && now()-(d.h.hb||0)>12000){ const L=live(true).map(p=>p.k); if(L.indexOf(d.h.c)<0 && L[0]===code){   /* (v734 #10) 예전: 방장이 끊기면 남은 아이는 「게임 시작」이 없어 계속 기다림 */
             R.host=true; d.h.c=code; d.h.n=nm; d.h.hb=now(); NET.patch(R.path+"/h", {c:code, n:nm, hb:d.h.hb}).catch(()=>{}); api.msg("방장이 나가서 내가 👑 방장이 됐어요", 1800); } }
-        ui(); } }
+        ui(); playSet({c:live(true).length}); } }
     async function poll(){ if(!R.path || R.busy || ST.polling) return; ST.polling=true; const path=R.path; let d=null;
       try{ d=await NET.get(path); }catch(e){ ST.polling=false; return; } ST.polling=false; ST.last=performance.now(); if(!R.path || R.path!==path || ST.ok) return;   /* 그사이 계속 받기가 붙었으면 이 (더 옛) 답은 버림 */
       R.d=d; avFill(); process(); }
@@ -486,9 +555,12 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       else { R.pollT-=dt; if(R.pollT<=0){ R.pollT=cfg.poll||.25; poll(); } }
       if(R.host && R.phase==="wait"){ R.hbT-=dt; if(R.hbT<=0){ R.hbT=3; NET.put(R.path+"/h/hb", now()).catch(()=>{}); } }
       if(R.phase==="count"){ const left=((R.d.h.st||0)-now())/1000; CNT.textContent=left>0?Math.ceil(left):""; if(left<=3 && left>0 && Math.ceil(left)!==R.lc){ R.lc=Math.ceil(left); try{ api.sfx.tick(); }catch(e){} }
-        if(left<=0){ CNT.textContent=""; R.phase="play"; try{ R.onStart && R.onStart(R.d.h, live(true)); }catch(e){ console.warn(e); } } } };
+        if(left<=0){ CNT.textContent=""; R.phase="play"; playSet({s:"p"}); try{ R.onStart && R.onStart(R.d.h, live(true)); }catch(e){ console.warn(e); } } } };
     R.dispose=()=>{ R.leave(false); try{ P.remove(); CNT.remove(); }catch(e){} };
-    R.list(); ui(); return R; }
+    R.list(); ui();
+    /* (v754 · 4차 시안 P3-mgfriend) 섬에서 친구의 「같이 하기」로 들어옴 = 방 목록 없이 바로 그 방 */
+    const jn=api.opt && api.opt.join; if(jn && !api._joined){ api._joined=1; setTimeout(()=>{ if(R.phase==="room" && !R.path) R.join(jn); }, 60); }
+    return R; }
 
   /* (v714) 받은 자리를 부드럽게 — 보낸 시각으로 간격을 맞추고(기기 시계가 달라도 친구마다 차이를 따로 잼) 조금 늦게(지금 − 지연) 두 자리 사이를 이어 그림 · 늦으면 잠깐만 앞으로 */
   function track(o){ o=o||{}; const T={b:[], off:null, dl:o.delay||.12, j:0, lastA:0,
@@ -540,6 +612,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;

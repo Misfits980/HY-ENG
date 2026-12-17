@@ -521,7 +521,7 @@ function start(api){
   [1,2,3].forEach(L=>seatAv(L, BOTS[L-1].av));
   loadImgs().then(()=>{ if(gone) return; TEX.forEach(e=>{ try{ e.t.dispose(); e.m.dispose(); }catch(_){} }); TEX.clear(); Object.keys(FANM).forEach(k=>delete FANM[k]);
     setDeckBack(); [1,2,3].forEach(L=>{ SEATS[L].n=-1; fan(SEATS[L], 5, BACKS[L].k); }); $(".cpLoad").remove(); ready=true;
-    if(O.quick){ MENU.style.display="none"; HUD.classList.remove("inMenu"); startSolo(!!O.tut); } else menuShow(); });
+    if(O.join){ menuGo("co"); } else if(O.quick){ MENU.style.display="none"; HUD.classList.remove("inMenu"); startSolo(!!O.tut); } else menuShow(); });   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   plates(); drawTop(); hint(); cmd();
 
   /* ══ 매 프레임 ══ */

@@ -442,6 +442,9 @@
             "f": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
             },
+            "p": {
+              ".validate": "newData.isString() && newData.val().matches(/^(c[0-8]|a[0-3][0-7][0-7]|p[0-5]|s[0-2])\\.[0-5]$/)"
+            },
             "$other": {
               ".validate": false
             }
@@ -484,6 +487,9 @@
             ".validate": "newData.isString() && newData.val().matches(/^(home|d30|run|town|class)$/)"
           },
           "at": {},
+          "p": {
+            ".validate": "newData.isString() && newData.val().matches(/^(c[0-8]|a[0-3][0-7][0-7]|p[0-5]|s[0-2])\\.[0-5]$/)"
+          },
           "$other": {
             ".validate": false
           }

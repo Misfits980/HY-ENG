@@ -44,6 +44,25 @@ function myCode(){ const v=jget("hyeng_proto_code", null); return typeof v==="st
 const nm=n=>{ n=String(n||"친구").replace(/^👤\s*/,"").slice(0,12); return STAFF.test(n) ? "친구" : n; };
 const nmv=v=>/^t_/.test(String(v && v.u || "")) ? String(v.n||"").slice(0,12) : nm(v && v.n);   /* (v754 P4-J) 선생님(t_) 글은 이름 그대로 + ✓선생님 배지 */
 const face=i=>'background-image:url('+BASE+'assets/chars/char-portraits.webp);background-size:900% 100%;background-position:'+(Math.max(0,Math.min(8,i|0))*12.5)+'% 0';
+/* (v754 · 4차 시안 P0b-HUD) 🖼 「내 그림」 — 캐릭터 9 · 꾸민 얼굴 · 펫 · 스티커 + 테두리 색 6 (사진 올리기 없음)
+   값 = 짧은 글자: c<0-8> 캐릭터 · a<피부 0-3><머리색 0-7><윗옷 0-7> My Town 얼굴 · p<0-5> 펫 · s<0-2> 스티커 · 끝 .<0-5> 테두리 색
+   (규칙 /kchat/on · /kchat/a 의 p 와 같은 모양 — 새 규칙을 안 올린 서버면 p 없이 다시 씀) · 기기에 아이마다 (hyeng_pic) */
+const PIC_RE=/^(c[0-8]|a[0-3][0-7][0-7]|p[0-5]|s[0-2])\.[0-5]$/;
+const PIC_B=["#ff6e9e","#4ea8ff","#2fbf71","#ffc53d","#a77bff","#ff8a4c"], PIC_S=["🌟","🌈","🌸"], PIC_P=["🐥","🐶","🐱","🐰","🦊","🐼"];
+const PIC_SK=["#ffe0c2","#f3c79a","#c98b5a","#8d5524"], PIC_HC=["#3b2a20","#7a4a26","#e8c26b","#d9573b","#2c2c3a","#9b7be8","#ff9ec0","#6ec3ff"], PIC_TP=["#ff7a7a","#6ec3ff","#7be39a","#ffd23f","#b28dff","#ffffff","#ff9ed2","#3d4f7a"];
+const picOk=p=>typeof p==="string" && PIC_RE.test(p);
+function picSvg(p){ const sk=PIC_SK[+p[1]]||PIC_SK[0], hc=PIC_HC[+p[2]]||PIC_HC[0], tp=PIC_TP[+p[3]]||PIC_TP[0];
+  return '<svg class="hpS" viewBox="0 0 40 40"><rect width="40" height="40" fill="#bfe6ff"/><path d="M5 40c2-8 8-11 15-11s13 3 15 11" fill="'+tp+'" stroke="#3b2433" stroke-width="2"/><circle cx="20" cy="19" r="10.5" fill="'+sk+'" stroke="#3b2433" stroke-width="2"/>'
+    +'<path d="M9.6 18.5c0-7 4.6-10 10.4-10s10.4 3 10.4 10c-3-3.6-7-4.6-10.4-4.6S12.6 15 9.6 18.5z" fill="'+hc+'" stroke="#3b2433" stroke-width="1.6"/><circle cx="16.2" cy="20.5" r="1.6" fill="#3b2433"/><circle cx="23.8" cy="20.5" r="1.6" fill="#3b2433"/><path d="M17 24.4q3 2.6 6 0" fill="none" stroke="#3b2433" stroke-width="1.6" stroke-linecap="round"/></svg>'; }
+/* v = {p, f} (글 · 접속 줄 · 나) → <i> 의 style 과 안에 넣을 것 (p 가 없거나 틀리면 예전처럼 캐릭터 얼굴 f) */
+function picSt(v){ const p=v && v.p; if(!picOk(p)) return face(v && v.f); const b=';border-color:'+PIC_B[+p.slice(-1)];
+  return p[0]==="c" ? face(+p[1])+b : 'background:'+(p[0]==="a" ? "#bfe6ff" : "#fff7e6")+b; }
+function picIn(v){ const p=v && v.p; if(!picOk(p)) return ""; return p[0]==="a" ? picSvg(p) : p[0]==="s" ? '<b class="hpE">'+PIC_S[+p[1]]+'</b>' : p[0]==="p" ? '<b class="hpE">'+PIC_P[+p[1]]+'</b>' : ""; }
+function picKey(){ const a=acct(); return a && a.uid ? a.uid : "_"; }
+function myPic(){ const m=jget("hyeng_pic", null), p=m && typeof m==="object" ? m[picKey()] : null; return picOk(p) ? p : ""; }
+function setPic(p){ const m=jget("hyeng_pic", null)||{}, k=picKey(); if(picOk(p)) m[k]=p; else delete m[k]; try{ localStorage.setItem("hyeng_pic", JSON.stringify(m)); }catch(e){} ON.at=0; try{ onPut(true); }catch(e){} try{ paint(); }catch(e){} return myPic(); }
+const myF=()=>{ const p=myPic(); return p && p[0]==="c" ? +p[1] : myFace(); };   /* 캐릭터를 고르면 예전 기기(그림 칸 모름)에도 그 캐릭터 얼굴 */
+const picUse=()=>!S.noP && !S.noLast;   /* 새 규칙(p · last)이 올라간 서버에서만 p 를 보냄 */
 /* 거르기 (My Town vcClean 과 같은 뜻 · 60자) */
 function clean(s, max){ s=String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,max||MAX); const a=s.split(""), keep=[]; let n="";
   a.forEach((ch,i)=>{ if(/[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]/.test(ch)){ keep.push(i); n+=ch.toLowerCase(); } });
@@ -132,8 +151,10 @@ function stNow(){ try{ if(window.HYNOW) return HYNOW.mode(); }catch(e){}   /* (v
   try{ if((typeof G!=="undefined" && G.running) || on("scVs") || on("scVsOver") || on("scOver") || on("scPause")) return "run"; }catch(e){}
   return on("scStudy") ? "d30" : "home"; }
 async function onPut(force){ if(document.hidden || !acct() || !can()) return; try{ if(window.HY_TAB && HY_TAB.off()) return; }catch(e){}   /* (v751) 쉬는 탭은 친구 상태를 안 씀 */ const a=acct(), s=stNow(), now=Date.now(); if(!force && s===ON.last && now-ON.at<60000) return;
-  ON.last=s; ON.at=now; const x=teamNow(a.t)||{}, v={n:nm(a.n), s, at:now, f:myFace()}; if(x.n) v.tn=String(x.n).slice(0,12);
-  const r=await fb("/kchat/on/"+a.uid, "PUT", v, "print=silent"); if(!r.ok) ON.at=now-45000; }   /* 못 쓰면 15초 뒤 다시 · (v754) 응답 0B */
+  ON.last=s; ON.at=now; const x=teamNow(a.t)||{}, v={n:nm(a.n), s, at:now, f:myF()}; if(x.n) v.tn=String(x.n).slice(0,12); const pc=myPic(); if(pc && picUse()) v.p=pc;
+  let r=await fb("/kchat/on/"+a.uid, "PUT", v, "print=silent");
+  if(!r.ok && r.err==="deny" && v.p){ delete v.p; r=await fb("/kchat/on/"+a.uid, "PUT", v, "print=silent"); if(r.ok) S.noP=true; }   /* (v754) 「내 그림」 칸(p)이 없는 옛 규칙 */
+  if(!r.ok) ON.at=now-45000; }   /* 못 쓰면 15초 뒤 다시 · (v754) 응답 0B */
 function onGone(){ const a=acct(); if(!a || !ON.last) return; ON.last=""; ON.at=0; try{ fetch(FBU+"/kchat/on/"+a.uid+"/at.json?auth="+encodeURIComponent(a.tok), {method:"PUT", body:"0", keepalive:true, headers:{"Content-Type":"application/json"}}).catch(()=>{}); }catch(e){} }
 async function onGet(){ if(ON.busy) return ON.list; ON.busy=true; try{ const r=await fb("/kchat/on", "GET"); if(r.ok){ ON.list=(r.v && typeof r.v==="object") ? r.v : {}; ON.rt=Date.now(); } }finally{ ON.busy=false; } return ON.list; }
 function onOf(u){ const v=ON.list && ON.list[u], now=Date.now(); return v && typeof v==="object" && typeof v.at==="number" && now-v.at<ON_TTL && ON_ST[v.s] ? v : null; }
@@ -143,7 +164,7 @@ function friends(){ const a=acct(), me=a && a.uid, H=hidden(); return Object.key
 async function tchGet(){ const now=Date.now(); if(S.tt && now-S.ttAt<60000) return S.tt; const r=await fb("/kchat/tch", "GET"); S.ttAt=now; S.tt=r.ok && r.v && typeof r.v==="object" ? r.v : {}; return S.tt; }
 function paintOn(){ const el=$("hycOn"); if(!el || !S.open) return; const L=friends(), a=me(), TL=Object.keys(S.tt||{}).filter(u=>/^t_\d+$/.test(u) && S.tt[u] && S.tt[u].on===1 && (!a || u!==a.uid));
   const tc=TL.map(u=>'<button type="button" class="pc tc" data-tc="'+esc(u)+'" style="--c:#3fd2b2"><i>🧑‍🏫</i><b>'+esc(String(S.tt[u].n||"").slice(0,12))+'</b><small>✓선생님</small></button>').join("");
-  el.innerHTML=L.length || tc ? '<div class="pzH'+(L.length?'':' off')+'"><i></i>'+(L.length ? '지금 접속한 친구 '+L.length+'명' : '지금은 접속한 친구가 없어요')+'</div><div class="pzL">'+tc+L.map(v=>{ const s=ON_ST[v.s]; return '<button type="button" class="pc" data-on="'+esc(v.u)+'" style="--c:'+s[2]+'"><i style="'+face(v.f)+'"><u>'+s[0]+'</u></i><b>'+esc(nm(v.n))+'</b><small>'+s[1]+'</small></button>'; }).join("")+'</div>'
+  el.innerHTML=L.length || tc ? '<div class="pzH'+(L.length?'':' off')+'"><i></i>'+(L.length ? '지금 접속한 친구 '+L.length+'명' : '지금은 접속한 친구가 없어요')+'</div><div class="pzL">'+tc+L.map(v=>{ const s=ON_ST[v.s]; return '<button type="button" class="pc" data-on="'+esc(v.u)+'" style="--c:'+s[2]+'"><i style="'+picSt(v)+'">'+picIn(v)+'<u>'+s[0]+'</u></i><b>'+esc(nm(v.n))+'</b><small>'+s[1]+'</small></button>'; }).join("")+'</div>'
     : '<div class="pzH off"><i></i>지금은 접속한 친구가 없어요</div>'; }
 /* 「무엇을 할까요?」 My Town 카드 = 지금 섬에 있는 친구 수 (0명이면 안 보임 · 잠긴 카드엔 안 붙임) */
 async function townTag(){ const sc=$("scSetup"), t=document.querySelector("#selRule .c-town"); if(!sc || !t) return; let g=t.querySelector(".hycTown");
@@ -161,7 +182,7 @@ async function send(raw, opt){ const a=me(); if(!a || !(canSend() || (opt && opt
   const stk=HY_STK.indexOf(String(raw||"").trim())>=0; const {m, bad}=stk ? {m:String(raw).trim(), bad:false} : clean(raw); if(!m.replace(/[\s*]/g,"")){ if(bad) toast("🙅 그 말은 보낼 수 없어요"); return false; }
   S.rep=S.rep.filter(r=>now-r[1]<30000); if(S.rep.filter(r=>r[0]===m).length>=2){ S.cool=now+15000; S.rep=[]; toast("🙊 같은 말을 너무 많이 했어요 · 15초 쉬어요"); return false; } S.rep.push([m, now]);
   newDay(); S.last=now; const x=T ? {} : (teamNow(a.t)||{}); const id=now.toString(36)+"_"+Math.random().toString(36).slice(2,8);
-  const v={u:a.uid, n:T ? String(a.n||"").slice(0,12) : nm(a.n), m, at:now}; if(!T){ if(a.t) v.t=String(a.t).slice(0,20); if(x.n) v.tn=String(x.n).slice(0,12); const c=myCode(); if(c) v.c=c; v.f=myFace(); } if(bad) v.b=1;
+  const v={u:a.uid, n:T ? String(a.n||"").slice(0,12) : nm(a.n), m, at:now}; if(!T){ if(a.t) v.t=String(a.t).slice(0,20); if(x.n) v.tn=String(x.n).slice(0,12); const c=myCode(); if(c) v.c=c; v.f=myF(); const pc=myPic(); if(pc && picUse()) v.p=pc; } if(bad) v.b=1;
   S.mine[id]=1; S.msgs[id]=v; S.W.forEach(f=>{ try{ f(v, id); }catch(e){} }); setSeen(id); draw(true); tone(880,.05);
   if(bad) toast("🙅 나쁜 말·전화번호·주소는 *** 로 바꿨어요");
   /* (v754 P4-B) 큰 방 글 + /kchat/last/<나>(서버 시각 · 규칙 3초)를 한 번에 — 선생님(t_)은 3초 안 걸림(last 안 씀)
@@ -169,7 +190,7 @@ async function send(raw, opt){ const a=me(); if(!a || !(canSend() || (opt && opt
   const pv={["a/"+S.day+"/"+id]:v}; if(!T && !S.noLast) pv["last/"+a.uid]={".sv":"timestamp"};
   let r=await fb("/kchat", "PATCH", pv, "print=silent");
   if(!r.ok && r.err==="deny" && pv["last/"+a.uid] && now-(S.prev||0)<4500){ await new Promise(z=>setTimeout(z, 700)); pv["a/"+S.day+"/"+id]=Object.assign({}, v); r=await fb("/kchat", "PATCH", pv, "print=silent"); }   /* 서버 시계로 3초가 살짝 모자람(망 지연) → 한 번 더 */
-  if(!r.ok && r.err==="deny" && pv["last/"+a.uid]){ const r2=await fb("/kchat/a/"+S.day+"/"+id, "PUT", v, "print=silent"); if(r2.ok){ S.noLast=true; r=r2; } }
+  if(!r.ok && r.err==="deny" && pv["last/"+a.uid]){ const v2=Object.assign({}, v); delete v2.p; const r2=await fb("/kchat/a/"+S.day+"/"+id, "PUT", v2, "print=silent"); if(r2.ok){ S.noLast=true; r=r2; } }   /* 옛 규칙엔 p 칸도 없음 */
   if(!r.ok && T && r.err==="deny"){ S.fail[id]=1; S.tOff=true; draw(); paint(); toast("🔒 채팅 권한이 꺼졌어요 · 주인 선생님께 물어봐요"); return false; }   /* (v754 P4-J) 주인이 끈 기기(kdev 지움) */
   if(!r.ok){ S.fail[id]=1; draw(); if(r.err==="deny"){ const mu=await muGet(true); toast(mu ? "🔇 선생님이 채팅을 잠깐 쉬게 했어요 · "+hmK(mu)+" 까지" : now-S.prev<6000 ? "🐢 천천히 말해요 · 3초에 한 번" : "⚠️ 지금은 보낼 수 없어요 · 다시 로그인해 봐요"); if(mu) paint(); } else toast("📡 인터넷이 잠깐 안 돼요 · 못 보냈어요"); S.prev=now; return false; }
   S.prev=now;
@@ -199,6 +220,9 @@ const CSS=`
 #hyc .emp{margin:auto;text-align:center;color:#b9aee0;font-weight:800;font-size:15px;line-height:1.6}
 #hyc .m{display:flex;gap:8px;align-items:flex-end;max-width:88%}
 #hyc .m i{width:36px;height:36px;border-radius:50%;border:2px solid #8f7be0;background-color:#3d6db3;flex:none}
+#hyc i>.hpS,#hycTip i>.hpS,#hycMe>.hpS{display:block;width:100%;height:100%;border-radius:50%}
+#hyc i>.hpE,#hycTip i>.hpE,#hycMe>.hpE{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:21px;font-weight:400;line-height:1;font-style:normal}
+#hyc .pc i>.hpE{font-size:26px}
 #hyc .m .bx{display:flex;flex-direction:column;gap:2px;min-width:0}
 #hyc .m .n{font-size:12.5px;font-weight:900;color:#ffd970;padding-left:4px}
 #hyc .m .n small{font-size:11px;font-weight:800;color:#a99ed0;margin-left:4px}
@@ -347,7 +371,7 @@ function draw(stick){ if(!S.open) return; const d=$("hyc"); if(!d) return; const
   const ids=Object.keys(S.msgs).sort().filter(k=>!H[(S.msgs[k]||{}).u]).slice(-80);
   let h=""; ids.forEach(k=>{ const v=S.msgs[k], mine=v.u===a.uid, tc=isT(v), stk=HY_STK.indexOf(v.m)>=0;
     const st=(o=>o?'<em style="color:'+ON_ST[o.s][2]+'">'+ON_ST[o.s][0]+' '+ON_ST[o.s][1]+'</em>':'')(mine||tc?null:onOf(v.u));
-    h+='<div class="m'+(mine?' me':'')+(tc?' t':'')+(S.fail[k]?' fail':'')+(S.pend===k?' sel':'')+'" data-id="'+esc(k)+'"><i style="'+(tc?'':face(v.f))+'">'+(tc?'🧑‍🏫':'')+'</i><div class="bx"><span class="n">'+(tc?'✓ ':'')+esc(nmv(v))+(tc?'<em class="tb">선생님</em>':'')+(v.tn&&!tc?'<small>'+esc(String(v.tn).slice(0,12))+'</small>':'')+st+'</span><span class="bb'+(stk?' stk':'')+'">'+esc(v.m)+'</span></div><span class="tm">'+hm(v.at)+'</span></div>';
+    h+='<div class="m'+(mine?' me':'')+(tc?' t':'')+(S.fail[k]?' fail':'')+(S.pend===k?' sel':'')+'" data-id="'+esc(k)+'"><i style="'+(tc?'':picSt(v))+'">'+(tc?'🧑‍🏫':picIn(v))+'</i><div class="bx"><span class="n">'+(tc?'✓ ':'')+esc(nmv(v))+(tc?'<em class="tb">선생님</em>':'')+(v.tn&&!tc?'<small>'+esc(String(v.tn).slice(0,12))+'</small>':'')+st+'</span><span class="bb'+(stk?' stk':'')+'">'+esc(v.m)+'</span></div><span class="tm">'+hm(v.at)+'</span></div>';
     if(S.pend===k) h+='<div class="pop"><button data-p="rep">🚩 선생님께 알리기</button><button data-p="hide">🙈 이 친구 말 숨기기</button><button data-p="x">닫기</button></div>'; });
   L.innerHTML=h || '<div class="emp">아직 오늘은 아무도 말하지 않았어요<br>먼저 인사해 봐요! 👋</div>';
   if(nearBottom) L.scrollTop=L.scrollHeight;
@@ -367,7 +391,7 @@ async function dmPeek(force){ const a=acct(); if(!a || S.dmOff || kinder() || do
 /* (v754) 📜 약속 카드 — 🙈 숨긴 친구 n명 · 다시 보기 */
 function proPaint(){ const b=document.querySelector('#hyc [data-c=unhide]'); if(!b) return; const n=Object.keys(hidden()).length; b.hidden=!n; b.textContent="🙈 숨긴 친구 "+n+"명 · 다시 보기"; }
 function paint(){ const d=$("hyc"); if(!d) return; const a=me(); if(!a) return; const T=!acct(), x=T ? {} : (teamNow(a.t)||{}), n=!T && night();
-  $("hycMe").setAttribute("style", T ? "" : face(myFace())); $("hycMe").textContent=T ? "🧑‍🏫" : ""; $("hycSub").textContent=T ? nmv({u:a.uid, n:a.n})+" · ✓선생님" : nm(a.n)+(x.n?" · "+x.n:"");
+  const mv={p:myPic(), f:myF()}; $("hycMe").setAttribute("style", T ? "" : picSt(mv)); $("hycMe").innerHTML=T ? "🧑‍🏫" : picIn(mv); $("hycSub").textContent=T ? nmv({u:a.uid, n:a.n})+" · ✓선생님" : nm(a.n)+(x.n?" · "+x.n:"");
   const L=T ? null : locked(), mu=T ? 0 : muted();
   d.classList.toggle("ngt", n && !L); d.classList.toggle("lk", !!L); d.classList.toggle("mu", !!mu && !L);
   const lk=$("hycLk"); if(lk) lk.innerHTML=L ? '<b>🔒</b><h3>지금은 수업 시간이에요</h3><p>수업이 끝나면 다시 이야기해요</p>'+(L.tn||L.until ? '<small>'+esc(L.tn)+(L.until ? (L.tn?' · ':'')+hmK(L.until)+'에 열려요' : '')+'</small>' : '') : '';
@@ -400,7 +424,7 @@ function place(){ const k=spot(); let f=$("hycFab"), c=$("hycChip");
   const was=S.sp; S.sp=k; if(!was) peek(); badge(); }
 function tipOff(){ const t=$("hycTip"); if(t) t.classList.remove("on"); }
 function tip(v){ const k=S.sp, b=k==="fab" ? $("hycFab") : k==="chip" ? $("hycChip") : null; if(!b || !v) return; css(); let t=$("hycTip"); if(!t){ t=document.createElement("div"); t.id="hycTip"; t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
-  const o=onOf(v.u), s=o ? ON_ST[o.s] : null; t.innerHTML='<i style="'+face(v.f)+'"></i><div><b>'+esc(nm(v.n))+(s ? ' · '+s[0]+' '+s[1] : '')+'</b><span>'+esc(v.m)+'</span></div>';
+  const o=onOf(v.u), s=o ? ON_ST[o.s] : null; t.innerHTML='<i style="'+picSt(v)+'">'+picIn(v)+'</i><div><b>'+esc(nm(v.n))+(s ? ' · '+s[0]+' '+s[1] : '')+'</b><span>'+esc(v.m)+'</span></div>';
   const r=b.getBoundingClientRect(); t.className=k==='fab' ? 'tF' : 'tC'; t.style.left=t.style.right=t.style.top=t.style.bottom="";
   if(k==="fab"){ t.style.left=Math.max(12, r.left)+"px"; t.style.bottom=(innerHeight-r.top+10)+"px"; } else { t.style.right=Math.max(12, innerWidth-r.right)+"px"; t.style.top=(r.bottom+8)+"px"; }
   requestAnimationFrame(()=>t.classList.add("on")); clearTimeout(S.tt); S.tt=setTimeout(tipOff, 4000); tone(990,.05); }
@@ -444,7 +468,7 @@ async function sendK(m){ m=String(m||"").trim(); if(!acct() || (HY_STK.indexOf(m
 function kit(){ if(window.HYCHATKIT) return Promise.resolve(window.HYCHATKIT); if(S.kitP) return S.kitP;
   S.kitP=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src=BASE+"chat-kit.js"; s.onload=()=>window.HYCHATKIT ? ok(window.HYCHATKIT) : no(new Error("kit")); s.onerror=()=>{ S.kitP=null; no(new Error("kit")); }; document.head.appendChild(s); });
   return S.kitP; }
-window.HYCHAT={can, kinder, open, close, isOpen:()=>S.open, spot, place, preview, peek, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg,
+window.HYCHAT={picOk, picSt, picIn, myPic, setPic, myF, PIC_B, PIC_S, PIC_P, PIC_SK, PIC_HC, PIC_TP, can, kinder, open, close, isOpen:()=>S.open, spot, place, preview, peek, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg,
   HY_STK, cfg, locked, muted, muGet, canRead, canSend, onBadge, kit, sendK, report, me, tch, fb, acct, nm, nmv, hidden, esc, face, myFace, myCode, toast, tone, hmK, FBU, BASE, tchGet, tab, dmPeek,
   openDM:x=>kit().then(K=>K.openDM(x)), friends2:f=>kit().then(K=>K.friends2(f)), mailSend:(u, m, st, c)=>kit().then(K=>K.mailSend(u, m, st, c)), mailGet:()=>kit().then(K=>K.mailGet())};
 })();

@@ -270,7 +270,7 @@ function start(api){
       rn.setScissorTest(false); const c=rn.domElement; rn.setViewport(0,0,c.width/rn.getPixelRatio(),c.height/rn.getPixelRatio()); }); }
     MG.draw(scene, cam); }
   function dispose(){ gone=true; TM.length=0; try{ avFree(PSc); }catch(e){} window.removeEventListener("keydown", onKey); try{ if(RM) RM.dispose(); }catch(e){} RM=null; try{ R.remove(); }catch(e){} disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
-  fitCam(); oppAv(botOf("normal").av); trays(); const O=api.opt||{}; if(O.go && LV[O.go]) menuGo(O.go); else menuShow(); ready=true;
+  fitCam(); oppAv(botOf("normal").av); trays(); const O=api.opt||{}; if(O.join) menuGo("co"); else if(O.go && LV[O.go]) menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   return {scene, cam, tick, render, dispose, pause:v=>{ paused=!!v; },
     get mode(){ return mode; }, get bd(){ return bd; }, get mv(){ return mv; }, get turn(){ return turn(); }, get me(){ return me; }, get over(){ return over; }, get win(){ return win; }, get ready(){ return ready; }, get RM(){ return RM; }, get falling(){ return FALL.length; }, get board(){ return board; }, get opp(){ return OPP; },
     set fast(v){ fast=v?1:0; }, play, menuGo, menuShow, ai:(l,p)=>aiMove(bd.map(x=>x.slice()), p==null?me:p, l||"normal"), colAt, aiMove, line4 };

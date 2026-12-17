@@ -325,15 +325,15 @@ function start(api){
     R.rooms=L.sort((a,b)=>b.c-a.c).slice(0,6); if(st.phase==="room") roomUI(); }
   async function mkRoom(){ if(!NETOK){ api.msg("서버에 연결이 안 돼요<small>혼자 하기로 해 봐요</small>", 1800); return; } R.busy=true; const id=code+"_"+(Date.now()%100000);
     R.id=id; R.path=BASE()+"/"+id; R.host=true; const h={c:code, n:nm, st:0, hb:now(), at:now(), df:DFK}; toWait();
-    try{ await NET.put(R.path, {h, p:{[code]:meNode()}}); }catch(e){} R.d={h, p:{[code]:meNode()}}; st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); }
+    try{ await NET.put(R.path, {h, p:{[code]:meNode()}}); }catch(e){} R.d={h, p:{[code]:meNode()}}; st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); try{ MG.playSet({s:"w", r:id, c:1, x:MAXP}); }catch(e){} }
   async function joinRoom(id){ R.busy=true; const path=BASE()+"/"+id; let d=null; try{ d=await NET.get(path); }catch(e){}
     const t=now(), c=d && d.p ? Object.values(d.p).filter(p=>p && t-(p.t||0)<10000).length : 0;
     if(!d || !d.h || d.h.st || c>=MAXP){ R.busy=false; api.msg(d && d.h && d.h.st?"이미 시작한 방이에요":"방이 꽉 찼어요 (최대 "+MAXP+"명)", 1500); listRooms(); return; }
-    R.id=id; R.path=path; R.host=false; R.d=d; toWait(); try{ await NET.put(path+"/p/"+code, meNode()); }catch(e){} st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); }
+    R.id=id; R.path=path; R.host=false; R.d=d; toWait(); try{ await NET.put(path+"/p/"+code, meNode()); }catch(e){} st.phase="wait"; R.busy=false; roomUI(); if(SYNC) SYNC.start(); try{ MG.playSet({s:"w", r:id, c:c+1, x:MAXP}); }catch(e){} }
   async function startRoom(){ if(!R.host || !R.path) return; const at=now()+WAIT, seed=(Math.random()*4294967296)>>>0;
     try{ await NET.patch(R.path+"/h", {st:at, seed, sg:{s:0, at}}); }catch(e){} R.d.h=Object.assign({}, R.d.h, {st:at, seed, sg:{s:0, at}}); roomUI(); }
   function leaveRoom(toList){ if(SYNC) SYNC.stop(); if(R.path && NETOK){ const last=!!(R.d && R.d.h && R.d.h.st) && !livePeers(false).length; try{ NET.del(R.path+(last?"":"/p/"+code)).catch(()=>{}); }catch(e){} if(R.host && st.phase==="wait"){ try{ NET.del(R.path).catch(()=>{}); }catch(e){} } }
-    Object.values(R.peers).forEach(pp=>dropPeer(pp)); R.peers={}; R.id=R.path=null; R.d=null; R.host=false; if(toList){ st.phase="room"; listRooms(); roomUI(); drawHud(); } }
+    Object.values(R.peers).forEach(pp=>dropPeer(pp)); R.peers={}; R.id=R.path=null; R.d=null; R.host=false; try{ MG.playSet({s:"m", r:"", c:0}); }catch(e){} if(toList){ st.phase="room"; listRooms(); roomUI(); drawHud(); } }
   function livePeers(withMe){ const d=R.d||{}, t=now(), L=[]; Object.keys(d.p||{}).forEach(k=>{ const p=d.p[k]; if(!p) return; if(k!==code && t-(p.t||0)>10000) return; if(!withMe && k===code) return; L.push(Object.assign({k}, p)); }); if(withMe && !L.some(p=>p.k===code)) L.push(Object.assign({k:code}, meNode())); return L.sort((a,b)=>a.k<b.k?-1:1); }
   function dropPeer(pp){ if(pp.c) scene.remove(pp.c.g); if(pp.tag) scene.remove(pp.tag); if(pp.ring) scene.remove(pp.ring); }
   function authority(){ const d=R.d||{}, h=d.h||{}, L=livePeers(true).map(p=>p.k); if(L.indexOf(h.c)>=0) return h.c===code; return L[0]===code; }   /* 방장이 나가면 남은 아이 중 첫 번째가 판을 넘김 */
@@ -448,7 +448,7 @@ function start(api){
     if(st.intro>0){ st.intro-=dt; eIn.style.opacity=st.intro>.3?1:0; } if(st.intro<=0 && eIn.style.display!=="none") eIn.style.display="none";
     netTick(dt); peersTick(dt); seatTick();
     if(st.phase==="count"){ const h=(R.d&&R.d.h)||{}, left=(h.st-now())/1000; eCnt.textContent=left>0?Math.ceil(left):""; if(left<=3 && left>0 && Math.ceil(left)!==st.lc){ st.lc=Math.ceil(left); api.sfx.tick(); }
-      if(left<=0){ eCnt.textContent=""; st.phase="play"; newStage(0, true); } }
+      if(left<=0){ eCnt.textContent=""; st.phase="play"; newStage(0, true); try{ MG.playSet({s:"p"}); }catch(e){} } }
     if(st.phase==="play" && !st.over){
       if(CO){ const h=(R.d&&R.d.h)||{}, sg=h.sg||{s:0, at:h.st||now()}; st.el=sg.s===st.stage ? (now()-sg.at)/1000 : st.el; }
       else if(st.clearT<=0) st.el+=dt;
@@ -505,7 +505,7 @@ function start(api){
       pay:(()=>{ try{ return MG.payLeft("grid"); }catch(e){ return 0; } })(),
       onPick:k=>{ if(k==="how"){ howShow(); return; } try{ api.sfx.up(); }catch(e){} api.restart({mode:k, df:DFK}); }}); }
   if(MENU){ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(0,0,cx(N-3)); drawHud(); menuShow(); }
-  else if(CO){ /* 대기 바닥: 안전 칸만 켜 둠 · 걸어 다닐 수 있음 */ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(cx(1),0,cx(N-2)); listRooms(); roomUI(); drawHud(); }
+  else if(CO){ /* 대기 바닥: 안전 칸만 켜 둠 · 걸어 다닐 수 있음 */ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(cx(1),0,cx(N-2)); listRooms(); roomUI(); drawHud(); if(api.opt.join) setTimeout(()=>{ if(st.phase==="room" && !R.path) joinRoom(api.opt.join); }, 80); }   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   else newStage(0, true);
   function dispose(){ R.gone=true; try{ api.ui.classList.remove("gMenuOn"); }catch(e){} if(CO) leaveRoom(false); disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
   return {scene, cam, tick, dispose, pause:(v)=>{ paused=!!v; }, menuShow, howShow, get DFK(){ return DFK; }, st, P, cell, red, warn, newStage, idxAt, N, TS, HALF, cx, R, plan, hzAt, mkRoom, joinRoom, startRoom, listRooms, poll, code, applyRoom, slotOf, startCells, startSpot, waitSpot, WAITP, SEAT, seatTick}; }

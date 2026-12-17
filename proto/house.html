@@ -710,7 +710,7 @@ document.querySelectorAll("[data-ic]").forEach(e=>{ e.innerHTML=ic(e.dataset.ic)
 const LOW = (navigator.hardwareConcurrency||4) <= 4;
 const WALL_H = 2.7;
 let dirty = true;
-function toast(t, ms){ const el=$("toast"); el.innerHTML=t; el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"), ms||1800); }
+function toast(t, ms, kind){ const el=$("toast"); el.innerHTML=t; el.classList.toggle("tip", kind==="tip"); el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"), ms||1800); }
 /* (v411) 사용자: 공용 패드에서 My Town 집·가방·보석이 아이들끼리 섞임 → 공용 패드(이름 한양…/…패드)는 「나는 누구?」(반 명단)로 들어와
    그 아이 칸(hyeng_proto_@<아이>_…)에 저장 · 서버 /hy/life/sv/<아이> 에 통째로(4초 뒤) → 다른 공용 패드에서도 이어서 · 내 기기(공용 아님)는 예전 그대로 */
 const PAD=(()=>{ const DK=HY_DEVK(), nick=DK.nick, shared=DK.shared; let kid=null;
@@ -2783,8 +2783,24 @@ addEventListener("pagehide", ()=>{ try{ if(TWN.on && TWN.path) NET.del(TWN.path+
 function twNetSend(dt){ if(!TWN.on || TW.bot) return; TWN.sendT+=dt; const p=TW.p, s=TWN.sent, f=+hero.face.toFixed(2), a=TW.fin?"win":hero.act;
   const moved=!s || Math.abs(s[0]-p.x)+Math.abs(s[1]-p.y)+Math.abs(s[2]-p.z)>0.04 || s[3]!==a;
   if((moved && TWN.sendT>0.2) || TWN.sendT>2){ TWN.sendT=0; const v=[+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), f, a, Date.now()]; TWN.sent=[v[0],v[1],v[2],a]; NET.put(TWN.path+"/"+myCode+"/p", v).catch(()=>{}); } }
-function twNameTag(n){ const t=canvasTex(256,64,(g,W,H)=>{ g.clearRect(0,0,W,H); g.font="bold 34px sans-serif"; const w=Math.min(W-6, g.measureText(n).width+30); g.fillStyle="rgba(40,30,90,.78)"; g.beginPath(); if(g.roundRect) g.roundRect((W-w)/2,6,w,H-12,22); else g.rect((W-w)/2,6,w,H-12); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(n,W/2,H/2+1); });
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false, depthTest:false})); s.scale.set(1.1,0.28,1); s.position.y=1.45; s.renderOrder=6; return s; }
+/* (v754 · 4차 시안 P0b-HUD) 이름표 앞에 친구가 고른 「내 그림」(동그라미 · 테두리 색) — 캐릭터 그림은 한 장(char-portraits)을 받아 두고 다 받으면 다시 그림 */
+const PIC_IMG=new Image(); let PIC_WAIT=[]; PIC_IMG.onload=()=>{ const L=PIC_WAIT; PIC_WAIT=[]; L.forEach(f=>{ try{ f(); }catch(e){} }); dirty=true; }; PIC_IMG.src="../assets/chars/char-portraits.webp";
+function picDraw(g, pc, cx, cy, r, again){ const H=window.HYCHAT; if(!H || !H.picOk(pc)) return false; const ty=pc[0], i=+pc[1], b=H.PIC_B[+pc.slice(-1)];
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.closePath(); g.fillStyle=ty==="a" ? "#bfe6ff" : ty==="c" ? "#3d6db3" : "#fff7e6"; g.fill(); g.clip();
+  if(ty==="c"){ if(PIC_IMG.complete && PIC_IMG.naturalWidth){ const w=PIC_IMG.naturalWidth/9; g.drawImage(PIC_IMG, w*i, 0, w, PIC_IMG.naturalHeight, cx-r, cy-r, r*2, r*2); } else if(again) PIC_WAIT.push(again); }
+  else if(ty==="a"){ const sk=H.PIC_SK[+pc[1]], hc=H.PIC_HC[+pc[2]], tp=H.PIC_TP[+pc[3]], k=r/20; g.lineWidth=2*k; g.strokeStyle="#3b2433";
+    g.fillStyle=tp; g.beginPath(); g.ellipse(cx, cy+r*0.95, r*0.78, r*0.5, 0, 0, Math.PI*2); g.fill(); g.stroke();
+    g.fillStyle=sk; g.beginPath(); g.arc(cx, cy-1*k, 10.5*k, 0, Math.PI*2); g.fill(); g.stroke();
+    g.fillStyle=hc; g.beginPath(); g.arc(cx, cy-2*k, 10.6*k, Math.PI*1.02, Math.PI*1.98); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle="#3b2433"; g.beginPath(); g.arc(cx-3.8*k, cy+0.5*k, 1.6*k, 0, Math.PI*2); g.arc(cx+3.8*k, cy+0.5*k, 1.6*k, 0, Math.PI*2); g.fill(); }
+  else { g.font=Math.round(r*1.25)+"px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(ty==="s" ? H.PIC_S[i] : H.PIC_P[i], cx, cy+r*0.08); }
+  g.restore(); g.lineWidth=Math.max(3, r*0.2); g.strokeStyle=b; g.beginPath(); g.arc(cx, cy, r-g.lineWidth/2, 0, Math.PI*2); g.stroke(); return true; }
+function twNameTag(n, pc, big){ let P=false; try{ P=!!(pc && window.HYCHAT && HYCHAT.picOk(pc)); }catch(e){} const W=P?320:256, H0=64;
+  const draw=(g,W,H)=>{ g.clearRect(0,0,W,H); g.font="bold 34px sans-serif"; const tw=g.measureText(n).width, w=Math.min(W-6, tw+30+(P?50:0)), x0=(W-w)/2; g.fillStyle="rgba(40,30,90,.78)"; g.beginPath(); if(g.roundRect) g.roundRect(x0,6,w,H-12,22); else g.rect(x0,6,w,H-12); g.fill();
+    if(P) picDraw(g, pc, x0+29, H/2, 23, ()=>{ draw(t.image.getContext("2d"), W, H); t.needsUpdate=true; });
+    g.fillStyle="#fff"; g.textBaseline="middle"; if(P){ g.textAlign="left"; g.fillText(n, x0+60, H/2+1, w-72); } else { g.textAlign="center"; g.fillText(n,W/2,H/2+1); } };
+  const t=canvasTex(W,H0,draw);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false, depthTest:false})), k=big?1.4:1; s.scale.set(1.1*W/256*k,0.28*k,1); s.position.y=1.45; s.renderOrder=6; return s; }
 function twNetTick(dt){ if(!TWN.on) return false; twNetSend(dt); const now=performance.now(), wall=Date.now(); let anim=false;
   const lo=LO();   /* (v753) 🐢 타워 친구도 마을과 같음 — 옛 기기 = 낮은 도형 · 먼 친구 테두리 빼기 */
   Object.keys(TWN.tree).forEach(k=>{ if(k===myCode) return; const d=TWN.tree[k]; if(!d || !d.p || !d.i) return; let c=TWN.peers[k], o=null;
@@ -2861,7 +2877,7 @@ function vcGot(k, v, init){ if(!v || typeof v!=="object" || !v.m) return; const 
   const age=Math.abs(Date.now()-(+v.at||0)); if(init && age>8000){ return; } if(v.c===myCode && Date.now()-VLN.lastT<4000) return;   /* 내 것은 보낼 때 이미 보여 줌 */
   const c=v.c===myCode ? hero : VLN.peers[v.c]; if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); try{ if(window.IPLAY) IPLAY.onMsg(v); }catch(e){} vcFeed(v.n, v.m, v.c===myCode); vcDraw(); }
 function vlNetStart(){ if(VLN.on) return; const K=kidInfo(); VLN.on=true; VLN.base=vlNetPath(); VLN.zoned=vlZoned(); VLN.mp=vcPath(); VLN.tree={}; VLN.seen={}; VLN.ready=false;
-  VLN.wz={}; VLN.zone=""; VLN.paused=false; VLN.pbusy=VLN.mbusy=false; VLN.lp=null; VLN.v=[0,0]; VLN.me={n:K.n, av:av||{}, at:Date.now()};
+  VLN.wz={}; VLN.zone=""; VLN.paused=false; VLN.pbusy=VLN.mbusy=false; VLN.lp=null; VLN.v=[0,0]; VLN.me={n:K.n, av:av||{}, at:Date.now()}; try{ const pc=HYCHAT.myPic(); if(pc) VLN.me.pc=pc; }catch(e){}
   VLN.day0=Date.parse(dayKey()+"T00:00:00+09:00")||0;   /* 구역 p[4] = 그날(한국 자정)부터 0.1초 */
   if(VLN.zoned){ const h=hero.g.position, a=vlZone(h.x, h.z); VLN.zone=a ? a[2] : ""; if(!VLN.zone) VLN.zoned=false; }
   VLN.path=VLN.zoned ? vzPath(VLN.zone) : VLN.base;
@@ -2889,6 +2905,8 @@ function vlZoneCheck(x, z, force){ const a=vlZone(x, z); if(!a || a[2]===VLN.zon
   VLN.zone=a[2]; VLN.path=vzPath(a[2]); VLN.esTok++; VLN.esOpen=false; if(VLN.es){ try{ VLN.es.close(); }catch(e){} VLN.es=null; }
   if(!VLN.paused){ try{ VLN.go(); VLN.pollF(); }catch(e){} } return true; }
 /* 내 자리 쓰기 — 한 경로 또는 구역들(내 구역 + 경계 15칸 안 옆 구역) · 처음 쓰는 구역엔 i 도 같이(PATCH) · 벗어난 구역의 내 칸은 지움 */
+/* (v754 · 4차 시안 P0b-HUD) 「내 그림」을 바꾸면 섬 친구 정보(i)를 다시 씀 → 친구 화면 이름표 앞 그림이 바뀜 */
+function vlPicSet(pc){ if(!VLN.on || !VLN.me) return; if(pc) VLN.me.pc=pc; else delete VLN.me.pc; VLN.me.at=Date.now(); Object.keys(VLN.wz).forEach(P=>{ NET.putQ(P+"/"+myCode+"/i", VLN.me).catch(()=>{}); }); }
 function vlPut(v, x, z){ if(!VLN.zoned){ const P=VLN.path; if(!VLN.wz[P]){ VLN.wz[P]=1; NET.patchQ(P+"/"+myCode, {i:VLN.me, p:v}).catch(()=>{}); } else NET.putQ(P+"/"+myCode+"/p", v).catch(()=>{}); return; }
   const S=vlWriteSet(x, z).map(vzPath), e=vlEnc(v);
   S.forEach(P=>{ if(!VLN.wz[P]){ VLN.wz[P]=1; NET.patchQ(P+"/"+myCode, {i:VLN.me, p:e}).catch(()=>{}); } else NET.putQ(P+"/"+myCode+"/p", e).catch(()=>{}); });
@@ -2953,7 +2971,7 @@ function vlTick(dt){ if(!VLN.on) return false; if(!vlHere() || VLN.base!==vlNetP
   near.forEach(k=>{ const d=VLN.tree[k]; if(!d || !d.p || !d.i) return; let c=VLN.peers[k], o=null;
     if(c && !!c.lo!==lo){ o=c; if(c.g.parent) c.g.parent.remove(c.g); avFree(c); c=null; }   /* 가볍게 단계가 바뀜 → 다시 만듦 (자리·이름표·말풍선은 옮김) */
     if(!c){ const A=(lo?buildAvatarLo:buildAvatar)((d.i&&d.i.av)||{}); c=VLN.peers[k]=Object.assign(A, {face:0, t:0, moving:false, act:"idle", blinkT:2, nm:"", lo}); VLN.g.add(c.g); c.g.position.set(+d.p[0]||0, 0, +d.p[1]||0); if(o){ peerCarry(c, o); c.nv=o.nv; } }
-    if(c.nm!==(d.i.n||"")){ c.nm=d.i.n||""; if(c.tag) c.g.remove(c.tag); c.tag=twNameTag(c.nm||"친구"); c.tag.position.y=1.55; c.g.add(c.tag); }
+    const pc=String(d.i.pc||""), nk=(d.i.n||"")+"|"+pc; if(c.nm!==nk){ c.nm=nk; if(c.tag){ c.g.remove(c.tag); try{ c.tag.material.map.dispose(); c.tag.material.dispose(); }catch(e){} } c.tag=twNameTag(d.i.n||"친구", pc, true); c.tag.position.y=1.6; c.g.add(c.tag); }   /* (v754 4차) 친구가 고른 그림 + 글 10 → 14px */
     c.g.visible=now-(VLN.seen[k]||0)<25000 && Math.abs(wall-(+d.p[4]||0))<10*60000;   /* (v753) 서 있으면 10초마다 보내므로 25초 */
     NMOVE.got(c, d.p, now); c.face=+d.p[2]||0; c.act=(d.p[3]==="walk"||d.p[3]==="run")?"idle":(d.p[3]||"idle"); });
   Object.keys(VLN.peers).forEach(k=>{ if(!VLN.tree[k] || !VLN.tree[k].p){ const c=VLN.peers[k]; sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); delete VLN.peers[k]; } });
@@ -4767,7 +4785,7 @@ function lblPack(W, H){
   /* (v607) 사용자: 「이름표가 이상한지 다 확인」 — 섬: 멀리 있는 작은 동그라미가 다른 이름표·가게 간판 글자 위에 겹치던 것 → 가까운 이름표 먼저, 겹치는 작은 동그라미는 숨김 (가게는 지붕 간판이 있어서 멀 땐 동그라미 없음) */
   if(place.key==="isle"){ const R=[], ov=(a,b)=>!(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y), isFar=L=>L.el.classList.contains("far") && !L.el.classList.contains("hot");
     const vis=LBL.filter(L=>L.lx!=null && L.el.style.display!=="none");
-    const now=performance.now(); if(!LBL_HUD.r || now-LBL_HUD.t>500){ LBL_HUD.t=now; LBL_HUD.r=["ihMe","ihRes","ihMenu","ihQ","ihChat","ihTool","ijoy","ijump","coach"].map(id=>{ const e=document.getElementById(id); if(!e || !e.getClientRects().length || (id==="coach" && !e.classList.contains("on"))) return null;   /* (v687) 글자·위치 점검: 💎🪙 칸(#ihRes)은 position:fixed 라 offsetParent 가 늘 null → 빠져 있어서 「📋 땅 고르기」 이름표가 그 밑에 가렸음 */ const q=e.getBoundingClientRect(); return q.width ? {x:q.left-4, y:q.top-4, w:q.width+8, h:q.height+8} : null; }).filter(Boolean); }
+    const now=performance.now(); if(!LBL_HUD.r || now-LBL_HUD.t>500){ LBL_HUD.t=now; LBL_HUD.r=["ihMe","ihRes","ihMenu","ihMore","ihQ","ihChat","ihTool","ijoy","ijump","coach"].map(id=>{ const e=document.getElementById(id); if(!e || !e.getClientRects().length || (id==="coach" && !e.classList.contains("on"))) return null;   /* (v687) 글자·위치 점검: 💎🪙 칸(#ihRes)은 position:fixed 라 offsetParent 가 늘 null → 빠져 있어서 「📋 땅 고르기」 이름표가 그 밑에 가렸음 */ const q=e.getBoundingClientRect(); return q.width ? {x:q.left-4, y:q.top-4, w:q.width+8, h:q.height+8} : null; }).filter(Boolean); }
     /* 가까운 이름표: 위쪽 판(내 얼굴·💎·오늘 할 일)에 가리면 그 아래로 · 서로 겹치면 위로 비켜 쌓기 */
     vis.filter(L=>!isFar(L)).sort((a,b)=>b.ly-a.ly).forEach(L=>{ const t=L.el.textContent; if(L.wk!==t){ L.wn=L.el.offsetWidth||90; L.wk=t; } let y=L.ly; const box=yy=>{ const b={x:L.lx-L.wn/2-4, y:yy-50, w:L.wn+8, h:44}, A=L.edgeA; if(!A) return b; const ax=L.lx+A[0], ay=yy-28+A[1], x0=Math.min(b.x,ax-18), y0=Math.min(b.y,ay-18); return {x:x0, y:y0, w:Math.max(b.x+b.w,ax+18)-x0, h:Math.max(b.y+b.h,ay+18)-y0}; };   /* (v687) 화면 밖 안내는 ➜ 화살표 자리까지 (위쪽 💎🪙 칸 밑에 숨지 않게) */
       for(let k=0;k<4;k++){ const bb=box(y), hit=LBL_HUD.r.find(q=>q.y<H/2 && ov(q,bb)); if(!hit) break; y+=hit.y+hit.h-bb.y; }

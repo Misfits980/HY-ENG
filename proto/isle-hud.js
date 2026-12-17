@@ -91,12 +91,59 @@ body.isleOn #ipBan{top:calc(110px + env(safe-area-inset-top))} body.isleOn #emoB
 #ihM .ph .bx button i{font-size:30px}
 #ihM .pc{display:block;margin:14px auto 0;width:52px;height:52px;border-radius:50%;border:3px solid #3b2433;background:#fff;font-size:20px;box-shadow:0 3px 0 #3b2433}
 @media (max-height:520px){ #ihM .ph{width:min(640px,94vw);padding:10px 12px 12px} #ihM .ph .bx{grid-template-columns:repeat(6,1fr);gap:8px 6px} #ihM .ph .bx button{padding:6px 2px 5px;font-size:11.5px} #ihM .ph .bx button i{font-size:24px} #ihM .nw{margin-bottom:8px;padding:6px 10px} #ihM .pt{padding-bottom:4px} #ihM .pc{margin-top:8px;width:44px;height:44px} }
+/* (v754 · 4차 시안 P0b-HUD) 안 A = 가장자리 · 작게 · 「…」 하나 — 📋 오늘 할 일 · 🪱 미끼 · 🍗 는 「…」 안 / 안 B = 걷는 동안 위 단추가 흐려짐 (손 떼면 1초 뒤) / 왼쪽 위 = 「내 그림」 */
+#ihMe{top:calc(8px + env(safe-area-inset-top));height:42px;gap:6px;padding:0 12px 0 3px;border-width:2.5px;box-shadow:0 2.5px 0 #3b2433}
+#ihMe svg{width:34px;height:34px} #ihMe b{font-size:14px} #ihMe b em{font-size:13px} #ihMe small{font-size:10.5px}
+#ihMe .pw{position:relative;flex:none;width:34px;height:34px} #ihMe .pw>svg{display:block}
+#ihMe .ed{position:absolute;right:-5px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#fffdf7;border:1.5px solid #3b2433;font-size:9px;line-height:13px;text-align:center;text-decoration:none}
+#ihMenu{top:calc(8px + env(safe-area-inset-top));width:42px;height:42px;border-radius:14px;border-width:2.5px;font-size:21px;box-shadow:inset 0 -3px 0 rgba(70,30,150,.35),inset 0 3px 0 rgba(255,255,255,.45),0 2.5px 0 #3b2433}
+#ihMenu u{right:-7px;top:-7px;min-width:20px;height:20px;font-size:11px;line-height:15px}
+#ihMore{position:fixed;right:calc(60px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));z-index:4;width:42px;height:42px;border-radius:50%;border:2.5px solid #3b2433;background:#fffdf7;box-shadow:0 2.5px 0 #3b2433;padding:0}
+#ihMore b{display:block;font:900 20px/1 var(--en);letter-spacing:-1px;margin-top:-8px}
+#ihMore s{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);min-width:28px;height:17px;padding:0 5px;border-radius:999px;background:#4caf50;color:#fff;border:2px solid #fffdf7;font:800 10.5px/13px var(--en);text-decoration:none;white-space:nowrap;box-sizing:border-box}
+#ihMore s.ok{background:#ffd23f;color:#3b2433;animation:ihHop 1s ease-in-out infinite} #ihMore s.all{background:#8fd18a}
+body.ihOpen #ihMore{background:#fff1c4}
+#ihRes{top:calc(60px + env(safe-area-inset-top));height:32px;border-width:2px}
+#ihRes>span{height:28px;font-size:13.5px} #ihRes img{width:17px;height:17px} #ihRes i{font-size:15px}
+body.isleOn:not(.ihOpen) #ihRes>span:nth-child(n+3){display:none}
+body.isleOn:not(.ihOpen) #ihQ{display:none}
+#ihQ{top:calc(58px + env(safe-area-inset-top));height:34px;font-size:13px}
+#ihMe,#ihMenu,#ihMore,#ihRes,#ihQ,body.isleOn .bar.top,body.isleOn #toast.tip{transition:opacity .3s}
+body.ihWalk #ihMe,body.ihWalk #ihMenu,body.ihWalk #ihMore,body.ihWalk #ihRes,body.ihWalk #ihQ,body.isleOn.ihWalk .bar.top,body.isleOn.ihWalk #toast.tip.on,body.ihWalk #mgPill{opacity:.25}
+body.isleOn #toast.tip{left:calc(10px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));transform:translateY(-6px);max-width:calc(100vw - 130px);padding:5px 12px;border-radius:999px;border-width:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.isleOn #toast.tip.on{transform:none} body.isleOn #toast.tip br{display:none}
+body.isleOn.ihOpen #toast.tip{top:calc(98px + env(safe-area-inset-top));max-width:calc(100vw - 30px)}
+.ihPic{position:relative;display:block;flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #3b2433;box-sizing:border-box;overflow:hidden;background-color:#bfe6ff;font-style:normal}
+.ihPic>.hpS{display:block;width:100%;height:100%}
+.ihPic>.hpE{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:19px;font-weight:400;font-style:normal;line-height:1}
+#ihPk{position:fixed;inset:0;z-index:40;display:none;-webkit-tap-highlight-color:transparent} #ihPk.on{display:block}
+#ihPk .cd{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));width:min(330px,calc(100vw - 20px));max-height:calc(100% - 76px);overflow-y:auto;box-sizing:border-box;padding:10px 12px 12px;background:#fffdf7;border:3px solid #3b2433;border-radius:22px;box-shadow:0 4px 0 #3b2433;color:#3b2433;font-family:var(--kr);text-align:left;animation:pop .25s cubic-bezier(.2,.9,.3,1.3)}
+#ihPk .hd{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:2px;border-bottom:2px dashed #eadfcb}
+#ihPk .hd .ihPic{width:50px;height:50px} #ihPk .hd .ihPic>.hpE{font-size:28px}
+#ihPk .hd b{display:block;font-size:17px;font-weight:400} #ihPk .hd small{display:block;font-size:11.5px;color:#8a6a4a}
+#ihPk .x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:2.5px solid #3b2433;background:#fff;font-size:15px;padding:0;color:#3b2433}
+#ihPk h5{margin:9px 0 5px;font-size:12px;font-weight:400;color:#8a6a4a}
+#ihPk .rw{display:flex;flex-wrap:wrap;gap:6px 6px}
+#ihPk .it{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;padding:0;border:0;background:none;font-family:var(--kr);font-size:10.5px;color:#3b2433}
+#ihPk .it .ihPic{width:46px;height:46px} #ihPk .it .ihPic>.hpE{font-size:26px}
+#ihPk .it.on .ihPic{box-shadow:0 0 0 2.5px #fffdf7,0 0 0 5px #3b2433}
+#ihPk .it.lk{color:#a99}#ihPk .it.lk .ihPic{filter:grayscale(1) brightness(1.15);opacity:.5}
+#ihPk .it u{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:16px;text-decoration:none}
+#ihPk .bc{width:32px;height:32px;border-radius:50%;border:3px solid #fffdf7;box-shadow:0 0 0 2px #3b2433;padding:0}
+#ihPk .bc.on{box-shadow:0 0 0 2px #3b2433,0 0 0 5px #fffdf7,0 0 0 7px #3b2433}
+#ihPk .dr{display:block;margin:12px 0 0 auto;padding:7px 14px;border-radius:999px;border:2.5px solid #3b2433;background:#fff;box-shadow:0 2px 0 #3b2433;font-family:var(--kr);font-size:13px;color:#3b2433}
+@media (prefers-reduced-motion:reduce){ #ihPk .cd{animation:none} #ihMore s.ok{animation:none} }
 /* 패드: 단추·글자 1.35배 (시안 2 ①) */
 @media (min-width:700px) and (min-height:700px){
   #ihMe{transform:scale(1.32);transform-origin:left top}
   #ihMenu{transform:scale(1.32);transform-origin:right top}
-  #ihRes{transform:scale(1.32);transform-origin:right top;top:calc(86px + env(safe-area-inset-top))}
-  #ihQ{transform:scale(1.32);transform-origin:left top;top:calc(86px + env(safe-area-inset-top))}
+  #ihMore{transform:scale(1.32);transform-origin:right top;right:calc(70px + env(safe-area-inset-right))}
+  #ihRes{transform:scale(1.32);transform-origin:right top;top:calc(78px + env(safe-area-inset-top))}
+  #ihQ{transform:scale(1.32);transform-origin:left top;top:calc(74px + env(safe-area-inset-top))}
+  body.isleOn #toast.tip{top:calc(74px + env(safe-area-inset-top));font-size:15px;padding:6px 14px;max-width:calc(100vw - 190px)}
+  body.isleOn.ihOpen #toast.tip{top:calc(124px + env(safe-area-inset-top))}
+  #ihPk .cd{top:calc(74px + env(safe-area-inset-top));width:420px;padding:14px 16px 16px} #ihPk .it{width:62px;font-size:12px} #ihPk .it .ihPic{width:54px;height:54px} #ihPk .it u{top:16px}
+  #ihPk .hd b{font-size:20px} #ihPk .hd small{font-size:13px} #ihPk h5{font-size:13.5px} #ihPk .bc{width:38px;height:38px} #ihPk .dr{font-size:15px}
   #ihChat{transform:scale(1.25);transform-origin:left bottom}
   #ihAct{transform:scale(1.3);transform-origin:right bottom;right:calc(150px + env(safe-area-inset-right))}
   body.isleOn #ijoy{width:152px;height:152px;left:calc(104px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom))}   /* (v753 P3-2 ② 시안 P3-joy) 패드 받침 128 → 152 · 커진 받침이 💬 와 안 겹치게 제자리를 오른쪽으로 */
@@ -153,14 +200,45 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   /* (v696) 왼쪽 위 = 얼굴 + 지금 시각·날씨 (이름 대신 · 이름은 나 꾸미기·친구에서) */
   function clock(){ let t; try{ t=new Date(srvNow()); }catch(e){ t=new Date(); } const h=t.getHours(), m=t.getMinutes(); return {t:(h<12?"오전 ":"오후 ")+((h%12)||12)+":"+String(m).padStart(2,"0"), d:(t.getMonth()+1)+"월 "+t.getDate()+"일 ("+"일월화수목금토"[t.getDay()]+")", h}; }
   function wx(){ let r=false, k="d"; try{ r=rainy(); }catch(e){} try{ k=tod(); }catch(e){} let sn=false; try{ sn=r && window.ISLE && ISLE.snowOn && ISLE.snowOn(); }catch(e){} return r?(sn?"❄️":"🌧"):k==="n"?"🌙":k==="e"?"🌇":"☀️"; }
-  function drawMe(){ const w=where(), c=clock(), k=c.t+"|"+w+"|"+wx()+"|"+JSON.stringify(av);
-    if(k===meKey) return; meKey=k; $("ihMe").innerHTML=face()+'<div><b>'+c.t+'<em>'+wx()+'</em></b><small>'+w+'</small></div>'; }
+  function drawMe(){ const w=where(), c=clock(), p=picFix(), k=c.t+"|"+w+"|"+wx()+"|"+JSON.stringify(av)+"|"+p;
+    if(k===meKey) return; meKey=k; $("ihMe").innerHTML='<span class="pw">'+(p ? picI(p) : face())+(HC() ? '<u class="ed">✏️</u>' : '')+'</span><div><b>'+c.t+'<em>'+wx()+'</em></b><small>'+w+'</small></div>'; }
+  /* ── (v754 · 4차 시안 P0b-HUD) 🖼 「내 그림」 — 캐릭터 9 · 꾸민 얼굴 · 펫 · 스티커 + 테두리 색 6 · 사진 올리기 없음
+     값은 chat.js(HYCHAT.myPic · setPic) 하나 — 채팅 줄 · 접속 줄 · 섬 이름표(친구 화면)에 같이 보임 */
+  const HC=()=>(window.HYCHAT && HYCHAT.picOk) ? HYCHAT : null;
+  const PIC_ID=["hero","explorer","archer","mage","knight","scholar","ghost","cat","wolf"], PIC_NM=["용사","탐험가","궁수","마법사","기사","학자","유령","고양이","늑대"], PET_K=["chick","dog","cat","bunny","fox","panda"];
+  const cl=(v,n)=>Math.max(0, Math.min(n-1, v|0));
+  function avCode(){ return "a"+cl(av.skin,4)+cl(av.hc,8)+cl(av.top,8); }
+  function picCur(){ const H=HC(); return H ? H.myPic() : ""; }
+  function picFix(){ const p=picCur(); if(p && p[0]==="a" && p.slice(0,4)!==avCode()){ const q=avCode()+p.slice(4); picSet(q, true); return q; } return p; }   /* 옷·머리를 바꾸면 그림도 따라감 */
+  function picI(p, cls){ const H=HC(); return H ? '<i class="ihPic'+(cls?' '+cls:'')+'" style="'+H.picSt({p})+'">'+H.picIn({p})+'</i>' : ""; }
+  function charOpen(i){ if(i<3) return true; try{ if(PAD.shared) return true; }catch(e){} try{ const u=JSON.parse(localStorage.getItem("hyeng_unlock_v1")||"null"); return !!(u && u.got && u.got[PIC_ID[i]]); }catch(e){ return false; } }   /* 게임에서 연 캐릭터만 (공용 패드 = 모두) */
+  function petIdx(){ try{ const p=store("hyeng_proto_pet"); return p ? PET_K.indexOf(p.t) : -1; }catch(e){ return -1; } }
+  function picSet(p, quiet){ const H=HC(); if(!H) return; const v=H.setPic(p); try{ if(typeof vlPicSet==="function") vlPicSet(v); }catch(e){} if(!quiet){ meKey=""; drawMe(); try{ SND.pop && SND.pop(); }catch(_){} } }
+  let pk=null;
+  function picPaint(){ const p=picCur(), bi=p ? +p.slice(-1) : 0, typ=p ? p.split(".")[0] : "", H=HC(), pi=petIdx();
+    const it=(code, nm, on, lk)=>'<button type="button" class="it'+(on?' on':'')+(lk?' lk':'')+'" data-pk="'+code+'"'+(lk?' aria-disabled="true"':'')+'>'+picI(code+"."+bi)+(lk?'<u>🔒</u>':'')+'<span>'+nm+'</span></button>';
+    pk.innerHTML='<div class="cd" role="dialog" aria-label="내 그림"><div class="hd">'+(p ? picI(p) : '<i class="ihPic">'+face()+'</i>')+'<div><b>내 그림</b><small>친구 화면에도 이렇게 보여요</small></div><button type="button" class="x" data-pk="x" aria-label="닫기">✕</button></div>'
+      +'<h5>나 · 내 펫</h5><div class="rw">'+it(avCode(), "내 얼굴", typ[0]==="a")+(pi>=0 ? it("p"+pi, "내 펫", typ==="p"+pi) : '')+'</div>'
+      +'<h5>캐릭터</h5><div class="rw">'+PIC_NM.map((n,i)=>it("c"+i, n, typ==="c"+i, !charOpen(i))).join("")+'</div>'
+      +'<h5>스티커</h5><div class="rw">'+H.PIC_S.map((s,i)=>it("s"+i, "", typ==="s"+i)).join("")+'</div>'
+      +'<h5>테두리 색</h5><div class="rw">'+H.PIC_B.map((c,i)=>'<button type="button" class="bc'+(p && i===bi?' on':'')+'" data-pk="b'+i+'" style="background:'+c+'" aria-label="테두리 색 '+(i+1)+'"></button>').join("")+'</div>'
+      +'<button type="button" class="dr" data-pk="dress">👕 나 꾸미기 ›</button></div>'; }
+  function picPanel(on){ if(!HC()){ if(on) click("bIAv"); return; }
+    if(!pk){ pk=document.createElement("div"); pk.id="ihPk"; document.body.appendChild(pk); ["pointerdown","pointerup","wheel"].forEach(ev=>pk.addEventListener(ev, e=>e.stopPropagation()));
+      pk.addEventListener("click", e=>{ e.stopPropagation(); const b=e.target.closest("[data-pk]"); if(!b){ if(e.target===pk) picPanel(false); return; } const v=b.dataset.pk;
+        if(v==="x"){ picPanel(false); return; } if(v==="dress"){ picPanel(false); click("bIAv"); return; }
+        if(b.classList.contains("lk")){ toast("🔒 게임에서 이 캐릭터를 열면 고를 수 있어요", 1800); return; }
+        const p=picCur(); if(v[0]==="b"){ picSet((p ? p.split(".")[0] : avCode())+"."+v[1]); } else picSet(v+"."+(p ? p.slice(-1) : "0"));
+        picPaint(); }); }
+    if(on){ document.body.classList.remove("ihOpen"); picPaint(); }
+    pk.classList.toggle("on", !!on); }
   /* ── 할 일 카드 ── */
   let qKey="";
   function drawQ(){ let L=[]; try{ L=qList().filter(q=>q.sec==="d"); }catch(e){} const done=L.filter(q=>q.got||q.c>=q.n).length, ok=L.some(q=>!q.got && q.c>=q.n);
     const k=L.map(q=>q.k+q.c+q.got).join("|"); if(k===qKey) return; qKey=k;
     $("ihQ").innerHTML='<i>📋</i>오늘 <em>'+done+'/'+L.length+'</em><s>'+(ok?'받기!':'▸')+'</s>';   /* (v696) 접힌 칩 — 누르면 할 일 창 */
-    $("ihQ").classList.toggle("hot", ok); $("ihQ").classList.toggle("all", !!L.length && done>=L.length); }
+    $("ihQ").classList.toggle("hot", ok); $("ihQ").classList.toggle("all", !!L.length && done>=L.length);
+    const ms=$("ihMore") && $("ihMore").querySelector("s"); if(ms){ ms.hidden=!L.length; ms.textContent=ok ? "받기!" : done+"/"+L.length; ms.classList.toggle("ok", ok); ms.classList.toggle("all", !ok && !!L.length && done>=L.length); } }
   /* ── 숫자 (💎 🪱 · ☰ 빨간 숫자) ── */
   function nbBang(){ try{ return VIL.nbList().filter(x=>x.bang).length; }catch(e){ return 0; } }
   function gNew(){ try{ const s=GUEST.st(); return GUEST.A().filter(G=>G.kind0==="r" && !s.seen[G.w]).length; }catch(e){ return 0; } }
@@ -183,7 +261,15 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   function phone(){ const c=clock(), n=news(); $("ihPT").textContent=c.t+" "+wx(); $("ihPD").textContent=c.d; const nw=$("ihNw"); nw.dataset.go=n[3]; nw.innerHTML='<i>'+n[0]+'</i><span><b>'+esc(n[1])+'</b><small>'+esc(n[2])+'</small></span>'; badge(); m.classList.add("on"); }
   $("ihMenu").onclick=e=>{ e.stopPropagation(); phone(); try{ SND.pop && SND.pop(); }catch(_){} };
   $("ihQ").onclick=e=>{ e.stopPropagation(); try{ openQ(); }catch(_){} };
-  $("ihMe").onclick=e=>{ e.stopPropagation(); click("bIAv"); };
+  $("ihMe").onclick=e=>{ e.stopPropagation(); picPanel(true); };   /* (v754 4차) 얼굴 칸 = 「내 그림」 판 (나 꾸미기는 판 아래 단추) */
+  /* (v754 4차) 「…」 = 📋 오늘 할 일 · 🪱 · 🍗 펼치기 (다른 곳을 누르면 접힘) */
+  const more=document.createElement("button"); more.id="ihMore"; more.setAttribute("aria-label","더 보기 · 오늘 할 일"); more.innerHTML='<b>…</b><s hidden></s>'; d.insertBefore(more, $("ihMenu"));
+  more.onclick=e=>{ e.stopPropagation(); document.body.classList.toggle("ihOpen"); try{ SND.pop && SND.pop(); }catch(_){} };
+  document.addEventListener("pointerdown", e=>{ if(!document.body.classList.contains("ihOpen")) return; const t=e.target; if(t && t.closest && t.closest("#ihMore,#ihQ,#ihRes")) return; document.body.classList.remove("ihOpen"); }, true);
+  /* (v754 4차 안 B) 걷는 동안(조이스틱 · 키 · 눌러 걷기) 위 단추가 흐려짐 → 멈추고 1초 뒤 돌아옴 */
+  let walkT=-1e9, walkOn=false;
+  function walkFade(){ const now=performance.now(); let w=false; try{ const J=ISLE.J; w=!!(J && (J.on || Object.keys(J.key||{}).some(k=>J.key[k]))) || !!(hero && ((hero.path && hero.path.length) || hero.slide)); }catch(e){}
+    if(w) walkT=now; const on=now-walkT<1000; if(on!==walkOn){ walkOn=on; document.body.classList.toggle("ihWalk", on); if(on) document.body.classList.remove("ihOpen"); } }
   /* (v741) 📱 앱을 고르면 열려 있던 창을 먼저 닫음 — 예전엔 새 창이 열린 창 뒤에 깔리거나(도감 위에서 가방 → 가방이 뒤로) 나 꾸미기 위에 겹침(꾸미기 카메라 그대로 걸어감) */
   function shutOpen(k){ try{ if(typeof avOpen!=="undefined" && avOpen && k!=="me") closeAv(); }catch(_){} try{ closeTalk(); }catch(_){}
     try{ SHEETS.forEach(id=>{ if(id!=="avP"){ const e=$(id); if(e) e.classList.remove("on"); } }); }catch(_){}
@@ -282,21 +368,23 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
         /* (v749) 🕹 오락실 게임 집 = 오늘 🪙 받을 판 수 (하루 3판) */ let cn=b.querySelector(".ihCnt"); const mk=/^mg_/.test(String(L.d.k||"")) ? String(L.d.k).slice(3) : ""; let left=-1; try{ if(mk && window.MG) left=MG.payLeft(mk); }catch(_){}
         if(left>=0){ if(!cn){ cn=document.createElement("b"); cn.className="ihCnt"; b.appendChild(cn); } cn.textContent=left>0 ? "🪙"+left : "✓"; cn.title=left>0 ? "오늘 🪙 받을 판 "+left : "오늘 🪙 다 받음"; } else if(cn) cn.remove();
         b.onclick=e=>{ e.stopPropagation(); try{ if(F.st!=="idle" || trip.busy) return; }catch(_){} try{ L.d.act(); }catch(_){} }; } b.classList.toggle("on", !!L); } }
-  function tick(dt){ if(!inIsle()){ if(d.classList.contains("fan")) fan(false); return false; } let anim=false;
+  function tick(dt){ if(!inIsle()){ if(d.classList.contains("fan")) fan(false); if(walkOn){ walkOn=false; document.body.classList.remove("ihWalk"); } if(pk && pk.classList.contains("on")) pk.classList.remove("on"); return false; } let anim=false;
     if(!ring || !ring.parent) mkRing();
     let best=null, bd=1e9; try{ LBL.forEach(L=>{ if(!L.near || !L.d.p || L.el.style.display==="none") return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(dd<bd){ bd=dd; best=L; } }); }catch(e){}
     /* (v745) 사용자: 「낚시할 때 한곳으로 무조건 이동해야 함 — 호수 근처에 가면 낚시할 수 있게」 — 물가에 서면(할 일 이름표가 가깝지 않을 때) 🎣 낚시 단추 = 지금 자리에서 던짐 */
     let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.seaHere && ISLE.seaHere()) shore={near:true, d:{k:"sea", ic:"🌊", t:"바다 낚시", act:()=>ISLE.fishSea()}}; else if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }   /* (v747) 🌊 바다 부두 끝 */
     act(shore || best);
+    try{ if(window.MG && MG.whoTick) MG.whoTick(); }catch(e){}   /* (v754 4차 P3-mgfriend) 🎮 오락실 문 위 칩 */
     try{ if(window.MG && MG.glow){ const gk=(best && best.near && /^mg_/.test(String(best.d.k||""))) ? String(best.d.k).slice(3) : ""; if(MG.glow(gk, dt)) anim=true; } }catch(e){}   /* (v749) 🚪 가까운 게임 집 문 빛 */
     if(best){ ringT+=dt; const s=1+Math.sin(ringT*4)*.12, rad=Math.min(1.6, Math.max(.8,(best.d.r||2.4)*.33)); ring.position.set(best.d.p[0], .03, best.d.p[2]); ring.scale.setScalar(s*rad); ring.material.opacity=.55+Math.sin(ringT*4)*.2; if(!ring.visible) ring.visible=true; anim=true; }
     else if(ring.visible){ ring.visible=false; anim=true; }
+    try{ walkFade(); }catch(e){}
     const t=performance.now(); if(t-slowT>400){ slowT=t; drawMe(); drawQ(); badge(); const bn=$("ipBan"); document.body.classList.toggle("ihMin", !!(bn && bn.classList.contains("on"))); }
     return anim; }
   /* 잡았다! 카드 — 📖 도감 단추 더하기 */
   function onCatch(){ if(!inIsle()) return; setTimeout(()=>{ const o=$("qOpts"); if(!o || o.querySelector("#qDexB")) return; const b=document.createElement("button"); b.className="btn"; b.id="qDexB"; b.textContent="📖 도감";
     b.onclick=()=>{ const ok=$("qOk"); if(ok) ok.click(); setTimeout(()=>click("bDex"), 250); }; o.appendChild(b); }, 0); }
   addEventListener("resize", ()=>{ if(d.classList.contains("fan")) fan(true); });
-  return {tick, fan, onCatch, drawQ, badge, ring:()=>ring, openMap, goZone};
+  return {tick, fan, onCatch, drawQ, badge, ring:()=>ring, openMap, goZone, picPanel, picSet, picCur, avCode, charOpen, walkOn:()=>walkOn};
 })();
 window.IHUD=IHUD;

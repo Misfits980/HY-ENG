@@ -290,7 +290,7 @@ const TECO=(()=>{
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   /* Mia 「공부 먼저!」 — 오늘 공부를 안 하고 마을에 오면 하루 한 번 (막지는 않음 · 사용자: 에너지 같은 강제는 빼자) */
   function nudge(){ try{ if(store("hyeng_proto_nudge")===day()) return; if(studyToday()>0) return; if(tut.s<TUT.length-1) return; if(!(window.ISLE && place===ISLE.PLC)) return;
-      store("hyeng_proto_nudge", day()); toast("👩‍🌾 <b>Mia</b>: 오늘 📚 <b>Daily 30</b> 한 판 하면<br>🪱 미끼 5개 + 🏦 은행에서 💎 더 바꿀 수 있어요!", 4200); }catch(e){} }
+      store("hyeng_proto_nudge", day()); toast("👩‍🌾 <b>Mia</b>: 오늘 📚 <b>Daily 30</b> 한 판 하면<br>🪱 미끼 5개 + 🏦 은행에서 💎 더 바꿀 수 있어요!", 5200, "tip"); }catch(e){} }   /* (v754 4차) 섬 = 왼쪽 위 작은 한 줄 */
   /* (v751) 사용자(12-07) 「마이타운 다이아랑 워드게이트 다이아를 통합으로 · 시트에선 다이아가 두 개로 보여 · 마을 코인은 나두고」
      → 🏦 💎 보석 적금(은행 보석)을 없앰 · 넣어 둔 💎 는 이자까지 지갑으로 한 번 돌려줌 (은행 기록이 저장된 것을 확인한 뒤에만) · 🪙 저금·적금은 그대로 */
   function gmBack(){ if(!BK.gm.length) return 0; const B0=JSON.stringify(BK), n=BK.gm.reduce((s,x)=>s+val(x, PRODUCT.gm.r), 0); BK.gm=[];
