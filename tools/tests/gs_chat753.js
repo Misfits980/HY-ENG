@@ -230,6 +230,19 @@ props.ADMIN_KEY = ""; r = T({type:"chatGrant", n:"Zoe"}); ok(!r.ok, "ADMIN_KEY �
 // 시트: 선생님 글 = 보낸 아이 칸 이름 · 아이디 칸 t_0
 NOW += 11 * 60000; T({type:"chatArc"}); const tr = sheetRows().find(x=>x[3] === "t_0");
 ok(tr && tr[2] === "Ann" && tr[4] === "" && tr[8] === "학원 친구들", "시트: 선생님 글 = 이름 Ann · 아이디 t_0 · 반 비움 " + JSON.stringify(tr));
+// ── ⑧ (P7 · F7) 선생님 말 💎+5 서버가 셈 · /hy/now 6시간 · /hy/msg 3일 청소 · 출입증 d.r ──
+console.log("── ⑧ nowMsg · 청소 · 출입증 r ──");
+r = T({type:"nowMsg", k:"r1", e:"clap", g:5}); ok(r.ok && r.g === 5 && r.left === 2, "nowMsg 💎+5 → /hy/msg · 남은 2번 " + JSON.stringify(r));
+ok(Object.values(getN("/hy/msg/r1") || {}).some(x=>x.e === "clap" && x.g === 5), "/hy/msg/r1 = {e:clap, g:5}");
+r = T({type:"nowMsg", k:"r1", e:"tip", g:0}); ok(!r.ok && r.err === "wait", "같은 아이 60초에 1번");
+for (let i = 0; i < 2; i++){ NOW += 61000; T({type:"nowMsg", k:"r1", e:"clap", g:5}); }
+NOW += 61000; r = T({type:"nowMsg", k:"r1", e:"clap", g:5}); ok(r.ok && r.g === 0 && r.cap === 1, "하루 3번 넘으면 💎 없이(g:0 · cap) " + JSON.stringify(r));
+ok(!T({type:"nowMsg", k:"r1/../x", e:"clap"}).ok && !T({type:"nowMsg", k:"r2", e:"hug"}).ok && !post({type:"nowMsg", tk:"nope", k:"r2", e:"clap"}).ok, "이상한 k · 말 종류 · 열쇠 없음 = 막음");
+fb("PUT", "/hy/now/old1", {admin:true}, {n:"토토", w:"s", at:NOW - 7 * 3600e3}); fb("PUT", "/hy/now/new1", {admin:true}, {n:"별사탕", w:"m", at:NOW - 60000});
+fb("PUT", "/hy/msg/r9/old", {admin:true}, {e:"clap", g:0, at:NOW - 4 * 864e5});
+NOW += 11 * 60000; r = T({type:"chatArc"}); ok(r.ok && getN("/hy/now/old1") === null && getN("/hy/now/new1") !== null && getN("/hy/msg/r9") === null && getN("/hy/msg/r1") !== null, "chatArc 1시간마다: /hy/now 6시간 지난 줄 · /hy/msg 3일 지난 말 지움");
+ok(TO.a && TO.a.uid === UT && TO.a.r === "r1", "로그인 출입증 d.r = 명단 번호 (7-3 ③ 준비) " + JSON.stringify(TO.a));
+const W2 = who(ctx.acTok_(UT, "devToto01", "../bad").tok); ok(W2 && W2.uid === UT && !("r" in W2), "이상한 명단 번호는 안 넣음");
 ok(!JSON.stringify(LOG).includes("SECRET") && !Object.keys(book).some(k=>JSON.stringify(book[k].d).includes("SECRET")), "비밀값이 기록·시트에 안 남음");
 console.log(bad ? "BAD " + bad + " / " + n : "ALL OK " + n + "/" + n);
 process.exit(bad ? 1 : 0);

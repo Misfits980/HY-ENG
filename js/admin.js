@@ -338,7 +338,10 @@ const HyNowT = {
       +(sn ? '<div class="knSent">✓ '+((M[sn.e]||["💬"])[0])+(sn.g===5 ? ' 💎+5' : '')+' 보냄 '+this.hm(sn.at)+'<small>아이 화면이 켜져 있으면 20초 안에 떠요</small></div>' : '')+'</div>'; },
   /* 💬 정해진 말 → /hy/msg/<아이>/<id> {e, g:0|5, at} (now.js HYNOW.tell 과 같은 길 · 관리 화면이 now.js 보다 먼저 받혀도 됨) */
   send(id, e){ const B=this.B, M=this.MSG(); if(!id || !M[e]) return; let g=0; if(this.gem && this.cnt("hyeng_admin_nowgem", id)<this.C.GEMS) g=5;
-    let p; try{ p=(window.HYNOW && typeof HYNOW.tell==="function") ? HYNOW.tell(id, e, g) : FB.set("/hy/msg/"+String(id).replace(/[.#$\[\]\/]/g,"")+"/"+FB.id(), {e, g, at:Date.now()}); }catch(x){ p=Promise.resolve(false); }
+    const tell=gg=>{ try{ return (window.HYNOW && typeof HYNOW.tell==="function") ? HYNOW.tell(id, e, gg) : FB.set("/hy/msg/"+String(id).replace(/[.#$\[\]\/]/g,"")+"/"+FB.id(), {e, g:gg, at:Date.now()}); }catch(x){ return Promise.resolve(false); } };
+    /* (v754 P7 · 점검 F7) 💎+5 = 시트 서버 nowMsg 가 한 곳에서 셈(한 아이 하루 3번 · 기기가 여럿이어도) · 옛 서버(v33)면 예전처럼 이 기기에서 */
+    let p; if(g && B && B.tk && B.tk()){ p=Promise.resolve(Online.submit({type:"nowMsg", tk:B.tk(), k:String(id), e, g:5})).then(r=>{ if(r && r.ok){ if(r.cap && B) B.msg("💎 오늘 3번을 다 보내서 말만 갔어요", false); return true; } if(r && r.err==="wait"){ if(B) B.msg("⏳ 같은 아이에게는 1분에 한 번이에요", false); return true; } return tell(5); }, ()=>tell(5)); }   /* 옛 서버(type) · 시트 서버가 안 닿음 = 예전처럼 바로(이 기기 셈) */
+    else p=tell(g);
     if(g){ this.cnt("hyeng_admin_nowgem", id, 1); this.gem=false; }
     this.sent[id]={e, g, at:Date.now()}; try{ SFX.click(); }catch(x){}
     if(B) B.msg(M[e][0]+" 「"+M[e][1]+"」"+(g ? " + 💎5" : "")+" — "+this.nm(id, this.R[id])+"에게 보냈어요", true);
@@ -1402,11 +1405,11 @@ var Admin = (function(){
     let h='';
     if(legacy && devL && !L.length) h+='<p class="adSmall">지금은 비밀번호로 만든 <b>옛 열쇠</b>를 써요. 옛 비밀번호 확인 값이 공개 기록에 남아 있어서, 기기마다 따로 열쇠를 받는 게 안전해요.</p><button class="play adGo" data-ad="pairSelf">📱 이 기기를 첫 선생님 기기로 연결</button><p class="adSmall">그다음 다른 선생님 기기(휴대폰 · 패드)는 이 기기에서 만든 6자리 코드로 연결해요.</p>';
     else if(legacy) h+='<p class="adSmall">⚠️ 이 기기는 아직 <b>옛 열쇠</b>예요. 연결된 선생님 기기에서 「🔢 6자리 코드 만들기」 → 여기 넣어 주세요.</p>'+inBox;
-    else h+='<p class="adSmall">다른 선생님 기기(휴대폰 · 패드)를 연결하려면 코드를 만들고, 그 기기 관리 화면 ⚙️ 설정 → 🔑 에 넣어요 (10분 · 한 번만)</p>'
-        +(pairCode && Date.now()<pairCode.until ? '<div style="font:900 34px/1.2 var(--font);letter-spacing:8px;text-align:center;margin:8px 0">'+esc(pairCode.code.slice(0,3)+" "+pairCode.code.slice(3))+'</div><p class="adSmall" style="text-align:center">'+Math.max(1,Math.ceil((pairCode.until-Date.now())/60000))+'분 안에 넣어요 · 아이들에게 보여 주지 마세요</p>' : '<button class="play adGo" data-ad="pairMake">🔢 6자리 코드 만들기</button>');
+    else h+='<p class="adSmall">다른 선생님 기기(휴대폰 · 패드)를 <b>관리 기기</b>로 연결하려면 코드를 만들고, 그 기기 관리 화면 ⚙️ 설정 → 🔑 에 넣어요 (10분 · 한 번만) · 채팅만 쓰는 선생님 기기는 💬 채팅 카드 「선생님 채팅 권한」(30분 코드)</p>'
+        +(pairCode && Date.now()<pairCode.until ? '<div style="font:900 34px/1.2 var(--font);letter-spacing:8px;text-align:center;margin:8px 0">'+esc(pairCode.code.slice(0,3)+" "+pairCode.code.slice(3))+'</div><p class="adSmall" style="text-align:center">'+Math.max(1,Math.ceil((pairCode.until-Date.now())/60000))+'분 안에 넣어요 · 아이들에게 보여 주지 마세요</p>' : '<button class="play adGo" data-ad="pairMake">🔢 관리 기기 연결 코드 만들기</button><p class="adSmall" style="text-align:center">새 관리 기기 연결 · 10분 · 한 번만</p>');
     if(L.length) h+='<p class="adSmall" style="margin-top:10px">연결된 선생님 기기 '+L.length+'대 — 모르는 기기가 있으면 「빼기」</p>'+rows;
     if(devL && !legacy) h+= devL.off ? '<p class="adSmall" style="margin-top:8px">🔒 옛 열쇠(비밀번호로 만든 것)는 꺼져 있어요 — 연결된 기기만 공지 · 보석 · 반 기록을 써요</p>'
-        : '<button class="mini" data-ad="legacyOff" style="width:100%;margin-top:10px">🔒 옛 열쇠 끄기 (모든 선생님 기기를 연결한 뒤에)</button>';
+        : '<details class="adOld"><summary>🔒 옛 열쇠(비밀번호로 만든 것)</summary><button class="mini" data-ad="legacyOff" style="width:100%;margin-top:8px">🔒 옛 열쇠 끄기 (모든 선생님 기기를 연결한 뒤에)</button></details>';   /* (v754 P7 · 4차) 접힌 줄 안 */
     return card('📱 선생님 기기 연결', h); }
   function keyPane(){ return connCard()+(srv && srv.v<0 ? '' : setupCard())+keyUp()+pairCard()+(ready() ? card('🔑 선생님 열쇠', keyBox()+'<button class="mini" data-ad="recheck" style="width:100%;margin-top:8px">🔄 다시 확인</button>') : '')+'<div class="adMsg" id="adMsg"></div>'; }
   function sendPane(){ return '<div class="full">'+(srv && srv.v<0 ? '' : setupCard())+'</div><div class="adCol"><h2 class="adColH">💎 보석 · 선물 보내기</h2>'+send(true)+'</div><div class="adCol"><h2 class="adColH">📢 공지</h2>'+notice(true)+'</div>'; }
@@ -1429,9 +1432,30 @@ var Admin = (function(){
     const st=L.some(x=>x[2]==="r") ? "r" : L.some(x=>x[2]==="y") ? "y" : "g";
     return {st, L, t:{g:"연결 좋음", y:"확인 중", r:"연결 문제"}[st]}; }
   function connPaint(){ try{ warnStrip(); }catch(e){ console.error(e); } const b=$("adConn"); if(!b) return; if(!ok){ b.hidden=true; return; } const c=conn(); b.hidden=false; b.className="adConn "+c.st; b.querySelector("span").textContent=c.t; b.title=c.L.map(x=>x[1]+": "+x[3]).join(" · "); }
-  function connCard(){ const c=conn();
-    return '<section class="adCard noAcc adConnC" id="adConnCard"><h3>🔌 연결<small>맨 위 점을 누르면 여기</small></h3>'+c.L.map(x=>'<div class="cnRow '+x[2]+'"><i></i><span>'+x[0]+' '+x[1]+'</span><b>'+esc(x[3])+'</b></div>').join('')
-      +(c.st==="g" ? '' : srvLine()+'<div class="adRow"><button class="mini" data-ad="recheck">🔄 다시 확인</button></div>')+'</section>'; }   /* (v753 P1-A) ⚙️ 🔌 연결 맨 위 (더보기 맨 아래에서 옮김) */
+  /* (v754 P7 · 시안 P7-srvcard 4차) 🔌 서버 연결 — 줄마다 「아이콘 · 이름 · 상태 칩」 한 줄 · 잘 되면 초록 칩 · 아직 예전이면 노랑 칩과 노란 테 · 고치는 법은 그 줄을 누를 때만
+     규칙(Firebase · /hy/rv/r753 시험 쓰기 200 = 새 규칙) · 시트 서버(Apps Script v34) · 1시간마다 시트 저장(chatSetup 트리거 · 마지막 시각) · 아이 출입증(FB_SECRET) · 올리는 순서 ①~⑤ */
+  let rv=null, rvAt=0, cnOpen="";
+  function rvProbe(force){ if(!force && rvAt && Date.now()-rvAt<300000) return; rvAt=Date.now(); try{ Promise.resolve(FB.set("/hy/rv/r753", Date.now())).then(r=>{ rv=r===false ? "old" : "ok"; try{ connCardPaint(); }catch(e){} }, ()=>{ rv="old"; try{ connCardPaint(); }catch(e){} }); }catch(e){ rv="old"; } }
+  function connRows(){ const C=HyChatT, hm=t2=>t2 ? new Date(t2+9*3600e3).toISOString().slice(11,16) : "", v=srv && srv.v>0 ? srv.v : 0;
+    if(tk && C.L===null && !C.busy && !C.err && v>=31){ C.tk=tk; setTimeout(()=>C.load(), 0); }
+    const R=[
+      ["rule","🛡","규칙","Firebase", rv==="ok" ? ["g","v753"] : rv==="old" ? ["y","예전"] : ["n","…"], "Firebase 콘솔 → Realtime Database → 규칙 → server/firebase-rules.json 붙여 넣기 → 게시 · 단계 A(옛 앱 같이) · 단계 B(firebase-rules-753b.json)는 2주 뒤"],
+      ["gs","📊","시트 서버","Apps Script", v>=34 ? ["g","v"+v] : v ? ["y","v"+v] : ["n","…"], "Apps Script 편집기 → Code.gs 붙여 넣기 → 저장 → 배포 관리 → ✏️ → 버전 「새 버전」 → 배포 (배포 ID 그대로 · 「새 배포」 아님) → v34 이면 🪙 코인 · 🚪 모두 종료 · 🙋 게스트 · 💬 채팅 관리가 켜져요"],
+      ["arc","⏰","1시간마다 시트 저장","", C.trig===true ? ["g", C.arcAt ? hm(C.arcAt) : "켜짐"] : C.trig===false ? ["y","꺼짐"] : ["n","…"], "편집기에서 chatSetup 을 한 번 실행해 권한을 허락하거나 💬 채팅 카드 「⏰ 1시간마다 켜기」"],
+      ["tok","🔐","아이 출입증","", /FB_SECRET|Firebase 에 못 닿/.test(C.err||"") ? ["y","확인"] : C.L ? ["g","연결"] : ["n","…"], "Apps Script 스크립트 속성에 FB_SECRET 이 있어야 해요 (값은 아무에게도 보내지 마세요)"]];
+    const st=[["규칙","콘솔 → 게시", rv==="ok"], ["Apps Script","새 버전", v>=34], ["트리거","chatSetup", C.trig===true], ["태그", GAME_VER, !!tagOk], ["main","게임 올리기", true]];
+    return {R, st, n:st.filter(x=>x[2]).length}; }
+  let tagOk=null, tagAt=0;
+  function tagProbe(){ if(tagAt && Date.now()-tagAt<600000) return; tagAt=Date.now(); try{ fetch("https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@"+GAME_VER+"/sw.js", {method:"HEAD", cache:"no-store"}).then(r=>{ tagOk=r.ok; try{ connCardPaint(); }catch(e){} }, ()=>{}); }catch(e){} }
+  function connCard(){ rvProbe(); tagProbe(); const c=conn(), X=connRows(), chip=s=>'<em class="cc '+s[0]+'">'+(s[0]==="g"?"✓ ":s[0]==="y"?"! ":"")+esc(s[1])+'</em>', bad=X.R.filter(r=>r[4][0]==="y").length+(X.n<5?1:0);
+    const tm=new Date(Date.now()+9*3600e3).toISOString().slice(11,16);
+    return '<section class="adCard noAcc adConnC adSrvC" id="adConnCard"><h3>🔌 서버 연결<small>'+tm+' 확인</small><button class="mini cnRe" data-ad="recheck" aria-label="다시 확인">🔄</button></h3>'
+      +X.R.map(r=>'<div class="cnRow2'+(r[4][0]==="y"?" y":"")+(cnOpen===r[0]?" op":"")+'" data-ad="cnRow" data-k="'+r[0]+'" role="button"><span>'+r[1]+' '+r[2]+(r[3]?'<small> '+r[3]+'</small>':'')+'</span>'+chip(r[4])+'</div>'+(cnOpen===r[0] && r[4][0]!=="g" ? '<p class="cnHow">'+esc(r[5])+'</p>' : '')).join('')
+      +'<div class="cnRow2'+(X.n<5?" y":"")+(cnOpen==="st"?" op":"")+'" data-ad="cnRow" data-k="st" role="button"><span>📋 올리는 순서</span>'+chip([X.n===5?"g":"y", X.n+"/5"])+'</div>'
+      +(cnOpen==="st" ? '<ol class="cnSt">'+X.st.map((s,i)=>'<li class="'+(s[2]?"g":"")+'"><b>'+(s[2]?"✓":(i+1))+'</b>'+esc(s[0])+'<small>'+esc(s[1])+'</small></li>').join('')+'</ol>' : '')
+      +c.L.filter(x=>x[2]==="r").map(x=>'<div class="cnRow r"><i></i><span>'+x[0]+' '+x[1]+'</span><b>'+esc(x[3])+'</b></div>').join('')
+      +(c.st==="g" ? '' : srvLine())+'</section>'; }   /* (v753 P1-A) ⚙️ 🔌 연결 맨 위 · (v754 P7) 4차 서버 연결 카드 */
+  function connCardPaint(){ const el=$("adConnCard"); if(!el) return; const w=document.createElement("div"); w.innerHTML=connCard(); el.replaceWith(w.firstElementChild); }
   /* ══ (v735) 📋 관리 화면 「내용」 다시 — 사용자: 「일단 관리자 모드 다시 만들고」 (시안 v2 · claude/hy-eng-plan-admin-content.md)
      아이 한 명 = 명단(반) + 시트 이번 주(weekly · week) + 오늘(/hy/day) + 숙제(/hy/hw) → 「챙길 까닭」 → 🏠 오늘 · 👥 아이들 표 · 아이 한 명 */
   const V2K="hyeng_admin_v2", V2S="hyeng_admin_v2s", KD7=["월","화","수","목","금","토","일"];
@@ -2207,7 +2231,8 @@ var Admin = (function(){
     if(a==="copyDev"||a==="copyKey"){ const t = a==="copyDev" ? (get("hyeng_dev")||"") : tk;
       const old=()=>{ let okc=false; try{ okc=document.execCommand("copy"); }catch(e){} flash(el, okc?"복사됨 ✅":"길게 눌러 복사"); };
       try{ navigator.clipboard.writeText(t).then(()=>flash(el,"복사됨 ✅"),old); }catch(e){ old(); } return; }
-    if(a==="recheck"){ msg("확인 중…"); srv=null; connPaint(); check(true); return; }
+    if(a==="recheck"){ msg("확인 중…"); srv=null; rvAt=0; tagAt=0; connPaint(); check(true); return; }
+    if(a==="cnRow"){ const k=el.dataset.k; cnOpen=cnOpen===k ? "" : k; connCardPaint(); return; }   /* (v754 P7) 서버 연결 줄 — 고치는 법 · 올리는 순서 펼치기 */
     if(a==="conn"){ try{ SFX.click(); }catch(e){} tab="set"; sub="key"; ss(TB,tab); ss("hyeng_admin_sub",sub); draw(); after();   /* (v728) 연결 점 · (v753 P1-A) 휴대폰도 ⚙️ 설정 → 🔌 연결 (더보기 맨 아래 칸 없앰) */
       setTimeout(()=>{ const c=$("adConnCard"); if(c){ try{ c.scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){} c.classList.add("adFlash"); setTimeout(()=>c.classList.remove("adFlash"), 1400); } }, 80); return; }
     /* (v404) 🏷 태그 — #0000 = 선생님 · 태그 옮기기(아이가 새 기기로) */

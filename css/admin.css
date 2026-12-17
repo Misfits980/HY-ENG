@@ -1206,3 +1206,14 @@ span.mcT{cursor:default}
 .adChG{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.adChG input{flex:1;min-width:140px;min-height:42px;border-radius:10px;border:none;padding:0 10px;font-size:15px}
 .adChName input{flex:1;min-height:42px;border-radius:10px;border:none;padding:0 10px;font-size:15px}
 .nwBar .rpv{background:#ff4a6a;color:#fff}
+/* (v754 P7 · 시안 P7-srvcard 4차) 🔌 서버 연결 카드 */
+.adSrvC h3{display:flex;align-items:center;gap:8px}.adSrvC h3 .cnRe{margin-left:auto;min-height:36px}
+.adSrvC .cnRow2{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:6px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid transparent;cursor:pointer}
+.adSrvC .cnRow2.y{border-color:rgba(255,209,102,.7)}.adSrvC .cnRow2 span{flex:1;min-width:0;font-weight:800;color:#f1eaff}.adSrvC .cnRow2 span small{color:#a99ed0;font-weight:700}
+.adSrvC .cc{font-style:normal;font:900 12.5px/1 var(--font);padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:#cfc4f2;white-space:nowrap}
+.adSrvC .cc.g{background:#2fa36b;color:#eafff3}.adSrvC .cc.y{background:#ffd166;color:#3a2300}
+.adSrvC .cnHow{margin:4px 4px 0;padding:8px 10px;border-radius:10px;background:rgba(255,209,102,.1);font-size:12.5px;line-height:1.5;color:#ffe9b0}
+.adSrvC .cnSt{list-style:none;margin:6px 0 0;padding:0 4px;display:flex;flex-direction:column;gap:6px}
+.adSrvC .cnSt li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#e8e1ff}.adSrvC .cnSt li small{margin-left:auto;color:#a99ed0;font-weight:700}
+.adSrvC .cnSt li b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffd166;color:#3a2300;font-size:12px}.adSrvC .cnSt li.g b{background:#2fa36b;color:#fff}
+.adOld{margin-top:10px}.adOld summary{cursor:pointer;font-size:12.5px;color:#a99ed0;font-weight:800}

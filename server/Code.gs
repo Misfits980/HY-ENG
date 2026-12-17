@@ -133,7 +133,7 @@ function doPost(e){
   if (d.type === "pairUse") return pairUse_(d);                      // (v722) 🔐 새 선생님 기기 — 6자리 코드로 연결
   if (d.type === "chatRedeem" || d.type === "chatRenew") return chatPub_(d);   // (v754 P4-J) 🧑‍🏫 선생님 채팅 기기 — 6자리 코드 · 기기 비밀로 출입증 다시
   if (["acctLogin","acctWait","acctRenew","acctName","acctMyPw","acctPadKids","acctOut","acctFace"].indexOf(d.type) >= 0) return acct_(d);   // (v723) 🔐 아이 계정 로그인
-  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup","chatCfg","chatMute","chatRep","chatRepOk","chatTok","chatGrant","chatRevoke","chatTchList"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
+  if (["check","notice","noticeOff","actAdd","report","tagMe","tagSet","tags","tagLv","pairSelf","pairMake","devList","devDel","legacyOff","acctList","acctOpen","acctOn","acctMake","acctEdit","acctPw","acctUnlock","acctDev","acctApprove","acctClose","acctPark","acctParkUse","acctParkDel","acctPadReg","acctPadList","acctPadDel","acctAcon","chatGet","chatDel","chatArc","chatSetup","chatCfg","chatMute","chatRep","chatRepOk","chatTok","chatGrant","chatRevoke","chatTchList","nowMsg"].indexOf(d.type) >= 0) return teacher_(d);   // (v264) 선생님 관리 화면
   if (d.type && d.type !== "buy") return json_({ok:false, err:"type"});   // 모르는 종류는 scores 에 쓰지 않는다
   const isBuy = d.type === "buy";
   /* (v367) 기기에 쌓였다가 늦게 온 기록은 실제로 판이 끝난 때(d.at)로 적는다 — 7일 안 · 미래는 안 됨. 그 밖에는 받은 때 */
@@ -1115,6 +1115,7 @@ function teacher_(d){
   if (d.type === "tags") return json_({ok:true, v:SERVER_V, list:tagList_(true)});
   if (d.type === "tagLv") return tagLv_(d);                                                         // (v631) 🏆 랭킹 단계 바꾸기                                 // (v404) 🏷 태그 목록
   if (d.type === "tagMe" || d.type === "tagSet") return tagSet_(d.type === "tagMe" ? TAG_ME : tag_(d.tag), String(d.dev || ""), d);
+  if (d.type === "nowMsg") return nowMsg_(d);                                                       // (v754 P7 · F7) 💬 선생님 말 💎+5 = 서버가 셈(한 아이 하루 3번)
   if (/^chat/.test(d.type)) return chatT_(d);                                                      // (v748) 💬 아이들 채팅 (선생님)
   if (/^acct/.test(d.type)) return acctT_(d);                                                     // (v723) 🔐 아이 계정 (선생님)
   if (d.type === "fbTeacher") return fbTeacher_(d);                                                // (v419) 🔐 Firebase 선생님 기기
@@ -1189,9 +1190,9 @@ function acPut_(sh, i, r){ sh.getRange(i + 2, 1, 1, AC_COLS.length).setValues([r
 function acFind_(rows, k, v){ for (let i = 0; i < rows.length; i++) if (String(rows[i][AI[k]]) === String(v)) return i; return -1; }
 function acLocked_(fn){ const lk = LockService.getScriptLock(); try { lk.waitLock(15000); } catch(e){ return json_({ok:false, err:"busy"}); } try { return fn(); } finally { try { lk.releaseLock(); } catch(_){} } }
 function acB64_(x){ return Utilities.base64EncodeWebSafe(x).replace(/=+$/, ""); }
-function acTok_(uid, dk){ const sec = (String(PropertiesService.getScriptProperties().getProperty("FB_SECRET") || "").trim() || null); if (!sec) return null;
+function acTok_(uid, dk, r){ const sec = (String(PropertiesService.getScriptProperties().getProperty("FB_SECRET") || "").trim() || null); if (!sec) return null;
   const now = Math.floor(Date.now() / 1000), exp = now + AC_TOK_DAYS * 86400;
-  const h = acB64_(JSON.stringify({typ:"JWT", alg:"HS256"})), p = acB64_(JSON.stringify({v:0, iat:now, exp:exp, d:{uid:uid, dk:dk}}));
+  const h = acB64_(JSON.stringify({typ:"JWT", alg:"HS256"})), p = acB64_(JSON.stringify({v:0, iat:now, exp:exp, d:Object.assign({uid:uid, dk:dk}, /^[\w-]{1,40}$/.test(String(r || "")) ? {r:String(r)} : {})}));   /* (v754 P7 7-2a) d.r = 명단 번호 — 7-3 ③(명단 번호 칸 auth.r === $k) 준비 · 이번 규칙은 안 씀 */
   return {tok:h + "." + p + "." + acB64_(Utilities.computeHmacSha256Signature(h + "." + p, sec)), exp:exp * 1000}; }
 /* (v27b) AC_FBC = 마지막 Firebase 쓰기 결과 (200 · 401 = FB_SECRET 이 안 맞음 · "nosec" = 스크립트 속성에 없음 · "err") — 실패를 「됐어요」로 돌려주지 않게 */
 let AC_FBC = "";
@@ -1276,7 +1277,7 @@ function acTag_(r, a, dk){ try {
     return tg; } catch(e){ return tag_(r[AI.tag]); } }
 /* (v28) 이름이 바뀌면 그 아이 태그 줄 「지금 이름」도 */
 function acTagName_(tg, n){ if (!tg) return; try { const sh = tagSheet_(), R = tagRows_(sh); R.forEach((x, i)=>{ if (tag_(x[0]) === tg && String(x[3]) !== n) sh.getRange(i + 2, 4).setValue(n); }); } catch(e){} }
-function acWin_(a, dk, ds){ const t = acTok_(a.uid, dk); if (!t) return json_({ok:false, err:"nosecret"});
+function acWin_(a, dk, ds){ const t = acTok_(a.uid, dk, a.rid); if (!t) return json_({ok:false, err:"nosecret"});
   if (AC_FBC !== 200) return json_({ok:false, err:"fb", why:String(AC_FBC)});   // (v27b) /kdev 에 이 기기를 못 넣었으면 출입증이 쓸모없음
   return json_({ok:true, v:SERVER_V, uid:a.uid, dk:dk, ds:ds, tok:t.tok, exp:t.exp, acct:{id:a.id, n:a.n, t:a.t, rid:a.rid, pk:a.pk, tag:a.tag || "", f:a.f}}); }
 function acSync_(r, a){ r[AI.devs] = JSON.stringify(a.devs); r[AI.pend] = JSON.stringify(a.pend); r[AI.fails] = a.fails; r[AI.lock] = a.lock || ""; return r; }
@@ -1322,7 +1323,7 @@ function acct_(d){
   if (d.type === "acctRenew"){ const uid = String(d.uid || ""), dk = acDk_(d.dev);
     const {sh, rows} = acRows_(), i = acFind_(rows, "uid", uid); if (i < 0 || !dk) return json_({ok:false, err:"gone"});
     const a = acObj_(rows[i]); if (a.st === "closed" || !acDevOk_(a, dk, d.ds)) return json_({ok:false, err:"gone"});
-    const t = acTok_(a.uid, dk); if (!t) return json_({ok:false, err:"nosecret"});
+    const t = acTok_(a.uid, dk, a.rid); if (!t) return json_({ok:false, err:"nosecret"});
     /* (v28) v27 때 로그인한 기기 = 처음 새로 받을 때 태그 · (v30 · C15) 출입증을 새로 받은 때 = 이 기기를 쓴 때(u) — 7번째 기기가 들어올 때 「가장 오래 안 쓴 기기」를 빼게 (6일에 한 번쯤이라 시트 쓰기 적음) */
     acLocked_(()=>{ const R = acRows_(), j = acFind_(R.rows, "uid", uid); if (j < 0) return null; const r2 = R.rows[j], a2 = acObj_(r2), x = a2.devs.find(v=>v && v.dk === dk);
       if (x) x.u = Date.now(); if (!a.tag){ a.tag = acTag_(r2, a2, dk); } acPut_(R.sh, j, acSync_(r2, a2)); return null; });
@@ -1438,6 +1439,9 @@ function chatArc_(){ const lk = LockService.getScriptLock(); try { if (lk.tryLoc
         const o = {}; del.forEach(k=>{ o[k] = null; }); acFbPatch_(base + "/" + k1, o); acFbPatch_(rawBase + "/" + k1, o); gone += del.length; });
       gc("/kchat/d", "/kchat/dr", sd.d); gc("/kchat/m", "/kchat/mr", sd.m);
       P.setProperty("CHAT_GC", today); }
+    /* (v754 P7 7-2b) 🟢 /hy/now 6시간 지난 줄 · 💬 /hy/msg 3일 지난 말 지우기 (나가며 못 지운 줄 · 안 켠 아이 말) — 1시간마다 같이 */
+    try { const N = acFbGet_("/hy/now"); if (N.ok){ const o = {}; Object.keys(chObj_(N.v)).forEach(k=>{ if (now - (+(N.v[k] || {}).at || 0) > 6 * 3600e3) o[k] = null; }); if (Object.keys(o).length && acFbPatch_("/hy/now", o)) gone += Object.keys(o).length; } } catch(e){}
+    try { const M = acFbGet_("/hy/msg"); if (M.ok){ const o = {}; Object.keys(chObj_(M.v)).forEach(k=>{ const x = chObj_(M.v[k]); Object.keys(x).forEach(id=>{ if (now - (+(x[id] || {}).at || 0) > 3 * 864e5) o[k + "/" + id] = null; }); }); if (Object.keys(o).length && acFbPatch_("/hy/msg", o)) gone += Object.keys(o).length; } } catch(e){}
     P.setProperty("CHAT_ARC", JSON.stringify(st)); P.setProperty("CHAT_ARC_DM", JSON.stringify(sd)); P.setProperty("CHAT_ARC_AT", String(now)); return {ok:true, added, gone}; }
   finally { try { lk.releaseLock(); } catch(e){} } }
 function chatArcRun(){ chatArc_(); }   // ⏰ 1시간마다 (chatSetup 이 만든 트리거)
@@ -1486,6 +1490,18 @@ function chatPub_(d){
       if (x.off) return json_({ok:false, err:"off"});
       const r = chTchTok_(t, x); if (!r) return json_({ok:false, err:"fb", why:"nosec"}); chTchSave_(o); return json_(Object.assign({ok:true, v:SERVER_V, chatOnly:1}, r)); }); }
   return json_({ok:false, err:"type"}); }
+/* (v754 P7 · 점검 F7) 💬 선생님 정해진 말 + 💎+5 — 예전엔 관리 기기가 /hy/msg 에 바로 쓰고 「한 아이 하루 3번」을 그 기기에서만 셈(기기가 둘이면 넘음)
+   → 💎+5 는 여기서 한 곳에서 셈(스크립트 속성 NOW_GEM = {d:오늘, c:{아이:n}} · 잠금 안) · 같은 아이 60초에 1번 · /hy/msg/<k>/<id> = {e, g, at}
+   k = /hy/now 칸 이름(아이 id) · e = clap|tip|come|bye(now.js E) · g = 0|5 · 하루 3번을 넘으면 g:0 으로 보내고 cap:1 */
+function nowMsg_(d){ const k = String(d.k || ""), e = String(d.e || ""), g0 = Number(d.g) === 5 ? 5 : 0;
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(k) || ["clap","tip","come","bye"].indexOf(e) < 0) return json_({ok:false, err:"bad"});
+  const c = CacheService.getScriptCache(); if (c.get("nm_" + k)) return json_({ok:false, err:"wait"});
+  let g = g0, left = 3; const day = chToday_(0);
+  if (g0){ const r = acLocked_(()=>{ const P = PropertiesService.getScriptProperties(), o = acJ_(P.getProperty("NOW_GEM"), {}); const S = o.d === day ? o : {d:day, c:{}};
+      const n = +S.c[k] || 0; if (n >= 3){ g = 0; left = 0; return null; } S.c[k] = n + 1; left = 3 - S.c[k]; P.setProperty("NOW_GEM", JSON.stringify(S)); return null; }); if (r) return r; }
+  const id = "t" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  if (!acFb_("/hy/msg/" + k + "/" + id, {e, g, at:Date.now()})) return json_({ok:false, err:"fb", why:String(AC_FBC)});
+  c.put("nm_" + k, "1", 60); return json_({ok:true, v:SERVER_V, g, left, cap:g0 && !g ? 1 : 0}); }
 function chatT_(d){
   if (d.type === "chatGet"){ const day = chDay_(d.day) || chToday_(0), kind = d.kind === "d" || d.kind === "m" ? d.kind : "a", U = chUsers_(), now = Date.now();
     const Pr = acFbGet_("/kchat/rep/" + day), PP = Pr.ok ? chObj_(Pr.v) : {}, rn = k=>Object.keys(chObj_(PP[k])).length;

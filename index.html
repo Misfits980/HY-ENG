@@ -11423,7 +11423,7 @@ const FB = (function(){
   const MAXES=4, nES=()=>L.filter(x=>x.es && x.es.readyState!==2).length;
   function pollStart(h){ if(h.pt) return; h.poll=true; const go=()=>{ if(L.indexOf(h)<0){ clearInterval(h.pt); h.pt=null; return; } if(h.pb) return; h.pb=1;
       get(h.path).then(v=>{ h.pb=0; if(L.indexOf(h)<0) return; h.at=Date.now(); h.ev=Date.now(); h.up=true; const js=JSON.stringify(v===undefined?null:v); if(js!==h.js){ h.js=js; h.tree=cp(v); h.dirty=1; emit(); } }, ()=>{ h.pb=0; h.up=false; }); };
-    h.pt=setInterval(go, (h.lo || h.pr) ? 6000 : 2500); go(); }
+    h.pt=setInterval(go, h.pr ? 6000 : h.lo ? 30000 : 2500); go(); }   /* (v754 P7 · 점검 F4) 밀린 hy/… 듣기(주간 데미지 · 보스 등)는 30초 읽기(전 6초 — 통째 GET 이 잦았음) · 🟢 prio 는 6초 그대로 */
   function pollStop(h){ if(h.pt){ clearInterval(h.pt); h.pt=null; } h.poll=false; h.js=null; }
   function promote(){ if(mode!=="fb") return; const w=L.filter(x=>x.poll).sort((a,b)=>(a.lo?1:0)-(b.lo?1:0)); for(const h of w){ if(nES()>=MAXES) break; pollStop(h); open1(h); } }
   function open1(h){ const path=h.path; h.at=Date.now();
