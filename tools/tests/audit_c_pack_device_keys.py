@@ -49,7 +49,7 @@ DEV = """()=>{ const S=JSON.parse(localStorage.getItem('hyeng_acct_sync')||'{}')
   return {rev:S.rev, on:Acct.on(), qa:localStorage.getItem('hyeng_qual_auto_v1'), q:localStorage.getItem('hyeng_qual_v1'), perf:localStorage.getItem('hyeng_perf_lv'),
     res:Quality.resolved(), gd:(window.GUARD?GUARD.lv:null), sfx:Math.round(SoundPref.sfx*100), snd}; }"""
 # 기기 칸 (보고의 고칠 방법 목록과 같은 모양) — 아이 기록이 아니라 그 기기에만 맞는 값
-DEVKEY = re.compile(r"^hyeng_(sound_v1|qual\w*|perf\w*|exp\w*|isle_v5|mic_off|runvoice|fb_auth|alive_\w+|me|rkc_\w+|board\w*|cup_\w+|notice\w*|news_seen|pp_\w+|bt_last|tv_room|cls_log|use_v1)$")
+DEVKEY = re.compile(r"^hyeng_(proto_\S*twghost|sound_v1|qual\w*|perf\w*|exp\w*|isle_v5|mic_off|runvoice|fb_auth|alive_\w+|me|rkc_\w+|board\w*|cup_\w+|notice\w*|news_seen|pp_\w+|bt_last|tv_room|cls_log|use_v1)$")
 
 async def boot_dev(br, errs, tag, vp, seed=None, state=None):
     """기기 하나 켜기 — state 가 있으면 그 저장 그대로 다시 켬(꺼 뒀던 기기)"""

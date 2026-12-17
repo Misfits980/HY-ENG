@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
 from playwright.async_api import async_playwright
 BOT = r"""(opt)=>{ const H=HOUSE, T=H.TW, X=H.THX; T.bot=true; T.seed=opt.seed; T.clk=0; H.twBuild(opt.mode); T.on=true; T.fin=false; T.cp=0; T.dead=0; T.t0=performance.now(); H.twRespawn(true); T.yaw=0;
-  const walk=s=>(s.on || s.kind==="fade") && ["solid","cp","top","bounce","conv","fade","glass","ice","wall"].includes(s.kind) && !s.noWalk && !(s.kind==="glass" && !s.ok);
+  const walk=s=>(s.on || s.kind==="fade" || s.beat) && ["solid","cp","top","bounce","conv","fade","glass","ice","wall"].includes(s.kind) && !s.noWalk && !(s.kind==="glass" && !s.ok);
   const wps=i=>T.S.slice(T.secR[i][0], T.secR[i][1]).filter(walk).concat([T.cps[i+1]]);
   const gap=(s,p)=>{ const dx=Math.max(s.min.x-(p.x+X), (p.x-X)-s.max.x, 0), dz=Math.max(s.min.z-(p.z+X), (p.z-X)-s.max.z, 0); return Math.hypot(dx,dz); };
   const inXZ=(s,x,z)=>x>s.min.x && x<s.max.x && z>s.min.z && z<s.max.z;
@@ -27,17 +27,19 @@ BOT = r"""(opt)=>{ const H=HOUSE, T=H.TW, X=H.THX; T.bot=true; T.seed=opt.seed; 
     const W=wps(fl), p=T.p; for(let j=W.length-1;j>=0;j--){ if(T.onG && T.gnd===W[j]){ k=Math.max(k,j+1); break; } }
     if(T.onG && T.gnd===T.cps[fl] && k>1) k=0; if(T.onG){ const j=W.indexOf(T.gnd); if(j>=0 && k>j+2) k=j+1; }   // (v472) 한 바퀴 층: 떨어져서 앞쪽 발판에 내려앉으면 거기서부터
     if(W[k] && W[k].kind==="bounce" && T.v.y>8 && inXZ(W[k],p.x,p.z)) k++;
-    if(k>=W.length) k=W.length-1; let tg=W[k]; while(!tg.on && k<W.length-1){ k++; tg=W[k]; }
+    if(k>=W.length) k=W.length-1; let tg=W[k]; while(!tg.on && !tg.beat && k<W.length-1){ k++; tg=W[k]; }
+    T.botCut=!!(T.gnd && T.gnd.seg && T.gnd.seg.lowJ);   // (v754) ⛔ 낮은 천장 = 짧게
     const m=Math.min(0.45,(tg.max.x-tg.min.x)/2-0.02), n=Math.min(0.45,(tg.max.z-tg.min.z)/2-0.02);
     const cx=Math.max(tg.min.x+m,Math.min(tg.max.x-m,p.x)), cz=Math.max(tg.min.z+n,Math.min(tg.max.z-n,p.z));
     let dx=cx-p.x, dz=cz-p.z; const L=Math.hypot(dx,dz); if(L>0.05){ dx/=L; dz/=L; } else { dx=dz=0; } if(L<=0.05 && T.onG && k<W.length-1) k++;   // (v467) 겹친 발판 위 = 이미 도착
     if(T.onG && T.gnd && T.gnd.push && (dx||dz)){ dx=dx*4.4-T.gnd.push[0]; dz=dz*4.4-T.gnd.push[1]; const q=Math.hypot(dx,dz); dx/=q; dz/=q; }
+    if(T.gnd && T.gnd.wind && (T.gnd.gust || T.gnd.windM.opacity>0) && (dx||dz)){ const Wd=T.gnd.wind; dx=dx*4.4-Wd.n[0]*Wd.pw*1.05; dz=dz*4.4-Wd.n[1]*Wd.pw*1.05; const q=Math.hypot(dx,dz)||1; dx/=q; dz/=q; }   // (v754) 🌬 바람 반대로 버팀
     const g=T.gnd, gp=gap(tg,p), rise=tg.max.y-(g?g.max.y:p.y);
     if(T.onG && g && g!==tg){
       const nx=p.x+dx*0.35, nz=p.z+dz*0.35, leaving=!inXZ(g,nx,nz);
-      const R=tg.move?1.1:2.6; if(tg.climb){ if(leaving && gp>0.12) T.buf=0.16; } else if(leaving && (gp>R || rise>1.45) && !g.crumble){ dx=dz=0; }   // (v463) 🍂 무너지는 발판 위에서는 기다리지 않음   // 기다림 (움직이는 발판)
+      const R=tg.move?1.1:(tg.seg && tg.seg.kind==="edge")?3.4:2.6; if(tg.climb){ if(leaving && gp>0.12) T.buf=0.16; } else if(leaving && tg.beat && !tg.on){ dx=dz=0; T.buf=0; } else if(leaving && (gp>R || rise>1.55) && !g.crumble){ dx=dz=0; }   // (v754) 🦘 끝 점프 3.4 · ⬆️ 단차 1.5 · 🥁 꺼진 발판은 기다림   // (v463) 🍂 무너지는 발판 위에서는 기다리지 않음   // 기다림 (움직이는 발판)
       else if(leaving && gp<0.12 && Math.abs(rise)<0.12){ }   // (v466) 바로 붙은 발판은 걸어서
-      else if(!tg.climb && (leaving || rise>(tg.crumble?0.25:0.06)) && gp<R && rise<1.5 && (leaving || gp<1.1)) T.buf=0.16;
+      else if(!tg.climb && (leaving || rise>(tg.crumble?0.25:0.06)) && gp<R && rise<1.6 && (leaving || gp<1.1) && !(tg.beat && !tg.on)) T.buf=0.16;
     }
     for(const s of T.S){ if(s.kind==="spin" && T.onG && Math.abs(p.y-s.y0)<1.2){ const qx=p.x-s.c[0], qz=p.z-s.c[1], rr=Math.hypot(qx,qz); if(rr<s.len+0.5){   // (v454) 막대가 올 때를 계산해서 점프 (빨라진 막대)
     for(const s of T.S){ if(s.kind==="sweep" && T.onG && Math.abs(p.y-s.y0)<1.0){ const qx=p.x-s.c[0], qz=p.z-s.c[1], rr=Math.hypot(qx,qz); if(rr<s.len+0.6){   // (v464) 🕐 바늘이 올 때 점프
@@ -51,7 +53,7 @@ BOT = r"""(opt)=>{ const H=HOUSE, T=H.TW, X=H.THX; T.bot=true; T.seed=opt.seed; 
       const run=q=>[dist(q,16),0], jmp=q=>[dist(q,10), Math.max(0,9.3*q-13*q*q)], wait=q=>[vf*(1-Math.exp(-16*q))/16,0];
       const back=q=>[vf*(1-Math.exp(-16*q))/16-4.4*(q-(1-Math.exp(-16*q))/16),0];
       if(!hit(run,0.3)){ } else if(!hit(jmp,0.95)) T.buf=0.16; else if(!hit(wait,0.8)){ dx=dz=0; T.buf=0; } else if(!hit(back,0.4)){ dx=-dx; dz=-dz; T.buf=0; } else if(!hit(wait,0.3)){ dx=dz=0; T.buf=0; } else T.buf=0.16; } }   // (v454) 🔴 레이저 = 점프로 넘기
-    if(T.secs[fl]==="wall"){ const B=T.S.slice(T.secR[fl][0],T.secR[fl][1]).find(s=>s.wallTop);   // (v454) 🧗 벽 점프: B 쪽으로 → 벽에 닿으면 반대쪽으로 JUMP
+    if(T.secs[fl]==="wall" || T.secs[fl]==="wall2"){ const B=T.S.slice(T.secR[fl][0],T.secR[fl][1]).find(s=>s.wallTop);   // (v454) 🧗 벽 점프: B 쪽으로 → 벽에 닿으면 반대쪽으로 JUMP
       if(T.onG && T.gnd && T.gnd.kind==="cp" && T.gnd.i===sec) T.buf=0;
       if(T.onG && T.gnd && T.gnd.wallTop) T.buf=0;   // (v466) 벽 위에 올라서면 멈춰서 다음 발판으로 걸어감   // 처음 발판 → 길은 이어져 있으니 걸어감 (점프하면 A 벽에 부딪힘)
       if(B && !(T.onG && (T.gnd===B || T.gnd.kind==="cp" || T.gnd.kind==="top"))){
@@ -112,7 +114,7 @@ async def main():
         # ①
         await E("()=>HOUSE.towerAsk()"); await until("()=>!!document.getElementById('twS')")
         r = await E("()=>[!!document.getElementById('twS'), !!document.getElementById('twE'), !!document.getElementById('twH'), document.getElementById('infoT').innerText]")
-        ok(r[0] and not r[1] and not r[2] and "40층" in r[3] and "넓은 땅" in r[3], f"고르기 창 = 🗼 40층 하나 {r[:3]} {r[3][:90]!r}")
+        ok(r[0] and not r[1] and not r[2] and "40층" in r[3] and "땅" in r[3], f"고르기 창 = 🗼 40층 하나 {r[:3]} {r[3][:90]!r}")
         await pg.screenshot(path=OUT + "tower459_ask.png")
         await E("()=>{ HOUSE.TW.seed='2026-10-30'; document.getElementById('twS').click(); }")
         ok(await until("()=>HOUSE.place()==='tower' && HOUSE.TW.on"), "🗼 → 타워 안")
@@ -120,23 +122,23 @@ async def main():
         r = await E("()=>[HOUSE.TW.mode, HOUSE.TW.cps.length-1, document.getElementById('twFloor').textContent, HOUSE.twNetPath().slice(-1)]")
         ok(r[0] == "sky" and r[1] == 40 and r[2].startswith("1 / 40") and r[3] == "s", f"40층 · 1 / 40층 · 친구 보기 경로 따로(s) {r}")
         # ②
-        r = await E("""()=>{ const T=HOUSE.TW, E0=["steps","gaps","lava","mover","fade","bounce","beam","ice","laser","turn","crumble","brick","door","tiptoe","pend","sweep","sweep3"], out=[];
+        r = await E("""()=>{ const T=HOUSE.TW, E0=["steps","gaps","lava","mover","fade","bounce","beam","ice","laser","turn","crumble","brick","door","tiptoe","pend","sweep","sweep3","edge","beat"], out=[];
             for(let d=1; d<=6; d++){ T.seed='2026-11-'+d; HOUSE.twBuild('sky'); const s=T.secs; out.push([s.length, s[19], s.slice(0,9).every(k=>E0.includes(k)), s.filter(k=>k==='ground').length, T.ys.every((y,i)=>!i || y>T.ys[i-1]), T.secsB.slice(10).filter((b,j)=>b && s[10+j]!=='ground' && s[10+j]!=='wall').length]); }
             T.seed='2026-11-01'; HOUSE.twBuild('sky'); const a=T.secs.join()+T.hy.toFixed(2); HOUSE.twBuild('sky'); return [out, a===T.secs.join()+T.hy.toFixed(2), +T.hy.toFixed(1)]; }""")
-        ok(all(x[0] == 40 and x[1] == "ground" and x[2] and x[3] == 1 and x[4] and x[5] == 28 for x in r[0]) and r[1], f"(v471) 1~9 쉬움 · 🏝 땅은 20층 하나 · 11층부터 한 층 = 장애물 2개(28층) · 높이 계속 올라감 · 같은 날 같음 (6일) 높이 {r[2]} {r[0][:2]}")
+        ok(all(x[0] == 40 and x[1] == "ground" and x[2] and x[3] == 3 and x[4] and x[5] == 27 for x in r[0]) and r[1], f"(v754) 1~9 보통(쉬움 + 🦘·🥁) · 🏝 땅 10·20·30층 · 11층부터 한 층 = 장애물 2개(27층) · 높이 계속 올라감 · 같은 날 같음 (6일) 높이 {r[2]} {r[0][:2]}")
         # ③ 땅
         r = await E("""()=>{ const T=HOUSE.TW; T.seed='2026-10-30'; HOUSE.twBuild('sky'); const G=T.grounds, sz=G.map(g=>{ const L=T.S.filter(s=>s.ground===g.gi); return +(Math.max(...L.map(s=>s.max.x))-Math.min(...L.map(s=>s.min.x))).toFixed(1); });
             return [G.map(g=>g.gi), sz, G.map(g=>+(g.y-T.cps[g.gi].max.y).toFixed(2))]; }""")
-        ok(r[0] == [19] and 16.5 < r[1][0] < 17.5 and r[2] == [0], f"(v471) 🏝 땅 = 20층 하나 · 작게(17 · v479 큰 타워) · 땅 높이 = 그 층 발판 {r}")
+        ok(r[0] == [9, 19, 29] and all(16.5 < x < 17.5 for x in r[1]) and r[2] == [0, 0, 0], f"(v754) 🏝 땅 = 10·20·30층 · 작게(17) · 땅 높이 = 그 층 발판 {r}")
         # 위층(15층쯤) 바깥에서 떨어짐 → 🏝 10층 땅
-        r = await E("""()=>{ const T=HOUSE.TW; T.bot=false; T.on=true; T.fin=false; T.gSeen={}; T.cp=24; HOUSE.setGems(0); const G=T.grounds[0], C=6; let res=[];
+        r = await E("""()=>{ const T=HOUSE.TW; T.bot=false; T.on=true; T.fin=false; T.gSeen={}; T.cp=24; HOUSE.setGems(0); const G=T.grounds.find(g=>g.gi===19), C=6; let res=[];
             const y0=T.ys[24]+0.5, free=[]; for(let a=0;a<64 && free.length<4;a++){ const ang=a/64*Math.PI*2+0.05, dx=Math.cos(ang)*8.1, dz=Math.sin(ang)*8.1, x=C+dx, z=C+dz; if(!T.S.some(s=>s.min && s.ground==null && s.kind!=='floor' && x+0.3>s.min.x && x-0.3<s.max.x && z+0.3>s.min.z && z-0.3<s.max.z && s.max.y>G.y+0.01 && s.min.y<y0+2)) free.push([dx,dz]); }
             for(const [dx,dz] of free){ T.p.set(C+dx, T.ys[24]+0.5, C+dz); T.v.set(0,0,0); T.lastGY=null; T.onG=false; T.gnd=null; let n=0; HOUSE.twStep(1/90); while(!(T.onG) && n<900){ HOUSE.twStep(1/90); n++; }
               res.push([T.gnd && T.gnd.ground, +(T.p.y-G.y).toFixed(2)]); } return [res, HOUSE.gems(), document.getElementById('toast').innerText]; }""")
         ok(len(r[0]) >= 3 and all(x[0] == 19 and abs(x[1]) < 0.03 for x in r[0]) and r[1] == 0 and "20층 넓은 땅" in r[2] and "🪙 +10" in r[2], f"25층 바깥에서 뚝 → 🏝 20층 땅에 내려앉음 · 🪙 +10 처음만 (보상 💎 → 🪙) {r}")
         await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + "tower459_ground.png")
         # 밑에서는 투명
-        r = await E("""()=>{ const T=HOUSE.TW, G=T.grounds[0], c=T.cps[15]; T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); T.v.set(0,0,0); HOUSE.twStep(1/90); const lo=G.mat.opacity;
+        r = await E("""()=>{ const T=HOUSE.TW, G=T.grounds.find(g=>g.gi===19), c=T.cps[15]; T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); T.v.set(0,0,0); HOUSE.twStep(1/90); const lo=G.mat.opacity;
             const g=T.cps[19]; T.p.set((g.min.x+g.max.x)/2, g.max.y+0.01, (g.min.z+g.max.z)/2); HOUSE.twStep(1/90); return [lo, G.mat.opacity, G.D.visible]; }""")
         ok(r[0] < 0.3 and r[1] == 1 and r[2], f"16층에서 = 땅이 비침 · 땅 위 = 보임 {r}")
         await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + "tower459_onground.png")
@@ -146,7 +148,7 @@ async def main():
             const g=T.cps[19], a=[+(T.p.y-g.max.y).toFixed(2), document.getElementById('toast').innerText, T.cp];
             const c2=T.cps[27]; T.p.set((c2.min.x+c2.max.x)/2, c2.max.y+0.01, (c2.min.z+c2.max.z)/2); HOUSE.twStep(1/90); document.getElementById('twRe').click(); const b=+(T.p.y-g.max.y).toFixed(2);
             const c3=T.cps[4]; T.p.set((c3.min.x+c3.max.x)/2, c3.max.y+0.01, (c3.min.z+c3.max.z)/2); HOUSE.twStep(1/90); document.getElementById('twRe').click(); return [a, b, +(T.p.y-T.cps[0].max.y).toFixed(2)]; }""")
-        ok(abs(r[0][0]) < 0.05 and "20층 땅" in r[0][1] and r[0][2] == 24 and abs(r[1]) < 0.05 and abs(r[2]) < 0.05, f"25층 용암 → 🏝 20층 땅부터 · 🚩(28층) = 20층 땅 · 🚩(5층) = 맨 아래 {r}")
+        ok("25층 처음" in r[0][1] and r[0][2] == 24 and abs(r[1]) < 0.05 and abs(r[2]) < 0.05, f"(v754) 25층 용암 → 그 층(25층) 처음부터 · 🚩(28층) 다시 = 20층 땅 · 🚩(5층 · 깃발 안 닿음) = 맨 아래 {r}")
         # ⑤ 🤖
         res = []
         for seed in ["2026-11-%02d" % d for d in range(1, 6)]:

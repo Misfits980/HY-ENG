@@ -33,7 +33,7 @@ async def main():
             for(let i=0;i<T.cps.length-1;i++){ const P=T.cps[i+1]; if(!P.climb) continue; const Fp=H.twFrame(T.frEnd[i]), a=Fp.P(7.45,-1.0), b=Fp.P(8.0,1.0), x0=Math.min(a[0],b[0]), x1=Math.max(a[0],b[0]), z0=Math.min(a[1],b[1]), z1=Math.max(a[1],b[1]);
               for(const s of B){ if(s===P || (s.noWalk && s.net==null)) continue; if(s.max.x<=x0+0.01||s.min.x>=x1-0.01||s.max.z<=z0+0.01||s.min.z>=z1-0.01) continue; if(s.max.y<=P.min.y+0.75 || s.min.y>=P.max.y+1.15 || Math.abs(s.max.y-P.max.y)<0.06 && s.min.y>=P.max.y-0.5) continue; hit.push([d,i,s.kind]); } } }
           const conn=T.S.filter(s=>s.conn), cp=T.cps.filter(c=>c.conn); return [new Set(laps).size, laps[0], Math.min(...gap), hit.length, hit.slice(0,3), conn.length, cp.length]; }""")
-        ok(r[0] == 1 and r[1] == 4 and r[5] == 84 and r[6] == 0, f"① 11~40층(땅·벽 빼고) 한 층 = 4면 · 모서리 흰 발판 84개(체크포인트 아님) {r}")
+        ok(r[0] == 1 and r[1] == 4 and r[5] == 81 and r[6] == 0, f"① 11~40층(땅·벽 빼고) 한 층 = 4면 · 모서리 흰 발판 81개(체크포인트 아님 · v754 🏝 30층 땅 더함) {r}")
         ok(r[2] >= 2.94 and r[3] == 0, f"② 사다리 기둥 밑 ≥ 시작 발판 +2.95 ({r[2]}) · 오르는 길에 걸리는 것 {r[3]} {r[4]}")
         # ③ 진짜 발판 — 점프 시험 (공중에서 목표로 조종 · 코요테 점프 포함)
         r = await E("""()=>{ const H=HOUSE, T=H.TW; T.bot=true; for(let d=1; d<300; d++){ T.seed='2027-12-'+d; H.twBuild('sky'); if(T.S.some(s=>s.seg && s.seg.kind==='tiptoe' && s.seg.i>=10 && s.seg.part==null)) break; }

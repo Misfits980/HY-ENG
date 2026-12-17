@@ -13,7 +13,7 @@
   /* index.html Move.SKIP 과 똑같아야 함 (시험 sync744 이 같은지 봄) */
   const SKIP=/^(hyeng_acct\w*|hyeng_acpad\w*|hyeng_dev|hyeng_admin_\w*|hyeng_teacher_dev|hyeng_fb_key|hyeng_unhook|hyeng_rebind|hyeng_nick|hyeng_tag|hyeng_pad_owner|hyeng_fb_url|hyeng_fb_q|hyeng_fb_local|hyeng_sheetq|hyeng_kid|hyeng_acts_v1|hyeng_gift_done|hyeng_move_seen|hyeng_hb2)$/;
   /* 기기 칸 — 이 기기 설정·캐시·사용 시간 (계정을 따라가면 안 됨) */
-  const DEV=/^hyeng_(use_v1|rkc_\w+|alive_\w+|fb_auth|perf\w*|qual\w*|sound_v1|news_seen|notice\w*|mic_off|runvoice|exp|me)$/;
+  const DEV=/^hyeng_(use_v1|rkc_\w+|alive_\w+|fb_auth|perf\w*|qual\w*|sound_v1|news_seen|notice\w*|mic_off|runvoice|exp|me|proto_\S*twghost)$/;   /* (v754) 👻 타워 유령 = 이 기기만 */
   const tabOff=()=>{ try{ return !!(window.HY_TAB && HY_TAB.off()); }catch(e){ return false; } };   /* (v751) 🗂 다른 탭이 쓰는 중 = 이 탭은 저장·받아 오기 안 함 */
   const jget=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); return v==null?d:v; }catch(e){ return d; } };
   const jset=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
