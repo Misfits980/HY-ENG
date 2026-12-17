@@ -31,7 +31,7 @@ async def wire(pg):
             for k in [x for x in path.split("/") if x][2:]: v = (v or {}).get(k)
             return await r.fulfill(status=200, body=json.dumps(v), content_type="application/json")
         if not (p.startswith("/kacct") or p.startswith("/kdev") or p.startswith("/kchat")): return await r.fallback()
-        path, _, q = p.partition("?"); q = "&".join(x for x in q.split("&") if x.startswith("auth="))
+        path, _, q = p.partition("?")   # (v754 P4-B) 쿼리(orderBy · limitToLast · startAt · print=silent …)도 그대로 — 가짜 서버가 판정기로 처리 (예전엔 auth 만 넘겨서 limitToLast 가 안 먹었음)
         st, body = http(r.request.method, "/fb" + path + ("?" + q if q else ""), r.request.post_data)
         await r.fulfill(status=st, body=body, content_type="application/json")
     await pg.route("https://script.google.com/**", gsr)

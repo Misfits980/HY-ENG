@@ -44,6 +44,7 @@ const CORE = [
   "./lib/ShaderPass.js", "./lib/MaskPass.js", "./lib/UnrealBloomPass.js"
 ];
 const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림은 assets/ 아래 갈래별 폴더
+  "./chat-kit.js",                     // (v754 P4) 💬 👫 둘이 방 · 📮 편지 (chat.js 가 쓸 때 받음 · 설치 때 미리)
   "./versus.html", "./icon-maskable-512.png", "./lib/html2canvas.min.js", "./audio/list.json",
   "./assets/boss/hb1.webp", "./assets/boss/hb2.webp", "./assets/boss/hb3.webp", "./assets/boss/hb4.webp", "./assets/boss/hb5.webp",
   "./assets/boss/boss-gate-bars.webp", "./assets/boss/boss-knight-2.webp", "./assets/boss/boss-knight-parts.webp", "./assets/boss/boss-knight.webp",

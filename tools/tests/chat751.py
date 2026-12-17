@@ -61,7 +61,7 @@ async def main():
             ok(st["n"] == 1 and "토토" in st["t"] and "Daily 30" in st["t"] and "1명" in st["t"], "② B 채팅 창 = 「지금 접속한 친구 1명」 토토 · Daily 30 (나는 안 보임) %s" % st["t"].replace("\n", " "))
             await B.screenshot(path=OUTD + "b_on.png")
             # ── ③ 이름 옆 상태 ──
-            await A.evaluate("()=>HYCHAT.send('공부 중이야 📚')"); await B.wait_for_timeout(5000)
+            await A.evaluate("()=>HYCHAT.send('공부 중이야 📚')"); await B.wait_for_timeout(11000)   # (v754 P4-B) 실시간이 안 되면(가짜 서버 = 이벤트 스트림 503) 10초마다 새 글만
             em = await B.evaluate("()=>[...document.querySelectorAll('#hycList .m:not(.me) .n em')].map(e=>e.textContent)")
             ok(any("Daily 30" in e for e in em), "③ A 가 보낸 말 이름 옆 📚 Daily 30 %s" % em)
             await B.evaluate("()=>HYCHAT.close()")
