@@ -340,7 +340,7 @@ const HyNowT = {
   send(id, e){ const B=this.B, M=this.MSG(); if(!id || !M[e]) return; let g=0; if(this.gem && this.cnt("hyeng_admin_nowgem", id)<this.C.GEMS) g=5;
     const tell=gg=>{ try{ return (window.HYNOW && typeof HYNOW.tell==="function") ? HYNOW.tell(id, e, gg) : FB.set("/hy/msg/"+String(id).replace(/[.#$\[\]\/]/g,"")+"/"+FB.id(), {e, g:gg, at:Date.now()}); }catch(x){ return Promise.resolve(false); } };
     /* (v754 P7 · 점검 F7) 💎+5 = 시트 서버 nowMsg 가 한 곳에서 셈(한 아이 하루 3번 · 기기가 여럿이어도) · 옛 서버(v33)면 예전처럼 이 기기에서 */
-    let p; if(g && B && B.tk && B.tk()){ p=Promise.resolve(Online.submit({type:"nowMsg", tk:B.tk(), k:String(id), e, g:5})).then(r=>{ if(r && r.ok){ if(r.cap && B) B.msg("💎 오늘 3번을 다 보내서 말만 갔어요", false); return true; } if(r && r.err==="wait"){ if(B) B.msg("⏳ 같은 아이에게는 1분에 한 번이에요", false); return true; } return tell(5); }, ()=>tell(5)); }   /* 옛 서버(type) · 시트 서버가 안 닿음 = 예전처럼 바로(이 기기 셈) */
+    let p; if(g && B && B.tk && B.tk() && !(B.need && B.need(34))){   /* 서버가 v34 보다 예전인 줄 알면 바로 예전 길 */ p=Promise.resolve(Online.submit({type:"nowMsg", tk:B.tk(), k:String(id), e, g:5})).then(r=>{ if(r && r.ok){ if(r.cap && B) B.msg("💎 오늘 3번을 다 보내서 말만 갔어요", false); return true; } if(r && r.err==="wait"){ if(B) B.msg("⏳ 같은 아이에게는 1분에 한 번이에요", false); return true; } return tell(5); }, ()=>tell(5)); }   /* 옛 서버(type) · 시트 서버가 안 닿음 = 예전처럼 바로(이 기기 셈) */
     else p=tell(g);
     if(g){ this.cnt("hyeng_admin_nowgem", id, 1); this.gem=false; }
     this.sent[id]={e, g, at:Date.now()}; try{ SFX.click(); }catch(x){}
