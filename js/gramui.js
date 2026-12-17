@@ -69,6 +69,9 @@ var GramUI = {
   /* (v627) 사용자: 「듣고 푸는 문법」 — ★3 부터 · 섞어 풀기: ⭕❌ 문제 2개를 글자 없이 듣고 고르기 (읽어 주는 목소리가 없는 기기는 안 함 · 「글자로 볼래요」 있음) */
   listen(n){ let ok=false; try{ ok=Voice.supported() && !Voice.broken && Voice.on!==false; }catch(e){} if(!ok || !n) return;
     this.shuf(this.qs.filter(q=>q.k==="ox" && !q.ls && String(q.s||"").split(" ").length<=9)).slice(0, n).forEach(q=>{ q.ls=1; }); },
+  /* (v754 P2 A9) 순서 조각은 첫 대문자·끝 . ? ! 를 떼고 보여 줌 (Daily 30 odShow 와 같게 — I·이름은 그대로) · 💡 줄은 낱말을 띄어서 */
+  tl(w){ try{ return StudyUI.odShow(w); }catch(e){ return w; } },
+  hw(q){ return Array.isArray(q.w) ? q.w.join(" ") : q.w; },
   prep(q){ if(q.k==="pick") q.opts = q.o.indexOf("-")>=0 ? q.o.slice() : this.shuf(q.o); if(q.k==="order"){ q.tiles=this.shuf(q.w.map((w,i)=>i)); if(q.tiles.every((t,i)=>t===i) && q.w.length>1) q.tiles.reverse(); q.pickd=[]; } if(q.k==="write") q.got=""; q.res=null; q.pk=null; return q; },
   cards(){ if(this.isMix()){ const q=this.qs[this.qi]||{}; if(this.mixBk==="mid") return (GNote.cards(q.gk)||[]).concat(GNote.more(q.gk)||[]).filter(c=>c && c.ex); const g=Gram.get(q.gid); return g ? g.cards.filter(c=>c.k==="rule") : []; }   // (v624) 섞어 풀기 = 지금 문제의 문법
     return this.g.cards.filter(c=>c.k==="rule"); },
@@ -101,11 +104,11 @@ var GramUI = {
       if(!this.ck){ el.innerHTML=this.top(pct, (dc?"찾아보기 ":"설명 ")+(this.ci+1)+" / "+nC)+this.ruleCard(c, true, dc)+'<p class="grTip">예문을 누르면 읽어 줘요'+(dc?' · 찾았으면 💡 규칙 보기':'')+'</p>'
           +'<div class="grFoot">'+(this.ci>0?'<button class="grBack" data-gr="prev">◀</button>':'')+'<button class="stCheck" data-gr="chk">확인 문제 ▶</button></div>'; return; }
       const q=c.q; el.innerHTML=this.top(pct, "설명 "+(this.ci+1)+" 확인 · 틀려도 괜찮아요")
-        +'<div class="grMini"><b>'+this.E(c.h)+'</b></div>'+(q.tried && q.w ? '<div class="grHint">💡 '+this.E(q.w)+'</div>' : '')+this.qHtml(q, true)
+        +'<div class="grMini"><b>'+this.E(c.h)+'</b></div>'+(q.tried && q.w ? '<div class="grHint">💡 '+this.E(this.hw(q))+'</div>' : '')+this.qHtml(q, true)
         +'<div class="grFoot">'+(q.res==="ok" ? '<button class="stCheck" data-gr="cnext">'+(last?'이제 혼자 풀어 봐요 ▶':'다음 설명 ▶')+'</button>' : '<button class="grBack" data-gr="uncheck">◀ 설명 다시 보기</button>')+'</div>'; return; }
     if(this.mode==="quiz"){ const q=this.qs[this.qi], nC=this.full?this.cards().length:0, pct=(nC+this.qi)/(nC+this.qs.length);
       el.innerHTML=this.top(pct, (this.isMix() ? "여러 문법이 섞여 나와요" : "★"+this.tier+" "+this.T().nm)+" · "+Math.min(this.qi+1, this.qs.length)+" / "+this.qs.length+(q.again?" · 다시 한 번":""))
-        +(q.from?'<div class="grFrom">'+(this.isMix()?'📒 ':'🔁 앞에서 배운 ')+'「'+this.E(q.from)+'」</div>':'')+(this.T().hint && !q.res && q.w && !q.ls?'<div class="grHint">💡 '+this.E(q.w)+'</div>':'')+this.qHtml(q, false)+this.fbHtml(q);
+        +(q.from?'<div class="grFrom">'+(this.isMix()?'📒 ':'🔁 앞에서 배운 ')+'「'+this.E(q.from)+'」</div>':'')+(this.T().hint && !q.res && q.w && !q.ls && q.k!=="order"?'<div class="grHint">💡 '+this.E(this.hw(q))+'</div>':'')+this.qHtml(q, false)+this.fbHtml(q);
       if(q.ls && !q.res && !q._sd){ q._sd=1; setTimeout(()=>{ if(this.mode==="quiz" && this.qs[this.qi]===q && !q.res) this.say(q.s); }, 450); }   /* (v627) 듣기 문제는 저절로 한 번 읽어 줌 */
       return; }
     if(this.mode==="end") el.innerHTML=this.endHtml(); },
@@ -119,8 +122,8 @@ var GramUI = {
         : '<div class="grS'+(q.ls?' ls':'')+'" data-say="'+E(q.s)+'">'+E(q.s)+'</div>')+'<div class="grOpts ox">'
         +[["o","⭕ 맞아요",true],["x","❌ 틀려요",false]].map(([v,t,b])=>'<button class="stOpt grO'+(res && b===q.ok?' ok':'')+(q.pk===v && b!==q.ok?' bad':'')+'" data-gox="'+v+'"'+(lock?' disabled':'')+'>'+t+'</button>').join('')+'</div>'; }
     else if(q.k==="order"){ const done=q.pickd.length===q.w.length;
-      h+='<div class="grOrd'+(res==="ok"?' ok':res==="bad"?' bad':'')+'">'+(q.pickd.length ? q.pickd.map((ti,j)=>'<button class="grT on" data-gu="'+j+'"'+(res?' disabled':'')+'>'+E(q.w[ti])+'</button>').join('') : '<span class="grOrdE">여기에 단어가 들어가요</span>')+'</div>'
-        +'<div class="grTiles">'+q.tiles.map(ti=>'<button class="grT" data-gt="'+ti+'"'+(q.pickd.indexOf(ti)>=0||res?' disabled':'')+'>'+E(q.w[ti])+'</button>').join('')+'</div>'
+      h+='<div class="grOrd'+(res==="ok"?' ok':res==="bad"?' bad':'')+'">'+(q.pickd.length ? q.pickd.map((ti,j)=>'<button class="grT on" data-gu="'+j+'"'+(res?' disabled':'')+'>'+E(res ? q.w[ti] : this.tl(q.w[ti]))+'</button>').join('') : '<span class="grOrdE">여기에 단어가 들어가요</span>')+'</div>'
+        +'<div class="grTiles">'+q.tiles.map(ti=>'<button class="grT" data-gt="'+ti+'"'+(q.pickd.indexOf(ti)>=0||res?' disabled':'')+'>'+E(this.tl(q.w[ti]))+'</button>').join('')+'</div>'
         +(res ? '' : '<button class="stCheck grChk" data-gr="ochk"'+(done?'':' disabled')+'>확인</button>'); }
     else if(q.k==="fix"){ const toks=q.s.split(" "), st=t=>t.replace(/[.,!?]/g,"");
       h+='<div class="grFix">'+toks.map((t,k)=>'<button class="grFT'+(res && st(t)===q.bad?' ok':'')+(q.pk===k && st(t)!==q.bad?' bad':'')+'" data-gf="'+k+'"'+(lock?' disabled':'')+'>'+E(t)+'</button>').join('')+'</div>'; }
@@ -146,7 +149,7 @@ var GramUI = {
     return '<div class="grFb '+(ok?'ok':'bad')+'"><div class="grFbH">'+(ok ? (q.again ? '👍 이번엔 맞았어요!' : ['🎉 정답!','👏 잘했어요!','✨ 맞아요!'][this.qi%3]) : '🤔 아쉬워요')+'</div>'+fx
       +'<button class="grFbS" data-say="'+E(this.right(q))+'">🔊 '+E(this.right(q))+'</button><small>'+E(q.ko)+'</small>'
       +(!ok && q.wr && typeof q.pk==="string" && q.wr[q.pk] ? '<p class="grFbW no">✗ <b>'+E(q.pk)+'</b> — '+E(q.wr[q.pk])+'</p>' : '')   /* (v652) 내가 고른 보기가 왜 틀렸는지 (이미 만들어 둔 오답 이유) */
-      +(q.w && (!ok || q.hd) ? '<p class="grFbW">💡 '+E(q.w)+'</p>' : '')+(!ok ? '<button class="grRuleB in" data-gr="peek">📒 규칙 다시 보기</button>' : '')
+      +(q.w && (!ok || q.hd) ? '<p class="grFbW">💡 '+E(this.hw(q))+'</p>' : '')+(!ok ? '<button class="grRuleB in" data-gr="peek">📒 규칙 다시 보기</button>' : '')
       +'</div><div class="grFoot"><button class="stCheck" data-gr="qnext">'+(this.qi+1<this.qs.length?'다음 ▶':'끝 ▶')+'</button></div>'; },
   /* ── 답하기 ── */
   judge(q, ok, pk){ const tr=this.mode==="cards"; q.pk=pk;

@@ -1481,6 +1481,12 @@ const PROPER={}; ("monday,tuesday,wednesday,thursday,friday,saturday,sunday,janu
   +"china,india,rome,pacific,easter,saturn,eiffel tower,roman,celsius,hollywood,european,vietnam,canadian,"
   +"dutch,american,british,russian,mexican,african,asian,indian,brazilian,swiss,irish,thai,turkish,egyptian,portuguese,arabic,vietnamese,netherlands,olympics").split(",")   /* (v705) 중등 시험 보기 「dutch」 → Dutch */.forEach(x=>PROPER[x]=1);
 const isProper = en => !!PROPER[String(en==null?"":en).toLowerCase()];
+/* (v754 P2 A8) 고유명사 무리 — 빈칸·뜻 보기에 대문자가 정답 하나뿐이면 글자만 보고 맞힘 → 다른 무리의 고유명사를 보기로 섞음 (learning ___ : Chinese 에 June · Monday) */
+const PROP_KIND=(()=>{ const K={}, g=(k,s)=>s.split(",").forEach(x=>K[x]=k);
+  g("d","monday,tuesday,wednesday,thursday,friday,saturday,sunday"); g("m","january,february,march,april,may,june,july,august,september,october,november,december");
+  g("l","english,korean,spanish,italian,chinese,japanese,french,german,greek,roman,european,canadian,dutch,american,british,russian,mexican,african,asian,indian,brazilian,swiss,irish,thai,turkish,egyptian,portuguese,arabic,vietnamese");
+  g("h","christmas,halloween,thanksgiving,easter,olympics"); g("s","jupiter,venus,saturn"); return K; })();
+const propKind = en => PROP_KIND[String(en||"").toLowerCase()] || (isProper(en) ? "p" : "");
 /* (v705) 같은 남자아이 얼굴 그림에 빛만 다른 곳(머리·얼굴·목·턱) — 그림 보기에 같이 나오면 neck 그림이 face·head 로도 보여 애매했음 → 서로의 보기로 안 냄 */
 const PIC_LOOK = new Set(["head","face","neck","chin"]), picLook = (a, b) => PIC_LOOK.has(String(a)) && PIC_LOOK.has(String(b));
 function dispLead(t){ const T=String(t==null?"":t); if(/^china\s*\((도)?자기/.test(T)) return T; return T.replace(/^([A-Za-z' -]+?)(\s*\(|$)/, (m,a,c)=>dispEn(a)+c); }   // (v381) 'china (중국)' → 'China (중국)'
@@ -6890,7 +6896,7 @@ function refreshResume(){
   if(lk==="study" || !st){ try{ const c=StudyUI.getCur(); let sub="";
       if(c) sub = (c.rv ? "🔁 복습" : Study.label(c.set)+" Stage "+Study.stageNo(c.set,c.n))+" · "+c.done+" / "+c.total+" 푸는 중";
       else if(lk==="study"){ const sl=Study.load(), set=Study.SETS.indexOf(sl.set)>=0 ? sl.set : null, i=set ? Study.cur(set) : -1;
-        if(i>=0) sub = "📌 "+Study.label(set)+" Stage "+(i+1); }
+        if(i>=0){ let no=i+1; try{ const L=Study.lessons(set); if(L[i]) no=Study.stageNo(set, L[i].n); }catch(e){} sub = "📌 "+Study.label(set)+" Stage "+no; } }   /* (v754 P2 A21) 길 화면과 같은 Stage 번호 */
       if(sub){ el.dataset.kind="study"; el.style.display="block";
         el.innerHTML='<span class="mico i1"></span>이어서 하기 <small style="display:block;font-size:11px;color:#a99ed0;font-weight:700">📚 '+sub+'</small>'; return; }
     }catch(e){} }
@@ -7073,9 +7079,13 @@ const Study = (function(){
   const emoSim=(a,b)=>{ if(!a || !b || a.indexOf("<")>=0 || b.indexOf("<")>=0) return false; if(a===b) return true; const A=a.replace(/\uFE0F/g,""), B=b.replace(/\uFE0F/g,""); return EMO_SIM.some(g=>g.indexOf(A)>=0 && g.indexOf(B)>=0); };
   function decoys(w, pool, n, field, avoid, ordered){
     const used={}; used[w.en]=1; const kos={}, k1=koKey, kp=koParts(w.ko).slice(), ue=[w.en]; kos[w.ko]=1; kos[k1(w.ko)]=1; koParts(w.ko).forEach(p=>kos[p]=1); const out=[]; let relax=false;   // (v289) 뜻 조각이 하나라도 겹치면 보기에서 뺀다
-    const add=x=>{ if(!x || used[x.en] || kos[x.ko] || kos[k1(x.ko)] || koParts(x.ko).some(p=>kos[p] || kp.some(q=>koOv(p,q))) || ue.some(e=>enIn(e, x.en)) || (x.sw && !w.sw) || homo(w.en, x.en) || near(w.en, x.en) || emoSim(w.emoji, x.emoji) || (avoid && avoid(x))) return;   // (v248) 소리가 같은 단어(see·sea)는 보기에 같이 안 나옴 · (v322) 뜻 조각 포함·영어 포함도
+    const wk0=koParts(w.ko).slice();   /* (v754 P2 2-1-B) 영어 보기(k2e)는 사전 뜻도 봄 — 「떨어지다, 넘어지다」(fall) 에 fail(사전: 실패하다, (시험에) 떨어지다)이 보기면 둘 다 정답 */
+    const dictHit=x=>{ if(field!=="en") return false; let P=null; try{ P=BEX[x.en] && BEX[x.en].P; }catch(e){} if(!P || !P.length) return false;
+      return P.some(r=>koParts(r[1]).some(p=>wk0.some(q=>koOv(p,q)))); };
+    const add=x=>{ if(!x || used[x.en] || kos[x.ko] || kos[k1(x.ko)] || koParts(x.ko).some(p=>kos[p] || kp.some(q=>koOv(p,q))) || ue.some(e=>enIn(e, x.en)) || (x.sw && !w.sw) || homo(w.en, x.en) || near(w.en, x.en) || emoSim(w.emoji, x.emoji) || (!relax && dictHit(x)) || (avoid && avoid(x))) return;   // (v248) 소리가 같은 단어(see·sea)는 보기에 같이 안 나옴 · (v322) 뜻 조각 포함·영어 포함도
       if(!relax && field==="en" && (x.en.indexOf(" ")>=0) !== (w.en.indexOf(" ")>=0) && pool.length>8) return;   // (v289) QA: 주석 안에 있어 안 돌던 줄 — 'post office' 처럼 여러 낱말 보기가 정답 힌트가 됐다
       used[x.en]=1; kos[x.ko]=1; kos[k1(x.ko)]=1; koParts(x.ko).forEach(p=>{ kos[p]=1; kp.push(p); }); ue.push(x.en); out.push(x); };
+    if(field==="en" && isProper(w.en)){ const kd=propKind(w.en); let k=0; relax=true; shuffle(WORD_BANK.filter(x=>isProper(x.en) && propKind(x.en)!==kd)).some(x=>{ const b=out.length; add(x); if(out.length>b) k++; return k>=2 || out.length>=n; }); relax=false; }   /* 여러 낱말(Eiffel Tower)도 — 낱말 수 맞추기 규칙은 여기서만 풂 */   /* (v754 P2 A8) 대문자 보기가 정답 하나뿐이 아니게 */
     (ordered ? pool : shuffle(pool)).forEach(x=>{ if(out.length<n) add(x); });   // (v301) ordered = 엄격한 보기 (앞에 둔 것부터)
     if(out.length<n) shuffle(WORD_BANK.filter(x=>x.level===w.level)).slice(0,60).forEach(x=>{ if(out.length<n) add(x); });
     if(out.length<n && field==="en" && w.en.indexOf(" ")>=0) shuffle(WORD_BANK.filter(x=>x.en.indexOf(" ")>=0)).slice(0,80).forEach(x=>{ if(out.length<n) add(x); });   // (v308) 여러 낱말 단어(mail carrier)도 보기 4개 — 여러 낱말 보기를 먼저
@@ -7112,10 +7122,15 @@ const Study = (function(){
   const fitAlb=t=>topicOf(t) || (/s$/.test(t) ? topicOf(t.replace(/(ses|xes|ches|shes)$/, m=>m.slice(0,-2)).replace(/s$/,"")) || topicOf(t.slice(0,-1)) : "");   /* 같은 무리 낱말(hat · shoe = 집·물건) — comfortable shoes 가 있으면 comfortable hat 도 말이 됨 */
   const fitNb=st=>{ const L=(String((st && st.pre)||"").toLowerCase().match(/[a-z']+/g)||[]).pop()||"", R=(String((st && st.post)||"").toLowerCase().match(/[a-z']+/g)||[])[0]||"";
     return [FIT_STOP.has(L) ? "" : L, FIT_STOP.has(R) ? "" : R]; };
+  /* (v754 P2 2-1-B) 「a ___ girl」 — 꾸미는 자리(관사·내 것 + 빈칸 + 명사)에 형용사 정답이면 다른 형용사도 문장에 맞음(A careful girl helped me) → 형용사 보기는 안 씀 */
+  const ADJ_DET=/^(a|an|the|my|your|his|her|our|their|its|this|that|these|those|some|many|every|each|one|two|three|no)$/;
+  const adjSlot=(w, st)=>{ if(!st || posParts(w).indexOf("형용사")<0) return false; return (Array.isArray(st) ? st : [st]).some(q=>{ const L=(String((q && q.pre)||"").toLowerCase().match(/[a-z']+/g)||[]).pop()||"", R=(String((q && q.post)||"").toLowerCase().match(/[a-z']+/g)||[])[0]||"";
+      if(!ADJ_DET.test(L) || !R || FIT_STOP.has(R)) return false; const xr=byEn[R] || byEn[R.replace(/s$/,"")] || byEn[R.replace(/es$/,"")]; return !xr || isNoun(xr); }); };
   function blankAvoid(w, st){ const lw=String(w.en).toLowerCase(), rw={}; relW(lw,["o","s","g"]).forEach(e=>rw[e]=1);
     const tp=isNoun(w) && BLANK_TOP[topicOf(lw)] ? topicOf(lw) : "", sw=isSW(w), wp=sw ? posParts(w) : [], art=/^(a|an|the)$/.test(lw);
-    const ev=BLANK_EV.has(lw) && isNoun(w), qn=BLANK_QN.has(lw), wpp=posParts(w), NB=(Array.isArray(st) ? st : st ? [st] : []).map(fitNb).filter(nb=>nb[0] || nb[1]);
+    const ev=BLANK_EV.has(lw) && isNoun(w), qn=BLANK_QN.has(lw), wpp=posParts(w), NB=(Array.isArray(st) ? st : st ? [st] : []).map(fitNb).filter(nb=>nb[0] || nb[1]), aS=adjSlot(w, st);
     return x=>{ const e=String(x.en).toLowerCase(); if(rw[e] || relW(e,["o","s","g"]).indexOf(lw)>=0) return true;
+      if(aS && posParts(x).indexOf("형용사")>=0) return true;
       if(tp && topicOf(e)===tp && isNoun(x)) return true;
       if(sw && ((art && /^(a|an|the)$/.test(e)) || (wp.length && posParts(x).some(p=>wp.indexOf(p)>=0)))) return true;
       if(ev && BLANK_EV.has(e) && isNoun(x)) return true;
@@ -7124,9 +7139,12 @@ const Study = (function(){
       return false; }; }
   const canSpell = w => /^[a-z]{3,10}$/.test(w.en) && !isProper(w.en);   // (v322) 고유명사(monday)는 소문자 철자로 가르치지 않음
   /* (v248) 소리가 같은 단어 — 듣기 보기에 같이 내지 않고, 받아쓰기에는 뜻을 함께 보여 준다 */
+  /* (v754 P2 2-1-B · 1차 점검 A2·A11·A19) 아래 목록 끝에 빠졌던 짝 17개를 더함(board/bored …) — 듣기 보기에 짝이 같이 나와 짝을 누르면 틀림 · 받아쓰기는 뜻이 안 보였음 (목록은 시험이 JSON 으로 읽으므로 안에 주석 금지) */
   const HOMO={}; [["to","two","too"],["see","sea"],["be","bee"],["for","four"],["our","hour"],["right","write"],["meat","meet"],["tail","tale"],["eye","I"],["no","know"],["new","knew"],["one","won"],["son","sun"],
     ["hear","here"],["flower","flour"],["pair","pear"],["week","weak"],["road","rode"],["whole","hole"],["sail","sale"],["mail","male"],["plane","plain"],["peace","piece"],["ate","eight"],["cell","sell"],
-    ["steal","steel"],["wait","weight"],["wear","where"],["way","weigh"],["break","brake"],["by","buy","bye"],["there","their"],["which","witch"],["wood","would"],["night","knight"],["not","knot"],["dear","deer"],["blue","blew"],["red","read"]]
+    ["steal","steel"],["wait","weight"],["wear","where"],["way","weigh"],["break","brake"],["by","buy","bye"],["there","their"],["which","witch"],["wood","would"],["night","knight"],["not","knot"],["dear","deer"],["blue","blew"],["red","read"],
+    ["board","bored"],["aunt","ant"],["waist","waste"],["role","roll"],["fair","fare"],["weather","whether"],["die","dye"],["site","sight"],["stair","stare"],
+    ["maid","made"],["bare","bear"],["sum","some"],["sole","soul"],["flu","flew"],["principal","principle"],["sew","so","sow"],["wrap","rap"]]
     .forEach(g=>g.forEach(a=>{ HOMO[a]=(HOMO[a]||[]).concat(g.filter(b=>b!==a)); }));
   /* (v249) 과거형 짝 — 뜻이 '갔다 (go)' 처럼 원형이 붙은 단어 → "go 의 과거형은?" (went · goed · go) */
   const PAST={}; WORD_BANK.forEach(w=>{ const m=/^[^(]*다\s*\(([a-z]+)\)\s*$/.exec(w.ko); if(m && m[1]!==w.en) PAST[w.en]=m[1]; });
@@ -7182,11 +7200,13 @@ const Study = (function(){
   /* (v715) 유치부(k) = 따로 — 사용자(교실 배틀 사진): 「유치부 애들이 문장 풀 수 있어? 뜻 없이?」 → 문장·대화 빈칸 없음 (아래 buildOly P==="k") */
   const olyProf=set=> { const b=bookOf(set); return b==="k" ? "k" : b==="g12" ? "ps" : b==="g34" ? "st" : b==="mid" ? "jr" : "ba"; };
   function sentsOf(w){
-    const re=new RegExp("\\b("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i"), E=EASY[w.en], L=[];
+    /* (v754 P2 A10) sentOf 와 같은 거르기 — 붙임표·' 에 붙은 자리(Self-___) 건너뛰기 · 답이 문장에 한 번만 나오는 예문만 (The train ___ was cheaper than the bus fare) */
+    const re=new RegExp("(^|[^A-Za-z'\\-])("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z\\-]|'[A-Za-z])","i"), reG=new RegExp(re.source, "gi"), E=EASY[w.en], L=[];
+    const one=t=>(String(t).match(reG)||[]).length===1;
     let D=null; try{ D=DexData.of(w.en); }catch(e){}
-    if(E && E[0] && re.test(E[0])) L.push(E);
-    (hiCtx ? bexOf(w) : []).concat((D && D[3]) || [], midX(w)).forEach(x=>{ if(x && x[0] && re.test(x[0]) && senseOk(w, x[2]) && !L.some(y=>y[0]===x[0])) L.push(x); });   // (v322) 다른 뜻 예문 빼기
-    return L.map(x=>{ const m=x[0].match(re); return {pre:x[0].slice(0,m.index), post:x[0].slice(m.index+m[0].length), ko:x[1]||"", cap:/^[A-Z]/.test(m[0])}; }); }
+    if(E && E[0] && re.test(E[0]) && one(E[0])) L.push(E);
+    (hiCtx ? bexOf(w) : []).concat((D && D[3]) || [], midX(w)).forEach(x=>{ if(x && x[0] && re.test(x[0]) && one(x[0]) && senseOk(w, x[2]) && !L.some(y=>y[0]===x[0])) L.push(x); });   // (v322) 다른 뜻 예문 빼기
+    return L.map(x=>{ const m=x[0].match(re), at=m.index+m[1].length; return {pre:x[0].slice(0,at), post:x[0].slice(at+m[2].length), ko:x[1]||"", cap:/^[A-Z]/.test(m[2])}; }); }
   /* (v259) 대화 단문 — 단어가 든 줄에 빈칸 */
   function talkOf(w){ const L0=TALK[w.en]; if(!L0 || !L0.length) return null;
     const re=new RegExp("(^|[^A-Za-z'\\-])("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z\\-]|'[A-Za-z])","i");   // (v289) won't 안의 won 같은 자리는 빈칸으로 안 씀
@@ -7343,7 +7363,7 @@ const Study = (function(){
   const shortWords = () => SHORT_WS || (SHORT_WS = (()=>{ const o={}; try{ lessons("short").forEach(x=>x.ws.forEach(w=>{ if(!w.sw && shortVowel(w.en,"")) o[w.en]=w; })); }catch(e){} return Object.keys(o).map(k=>o[k]); })());
   function vhearQ(w, phc){ const s=shortVowel(w.en, phc); if(!s || !canHear()) return null;
     const real=v=>{ const en=s.pre+v+s.post, x=byEn[en]; return v!==s.v && x && !x.sw && !homo(en, w.en); };
-    const mp=shuffle("aeiou".split("").filter(real)), rest=shuffle("aeiou".split("").filter(v=>v!==s.v && mp.indexOf(v)<0));
+    const mp=shuffle("aeiou".split("").filter(real)), rest=shuffle("aeiou".split("").filter(v=>v!==s.v && mp.indexOf(v)<0 && !homo(s.pre+v+s.post, w.en)));   /* (v754) 나머지 보기도 소리 같은 말은 빼기 (sun 에 o = son) */
     return {t:"blend", w, pre:s.pre, mid:s.v, post:s.post, magic:false, opts:shuffle([s.v].concat(mp.concat(rest).slice(0,2))), aud:1}; }
   function svsQ(w, phc, pool){ const s=shortVowel(w.en, phc); if(!s) return null; const v1 = phc==="v1";
     const vw=x=>{ const t=shortVowel(x.en, v1 ? "v1" : ""); return t ? t.v : null; };
@@ -8481,7 +8501,9 @@ const StoryQ={ REW:2, N:4,
     const noun=w=>{ let D=null; try{ D=DexData.of(w.en); }catch(e){} const p=D && D[1] ? String(D[1]).split(/[·,\s]/)[0] : ""; return !p || p==="명사"; };
     const mk=(pics)=>{ const pool=ws.filter(w=>!pics || (this.pic(w, b) && noun(w))), out=[];
       for(const w of sh(pool)){ if(out.length>=this.N) break; if(!/^[a-z][a-z' -]*$/i.test(w.en)) continue; const s=sent(w); if(!s) continue;
-        const o=sh(pool.filter(x=>x.en!==w.en && koKey(x.ko)!==koKey(w.ko) && !out.some(y=>y.w.en===x.en && false))).filter((x,i,a)=>a.findIndex(y=>koKey(y.ko)===koKey(x.ko))===i).slice(0,3);
+        /* (v754 P2 A12) 정답과 같은 그림(📚 library / bookstore) · 뜻 조각이 겹치는 말(teeth 이, 이빨 / tooth 이빨)은 보기에서 빼기 · 보기끼리도 같은 그림 하나만 */
+        const em=x=>String(this.pic(x, b)||"").replace(/\uFE0F/g,""), we=em(w), wp=koParts(w.ko), ovp=x=>koParts(x.ko).some(p=>wp.some(q=>p===q || (p.length>=2 && q.length>=2 && (p.indexOf(q)>=0 || q.indexOf(p)>=0))));
+        const o=sh(pool.filter(x=>x.en!==w.en && koKey(x.ko)!==koKey(w.ko) && !ovp(x) && !(pics && we && em(x)===we))).filter((x,i,a)=>a.findIndex(y=>koKey(y.ko)===koKey(x.ko) || (pics && em(y) && em(y)===em(x)))===i).slice(0,3);
         if(o.length<2) continue; out.push({w, s, opts:sh([w].concat(o)), miss:{}, tries:0}); }
       return out; };
     let pics = b!=="g56" && b!=="mid", sc = pics ? mk(true) : [];
@@ -9040,7 +9062,7 @@ const StudyUI = {
     box.classList.add("on");
   },
   /* ── 한 과 ── */
-  start(i, test){
+  start(i, test){ this.duel=null;   /* (v754 P2 A1) 도전장 표시는 도전장 판에서만 — 다른 판을 열면 지움 */
     try{ if(!test && !this._hsqGo && Study.gradeOf(this.set)==="mid" && !Study.hsqReady()){ const w=this._hsqW=(this._hsqW|0)+1, go=()=>{ if(this._hsqW!==w) return; this._hsqW=0; this._hsqGo=1; try{ this.start(i, test); }finally{ this._hsqGo=0; } };
         Study.hsqLoad().then(go, go); setTimeout(go, 4000); return; } }catch(e){}   /* (v558) 중등은 문제 은행을 받은 뒤 시작 (4초 넘으면 그냥 · 다시 기다리지 않음) */
     this._hsqW=0; this.wk=false; const L=Study.lessons(this.set); this.les=L[i]; this.test=!!test; Study.touch(this.set, this.les.n); this._sel={s:this.set, i}; this._from={set:this.set, i};
@@ -9064,7 +9086,7 @@ const StudyUI = {
   cardF(){ try{ this.cardEnd(); }catch(e){} const C=this.cs; return C && C.t0===this.t0 && C.n ? {cn:C.n, cf:C.f, cs:Math.round(C.ms/C.n/100)/10} : {}; },
   seeCommit(){ const p=this._sp||{}; Object.keys(p).forEach(en=>{ try{ Study.see(en); }catch(e){} }); this._sp={}; },
   /* (v234) 틀린 단어만 다시 — 끝난 Stage에서 바로 (별·보석·기록 없음) */
-  retry(){ const ws=(this._lastMiss||[]); const qs=Study.quick(ws); if(!qs) return;
+  retry(){ const ws=(this._lastMiss||[]); const qs=Study.quick(ws); if(!qs) return; this.duel=null;
     this.qs=qs; this.rv=false; this.wk=false; this.test=false; this.oly=false; this.retryMode=true; this.rdMode=false; this.tier=0; this.ex=null; this.begin(); },
   /* (v753 P1-F) 📌 단어 숙제 — 틀린 단어만 다시와 같은 길 (단어마다 2문제 · 별·보석·기록 없음) · 끝나면 두 문제 다 맞힌 단어가 숙제 진행 (hwEnd) */
   hwW(c, ws){ const qs=Study.quick(ws); if(!qs) return; qs.forEach(q=>{ q.hw=c.id; }); this.hwKw=!!c.kid; if(!this.les) this.les={n:0, ws:ws.slice()};
@@ -9077,9 +9099,9 @@ const StudyUI = {
       +'<button class="stGo" id="stBack">스테이지로 돌아가기</button>';
     if(done) try{ confetti(); }catch(e){} },
   /* (v442) 📖 짧은 글 — ★3·💜 를 끝낸 뒤 (별·기록·이어 하기 없음 · 처음 읽은 글은 💎1) */
-  readStory(rd, x){ if(!rd) return; this.rd=rd; this._rdx=x||this._rdx; this._think=""; const qs=Study.readQs(rd);
+  readStory(rd, x){ if(!rd) return; this.duel=null; this.rd=rd; this._rdx=x||this._rdx; this._think=""; const qs=Study.readQs(rd);
     this.qs=qs; this.rv=false; this.wk=false; this.test=false; this.oly=false; this.retryMode=true; this.rdMode=true; this.tier=0; this.ex=null; this.begin(); },
-  begin(){ try{ $("scStudy").scrollTop=0; }catch(e){} this.wst={}; this._sp={}; this.i=0; this.done=0; this.nOk=0; this.first=0; this.wrong=0; this.missed={}; this.okW={}; this.combo=0; this.best=0; this.t0=Date.now(); this._act=0; this._ta=this.t0; this._lg=null; this._rd=0; this._brk=false; this._rm=0; this._fw=0; this.rvN=0; this.rvOk=0; this.rvMiss=[]; this.spW={};
+  begin(){ try{ $("scStudy").scrollTop=0; }catch(e){} this._guard=0; this.wst={}; this._sp={}; this.i=0; this.done=0; this.nOk=0; this.first=0; this.wrong=0; this.missed={}; this.okW={}; this.combo=0; this.best=0; this.t0=Date.now(); this._act=0; this._ta=this.t0; this._lg=null; this._rd=0; this._brk=false; this._rm=0; this._fw=0; this.rvN=0; this.rvOk=0; this.rvMiss=[]; this.spW={};
     this.total=Math.max(1, this.qs.filter(q=>q.t!=="intro").length); this.view("stLesson"); this.ticks(); this.show(); },
   /* (v234) 진행 막대에 라운드 눈금 */
   ticks(){ const pr=$("stBar") && $("stBar").parentNode; if(!pr) return; pr.querySelectorAll(".stTick").forEach(x=>x.remove());
@@ -9113,21 +9135,23 @@ const StudyUI = {
       combo:this.combo, best:this.best, t0:this.t0, total:this.total, at:Date.now(), act:this.tk()|0, sp:this._sp||{},
       qs:this.qs.map(q=>({t:q.t, w:W(q.w), opts:q.opts&&((q.so||q.t==="blend"||q.t==="past"||q.t==="sentp"||q.hd==="guess")?q.opts:q.opts.map(W)), so:q.so, ans:q.ans, x:q.x, tg:q.tg, nok:q.nok, aud:q.aud, noKo:q.noKo, col:q.col, dk:q.dk, use:q.use, sts:q.sts||null, tk:q.tk||null, ws:q.ws&&q.ws.map(W), st:q.st||null, tiles:q.tiles||null, again:!!q.again, idk:q.idk|0,
         pre:q.pre, mid:q.mid, post:q.post, magic:q.magic, pic:q.pic, toks:q.toks, base:q.base, truth:q.truth, ko:q.ko, step:q.step, fam:q.fam, wu:q.wu, hd:q.hd, card:q.card, again2:q.again2, eased:q.eased, form:q.form, retry:q.retry,
-        chk:q.chk, t2:q.t2, kn:q.kn, sure:q.sure, d:q.d, kans:q.kans, n:q.n, once:q.once, hint:q.hint, kmk:q.kmk, gp:q.gp, tm:q.tm, sec:q.sec, kk:q.kk, dl:q.dl, sent:q.sent, right:q.right, dw:W(q.dw), err:q.err, bad:q.bad, fix:q.fix, cz:q.cz, fl:q.fl, cmp:q.cmp})), wst:this.wst||{}, dl:this.dl|0, ai:this._ai===this.i ? this.i : -1};   /* (v337) QA: 💜 새 문제 칸 · ai = 이 문제는 이미 채점함 */
+        chk:q.chk, t2:q.t2, kn:q.kn, sure:q.sure, d:q.d, kans:q.kans, n:q.n, once:q.once, hint:q.hint, kmk:q.kmk, gp:q.gp, tm:q.tm, sec:q.sec, kk:q.kk, dl:q.dl, sent:q.sent, right:q.right, dw:W(q.dw), err:q.err, bad:q.bad, fix:q.fix, cz:q.cz, fl:q.fl, cmp:q.cmp,
+        miss:q.miss, hn:q.hn, got:q.got, used:q.used, up:q.up, upk:q.upk, upNm:q.upNm, gk:q.gk, c:q.c, ci:q.ci, cn:q.cn, dc:q.dc})),   /* (v754 P2 A7·A16·A17) 빠졌던 칸 — 이어 하기 뒤 힌트·틀린 수·문법 카드가 처음으로 돌아가던 것 */
+      rvN:this.rvN|0, rvOk:this.rvOk|0, rvMiss:this.rvMiss||[], spW:this.spW||{}, cs:(this.cs && this.cs.t0===this.t0) ? this.cs : null, wst:this.wst||{}, dl:this.dl|0, ai:this._ai===this.i ? this.i : -1, dy:this._dy===this.t0 ? [this._dyN|0, this._dyW|0] : null};   /* (v337) QA: 💜 새 문제 칸 · ai = 이 문제는 이미 채점함 */
     try{ localStorage.setItem(this.CUR, JSON.stringify(o)); localStorage.setItem("hyeng_last_kind","study"); }catch(e){} },
   clearCur(){ try{ localStorage.removeItem(this.CUR); }catch(e){} },
   getCur(){ let c=null; try{ c=JSON.parse(localStorage.getItem(this.CUR)); }catch(e){}
     if(!c || !c.qs || !c.qs.length || Date.now()-(c.at||0)>3*864e5 || c.i>=c.qs.length) return null;
     if(!c.rv){ try{ if(!Study.lessons(c.set).some(x=>x.n===c.n)){ this.clearCur(); return null; } }catch(e){ return null; } }   // (v251) 예전 과 번호(나누기 전)로 저장된 이어 하기는 버린다
     return c; },
-  resume(){ const c=this.getCur(); if(!c) return false;
+  resume(){ const c=this.getCur(); if(!c) return false; this.duel=null;
     try{ const les = c.rv ? {n:0, ws:[]} : Study.lessons(c.set).find(x=>x.n===c.n); if(!les) throw 0;
       const wd=en=>{ const w=les.ws.find(x=>x.en===en) || Study.word(en); if(!w) throw 0; return w; };   // (v234) 리딩 뜻(교재 뜻)을 그대로
       const qs=c.qs.map(q=>Object.assign({}, q, {w:wd(q.w), dw:q.dw?wd(q.dw):undefined, opts:q.opts?((q.so||q.t==="blend"||q.t==="past"||q.t==="sentp"||q.hd==="guess")?q.opts:q.opts.map(wd)):undefined, ws:q.ws?q.ws.map(wd):undefined}));
       qs.forEach(q=>{ if(!q.opts) delete q.opts; if(!q.ws) delete q.ws; if(!q.st) delete q.st; if(!q.tiles) delete q.tiles; if(q.truth==null) delete q.truth; if(q.ko==null) delete q.ko; if(!q.sts) delete q.sts; if(!q.tk) delete q.tk; ["dw","sent","right","err","bad","fix","cz"].forEach(k=>{ if(q[k]==null) delete q[k]; }); });
       this.tier=c.tier|0; this.dl=c.dl|0; this._out=0; try{ Study.setTier(this.tier); }catch(e){}
       this.set=c.set; this.book=Study.bookOf(c.set); this.les=les; if(!c.rv) this._from={set:c.set, i:Study.lessons(c.set).indexOf(les)}; try{ Study.ctx(c.rv?null:c.set); }catch(e){} this.rv=!!c.rv; this.wk=false; this.ex=null; this.oly=false; this.test=false; this.retryMode=false; this.rdMode=false; this.qs=qs;
-      ["i","done","first","wrong","missed","okW","combo","best","t0","total"].forEach(k=>this[k]=c[k]); this.nOk = c.nOk!=null ? c.nOk : Math.max(0, (c.done|0)-(c.wrong|0)); this.wst=c.wst||{}; this._sp=c.sp||{}; this._lg=null; this._brk=false; this._rd=Math.floor(this.done/this.RND); this._rm=0; this._fw = c.fw!=null ? c.fw : Object.keys(c.missed||{}).length;   // (v263) 처음에 틀린 수도 이어서
+      ["i","done","first","wrong","missed","okW","combo","best","t0","total"].forEach(k=>this[k]=c[k]); this.rvN=c.rvN|0; this.rvOk=c.rvOk|0; this.rvMiss=c.rvMiss||[]; this.spW=c.spW||{}; this.cs=c.cs||null; this.nOk = c.nOk!=null ? c.nOk : Math.max(0, (c.done|0)-(c.wrong|0)); this.wst=c.wst||{}; this._sp=c.sp||{}; this._lg=null; if(c.dy){ this._dy=c.t0; this._dyN=c.dy[0]|0; this._dyW=c.dy[1]|0; } else this._dy=null; this._brk=false; this._rd=Math.floor(this.done/this.RND); this._rm=0; this._fw = c.fw!=null ? c.fw : Object.keys(c.missed||{}).length;   // (v263) 처음에 틀린 수도 이어서
       this._act = c.act!=null ? c.act : 0; this._ta = Date.now();   // (v266) 실제로 푼 시간도 이어서 (예전 저장은 0부터)
       if(c.ai!=null && c.ai>=0 && c.ai===c.i) this.i=c.i+1;   /* (v337) QA: 채점한 뒤 닫았으면 그 문제는 지나감 (틀린 것도 그대로 셈 — '틀리고 닫기' 요령 막기) */
       this._ai=-1; show("scStudy"); this.view("stLesson"); this.ticks();
@@ -9135,16 +9159,21 @@ const StudyUI = {
       this.show(); return true;
     }catch(e){ this.clearCur(); return false; } },
   /* 첫 화면 '이어서 하기' — 푸는 중이면 그 문제부터, 아니면 📌 오늘 할 과를 바로 */
-  go(){ try{ Voice.warm(); }catch(e){} try{ DexData.load(1); DexData.load(2); DexData.load(3); loadEasy(); }catch(e){}
-    if(this.resume()) return; this.open(); const c=Study.cur(this.set); if(c>=0) this.start(c,false); },
-  weekly(){ const qs=Study.buildWeek(this.set); if(!qs){ try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; }   // (v302) 📝 주간 시험
+  go(){ try{ Voice.warm(); }catch(e){} let P=[]; try{ P=[DexData.load(1), DexData.load(2), DexData.load(3), loadEasy(), loadTalk(), loadBex()]; }catch(e){}
+    if(this.resume()) return;   /* 이어 하기는 문제를 저장해 둠 → 바로 */
+    /* (v754 P2 A4) 첫 화면 「이어서 하기」로 새 판을 열 때는 예문·대화 자료를 받은 뒤에 문제를 만듦 (예전: 받기 전에 만들어 문장·대화 문제 0개) · 4초 넘으면 그냥 시작 */
+    const go2=()=>{ if(this._goT!==tk) return; this._goT=0; this.open(); const c=Study.cur(this.set); if(c>=0) this.start(c,false); }, tk=this._goT=Date.now();
+    const pend=P.filter(p=>p && typeof p.then==="function"); if(!pend.length || (TALK && Object.keys(TALK).length && Object.keys(BEX).length && Object.keys(EASY).length)){ go2(); return; }
+    let msg=setTimeout(()=>{ try{ hyToast("📚 문제 준비 중…", 1400); }catch(e){} }, 350);
+    Promise.race([Promise.all(pend.map(p=>p.catch(()=>null))), new Promise(r=>setTimeout(r, 4000))]).then(()=>{ clearTimeout(msg); go2(); }); },
+  weekly(){ const qs=Study.buildWeek(this.set); if(!qs){ try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; } this.duel=null;   // (v302) 📝 주간 시험
     this.qs=qs; this.rv=false; this.wk=true; this.test=false; this.oly=true; this.retryMode=false; this.rdMode=false; this.tier=0; this.ex=null; this.les={n:0, ws:[]}; this.begin(); },
   /* (v328) 📝 선생님 시험 — HyExam 이 연다 (c = 시험 설정, me = 아이) */
-  exam(c, me){ const qs=Study.buildExam(c); if(!qs){ hyToast("시험 문제를 만들 수 없어요 — 선생님께 알려 주세요"); return false; }
+  exam(c, me){ const qs=Study.buildExam(c); if(!qs){ hyToast("시험 문제를 만들 수 없어요 — 선생님께 알려 주세요"); return false; } this.duel=null;
     show("scStudy"); this.set=c.set; this.book=Study.bookOf(c.set); try{ Study.ctx(c.set); }catch(e){}
     this.exClear(); this.qs=qs; this.ex=Object.assign({}, c, {kid:me}); this.rv=false; this.wk=false; this.test=false; this.oly=true; this.retryMode=false; this.rdMode=false; this.tier=0; this.les={n:0, ws:[]}; this.begin();
     try{ HyExam.started(this); }catch(e){} return true; },
-  review(){ const qs=Study.buildReview(this.set); if(!qs){ try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; }
+  review(){ const qs=Study.buildReview(this.set); if(!qs){ try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; } this.duel=null;
     this.qs=qs; this.rv=true; this.wk=false; this.test=false; this.oly=false; this.retryMode=false; this.rdMode=false; this.tier=0; this.ex=null; this.les={n:0, ws:[]}; this.set=this.set||"basic"; this.begin(); },
   graded(){ return this.qs.filter(q=>q.t!=="intro" && !q.again).length; },
   bar(){ $("stBar").style.width=Math.min(100, Math.round(this.done/Math.max(1,this.total)*100))+"%";   // (v289) QA: 다시 나온 문제까지 세면 100% 를 넘었다
@@ -9597,6 +9626,7 @@ const StudyUI = {
     const bt=t.closest("[data-bits]"); if(bt){ this.bitsPlay(bt.dataset.bits); return; }   // (v273) 소리 쪼개 듣기
     const chn=t.closest("[data-chain]"); if(chn){ this.chain(chn.dataset.chain.split("|"), chn); return; }   // (v302) 같은 소리 이어 듣기
     const q=this.qs[this.i]; if(!q || this.locked) return;
+    if(Date.now()<(this._guard||0)) return;   /* (v754 P2 연타) 화면이 막 바뀐 0.3초 안의 손가락은 무시 — 저절로 넘어간 새 문제·정답 화면이 두 번째 톡으로 채점·넘김되던 것 */
     if(q.t==="intro" && q.hd==="read"){ const rs=t.closest("[data-rds]"); if(rs){ rs.classList.toggle("ko"); } return; }   // (v442)
     if(q.t==="intro" && q.hd==="think"){ const b=t.closest("[data-thc]"); if(b){ q.pick=+b.dataset.thc; SFX.click(); this.show(); } return; }   // (v712) G1-2 생각 = 둘 중 고르기
     if(q.t==="intro" && q.hd==="guess"){ const g=t.closest("[data-g]"); if(g && q.gp==null){ q.gp=+g.dataset.g; SFX.tone(q.opts[q.gp]===q.w.ko?660:330,.12,"triangle",.04); this.show(); this.say(q.w.en); } return; }
@@ -9631,7 +9661,8 @@ const StudyUI = {
         try{ Rank.record(q.pick, false, mm.dataset.ko, true); }catch(er){} }
       return; }
   },
-  check(){
+  check(){ const r=this._check(); this._guard=Math.max(this._guard||0, Date.now()+300); return r; },   /* (v754 P2 연타) 확인·다음 뒤 0.3초는 같은 자리 두 번째 톡 무시 (정답 화면·새 단어 카드가 눈 깜짝할 새 지나가던 것) */
+  _check(){
     if(this._brk){ this._brk=false; this.show(); return; }
     const q=this.qs[this.i]; if(!q) return;
     if(this.locked){ this.next(); return; }
@@ -9661,7 +9692,7 @@ const StudyUI = {
     else if(q.t==="find"){ if(this.sel==null) return; const tk=q.toks[this.sel]||{}; ok=!!tk.ok; conf=String(tk.t||"").replace(/[^A-Za-z'-]/g,""); }
     else { if(this.sel==null) return; const pick=q.opts[this.sel]; ok = pick.en===q.w.en; conf = q.t==="e2k" ? pick.ko : pick.en; }
     if(!ok && this.try2Ok(q)) return this.try2(q, conf);              // (v624) 처음 틀리면 답을 알려 주지 않고 한 번 더
-    if(!q.retry && !q.rd && !q.t2) try{ Rank.record(q.w.en, ok, ok?null:conf, true); }catch(e){}   // (v442) 📖 짧은 글 문제는 단어 기록에 안 셈   // (v272) 바로 다시 푸는 문제는 기록에 안 셈
+    if(!q.retry && !q.rd && !q.t2 && !q.up) try{ Rank.record(q.w.en, ok, ok?null:conf, true); }catch(e){}   /* (v754 P2) 🔼 다음 학년 도전은 단어 기록 밖 (Stage 첫 단어에 틀림·헷갈린 단어가 적히던 것) */   // (v442) 📖 짧은 글 문제는 단어 기록에 안 셈   // (v272) 바로 다시 푸는 문제는 기록에 안 셈
     this.result(ok);
   },
   /* (v624) 연구(Lyster & Saito 2010 — 답을 바로 알려 주기보다 스스로 고치게 하는 쪽이 효과가 크고, 어릴수록 더 큼)
@@ -9682,7 +9713,8 @@ const StudyUI = {
   rvNote(en, ok){ let r=null; try{ r=Study.ret(en, ok); }catch(e){} if(!r) return; this.rvN=(this.rvN|0)+1; if(ok) this.rvOk=(this.rvOk|0)+1; else (this.rvMiss=this.rvMiss||[]).push(en); },   /* (v650) ① 며칠 뒤 첫 번 */
   try2(q, conf){ q.t2=1; this.combo=0; SFX.tone(240,.14,"square",.035); this.wrong++; this._rm=(this._rm|0)+1; this._fw=(this._fw|0)+1;   /* 선생님 기록·틀린 수는 지금처럼 (처음 틀린 것도 틀림) */
     try{ if(window.HYNOW) HYNOW.ans(this, false, 1); }catch(e){}   // (v753 P1-B) 🟢 지금 접속 — 처음 틀림(한 번 더)도 최근 10문제에 ✕ (🆘 은 또 틀릴 때)
-    if(!q.rd) try{ Rank.record(q.w.en, false, conf, true); }catch(e){}
+    try{ this.saveCur(); }catch(e){}   /* (v754 P2 A7) 「한 번 더」도 저장 — 닫았다 이어 하면 처음 틀린 것이 없어지던 것 */
+    if(!q.rd && !q.up) try{ Rank.record(q.w.en, false, conf, true); }catch(e){}
     try{ const gk=GNote.keyOf(q); if(gk) GNote.stat(gk, false); }catch(e){}
     const nf=(q.step!=null || q.fam || q.wu); if(!q.up && !q.rd) ((nf ? null : q.ws)||[q.w]).forEach(o=>{ this.rvNote(o.en, false); try{ Study.mark(o.en, false); }catch(e){} this.missed[o.en]=1; delete this.okW[o.en]; });
     const b=$("stQ").querySelectorAll(".stOpt"), pk=b[this.sel]; let wr="";
@@ -9697,7 +9729,8 @@ const StudyUI = {
   tStop(){ clearInterval(this._tm); this._tm=null; },
   tStart(q){ this.tStop(); const sec=q.sec||10, box=$("stQ"); box.insertAdjacentHTML("afterbegin",'<div class="stTimer"><i></i><b>⏱ '+sec+'</b></div>');
     const tm=box.querySelector(".stTimer"), bar=tm.querySelector("i"), lb=tm.querySelector("b"); let left=sec*1000, last=Date.now();
-    const exam=!!(this.ex || this.oly);   /* (v337) QA: 연습(💜2)은 숨기면 멈추고 돌아와도 한 번에 빼지 않음(한 칸 최대 0.25초) · 시험(📝·🚩)은 숨겨도 시간이 감 (사전 보고 오기 막기) */
+    const exam=!!(this.ex || this.oly);
+    if(this.ex){ if(!q.tst){ q.tst=Date.now(); try{ this.exSave(); }catch(e){} } else left=Math.max(0, sec*1000-(Date.now()-q.tst)); lb.textContent="⏱ "+Math.ceil(left/1000); bar.style.width=Math.max(0, left/(sec*10))+"%"; }   /* (v754 P2) 📝 시험: 새로고침해도 이 문제 남은 시간 그대로 (예전엔 ⏱ 이 다시 가득) */   /* (v337) QA: 연습(💜2)은 숨기면 멈추고 돌아와도 한 번에 빼지 않음(한 칸 최대 0.25초) · 시험(📝·🚩)은 숨겨도 시간이 감 (사전 보고 오기 막기) */
     this._tm=setInterval(()=>{ const now=Date.now(); let dt=now-last; last=now; if(!exam){ if(document.hidden) return; dt=Math.min(dt, 250); }
       if(this.qs[this.i]!==q || this.locked || $("stLesson").style.display==="none"){ this.tStop(); return; }
       left-=dt; bar.style.width=Math.max(0, left/(sec*10))+"%"; lb.textContent="⏱ "+Math.max(0, Math.ceil(left/1000)); if(left<=3000) tm.classList.add("hurry");
@@ -9838,13 +9871,15 @@ const StudyUI = {
     const want = hn===0 ? p+1 : Math.max(p+1, Math.min(A.length-1, Math.ceil(A.length/2)));
     while(q.got.length<want){ const ch=A[q.got.length], k=q.tiles.findIndex((c,j)=>c===ch && q.used.indexOf(String(j))<0); if(k<0) break;
       q.got+=ch; q.used.push(String(k)); const b=Q.querySelector('.stTile[data-t="'+k+'"]'); if(b) b.disabled=true; }
+    if(!q.again && !q.up && !q.rd && !q.t2){ try{ this.rvNote(q.w.en, false); }catch(e){} }   /* (v754 P2) 💡 힌트를 쓴 복습 단어도 「며칠 뒤 기억」에 (기억 못 함으로) — 예전엔 기록에서 빠짐 */
     q.hn=hn+1; q.again=true; q.hu=1; this.slots();
     const sl=$("stSlots"); if(sl) [...sl.children].forEach((s,k)=>{ if(k<q.got.length && k>=p) s.classList.add("hn"); });
     const b=$("stIdk"); if(b) b.outerHTML=this.idkB(q);
     this.say(A); try{ SFX.tone(520,.1,"triangle",.035,780); }catch(e){} this.saveCur(); },
-  idk(){ const q=this.qs[this.i]; if(!q || this.locked || !this.idkOK(q)) return;
+  idk(){ const q=this.qs[this.i]; if(!q || this.locked || !this.idkOK(q)) return; if(Date.now()<(this._guard||0)) return; this._guard=Date.now()+300;
     if(this.hintOK(q)){ this.hint(q); return; }
     this.tStop(); this.locked=true; const A=q.kans||q.w.en;
+    if(!q.again && !q.up && !q.rd && !q.t2){ try{ this.rvNote(q.w.en, false); }catch(e){} }   /* (v754 P2) 🤔 모르겠어요도 「며칠 뒤 기억」에 */
     try{ Rank.record(q.w.en, false, null, true); }catch(e){} try{ Study.mark(q.w.en, false); }catch(e){}
     this.missed[q.w.en]=1; delete this.okW[q.w.en]; this.combo=0; this.nIdk=(this.nIdk|0)+1;
     const c=Object.assign({}, q, {again:true, idk:(q.idk|0)+1, retry:0, tout:0, got:"", used:[], hn:0, hu:0}); if(Array.isArray(q.tiles)) c.tiles=shuffle(q.tiles.slice());
@@ -10181,7 +10216,8 @@ const StudyUI = {
   secs(){ return Math.round(this.tk()/1000); },
   /* 공부 기록도 시트로 (방식=study · 단어장=반-과) */
   log(pass, acc, why){
-    try{ if(!TEST_STAGE && this._dy!==this.t0 && (this.done|0)>0){ this._dy=this.t0; HyDay.add({s:1, so:this.nOk|0, sw:this.wrong|0}, null, null, Date.now()-Math.min(3600e3, this.tk())); } }catch(e){}   // (v330) 📅 오늘 한 아이 · (v563) ⏰ 시간 막대 = 실제로 푼 시간 (예전엔 판 시작 t0 — 이어 하기·뒤로 보낸 탭이면 846분)
+    try{ if(!TEST_STAGE && this._dy!==this.t0 && (this.done|0)>0){ this._dy=this.t0; this._dyN=this.nOk|0; this._dyW=this.wrong|0; HyDay.add({s:1, so:this.nOk|0, sw:this.wrong|0}, null, null, Date.now()-Math.min(3600e3, this.tk())); }
+      else if(!TEST_STAGE && this._dy===this.t0){ const dn=(this.nOk|0)-(this._dyN|0), dw=(this.wrong|0)-(this._dyW|0); if(dn>0 || dw>0){ this._dyN=this.nOk|0; this._dyW=this.wrong|0; const o={}; if(dn>0) o.so=dn; if(dw>0) o.sw=dw; HyDay.add(o); } } }catch(e){}   /* (v754 P2 A3) 이어 하기로 다시 열어 끝내도 한 판 = 한 번 · 맞힌 수는 더 푼 만큼만 (예전: 나갈 때·끝낼 때 두 번 셈 → s=4 · so 39) */   // (v330) 📅 오늘 한 아이 · (v563) ⏰ 시간 막대 = 실제로 푼 시간 (예전엔 판 시작 t0 — 이어 하기·뒤로 보낸 탭이면 846분)
     try{ if(!Online.on() || TEST_STAGE || this._lg===this.t0) return; this._lg=this.t0;   // 한 번 공부에 한 줄만
       /* (v277) 이어 하기로 다시 열고 바로 또 나가면 같은 '중간에 나감' 줄이 두 번 (시트 10-15 최선아 19-3) → 같은 판·같은 진도의 나감은 한 번만 */
       const lk=this.t0+":"+(this.done|0)+":"+(this.wrong|0);
@@ -10462,8 +10498,8 @@ const _stClick=e=>{
   if(t.closest("[data-popx]")){ SFX.click(); StudyUI.pop(null); return; }   // (v322) Stage 창 ✕
   if(t.closest("#stQuit")){ SFX.click(); try{ Voice.stop(); }catch(er){}
     if(StudyUI.ex && $("stLesson").style.display!=="none"){ if(!confirm("시험을 그만둘까요?\n\n지금까지 푼 것으로 점수가 나가요 (안 푼 문제는 틀린 것) · 다시 볼 수 없어요")) return; StudyUI.tStop(); StudyUI.finish(false); return; }   // (v328) 📝 시험
-    try{ const U=StudyUI; if(U.t0 && U._lg!==U.t0 && (U.done||0)>0) U.log(false, U.acc1(), "quit"); }catch(er){}   // (v224) 중간에 그만둬도 '했다'는 기록은 남긴다
-    StudyUI.path(); return; }
+    try{ const U=StudyUI; if(U.t0 && U._lg!==U.t0 && (U.done||0)>0 && !U.duel && !U.retryMode && !U.rdMode){ U.log(false, U.acc1(), "quit"); U.saveCur(); } }catch(er){}   // (v224) 중간에 그만둬도 '했다'는 기록은 남긴다 · (v754 A1) 도전장·복수전·짧은 글은 Stage 기록이 아님
+    StudyUI.duel=null; StudyUI.path(); return; }   /* (v754 P2 A1) ✕ = 도전장 표시를 지우고 → path() 가 내 책으로 돌려놓음 */
   if(t.closest("[data-retry]")){ SFX.select(); StudyUI.retry(); return; }
   if(t.closest("#stLater")){ SFX.click(); StudyUI.skipWarm(); return; }   // (v300) 먼저 복습 — 다음에 하기
   if(t.closest("[data-rvlater]")){ SFX.click(); try{ const s=Study.load(); s.rvLater=Study.today(); Study.save(); }catch(er){} StudyUI.path(); return; }
@@ -13708,6 +13744,7 @@ const ShopUI = {
       $("shopMsg").textContent="달리기에서 정답 "+Math.round(GEM.PER/per)+"개마다 보석 1개 (Normal) · 다음 보석까지 정답 "+left+"개"; }
   },
   act(a, id, slot){
+    if(/arm$/.test(a)) this.armAt=Date.now(); else if(/buy$/.test(a) && Date.now()-(this.armAt||0)<400) return;   /* (v754 P2 연타) 「정말 살까요?」는 0.4초 뒤부터 — 사기 단추 두 번 톡이 확인 없이 사던 것 */
     if(a==="pzarm" || a==="pzbuy"){ Prize.act(a, id); return; }   // (v364)
     /* (v751 · 1차 점검 audit_b_prize_race) 🎁 진짜 상품 「사는 중…」(서버 답 기다림) 동안 다른 것을 사면, 답이 온 뒤 상품 값을 가진 만큼만 깎아 공짜가 생기던 것 → 그동안 다른 사기는 잠깐 막음 */
     try{ if(Prize._busy && /buy$/.test(a)){ $("shopMsg").textContent="🎁 상품을 사는 중이에요 — 잠깐만 기다려 줘요"; try{ SFX.tone(220,.12,"square",.03); }catch(e){} return; } }catch(e){}
@@ -13753,10 +13790,10 @@ const ShopUI = {
 const EASY = {};
 /* (v259) 💬 대화 단문 — 단어마다 두 줄 대화 2개 (G1-2 초1~2 · G3-4 초3~4 · G5-6 고학년). {en:[[A, B, "해석A / 해석B"], …]} */
 const TALK = {};
-function loadTalk(){ if(loadTalk.st) return; loadTalk.st=1; fetch("data/talk.json").then(r=>r.json()).then(j=>Object.assign(TALK,j)).catch(()=>{ loadTalk.st=0; }); }
+function loadTalk(){ if(loadTalk.st) return loadTalk.p; loadTalk.st=1; return loadTalk.p=fetch("data/talk.json").then(r=>r.json()).then(j=>{ Object.assign(TALK,j); }).catch(()=>{ loadTalk.st=0; }); }   /* (v754 P2 A4) 받기 약속(p)을 돌려줌 — 판을 만들기 전에 기다릴 수 있게 */
 /* (v273) 3단계 1~15과 교재 예문 {en:{x:[[예문,해석]×2], m:다른 뜻, p:품사, a:추가 품사}} — G5-6·중등 예문 문제는 이것을 먼저 */
 const BEX = {};
-function loadBex(){ if(loadBex.st) return; loadBex.st=1; fetch("data/bex.json").then(r=>r.json()).then(j=>Object.assign(BEX,j)).catch(()=>{ loadBex.st=0; }); }
+function loadBex(){ if(loadBex.st) return loadBex.p; loadBex.st=1; return loadBex.p=fetch("data/bex.json").then(r=>r.json()).then(j=>{ Object.assign(BEX,j); }).catch(()=>{ loadBex.st=0; }); }
 /* (v301) 중등 데이터 {en:{d:영영풀이, v:[[형식, 짝 모양, 예문, 해석]…], x:[[예문,해석]…]}} — Claude 작성 (중등 voca 1 · 중등 단어 1,315개) */
 const MIDX = {};
 function loadMid(){ if(loadMid.st) return; loadMid.st=1; fetch("data/mid.json").then(r=>r.json()).then(j=>Object.assign(MIDX,j)).catch(()=>{ loadMid.st=0; }); }
@@ -13765,11 +13802,11 @@ const XT = {w:{}, st:{}};
 /* (v712) 📖 짧은 글 (data/rdst.json — G5-6 리딩 1·2·3 · G3-4 elem · G1-2 basic) — 게임 「📖 짧은 글 읽기」와 📕 책 시험이 같이 씀 · 받으면 loadRd.j */
 function loadRd(){ if(loadRd.j) return Promise.resolve(loadRd.j); if(!loadRd.p) loadRd.p=fetch("data/rdst.json").then(r=>r.json()).then(j=>{ loadRd.j=j||{}; return loadRd.j; }).catch(()=>{ loadRd.p=null; return null; }); return loadRd.p; }
 function loadXt(){ if(loadXt.st) return; loadXt.st=1; fetch("data/xtra.json").then(r=>r.json()).then(j=>{ XT.w=j.w||{}; XT.st=j.st||{}; }).catch(()=>{ loadXt.st=0; }); }
-function loadEasy(){ try{ loadTalk(); loadBex(); loadMid(); loadXt(); }catch(e){} if(loadEasy.st) return; loadEasy.st=1; fetch("data/easy.json").then(r=>r.json()).then(j=>Object.assign(EASY,j)).catch(()=>{ loadEasy.st=0; }); }
+function loadEasy(){ try{ loadTalk(); loadBex(); loadMid(); loadXt(); }catch(e){} if(loadEasy.st) return loadEasy.p; loadEasy.st=1; return loadEasy.p=fetch("data/easy.json").then(r=>r.json()).then(j=>{ Object.assign(EASY,j); }).catch(()=>{ loadEasy.st=0; }); }
 const DexData = {
   has:{1:true, 2:true, 3:true}, d:{}, st:{},
-  load(b){ if(!this.has[b] || this.st[b]) return; this.st[b]="loading";
-    fetch("data/dex"+b+".json").then(r=>r.json()).then(j=>{ Object.assign(this.d,j); this.st[b]="ok"; if(DexDet.cur) DexDet.show(DexDet.cur,true,true); })
+  p:{}, load(b){ if(!this.has[b] || this.st[b]) return this.p[b]; this.st[b]="loading";
+    return this.p[b]=fetch("data/dex"+b+".json").then(r=>r.json()).then(j=>{ Object.assign(this.d,j); this.st[b]="ok"; if(DexDet.cur) DexDet.show(DexDet.cur,true,true); })
       .catch(()=>{ this.st[b]=null; }); },
   of(en){ return this.d[en]||null; }
 };
