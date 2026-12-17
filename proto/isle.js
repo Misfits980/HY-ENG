@@ -388,7 +388,7 @@ const ISLE=(()=>{
       walkTo(gx,gz,()=>{ if(i<plotN){ try{ onPlot(i); }catch(e){ console.warn(e); } fieldDirty(); } else { try{ askLand(); }catch(e){} } }); return true; }
     const own=fieldOwners()[F.id]; if(own){ toast("🌱 <b>"+esc(own.n)+"</b>의 밭이에요 — 남의 작물은 못 거둬요", 1800); return true; }
     claimField(F); return true; }
-  function build(){
+  function build(){ try{ if(window.TPACK) TPACK.boot(); }catch(e){}   /* (v754 P6-4) 다 찬 다리는 짓기 전에 이어 둠 */
     if(G.userData.built) return; G.userData.built=1; SIGNS=[];
     const sea=new THREE.Mesh(new THREE.CircleGeometry(400,48), new THREE.MeshStandardMaterial({color:LIN(0x6cc0dc), roughness:.35})); sea.material.userData.noSnow=1; sea.rotation.x=-Math.PI/2; sea.position.set(OX,-0.76,OZ); sea.receiveShadow=true; G.add(sea); G.userData.sea=sea;
     /* (v536) 사용자: "마을은 이쁘게 다시 만들어 줘야 해" → 하나로 이어진 큰 섬 (ISLE_MAP 설계도) — 광장 · 굽은 돌길 · 시장 거리 · 숲속 호수 · 언덕 학교 · 곶 타워 · 산 아래 광산 · 풍차 밭 · 공원 · 이름 있는 동네 길 */
@@ -922,6 +922,7 @@ const ISLE=(()=>{
     try{ if(window.TFAC) TFAC.build({G, OX, OZ, MAP, box, flush, prim, mesh, disc, kk, signTex, SIGNS, busy, cols, SPOT, MC, LIN, geo_, vcMerge}); }catch(e){ console.warn(e); }
     try{ if(window.VIL) VIL.build({G, OX, OZ, MAP, disc, kk, busy, cols, SPOT, MC, LIN, vcMerge}); }catch(e){ console.warn("VIL", e); }   /* (v587) 🍄 버섯 마을 */
     try{ if(window.GUEST) GUEST.build({G, OX, OZ}); }catch(e){ console.warn("GUEST", e); }   /* (v694) 🐾 단어 손님 — 광장 */
+    try{ if(window.TPACK) TPACK.build({G, OX, OZ}); }catch(e){ console.warn("PACK", e); }   /* (v754 P6-4) 🤝 다 같이 채우기 상자 · 다리 이름 판 · 동물 숲 */
     try{ if(window.DAYR) DAYR.build({G, OX, OZ}); }catch(e){ console.warn("DAYR", e); }   /* (v696) 🍾 병 편지 · ✨ 반짝 땅 */
     try{ if(window.MG) MG.build({G, OX, OZ, MAP, disc, busy, cols, SPOT, vcMerge}); }catch(e){ console.warn("MG", e); }   /* (v590) 🎮 게임 타워 2채 */
     /* 얕은 물·해변 · 꽃밭 (나무보다 먼저 자리 잡음) */
@@ -1227,7 +1228,7 @@ const ISLE=(()=>{
     if(SPOT.nu) L.push({k:"nu", ic:"🚧", t:(SPOT.nuName||"새 동네")+" (친구가 오면)", p:SPOT.nu, r:4, act:()=>toast("🚧 학원 친구가 늘면 <b>새 동네</b>가 여기에 생겨요!", 2600)});
     if(SPOT.camp) L.push({k:"camp", ic:"🔥", t:"모닥불", p:SPOT.camp, r:2.6, act:()=>{ hero.act="sit"; hero.actT=0; toast("🔥 따뜻해요 — 친구들이 모이는 곳이에요", 2200); }});
     try{ if(window.TFAC) TFAC.labels(L); }catch(e){ console.warn(e); }
-    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
+    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.TPACK) TPACK.labels(L); }catch(e){ console.warn(e); } try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
     try{ if(window.DAYR) DAYR.labels(L); }catch(e){ console.warn(e); }   /* (v696) 맨 끝 — 밤엔 가게 이름표 = 닫힘 */
     return L; }
   /* (v539) 가게 — 문 앞까지 걸어가서 그 가게 창 */
