@@ -55,7 +55,7 @@ XY = """(sel)=>{ const el=document.querySelector(sel); if(!el) return null; el.s
   const top=document.elementFromPoint(x,y); return {x, y, hit: !!top && (top===el || el.contains(top)), vis: r.width>0 && r.height>0 && getComputedStyle(el).display!=='none'}; }"""
 # Study.mark 를 엿봄 (그대로 부름 — 누가 언제(어느 날) 몇 번 맞혔는지만 적음)
 SPY = """()=>{ if(window._hySpy) return; window._hySpy=1; window._mk=[]; const o=Study.mark;
-  Study.mark=(en, ok)=>{ window._mk.push([en, !!ok, Study.today()]); return o(en, ok); }; }"""
+  Study.mark=(en, ok)=>{ window._mk.push([en, !!ok, Study.today(), new Date(Date.now()+9*3600e3).toISOString().slice(0,10)]); return o(en, ok); }; }"""   # (v754) 자정 전·뒤는 한국 달력 날짜로 가름 (고친 앱은 공부 날이 새벽 6시에 바뀌어 Study.today() 가 그대로일 수 있음 · 판정은 그대로)
 NOW = """()=>({today:Study.today(), kst:HyBoss.dayOf(Date.now()), now:new Date().toString().slice(0,24)})"""
 ymd = lambda n: (datetime.date(1970, 1, 1) + datetime.timedelta(days=int(n))).isoformat() if n is not None else None
 
@@ -131,8 +131,8 @@ async def main():
             print("   끝 화면 복습 줄:", due or "(없음)")
 
             # 자정 전·뒤 모두 맞힌 단어 (이 시험이 자정 넘김을 정말 지났는지)
-            pre = {en for en, ok, d in R["mk"] if ok and d == D0}
-            post = {en for en, ok, d in R["mk"] if ok and d == D0 + 1}
+            pre = {m[0] for m in R["mk"] if m[1] and (m[3] if len(m) > 3 else None) == START_DAY}
+            post = {m[0] for m in R["mk"] if m[1] and (m[3] if len(m) > 3 else None) == NEXT_DAY}
             both = sorted(pre & post)
             print("   자정 전에도 뒤에도 맞힌 새 단어", both)
             if not both: raise RuntimeError("자정 전·뒤로 같은 단어를 맞힌 것이 없어 판정 못 함")

@@ -59,7 +59,10 @@ const MG=(()=>{
 
   /* ── 기록 · 오늘 상 (하루 3판까지 🪙) ── */
   const DAY_PAY=3;
-  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} r=r||{}; r.b=r.b||{}; r.t=r.t||{}; if(r.d!==today()){ r.d=today(); r.n={}; } r.n=r.n||{}; return r; }
+  /* (v754 P2 B20) 오늘 판 수(🪙 하루 3판)를 날짜별로 기억(nd · 최근 7일) — 날짜 하나만 기억하면 기기 날짜를 내일↔오늘 바꿀 때마다 판 수가 0 으로 */
+  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} r=r||{}; r.b=r.b||{}; r.t=r.t||{}; const d=today(); r.nd=r.nd||{};
+    if(r.d && r.n && !r.nd[r.d]) r.nd[r.d]=r.n;   /* 예전 모양 옮기기 */
+    r.d=d; r.n=r.nd[d]=r.nd[d]||{}; const ks=Object.keys(r.nd).sort(); while(ks.length>7) delete r.nd[ks.shift()]; return r; }
   function recSave(r){ try{ store("hyeng_proto_mg", r); }catch(e){} }
   function payLeft(k){ return Math.max(0, DAY_PAY-((rec().n[k])|0)); }
   /* 한 판 끝 — 기록 합치기 + 🪙 (오늘 3판까지) · 반환 = 받은 🪙 */

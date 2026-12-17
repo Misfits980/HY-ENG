@@ -991,11 +991,33 @@ const WrongBook = (function(){
    BEGINNER → STARTER → RUNNER → SPRINTER → MASTER
 ===================================================================== */
 /* 단어별 기록 (v204 도감 자세히) — 맞힘 r · 틀림 w · 최근 5번 l("10110") · 처음 모은 날 f · 마지막 만난 날 d · 헷갈린 단어 c */
+/* (v754 P2 2-1-C) ⏰ 시각 하나로 — 서버 시각을 알면 서버 시각(기기 날짜를 바꿔도 하루 한도·미션이 안 풀림) · 모르면 기기 시각.
+   HYT.now() = 지금(ms) · HYT.kday(t) = 한국 날짜 번호(자정 기준) · HYT.sday(t) = 공부 날 번호(한국 새벽 6시 기준 — 밤 12시 넘어 끝낸 판·★2 확인은 그 전날로)
+   서버 시각은 FB.clock 으로 한 번 맞춤(켤 때 · 다시 보일 때 10분에 한 번) — 저장해 두고 다음에 켤 때 먼저 씀 */
+const HYT = {
+  off:0, ok:false, at:0,
+  init(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_srvoff")||"null"); if(o && typeof o.o==="number" && Math.abs(o.o)<400*864e5 && Date.now()-(o.at||0)<14*864e5){ this.off=o.o; } }catch(e){} return this; },
+  now(){ return Date.now()+this.off; },
+  set(off){ if(typeof off!=="number" || !isFinite(off)) return; this.off=off; this.ok=true; this.at=Date.now(); try{ localStorage.setItem("hyeng_srvoff", JSON.stringify({o:off, at:Date.now()})); }catch(e){} },
+  kday(t){ return Math.floor(((t==null?this.now():t)+9*3600e3)/864e5); },
+  sday(t){ return Math.floor(((t==null?this.now():t)+3*3600e3)/864e5); },
+  kdate(t){ return new Date((t==null?this.now():t)+9*3600e3).toISOString().slice(0,10); },
+  sync(force){ if(!force && this.ok && Date.now()-this.at<600e3) return Promise.resolve(this.off); if(this._p) return this._p;
+    let p0=null; try{ const me=(typeof Kid!=="undefined" && Kid.me && Kid.me()) || null, dev=(typeof Online!=="undefined" && Online.dev) ? Online.dev() : "x"; p0="/hy/day/ck"+this.kdate(Date.now())+"/"+String((me && me.id) || dev || "x").replace(/[.#$\[\]\/]/g,"_").slice(0,24); }catch(e){ p0=null; }
+    if(!p0 || typeof FB==="undefined" || !FB.clock) return Promise.resolve(this.off);
+    this._p=FB.clock(p0).then(sk=>{ this._p=null; if(sk) this.set(sk); return this.off; }).catch(()=>{ this._p=null; return this.off; }); return this._p; }
+}.init();
+/* (v754 P2 B13) 하루 n번 한도 — 날짜 하나만 기억하면({d,n}) 기기 날짜를 앞뒤로 바꿀 때마다 0 으로 돌아감 → 최근 14일 날짜별로 기억({m:{날:n}}) · 예전 모양도 읽음 */
+const HYC = {
+  get(o, d){ if(!o) return 0; if(o.m) return o.m[d]|0; return o.d===d ? (o.n|0) : 0; },
+  inc(o, d, k){ const r=(o && o.m) ? o : {m:{}}; if(o && !o.m && o.d!=null && o.d!==d) r.m[o.d]=o.n|0; if(o && !o.m && o.d===d) r.m[d]=o.n|0; r.m[d]=(r.m[d]|0)+(k==null?1:k);
+    const ks=Object.keys(r.m).sort(); while(ks.length>14) delete r.m[ks.shift()]; return r; }
+};
 const WStat = (function(){
   const KEY="hyeng_wstat_v1"; let m=null, mK=null; const KEYf=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v417) 공용 패드 수업 모드 아이는 따로 칸 */
   function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } return m; }
   function save(){ try{ localStorage.setItem(mK||KEYf(), JSON.stringify(m)); }catch(e){} }
-  const today=()=>Math.floor((Date.now()+9*3600e3)/864e5);           // 한국 날짜 번호
+  const today=()=>HYT.kday();           // 한국 날짜 번호 (v754: 서버 시각을 알면 서버 시각)
   return {
     rec(en, ok, conf){ if(!en) return; const o=load(), s=o[en]||(o[en]={r:0,w:0,l:""});
       if(ok) s.r++; else s.w++; s.l=(s.l+(ok?"1":"0")).slice(-5); s.d=today(); if(!ok && conf && conf!==en) s.c=conf; save(); },
@@ -7249,7 +7271,7 @@ const Study = (function(){
   /* (v622) 단어·문법 기억 연구(간격 반복 메타분석 Kim & Webb 2022: 간격이 길수록 오래 감) → 15일 다음 30·60일 칸 추가 */
   const IV=[0,1,2,4,7,15,30,60];
   let dayOff=0;                                                                          // (v301) 테스트용 — 날짜를 며칠 뒤로 (Study._day(1) = 내일)
-  const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)+dayOff;
+  const today=()=>HYT.sday()+dayOff;   /* (v754 P2 2-1-C) 공부 날 = 한국 새벽 6시 기준 (기기 시간대가 달라도 한국 날짜 · 밤 12시 넘어 끝낸 판은 그 전날 · ★2 확인은 다음 날 아침부터) */
   /* (v622) QA: 한 판에서 같은 단어를 3번 맞히면 칸이 3번 올라 첫 복습이 4일 뒤로 밀렸음(내일·모레 복습을 건너뜀)
      → 복습 날이 아직 안 된 단어는 맞혀도 칸이 안 오름 = 하루에 한 칸만 (틀리면 언제든 내일 다시) */
   function mark(en, ok){ const s=load(); s.srs=s.srs||{}; const t=today(), r=s.srs[en]||[0,0];
@@ -8393,8 +8415,8 @@ const Study = (function(){
   const midX = w => { const M=MIDX[w.en]; return (M && M.x) || []; };
   /* 💎 심화 처음 깨면 10 — 하루 5번까지 (넘으면 다음에 다시 깰 때 받음) */
   const DG_MAX=5;
-  function dgLeft(){ const s=load(), t=today(); return (s.dg && s.dg.d===t) ? Math.max(0, DG_MAX-s.dg.n) : DG_MAX; }
-  function dgUse(){ const s=load(), t=today(); if(!s.dg || s.dg.d!==t) s.dg={d:t, n:0}; s.dg.n++; save(); }
+  function dgLeft(){ const s=load(), t=today(); return Math.max(0, DG_MAX-HYC.get(s.dg, t)); }
+  function dgUse(){ const s=load(), t=today(); s.dg=HYC.inc(s.dg, t); save(); }   /* (v754 P2 B13) 날짜별로 기억 */
   function setDp(set,n){ const s=load(); s.dp=s.dp||{}; s.dp[key(set,n)]=1; save(); }
   function best2(set,n,acc){ const s=load(); s.b2=s.b2||{}; const k=key(set,n); if((s.b2[k]|0)<acc){ s.b2[k]=acc; save(); } return s.b2[k]|0; }
   /* 정복 칭호 — 반의 모든 Stage(🚩 빼고)를 💜 */
@@ -8902,8 +8924,8 @@ const StudyUI = {
   /* (v305) 🏠 주간 보스 카드 — 월요일에 새 보스, 일요일까지. 공부·달리기로 깎음 */
   /* (v331) 🏠 주간 보스 — 작은 타일 (체력 고리 · 기회 수 · 받을 보상). 보상이 있으면 눌러서 바로 받기 · 아니면 보스 화면 (이름 고르기·공격·랭킹은 거기서) */
   bossCard(){ const el=$("stBossCard"); if(!el) return;
-    { const me=Kid.me(), nk0=Kid.nick(); if(me && !me.own && !me.teacher && !Kid.shared() && !Kid.teacher() && nk0 && Kid.nk(me.n)!==Kid.nk(nk0)){ let aw=""; try{ aw=localStorage.getItem("hyeng_kp_warn")||""; }catch(e){} const td=HyBoss.dayOf(Date.now()); if(aw!==td){ try{ localStorage.setItem("hyeng_kp_warn", td); }catch(e){} setTimeout(()=>hyToast("👤 지금 기록 이름은 <b>「"+Raid.esc(me.n)+"」</b> (설정 이름: "+Raid.esc(nk0)+")<br><small>내가 아니면 ⚙️ 설정 → 「내 이름으로 하기」</small>", 4200), 500); } } }   /* (v477) 개인 패드에 남은 다른 이름 — 하루 한 번 알려 줌 */
-    { const me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0; if(!me && roster && !Kid.shared() && !Kid.teacher() && !(window.Acct && Acct.locked && Acct.locked())){ let ak=""; try{ ak=localStorage.getItem("hyeng_kp_ask")||""; }catch(e){} const td=HyBoss.dayOf(Date.now()); if(ak!==td){ try{ localStorage.setItem("hyeng_kp_ask", td); }catch(e){} setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.me() && !$("kidPick")) KidPick.open(()=>this.bossCard()); }, 400); } }   /* (v477) 개인 패드: 이름이 명단과 안 맞으면 하루 한 번 */ }
+    { const me=Kid.me(), nk0=Kid.nick(); if(me && !me.own && !me.teacher && !Kid.shared() && !Kid.teacher() && nk0 && Kid.nk(me.n)!==Kid.nk(nk0)){ let aw=""; try{ aw=localStorage.getItem("hyeng_kp_warn")||""; }catch(e){} const td=HyBoss.dayOf(HYT.now()); if(aw!==td){ try{ localStorage.setItem("hyeng_kp_warn", td); }catch(e){} setTimeout(()=>hyToast("👤 지금 기록 이름은 <b>「"+Raid.esc(me.n)+"」</b> (설정 이름: "+Raid.esc(nk0)+")<br><small>내가 아니면 ⚙️ 설정 → 「내 이름으로 하기」</small>", 4200), 500); } } }   /* (v477) 개인 패드에 남은 다른 이름 — 하루 한 번 알려 줌 */
+    { const me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0; if(!me && roster && !Kid.shared() && !Kid.teacher() && !(window.Acct && Acct.locked && Acct.locked())){ let ak=""; try{ ak=localStorage.getItem("hyeng_kp_ask")||""; }catch(e){} const td=HyBoss.dayOf(HYT.now()); if(ak!==td){ try{ localStorage.setItem("hyeng_kp_ask", td); }catch(e){} setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.me() && !$("kidPick")) KidPick.open(()=>this.bossCard()); }, 400); } }   /* (v477) 개인 패드: 이름이 명단과 안 맞으면 하루 한 번 */ }
     try{ HyBoss.refresh(); }catch(e){} const B=HyBoss.B; if(!B || !HyBoss.on()){ el.hidden=true; el.innerHTML=''; return; } el.hidden=false;
     const me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0, E=x=>this.esc(x);
     try{ if(me && !me.teacher && HyBoss.B && HyBoss.pendN()>0) setTimeout(()=>HyBoss.pendApply(Kid.me()), 0); }catch(e){}   /* (v477) 미뤄 둔 공부·달리기 */
@@ -9970,10 +9992,10 @@ const StudyUI = {
     this.saveCur(); },   // (v322) 점검: 쉬는 화면에서 앱이 꺼지면 방금 푼 문제를 다시 풀었다 → 다음 문제 위치로 저장
   /* ── 끝 ── */
   /* (v228) Stage 끝 보물상자 — 가끔(35%) · 하루 2번까지 · 💎1~5 (보석은 바로 들어가고 상자는 여는 재미) */
-  rollChest(){ const s=Study.load(), t=Study.today(); s.chest = (s.chest && s.chest.d===t) ? s.chest : {d:t, n:0};
-    if(s.chest.n>=2 || Math.random()>=0.35){ Study.save(); return 0; }
+  rollChest(){ const s=Study.load(), t=Study.today();
+    if(HYC.get(s.chest, t)>=2 || Math.random()>=0.35){ Study.save(); return 0; }   /* (v754 P2 B13) 날짜별로 기억 — 기기 날짜를 바꿔도 하루 2번 */
     const r=Math.random(), g = r<0.55 ? 1 : r<0.82 ? 2 : r<0.95 ? 3 : 5;
-    s.chest.n++; Study.save(); Wallet.addGems(g, "보물상자"); return g; },
+    s.chest=HYC.inc(s.chest, t); Study.save(); Wallet.addGems(g, "보물상자"); return g; },
   /* (v243) 보물상자 3개 중 하나 고르기 — 보석은 나올 때 이미 들어가 있고, 고른 상자가 열린다 */
   CH_COL:[["#c9803f","#a45f28","#e39a55"],["#4f8fe0","#2f66b8","#79b0ff"],["#c06ae0","#8d3fb3","#de95ff"]],
   chestSvg(k, open){ return '<img class="chImg" src="assets/d30/chest/'+["wood","blue","purple"][k%3]+(open?'_o':'')+'.webp" alt="" draggable="false">'; },   // (v489) 새 보물상자 그림 (모든 학년)
@@ -10216,7 +10238,7 @@ const StudyUI = {
   secs(){ return Math.round(this.tk()/1000); },
   /* 공부 기록도 시트로 (방식=study · 단어장=반-과) */
   log(pass, acc, why){
-    try{ if(!TEST_STAGE && this._dy!==this.t0 && (this.done|0)>0){ this._dy=this.t0; this._dyN=this.nOk|0; this._dyW=this.wrong|0; HyDay.add({s:1, so:this.nOk|0, sw:this.wrong|0}, null, null, Date.now()-Math.min(3600e3, this.tk())); }
+    try{ if(!TEST_STAGE && this._dy!==this.t0 && (this.done|0)>0){ this._dy=this.t0; this._dyN=this.nOk|0; this._dyW=this.wrong|0; HyDay.add({s:1, so:this.nOk|0, sw:this.wrong|0}, null, null, Date.now()-Math.min(3600e3, this.tk()), this.t0); }
       else if(!TEST_STAGE && this._dy===this.t0){ const dn=(this.nOk|0)-(this._dyN|0), dw=(this.wrong|0)-(this._dyW|0); if(dn>0 || dw>0){ this._dyN=this.nOk|0; this._dyW=this.wrong|0; const o={}; if(dn>0) o.so=dn; if(dw>0) o.sw=dw; HyDay.add(o); } } }catch(e){}   /* (v754 P2 A3) 이어 하기로 다시 열어 끝내도 한 판 = 한 번 · 맞힌 수는 더 푼 만큼만 (예전: 나갈 때·끝낼 때 두 번 셈 → s=4 · so 39) */   // (v330) 📅 오늘 한 아이 · (v563) ⏰ 시간 막대 = 실제로 푼 시간 (예전엔 판 시작 t0 — 이어 하기·뒤로 보낸 탭이면 846분)
     try{ if(!Online.on() || TEST_STAGE || this._lg===this.t0) return; this._lg=this.t0;   // 한 번 공부에 한 줄만
       /* (v277) 이어 하기로 다시 열고 바로 또 나가면 같은 '중간에 나감' 줄이 두 번 (시트 10-15 최선아 19-3) → 같은 판·같은 진도의 나감은 한 번만 */
@@ -11838,7 +11860,7 @@ const HyBoss = {
   /* (v309) 날짜는 언제나 한국 시간 (태블릿 시간대가 달라도 같은 주·같은 날) */
   KST:9*3600e3,
   dayOf(ts){ const d=new Date(ts+this.KST); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); },
-  monday(ts){ const t=(ts==null?Date.now():ts), d=new Date(t+this.KST), back=(d.getUTCDay()+6)%7; return this.dayOf(t-back*864e5); },
+  monday(ts){ const t=(ts==null?HYT.now():ts), d=new Date(t+this.KST), back=(d.getUTCDay()+6)%7; return this.dayOf(t-back*864e5); },
   kd(k){ const a=String(k).split("-"); return Date.UTC(+a[0], +a[1]-1, +a[2], 12)-this.KST; },
   weeks(a, b){ return Math.round((this.kd(b)-this.kd(a))/(7*864e5)); },
   daysLeft(){ return 6-((new Date(Date.now()+this.KST).getUTCDay()+6)%7); },   // (v322) 오늘 빼고 남은 날 — 월 6 … 토 1 · 일 0 (예전엔 토요일에 D-2)
@@ -12245,7 +12267,7 @@ const WeekBoss = {
     const top='<div class="wbTop"><button class="wbX" data-wb="x" aria-label="닫기">◀</button><b>🏠 이번 주 보스</b><span class="wbOff" id="wbOff"'+(HyBoss.stale?'':' hidden')+'>📡 오프라인</span>'+(B?'<span class="wbLeft">⏰ '+this.left(B)+'</span>':'')+'</div>';
     if(this.F && B && this.F.bid!==B.id) this.endFight(true);   /* (v322) 월요일이 되어 보스가 바뀌면 싸움은 끝 */
     if(!B || !HyBoss.on()){ this._k=""; d.innerHTML='<div class="wbIn">'+top+'<div class="wbEmpty"><b>아직 이번 주 보스가 없어요</b><p>선생님이 주간 보스를 켜면 여기에 나와요</p></div>'+this.guide(null)+'</div>'; return; }
-    const v=this.view(B, me), D=HyBoss.D||{}, day=HyBoss.dayOf(Date.now()), my=me ? HyBoss.mine(me.id) : {}, today=((my.on||{})[day])|0, run=((my.r||{})[day])|0;
+    const v=this.view(B, me), D=HyBoss.D||{}, day=HyBoss.dayOf(HYT.now()), my=me ? HyBoss.mine(me.id) : {}, today=((my.on||{})[day])|0, run=((my.r||{})[day])|0;
     const hpS=Math.min(v.max, v.hp+(this._hold|0)), pc=Math.round(hpS/Math.max(1,v.max)*100), nx=HyBoss.nextOf(B);
     const L=Object.keys(D).filter(k=>(D[k].d|0)>0 && (!v.t || v.t==="all" || D[k].t===v.t)).sort((a,b)=>(D[b].d|0)-(D[a].d|0));
     const k=[B.id, me?me.id:"-", host?1:0].join("|");
@@ -12612,12 +12634,13 @@ setTimeout(()=>{ try{ HyExam.check(true); }catch(e){} }, 2500);
    선생님 📋 우리 반 맨 위 카드 (시트가 없어도) — 오늘 / 어제 */
 const HyDay = {
   D:{}, day:null,
-  key(ts){ try{ return HyBoss.dayOf(ts==null?Date.now():ts); }catch(e){ return new Date().toISOString().slice(0,10); } },
+  key(ts){ try{ return HyBoss.dayOf(ts==null?HYT.now():ts); }catch(e){ return new Date().toISOString().slice(0,10); } },
   who(){ let m=null; try{ m=HyExam.me(); }catch(e){} if(m) return m;
     let d="", n=""; try{ d=localStorage.getItem("hyeng_dev")||""; n=localStorage.getItem("hyeng_nick")||""; }catch(e){} if(!d) return null;
     return {id:"d"+d.replace(/[^a-z0-9]/gi,"").slice(0,16), n:((n||"이름 없음")+(Kid.shared() ? " (이름 안 고름)" : "")).slice(0,16), t:Kid.padT()||"all"}; },
   /* (v354) 사용자: 오늘 한 아이가 안 나옴 — 교실 배틀·레이드·시험만 한 아이(박유범·빈…)는 기록이 없었다 → 수업 활동도 c(+cb 배틀 · cr 레이드 · ce 시험), who = 그 판에서 고른 아이 */
-  add(inc, best, who, a0){ try{ const m=(who && who.id) ? who : this.who(); if(!m || m.teacher) return;   /* (v476) 🧑‍🏫 선생님 기기 판은 「오늘 한 아이」에 안 넣음 */ const day=this.key(), lb="hyeng_daybest_"+day+"_"+String(m.id).slice(0,20);
+  /* (v754 P2 2-1-C) at(판 시작 시각 · 없으면 a0) 이 3시간 안이면 그날 칸에 — 밤 11시 58분에 시작해 자정 넘어 끝낸 판 = 그 전날 */
+  add(inc, best, who, a0, at){ try{ const m=(who && who.id) ? who : this.who(); if(!m || m.teacher) return;   /* (v476) 🧑‍🏫 선생님 기기 판은 「오늘 한 아이」에 안 넣음 */ const t0=at||a0, day=this.key((t0 && Date.now()-t0>=0 && Date.now()-t0<3*3600e3) ? t0+HYT.off : undefined), lb="hyeng_daybest_"+day+"_"+String(m.id).slice(0,20);
       let t=m.t||"all"; if(t==="all"){ try{ t=(HyBoss.kids()[m.id]||{}).t || "all"; }catch(e){} }
       const plain={n:String(m.n||"").slice(0,16), t, la:Date.now(), lk:inc.r ? "r" : inc.c ? "c" : "s"};
       if(best){ let b={}; try{ b=JSON.parse(localStorage.getItem(lb))||{}; }catch(e){} let ch=false;
@@ -12918,7 +12941,7 @@ const Use = { K:"hyeng_use_v1", CLASS:{board:1, battle:1, raid:1}, cur:"", at:0,
       if(on("scVs") || on("scVsOver")) return "vs";
       if(G.running) return G.versus ? "vs" : "run";
       return "menu"; }catch(e){ return ""; } },
-  day(){ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10); },
+  day(){ return HYT.kdate(); },
   load(){ let o=null; try{ o=JSON.parse(localStorage.getItem(this.K)||"null"); }catch(e){} const d=this.day(); return (o && o.d===d && o.s) ? o : {d, s:{}, n:{}}; },
   tick(final){ if(navigator.webdriver && !this.force) return; try{ if(Kid.teacher()) return; }catch(e){}
     const now=Date.now(), m=document.hidden ? "" : this.mode(), o=this.load();
@@ -13125,7 +13148,7 @@ const Lab = {
     g.b=null; g.a=null; this.draw(); },
   win(){ const g=this.g, r=g.r; if(g.tries===0 && !g.spMiss) g.ok++; g.nwNow=this.disc(r[3]); if(g.nwNow) g.nw.push(r); g.ph="ok"; g.b=r[0]; g.a=r[2];
     try{ DM.add("q", g.tries===0 && !g.spMiss ? 1 : 0); }catch(e){} try{ Voice.say(r[3], {keep:true}); }catch(e){} try{ SFX.tone(880,.12,"triangle",.06,1320); }catch(e){} this.draw(); },
-  end(){ const g=this.g, d=$("labMt"), E=x=>Raid.esc(x), day=HyBoss.dayOf(Date.now()), pk="lab-"+day+"-"+this.key(); let gem=0;
+  end(){ const g=this.g, d=$("labMt"), E=x=>Raid.esc(x), day=HyBoss.dayOf(HYT.now()), pk="lab-"+day+"-"+this.key(); let gem=0;
     if(g.ok>=6){ try{ if(!Wallet.paid(pk)){ Wallet.pay(pk); Wallet.addGems(2, "단어 연구소"); gem=2; } }catch(e){} }
     const s=this.st(); s.n=(s.n|0)+1; s.best=Math.max(s.best|0, g.ok); this.save(); try{ if(g.ok>=6) confetti(); }catch(e){}
     d.innerHTML='<div class="lbIn lbEnd">'+this.top('🧪 실험 결과', '📒 '+this.found()+'/'+this.D.r.length)
@@ -13178,7 +13201,7 @@ const WeekGoal = {
 };
 const DM = {
   key(){ const me=Kid.shared() ? (Kid.get() || (Kid.ownerMode() ? Kid.me() : null)) : null; return "hyeng_dm"+(me && me.id ? "_"+String(me.id).slice(0,20) : ""); },
-  day(){ return HyBoss.dayOf(Date.now()); },
+  day(){ return HyBoss.dayOf(HYT.now()); },
   seed(s){ let h=2166136261; String(s).split("").forEach(c=>{ h=Math.imul(h^c.charCodeAt(0), 16777619)>>>0; }); return h; },
   pick(day){ const bossOk = !!(HyBoss.B && HyBoss.on()); let h=this.seed(day);
     const used=[]; return DM_POOL.map((L,i)=>{ const ok=L.filter(m=>(m.need!=="boss" || bossOk) && used.indexOf(m.k)<0); const m=ok[(h>>> (i*5))%ok.length]; used.push(m.k); return {id:m.id, n:0}; }); },   // 같은 종류(공부 2번) 겹치지 않게
@@ -13283,7 +13306,7 @@ const Cup = {
   E(x){ return Raid.esc(x); },
   addDay(d, n){ const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return d; return new Date(Date.UTC(+m[1], +m[2]-1, +m[3]+n)).toISOString().slice(0,10); },
   /* 한 주(월요일 날짜) 아이별 점수 {아이id: 맞힌 문제} — 지난 주는 한 번 읽으면 기기에 남김 */
-  week(mon){ const today=HyBoss.dayOf(Date.now()), cur=HyBoss.monday(), old=mon<cur, ck="hyeng_cup_"+mon;
+  week(mon){ const today=HyBoss.dayOf(HYT.now()), cur=HyBoss.monday(), old=mon<cur, ck="hyeng_cup_"+mon;
     if(old){ try{ const c=JSON.parse(localStorage.getItem(ck)); if(c && c.pts) return Promise.resolve(c.pts); }catch(e){} }
     const m=this._c[mon]; if(m && Date.now()-m.at<90000) return Promise.resolve(m.pts);
     const ds=[]; for(let i=0;i<7;i++){ const d=this.addDay(mon, i); if(d<=today) ds.push(d); }
@@ -13346,7 +13369,7 @@ const Cup = {
     }).catch(()=>{ if(want()) box.innerHTML='<div class="note">인터넷을 확인해 주세요 · 팀 대항전을 불러오지 못했어요</div>'; }); },
   /* ── 💌 응원 ── */
   dk(me){ return "hyeng_cheer_d_"+String(me.id).slice(0,20); },
-  today(me){ const day=HyBoss.dayOf(Date.now()); let c=null; try{ c=JSON.parse(localStorage.getItem(this.dk(me))); }catch(e){} if(!c || c.day!==day) c={day, n:0, to:[]}; return c; },
+  today(me){ const day=HyBoss.dayOf(HYT.now()); let c=null; try{ c=JSON.parse(localStorage.getItem(this.dk(me))); }catch(e){} if(!c || c.day!==day) c={day, n:0, to:[]}; return c; },
   seenK(me){ return "hyeng_cheer_seen_"+String(me.id).slice(0,20); },
   inbox(me){ const t0=Date.now()-7*864e5;
     return FB.get("/hy/cheer/"+me.id, true).then(D=>{ const L=[]; Object.keys(D||{}).forEach(d=>{ const X=D[d]||{}; Object.keys(X).forEach(k=>{ const x=X[k]||{}; if(x.e && (+x.at||0)>t0) L.push(x); }); }); return L.sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,30); }); },
@@ -13364,7 +13387,7 @@ const Cup = {
         let sh=false; try{ sh=Kid.shared(); }catch(e){} if(sh){ try{ Kid.confirm(go); }catch(e){ go(); } } else go(); } };   /* (v401) 공용 패드 — 이름 확인 뒤에 보냄 */
     this.inbox(me).then(L=>{ this._inb=L; paint(L); try{ const mx=L.reduce((a,x)=>Math.max(a,+x.at||0),0); if(mx) localStorage.setItem(this.seenK(me), String(mx)); }catch(e){} try{ this.badge(true); }catch(e){} }, ()=>{ this._inb=[]; paint([]); }); },
   send(me, to, emo){ const c=this.today(me); if(c.n>=this.MAXD || c.to.indexOf(to)>=0 || this.EM.indexOf(emo)<0) return Promise.resolve("limit");
-    const day=HyBoss.dayOf(Date.now()), t0=Date.now(); return FB.push("/hy/cheer/"+to+"/"+day, {f:String(me.n||"").slice(0,10), fid:String(me.id).slice(0,20), e:emo, at:t0}).then(()=>{ const er=FB.lastErr && FB.lastErr(); return (er && (+er.at||0)>=t0 && /cheer/.test(er.path||"")) ? "fail" : "ok"; }, ()=>"fail"); },
+    const day=HyBoss.dayOf(HYT.now()), t0=Date.now(); return FB.push("/hy/cheer/"+to+"/"+day, {f:String(me.n||"").slice(0,10), fid:String(me.id).slice(0,20), e:emo, at:t0}).then(()=>{ const er=FB.lastErr && FB.lastErr(); return (er && (+er.at||0)>=t0 && /cheer/.test(er.path||"")) ? "fail" : "ok"; }, ()=>"fail"); },
   /* 🏆 랭킹 단추에 새 응원 점 (첫 화면에 올 때 3분에 한 번만 읽음) */
   badge(force){ try{ const me=Kid.me(); const b=$("btnRankHome"); if(!b) return; if(!me || Kid.shared()){   /* (v401) 공용 패드는 앞 아이 이름일 수 있어 빨간 점 없음 */ b.classList.remove("cheerNew"); return; }
       if(!force && Date.now()-this._bt<180000) return; this._bt=Date.now();
@@ -13618,7 +13641,7 @@ const PRIZES = [
 ];
 const Prize = {
   arm:null,
-  on(p){ const R=(HyBoss.R||{}), off=((R.pzoff||{})[p.id]); return !off && HyBoss.dayOf(Date.now()) <= p.to; },
+  on(p){ const R=(HyBoss.R||{}), off=((R.pzoff||{})[p.id]); return !off && HyBoss.dayOf(HYT.now()) <= p.to; },
   who(){ let k=null; try{ k=Kid.me(); }catch(e){} if(k && k.id) return {id:k.id, n:String(k.n||""), t:k.t||"all"};
     let roster=false; try{ roster=Object.keys(HyBoss.kids()).length>0; }catch(e){} if(roster) return null;
     let d="", n=""; try{ d=localStorage.getItem("hyeng_dev")||""; n=(localStorage.getItem("hyeng_nick")||"").trim(); }catch(e){} if(!d || !n || /^PLAYER$/i.test(n)) return null;
@@ -13647,7 +13670,7 @@ const Prize = {
       try{ SFX.tone(660,.2,"triangle",.05,1320); confetti(); }catch(e){} ShopUI.draw(); msg("🎉 "+p.emo+" "+p.name+"! 선생님께 「샀어요」 하고 받아요"); }, ()=>{ this._busy=0; msg("📡 인터넷이 연결되면 살 수 있어요"); }); },
   /* 선생님 — 산 아이 목록 · 줬어요 체크 · 판매 멈춤 */
   adminCard(){ const R=(HyBoss.R||{}), E=x=>Raid.esc(x), T=HyBoss.teams();
-    return '<div class="full" id="adPrize">'+PRIZES.map(p=>{ const L=Object.keys((R.pz||{})[p.id]||{}).map(k=>Object.assign({k}, R.pz[p.id][k])).sort((a,b)=>(a.g|0)-(b.g|0) || (a.at||0)-(b.at||0)), off=!!((R.pzoff||{})[p.id]), past=HyBoss.dayOf(Date.now())>p.to, left=L.filter(x=>!x.g).length;
+    return '<div class="full" id="adPrize">'+PRIZES.map(p=>{ const L=Object.keys((R.pz||{})[p.id]||{}).map(k=>Object.assign({k}, R.pz[p.id][k])).sort((a,b)=>(a.g|0)-(b.g|0) || (a.at||0)-(b.at||0)), off=!!((R.pzoff||{})[p.id]), past=HyBoss.dayOf(HYT.now())>p.to, left=L.filter(x=>!x.g).length;
       if(past && !left) return '';   /* (v722) 정리: 끝난 이벤트는 다 준 뒤엔 관리 화면에서 숨김 (산 기록은 서버에 그대로) */
       const tm=t=>{ const d=new Date(t||0); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
       return '<section class="adCard"><h3>'+p.emo+' '+E(p.name)+' 산 아이 '+L.length+'명'+(left?' · <b class="pzLeft">줘야 할 아이 '+left+'명</b>':'')+'<small>💎'+p.price+' · 한 사람 1번 · '+p.to.slice(5).replace("-","/")+'까지'+(past?' (끝남)':off?' (판매 멈춤)':' (파는 중)')+'</small></h3>'
@@ -14670,8 +14693,8 @@ const Duel = {
     const win = R.sc>D.fsc || (R.sc===D.fsc && R.ms<D.fms) ? 1 : (R.sc===D.fsc && R.ms===D.fms) ? 0 : -1;
     const g=this.gem(win); el.innerHTML=this.resHtml(D, R, win, g, true);
     this.post({type:"duelDone", id:D.id, sc:R.sc, tot:R.tot, ms:R.ms}).then(r=>{ if(r && r.ok===false && r.err==="old"){ const p=el.querySelector(".duNote"); if(p) p.textContent="⏰ 7일이 지나서 결과는 친구에게 안 보내져요"; } this.poll(true); }, ()=>{}); },
-  gem(win){ const d=DM.day(); let s={}; try{ s=JSON.parse(localStorage.getItem("hyeng_duel_gem")||"{}"); }catch(e){} if(s.d!==d) s={d, n:0}; if(s.n>=this.GEM_DAY) return 0;
-    s.n++; try{ localStorage.setItem("hyeng_duel_gem", JSON.stringify(s)); }catch(e){} const g=1+(win>0?2:0); try{ Wallet.addGems(g, "duel"); }catch(e){} return g; },
+  gem(win){ const d=DM.day(); let s={}; try{ s=JSON.parse(localStorage.getItem("hyeng_duel_gem")||"{}"); }catch(e){} if(HYC.get(s, d)>=this.GEM_DAY) return 0;
+    s=HYC.inc(s, d); try{ localStorage.setItem("hyeng_duel_gem", JSON.stringify(s)); }catch(e){}   /* (v754 P2 B13) 날짜별로 기억 */ const g=1+(win>0?2:0); try{ Wallet.addGems(g, "duel"); }catch(e){} return g; },
   card(nm, sc, tot, ms, me){ return '<div class="duSide'+(me?' me':'')+'"><small>'+this.esc(nm)+'</small><b>'+sc+'<i>/'+tot+'</i></b><span>⏱ '+this.mmss(ms)+'</span></div>'; },
   resHtml(D, R, win, g, mine){ const T=win>0?'🏆 이겼어요!':win<0?'😮 아쉽게 졌어요':'🤝 비겼어요';
     return '<div class="stBigT duT">'+T+'</div><p>⚔️ '+this.esc(D.label)+'</p>'
@@ -14818,7 +14841,7 @@ const LiveRank = {
    · 옛 서버(today 없음) → 「오늘」 줄·탭이 안 나옴 */
 const TodayRank = {
   all:false, _sig:"", _tm:[], _raf:0,
-  dkey(){ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10); },
+  dkey(){ return HYT.kdate(); },
   sup(){ const B=LiveRank.B; return !!(B && B.today && Array.isArray(B.today.list)); },
   T(){ const B=LiveRank.B, t=this.sup() ? B.today : null; return !t ? null : t.key===this.dkey() ? t : {key:this.dkey(), of:0, list:[], aw:{}, old:1}; },   /* 어제 받아 둔 것 = 빈 것으로 (곧 새로 받음) */
   mine(){ const B=LiveRank.B; return !!B && (B.who||"")===LiveRank.who().key; },   /* 받아 둔 「나」가 지금 이 아이 것인가 (공용 패드에서 아이가 바뀜) */
@@ -15072,6 +15095,8 @@ if("serviceWorker" in navigator){
 }
 /* (v753) 🧪 자동 시험(navigator.webdriver)은 나눈 묶음(HY_MODS)을 여기서 바로 넣음 — 예전처럼 Admin.open() 등을 곧바로 부를 수 있게(시험 410개 그대로).
    document.write 라 이 스크립트 바로 뒤(acct-sync.js 앞)에 deps 차례대로 들어감 · 진짜 나중 받기 길은 window.HY_LAZY=1 시험(split753 · tour738)으로 봄 */
+/* (v754 P2 2-1-C) ⏰ 서버 시각 맞추기 — 켤 때 1.5초 뒤 · 다시 보일 때(10분에 한 번) · /hy/day/ck<날짜>/<아이> 에 서버 시각 한 번 쓰기(My Town 과 같은 칸) */
+try{ setTimeout(()=>{ try{ HYT.sync(); }catch(e){} }, 1500); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) try{ HYT.sync(); }catch(e){} }); }catch(e){}
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
