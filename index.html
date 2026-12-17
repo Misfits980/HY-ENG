@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=9250879e" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=71944b3d" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -1701,7 +1701,9 @@ function gameH(){ const H=scrH(), ih=Math.round(innerHeight||0);
       if(Math.abs(w-scrW())<=2 && s>h && s-h<=140) h=s; } }catch(e){}
   return h; }
 /* 메뉴 화면·캔버스·html 높이를 같은 값으로 (CSS --appH) — 위 gameH 와 같은 높이 */
-function applyAppH(){ try{ const H=scrH(), h=gameH(), r=document.documentElement; if(h>H && navigator.standalone===true) r.style.setProperty("--appH", h+"px"); else r.style.removeProperty("--appH"); }catch(e){} }
+/* (v754 2차 J) dvh 를 모르는 브라우저(사파리 15.0~15.3 · 옛 크롬) = var(--appH,100dvh) 가 통째로 버려져 높이가 0 이 되던 것 → 늘 --appH 를 px 로 채움 */
+const NO_DVH=(function(){ try{ return !(window.CSS && CSS.supports && CSS.supports("height","1dvh")); }catch(e){ return true; } })();
+function applyAppH(){ try{ const H=scrH(), h=gameH(), r=document.documentElement; if(h>H && navigator.standalone===true) r.style.setProperty("--appH", h+"px"); else if(NO_DVH) r.style.setProperty("--appH", H+"px"); else r.style.removeProperty("--appH"); }catch(e){} }
 function fitCanvas(W,H){ renderer.setSize(W, H, false); try{ renderer.domElement.style.height = H+"px"; }catch(e){} applyAppH(); }
 /* (v272) 태블릿 배율 — 짧은 변이 600px 이상이면 태블릿. 세로는 휴대폰 화면(약 560×760)이 꽉 차게, 가로는 두 칸 화면(높이 약 600)이 꽉 차게 */
 function layoutTab(){
@@ -10267,6 +10269,10 @@ const StudyUI = {
     startGame();
   }
 };
+/* (v754 2차 J) 답하기 전(확인 줄이 맞음·틀림·모르겠어요가 아님) = #stLesson.stAsk — 해석 속 정답 뜻 가리기를 :has() 없이 (사파리 15.0~15.3 · 옛 크롬은 :has 규칙을 버려 답이 보이던 것) */
+(function(){ const f=document.getElementById("stFoot"), L=document.getElementById("stLesson"); if(!f || !L) return;
+  const up=()=>{ const c=f.classList; const ask=!(c.contains("good") || c.contains("bad") || c.contains("idk")); if(L.classList.contains("stAsk")!==ask) L.classList.toggle("stAsk", ask); };
+  try{ new MutationObserver(up).observe(f, {attributes:true, attributeFilter:["class"]}); }catch(e){} up(); })();
 /* (v386) 📒 문법 쉬어 가기 — Daily 30 단어 길 중간(1-2) 옆 땅에 놓인 문법 돌 (G3-4 8개 · G5-6 8개, data/gram.json)
    사용자: 문법은 설명이 없으면 아이들이 힘들다 · 칸을 따로 만들기보다 옆에 빠져서 나오는 쉬는 Stage · 🚩 피니시 옆은 부담 · 용어(형식 등)는 중등
    사용자: 별 6개 · 별 하나 통과마다 💎5 · 별이 오를수록 어렵게 · 처음은 설명 위주 · 누가(주어) 바꾸기 · 언제 쓰는지 설명 · ★1 뒤에도 바로 문제가 나오면 당황 → 「기억나요?」 먼저
@@ -11816,7 +11822,7 @@ async function padAutoOwner(){ let sh=false; try{ sh=Kid.shared(); }catch(e){} i
    새 기기·기록이 지워진 기기(사파리 정리 등): 그 아이 이름이 되면 「☁️ 예전 기록을 가져올까요?」 · 선생님 💾 옮기기에서 아이 기록 되살리기 */
 const Cloud = {
   H:"hyeng_cloud_h", SEEN:"hyeng_cloud_seen", busy:false,
-  who(){ try{ if(window.Acct && Acct.on()) return null;   /* (v723) 🔐 계정으로 로그인한 아이는 /kacct 에 저장 (예전 공개 ☁️ /hy/acct 에 안 씀) */ if(Kid.guest()) return null; if(Kid.shared() && !Kid.ownerMode()) return null; if(Kid.teacher()) return null; const me=Kid.me(); return me && me.id ? me : null; }catch(e){ return null; } },
+  who(){ try{ if(window.Acct && Acct.on()) return null; try{ if(localStorage.getItem("hyeng_acct_kick")==="1") return null; }catch(e){}   /* (v754 2차 D) 선생님이 뺀 계정 기기 — 공개 백업에 안 올림 */   /* (v723) 🔐 계정으로 로그인한 아이는 /kacct 에 저장 (예전 공개 ☁️ /hy/acct 에 안 씀) */ if(Kid.guest()) return null; if(Kid.shared() && !Kid.ownerMode()) return null; if(Kid.teacher()) return null; const me=Kid.me(); return me && me.id ? me : null; }catch(e){ return null; } },
   pack(){ const o=Kid.shared() ? Kid.owner() : null; if(o) return Move.pack(o);
     const d={}; Move.keys().forEach(k=>{ if(Move.SKIP.test(k) || /^hyeng_(cloud_|move_)/.test(k)) return; if(k.indexOf("@")>=0 && k.indexOf("hyeng_proto_@")!==0) return; try{ d[k]=localStorage.getItem(k); }catch(e){} }); return d; },
   hash(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36)+"."+t.length; },
@@ -15145,7 +15151,7 @@ try{ setTimeout(()=>{ try{ HYT.sync(); }catch(e){} }, 1500); document.addEventLi
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=b9b97ba3"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct.js?h=ff9f1afd"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=20152ba8"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 <script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>

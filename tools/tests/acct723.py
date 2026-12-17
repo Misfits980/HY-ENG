@@ -150,6 +150,7 @@ async def main():
             D = db()["db"]["kacct"][uid]; ok(D["main"]["sm"]["g"] == 805 and any(v.get("why") == "conflict" and v.get("sm", {}).get("g") == 900 for v in D.get("park", {}).values()), "둘 다 바꾸면 늦은 A 것(💎900)은 선생님께 맡겨 두고(park) 서버 것(💎805)을 받음")
             ok(await eval_ok(ap, "()=>Wallet.gems()") == 805, "A 는 서버 기록으로")   # (v738) 서버 기록을 받으면 새로 켜짐 — 다 뜬 뒤 다시
             # 이름 바꾸기 (같은 반 막기)
+            await ap.wait_for_timeout(900); await settle(ap); await ap.wait_for_function("()=>!!(window.Acct && Acct.get && Acct.get())", timeout=30000)   # (v754) 서버 기록 받은 뒤 새로 켜짐이 끝날 때까지 (같이 돌 때 「Acct is not defined」)
             g0 = await ap.evaluate("()=>Wallet.gems()")
             r = await ap.evaluate("()=>Acct.rename('별사탕')"); ok("같은 반" in r, "같은 반에 있는 이름(별사탕) = 막힘")
             ok(await ap.evaluate("()=>Wallet.gems()") == g0, "막히면 💎 안 빠짐")

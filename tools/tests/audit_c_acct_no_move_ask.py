@@ -121,7 +121,9 @@ async def main():
                 await tap(pg, '#acKeys button[data-k="go"]')   # (v748) 영어+숫자 자판 = 「들어가기 ▶」
                 seen = []; s = ""
                 for _ in range(40):
-                    s = await ui(pg); a = await eval_ok(pg, ASK)
+                    try: s = await ui(pg)
+                    except Exception: s = ""   # (v754) ☁️ 저절로 가져옴 = 새로 켜지는 중
+                    a = await eval_ok(pg, ASK)
                     if a["on"]: seen.append(("로그인 중", a)); return seen
                     if s in ("wel", "mine", "wait"): break
                     st = await eval_ok(pg, STATE)   # (v754 P2) v751 cloudIn: 계정·기기 둘 다 비었으면 묻지 않고 ☁️ 백업으로 시작(새로 켜짐) — 이것도 「가져옴」

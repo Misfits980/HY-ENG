@@ -673,7 +673,7 @@ body.hud-ok #btnPauseSet .hico.gear{display:inline-block}
 #scStart{background:linear-gradient(180deg,rgba(16,11,34,.18) 0%,rgba(16,11,34,.5) 58%,rgba(10,7,22,.9) 100%)}
 #scStart{background:linear-gradient(180deg,rgba(16,11,34,.14) 0%,rgba(16,11,34,.42) 52%,rgba(10,7,22,.88) 100%)}
 /* ---- 설정 화면 = 한 단계씩 고르는 흐름 ---- */
-.setWrap{min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;
+.setWrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;
   padding:14vh 10px calc(env(safe-area-inset-bottom,0px) + 18px)}
 .stepHead{text-align:center;margin-bottom:12px}
 .stepNo{font-size:10.5px;letter-spacing:.26em;font-weight:800;color:#8d82b8}
@@ -752,10 +752,10 @@ body.hud-ok #btnPauseSet .hico.gear{display:inline-block}
 @keyframes scrIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .panel{position:relative;width:min(430px,90vw);margin:0 auto;
   padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 96px);
-  min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 
 /* ---- 타이틀 (게임 타이틀 화면) ---- */
-.titleWrap{position:relative;min-height:100dvh;display:flex;flex-direction:column;
+.titleWrap{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2vh;
   padding:calc(env(safe-area-inset-top,0px) + 6vh) 16px calc(env(safe-area-inset-bottom,0px) + 6vh)}
 .logo{text-align:center;animation:floaty 4.5s ease-in-out infinite}
@@ -1556,9 +1556,9 @@ body.ui-skin .menu .menuDuo .mitem.duo{width:auto;flex:1 1 0}
 .dCard.up.got{border-color:rgba(125,255,176,.7);background:rgba(125,255,176,.12)}
 .dCard .upT{position:absolute;left:3px;top:1px;font-style:normal;font-size:10px;line-height:1}
 /* 도감 — 사전 · 자세히 (v204) */
-.dexIn.wide{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:22px;max-height:92dvh}
-.dexIn.wide .dexL{overflow-y:auto;max-height:calc(92dvh - 44px);padding-right:4px}
-.dexIn.wide .dexR{display:block;overflow-y:auto;max-height:calc(92dvh - 44px);border-left:1px solid rgba(255,255,255,.08);padding-left:20px}
+.dexIn.wide{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:22px;max-height:92vh;max-height:92dvh}
+.dexIn.wide .dexL{overflow-y:auto;max-height:calc(92vh - 44px);max-height:calc(92dvh - 44px);padding-right:4px}
+.dexIn.wide .dexR{display:block;overflow-y:auto;max-height:calc(92vh - 44px);max-height:calc(92dvh - 44px);border-left:1px solid rgba(255,255,255,.08);padding-left:20px}
 .dexR{display:none}
 .dexIn.det:not(.wide) .dexL{display:none}
 .dexIn.det:not(.wide) .dexR{display:block}
@@ -1579,8 +1579,8 @@ body.ui-skin .menu .menuDuo .mitem.duo{width:auto;flex:1 1 0}
 .dChips span{font-size:11px;color:#a89ec4;font-weight:800;margin-right:2px}
 .dChips button{padding:5px 10px;border-radius:100px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-family:var(--font);font-size:11.5px;font-weight:800;color:#cfc4f2;cursor:pointer}
 .dChips button.on{background:rgba(95,224,176,.14);border-color:rgba(95,224,176,.5);color:var(--mint)}
-.dList{margin-top:9px;max-height:46dvh;overflow-y:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1)}
-.dexIn.wide .dList{max-height:52dvh}
+.dList{margin-top:9px;max-height:46vh;max-height:46dvh;overflow-y:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1)}
+.dexIn.wide .dList{max-height:52vh;max-height:52dvh}
 .dRow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:9px 11px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;text-align:left;cursor:pointer;color:var(--ivory);font-family:var(--font)}
 .dRow:last-child{border-bottom:0}
 .dRow.sel{background:rgba(255,211,122,.10)}
@@ -1784,7 +1784,7 @@ body.tabP #scOver .resP{zoom:var(--stZ,1);min-height:calc(var(--appH,100dvh) / v
 /* 시트(단어/이름) */
 .sheet{position:fixed;inset:0;z-index:8;display:none;background:rgba(8,5,18,.7);backdrop-filter:blur(8px)}
 .sheet.on{display:grid;place-items:end center}
-.sheetIn{width:min(460px,100%);max-height:88dvh;overflow-y:auto;
+.sheetIn{width:min(460px,100%);max-height:88vh;max-height:88dvh;overflow-y:auto;
   padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);
   background:#1a1235;border:1px solid rgba(255,255,255,.1);border-radius:28px 28px 0 0}
 .sheetIn h2{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
@@ -2116,8 +2116,8 @@ body.tabL #scStudy.vPath .stMap.wm{row-gap:18px} body.tabL #scStudy.vPath .stMap
 body.tabL #scStudy.vPath .stMap.wm > .zBan{grid-column:1/-1;justify-self:center;margin:6px auto -4px}   /* (v683) 크롬 점검: 패드 가로·PC 두 칸 지도에서 「숲 구역」 띠가 한 칸을 차지해 왼쪽에 떠 있고 Stage 1 이 오른쪽으로 밀렸음 → 두 칸 가로질러 위에 */   /* (v408) 사용자: 아이패드 오류 — 두 줄 지도에서 오른쪽 Stage 가 아래로 밀림 (첫 칸만 위 여백 0이었음) */
 body.tabL #scStudy.vLesson .stWrap{width:min(900px,100%)}
 body.tabL .stFoot > *{max-width:640px;margin-left:auto;margin-right:auto}
-body.tabL #stQ.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;column-gap:28px;align-items:center;min-height:calc(100dvh / var(--stZ,1) - 200px)}
-body.tabL #stQ.two > .stKind, body.tabL #stQ.two > .stTimer{grid-column:1/-1;align-self:start} body.tabL #scStudy.thB #stQ.two{min-height:calc(100dvh / var(--stZ,1) - 380px)}   /* (v558) QA: TV·가로 패드에서 용사·보스 띠가 늘 숨던 것 */
+body.tabL #stQ.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;column-gap:28px;align-items:center;min-height:calc(100vh / var(--stZ,1) - 200px);min-height:calc(100dvh / var(--stZ,1) - 200px)}
+body.tabL #stQ.two > .stKind, body.tabL #stQ.two > .stTimer{grid-column:1/-1;align-self:start} body.tabL #scStudy.thB #stQ.two{min-height:calc(100vh / var(--stZ,1) - 380px);min-height:calc(100dvh / var(--stZ,1) - 380px)}   /* (v558) QA: TV·가로 패드에서 용사·보스 띠가 늘 숨던 것 */
 body.tabL #stQ.two > .stPrompt{grid-column:1;grid-row:3;align-self:center;margin:0}
 body.tabL #stQ.two > .stRight{grid-column:2;grid-row:3;align-self:center;min-width:0}
 body.tabL #stQ.two > .stRight > :first-child{margin-top:0}
@@ -2125,7 +2125,7 @@ body.tabL #stQ.two > .stPrompt{padding-top:30px;padding-bottom:30px}
 body.tabL #stQ.two .stRight .stOpt:not(.pic){min-height:70px;font-size:19px}   /* (v683) 그림 보기(유치원)는 빼기 — 그림이 19px 로 작아졌었음 */
 .stCardL{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 /* (v272) 태블릿: 소식지·상점·기록·설정·공지 창도 같은 배율로 (도감·관리 화면은 따로 맞춰져 있어 뺀다) */
-body.tabP .sheet:not(#shAdmin) > .sheetIn, body.tabL .sheet:not(#shDex):not(#shAdmin) > .sheetIn{zoom:var(--stZ,1);max-height:calc(88dvh / var(--stZ,1))}
+body.tabP .sheet:not(#shAdmin) > .sheetIn, body.tabL .sheet:not(#shDex):not(#shAdmin) > .sheetIn{zoom:var(--stZ,1);max-height:calc(88vh / var(--stZ,1));max-height:calc(88dvh / var(--stZ,1))}
 body.tabL .stCard.wide{flex-direction:row;align-items:center;justify-content:center;gap:24px;padding:22px 18px}
 body.tabL .stCard.wide > .stCardL{flex:1 1 0;min-width:0}
 body.tabL .stCard.wide > .stEx{flex:1.2 1 0;min-width:0;margin:0}
@@ -2300,7 +2300,7 @@ body:not(.hud-ok) .vI{display:none}
 
 /* ── v223 설정 화면 — 위에 고정(단계마다 판이 위아래로 뛰지 않게) · 난이도+문제 방법 한 화면 · Grade 칸 ── */
 .setWrap{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
-.setBoard{min-height:min(600px,calc(100dvh - 170px))}
+.setBoard{min-height:min(600px,calc(100vh - 170px));min-height:min(600px,calc(100dvh - 170px))}
 #selDiff{gap:8px}
 /* (v337) QA: 320×568 에서 1단계 「다음 ▶」가 화면 밖 80px → 낮은 세로 화면은 난이도·문제 방법 카드를 조금 낮게 · 출발 준비 요약 글씨를 작게 */
 @media (orientation:portrait) and (max-height:600px){ #scSetup #selDiff .tile{height:100px !important;min-height:0 !important} #scSetup #selMode .tile.mtile{height:106px !important;min-height:0 !important} #scSetup .modeRow .tile.mtile small{display:none !important} #scSetup .modeRow .tile.mtile b{bottom:7px !important;line-height:1.2} #scSetup .laneNote{margin-top:2px;margin-bottom:0} }
@@ -3236,7 +3236,7 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
 .stRaidJoin{display:block;width:min(420px,100%);margin:0 auto 10px;padding:9px 14px;border-radius:14px;border:1px solid rgba(255,140,170,.5);background:rgba(255,90,130,.12);color:#ffd9e3;font:900 14px var(--font);cursor:pointer;text-align:left}
 .stRaidJoin small{font-weight:700;opacity:.8;margin-left:6px}
 .rdJoin{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:16px;overflow:auto}
-.rdJoinIn{box-sizing:border-box;min-width:0;max-height:calc(100dvh - 32px);overflow:auto} .rdJoinIn input{width:100%;min-width:0;box-sizing:border-box} .rdJoinIn .stTwo{width:100%} .rdJoinIn .stTwo>*{min-width:0}   /* (v305) 휴대폰에서 입장 창이 오른쪽으로 잘리던 것 */
+.rdJoinIn{box-sizing:border-box;min-width:0;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto} .rdJoinIn input{width:100%;min-width:0;box-sizing:border-box} .rdJoinIn .stTwo{width:100%} .rdJoinIn .stTwo>*{min-width:0}   /* (v305) 휴대폰에서 입장 창이 오른쪽으로 잘리던 것 */
 .rdJoinIn{width:min(360px,100%);background:#241a44;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:18px;color:#fff;font-family:var(--font);display:flex;flex-direction:column;gap:6px}
 /* (v634) 휴대폰 가로: 수업 게임 번호판 = 왼쪽 이름·번호·버튼 · 오른쪽 숫자판 (0 · 들어가기 가 화면 밖이던 것) */
 @media (orientation:landscape) and (max-height:640px) and (min-width:700px){   /* (v672) 520 → 640: PC 창(894×551)에서도 「들어가기」가 화면 밖이었음 */
@@ -3404,7 +3404,7 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
 .wgBox.ok{border-color:#7ee2a8;background:rgba(126,226,168,.12)} .wgHd{display:flex;align-items:baseline;gap:8px} .wgHd b{font-size:15.5px} .wgHd small{margin-left:auto;font-size:12px;opacity:.8;white-space:nowrap}
 .dmFoot{display:flex;gap:8px;margin-top:6px} .dmFoot .stLater{flex:1;margin:0} .dmMon{flex:1;min-height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#ffe9a8;font:inherit;font-weight:900;font-size:15px}
 #monMt{position:fixed;inset:0;z-index:290;display:flex;align-items:center;justify-content:center;background:rgba(10,6,30,.62);padding:12px}
-#monMt .mnB{width:min(460px,100%);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:linear-gradient(180deg,#2a1d5c,#1a1240);color:#fff;border:2px solid rgba(255,207,90,.55);border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#monMt .mnB{width:min(460px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:linear-gradient(180deg,#2a1d5c,#1a1240);color:#fff;border:2px solid rgba(255,207,90,.55);border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 #monMt .mnHd{display:flex;align-items:center;gap:6px} #monMt h3{flex:1;margin:0;text-align:center;font-size:20px;color:#ffd37a}
 #monMt .mnNav{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px} #monMt span.mnNav{background:none}
 #monMt .mnMain{display:flex;flex-direction:column;gap:8px} #monMt .mnL,#monMt .mnR{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -3526,12 +3526,12 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
 .duSide.me{border-color:#ffcf5a;background:rgba(255,207,90,.14)} .duSide small{font-size:13px;font-weight:800;opacity:.9} .duSide b{font-size:30px;line-height:1.1} .duSide b i{font-style:normal;font-size:15px;opacity:.7} .duSide span{font-size:12.5px;opacity:.85}
 #scStudy.thK .duSide{background:rgba(255,255,255,.85);color:#3a1d06}
 .duAsk{display:block;margin:2px 0 6px;font-size:16px} .duQ{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;margin-bottom:8px}
-.duFr{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;width:100%;max-height:min(34dvh,260px);overflow:auto;margin-bottom:8px}
+.duFr{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;width:100%;max-height:min(34vh,260px);max-height:min(34dvh,260px);overflow:auto;margin-bottom:8px}
 .duFr button{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:4px 6px} .duFr button small{display:block;font-size:10.5px;opacity:.7}
 #scStudy.thK .duFr button{background:#fff;color:#3a1d06;border:2px solid #c9a26a}
 .duNote{font-size:12.5px;opacity:.8;margin:4px 0}
 #duelMt{position:fixed;inset:0;z-index:290;display:flex;align-items:center;justify-content:center;background:rgba(10,6,30,.6);padding:16px}
-#duelMt .duB{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#1d1640;color:#fff;border:2px solid rgba(190,140,255,.6);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#duelMt .duB{width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#1d1640;color:#fff;border:2px solid rgba(190,140,255,.6);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
 #duelMt h3{margin:0;font-size:20px} #duelMt .duTabs{display:flex;gap:6px} #duelMt .duTabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#e9e2ff;font:inherit;font-weight:800}
 #duelMt .duTabs button.on{background:linear-gradient(135deg,#a77bff,#ff7ac8);color:#fff}
 #duelMt .duL{display:flex;flex-direction:column;gap:6px}
@@ -3689,7 +3689,7 @@ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 7
    }   /* 좁으면 '이번 주 보스 ·' 를 빼고 보스 이름만 */
 /* (v329) 아주 작은 폰(320×568 · 사파리 주소창 있는 짧은 화면) — 첫 화면이 스크롤 없이 들어가게 로고·버튼 간격을 줄임 */
 @media (orientation:portrait) and (max-height:640px){
-  #scStart .logoImg{width:min(76vw,33dvh)}
+  #scStart .logoImg{width:min(76vw,33vh);width:min(76vw,33dvh)}
   #scStart .logoMain{font-size:clamp(36px,11vw,56px)}
   body.ui-skin #scStart .menu, #scStart .menu{gap:8px !important;margin-top:1.2vh}
   body.ui-skin #scStart .menu > .mitem, body.ui-skin #scStart .menuDuo .mitem{min-height:48px;padding-top:6px;padding-bottom:6px}
@@ -3701,7 +3701,7 @@ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 7
 @media (orientation:landscape) and (max-height:500px){
   #scStart .titleWrap{flex-direction:row;gap:4vw;
     padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 74px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 56px)}
-  #scStart .logoImg{width:min(40vw,64dvh)}
+  #scStart .logoImg{width:min(40vw,64vh);width:min(40vw,64dvh)}
   #scStart .logoMain{font-size:clamp(40px,9vw,80px)}
   body.ui-skin #scStart .menu, #scStart .menu{margin-top:0;gap:7px !important;width:min(330px,48vw)}
   body.ui-skin #scStart .menu > .mitem, body.ui-skin #scStart .menuDuo .mitem{min-height:46px;padding-top:6px;padding-bottom:6px;font-size:19px}
@@ -3715,7 +3715,7 @@ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 7
   #scStart .titleWrap{padding-right:calc(env(safe-area-inset-right,0px) + 70px);gap:3vw}
   body.ui-skin #scStart .menu, #scStart .menu{width:min(330px,44vw)}
   body.ui-skin #scStart .menu > .mitem, #scStart .menuDuo, #scStart .tdBar{width:min(310px,44vw)}
-  #scStart .logoImg{width:min(40vw,64dvh,calc(100vw - 126px - 3vw - min(330px,44vw)))}
+  #scStart .logoImg{width:min(40vw,64vh,calc(100vw - 126px - 3vw - min(330px,44vw)));width:min(40vw,64dvh,calc(100vw - 126px - 3vw - min(330px,44vw)))}
   #scStart .tdBar{margin:0 auto} #scStart .tdBar .crsBtn, #scStart .tdBar .dmBtn{min-height:38px;padding-top:2px;padding-bottom:2px}   /* (v397) 가로 폰: 코스 칸이 늘어도 맨 아래 줄(학습 기록·랭킹·소식지)이 안 잘리게 */
   #scStart .tdBar .crsBtn em, #scStart .tdBar .dmBtn b{font-size:12.5px} #scStart .tdBar small{font-size:9.5px}
 }
@@ -3729,7 +3729,7 @@ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 7
 @media (orientation:landscape) and (min-height:501px) and (max-height:1000px) and (min-aspect-ratio:5/4){
   #scStart .titleWrap{flex-direction:row;gap:5vw;
     padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 80px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 64px)}
-  #scStart .logoImg{width:min(44vw,72dvh,600px)}
+  #scStart .logoImg{width:min(44vw,72vh,600px);width:min(44vw,72dvh,600px)}
   #scStart .logoMain{font-size:clamp(48px,7vw,110px)}
   body.ui-skin #scStart .menu, #scStart .menu{margin-top:0}
 
@@ -4155,7 +4155,7 @@ body.tabL #scStudy.vLife .stWrap{width:min(760px,100%)}
 }
  .grHead i{font-style:normal;font-size:26px} .grHead b{font-size:20px;color:#fff;font-weight:900} .grHead small{width:100%;text-align:center;color:#b9b0e0;font-size:12.5px;font-weight:800}
 .grCard{max-width:448px;margin:0 auto 12px;padding:16px;border-radius:20px;background:rgba(255,255,255,.06);border:2px solid rgba(127,240,196,.38);box-sizing:border-box}
-.grCard.x{border-color:rgba(255,190,90,.55)} /* (v555) 📒 문법 설명 — 공부 화면 어느 테마에서도 같은 어두운 판 위에 문법 돌 카드 */ .stGlC{background:linear-gradient(180deg,#2c2160,#1d1543);border-radius:22px;padding:10px 8px 2px;box-shadow:0 6px 0 rgba(0,0,0,.18);max-height:calc(100dvh - 230px);overflow:hidden} .stGlC .grCard{margin-bottom:8px} .stGlC .grCP{margin:6px 0 10px} .stGlC .grExR{padding:8px 10px} .stKind.gl b{color:inherit;font-weight:900} #scStudy .stGlC .grCH b,#scStudy .glPop .grCH b{color:#fff!important} #scStudy .stGlC .grCP,#scStudy .glPop .grCP{color:#e3ddff!important} #scStudy .stGlC .grExR b,#scStudy .glPop .grExR b{color:#fff!important} #scStudy .stGlC .grExR b.grHl,#scStudy .glPop .grExR b.grHl{color:#7ff0c4!important} #scStudy .stGlC .grCard.x .grExR b.grHl,#scStudy .glPop .grCard.x .grExR b.grHl{color:#ffcf7a!important} #scStudy .stGlC .grExR small,#scStudy .glPop .grExR small{color:#b9b0e0!important}  .stGlB{display:inline-block;margin-left:8px;vertical-align:1px;appearance:none;border:0;border-radius:99px;padding:6px 11px;background:#6a4cff;color:#fff;font:900 12.5px var(--font);box-shadow:0 2px 0 #3d2aa8;cursor:pointer;white-space:nowrap} .stGlB:active{transform:scale(.95)} .glPop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,30,.55);animation:glIn .2s ease-out} .glIn{width:min(480px,100%);max-height:88dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#2c2160,#1d1543);border-radius:24px;padding:14px 12px 12px;box-shadow:0 18px 40px rgba(0,0,0,.45);box-sizing:border-box} .glH{display:flex;align-items:center;gap:8px;color:#fff;font:900 17px var(--font);padding:0 4px 8px} .glX{margin-left:auto;appearance:none;border:0;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer} .glMore{margin:14px 4px 8px;color:#ffd37a;font:900 14px var(--font);display:flex;align-items:center;gap:8px} .glMore::after{content:'';flex:1;height:1px;background:rgba(255,211,122,.35)} .glB{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px} .glOk{margin-top:10px} @keyframes glIn{from{opacity:0}} .stCmp{display:block} .stCmp s{color:#d0361f;font-weight:900;text-decoration:line-through;margin:0 2px} .stCmp b{color:#14853f;font-weight:900;margin:0 2px} .stCmp i{font-style:normal;margin:0 4px;opacity:.7} #scStudy.thB .stCmp s{color:#ff8a7a} #scStudy.thB .stCmp b{color:#6dffb0} #scStudy .stFoot .stMsg .stCmp s{color:#c62828!important} #scStudy .stFoot .stMsg .stCmp b{color:#14853f!important} #scStudy .stFoot .stMsg .stWr{color:#5a32e6!important} #scStudy.thK .stFoot .stMsg .stWr{color:#7a3d00!important} #scStudy.thB .stFoot .stMsg .stCmp s{color:#ff8a7a!important} #scStudy.thB .stFoot .stMsg .stCmp b{color:#6dffb0!important} #scStudy.thB .stFoot .stMsg .stWr{color:#ffd37a!important} .stWr{display:block;margin-top:3px;font-style:normal;font-size:13px;font-weight:800;color:#5a32e6;line-height:1.35} #scStudy.thK .stWr{color:#7a3d00} #scStudy.thB .stWr{color:#ffd37a}    .glNH{margin:14px 2px 8px;color:#ffd37a;font:900 14px var(--font)} .glN .grNR small{white-space:normal} @media (prefers-reduced-motion:reduce){ .glPop{animation:none} }
+.grCard.x{border-color:rgba(255,190,90,.55)} /* (v555) 📒 문법 설명 — 공부 화면 어느 테마에서도 같은 어두운 판 위에 문법 돌 카드 */ .stGlC{background:linear-gradient(180deg,#2c2160,#1d1543);border-radius:22px;padding:10px 8px 2px;box-shadow:0 6px 0 rgba(0,0,0,.18);max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);overflow:hidden} .stGlC .grCard{margin-bottom:8px} .stGlC .grCP{margin:6px 0 10px} .stGlC .grExR{padding:8px 10px} .stKind.gl b{color:inherit;font-weight:900} #scStudy .stGlC .grCH b,#scStudy .glPop .grCH b{color:#fff!important} #scStudy .stGlC .grCP,#scStudy .glPop .grCP{color:#e3ddff!important} #scStudy .stGlC .grExR b,#scStudy .glPop .grExR b{color:#fff!important} #scStudy .stGlC .grExR b.grHl,#scStudy .glPop .grExR b.grHl{color:#7ff0c4!important} #scStudy .stGlC .grCard.x .grExR b.grHl,#scStudy .glPop .grCard.x .grExR b.grHl{color:#ffcf7a!important} #scStudy .stGlC .grExR small,#scStudy .glPop .grExR small{color:#b9b0e0!important}  .stGlB{display:inline-block;margin-left:8px;vertical-align:1px;appearance:none;border:0;border-radius:99px;padding:6px 11px;background:#6a4cff;color:#fff;font:900 12.5px var(--font);box-shadow:0 2px 0 #3d2aa8;cursor:pointer;white-space:nowrap} .stGlB:active{transform:scale(.95)} .glPop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,30,.55);animation:glIn .2s ease-out} .glIn{width:min(480px,100%);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#2c2160,#1d1543);border-radius:24px;padding:14px 12px 12px;box-shadow:0 18px 40px rgba(0,0,0,.45);box-sizing:border-box} .glH{display:flex;align-items:center;gap:8px;color:#fff;font:900 17px var(--font);padding:0 4px 8px} .glX{margin-left:auto;appearance:none;border:0;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer} .glMore{margin:14px 4px 8px;color:#ffd37a;font:900 14px var(--font);display:flex;align-items:center;gap:8px} .glMore::after{content:'';flex:1;height:1px;background:rgba(255,211,122,.35)} .glB{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px} .glOk{margin-top:10px} @keyframes glIn{from{opacity:0}} .stCmp{display:block} .stCmp s{color:#d0361f;font-weight:900;text-decoration:line-through;margin:0 2px} .stCmp b{color:#14853f;font-weight:900;margin:0 2px} .stCmp i{font-style:normal;margin:0 4px;opacity:.7} #scStudy.thB .stCmp s{color:#ff8a7a} #scStudy.thB .stCmp b{color:#6dffb0} #scStudy .stFoot .stMsg .stCmp s{color:#c62828!important} #scStudy .stFoot .stMsg .stCmp b{color:#14853f!important} #scStudy .stFoot .stMsg .stWr{color:#5a32e6!important} #scStudy.thK .stFoot .stMsg .stWr{color:#7a3d00!important} #scStudy.thB .stFoot .stMsg .stCmp s{color:#ff8a7a!important} #scStudy.thB .stFoot .stMsg .stCmp b{color:#6dffb0!important} #scStudy.thB .stFoot .stMsg .stWr{color:#ffd37a!important} .stWr{display:block;margin-top:3px;font-style:normal;font-size:13px;font-weight:800;color:#5a32e6;line-height:1.35} #scStudy.thK .stWr{color:#7a3d00} #scStudy.thB .stWr{color:#ffd37a}    .glNH{margin:14px 2px 8px;color:#ffd37a;font:900 14px var(--font)} .glN .grNR small{white-space:normal} @media (prefers-reduced-motion:reduce){ .glPop{animation:none} }
 
 .grCH{display:flex;align-items:center;gap:8px} .grCH b{font-size:19px;color:#fff;line-height:1.35;font-weight:900;word-break:keep-all}
 .grCH em{font-style:normal;flex:none;padding:2px 9px;border-radius:99px;background:#ffb84d;color:#3a2600;font-size:12px;font-weight:900}
@@ -4883,7 +4883,7 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 /* 5 · G3-4 이상은 빈칸 힌트(💡 빈칸 = 뜻 · 뜻 밑줄)를 처음부터 주지 않음 */
 #scStudy.thB .stKoHint{display:none}
 #scStudy.thB u.koU{display:inline-block;min-width:40px;border-bottom:2px solid var(--bGold);background:none;text-align:center}
-#scStudy.thB #stLesson:has(.stFoot:not(.good):not(.bad):not(.idk)) u.koU{color:transparent}
+#scStudy.thB #stLesson.stAsk u.koU{color:transparent}
 /* 6 · 끝 화면 스크롤 — 아래 빈 여백 줄이고 버튼 모양 */
 #scStudy.vDone .stWrap{padding-bottom:16px}
 /* (v634) 휴대폰 가로 끝 화면 두 칸 */
@@ -5166,7 +5166,7 @@ img.chImg{display:block;max-width:100%;height:auto}
 #scStudy,#stPop{word-break:keep-all;overflow-wrap:anywhere}
 /* 고학년·중등: 해석 줄의 정답 뜻은 답한 뒤에 */
 u.koU.koH{display:inline-block;min-width:40px;text-align:center}
-#stLesson:has(.stFoot:not(.good):not(.bad):not(.idk)) u.koU.koH{color:transparent}
+#stLesson.stAsk u.koU.koH{color:transparent}
 /* 틀린 뒤 빈칸에 채워지는 정답 = 초록 글자 (빨강은 '틀림'처럼 보임) · 밑줄만 빨강 점선 */
 .stSent u.bad,.stTalk u.bad{color:#5fe0b0;border-bottom-style:dashed}
 #scStudy.thK .stSent u.bad,#scStudy.thK .stTalk u.bad{color:#1e7a2e;border-bottom-style:dashed}
@@ -5411,7 +5411,7 @@ body.hudC #windTag{top:calc(env(safe-area-inset-top,0px) + clamp(240px,40vh,400p
 #scStudy.thK.vDone .stGem{color:#fff;background:rgba(20,70,110,.7);border-color:rgba(255,255,255,.5)}
 #scStudy.thK.vDone .stMiss > :not(small) i{color:#8a5a20}
 #dmView{word-break:keep-all}
-body.tabP #dmView .dmIn{zoom:var(--stZ,1);max-height:calc((100dvh - 32px) / var(--stZ,1))}   /* (v687) QA: 패드 세로에서 미션 창이 휴대폰 크기로 작게(글씨 12px) — 다른 창처럼 배율 */
+body.tabP #dmView .dmIn{zoom:var(--stZ,1);max-height:calc((100vh - 32px) / var(--stZ,1));max-height:calc((100dvh - 32px) / var(--stZ,1))}   /* (v687) QA: 패드 세로에서 미션 창이 휴대폰 크기로 작게(글씨 12px) — 다른 창처럼 배율 */
 /* (v514) 사용자: G5-6 지도 배경이 마음에 안 듦 — 상자 사이로 사막이 끼고, 짧은 그림이 줄무늬처럼 반복 →
    구역 땅이 화면 끝까지 끊김 없이 이어지게(상자 사이 틈 없음) · 땅 그림을 크게(덜 반복) · 바탕은 깨끗한 양피지 */
 #scStudy.thB6.vPath{background:#e6cf9c url(../assets/d30/g36/mapz_forest4.webp) center top/150% auto repeat-y;background-attachment:local}   /* (v516) 사용자: 위쪽(머리·보스·미션)이 지도와 따로 놀았음 → 첫 구역(숲) 땅이 맨 위부터 이어짐 */
@@ -5541,8 +5541,8 @@ body.tabL #sbBar.stBar::before,body.tabP #sbBar.stBar::before{-webkit-mask-image
 .stBar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
 .stBar::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sbBg) 0,var(--sbBg) calc(100% - 44px),transparent)}
 /* (v528) QA 3 */
-#stLesson:has(.stFoot:not(.good):not(.bad):not(.idk)) .stSentKo.koAll{color:transparent!important;text-shadow:none!important;position:relative}
-#stLesson:has(.stFoot:not(.good):not(.bad):not(.idk)) .stSentKo.koAll::after{content:"해석은 답한 뒤에 보여요";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.55;color:var(--sbInk,#8d82b8)}
+#stLesson.stAsk .stSentKo.koAll{color:transparent!important;text-shadow:none!important;position:relative}
+#stLesson.stAsk .stSentKo.koAll::after{content:"해석은 답한 뒤에 보여요";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.55;color:var(--sbInk,#8d82b8)}
 .stBar::before{background:linear-gradient(180deg,var(--sbBg) 0,var(--sbBg) calc(100% - 26px),transparent)!important}
 .stBt .bM{height:84px!important;width:110px!important;bottom:2px}
 .stBt.zbM .bM{height:90px!important;width:124px!important}

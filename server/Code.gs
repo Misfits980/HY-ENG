@@ -1189,6 +1189,8 @@ function acObj_(r){ return {uid:String(r[AI.uid]), id:String(r[AI.id]), n:String
 function acF_(v){ const s = String(v == null ? "" : v).trim(); if (!/^\d{1,2}$/.test(s)) return -1; const n = +s; return n >= 0 && n < 20 ? n : -1; }
 function acPut_(sh, i, r){ sh.getRange(i + 2, 1, 1, AC_COLS.length).setValues([r]); }
 function acFind_(rows, k, v){ for (let i = 0; i < rows.length; i++) if (String(rows[i][AI[k]]) === String(v)) return i; return -1; }
+/* (v35 · 2차 D closed_id_reuse) 아이디로 찾을 때는 안 닫힌 줄 먼저 — 졸업(닫힌) 줄과 같은 아이디가 있어도 지금 쓰는 계정으로 */
+function acFindId_(rows, id){ let c = -1; for (let i = 0; i < rows.length; i++) if (String(rows[i][AI.id]) === String(id)){ if (String(rows[i][AI.st]) !== "closed") return i; if (c < 0) c = i; } return c; }
 function acLocked_(fn){ const lk = LockService.getScriptLock(); try { lk.waitLock(15000); } catch(e){ return json_({ok:false, err:"busy"}); } try { return fn(); } finally { try { lk.releaseLock(); } catch(_){} } }
 function acB64_(x){ return Utilities.base64EncodeWebSafe(x).replace(/=+$/, ""); }
 function acTok_(uid, dk, r){ const sec = (String(PropertiesService.getScriptProperties().getProperty("FB_SECRET") || "").trim() || null); if (!sec) return null;
@@ -1296,7 +1298,7 @@ function acct_(d){
   if (d.type === "acctLogin"){ if (acBadWait_(d.dev)) return json_({ok:false, err:"wait"});
     const id = String(d.id || "").trim().toLowerCase(), pw = String(d.pw || "").toLowerCase(), dk = acDk_(d.dev);
     if (!AC_ID_RE.test(id) || !AC_PW_RE.test(pw) || !dk) return acNoid_(d.dev);
-    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "id", id); if (i < 0) return acNoid_(dk);
+    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFindId_(rows, id); if (i < 0) return acNoid_(dk);
       const r = rows[i], a = acObj_(r), now = Date.now();
       if (a.st === "closed") return json_({ok:false, err:"closed"});
       if (a.fails >= 10) return json_({ok:false, err:"tlock"});
@@ -1316,7 +1318,10 @@ function acct_(d){
       acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, wait:true, pid:pid, acct:{id:a.id, n:a.n}}); }); }
   if (d.type === "acctWait"){ const id = String(d.id || "").trim().toLowerCase(), pid = String(d.pid || "");
     if (!AC_ID_RE.test(id) || !/^[0-9a-f]{20}$/.test(pid)) return json_({ok:false, err:"pid"});
-    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFind_(rows, "id", id); if (i < 0) return json_({ok:false, err:"pid"});
+    /* (v35 · 2차 D wait_poll_load) 아직 기다리는 중이면 잠금 없이 읽고 답함 — 승인·거절·만료 때만 잠금(쓰기) */
+    { const R0 = acRows_(), j = acFindId_(R0.rows, id); if (j < 0) return json_({ok:false, err:"pid"}); const a0 = acObj_(R0.rows[j]), p0 = a0.pend.find(x=>x && x.pid === pid);
+      if (!p0) return json_({ok:false, err:"pid"}); if (p0.st !== "ok" && p0.st !== "no" && Date.now() - (p0.at || 0) <= 864e5) return json_({ok:true, wait:true}); }
+    return acLocked_(()=>{ const {sh, rows} = acRows_(), i = acFindId_(rows, id); if (i < 0) return json_({ok:false, err:"pid"});
       const r = rows[i], a = acObj_(r), p = a.pend.find(x=>x && x.pid === pid); if (!p) return json_({ok:false, err:"pid"});
       if (p.st === "no" || Date.now() - (p.at || 0) > 864e5){ a.pend = a.pend.filter(x=>x !== p); acPut_(sh, i, acSync_(r, a)); return json_({ok:false, err:"no"}); }
       if (p.st !== "ok") return json_({ok:true, wait:true});
@@ -1601,7 +1606,8 @@ function acctT_(d){
   return acLocked_(()=>{ const {sh, rows} = acRows_();
     if (d.type === "acctMake"){ const L = Array.isArray(d.list) ? d.list.slice(0, 60) : [], res = [], now = new Date(); let made = 0;
       const live = rows.filter(x=>String(x[AI.st]) !== "closed"), ids = {}, nms = {}, bts = {}, rids = {};
-      live.forEach(x=>{ ids[String(x[AI.id])] = 1; nms[String(x[AI.t] || "") + "|" + acNk_(x[AI.n])] = 1; const k = String(x[AI.t] || "") + "|" + String(x[AI.bt]); bts[k] = (bts[k] || []).concat([String(x[AI.n])]); if (x[AI.rid]) rids[String(x[AI.rid])] = 1; });
+      rows.forEach(x=>{ ids[String(x[AI.id])] = 1; });   /* (v35 · 2차 D closed_id_reuse) 졸업(닫힌) 계정 아이디도 다시 못 씀 — acctEdit 와 같게 */
+      live.forEach(x=>{ nms[String(x[AI.t] || "") + "|" + acNk_(x[AI.n])] = 1; const k = String(x[AI.t] || "") + "|" + String(x[AI.bt]); bts[k] = (bts[k] || []).concat([String(x[AI.n])]); if (x[AI.rid]) rids[String(x[AI.rid])] = 1; });
       L.forEach(o=>{ const id = String(o.id || "").trim().toLowerCase(), n = txt_(plain_(o.n), 12), t = txt_(o.t, 20), rid = String(o.rid || "").replace(/[^\w-]/g, "").slice(0, 40), bd = String(o.bd || "");
         if (!AC_ID_RE.test(id) || AC_RESERVED.indexOf(id) >= 0) return res.push({id, n, err:"badid"});
         if (ids[id]) return res.push({id, n, err:"dupid"});

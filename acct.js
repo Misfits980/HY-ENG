@@ -359,6 +359,7 @@ const Acct = {
   /* 이 기기를 계정 아이로 — 예전 「나는 누구?」가 저절로 안 묻게 (명단 아이 · 게임 이름) */
   bind(a){ try{ if(a.rid) localStorage.setItem("hyeng_me", JSON.stringify({id:a.rid, at:Date.now(), t:a.t||"", acct:1})); }catch(e){}
     try{ if(a.n) localStorage.setItem("hyeng_nick", a.n); }catch(e){} try{ localStorage.removeItem("hyeng_kid"); }catch(e){}
+    try{ const el=document.getElementById("nick"); if(el && a.n) el.value=a.n; if(typeof NameCard!=="undefined") NameCard.draw(); }catch(e){}   /* (v754 2차 D nick_player_run) 새로 켜지 않아도 달리기 이름 칸 = 계정 이름 (PLAYER 로 가던 것) */
     /* (v727) 🏷 계정 태그(서버 v28) = 이 기기 태그 — 랭킹·통계·My Town·도전장이 기기가 아니라 아이를 따라감 */
     try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} },
   /* 이 기기 기록을 선생님께 맡김 — 맡기기가 끊기면 false: 부르는 쪽은 이 기기 기록을 지우거나 바꾸지 않음 (v745 · 1차 점검 C10) */
@@ -497,7 +498,7 @@ const Acct = {
     if(ok || st) HYSYNC.wipe(); ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}
     try{ sessionStorage.setItem("hyeng_acct_bye", JSON.stringify({n:a.n, c:myChar(), g:s.g|0, st:s.st|0, auto:auto?1:0})); }catch(e){}
     this.stP=null; return {ok:1, kept:ok ? 0 : st ? 1 : 2}; },   /* kept 1 = 선생님 맡김 칸에 · 2 = 패드에 둠 */
-  won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); if(padOf()){ try{ localStorage.setItem(PADIN, String(Date.now())); localStorage.removeItem(PADGS); }catch(e){} setTimeout(()=>{ try{ Idle.start(); }catch(e){} }, 0); } },   /* (v753 P1-G) 들어온 때 = 「모두 종료」는 이 뒤에 누른 것만 */
+  won(r){ const a=Object.assign({uid:r.uid, dk:r.dk, ds:r.ds, tok:r.tok, exp:r.exp}, r.acct||{}); jset(AK, a); try{ localStorage.removeItem("hyeng_acct_kick"); }catch(e){} this.remember(a); try{ if(/^\d{4}$/.test(a.tag||"")) localStorage.setItem("hyeng_tag", a.tag); }catch(e){} try{ sessionStorage.removeItem(SKIPK); }catch(e){} Lock.set(false); if(padOf()){ try{ localStorage.setItem(PADIN, String(Date.now())); localStorage.removeItem(PADGS); }catch(e){} setTimeout(()=>{ try{ Idle.start(); }catch(e){} }, 0); } },   /* (v753 P1-G) 들어온 때 = 「모두 종료」는 이 뒤에 누른 것만 */
   wait(id, pid){ return this.call({type:"acctWait", id, pid}); },
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
   async logout(){ if(!this.on()) return {ok:1}; if(padOf()){ const r=await this.padOut(); if(r && r.ok) setTimeout(()=>location.reload(), 300); return r; } const a0=this.get();
@@ -508,6 +509,7 @@ const Acct = {
     ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });   /* (v744) 선생님 조치 처리 표시도 계정 것 */ try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게
     setTimeout(()=>location.reload(), 300); return {ok:1}; },
   kicked(msg){ const a=this.get(); if(padOf() && a && !this.stP){ this.stP=this.stash(a).then(ok=>{ if(ok){ try{ HYSYNC.wipe(); }catch(e){} } return ok; }); }   /* (v751) 🏫 학원 패드 = 그 아이 기록을 /hy/move 에 맡기고 비움 (다음 아이 계정 📦 에 잘못 들어가지 않게) · 못 맡기면 예전처럼 둠 */
+    try{ localStorage.setItem("hyeng_acct_kick", "1"); }catch(e){}   /* (v754 2차 D kicked_public_up) 계정이던 기기 — 공개 ☁️ /hy/acct 백업을 쓰지 않음(다시 로그인하면 풀림) */
     jset(AK, null); jset(AS, null); ["hyeng_me","hyeng_tag"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   /* (v727) 선생님이 기기를 뺐으면 이 기기는 그 아이가 아님 — 기록은 두고 이름·명단 아이·태그만 */ try{ hyToast(msg || ("🔐 이 기기는 로그인이 풀렸어요"+(a?" ("+esc(a.n)+")":"")+" — 다시 로그인해요")); }catch(e){}
     /* (v745 · 1차 점검 C15) 새로 켜지 않아도 바로 게스트로 — 첫 화면이면 로그인 화면 · 하는 중이면 첫 화면에 돌아올 때 */
     try{ this.acon=true; this.bad=0; Pop.close(); Lock.set(true); Chip.draw(); if(this.home()) UI.open(padOf() ? "pad" : this.list().length ? "who" : "home"); else this.kickUI=1; }catch(e){} },
@@ -751,6 +753,7 @@ const UI={
     if(this.code.length===6 && !cp) this.msg("다 눌렀으면 <b>들어가기 ▶</b>"); },
   async submit(){ this.busy=true; this.drawPw(); this.msg("확인하는 중…");
     const r=await Acct.login(this.idv, this.code);
+    if(r && r.ok && r.tok && !Acct.get()){ this.bad("이 브라우저는 기록을 <b>저장할 수 없어요</b> · 사생활 보호(비공개) 모드를 끄거나 다른 브라우저로 해요"); return; }   /* (v754 2차 D priv_login_loop) 말없이 첫 화면으로 가던 것 */
     if(r && r.ok && r.tok) return this.good();
     if(r && r.ok && r.wait){ this.pid=r.pid; this.show("wait"); this.poll(); return; }
     const e=r && r.err; this.bad(e==="pw" ? "앗, 다시 해 봐요 · "+(r.left|0)+"번 남았어요" : e==="lock" ? "잠깐 쉬었다가 해요 · "+Math.max(1,Math.ceil(((r.until||0)-Date.now())/60000))+"분 뒤에" : e==="tlock" ? "여러 번 틀려서 잠겼어요 · <b>선생님께</b> 풀어 달라고 해요"
@@ -796,13 +799,17 @@ const UI={
     $$("acWelS").innerHTML='<span>💎 '+(s.g|0).toLocaleString()+'</span><span>⭐ Stage '+(s.st|0)+'</span><span>📖 '+(s.dx|0)+'</span>';
     $$("acWelH").textContent=r && r.err==="park" ? "⚠️ 선생님께 맡기지 못해서 이 기기 기록은 그대로 뒀어요 — 다음에 다시 물어볼게요" : r && r.err ? "⚠️ 서버에 아직 저장 못 했어요 — 인터넷이 되면 저절로 해요" : (r && r.merged ? "두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요" : "이 기기는 계속 로그인돼요");
     this.show("wel"); },
-  poll(){ clearTimeout(this.pollT); const go=async()=>{ if(!this.pid) return; const r=await Acct.wait(this.idv, this.pid);
+  poll(){ clearTimeout(this.pollT); let go=async()=>{ if(!this.pid) return; const r=await Acct.wait(this.idv, this.pid);
       if(r && r.ok && r.tok){ this.pid=null; Acct.won(r); Chip.draw();
         if(this.el && this.el.classList.contains("on")){ try{ hyToast("✅ 선생님이 확인했어요 — 로그인할게요"); }catch(e){} this.open("pw"); this.good(); }
         else { try{ hyToast("✅ 선생님이 확인했어요! 첫 화면으로 가면 내 기록으로 이어져요"); }catch(e){} Acct.pend=1; try{ if($$("scStart").classList.contains("on")){ Acct.pend=0; Acct.check(); } }catch(e){} }
         return; }
       if(r && r.err==="no"){ this.pid=null; try{ hyToast("🙅 이 기기는 로그인 안 돼요 — 선생님께 물어봐요"); }catch(e){} if(this.el.classList.contains("on")) this.show("home"); return; }
-      if(r && r.err==="pid"){ this.pid=null; return; } this.pollT=setTimeout(go, 5000); }; this.pollT=setTimeout(go, 4000); },
+      if(r && r.err==="pid"){ this.pid=null; return; } this.pollT=setTimeout(go, gap()); };
+    /* (v754 2차 D wait_poll_load) 처음 2분 5초 · 그 뒤 15초 · 화면이 꺼져 있으면 쉬었다가 · 2시간 지나면 멈춤(다시 로그인) */
+    const t0=Date.now(), gap=()=>{ const el=Date.now()-t0; return el<120000 ? 5000 : 15000; }, go0=go;
+    go=async()=>{ if(!this.pid) return; if(Date.now()-t0>7200000){ this.pid=null; return; } if(document.hidden){ this.pollT=setTimeout(go, 10000); return; } return go0(); };
+    this.pollT=setTimeout(go, 4000); },
   mine(a, L, S){ return new Promise(res=>{ this.open("mine"); $$("acMineQ").innerHTML='이게 <b>'+esc(a.n)+'</b> 기록이 맞아요?';
     const box=(t,x)=>'<div><b>'+t+'</b>'+(x ? '💎 '+(x.g|0).toLocaleString()+'<br>⭐ Stage '+(x.st|0)+'<br>📖 '+(x.dx|0) : '아직 비어 있어요<br>(처음 로그인)')+'</div>';
     $$("acCmp").innerHTML=box("📱 이 기기", L)+box("🔐 "+esc(a.n)+" 계정", S); this._mine=res; }); },
@@ -1000,7 +1007,7 @@ const AdmA={
         if(K && i.value.trim() && bd.trim()) list.push({rid:k, n:HyBoss.plainN ? HyBoss.plainN(K.n) : K.n, t:K.t||"", id:i.value.trim().toLowerCase(), bd:bd.replace(/\D/g,"")}); });
       if(!list.length){ this.note="⚠️ 아이디와 생일을 적은 아이가 없어요"; this.paint(); return; }
       r=await Acct.call({type:"acctMake", tk:this.tk, list}); if(!r || !r.ok){ this.note="⚠️ 만들지 못했어요 ("+((r&&r.err)||"인터넷")+")"; this.paint(); return; }
-      const E={badid:"아이디 모양(영어 소문자 3~12)",dupid:"이미 있는 아이디",dupname:"같은 반에 같은 이름",duprid:"이미 계정 있음",badbd:"생일 6자리 확인",badname:"쓸 수 없는 이름"};
+      const E={badid:"아이디 모양(영어 소문자 3~12)",dupid:"이미 있는 아이디(졸업한 계정 것도)",dupname:"같은 반에 같은 이름",duprid:"이미 계정 있음",badbd:"생일 6자리 확인",badname:"쓸 수 없는 이름"};
       this.res='<b>만든 계정 '+(r.made|0)+'개</b>'+(r.res||[]).map(x=>'<div>'+(x.ok?'✅':'⚠️')+' '+esc(x.n)+' <span class="mono">'+esc(x.id)+'</span> '+(x.ok?((x.sameBirth||[]).length?'<em>같은 반에 생일이 같은 친구('+esc(x.sameBirth.join(", "))+') → 한 명은 🔑 새 6자리로</em>':''):esc(x.err==="badid" && /^[a-z]{9,12}$/.test(x.id) ? "시트 서버가 아직 8글자까지 — 서버 새 버전을 올려야 9~12글자가 돼요" : (E[x.err]||x.err)))+'</div>').join("");
       (r.res||[]).forEach(x=>{ if(x.ok) Object.keys(this.mk).forEach(k=>{ if(this.mk[k].id===x.id) delete this.mk[k]; }); }); this.load(); return; }
     if(a==="slip"){ this.print(); return; } },
