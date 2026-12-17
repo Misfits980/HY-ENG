@@ -5641,3 +5641,28 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 .hwCard.ww{border-color:#f5b400}
 .hwCard.ww.done{border-color:#4fd08a}
 @media (max-width:560px){ .sbR2{flex-wrap:wrap;overflow-x:visible;touch-action:auto} .sbR2.more{-webkit-mask-image:none;mask-image:none} }
+
+/* (v754 P5 M10) ❤️ 사이트 워드 외우는 글자 — 분홍 + 작은 하트 (기존 글자 위에) */
+.wdW em.hrt{font-style:normal;color:#ff3f74;position:relative;text-decoration:none}
+.wdW em.hrt::after{content:"❤️";position:absolute;left:50%;top:-.42em;font-size:.36em;line-height:1;transform:translateX(-50%);pointer-events:none}
+
+/* (v754 P5 M13) 📒 스티커북 — 끝 화면 카드 · 지도 단추 · 창 */
+.stStk{display:flex;align-items:center;gap:10px;margin:8px auto 0;max-width:420px;padding:10px 12px;border-radius:18px;background:linear-gradient(90deg,#fff6d8,#ffe9f2);border:2.5px solid #ffc94d;color:#4a2a00;animation:stkPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.stStk>i{font-style:normal;font-size:40px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px dashed #ff9cc0;transform:rotate(-8deg)}
+.stStk span{flex:1;min-width:0;text-align:left} .stStk b{display:block;font-size:16px} .stStk small{font-size:12.5px;color:#8a6a3a;font-weight:700}
+.stStk .stkGo{flex:none;min-height:44px;padding:0 14px;border-radius:14px;border:2.5px solid #ff9cc0;background:#fff;font:900 14px/1 inherit;color:#c2185b}
+@keyframes stkPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .stStk{animation:none} }
+.stkBtn{display:block;margin:0 auto 10px;min-height:44px;padding:0 18px;border-radius:22px;border:2.5px solid #ffc94d;background:#fffaf0;font:800 15px/1 inherit;color:#6a4a10;box-shadow:0 3px 0 #e0a92a}
+.stkBtn b{color:#c2185b}
+#stkBook .stkIn{width:min(560px,100%);background:#fffaf0;color:#3a2a10;border-radius:24px;padding:14px 14px 18px}
+#stkBook .stkHd{display:flex;align-items:center;gap:10px} #stkBook .stkHd b{font-size:20px} #stkBook .stkHd span{flex:1;font-weight:900;color:#c2185b}
+#stkBook .stkX{width:42px;height:42px;border-radius:50%;border:2.5px solid #e0cfae;background:#fff;font-size:16px}
+#stkBook .stkBar{margin:8px 0 4px;height:10px;border-radius:6px;background:#f1e4cc;overflow:hidden} #stkBook .stkBar s{display:block;height:100%;background:linear-gradient(90deg,#ff9cc0,#ff5e8e)}
+#stkBook .stkTip{font-size:12.5px;color:#8a7a5a;margin:2px 0 8px}
+#stkBook .stkSet h4{font-size:14px;margin:8px 2px 6px;color:#6a4a10}
+#stkBook .stkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#stkBook .stkC{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;border:2.5px dashed #e2d6bf;background:#fbf6ea;min-height:92px}
+#stkBook .stkC i{font-style:normal;font-size:34px;line-height:1.1;color:#cbbf9f;font-weight:900}
+#stkBook .stkC small{font-size:11px;color:#9b8f76;text-align:center;line-height:1.25}
+#stkBook .stkC.got{border:2.5px solid #ffc94d;background:#fff;box-shadow:0 3px 0 #f1d48a} #stkBook .stkC.got i{color:inherit;transform:rotate(-6deg)} #stkBook .stkC.got small{color:#6a4a10;font-weight:700}

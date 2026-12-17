@@ -956,6 +956,11 @@ const PH_RE = { a:/a/, e:/e/, i:/i/, o:/o/, u:/u/, ae:/(a)([^aeiou]+)(e)$/, ie:/
 /* magic e 처럼 보이지만 규칙대로 안 읽는 단어 (one · come · have …) — 강조·소리 문제에서 끝 e 를 쓰지 않는다 */
 const G12X={}; "one come some have give live love done gone none move glove above were there where whose lose sure are were".split(" ").forEach(w=>G12X[w]=1);
 /* 단어에서 파닉스 소리 글자를 <u> 로 (HTML 이스케이프는 영어 소문자라 필요 없음) */
+/* (v754 P5 M10) ❤️ 사이트 워드 — 소리 규칙대로 안 읽히는 「외우는 글자」 (Heart Word) · 글자 위치는 앞에서 첫 번째 */
+const SW_HEART={a:"a", the:"e", is:"s", my:"y", to:"o", you:"ou", one:"o", two:"wo", said:"ai", come:"o", find:"i", away:"a", where:"ere", they:"ey", are:"e", was:"a", have:"e", want:"a",
+  there:"ere", what:"a", who:"o", do:"o", four:"ou", pretty:"e", his:"s", has:"s", of:"of", by:"y", from:"o", could:"oul", once:"o", give:"e", put:"u", walk:"l", know:"k", again:"ai", some:"o", any:"a", were:"e", as:"s"};
+function swHeart(en){ const h=SW_HEART[en]; if(!h) return en; let i=en.indexOf(h); if(h==="e" && /e$/.test(en) && en!=="the" && en!=="pretty") i=en.length-1; if(i<0) return en;
+  return en.slice(0,i)+'<em class="hrt">'+en.slice(i,i+h.length)+'</em>'+en.slice(i+h.length); }
 function phonicsMark(en, code){
   const re=PH_RE[code]; if(!re || !/^[a-z]+$/.test(en)) return en;
   return en.replace(re, function(m){ const g=[].slice.call(arguments,1,-2);
@@ -7027,7 +7032,7 @@ const Study = (function(){
   const SIGHT_SENSE={can:/수 ?있|수 ?없|할 줄/, saw:/봤|보았/, well:/잘/, out:/밖|나가|나와/, down:/아래|앉|내려|떨어/, up:/위|일어|올라/, one:/하나|한 |1/, there:/거기|저기|그곳/,
     like:/좋아/, get:/받|얻|생기/, so:/아주|정말|너무|그래서/, new:/새/, all:/모두|모든|다 /, old:/오래|나이|늙/, as:/처럼|만큼/, once:/한 ?번|옛날/};
   /* (v280) 교재마다 그 교재 뜻으로 묻는다 — COURSE_KO[반][과] = {단어: 교재 뜻} (단어장 뜻과 다른 것만. order 순서 → 주문하다, fall 가을 → 떨어지다) → (v753) COURSE_KO 는 맨 위 js/words.js 로 옮겼다 */
-  const PH_SENSE={saw:{ko:"톱", emoji:"🪚"}, round:{ko:"둥근", emoji:"⭕"}, tie:{ko:"넥타이", emoji:"👔"}};   // (v346) 점검: saw 가 '보았다 (see)', round 가 '회' 로 나왔다
+  const PH_SENSE={cook:{emoji:null}, nurse:{emoji:null},   /* (v754 P5-1 ⑦) 👨‍🍳 · 🧑‍⚕️ 붙은 이모지 = 윈도우 10 에서 쪼개짐 → 그림 문제에서 뺌 */ saw:{ko:"톱", emoji:"🪚"}, round:{ko:"둥근", emoji:"⭕"}, tie:{ko:"넥타이", emoji:"👔"}};   // (v346) 점검: saw 가 '보았다 (see)', round 가 '회' 로 나왔다
   Object.keys(COURSE_KO).forEach(set=>Object.keys(COURSE_KO[set]).forEach(n=>{ const K=COURSE_KO[set][n]; Object.keys(K).forEach(en=>{ if(KO_ADD[en]) K[en]=koAdd(K[en], KO_ADD[en]); }); }));   // (v380) 교재 뜻에도 빠진 뜻 더하기
   const koIn = (set, n, w) => { const K=(COURSE_KO[set]||{})[n]; return K && K[w.en] ? Object.assign({}, w, {ko:K[w.en]}) : w; };
   /* 반의 과 목록 — 교재 과가 없으면 단어를 25개(표현은 20개)씩 나눈다 */
@@ -8867,6 +8872,7 @@ const StudyUI = {
       if(PW && this.book==="mid"){ h+=this.midMap(st, L, c, cl, stars); return; }   /* (v500) 중등 = 깔끔한 학습 로드맵 */
       if(PW){   /* (v243) 슈퍼마리오 월드 지도처럼 — 월드마다 1-1 → 1-2 → … → 🚩 를 왼쪽에서 오른쪽으로 한 줄 */
         const wds=[]; L.forEach(x=>{ if(wds.indexOf(x.wd)<0) wds.push(x.wd); });
+        if(!SPL && Study.BOOKS.k.sets.indexOf(st)>=0) try{ const [sn, sN]=STK.count(); h+='<button class="stkBtn" data-stkbook="1">📒 스티커북 <b>'+sn+' / '+sN+'</b></button>'; }catch(e){}   /* (v754 P5 M13) */
         h+=wds.map(wd=>{ const WL=L.filter(y=>y.wd===wd), W=SPL ? {emo:(st==="basic" ? WORD_SETS[st].icon : '<b class="stWNum">'+wd+'</b>'), nm:(WL[0].title && !RD ? WL[0].title+' · ' : '')+WL[WL.length-1].ws.length+'단어'} : (PW[wd-1]||{}), wf=WL.filter(y=>Study.lv(st,y.n)>0).length, fl=WL.find(y=>y.fin), clr=!!(fl && Study.lv(st,fl.n)>0);
           return '<div class="stWBox'+(clr?' clr':'')+'"><div class="stWorld'+(clr?' clr':'')+'"><i>'+(W.emo||'')+'</i><span><b>'+(SPL?'Stage ':'World ')+wd+'</b><small>'+(W.nm||'')+'</small></span><em>'+(clr?(SPL?'🚩 완성':'🚩 클리어'):wf+' / '+WL.length)+'</em></div>'
             +(()=>{ /* (v245) 굽이치는 길 — 가운데 → 오른쪽 → 가운데 → 왼쪽 → 가운데(🚩) */
@@ -9220,7 +9226,8 @@ const StudyUI = {
   koMark(ko, w, hide){ const k=String(ko||""); for(const p of this.koStems(w)){ const f=this.koFind(k,p); if(f){ const i=f[0], n=f[1]; return this.esc(k.slice(0,i))+'<u class="koU'+(hide?' koH':'')+'">'+this.esc(k.slice(i,i+n))+'</u>'+this.esc(k.slice(i+n)); } } return this.esc(k); },
   say(t){ try{ DexDet.say(t); }catch(e){} },
   /* (v226) 파닉스 Stage 면 소리 글자를 노랗게 */
-  wd(en){ const hl=this.les && this.les.hl; return '<span class="wdW">'+(hl ? phonicsMark(String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
+  wd(en){ const hl=this.les && this.les.hl; if(!hl && this.set==="sight" && SW_HEART[en]) return '<span class="wdW">'+swHeart(String(en))+'</span>';   /* (v754 P5 M10) 사이트 워드 = 외우는 글자만 ❤️ 강조 (사용자 「기존 것에서 강조」) */
+    return '<span class="wdW">'+(hl ? phonicsMark(String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
   /* (v231) 리딩 — 교재 뜻(품사) + 다른 뜻(품사) */
   kp(o){ return this.esc(o.ko)+(o.pos ? ' <em class="stPos">'+this.esc(o.pos)+'</em>' : ''); },
   /* (v234) 응원 캐릭터 — 그림이 있으면 내 캐릭터 그림 (맞히면 만세 · 틀리면 얼굴), 없으면 이모지 */
@@ -9749,7 +9756,11 @@ const StudyUI = {
     if(q.t==="blend"){ const sl=$("bdRow") && $("bdRow").querySelector(".slot"); if(sl){ sl.textContent=""; sl.classList.remove("fill"); } }
     this.sel=null;
     const f=$("stFoot"); f.className="stFoot idk try";
-    f.innerHTML='<div class="stMsg"><b>🤔 앗, 아니에요! 한 번 더 골라 볼까요?</b>'+(wr ? '<small>💡 '+this.esc(wr)+'</small>' : '<small>천천히 다시 읽어 봐요</small>')+'</div><button class="stCheck" id="stCheck" disabled>확인</button>';
+    /* (v754 P5 M12) 유치부 = 개구리가 한 줄로 도와줌 (소리 문제는 「다시 들어 봐요」 · 그림 문제는 「그림을 잘 봐요」) — 따라 쓰기는 안 붙임 */
+    const kid=$("scStudy").classList.contains("thK"), aud=/^(vhear|first|svs|sfs|listen|lmean|dict|hear|last|mid)/.test(String(q.t||"")), pic=/pic/.test(String(q.t||""));
+    const kh=kid && !wr ? (aud ? '🔊 소리를 한 번 더 잘 들어 봐요' : pic ? '👀 그림을 한 번 더 잘 봐요' : '천천히 다시 봐요') : '';
+    f.innerHTML='<div class="stMsg">'+(kid ? this.mas(false) : '')+'<b>🤔 앗, 아니에요! 한 번 더 골라 볼까요?</b>'+(wr ? '<small>💡 '+this.esc(wr)+'</small>' : '<small>'+(kh || '천천히 다시 읽어 봐요')+'</small>')+'</div><button class="stCheck" id="stCheck" disabled>확인</button>';
+    if(kid && aud && !wr) setTimeout(()=>{ try{ if(this.qs[this.i]===q && !q.done) this.say(q.w.en); }catch(e){} }, 650);
     setTimeout(()=>{ try{ this.fitQ(); }catch(e){} }, 30); },
   /* (v257) ⏱ 마지막 시험 — 문제마다 시간. 앱이 뒤로 가 있으면 멈춤. 다 되면 틀린 것으로 */
   tStop(){ clearInterval(this._tm); this._tm=null; },
@@ -10126,7 +10137,7 @@ const StudyUI = {
         +'<button class="stGo" id="stBack">스테이지로 돌아가기</button>';
       try{ confetti(); }catch(e){} this.bossHit(3); this.log(true, acc); return; }
     const x=this.les, set=this.set, before=Study.lv(set,x.n), acc=this.acc1();
-    let gems=0, title, sub, wc=0, dpNew=false, dpGem=0, dpCap=false, conq=null;
+    let gems=0, title, sub, wc=0, dpNew=false, dpGem=0, dpCap=false, conq=null, stk=null;
     if(this.test){
       if(pass){ const L=Study.lessons(set); L.forEach(y=>{ if(y.n<=x.n) Study.setLv(set,y.n,1); });
         if(!Wallet.paid("stt-"+Study.key(set,x.n))){ Wallet.pay("stt-"+Study.key(set,x.n)); gems=5; }
@@ -10173,6 +10184,7 @@ const StudyUI = {
         title = olv ? "⏱ 시험 "+acc+"점!" : "⏱ 조금만 더!";
         sub = olv ? (nv>before ? B5(nv)+(nv<3?" · "+(nv<2?"80점이면 🌟":"90점이면 ✨"):"") : B5(olv)+" · 지금까지 최고 "+B5(before)) : "50점 넘으면 Stage 완성! 틀린 단어를 보고 다시 도전해요"; }
       /* (v243) 파닉스 월드의 🚩 모아서 복습을 처음 끝내면 — World 클리어 (보석 +5, 한 번만) */
+      if(x.fin && x.wd && nv>0 && !x.pn) try{ stk=STK.add(set, x.wd); }catch(e){}   /* (v754 P5 M13) 유치부 World 🚩 = 스티커 한 장 (보석 아님 · 처음 한 번) */
       if(x.fin && x.wd && nv>0 && before===0){ const wk="wc-"+Study.key(set,x.n), sp=!!x.pn; if(!Wallet.paid(wk)){ Wallet.pay(wk); wc=sp?2:5; Wallet.addGems(wc, (sp?"Stage 완성 ":"World 클리어 ")+Study.key(set,x.n)); }
         title = sp ? "🚩 Stage "+x.wd+" 완성!" : "🚩 World "+x.wd+" 클리어!"; }
     }
@@ -10199,6 +10211,7 @@ const StudyUI = {
       +(dpNew?'<div class="stDpNew">💜 심화가 열렸어요! 아래 보라색 <b>심화 도전</b>으로 바로 할 수 있어요</div>':'')
       +(conq?'<div class="stConq">🏷️ 새 칭호 <b>'+conq.emo+' '+this.esc(conq.name)+'</b> — 상점 칭호에서 골라요</div>':'')
       +(wc?'<div class="stWc">🚩 '+(x.pn?'Stage 완성':'World 클리어')+' 보너스 💎 +'+wc+'</div>':'')
+      +(stk?'<div class="stStk"><i>'+stk.emo+'</i><span><b>스티커북에 붙었어요!</b><small>'+this.esc(stk.nm)+' · '+stk.n+' / '+stk.N+'</small></span><button class="stkGo" data-stkbook="1">📒 보기</button></div>':'')
       +(chest?this.chestHtml(chest):'')
       +(miss.length?'<div class="stMiss"><small>오늘 틀린 단어</small>'+miss.map(en=>{ const w=(x.ws||[]).find(y=>y.en===en)||WORD_BANK.find(y=>y.en===en)||{en,ko:""}; return '<button data-say="'+this.esc(en)+'">🔊 '+this.esc(dispEn(en))+' <i>'+this.esc(w.ko)+'</i></button>'; }).join("")+'</div>':'')+(miss.length && !this.test ? '<button class="stRetry stRevenge" data-retry="1">⚔️ 복수전 · 틀린 단어 '+miss.length+'개 바로 다시</button>' : '')   /* (v530) 개선 2 */
       /* (v275) '틀린 단어만 다시' → '다음 스테이지로 가기' (사용자: 틀리면 그 자리에서 바로 한 번 더 하니까 v272) */
@@ -10269,6 +10282,22 @@ const StudyUI = {
     startGame();
   }
 };
+/* (v754 P5 M13) 📒 유치부 스티커북 — World 🚩 를 깨면 그 World 그림 스티커 한 장 (Study 저장 s.stk · 계정·기기를 따라감) · 보석·뽑기 없음 */
+const STK={
+  all(){ const L=[]; (((Study.BOOKS||{}).k||{}).sets||[]).forEach(st=>{ (PH_WORLDS[st]||[]).forEach((W,i)=>L.push({k:st+"-"+(i+1), set:st, wd:i+1, emo:W.emo||"⭐", nm:W.nm||""})); }); return L; },
+  got(){ let s={}; try{ s=Study.load()||{}; }catch(e){} return s.stk||{}; },
+  count(){ const A=this.all(), G=this.got(); return [A.filter(a=>G[a.k]).length, A.length]; },
+  add(set, wd){ if(!PH_WORLDS[set] || ((((Study.BOOKS||{}).k||{}).sets||[]).indexOf(set)<0)) return null; const s=Study.load(); s.stk=s.stk||{}; const k=set+"-"+wd; if(s.stk[k]) return null;
+    s.stk[k]=Study.today(); Study.save(); const A=this.all(), W=A.find(a=>a.k===k)||{}; const [n, N]=this.count(); return {n, N, emo:W.emo||"⭐", nm:W.nm||""}; },
+  open(){ const A=this.all(), G=this.got(), [n, N]=this.count(); let d=document.getElementById("stkBook"); if(d) d.remove();
+    d=document.createElement("div"); d.id="stkBook"; d.className="rdJoin";
+    const SB=(Study.SUB||{}), sets=[...new Set(A.map(a=>a.set))];
+    d.innerHTML='<div class="rdJoinIn stkIn"><div class="stkHd"><b>📒 스티커북</b><span>'+n+' / '+N+'</span><button class="stkX" data-stkx aria-label="닫기">✕</button></div>'
+      +'<div class="stkBar"><s style="width:'+Math.round(n/Math.max(1,N)*100)+'%"></s></div><p class="stkTip">🚩 World 를 깨면 그 World 스티커가 붙어요</p>'
+      +sets.map(st=>'<div class="stkSet"><h4>'+((SB[st]||{}).emo||"")+' '+((SB[st]||{}).nm||st)+'</h4><div class="stkGrid">'+A.filter(a=>a.set===st).map(a=>G[a.k] ? '<div class="stkC got"><i>'+a.emo+'</i><small>'+StudyUI.esc(a.nm)+'</small></div>' : '<div class="stkC"><i>?</i><small>World '+a.wd+'</small></div>').join("")+'</div></div>').join("")+'</div>';
+    document.body.appendChild(d); d.addEventListener("click", e=>{ if(e.target===d || e.target.closest("[data-stkx]")){ try{ SFX.click(); }catch(er){} d.remove(); } }); }
+};
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-stkbook]"); if(b){ try{ SFX.click(); }catch(er){} STK.open(); } });
 /* (v754 2차 J) 답하기 전(확인 줄이 맞음·틀림·모르겠어요가 아님) = #stLesson.stAsk — 해석 속 정답 뜻 가리기를 :has() 없이 (사파리 15.0~15.3 · 옛 크롬은 :has 규칙을 버려 답이 보이던 것) */
 (function(){ const f=document.getElementById("stFoot"), L=document.getElementById("stLesson"); if(!f || !L) return;
   const up=()=>{ const c=f.classList; const ask=!(c.contains("good") || c.contains("bad") || c.contains("idk")); if(L.classList.contains("stAsk")!==ask) L.classList.toggle("stAsk", ask); };
