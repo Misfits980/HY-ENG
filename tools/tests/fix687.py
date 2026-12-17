@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
 from playwright.async_api import async_playwright
 
-DAY = "Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)"
+DAY = "Study.today()"   # (v754 P8) 공부 날 = 한국 새벽 6시 기준(HYT.sday) — My Town 문 표시도 같은 값
 
 async def main():
     bad = []; errs = []
