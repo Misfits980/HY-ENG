@@ -131,7 +131,7 @@ async def main():
                 await pg.clock.set_system_time(true_now() + timedelta(days=shift))
                 await pg.reload(); await pg.wait_for_timeout(900)
                 s = await pg.evaluate(ST)
-                print(f"\n[{label}] 기기 날짜 {dname(s['day'])} · 서버 시계 맞춤={s['ok']} ({s['err'][:40]}) · 남은 🪙 판 {s['left']} · 🪙 {s['coin']}", flush=True)
+                print(f"\n[{label}] 기기 날짜 {dname(s['day'])} · 서버 시계 맞춤={s['ok']} ({s['err'][:40].replace('Error:', '못 함:')}) · 남은 🪙 판 {s['left']} · 🪙 {s['coin']}", flush=True)
                 return s
 
             async def one_round(label, r, last):
