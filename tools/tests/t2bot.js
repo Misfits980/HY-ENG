@@ -5,6 +5,8 @@
      + 함정마다 요령 (벽 점프 · 원판 널빤지 · 시소 · 박자 · 구멍 벽 · 가짜 문 · 도망 발판 · 톡 점프 · 바람·미는 길 버티기)
    · dumb = 「앞으로 달리며 점프만 누르는 선수」 — 끝에서 뛰기 + 0.3~0.9초마다 아무 때나 점프 · 기다리지 않음 · 꾹만
    · stopFall = 떨어지거나 그물에 걸리면 바로 끝 (한 번에 깨기 시험) · clk = 시작 시각 (함정 박자 바꾸기)
+   · (v755 재기) kid = 「보통 아이」 — 똑똑한 선수와 같은 길이지만 손이 조금 서툼: {e: 끝보다 이만큼(m) 일찍 뛸 수 있음 · lag: 막대 계획 점프가 이만큼(초) 늦거나 이르게 · aim: 옆으로 겨냥 흔들림(m)}
+   · noSide = 옆으로 꺾기(도망 발판 미리 꺾기 · 바람/미는 길 버티기)를 안 하는 선수 — 「옆으로 뛰라던 곳이 그냥 지나가지는지」
    결과: {ok, t, falls, dead, k, n, stuck:[…], laneT:{id:초}, log:[…]} */
 window.T2BOT = function(opt){
   opt = Object.assign({mode:"t2c", seed:"2026-12-17", wind:"calm", from:0, to:null, max:1800, dumb:false, rnd:1, keep:false}, opt||{});
@@ -30,7 +32,8 @@ window.T2BOT = function(opt){
       else if(s.kind==="pend"){ const th=s.amp*Math.sin(Tq*s.sp+s.ph), n=s.F.n, gx=s.G.position.x, gz=s.G.position.z, bx=gx+n[0]*Math.sin(th)*s.L, bz=gz+n[1]*Math.sin(th)*s.L, by=s.py-Math.cos(th)*s.L;
         const qx=Math.max(x-X,Math.min(x+X,bx)), qy=Math.max(y,Math.min(y+1.15,by)), qz=Math.max(z-X,Math.min(z+X,bz)); if(Math.hypot(qx-bx,qy-by,qz-bz) < s.rad+0.18) return s; }
       else if(s.kind==="kill"){ if(x+X>s.min.x-0.05 && x-X<s.max.x+0.05 && z+X>s.min.z-0.05 && z-X<s.max.z+0.05 && y+1.15>s.min.y && y<s.max.y) return s; } } return null; };
-  const st = {tr:[], t:0, falls0:0, stuck:[], laneT:{}, log:[], lastK:k, lastKT:0, jumpOn:false, tap:false, dumbT:0.5, wd:null, sawGo:false, plGo:false};
+  const KID = opt.kid || null, kr = () => KID ? rnd() : 0;
+  const st = {early:KID ? kr()*KID.e : 0, lag:0, aimO:0, aimK:-1, tr:[], t:0, falls0:0, stuck:[], laneT:{}, log:[], lastK:k, lastKT:0, jumpOn:false, tap:false, dumbT:0.5, wd:null, sawGo:false, plGo:false};
   let lane = -1, laneT0 = 0;
   Q.ev = []; let nHit = 0;
   while(st.t < opt.max && !T.fin && T.cp < to){
@@ -50,13 +53,14 @@ window.T2BOT = function(opt){
     const nx = R[k+1]; if(!nx){ break; } let tg = nx.s; let cur = T.onG ? T.gnd : null;
     if(cur && R[k] && R[k].s && R[k].s !== cur && R[k].s.on && onTop(R[k].s, p.x, p.z) && Math.abs(top(R[k].s)-p.y) < 0.06) cur = R[k].s;   /* 두 판이 붙은 곳 = 길 차례 판 기준 */
     /* 겨냥점 */ let aim = near(tg, p.x, p.z);
+    if(KID && KID.aim){ if(st.aimK !== k){ st.aimK = k; st.aimO = (kr()*2-1)*KID.aim; } const F0 = TW2.FR(tg.fl != null ? tg.fl : T.cp); aim = [aim[0]+F0.n[0]*st.aimO, aim[1]+F0.n[1]*st.aimO]; }
     if(nx.act === "saw0" && nx.sw){ aim = ctr(nx.sw.segs[Math.min(3, nx.sw.segs.length-1)]); }   /* 시소 첫 칸은 좁아서 안쪽을 겨냥 */
-    if(nx.act === "dodge" && tg.t2dodge && !tg.t2dodge.go){ const c = ctr(tg); aim = [c[0]+tg.t2dodge.dir[0], c[1]+tg.t2dodge.dir[1]]; }
+    if(nx.act === "dodge" && tg.t2dodge && !tg.t2dodge.go && !opt.noSide){ const c = ctr(tg); aim = [c[0]+tg.t2dodge.dir[0], c[1]+tg.t2dodge.dir[1]]; }
     let dx = aim[0]-p.x, dz = aim[1]-p.z; const dl = Math.hypot(dx, dz); if(dl > 0.05){ dx /= dl; dz /= dl; st.ld = [dx, dz]; } else if(st.ld){ dx = st.ld[0]; dz = st.ld[1]; } else { dx = dz = 0; }   /* 겨냥점에 닿아도 멈추지 않음 (막대 앞에서 서 있지 않게) */
     let jump = false, tap = nx.act === "tap", wait = false;
     const rise = top(tg) - (cur ? top(cur) : p.y), gp = gapTo(tg, p.x, p.z), contig = gp < 0.1 && rise < 0.075 && rise > -0.9;
     /* 끝에서 뛰기 — 다음 걸음에 발밑이 없어지면 */
-    const leaving = cur && !onTop(cur, p.x+dx*4.4*dt*1.6, p.z+dz*4.4*dt*1.6);
+    const lead = 4.4*dt*1.6 + st.early, leaving = cur && !onTop(cur, p.x+dx*lead, p.z+dz*lead);
     if(T.onG && cur && cur !== tg){
       if(nx.act === "climb"){ /* 사다리 기둥 = 밀면 올라감 */ }
       else if(nx.act === "spring" && rise < 0.3){ }
@@ -68,6 +72,7 @@ window.T2BOT = function(opt){
       /* 미는 길 · 바람 버티기 */ let px = 0, pz = 0; if(cur && cur.push){ px += cur.push[0]; pz += cur.push[1]; }
       if(Q.wind.k === "side"){ const kz=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(T.onG?0.45:1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
       for(const gu of Q.gusts){ if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && (((T.clk||0)+gu.ph)%gu.per)<gu.on){ const kk=T.onG?0.5:1; px += gu.push[0]*kk; pz += gu.push[1]*kk; } }
+      if(opt.noSide){ px = pz = 0; }
       if((px || pz) && (dx || dz)){ dx = dx*4.4-px; dz = dz*4.4-pz; const q = Math.hypot(dx,dz)||1; dx /= q; dz /= q; }
       /* 🛫 뛰는 자리 — 지금 판에서 다음 판과 가장 가까운 곳까지 걸어가서 뛰기 (비스듬히 멀리 뛰지 않게) */
       if(T.onG && cur && cur !== tg && !contig && !cur.rot && !cur.ss && !cur.mv2 && !cur.pl && !cur.beat && !cur.hw && !cur.push && nx.act !== "climb" && nx.act !== "wall" && !(R[k] && R[k].act === "disc")){
@@ -120,7 +125,7 @@ window.T2BOT = function(opt){
             if(st.spP && T0 < st.spP.until){ /* 정한 계획대로 끝까지 (아래에서 방향·점프를 정함) */ }
             else if(!sim(null, "go", dx, dz, true)){ /* 막대 판까지 땅이 이어지지 않음 → 보통 요령으로 (뛰어서 건너기) */ }
             else { st.spP = null; let tjBest = undefined, tEnd = sim(null, "go", dx, dz); if(tEnd) tjBest = null; else for(let i=0; i<=120; i++){ tEnd = sim(i/90, "go", dx, dz); if(tEnd){ tjBest = i/90; break; } }
-              if(tjBest !== undefined){ st.spP = {tj: tjBest == null ? null : T0+tjBest, until: T0+tEnd, done:false, ux:dx, uz:dz}; }
+              if(tjBest !== undefined){ st.lag = KID ? (kr()*1.5-0.5)*(KID.lag||0) : 0; st.spP = {tj: tjBest == null ? null : T0+tjBest+st.lag, until: T0+tEnd, done:false, ux:dx, uz:dz}; }
               else if(sim(null, "stay", dx, dz)){ dx = dz = 0; jump = false; } else { dx = -dx; dz = -dz; jump = false; } } }
           if(SP.length){ /* 막대 판에서는 다른 위험 계산 안 함 */ }
           else { const dist = (q,a) => 4.4*q-(4.4-vf)*(1-Math.exp(-a*q))/a;
@@ -134,7 +139,7 @@ window.T2BOT = function(opt){
     const inPlan = !opt.dumb && st.spP && (T.clk||0) < st.spP.until;
     if(inPlan){ dx = st.spP.ux; dz = st.spP.uz; jump = T.onG && st.spP.tj != null && !st.spP.done && (T.clk||0) >= st.spP.tj-1e-6; if(jump) st.spP.done = true; }   /* 막대 계획 중에는 방향 그대로 · 정한 때 한 번만 점프 */
     else if(!opt.dumb && !T.onG && T.coy > 0 && !st.jumpOn && v.y <= 0 && !jump && nx && nx.act !== "climb" && !(tg.kind==="bounce")){ const rs=top(tg)-p.y; if(gapTo(tg, p.x, p.z) > 0.05 || rs > 0.1) jump = true; }   /* 발판 끝을 지나쳤으면 (0.13초 안) 바로 점프 */
-    if(jump && (T.onG || T.coy > 0 || (T.wallT > 0 && T.wallN))){ T.buf = 0.16; T.jh = 1; st.tap = !opt.dumb && tap && !(st.spP && (T.clk||0) < st.spP.until); st.jumpOn = true; }
+    if(jump && (T.onG || T.coy > 0 || (T.wallT > 0 && T.wallN))){ if(KID) st.early = kr()*KID.e; T.buf = 0.16; T.jh = 1; st.tap = !opt.dumb && tap && !(st.spP && (T.clk||0) < st.spP.until); st.jumpOn = true; }
     if(st.jumpOn){ if(st.tap) T.jh = 0; if(v.y <= 0 && !T.onG){ T.jh = 0; st.jumpOn = false; } }
     if(!T.onG && !st.jumpOn) T.jh = 0;
     T.inp.x = dx; T.inp.y = -dz; H.twStep(dt);
