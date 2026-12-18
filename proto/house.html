@@ -2349,6 +2349,11 @@ function twPat(k){ if(TW_PAT[k]) return TW_PAT[k]; const D={
   metal:(g,W,H)=>{ g.fillStyle="#9aa3b5"; g.fillRect(0,0,W,H); g.strokeStyle="#7a8396"; g.lineWidth=3; for(let x=0;x<=W;x+=32){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); g.beginPath(); g.moveTo(0,x); g.lineTo(W,x); g.stroke(); } g.fillStyle="#c9cfdb"; for(let x=16;x<W;x+=32) for(let y=16;y<H;y+=32){ g.beginPath(); g.arc(x,y,3,0,7); g.fill(); } },
   warn:(g,W,H)=>{ g.fillStyle="#ffd23f"; g.fillRect(0,0,W,H); g.fillStyle="#2c2c3a"; for(let k=-2;k<6;k++){ g.beginPath(); g.moveTo(k*40,0); g.lineTo(k*40+20,0); g.lineTo(k*40+20-H,H); g.lineTo(k*40-H,H); g.fill(); } g.fillStyle="#ffd23f"; g.fillRect(14,14,W-28,H-28); },
   carpet:(g,W,H)=>{ g.fillStyle="#ff9ec0"; g.fillRect(0,0,W,H); g.fillStyle="#ffd0e0"; for(let x=0;x<W;x+=32) for(let y=0;y<H;y+=32) if(((x+y)/32)%2) g.fillRect(x,y,32,32); },
+  /* (v755) ☁️ 새 하늘 타워 구역 판 무늬 — 사탕 구름 · 얼음 하늘 · 노을 하늘 · 위험 줄무늬(빨강·흰) */
+  t2candy:(g,W,H)=>{ g.fillStyle="#ffa6cf"; g.fillRect(0,0,W,H); g.fillStyle="#ff6fae"; for(let i=-W;i<2*W;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+16,0); g.lineTo(i+16+W,H); g.lineTo(i+W,H); g.fill(); } g.fillStyle="#ffffff"; [[24,30],[90,22],[60,70],[104,96],[30,104]].forEach(([x,y])=>{ g.beginPath(); g.arc(x,y,5,0,7); g.fill(); }); g.strokeStyle="#ffffff"; g.lineWidth=8; g.strokeRect(0,0,W,H); },
+  t2ice:(g,W,H)=>{ g.fillStyle="#8fd4ff"; g.fillRect(0,0,W,H); g.strokeStyle="#e8f7ff"; g.lineWidth=3; [[10,20,60,50],[60,50,100,30],[60,50,70,110],[20,90,60,80]].forEach(([a,b,c,d])=>{ g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.stroke(); }); g.fillStyle="#ffffff"; [[30,60],[96,84],[84,16]].forEach(([x,y])=>{ g.save(); g.translate(x,y); for(let k=0;k<4;k++){ g.rotate(Math.PI/4); g.fillRect(-1.5,-8,3,16); } g.restore(); }); g.strokeStyle="#ffffff"; g.lineWidth=8; g.strokeRect(0,0,W,H); },
+  t2plank:(g,W,H)=>{ g.fillStyle="#ff9d4d"; g.fillRect(0,0,W,H); g.fillStyle="#d9702a"; for(let y=0;y<H;y+=32) g.fillRect(0,y,W,5); g.fillStyle="#ffc890"; for(let y=8;y<H;y+=32) g.fillRect(6+((y/32)%2)*40,y,40,3); g.strokeStyle="#ffffff"; g.lineWidth=8; g.strokeRect(0,0,W,H); },
+  t2stripe:(g,W,H)=>{ g.fillStyle="#ffffff"; g.fillRect(0,0,W,H); g.fillStyle="#ff4f6d"; for(let i=-W;i<2*W;i+=44){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+22,0); g.lineTo(i+22+W,H); g.lineTo(i+W,H); g.fill(); } },
   holds:(g,W,H)=>{ g.fillStyle="#e8e4ff"; g.fillRect(0,0,W,H); const C=["#ff7aa8","#5b8cff","#ffd23f","#3fbf5a"]; for(let k=0;k<7;k++){ g.fillStyle=C[k%4]; g.beginPath(); g.arc((k*43+18)%W,(k*61+22)%H,9,0,7); g.fill(); } }
   }; const f=D[k]; if(!f) return null; return (TW_PAT[k]=canvasTex(128,128,f)); }
 function twDecal(s, k, rep){ const tx=twPat(k); if(!tx || !s || !s.mesh) return; const sx=s.max.x-s.min.x, sz=s.max.z-s.min.z, sy=s.max.y-s.min.y; const T=tx.clone(); T.needsUpdate=true; T.wrapS=T.wrapT=THREE.RepeatWrapping; const r=rep||1.0; T.repeat.set(Math.max(1,Math.round(sx/r)), Math.max(1,Math.round(sz/r)));
@@ -2599,7 +2604,7 @@ function towerGo(){ if(F.st!=="idle" || trip.busy) return; walkTo(TW_DOOR[0], TW
 function twEnterGo(mode){ if(/^t2/.test(mode) && !window.TW2){ TW2need().then(()=>twEnterGo(mode), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); return; } TW.mode=mode; go("tower", [6,6], ()=>{ twBuild(mode); }); }
 /* (v754) ☁️ 새 하늘 타워 파일 — 처음 들어갈 때 받음 (섬 켤 때 무겁지 않게) */
 let TW2P=null;
-const TW2_V="754";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
+const TW2_V="755";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
 function TW2need(){ if(window.TW2) return Promise.resolve(); if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>window.TW2 ? ok() : no(new Error("TW2")); s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
 function twEnter(){ TW.on=true; TW.fin=false; TW.cp=0; TW.best=0; TW.wallTold=0; TW.kick=0; TW.wallT=0; TW.starN=0; TW.maxY=0; try{ twHiLine(); }catch(e){} TW.lastGY=null; TW.t0=performance.now(); TW.tEnd=0; TW.dead=0; TW.fall=0; if(!TW.bot) TW.clk=(Date.now()%864e5)/1000; TW.inp.x=TW.inp.y=0; TW.key={}; TW.ladTold=0;
   twRespawn(true); TW.yaw=TW.yawTo; TW.camY=TW.p.y; TW.pit=0.42; TW.camD=null; TW.snap=0; twViewSet(store("hyeng_proto_twfp")===1); $("twUI").classList.add("on"); document.body.classList.add("twOn"); twJoyHome(); twHud(); camera.fov=50; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){}
@@ -2631,7 +2636,9 @@ function twOnTop(s, px, pz){ return s.rnd ? Math.hypot(px-s.rnd[0], pz-s.rnd[1])
 function twRound(c, y0, y1, r, mat){ const s=twBox([c[0]-r,y0,c[1]-r],[c[0]+r,y1,c[1]+r],"solid",null,{rnd:[c[0],c[1],r]}); s.mesh.geometry=new THREE.CylinderGeometry(r, r, y1-y0, 40); if(mat) s.mesh.material=mat; return s; }
 function twSolid(s){ return s.on && (s.kind==="door"||s.kind==="ice"||s.kind==="wall"||s.kind==="solid"||s.kind==="floor"||s.kind==="cp"||s.kind==="top"||s.kind==="bounce"||s.kind==="conv"||s.kind==="fade"||s.kind==="glass"); }
 function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
-  (TW.grounds||[]).forEach(G=>{ const lo=p.y<G.y-0.3, o=lo?0.18:1; if(G.mat.opacity!==o){ G.mat.opacity=o; G.mat.depthWrite=!lo; G.rim.opacity=lo?0.15:1; G.rim.depthWrite=!lo; G.D.visible=!lo; } });   /* (v459) 🏝 밑에서는 비쳐 보이게 */
+  (TW.grounds||[]).forEach(G=>{ const lo=p.y<G.y-0.3;
+    if(G.hide){ if(G.mat.visible===lo){ G.mat.visible=!lo; G.rim.visible=!lo; G.D.visible=!lo; } return; }   /* (v755) ☁️ 새 탑 쉼터 = 밑에서는 숨김 (사용자 「바닥에 유리 같은 게 어색해」) */
+    const o=lo?0.18:1; if(G.mat.opacity!==o){ G.mat.opacity=o; G.mat.depthWrite=!lo; G.rim.opacity=lo?0.15:1; G.rim.depthWrite=!lo; G.D.visible=!lo; } });   /* (v459) 🏝 밑에서는 비쳐 보이게 */
   // 움직이는 것들
   TW.S.forEach(s=>{ if(s.move){ const m=s.move, w=Math.sin(T*m.sp+m.ph)*m.amp, a=m.F.P(m.u-0.8,w-0.8), b=m.F.P(m.u+0.8,w+0.8), ox=s.min.x, oz=s.min.z;
       s.min.set(Math.min(a[0],b[0]), m.y0, Math.min(a[1],b[1])); s.max.set(Math.max(a[0],b[0]), m.y1, Math.max(a[1],b[1])); s.mesh.position.set((s.min.x+s.max.x)/2,(m.y0+m.y1)/2,(s.min.z+s.max.z)/2); s.dx=s.min.x-ox; s.dz=s.min.z-oz; }
