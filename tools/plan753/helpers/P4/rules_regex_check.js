@@ -10,7 +10,7 @@ const clean = eval("(" + cleanSrc.replace("function clean(s)", "function(s)") + 
 const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const R_BAD = "(" + BAD.map(esc).join("|") + ")";
 const R_NUM = "[0-9]([ .\\-]*[0-9]){3}";
-const R_URL = "(https?:|www\\.|[^ ]\\.(com|net|kr|co|me|io|gg|app)([^a-z0-9_]|$)|[^ ]@[^ ])";
+const R_URL = "(https?:|www\\.|\\S\\.(com|net|kr|co|me|io|gg|app)\\W|\\S@\\S)|\\S\\.(com|net|kr|co|me|io|gg|app)$";   // (v754 P8) 진짜 Firebase 는 [^…] · 가운데 $ 를 못 읽음(게시 거부) → \\S · \\W · 끝 $ 만
 const RULE = new RegExp(R_BAD + "|" + R_NUM + "|" + R_URL, "i");
 const ruleOk = m => m.length > 0 && m.length <= MAX && !RULE.test(m);
 // ── 글 모음 ──

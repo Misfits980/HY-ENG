@@ -225,5 +225,11 @@ if (!hasNew){
   ok(!T("PUT", "/kchat/m/" + UB + "/ml000001", Object.assign(msg(UA, "편지", T0), {c:"TOTO7"}), A) && !T("PUT", "/kchat/last/" + UA, T0 - 5000, A) && T("PUT", "/kchat/last/" + UA, {".sv":"timestamp"}, A), "server: (P4-A) /kchat/m 편지 last 없이 = 거부 · last = 서버 시각만");
   ok(T("PUT", "/hy/day/bpD20261210/TOTO7", {n:"토토", s:"많이", at:T0}, null), "server: 블록 팡 순위 검사 없음 = 글자 점수도 허락 (7-1b 에서 막음)");
 }
+/* (v754 P8) 진짜 Firebase 규칙 정규식 문법 — 콘솔 게시가 「Illegal regular expression」으로 거부됨(채팅 거르기 [^ ] · 가운데 $)
+   Firebase 는 ^ 는 맨 앞 · $ 는 맨 끝에서만 · [^…] 도 게시 거부 → 이 판정기(JS 정규식)는 못 잡으니 글자로 따로 봄 */
+for (const f of [A_FILE, B_FILE]){ if (!fs.existsSync(f)) continue; const R = JSON.parse(fs.readFileSync(f, "utf8")); const probs = [];
+  (function walk(o, p){ if (o && typeof o === "object") Object.keys(o).forEach(k=>walk(o[k], p + "/" + k)); else if (typeof o === "string"){ const re = /matches\(\/(.*?)\/i?\)/g; let m; while ((m = re.exec(o))){ const rx = m[1];
+    if (rx.indexOf("[^") >= 0) probs.push(p + " [^"); for (let i = 0; i < rx.length; i++){ const c = rx[i], pv = rx[i - 1]; if (c === "^" && i !== 0 && pv !== "\\" && pv !== "[") probs.push(p + " ^@" + i); if (c === "$" && i !== rx.length - 1 && pv !== "\\") probs.push(p + " $@" + i); } } } })(R, "");
+  ok(!probs.length, path.basename(f) + ": 정규식이 Firebase 문법 안 (^ 맨 앞 · $ 맨 끝 · [^…] 없음) " + probs.slice(0, 3).join(" · ")); }
 for (const m of notes) console.log("알림 " + m);
 console.log(bad ? "BAD " + bad + " / " + n : "ALL OK " + n + "/" + n); process.exit(bad ? 1 : 0);
