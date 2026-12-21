@@ -51,6 +51,37 @@ function puzzle(seed){ const R=rng("c4pz|"+seed);
     const K=puzKeys(bd,p); if(K.length<1 || K.length>2) continue;
     return {mv, p, keys:K}; }
   return null; }
+/* (v757) 사용자 12-21 「개선 많이 해야 한다」 → 2차 시안 「🧩 퍼즐 길」: 하루 한 판 → 길(날마다 새 돌 2개 · 모두 같은 판) · 퍼즐 4종 · ⭐ 1~3 · 그림 조각 9 */
+function winsOf(bd, p){ const w=[]; for(let c=0;c<C;c++){ if(bd[c].length>=Rw) continue; bd[c].push(p); if(line4(bd,c,bd[c].length-1)) w.push(c); bd[c].pop(); } return w; }
+function solvedIn(bd, p, n){ if(winNow(bd,p)>=0) return true; if(n<=1) return false;
+  for(let c=0;c<C;c++){ if(bd[c].length>=Rw) continue; bd[c].push(p); let ok=true, any=false;
+    for(let d=0;d<C && ok;d++){ if(bd[d].length>=Rw) continue; any=true; bd[d].push(1-p); ok=!line4(bd,d,bd[d].length-1) && solvedIn(bd,p,n-1); bd[d].pop(); }
+    bd[c].pop(); if(ok && any) return true; }
+  return false; }
+/* 내 알 n번 안에 (봇이 어디를 막아도) 4줄이 되는 첫 칸들 — 바로 이기는 칸이 있으면 그것만 */
+function keysN(bd, p, n){ const w=winsOf(bd,p); if(w.length || n<=1) return w; const out=[];
+  for(let c=0;c<C;c++){ if(bd[c].length>=Rw) continue; bd[c].push(p); let ok=true, any=false;
+    for(let d=0;d<C && ok;d++){ if(bd[d].length>=Rw) continue; any=true; bd[d].push(1-p); ok=!line4(bd,d,bd[d].length-1) && solvedIn(bd,p,n-1); bd[d].pop(); }
+    bd[c].pop(); if(ok && any) out.push(c); }
+  return out; }
+const PK={w1:{ic:"🌱",nm:"한 번에 이기기",n:1,say:"한 번에 4줄이 되는 칸을 찾아요"}, blk:{ic:"🛡",nm:"막고 이기기",n:2,say:"봇의 4줄을 먼저 막고, 이겨요"},
+  two:{ic:"🌿",nm:"두 갈래 작전",n:2,say:"봇이 어디를 막아도 이기는 칸을 찾아요"}, w3:{ic:"🌳",nm:"세 번에 이기기",n:3,say:"내 알 3번 안에 4줄을 만들어요"}};
+const PAT=[["w1","w1","blk","w1","blk","two","blk","two","w3"],["w1","blk","blk","two","blk","two","two","w3","w3"]];
+const PP_N=90, PP_EP=Date.UTC(2026,11,21);
+const PICS=[["🐳","바다 친구"],["🌋","불꽃 화산"],["🏰","하늘 성"],["🦖","공룡 숲"],["🚀","우주 여행"],["🌈","무지개 길"],["🎡","놀이공원"],["🐙","깊은 바다"],["🌻","해바라기 밭"],["⛄","눈 나라"]];
+function ppKind(i){ return PAT[i<9?0:1][i%9]; }
+function ppOpen(day){ const t=Date.UTC(+day.slice(0,4), +day.slice(5,7)-1, +day.slice(8,10)); const d=Math.max(0, Math.round((t-PP_EP)/864e5)); return Math.min(PP_N, 4+2*d); }
+function ppMake(i){ const kind=ppKind(i), R=rng("c4pp|"+i+"|"+kind), lim=kind==="w3"?700:kind==="blk"?4000:900;
+  for(let at=0;at<lim;at++){ const bd=fresh(), mv=[], n=(kind==="w1"?6:8)+Math.floor(R()*(kind==="w3"?8:10)); let bad=false;
+    for(let k=0;k<n;k++){ const ok=ORD.filter(c=>bd[c].length<Rw), c=ok[Math.floor(Math.pow(R(),1.6)*ok.length)]; bd[c].push(k%2); mv.push(c); if(line4(bd,c,bd[c].length-1)){ bad=true; break; } }
+    if(bad) continue; const p=mv.length%2, mw=winsOf(bd,p), ow=winsOf(bd,1-p); let K=null;
+    if(kind==="w1"){ if(mw.length===1 && !ow.length) K=mw; }
+    else if(kind==="blk"){ if(!mw.length && ow.length===1){ const k2=keysN(bd,p,2); if(k2.length===1 && k2[0]===ow[0]) K=k2; } }
+    else if(kind==="two"){ if(!mw.length && !ow.length){ const k2=keysN(bd,p,2); if(k2.length>=1 && k2.length<=2) K=k2; } }
+    else if(!mw.length && !ow.length && !keysN(bd,p,2).length){ const k3=keysN(bd,p,3); if(k3.length>=1 && k3.length<=2) K=k3; }
+    if(K) return {i, mv, p, keys:K, kind, n:PK[kind].n}; }
+  if(kind!=="two"){ const P=puzzle("pp"+i); if(P) return Object.assign(P, {i, kind:"two", n:2}); }
+  return null; }
 
 function css(){ if(document.getElementById("c4Css")) return; const s=document.createElement("style"); s.id="c4Css"; s.textContent=`
 #mgUI .c4R{position:absolute;inset:0;pointer-events:none;font-family:var(--kr);color:#fff} #mgUI.c4On .mgJoyH,#mgUI.c4On .mgJoy{display:none!important}
@@ -85,6 +116,37 @@ function css(){ if(document.getElementById("c4Css")) return; const s=document.cr
 #mgUI .c4Pz i{font-style:normal;font-size:13px;flex:none;background:#ff4d5e;color:#fff;border-radius:999px;padding:3px 9px} #mgUI .c4Pz.done i{background:#3CC46B}
 #mgUI .c4PzTag{position:absolute;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);background:#FFF6E3;color:#4A2E1F;border:3px solid #4A2E1F;border-radius:999px;padding:3px 14px;font-size:16px;white-space:nowrap;pointer-events:none;display:none}
 #mgUI.c4PzOn .c4PzTag{display:block} #mgUI.c4PzOn .c4Ban{display:none}
+#mgUI .c4Pz .st{display:flex;gap:6px;margin-top:2px;font-size:13px}
+#mgUI .c4PP{position:absolute;inset:0;display:none;pointer-events:auto;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#ffe9b8,#ffd3a0 60%,#f7b98a);color:#4A2E1F;padding:calc(62px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+#mgUI .c4PP.on{display:flex}
+#mgUI .c4PP .hd{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;gap:8px;width:min(100%,560px);background:#fff6e3;border:3px solid #4A2E1F;border-radius:18px;padding:5px 8px;box-shadow:0 4px 0 #4A2E1F;box-sizing:border-box}
+#mgUI .c4PP .hd button{font:inherit;min-height:46px;border:3px solid #4A2E1F;border-radius:14px;background:#ffd23f;color:#4A2E1F;padding:0 12px;font-size:16px;box-shadow:0 3px 0 #4A2E1F;cursor:pointer}
+#mgUI .c4PP .hd h3{flex:1;margin:0;font-weight:400;font-size:21px;text-align:center} #mgUI .c4PP .hd .n{font-size:15px;white-space:nowrap}
+#mgUI .c4PP .pic{display:flex;align-items:center;gap:12px;width:min(100%,560px);margin:12px 0 4px;background:#fffaf0;border:3px solid #4A2E1F;border-radius:18px;padding:8px 10px;box-sizing:border-box}
+#mgUI .c4PP .pg{position:relative;flex:none;width:96px;height:96px;border-radius:12px;overflow:hidden;background:#cfe9ff;border:3px solid #4A2E1F}
+#mgUI .c4PP .pg .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:78px;line-height:1}
+#mgUI .c4PP .pg .cv{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+#mgUI .c4PP .pg .cv i{background:#8c6a4f;border:1px solid #6d4f38;display:flex;align-items:center;justify-content:center;color:#ffe9b8;font-style:normal;font-size:14px} #mgUI .c4PP .pg .cv i.g{background:transparent;border-color:rgba(74,46,31,.15);color:transparent}
+#mgUI .c4PP .pic b{display:block;font-weight:400;font-size:18px} #mgUI .c4PP .pic small{display:block;font-size:14px;opacity:.85;line-height:1.35}
+#mgUI .c4PP .done{display:flex;gap:4px;margin-top:4px;font-size:22px;flex-wrap:wrap}
+#mgUI .c4PP .ch{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:15px}
+#mgUI .c4PP .ch button{font:inherit;min-width:48px;min-height:44px;border:3px solid #4A2E1F;border-radius:12px;background:#fff6e3;color:#4A2E1F;font-size:18px;cursor:pointer} #mgUI .c4PP .ch button[disabled]{opacity:.35}
+#mgUI .c4PP .path{position:relative;width:min(100%,420px);margin-top:22px}
+#mgUI .c4PP .row{display:flex;justify-content:var(--j,center);padding:0 12%;height:92px;position:relative}
+#mgUI .c4PP .row::after{content:"";position:absolute;left:50%;bottom:-10px;width:6px;height:28px;margin-left:-3px;background:repeating-linear-gradient(#4A2E1F 0 6px,transparent 6px 11px);opacity:.35}
+#mgUI .c4PP .row:last-child::after{display:none}
+#mgUI .c4PP .sn{font:inherit;position:relative;width:74px;height:74px;border-radius:50%;border:4px solid #4A2E1F;background:#fff;color:#4A2E1F;box-shadow:0 5px 0 #4A2E1F;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;padding:0}
+#mgUI .c4PP .sn .k{font-size:24px} #mgUI .c4PP .sn .no{font-size:15px;margin-top:2px}
+#mgUI .c4PP .sn .ss{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;letter-spacing:-1px}
+#mgUI .c4PP .sn.ok{background:#ffe27a} #mgUI .c4PP .sn.now{background:#7fe08a;animation:c4Now 1.1s ease-in-out infinite}
+#mgUI .c4PP .sn.now::before{content:"여기!";position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:#ff4d5e;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;white-space:nowrap}
+#mgUI .c4PP .sn.lock{background:#d8cfc6;color:#8a7a6c;border-color:#8a7a6c;box-shadow:0 5px 0 #8a7a6c;cursor:default} #mgUI .c4PP .sn.wait{background:#efe6dc}
+@keyframes c4Now{50%{transform:translateY(-4px)}}
+#mgUI .c4PP .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;width:min(100%,560px);margin:16px 0 0;font-size:14px}
+#mgUI .c4Hand{position:absolute;z-index:6;font-size:54px;pointer-events:none;display:none;transform:translate(-50%,0);animation:c4Tap 1s ease-in-out infinite}
+#mgUI .c4Hand.on{display:block} #mgUI .c4Hand b{position:absolute;top:62px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:400;background:#fff6e3;color:#4A2E1F;border:3px solid #4A2E1F;border-radius:999px;padding:2px 12px}
+@keyframes c4Tap{50%{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){ #mgUI .c4PP .sn.now,#mgUI .c4Hand{animation:none} }
 @media (orientation:landscape) and (max-height:620px){ #mgUI .c4Say{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none} #mgUI .c4Emo{flex-direction:row;bottom:calc(14px + env(safe-area-inset-bottom))} #mgUI .c4Me{bottom:calc(70px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left))} #mgUI .c4Top{top:calc(8px + env(safe-area-inset-top));width:min(60vw,520px)} #mgUI .c4Ban{top:calc(74px + env(safe-area-inset-top))} #mgUI .c4Menu .g{grid-template-columns:repeat(4,1fr);width:min(100%,640px)} #mgUI .c4Menu button.co{grid-column:auto;flex-direction:column;min-height:96px} }`; document.head.appendChild(s); }
 
 function start(api){
@@ -152,7 +214,7 @@ function start(api){
   function discMesh(p){ const g=new THREE.Group(); const m=new THREE.Mesh(dg,[dmat[p],fmat[p],fmat[p]]); m.castShadow=!LOW; g.add(m); const ring=new THREE.Mesh(torG, rim[p]); ring.position.z=.125; g.add(ring); const r2=ring.clone(); r2.position.z=-.125; g.add(r2); return g; }
   const DM=[]; const FALL=[];
   const ghost=discMesh(0); ghost.traverse(o=>{ if(o.material){ const one=m=>{ const q=m.clone(); q.transparent=true; q.opacity=.55; disp.push(q); return q; }; o.material=Array.isArray(o.material)?o.material.map(one):one(o.material); } }); ghost.visible=false; board.add(ghost);
-  const hintM=new THREE.Mesh(GE(new THREE.PlaneGeometry(.96, Rw*CS+.3)), new THREE.MeshBasicMaterial({color:0xfff27a, transparent:true, opacity:.25, depthWrite:false})); disp.push(hintM.material); hintM.position.set(0, cy((Rw-1)/2), .34); hintM.visible=false; board.add(hintM);
+  const hintM=new THREE.Mesh(GE(new THREE.PlaneGeometry(.96, Rw*CS+.3)), new THREE.MeshBasicMaterial({color:0xfff27a, transparent:true, opacity:.25, depthWrite:false})); disp.push(hintM.material); hintM.position.set(0, cy((Rw-1)/2), .34); hintM.visible=false; board.add(hintM); const hintM2=hintM.clone(); board.add(hintM2);
   const arrow=new THREE.Mesh(GE(new THREE.ConeGeometry(.3,.55,4)), MS(0xffffff,{emissive:0x888888})); arrow.rotation.x=Math.PI; board.add(arrow); arrow.visible=false;
   /* 알 받침 (남은 알 쌓기) */
   const flatG=GE(new THREE.CylinderGeometry(.42*BS,.42*BS,.22*BS,20));
@@ -182,7 +244,7 @@ function start(api){
     const tv=Math.tan(cam.fov*Math.PI/360), th=tv*asp, d=Math.max(needW/2/th, needH/2/tv); cam.position.copy(CT).addScaledVector(CD, d); cam.lookAt(CT.x, CT.y-(land?0:.08), CT.z); cam.updateProjectionMatrix(); }
   /* ══ 화면 ══ */
   const U=api.ui, R=document.createElement("div"); R.className="c4R"; U.insertBefore(R, U.querySelector(".mgTop"));
-  R.innerHTML='<div class="c4Hit"></div><div class="c4Top"><div class="c4P p0"><canvas></canvas><b></b><i></i></div><div class="c4Tm"><span>30</span></div><div class="c4P p1"><canvas></canvas><b></b><i></i></div></div><div class="c4Bub"></div><div class="paBan c4Ban"></div><div class="c4PzTag"></div><div class="c4Say"></div><div class="c4Emo"><button>😆</button><button>😮</button><button>👍</button></div><div class="c4Me"></div><div class="c4Menu"></div>';
+  R.innerHTML='<div class="c4Hit"></div><div class="c4Top"><div class="c4P p0"><canvas></canvas><b></b><i></i></div><div class="c4Tm"><span>30</span></div><div class="c4P p1"><canvas></canvas><b></b><i></i></div></div><div class="c4Bub"></div><div class="paBan c4Ban"></div><div class="c4PzTag"></div><div class="c4Hand">👆<b>칸 위를 톡! 하면 알이 쏙</b></div><div class="c4PP"></div><div class="c4Say"></div><div class="c4Emo"><button>😆</button><button>😮</button><button>👍</button></div><div class="c4Me"></div><div class="c4Menu"></div>';
   ["pointerdown","pointermove","pointerup"].forEach(t=>R.addEventListener(t, e=>e.stopPropagation()));
   const $=s=>R.querySelector(s), HIT=$(".c4Hit"), MENU=$(".c4Menu"), SAY=$(".c4Say"), TMR=$(".c4Tm");
   const say=t=>{ SAY.textContent=t||""; SAY.style.display=t?"":"none"; };
@@ -200,10 +262,10 @@ function start(api){
   function clearDiscs(){ DM.forEach(d=>board.remove(d)); DM.length=0; FALL.length=0; clearFx(); }
   function newGame(o){ bd=fresh(); mv=[]; over=false; win=null; busy=false; clearDiscs(); first=o.first|0; me=o.me|0; opp=o.opp; lv=o.lv||lv; names=o.names; turnT=0; oppGone=0; meStale=0; mode=o.mode; U.classList.remove("c4Menu0"); TMR.style.display=mode==="puz"?"none":""; oppAv(o.av); oppRest(); if(ME_AV) ME_AV.setExpr("smile");
     (o.pre||[]).forEach((c,i)=>{ const p=(first+i)%2, r=bd[c].length; bd[c].push(p); mv.push(c); const d=discMesh(p); d.position.set(cx(c), cy(r), 0); d.userData.c=c; d.userData.r=r; board.add(d); DM.push(d); });
-    U.classList.toggle("c4PzOn", mode==="puz"); if(mode==="puz") $(".c4PzTag").textContent="🧩 오늘의 퍼즐 · 내 알 "+Math.max(0,2-pz.my)+"번 남음"; seats();
+    U.classList.toggle("c4PzOn", mode==="puz"); if(mode==="puz") $(".c4PzTag").textContent=pzTag(); seats();
     bub(mode==="puz"?"어디를 막아 볼까? 🤔":opp==="bot"?["한 판 해요! 😆","내가 이길걸? 😝","잘 부탁해! 👋"][Math.floor(Math.random()*3)]:"반가워! 👋", 1.8);
     busy=true; PUI.count(U, ()=>{ busy=false; turnT=0; if(opp==="bot" && turn()!==me && !over) later(.4, botGo); }, fast);
-    say(mode==="puz"?(pz.hint?"💡 반짝이는 칸부터 놓아 봐요":"봇이 어디를 막아도 이기는 칸을 찾아요"):turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요")); }
+    say(mode==="puz"?(pz.tries>=2?"💡 반짝이는 칸에 놓아 봐요":pz.tries?"💡 반짝이는 두 줄 중 하나예요 · "+PK[pz.kind].say:PK[pz.kind].say):turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요")); }
   function put(c, p, anim){ const r=bd[c].length; if(r>=Rw) return false; bd[c].push(p); mv.push(c); const d=discMesh(p); d.position.set(cx(c), anim?cy(Rw)+.6:cy(r), 0); board.add(d); DM.push(d); d.userData.c=c; d.userData.r=r; if(p!==me){ OPP.reach=.55; OPP.col=c; }
     if(anim) FALL.push({d, y:cy(Rw)+.6, ty:cy(r), v:0, b:0}); else d.position.y=cy(r);
     try{ SFX.tone(p?520:660,.06,"triangle",.04); }catch(e){}
@@ -211,7 +273,7 @@ function start(api){
     turnT=0; seats(); if(!over){ say(turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요")); } return true; }
   function play(c){ if(over || busy || turn()!==me || mode==="menu") return false; if(c<0||c>=C||bd[c].length>=Rw){ try{ SFX.bad(); }catch(e){} return false; }
     const thr=threat(1-me); put(c, me, true);
-    if(mode==="puz"){ pz.my++; $(".c4PzTag").textContent="🧩 오늘의 퍼즐 · 내 알 "+Math.max(0,2-pz.my)+"번 남음"; if(!over && pz.my>=2){ over=true; seats(); later(fast?.02:.6, ()=>puzEnd(false)); return true; } }
+    if(mode==="puz"){ pz.my++; handOff(); $(".c4PzTag").textContent=pzTag(); if(!over && pz.my>=pz.n){ over=true; seats(); later(fast?.02:.6, ()=>puzEnd(false)); return true; } }
     if(!over && thr>=0 && thr!==c) { try{ OPP.P && OPP.P.setExpr("wow"); OPP.act=1.2; }catch(e){} } if(opp==="co" && RM) RM.put("g", {mv:mv.slice(), first, ro:coRo, sq:mv.length}); else if(!over) later(fast?.02:.45, botGo); return true; }
   function threat(p){ for(let c=0;c<C;c++){ if(bd[c].length>=Rw) continue; bd[c].push(p); const w=line4(bd,c,bd[c].length-1); bd[c].pop(); if(w) return c; } return -1; }
   function botGo(){ if(over || opp!=="bot" || turn()===me || gone) return; OPP.think=fast?.02:(.7+Math.random()*.7); if(Math.random()<.45) bub(["🤔","음…","어디 둘까?"][Math.floor(Math.random()*3)], 1); later(OPP.think, botPut); }
@@ -247,22 +309,58 @@ function start(api){
     PUI.menu(U, {title:"4줄 팡!", sub:"알 4개를 먼저 이으면 이겨요", av:api.av, nick:api.nick, stats:[["trophy",tw,"이긴 판"],["fire",r.bs,"최고 연승"]],
       deco:[["🔴","left:calc(50% - 130px);top:20%;transform:rotate(-14deg)"],["🟡","left:calc(50% - 104px);top:52%;font-size:30px"]],
       tiles:Object.keys(LV).map((k,i)=>{ const B=botOf(k); return {k, pic:PUI.av(B.av,"bust"), bg:["#bfe6ff","#ffe08a","#ffc2d6"][i], nm:B.nm, sub:LV[k].nm+" · 이김 "+(r.w[k]|0), bd:"★".repeat(i+1)}; }),
-      more:'<div class="c4PzW"><button class="c4Pz'+(r.pz===dk()?' done':'')+'" data-m="puz"><span class="e">🧩</span><span><b>오늘의 퍼즐</b><small>내 알 2번 만에 4줄 만들기</small></span><i>'+(r.pz===dk()?'✅ 풀었어요':'오늘 새 판')+'</i></button></div>',
+      more:ppBtn(r),
       primary:{k:"co", label:"친구랑 1:1", ic:"swords"}, pay:MG.payLeft("c4"), onPick:k=>menuGo(k)}); }
-  function menuGo(k){ PUI.menuHide(U); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} if(k==="co"){ startCo(); return; } if(k==="puz"){ pz=null; puzGo(); return; } const f=Math.random()<.5?0:1, B=botOf(k); newGame({mode:"bot", opp:"bot", lv:k, first:f, me:0, names:[String(api.nick||"나"), B.nm], av:B.av}); }
-  function puzGo(){ const P=puzzle(dk()); if(!P){ api.msg("오늘 퍼즐을 준비하지 못했어요 — 봇이랑 해요!", 1600); menuShow(); return; }
-    const keep=pz||{tries:0, hint:false}; pz={mv:P.mv, p:P.p, keys:P.keys, tries:keep.tries, hint:keep.hint, my:0}; const B=botOf("hard"), nm=String(api.nick||"나");
-    newGame({mode:"puz", opp:"bot", lv:"hard", first:0, me:P.p, names:P.p===0?[nm,B.nm]:[B.nm,nm], av:B.av, pre:P.mv}); }
-  function puzEnd(okk){ if(gone || mode!=="puz") return; const r=REC(); TMR.style.display="none";
-    if(okk){ const first=r.pz!==dk(); r.pz=dk(); r.pzn=(r.pzn|0)+(first?1:0); st("hyeng_proto_c4r", r); oppReact("win"); confetti(LOW?40:90); try{ SFX.win(); }catch(e){} say("🎉 퍼즐 성공!"); seats();
-      later(fast?.05:1.8, ()=>{ if(gone) return; const got=first?PUI.award(api, {title:"퍼즐 성공!", sub:"4줄 팡 · 오늘의 퍼즐", rows:null, coins:8, again:{}, upd:(b,t)=>{ t.pz=(t.pz|0)+1; }}):0, left=MG.payLeft("c4");
-        PUI.result(U, {res:"win", stars:pz.tries?(pz.hint?1:2):3, title:"퍼즐 성공!", sub:"🧩 오늘의 퍼즐을 "+(pz.tries?(pz.tries+1)+"번째에":"한 번에")+" 풀었어요"+(first?"":" · 오늘 상은 이미 받았어요"), av:api.av,
-          rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":first?"오늘 상 끝":"이미 받음"],["🧩", r.pzn|0, "푼 퍼즐"],["trophy", Object.values(r.w).reduce((a,b)=>a+(b|0),0), "이긴 판"]],
-          prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3}, onAgain:()=>api.restart({}), onMenu:()=>api.restart({}), onOut:()=>MG.exit()}); });
+  function menuGo(k){ PUI.menuHide(U); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} if(k==="co"){ startCo(); return; } if(k==="puz"){ pz=null; ppCh=-1; ppShow(); return; } const f=Math.random()<.5?0:1, B=botOf(k); newGame({mode:"bot", opp:"bot", lv:k, first:f, me:0, names:[String(api.nick||"나"), B.nm], av:B.av}); }
+  function pzTag(){ return PK[pz.kind].ic+" "+(pz.i+1)+"번 돌 · "+PK[pz.kind].nm+" · 내 알 "+Math.max(0,pz.n-pz.my)+"번 남음"; }
+  function hintCalc(){ pz.hAt=mv.length; const ks=keysN(bd.map(x=>x.slice()), me, Math.max(1,pz.n-pz.my)); pz.hk=ks.length?ks[0]:-1; pz.hv=-1;
+    if(pz.hk>=0) for(const d of [2,-2,3,-3,1,-1]){ const c=pz.hk+d; if(c>=0 && c<C && bd[c].length<Rw && ks.indexOf(c)<0){ pz.hv=c; break; } } }
+  const HAND=$(".c4Hand"), PPE=$(".c4PP"); let ppCh=-1, handT=0;
+  function handOn(c){ try{ v3.set(cx(c), cy(Rw)+.25, 0); board.localToWorld(v3); v3.project(cam); const r=HIT.getBoundingClientRect(), u=U.getBoundingClientRect();
+    HAND.style.left=((v3.x+1)/2*r.width+r.left-u.left)+"px"; HAND.style.top=((1-v3.y)/2*r.height+r.top-u.top)+"px"; HAND.classList.add("on"); handT=6; }catch(e){} }
+  function handOff(){ HAND.classList.remove("on"); handT=0; }
+  function ppRec(r){ r.pp=Object.assign({s:{}}, r.pp||{}); return r.pp; }
+  function ppStat(r){ const P=ppRec(r), open=ppOpen(dk()); let next=0; while(next<open && P.s[next]) next++;
+    const stars=Object.values(P.s).reduce((a,b)=>a+(b|0),0), ch=Math.floor(Math.min(next,PP_N-1)/9); let pcs=0; for(let k=ch*9;k<ch*9+9;k++) if(P.s[k]) pcs++;
+    return {P, open, next, stars, ch, pcs, left:Math.max(0,open-next)}; }
+  function ppBtn(r){ const S=ppStat(r), k=Math.min(S.next,PP_N-1);
+    return '<div class="c4PzW"><button class="c4Pz'+(S.left?'':' done')+'" data-m="puz"><span class="e">🧩</span><span><b>퍼즐 길</b><small>'+(S.next>=PP_N?'길 끝까지 왔어요!':PK[ppKind(k)].ic+' '+(k+1)+'번 돌 · ⭐ '+S.stars+' · 그림 조각 '+S.pcs+'/9')+'</small></span><i>'+(S.left?'새 판 '+S.left:'✅ 내일 새 판')+'</i></button></div>'; }
+  /* 🧩 퍼즐 길 — 돌 9개 = 그림 하나 · 앞 돌을 깨야 다음 돌 · 깬 돌은 다시 해서 ⭐ 올리기(코인은 하루 첫 성공만) */
+  function ppShow(){ mode="menu"; PUI.menuHide(U); U.classList.add("c4Menu0"); U.classList.remove("c4PzOn"); over=true; clearDiscs(); bd=fresh(); TMR.style.display="none"; say(""); handOff();
+    const r=REC(), S=ppStat(r), maxCh=Math.floor((Math.max(S.open,1)-1)/9); if(ppCh<0 || ppCh>maxCh) ppCh=Math.min(S.ch,maxCh); const ch=ppCh;
+    let pcs=0; for(let k=ch*9;k<ch*9+9;k++) if(S.P.s[k]) pcs++;
+    const PIC=PICS[ch%PICS.length], doneP=[]; for(let c=0;c<=maxCh;c++){ let f=0; for(let k=c*9;k<c*9+9;k++) if(S.P.s[k]) f++; if(f===9) doneP.push(PICS[c%PICS.length][0]); }
+    const cells=[...Array(9)].map((_,k)=>'<i class="'+(S.P.s[ch*9+k]?'g':'')+'">'+(k+1)+'</i>').join(""), J=["center","flex-start","center","flex-end"]; let rows="";
+    for(let k=0;k<9;k++){ const i=ch*9+k, s=S.P.s[i]|0, kd=PK[ppKind(i)], cls=s?"ok":(i===S.next && i<S.open)?"now":i<S.open?"wait":"lock";
+      rows+='<div class="row" style="--j:'+J[k%4]+'"><button class="sn '+cls+'" data-i="'+i+'" aria-label="'+(i+1)+'번 돌 '+kd.nm+'"><span class="k">'+(cls==="lock"?"🔒":kd.ic)+'</span><span class="no">'+(i+1)+'</span><span class="ss">'+(s?"⭐".repeat(s):(cls==="lock" && i<S.open+2)?"내일":"")+'</span></button></div>'; }
+    PPE.innerHTML='<div class="hd"><button data-p="back">◀ 메뉴</button><h3>🧩 퍼즐 길</h3><span class="n">⭐ '+S.stars+'</span></div>'+
+      '<div class="pic"><div class="pg"><span class="big">'+PIC[0]+'</span><span class="cv">'+cells+'</span></div><div><b>'+(pcs>=9?'🎉 그림 완성! ':'')+PIC[1]+'</b><small>돌을 깨면 그림 조각이 하나씩 열려요 · '+pcs+' / 9</small>'+(doneP.length?'<div class="done">'+doneP.join("")+'</div>':'')+'</div></div>'+
+      (maxCh>0?'<div class="ch"><button data-p="prev"'+(ch<=0?' disabled':'')+'>◀</button><span>'+(ch+1)+'번째 길</span><button data-p="next"'+(ch>=maxCh?' disabled':'')+'>▶</button></div>':'')+
+      '<div class="path">'+rows+'</div><div class="lg">'+Object.keys(PK).map(k=>'<span>'+PK[k].ic+' '+PK[k].nm+'</span>').join("")+'<span>날마다 새 돌 2개 · 모두 같은 판</span></div>';
+    PPE.classList.add("on"); PPE.scrollTop=0;
+    PPE.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const a=b.dataset.p; try{ SFX.tone(660,.05,"triangle",.04); }catch(e){} if(a==="back"){ PPE.classList.remove("on"); menuShow(); } else { ppCh+=a==="next"?1:-1; ppShow(); } });
+    PPE.querySelectorAll(".sn").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i;
+      if(b.classList.contains("lock")){ api.msg(i<S.open?"앞 돌을 먼저 깨요 👣":"내일 새 돌이 열려요 🌙", 1400); return; }
+      if(b.classList.contains("wait")){ api.msg("앞 돌을 먼저 깨요 👣", 1400); return; } ppGo(i, true); }); }
+  function ppGo(i, nw){ const P=ppMake(i); if(!P){ api.msg("퍼즐을 준비하지 못했어요 — 봇이랑 해요!", 1600); menuShow(); return; }
+    PPE.classList.remove("on"); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} const keep=(!nw && pz && pz.i===i)?pz:{tries:0};
+    pz={i, kind:P.kind, n:P.n, mv:P.mv, p:P.p, keys:P.keys, tries:keep.tries, my:0, hk:-1, hv:-1, hAt:-1}; const B=botOf("hard"), nm=String(api.nick||"나");
+    newGame({mode:"puz", opp:"bot", lv:"hard", first:0, me:P.p, names:P.p===0?[nm,B.nm]:[B.nm,nm], av:B.av, pre:P.mv});
+    const r=REC(), Pr=ppRec(r); if(!Pr.demo){ Pr.demo=1; st("hyeng_proto_c4r", r); later(fast?.01:.9, ()=>{ if(!gone && mode==="puz" && pz.my===0) handOn(P.keys[0]); }); } }
+  function puzEnd(okk){ if(gone || mode!=="puz") return; const r=REC(), Pr=ppRec(r); TMR.style.display="none"; handOff();
+    if(okk){ const i=pz.i, stars=pz.tries===0?3:pz.tries===1?2:1, firstClr=!Pr.s[i], pay=Pr.pay!==dk(); Pr.s[i]=Math.max(Pr.s[i]|0, stars); if(pay) Pr.pay=dk(); r.pzn=(r.pzn|0)+(firstClr?1:0); st("hyeng_proto_c4r", r);
+      oppReact("win"); confetti(LOW?40:90); try{ SFX.win(); }catch(e){} say("🎉 퍼즐 성공!"); seats();
+      const ch=Math.floor(i/9), S=ppStat(r), PIC=PICS[ch%PICS.length]; let pcs=0; for(let k=ch*9;k<ch*9+9;k++) if(Pr.s[k]) pcs++;
+      const nx=(S.next<S.open && S.next<PP_N && S.next!==i) ? S.next : -1, kd=PK[pz.kind], tr=pz.tries;
+      later(fast?.05:1.8, ()=>{ if(gone) return; const got=pay?PUI.award(api, {title:"퍼즐 성공!", sub:"4줄 팡 · 퍼즐 길", rows:null, coins:8, again:{}, upd:(b,t)=>{ t.pz=(t.pz|0)+1; }}):0, left=MG.payLeft("c4");
+        const el=PUI.result(U, {res:"win", stars, title:pcs>=9 && firstClr?"🎉 그림 완성!":"퍼즐 성공!", sub:kd.ic+" "+(i+1)+"번 돌 · "+kd.nm+" · "+(tr?(tr+1)+"번째에 풀었어요":"한 번에 풀었어요"), av:api.av,
+          rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 코인 끝"],["⭐", S.stars, "모은 별"],[PIC[0], pcs+"/9", firstClr?"새 그림 조각":"그림 조각"]],
+          prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3}, onAgain:()=>{ if(nx>=0) ppGo(nx, true); else { ppCh=-1; ppShow(); } }, onMenu:()=>{ ppCh=-1; ppShow(); }, onOut:()=>MG.exit()});
+        try{ const b=el.querySelector(".again"); if(b) b.innerHTML=b.innerHTML.replace("한 판 더", nx>=0?"다음 돌":"퍼즐 길"); const m=el.querySelector(".menu"); if(m) m.textContent="🧩 퍼즐 길"; }catch(e){} });
       return; }
-    /* 못 풀면: 벌 없이 같은 판 다시 · 두 번 못 풀면 💡 */
-    pz.tries++; if(pz.tries>=2) pz.hint=true; try{ SFX.bad(); }catch(e){} oppReact("lose"); say(pz.hint?"아깝다! 💡 반짝이는 칸을 봐요":"아깝다! 같은 판으로 다시 해요");
-    later(fast?.05:1.8, ()=>{ if(gone || mode!=="puz") return; clearFx(); puzGo(); }); }
+    /* 못 풀면: 벌 없이 같은 판 다시 · 한 번 = 💡 반짝 두 줄 · 두 번 = 💡 한 줄 + 화살표 */
+    pz.tries++; try{ SFX.bad(); }catch(e){} oppReact("lose"); say(pz.tries>=2?"아깝다! 💡 반짝이는 칸 하나를 봐요":"아깝다! 💡 반짝이는 두 줄 중에 답이 있어요");
+    later(fast?.05:1.8, ()=>{ if(gone || mode!=="puz") return; clearFx(); ppGo(pz.i, false); }); }
   function botOf(k){ const L=(window.CPA&&CPA.BOTS)||[], i={easy:0,normal:1,hard:2}[k]|0; return L[i]||{nm:"봇", av:{}}; }
   /* ══ 👫 친구랑 1:1 ══ */
   let coRo=[], lastSq=-1;
@@ -286,14 +384,16 @@ function start(api){
   function tick(dt){ if(gone || paused) return;
     for(let i=TM.length-1;i>=0;i--){ TM[i].t-=dt; if(TM[i].t<=0){ const f=TM[i].fn; TM.splice(i,1); try{ f(); }catch(e){ console.warn("C4", e); } } }
     if(RM) coTick(dt);
+    if(handT>0){ handT-=dt; if(handT<=0) handOff(); }
     for(let i=FALL.length-1;i>=0;i--){ const f=FALL[i]; f.v-=(fast?200:28)*dt; f.y+=f.v*dt; if(f.y<=f.ty){ f.y=f.ty; if(f.b<2 && Math.abs(f.v)>2){ f.v=-f.v*.28; f.b++; try{ SFX.tone(300+f.b*80,.04,"sine",.03); }catch(e){} } else FALL.splice(i,1); } f.d.position.y=f.y; }
-    if(hintM){ const on=mode==="puz" && pz && pz.hint && !over && pz.my===0 && turn()===me; hintM.visible=on; if(on){ hintM.position.x=cx(pz.keys[0]); hintM.material.opacity=.36+Math.sin(performance.now()/160)*.16; } }
+    if(hintM){ const on=mode==="puz" && pz && pz.tries>0 && !over && !busy && turn()===me; if(on && pz.hAt!==mv.length) hintCalc(); const v=on && pz.hk>=0, o=.36+Math.sin(performance.now()/160)*.16;
+      hintM.visible=v; hintM2.visible=v && pz.tries===1 && pz.hv>=0; if(v){ hintM.position.x=cx(pz.hk); hintM.material.opacity=o; if(hintM2.visible) hintM2.position.x=cx(pz.hv); } }
     if(mode!=="menu" && mode!=="puz" && !over){ turnT+=dt; const lim=30, left=Math.max(0,lim-turnT); TMR.style.setProperty("--p", (left/lim*100)+"%"); TMR.querySelector("span").textContent=Math.ceil(left);
       if(turn()===me && turnT>lim){ const ok=[...Array(C).keys()].filter(c=>bd[c].length<Rw); play(ok[Math.floor(Math.random()*ok.length)]); }
       if(opp==="co" && turn()!==me && turnT>lim+20 && coFresh()){ over=true; win={p:me}; say("친구가 오래 안 놔서 이겼어요"); later(.5, finish); } }
     const showG=mode!=="menu" && !over && turn()===me && hov>=0 && bd[hov].length<Rw; ghost.visible=arrow.visible=showG;
     if(showG){ ghost.position.set(cx(hov), cy(Rw)+.6, 0); arrow.position.set(cx(hov), cy(Rw)+1.35+Math.sin(performance.now()/180)*.08, 0); }
-    else if(hintM && hintM.visible){ arrow.visible=true; arrow.position.set(cx(pz.keys[0]), cy(Rw)+1.35+Math.sin(performance.now()/180)*.12, 0); }   /* 💡 반짝 칸 위 화살표 */
+    else if(hintM && hintM.visible && pz.tries>=2){ arrow.visible=true; arrow.position.set(cx(pz.hk), cy(Rw)+1.35+Math.sin(performance.now()/180)*.12, 0); }   /* 💡 반짝 칸 위 화살표 */
     const tg=performance.now()/1000; DM.forEach(d=>{ if(d.userData.glow){ const s=1+Math.sin(tg*8)*.12; d.scale.set(s,s,1); } }); if(winBar) winBar.material.opacity=.55+Math.sin(tg*10)*.3;
     for(const m of CONF){ m.position.y-=m.userData.v*dt; m.rotation.x+=m.userData.s*dt; m.rotation.y+=dt*2; if(m.position.y<TY+.01 && Math.abs(m.position.x)<1.05 && m.position.z>-.9 && m.position.z<.4) m.position.y=TY+.01; else if(m.position.y<.01) m.position.y=.01; }
     if(meT>0){ meT-=dt; if(meT<=0){ $(".c4Me").classList.remove("on"); if(ME_AV && !over) ME_AV.setExpr("smile"); } } oppTick(dt); if(bubT>0){ bubT-=dt; if(bubT<=0) BUB.classList.remove("on"); } }
@@ -321,7 +421,7 @@ function start(api){
   fitCam(); oppAv(botOf("normal").av); trays(); const O=api.opt||{}; if(O.join) menuGo("co"); else if(O.go && (LV[O.go] || O.go==="puz")) menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   return {scene, cam, tick, render, dispose, pause:v=>{ paused=!!v; },
     get mode(){ return mode; }, get bd(){ return bd; }, get mv(){ return mv; }, get turn(){ return turn(); }, get me(){ return me; }, get over(){ return over; }, get win(){ return win; }, get ready(){ return ready; }, get RM(){ return RM; }, get falling(){ return FALL.length; }, get board(){ return board; }, get opp(){ return OPP; },
-    get pz(){ return pz; }, puzzle, puzKeys,
+    get pz(){ return pz; }, puzzle, puzKeys, keysN, ppMake, ppOpen, ppKind, ppShow, ppGo, PK, get hint(){ return {on:hintM.visible, k:pz&&pz.hk, two:hintM2.visible, v:pz&&pz.hv}; },
     set fast(v){ fast=v?1:0; }, play, menuGo, menuShow, ai:(l,p)=>aiMove(bd.map(x=>x.slice()), p==null?me:p, l||"normal"), colAt, aiMove, line4 };
 }
 MG.reg("c4", {ic:"🔴", nm:"4줄 팡", tag:"알 4개를 먼저 이어요 · 봇 3단계 · 친구랑 1:1", bg:"linear-gradient(135deg,#3b6cff,#ff4d5e 60%,#ffd23f)", big:"🔴🟡", menu:true,
