@@ -7,6 +7,7 @@ os.environ["HY_REAL3D"]="1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
 from draw635 import boot
+from fakefb import fake
 from playwright.async_api import async_playwright
 OUTD=OUT+"plain757/"; os.makedirs(OUTD, exist_ok=True)
 STEP = """async (n)=>{ for(let i=0;i<n;i++){ MG.step(.05,false); await null; await null; } }"""
@@ -192,6 +193,43 @@ async def main():
         ok(r==["none",0], f"B 광산을 나가면 콤보 칸 숨김 · 콤보 0 {r}")
         ok(not errs, f"B 오류 0 {errs[:3]}")
         await ctx.close()
+
+        # ══ C 🐛 애벌레 지킴이 (텃밭 섬) ══
+        for W,H,tag in [(820,1180,"pad"),(390,844,"phone")]:
+            ctx=await br.new_context(viewport={"width":W,"height":H}, is_mobile=W<500, has_touch=True)
+            pg=await ctx.new_page(); errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(400)
+            await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('BUG57'+'%s')); localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_proto_ifd', '0'); }" % tag[0])
+            await pg.reload(); await pg.wait_for_timeout(3000)
+            await pg.evaluate("()=>HOUSE.go('isle')"); await pg.wait_for_timeout(3500)
+            r=await pg.evaluate("""()=>{ for(let i=0;i<plotN;i++){ plots[i]={s:['carrot','tomato','strawberry','wheat'][i%4], g:0.6, wt:now(), le:now()}; } saveFarm();
+                let i=-1; for(let k=0;k<16 && i<0;k++){ i=plots.slice(0,plotN).findIndex((pl,j)=>plotBug(pl,j)); if(i<0){ HOUSE.ffwd(3); plots.forEach(pl=>{ if(pl.s){ pl.g=0.6; pl.wt=now(); pl.le=now(); } }); } }
+                try{ ISLE.fieldsBuild(); }catch(e){} const f=ISLE.SPOT.fields.find(f=>f.id===ISLE.myFd()); const [x,z]=f.door; hero.path=[]; hero.moving=false; hero.slide=null; hero.cx=x; hero.cz=z; hero.g.position.set(x+.5,0,z+.5); try{ ISLE.rebuild(); }catch(e){}
+                ISLE.fieldTick(); const B=ISLE.bugG(); return {i, n:HOUSE.bugCount(), g:B?B.children.length:0, p:B&&B.children[0]?B.children[0].userData.p:-1, crop:plots[i]&&plots[i].s}; }""")
+            ok(r["i"]>=0 and r["n"]>=1 and r["g"]==r["n"] and r["p"]<.3, f"C {tag} 애벌레가 밭 밖에서 나타남 (밭 그림과 따로 · 수 = 애벌레 수) {r}")
+            await pg.evaluate("()=>ISLE.bugTick(1.2)"); await pg.wait_for_timeout(300)
+            c=await pg.evaluate("()=>{ const C=document.getElementById('bugChip'); if(!C) return null; const b=C.getBoundingClientRect(); return [getComputedStyle(C).display, C.textContent, Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), innerWidth]; }")
+            ok(c and c[0]!="none" and ("%d마리" % r["n"]) in c[1] and c[2]>=0 and c[3]<=c[6], f"C {tag} 섬 칩 「🐛 밭에 애벌레가 와요! n마리」 {c}")
+            await pg.evaluate("()=>{ for(let k=0;k<16;k++) ISLE.bugTick(1); }"); await pg.wait_for_timeout(200)
+            a=await pg.evaluate("()=>{ const B=ISLE.bugG(), H=document.querySelector('.bugHand'), hb=H?H.getBoundingClientRect():null; return [B.children.every(g=>g.userData.p>=1), document.getElementById('toast').innerText, !!H && H.classList.contains('on'), hb?[Math.round(hb.left),Math.round(hb.top)]:null, innerWidth, innerHeight]; }")
+            ok(a[0] and "냠냠" in a[1] and a[2] and 0<a[3][0]<a[4] and 0<a[3][1]<a[5], f"C {tag} 기어 와서 작물 옆 냠냠 · 처음 한 번 👆 (화면 안) {a}")
+            await pg.wait_for_timeout(600); await pg.screenshot(path=OUTD+f"bug_{tag}.png")
+            g0=await pg.evaluate("(i)=>plots[i].g", r["i"])
+            k=await pg.evaluate("(i)=>{ const ok=HOUSE.catchBug(i); ISLE.fieldTick(); ISLE.bugTick(.1); const J=HOUSE.bugJ(); return [ok, J.j.length, J.fx, document.getElementById('toast').innerText, document.querySelector('.bugHand').classList.contains('on'), Math.round((plots[i].g-0)*100)/100]; }", r["i"])
+            ok(k[0] and k[1]==1 and k[2]==1 and "애벌레 집" in k[3] and not k[4] and abs(k[5]-g0-1)<.05, f"C {tag} 톡 = 잡기 → 🫙 애벌레 집 1 · 쑥쑥 +1시간 · 👆 사라짐 {k}")
+            h=await pg.evaluate("""()=>{ const J=HOUSE.bugJ(); J.j=J.j.map(([c,d])=>[c,'2000-01-01']); localStorage.setItem('hyeng_proto_bugj', JSON.stringify(J)); const n=HOUSE.bugHatch(); const J2=HOUSE.bugJ();
+                ISLE.fieldTick(); ISLE.bugTick(.2); const F=ISLE.bflyG(); return [n, J2.j.length, J2.bf, document.getElementById('toast').innerText, ISLE.bflyCode(), F?F.children.length:0, F&&F.children[0]?Math.round(F.children[0].position.y*100)/100:0]; }""")
+            ok(h[0]==1 and h[1]==0 and sum(h[2].values())==1 and "나비" in h[3] and len(h[4])==1 and h[5]>=1 and 0.8<h[6]<1.6, f"C {tag} 다음 날 🦋 나비가 나옴 (작물에 맞는 나비) · 내 밭 위를 날아요 {h}")
+            await pg.wait_for_timeout(400); await pg.screenshot(path=OUTD+f"bfly_{tag}.png")
+            await pg.evaluate("()=>document.getElementById('bugChip') ? HOUSE.openBugDex() : HOUSE.openBugDex()"); await pg.wait_for_timeout(200)
+            d=await pg.evaluate("()=>{ const D=document.getElementById('bugDex'), b=D.querySelector('.bx').getBoundingClientRect(); return [D.querySelectorAll('.g div').length, D.querySelectorAll('.g div.no').length, D.innerText.replace(/\\s+/g,' ').slice(0,90), Math.round(b.left), Math.round(b.right), innerWidth, Math.round(b.top), Math.round(b.bottom), innerHeight]; }")
+            ok(d[0]==8 and d[1]==7 and "1 / 8" in d[2] and d[3]>=0 and d[4]<=d[5] and d[6]>=0 and d[7]<=d[8], f"C {tag} 🦋 나비 도감 8칸 (찾은 것 1) · 화면 안 {d}")
+            await pg.screenshot(path=OUTD+f"bugdex_{tag}.png")
+            await pg.evaluate("()=>document.querySelector('#bugDex button').click()")
+            await pg.evaluate("()=>HOUSE.go('yard')"); await pg.wait_for_timeout(900)
+            ok(await pg.evaluate("()=>getComputedStyle(document.getElementById('bugChip')).display==='none'"), f"C {tag} 섬을 나가면 칩 숨김")
+            ok(not errs, f"C {tag} 오류 0 {errs[:3]}")
+            await ctx.close()
         await br.close()
     print("BAD:", len(bad)); sys.exit(1 if bad else 0)
 if __name__=="__main__": asyncio.run(main())

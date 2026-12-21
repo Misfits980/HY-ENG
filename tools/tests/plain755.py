@@ -42,77 +42,7 @@ async def main():
         if not c: bad.append(m)
     async with async_playwright() as p:
         br=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-        # ══ A 🔴 오늘의 퍼즐 ══
-        ctx,pg,errs=await boot(br,"포포","PZ755A", isle=False, vp={"width":820,"height":1180})
-        await enter(pg)
-        r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .puM'), b=M.querySelector('.c4Pz'); return [MG.run.mode, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), b?b.innerText.replace(/\\s+/g,' '):'']; }")
-        ok(r[0]=="menu" and r[1]=="puz,easy,normal,hard,co" and "오늘의 퍼즐" in r[2] and "오늘 새 판" in r[2], f"A 메뉴에 🧩 오늘의 퍼즐 카드 {r}")
-        await pg.screenshot(path=OUTD+"menu_pad.png")
-        seeds=[f"2026-{m:02d}-{d:02d}" for m in (1,6,12) for d in range(1,29,2)]
-        res=await pg.evaluate(CHECK, seeds)
-        fails=[x for x in res if x[1]]; slow=max(x[2] for x in res)
-        ok(not fails and len(res)==len(seeds), f"A 퍼즐 {len(seeds)}날 모두 만들어짐 · 한 번에 이김/막아야 함 없음 · 이기는 첫 칸 1~2개(따로 셈과 같음) · 날마다 같음 · 가장 느린 {slow}ms {fails[:3]}")
-        ok(slow<1500, f"A 퍼즐 만들기 {slow}ms (옛 패드에서도 짧게)")
-        c0=await pg.evaluate("()=>TECO.coins()")
-        await pg.evaluate("()=>{ MG.run.fast=true; MG.run.menuGo('puz'); }"); await pg.evaluate(STEP, 30)
-        r=await pg.evaluate("()=>{ const R=MG.run, z=R.pz; return [R.mode, R.mv.length===z.mv.length, JSON.stringify(R.mv)===JSON.stringify(z.mv), R.turn===R.me, R.me===z.p, getComputedStyle(document.querySelector('#mgUI .c4Tm')).display, getComputedStyle(document.querySelector('#mgUI .c4PzTag')).display, document.querySelector('#mgUI .c4PzTag').textContent, R.board.children.length]; }")
-        ok(r[0]=="puz" and r[1] and r[2] and r[3] and r[4] and r[5]=="none" and r[6]!="none" and "2번" in r[7], f"A 퍼즐 판이 놓인 채 시작 · 내 차례 · 시계 없음 · 「내 알 2번 남음」 {r[:8]}")
-        await pg.screenshot(path=OUTD+"puzzle_pad.png")
-        PLAYBAD = """()=>{ const R=MG.run, z=R.pz, L4=R.line4; const free=[0,1,2,3,4,5,6].filter(c=>R.bd[c].length<6);
-            const nowin=free.filter(c=>{ const b=R.bd.map(x=>x.slice()); b[c].push(R.me); return !L4(b,c,b[c].length-1); });
-            const pick=(R.pz.my===0 ? nowin.filter(c=>z.keys.indexOf(c)<0) : nowin)[0]; R.play(pick); return pick; }"""
-        async def wait_me(n=60):
-            for _ in range(n):
-                st=await pg.evaluate("()=>[MG.run.over, MG.run.turn===MG.run.me, MG.run.falling]")
-                if st[0] or (st[1] and not st[2]): return st
-                await pg.evaluate(STEP, 4)
-            return st
-        async def fail_once():
-            await pg.evaluate(PLAYBAD); await wait_me()
-            if not await pg.evaluate("()=>MG.run.over"): await pg.evaluate(PLAYBAD)
-            await pg.evaluate(STEP, 20)
-            for _ in range(40):
-                if await pg.evaluate("()=>MG.run.mode==='puz' && !MG.run.over && MG.run.pz.my===0"): break
-                await pg.evaluate(STEP, 4)
-        mv0=await pg.evaluate("()=>JSON.stringify(MG.run.pz.mv)")
-        await fail_once()
-        r=await pg.evaluate("(mv0)=>{ const R=MG.run; return [R.pz.tries, R.pz.hint, JSON.stringify(R.mv)===mv0, R.mode, !document.querySelector('#mgUI .puR')]; }", mv0)
-        ok(r==[1,False,True,"puz",True], f"A 못 풀면 벌 없이 같은 판 다시 (결과 창 없음) {r}")
-        await fail_once()
-        r=await pg.evaluate("()=>{ const R=MG.run, h=R.board.children.find(o=>o.isMesh && o.geometry.type==='PlaneGeometry' && o.material.color && o.material.color.getHex()===0xfff27a); R.tick(.05); return [R.pz.tries, R.pz.hint, !!h && h.visible, h ? Math.abs(h.position.x - (R.pz.keys[0]-3)) < .01 : false, document.querySelector('#mgUI .c4Say').textContent]; }")
-        ok(r[0]==2 and r[1] and r[2] and r[3] and "💡" in r[4], f"A 두 번 못 풀면 💡 이기는 칸이 반짝 {r}")
-        await pg.evaluate(STEP, 6); await pg.screenshot(path=OUTD+"hint_pad.png")
-        # 풀기: 이기는 첫 칸 → 봇 → 바로 이기는 칸
-        await pg.evaluate("()=>MG.run.play(MG.run.pz.keys[0])"); await wait_me()
-        r=await pg.evaluate("()=>{ const R=MG.run, L4=R.line4; if(R.over) return 'over-early'; for(let c=0;c<7;c++){ if(R.bd[c].length>=6) continue; const b=R.bd.map(x=>x.slice()); b[c].push(R.me); if(L4(b,c,b[c].length-1)){ R.play(c); return c; } } return 'no-win'; }")
-        await pg.evaluate(STEP, 60)
-        for _ in range(40):
-            if await pg.evaluate("()=>!!document.querySelector('#mgUI .puR')"): break
-            await pg.evaluate(STEP, 6)
-        rr=await pg.evaluate("(c0)=>{ const el=document.querySelector('#mgUI .puR'), rec=JSON.parse(localStorage.getItem('hyeng_proto_c4r')||'{}'); return [!!el, el?el.innerText.replace(/\\s+/g,' '):'', TECO.coins()-c0, rec.pz===dayKey(), rec.pzn, MG.payLeft('c4')]; }", c0)
-        ok(isinstance(r,int) and rr[0] and "퍼즐 성공" in rr[1] and rr[2]>0 and rr[3] and rr[4]==1 and rr[5]==2, f"A 이기는 칸 → 봇이 막아도 다음에 4줄 → 「퍼즐 성공」 · 🪙 +{rr[2]} · 기록 {r} {rr}")
-        await pg.screenshot(path=OUTD+"solved_pad.png")
-        # 같은 날 다시 풀면 상 없음 · 메뉴 카드 ✅
-        await pg.evaluate("()=>{ document.querySelector('#mgUI .puR').remove(); MG.run.menuShow(); }"); await pg.wait_for_timeout(300)
-        t=await pg.evaluate("()=>document.querySelector('#mgUI .c4Pz').innerText.replace(/\\s+/g,' ')")
-        ok("풀었어요" in t, f"A 메뉴 카드 = ✅ 풀었어요 {t!r}")
-        c1=await pg.evaluate("()=>TECO.coins()")
-        await pg.evaluate("()=>{ MG.run.menuGo('puz'); }"); await pg.evaluate(STEP, 30)
-        await pg.evaluate("()=>MG.run.play(MG.run.pz.keys[0])"); await wait_me()
-        await pg.evaluate("()=>{ const R=MG.run, L4=R.line4; for(let c=0;c<7;c++){ if(R.bd[c].length>=6) continue; const b=R.bd.map(x=>x.slice()); b[c].push(R.me); if(L4(b,c,b[c].length-1)){ R.play(c); return; } } }")
-        for _ in range(40):
-            if await pg.evaluate("()=>!!document.querySelector('#mgUI .puR')"): break
-            await pg.evaluate(STEP, 6)
-        r=await pg.evaluate("(c1)=>[TECO.coins()-c1, MG.payLeft('c4'), (document.querySelector('#mgUI .puR')||{}).innerText||'']", c1)
-        ok(r[0]==0 and r[1]==2 and "이미" in r[2], f"A 같은 날 두 번째는 상 없음 · 하루 판 수도 안 씀 {r[:2]}")
-        # 휴대폰 화면 메뉴
-        await pg.set_viewport_size({"width":390,"height":844}); await pg.evaluate("()=>{ document.querySelector('#mgUI .puR') && document.querySelector('#mgUI .puR').remove(); MG.run.menuShow(); }"); await pg.wait_for_timeout(600)
-        r=await pg.evaluate("()=>{ const b=document.querySelector('#mgUI .c4Pz').getBoundingClientRect(), M=document.querySelector('#mgUI .puM'); return [Math.round(b.left), Math.round(b.right), Math.round(b.height), innerWidth]; }")
-        ok(r[0]>=0 and r[1]<=r[3] and r[2]>=48, f"A 휴대폰 메뉴 카드 안 잘림 · 누르기 쉬움(48px+) {r}")
-        await pg.screenshot(path=OUTD+"menu_phone.png")
-        ok(not real_errs(errs), f"A 오류 0 {real_errs(errs)[:3]}")
-        await ctx.close()
-
+        # (v757) A 🧩 오늘의 퍼즐 → 퍼즐 길 로 바뀜 = plain757 A
         # ══ B ⛏ 박자 고리 ══
         ctx=await br.new_context(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
         pg=await ctx.new_page(); errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -340,7 +340,7 @@ const ISLE=(()=>{
   let FLD=null, FLDME=null, fieldKey="";
   const fCell=(F,i)=>{ const C=MAP.fields, col=i%C.cols, row=Math.floor(i/C.cols), u=(col-(C.cols-1)/2)*C.cell, v=((C.rows-1)/2-row)*C.cell, c=Math.cos(F.face), si=Math.sin(F.face); return [F.x+u*c+v*si, F.z-u*si+v*c]; };
   function myFd(){ const r=myHouse && myHouse.rec; if(r && r.fd!=null && r.fd!=="") return +r.fd; const v=store("hyeng_proto_ifd"); return (typeof v==="number" && MAP.fields && MAP.fields.slots[v]) ? v : null; }
-  function fieldOwners(){ const M={}; lots.forEach(L=>{ if(L.owner && L.rec && L.rec.fd!=null && L.rec.fd!=="" && !L.me) M[+L.rec.fd]={n:L.rec.n||"친구", fc:String(L.rec.fc||"")}; }); return M; }
+  function fieldOwners(){ const M={}; lots.forEach(L=>{ if(L.owner && L.rec && L.rec.fd!=null && L.rec.fd!=="" && !L.me) M[+L.rec.fd]={n:L.rec.n||"친구", fc:String(L.rec.fc||""), bf:String(L.rec.bf||"").replace(/[^a-z]/g,"").slice(0,6)}; }); return M; }
   function fieldCode(){ try{ return plots.slice(0,plotN).map(pl=>{ if(!pl.s) return "."; const k=FC[pl.s]||"c", st=plotStage(pl); return st==="ripe" ? k.toUpperCase() : st==="sprout" ? "1" : k; }).join(""); }catch(e){ return ""; } }
   function mergeByMat(root){ root.updateMatrixWorld(true); const B=new Map(), nm=new THREE.Matrix3(), v=new THREE.Vector3();
     root.traverse(m=>{ if(!m.isMesh || !m.geometry || !m.material) return; const mat=Array.isArray(m.material)?m.material[0]:m.material; (B.get(mat)||B.set(mat,[]).get(mat)).push(m); });
@@ -353,8 +353,49 @@ const ISLE=(()=>{
       const mm=new THREE.Mesh(geo, mat); mm.castShadow=false; mm.receiveShadow=true; out.push(mm); }); return out; }
   function myFieldDraw(){ if(!FLD || typeof plots==="undefined") return; if(FLDME){ FLD.remove(FLDME); FLDME.traverse(m=>{ if(m.isMesh) m.geometry.dispose(); }); FLDME=null; }
     const fd=myFd(); if(fd==null) return; const F=MAP.fields.slots[fd]; if(!F) return; const root=new THREE.Group(), n=Math.min(MAP.fields.cols*MAP.fields.rows, Math.max(plotN, Math.min(LAND_MAX, plotN+2)));
-    for(let i=0;i<n;i++){ const [x,z]=fCell(F,i), P=new THREE.Group(); P.position.set(x+OX,0,z+OZ); P.rotation.y=F.face+Math.PI; root.add(P); try{ drawPlotIn(i, P); }catch(e){ console.warn("field", e); } }
-    FLDME=new THREE.Group(); mergeByMat(root).forEach(m=>FLDME.add(m)); FLDME.userData.noFade=1; FLD.add(FLDME); fieldKey=fieldCode()+"|"+plotN+bugSig(); try{ dirty=true; }catch(e){} }
+    for(let i=0;i<n;i++){ const [x,z]=fCell(F,i), P=new THREE.Group(); P.userData.noBug=1; P.position.set(x+OX,0,z+OZ); P.rotation.y=F.face+Math.PI; root.add(P); try{ drawPlotIn(i, P); }catch(e){ console.warn("field", e); } }
+    FLDME=new THREE.Group(); mergeByMat(root).forEach(m=>FLDME.add(m)); FLDME.userData.noFade=1; FLD.add(FLDME); fieldKey=fieldCode()+"|"+plotN+bugSig(); try{ bugBuild(F); bflyBuild(); }catch(e){ console.warn("bug", e); } try{ dirty=true; }catch(e){} }
+  /* (v757) 🐛 애벌레 지킴이 — 사용자 12-21 2차 시안: 애벌레는 밭 밖에서 기어 와 작물 옆에서 냠냠(늦어도 작물은 안 죽음) · 톡 = 잡기(house catchBug)
+     · 🦋 나비(내 애벌레 집에서 나온 것)는 내 밭 위를 날아다님 · 친구 밭 나비 = 땅 기록 bf(작물 글자 · 6개까지) · 가까울 때만 움직임(옛 패드 가볍게) */
+  let BUGG=null, BFG=null, bugHand=null, bugChip=null, bugT=0; const BUGS={}, BMAT={};
+  const bmat=(c,basic)=>BMAT[c+(basic?"b":"")]||(BMAT[c+(basic?"b":"")]=basic?new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:c}));
+  const BGEO={};
+  const bgeo=(k,f)=>BGEO[k]||(BGEO[k]=f());
+  function caterpillar(){ const g=new THREE.Group(), seg=[], sp=bgeo("bs",()=>new THREE.SphereGeometry(.075,8,6));
+    for(let k=0;k<5;k++){ const m=new THREE.Mesh(sp, bmat(k%2?0x9be36a:0x6cc644)); m.position.set(-k*.105,.075,0); m.scale.setScalar(1-k*.08); g.add(m); seg.push(m); }
+    const h=new THREE.Mesh(sp, bmat(0x4fae3a)); h.scale.setScalar(1.18); h.position.set(.11,.095,0); g.add(h);
+    [-1,1].forEach(k=>{ const e=new THREE.Mesh(bgeo("be",()=>new THREE.SphereGeometry(.022,6,4)), bmat(0x222222)); e.position.set(.185,.12,k*.04); g.add(e);
+      const a=new THREE.Mesh(bgeo("ba",()=>new THREE.CylinderGeometry(.007,.007,.11,4)), bmat(0x3a3a3a)); a.position.set(.14,.2,k*.035); a.rotation.z=-.5; a.rotation.x=k*.3; g.add(a); });
+    seg.forEach((m,k)=>{ if(k%2===0){ const d=new THREE.Mesh(bgeo("bd",()=>new THREE.SphereGeometry(.028,6,4)), bmat(0xffd23f)); d.position.set(0,.06,0); m.add(d); } });
+    g.scale.setScalar(1.5); g.userData={seg, head:h}; return g; }
+  function bugBuild(F){ if(BUGG){ FLD.remove(BUGG); BUGG=null; } if(typeof plotBug!=="function") return; const L=[]; for(let i=0;i<plotN;i++) if(plotBug(plots[i],i)) L.push(i); if(!L.length) return;
+    BUGG=new THREE.Group(); BUGG.userData.noFade=1; const cx=F.x+OX, cz=F.z+OZ, slot=(typeof bugSlot==="function")?bugSlot():"";
+    L.forEach(i=>{ const [x,z]=fCell(F,i), tx=x+OX, tz=z+OZ; let dx=tx-cx, dz=tz-cz, d=Math.hypot(dx,dz); if(d<.3){ dx=Math.cos(F.face); dz=-Math.sin(F.face); d=1; } dx/=d; dz/=d;
+      const key=slot+"|"+i, st=BUGS[key]||(BUGS[key]={t:0, said:0}), g=caterpillar(); g.userData.i=i; g.userData.key=key; g.userData.a=[tx+dx*2.6, tz+dz*2.6]; g.userData.b=[tx+dx*.28, tz+dz*.28]; g.userData.len=2.32; BUGG.add(g); bugPlace(g, st); });
+    FLD.add(BUGG); }
+  function bugPlace(g, st){ const U=g.userData, p=Math.min(1, st.t*.2/U.len), x=U.a[0]+(U.b[0]-U.a[0])*p, z=U.a[1]+(U.b[1]-U.a[1])*p; g.position.set(x,0,z); g.rotation.y=Math.atan2(-(U.b[1]-U.a[1]), U.b[0]-U.a[0]); U.p=p; }
+  function bflyCode(){ try{ const J=bugJ(), L=[]; Object.keys(BFLY).forEach(c=>{ for(let k=0;k<Math.min(2,J.bf[c]|0);k++) L.push(FC[c]||"c"); }); return L.slice(0,6).join(""); }catch(e){ return ""; } }
+  function bflyBuild(){ if(BFG){ FLD.remove(BFG); BFG=null; } if(!MAP.fields) return; const own=fieldOwners(), mine=myFd(), LIM=(typeof OLDDEV!=="undefined" && OLDDEV)?6:(typeof LOW!=="undefined" && LOW)?10:18, L=[];
+    const hp=hero && hero.g ? hero.g.position : {x:0,z:0}, CL={}; Object.keys(FC).forEach(k=>CL[FC[k]]=k);
+    MAP.fields.slots.forEach(F=>{ const code=F.id===mine ? bflyCode() : own[F.id] ? String(own[F.id].bf||"") : ""; for(let k=0;k<Math.min(6,code.length);k++) L.push({F, c:code[k], k, d:Math.hypot(F.x+OX-hp.x, F.z+OZ-hp.z)}); });
+    if(!L.length) return; L.sort((a,b)=>a.d-b.d); BFG=new THREE.Group(); BFG.userData.noFade=1;
+    const wg=bgeo("bw",()=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0,0,0, -.16,.02,.13, -.16,.02,-.13, 0,0,0, .14,.02,.1, .14,.02,-.1,  0,0,0, -.06,.01,.19, .05,.01,.16,  0,0,0, -.06,.01,-.19, .05,.01,-.16],3)); g.computeVertexNormals(); return g; });
+    L.slice(0,LIM).forEach(o=>{ const col=BFLY[CL[o.c]]?parseInt(BFLY[CL[o.c]][1].slice(1),16):0xffd23f, m=new THREE.Mesh(wg, bmat(col,true)); m.userData={cx:o.F.x+OX, cz:o.F.z+OZ, r:1.1+(o.k%3)*.5, ph:o.k*1.7+o.F.id, sp:.5+(o.k%2)*.25}; BFG.add(m); });
+    FLD.add(BFG); }
+  function bugTick(dt){ let anim=false; const hp=hero.g.position;
+    if(BUGG){ const near=BUGG.children.some(g=>Math.hypot(g.position.x-hp.x, g.position.z-hp.z)<16);
+      BUGG.children.forEach(g=>{ const st=BUGS[g.userData.key]; if(!st) return; st.t+=dt; bugPlace(g, st); const U=g.userData, tt=st.t;
+        if(near){ U.seg.forEach((m,k)=>{ m.position.y=.075+(U.p<1 ? Math.max(0,Math.sin(tt*7-k*.9))*.03 : 0); }); if(U.p>=1){ U.head.position.y=.095+Math.abs(Math.sin(tt*5))*.03; U.head.rotation.z=Math.sin(tt*10)*.2; } anim=true; }
+        if(U.p>=1 && !st.said){ st.said=1; try{ const J=bugJ(); if(!J.fx){ const pl=plots[U.i]; toast("🐛 냠냠… "+(MAT[pl.s]?MAT[pl.s].e+" ":"")+"작물을 갉아 먹고 있어요!<br><small>애벌레를 톡! 잡아 주세요 (늦어도 작물은 괜찮아요)</small>", 3400); st.hand=1; } }catch(e){} } }); }
+    if(BFG && BFG.children.length){ const t=performance.now()/1000; BFG.children.forEach(m=>{ const U=m.userData; if(Math.hypot(U.cx-hp.x, U.cz-hp.z)>22) return; const a=t*U.sp+U.ph;
+        m.position.set(U.cx+Math.cos(a)*U.r, 1.15+Math.sin(t*1.7+U.ph)*.3, U.cz+Math.sin(a)*U.r*.8); m.rotation.y=-a; m.scale.set(1.9, 1.9, 1.9*(.3+Math.abs(Math.sin(t*14+U.ph))*.7)); anim=true; }); }
+    /* 처음 한 번 👆 + 섬 칩 「밭에 애벌레가 와요! n마리」 */
+    try{ let J=null; const H=bugHand||(bugHand=Object.assign(document.createElement("div"), {className:"bugHand", textContent:"👆"})); if(!H.isConnected) document.body.appendChild(H);
+      const g=BUGG && BUGG.children.find(g=>(BUGS[g.userData.key]||{}).hand); J=bugJ(); if(g && !J.fx){ const v=new THREE.Vector3(); g.getWorldPosition(v); v.y+=.35; v.project(camera); const cv=renderer.domElement.getBoundingClientRect(); H.style.left=(cv.left+(v.x+1)/2*cv.width)+"px"; H.style.top=(cv.top+(1-v.y)/2*cv.height)+"px"; H.classList.add("on"); } else H.classList.remove("on");
+      if((bugT+=dt)>1){ bugT=0; const C=bugChip||(bugChip=Object.assign(document.createElement("div"), {id:"bugChip"})); if(!C.isConnected){ document.body.appendChild(C); C.onclick=()=>{ try{ openBugDex(); }catch(e){} }; }
+        const n=bugCount(); C.style.display=n>0 && place===PLC ? "block" : "none"; const tx="🐛 밭에 애벌레가 와요! "+n+"마리"; if(C.textContent!==tx) C.textContent=tx; } }catch(e){}
+    return anim; }
+  function bugHide(){ try{ if(bugChip) bugChip.style.display="none"; if(bugHand) bugHand.classList.remove("on"); }catch(e){} }
   /* (v755 P6-0d) 🐛 애벌레가 앉고 잡히면 내 밭만 다시 그림(서버에 보내는 밭 모양 fc 는 그대로) */
   function bugSig(){ try{ return "|"+plots.slice(0,plotN).map((pl,i)=>plotBug(pl,i)?1:0).join(""); }catch(e){ return ""; } }
   function fieldsBuild(){ if(!MAP.fields) return; if(FLD){ G.remove(FLD); FLD.traverse(m=>{ if(m.isMesh && m.geometry) m.geometry.dispose(); }); FLDME=null; }
@@ -376,7 +417,8 @@ const ISLE=(()=>{
   function fieldAt(x,z){ if(!MAP.fields) return null; const C=MAP.fields; for(const F of C.slots){ const dx=x-OX-F.x, dz=z-OZ-F.z, c=Math.cos(F.face), si=Math.sin(F.face), u=dx*c-dz*si, v=dx*si+dz*c;
       if(Math.abs(u)<=C.cols*C.cell/2+.25 && Math.abs(v)<=C.rows*C.cell/2+.25){ const col=Math.max(0,Math.min(C.cols-1,Math.round(u/C.cell+(C.cols-1)/2))), row=Math.max(0,Math.min(C.rows-1,Math.round((C.rows-1)/2-v/C.cell))); return {F, i:row*C.cols+col}; } } return null; }
   let fdT=null; function fieldDirty(){ if(!FLD || place!==PLC) return; clearTimeout(fdT); fdT=setTimeout(()=>{ myFieldDraw(); syncMine(); }, 120); }
-  function fieldTick(){ if(!FLD || myFd()==null) return; const k=fieldCode()+"|"+plotN+bugSig(); if(k!==fieldKey) myFieldDraw(); }
+  function fieldTick(){ if(!FLD || myFd()==null) return; const k=fieldCode()+"|"+plotN+bugSig()+"|"+bflyCode(); if(k!==fieldKey+"|"+fieldBf){ fieldBf=bflyCode(); myFieldDraw(); syncMine(); } }
+  let fieldBf="";
   async function claimField(F){ const L=myHouse; if(!L){ toast("🏠 먼저 마을에 <b>내 집</b>이 있어야 밭을 받아요 — 📋 게시판에서 땅 고르기", 2600); return; }
     if(myFd()!=null){ toast("🌱 이미 내 밭이 있어요 — 빈 밭은 새 친구 자리예요", 2000); return; }
     ask("🌱 <b>여기를 내 밭으로 할까요?</b><br><small>마당 밭에 심어 둔 작물·칸 수 그대로 이사해요<br>(한 번 고르면 바꾸기 어려워요)</small>", async ()=>{
@@ -1157,6 +1199,7 @@ const ISLE=(()=>{
   function tick(dt, rdt){ if(place!==PLC) return false; let anim=false; const p=hero.g.position;
     const rd=rdt>0 ? Math.min(.25, rdt) : dt;   /* (v753 P3-2) 실제 한 장 간격 — 느린 기기(4~6장/초)도 원래 빠르기로 걷기 · 점프 (부딪힘은 0.05초씩 나눠 봄 → 벽 안 뚫림) · 시험이 tick(dt) 만 부르면 dt */
     if(MAP.fields && (fTk+=dt)>2){ fTk=0; try{ fieldTick(); }catch(e){} }
+    try{ if(bugTick(dt)) anim=true; }catch(e){}
     let jx=J.x, jy=J.y; const k=J.key; if(k.arrowleft||k.a) jx=-1; if(k.arrowright||k.d) jx=1; if(k.arrowup||k.w) jy=-1; if(k.arrowdown||k.s) jy=1;
     const busy=F.st!=="idle" || trip.busy || sheetOpen() || !!dlg || (window.IPLAY && IPLAY.frozen());
     const m=Math.hypot(jx,jy);
@@ -1198,7 +1241,7 @@ const ISLE=(()=>{
     try{ if(window.IPLAY && IPLAY.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     try{ if(window.IHUD && IHUD.tick(dt)) anim=true; }catch(e){ console.warn(e); }
     return anim; }
-  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); CAM.lift=0; CAM.liftAt=null; CAM.ghT=0; if(!on) jzHint(false); else setTimeout(()=>{ if(place===PLC && !J.on) jzHint(true); }, 700); if(on){ camHint(); fgDraw(); if(G.userData.built && G.userData.snow!==isWinter()) try{ snowApply(); }catch(e){} snowHello(); } }   /* (v747b) 계절이 바뀌었으면 다시 · ❄️ 첫눈 알림 */   /* (v747) 🍄 오늘 주울 수 있는지 다시 */
+  function show(on){ ui(); camUI(); document.body.classList.toggle("isleOn", !!on); CAM.lift=0; CAM.liftAt=null; CAM.ghT=0; if(!on){ jzHint(false); bugHide(); } else setTimeout(()=>{ if(place===PLC && !J.on) jzHint(true); }, 700); if(on){ camHint(); fgDraw(); if(G.userData.built && G.userData.snow!==isWinter()) try{ snowApply(); }catch(e){} snowHello(); } }   /* (v747b) 계절이 바뀌었으면 다시 · ❄️ 첫눈 알림 */   /* (v747) 🍄 오늘 주울 수 있는지 다시 */
   /* ── 이름표 (가까이 가면) ── */
   /* (v746) 🧔 낚시꾼 Finn — 영어 한마디(읽어 줌) + 한국어 팁 · 모두 게임에서 진짜인 것만 */
   const FINN=[["Big shadow, big fish!","큰 그림자 = 큰 물고기! 그림자가 큰 쪽에 던져 봐"],["A golden shadow is a shiny fish!","금빛 그림자는 반짝이 물고기야"],["Rainy days bring penguins.","비 오는 날엔 펭귄이 잘 나와"],
@@ -1357,7 +1400,7 @@ const ISLE=(()=>{
     if(L && L.obj){ const W_=L.obj; if(W_.parent) W_.parent.remove(W_); try{ faded.delete && faded.delete(W_); }catch(e){} L.style=h; L.fl=floorsLot(L); L.obj=houseObj(L); if(L.obj) L.obj.userData.lot=L; try{ TOON.scan(L.obj); }catch(e){} dirty=true; }
     if(L && L.rec && srvOk){ NET.patch(LOTP+"/"+L.id, {h}).then(()=>{ L.rec.h=h; }).catch(()=>{}); }
     drawHs(); }
-  function syncMine(){ const L=myHouse; if(!L || !L.rec || !srvOk) return; const up={}, t=tierOf(studyDays()), h=styleOf(L), f=floorsLot(L); if(+L.rec.t!==t) up.t=t; if(L.rec.h!==h) up.h=h; if((+L.rec.f||1)!==f) up.f=f; if(MAP.fields){ const fd=myFd(); if(fd!=null){ if(+L.rec.fd!==fd) up.fd=fd; const fc=fieldCode(); if(String(L.rec.fc||"")!==fc) up.fc=fc; } }
+  function syncMine(){ const L=myHouse; if(!L || !L.rec || !srvOk) return; const up={}, t=tierOf(studyDays()), h=styleOf(L), f=floorsLot(L); if(+L.rec.t!==t) up.t=t; if(L.rec.h!==h) up.h=h; if((+L.rec.f||1)!==f) up.f=f; if(MAP.fields){ const fd=myFd(); if(fd!=null){ if(+L.rec.fd!==fd) up.fd=fd; const fc=fieldCode(); if(String(L.rec.fc||"")!==fc) up.fc=fc; const bf=bflyCode(); if(String(L.rec.bf||"")!==bf) up.bf=bf; } }
     if(Object.keys(up).length) NET.patch(LOTP+"/"+L.id, up).then(()=>Object.assign(L.rec, up)).catch(()=>{}); }
   /* 🎣 호수 (같이 낚시) — house.html pondCtx 가 씀 */
   const LKD=[MAP.spots.lake.x, MAP.spots.lake.z, MAP.spots.lake.rx, MAP.spots.lake.rz];
@@ -1412,6 +1455,6 @@ const ISLE=(()=>{
 #ijump b{font-size:30px;line-height:1} #ijump span{font-size:15px}
 #ijump:active{transform:translateY(3px);box-shadow:inset 0 -5px 0 rgba(200,110,10,.45),0 2px 0 #3b2433}
 body.isleOn #bEmo{bottom:calc(220px + env(safe-area-inset-bottom))}`; document.head.appendChild(st); }
-  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}, doors, backAt, exitCell, goodCell, openN, MAG, magnet, COLS:()=>cols};
+  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, bugTick, bugHide, bflyCode, BUGS, bugG:()=>BUGG, bflyG:()=>BFG, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}, doors, backAt, exitCell, goodCell, openN, MAG, magnet, COLS:()=>cols};
 })();
 window.ISLE=ISLE; PL.isle=ISLE.PLC; LBL_DEF.isle=ISLE.labels; LBL_NEAR.isle=1;
