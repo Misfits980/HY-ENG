@@ -218,7 +218,9 @@ function css(){ if(document.getElementById("dwCss")) return; const s=document.cr
 #mgUI .dwMenu .lv{display:flex;gap:6px} #mgUI .dwMenu .lv button{font:inherit;border:0;border-radius:14px;padding:8px 12px;min-height:44px;background:rgba(255,255,255,.7);color:#3b2433;font-size:15px} #mgUI .dwMenu .lv button.on{background:#5b3a7a;color:#fff}
 #mgUI .dwMenu .out{font:inherit;border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:rgba(91,58,122,.15);color:#3b2433;font-size:16px}
 #mgUI .dwMenu .bst{font-size:13.5px;opacity:.85;text-align:center}
-#mgUI .dwGal{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(60px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,243,221,.97);overflow:auto}
+#mgUI .dwGal{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;gap:10px;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:5;background:#fff3dd;overflow:auto}   /* (v756) 사용자 12-21 「혼자 그리기 할 때 창이 겹쳐서 안 나가진다」 — 그림첩이 「✕ 나가기」를 반투명으로 덮어(눌러도 안 됨) · 「☰ 메뉴」는 그림 12장 밑(휴대폰 화면 밖) → 불투명 · 위에 늘 보이는 「◀ 메뉴」 줄 */
+#mgUI .dwGal .gh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;width:calc(100% + 28px);margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff3dd;box-shadow:0 4px 10px rgba(91,58,122,.12)}
+#mgUI .dwGal .gh h3{flex:1;text-align:center} #mgUI .dwGal .gh .n{font-size:14px;color:#5b3a7a;opacity:.75;min-width:64px;text-align:right} #mgUI .dwGal .gh button{min-height:48px;padding:8px 14px;box-shadow:0 4px 0 #3b2352}
 #mgUI .dwGal.on{display:flex} #mgUI .dwGal h3{margin:0;font-weight:400;font-size:24px;color:#5b3a7a}
 #mgUI .dwGal .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,720px)}
 #mgUI .dwGal figure{margin:0;background:#fff;border-radius:12px;padding:6px;box-shadow:0 4px 0 #e0c39a;text-align:center;font-size:13px}
@@ -340,8 +342,8 @@ function start(api){
     bar("","",1); }
   function menuGo(m){ PUI.menuHide(U); if(m==="solo") startSolo(); else if(m==="co") startCo(); else if(m==="sketch") startSketch(); else if(m==="gal") galShow(); }
   function galShow(){ mode="gal"; GAL.classList.add("on"); const L=st("hyeng_proto_dwg")||[];
-    GAL.innerHTML='<h3>🖼️ 내 그림첩</h3>'+(L.length?'<div class="gr">'+L.map(x=>'<figure><img src="'+x.d+'" alt=""><b>'+esc(x.w)+'</b> · '+esc(x.ko)+'</figure>').join("")+'</div>':'<div class="none">아직 그림이 없어요 — 「🖍️ 그려 보기」나 「👫 같이」에서 그려 봐요!</div>')+'<button>☰ 메뉴</button>';
-    GAL.querySelector("button").onclick=()=>{ GAL.classList.remove("on"); menuShow(); }; }
+    GAL.innerHTML='<div class="gh"><button data-g="menu">◀ 메뉴</button><h3>🖼️ 내 그림첩</h3><span class="n">'+L.length+'장</span></div>'+(L.length?'<div class="gr">'+L.map(x=>'<figure><img src="'+x.d+'" alt=""><b>'+esc(x.w)+'</b> · '+esc(x.ko)+'</figure>').join("")+'</div>':'<div class="none">아직 그림이 없어요 — 「🖍️ 그려 보기」나 「👫 같이」에서 그려 봐요!</div>')+'<button>☰ 메뉴</button>';
+    GAL.querySelectorAll("button").forEach(b=>b.onclick=()=>{ GAL.classList.remove("on"); menuShow(); }); GAL.scrollTop=0; }
 
   /* ══ 🧩 혼자: 그림 퍼즐 ══ */
   const TILE_T=1.15, NQ=8, TCOL=["#ff5a5f","#ff9a3d","#ffd23f","#3fc46a","#3ea2ff","#9a6bff","#ff7eb6","#2fc4c4"];
@@ -433,7 +435,7 @@ function start(api){
     OV.innerHTML='<div style="font-size:19px">무엇을 그릴까요?</div><div class="ch">'+ch.map((i,k)=>'<button data-p="'+k+'"><span class="e">'+W[i][2]+'</span><span class="w">'+W[i][0]+'</span><small>'+chTag(i)+'</small></button>').join("")+'</div>'; OV.classList.add("on");
     OV.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>sketchPick(+b.dataset.p)); bar("🖍️ 그려 보기","",1); }
   function sketchPick(k){ if(!SK || SK.i>=0) return; SK.i=SK.ch[k]; OV.classList.remove("on"); drawOK=true; show(TL,1); toolsBuild('<b>'+W[SK.i][0]+'</b> '+W[SK.i][1]+(isV(SK.i)?' — 하는 모습을 그려요 🖍️':' 을(를) 그려요 🖍️'), '<button class="tx go" data-t="done">✔ 다 그렸어요</button>', true); sayW(W[SK.i][0]); }
-  function sketchDone(){ if(mode!=="sketch" || !SK || SK.i<0) return; if(!MY.length){ api.msg("조금이라도 그려 봐요 🖍️", 1100); return; } drawOK=false; galAdd(SK.i); const r=REC(); r.drawn++; saveRec(r);
+  function sketchDone(){ if(mode!=="sketch" || !SK || SK.i<0 || SK.done) return; if(!MY.length){ api.msg("조금이라도 그려 봐요 🖍️", 1100); return; } SK.done=1; drawOK=false; show(TL,0); galAdd(SK.i);   /* (v756) 다 그린 뒤 도구판이 판 밑에 남아 창이 둘로 겹쳐 보이고 · 「다 그렸어요」를 또 누르면 그림첩에 같은 그림이 두 번 들어감 → 도구판 숨김 · 한 번만 */ const r=REC(); r.drawn++; saveRec(r);
     OV.innerHTML='<div class="big">🖼️</div><div class="en">'+W[SK.i][0]+'</div><div class="ko">그림첩에 넣었어요!</div><div class="ch"><button data-a="again" style="min-height:56px"><span class="w">🖍️ 또 그리기</span></button><button data-a="menu" style="min-height:56px"><span class="w">☰ 메뉴</span></button></div>'; OV.classList.add("on"); try{ SFX.clear(); }catch(e){}
     OV.querySelector('[data-a="again"]').onclick=()=>startSketch(); OV.querySelector('[data-a="menu"]').onclick=()=>{ OV.classList.remove("on"); show(TL,0); BD.classList.remove("dwT"); menuShow(); }; }
 
