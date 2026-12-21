@@ -342,6 +342,19 @@ button{font-family:inherit}
 .mBeat.go{animation:mBeatF .3s ease-out forwards} .mBeat.go b{border-color:#FFD23F;background:rgba(255,210,63,.35)} .mBeat.go i{display:none}
 @keyframes mBeatF{to{opacity:0;transform:scale(1.5)}}
 .mBeat.off{transition:opacity .25s;opacity:0}
+/* (v757) ⛏ 박자 캐기 — 콤보 · 등불 · 반짝 돌 도감 */
+#mHud{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;background:rgba(43,32,56,.86);color:#fff6e3;border:3px solid #ffd23f;border-radius:999px;padding:4px 14px 4px 12px;font-size:15px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#mHud b{font-weight:400} #mHud b span{display:inline-block;min-width:20px;text-align:center;color:#ffd23f;font-size:19px}
+#mHud .lt{display:flex;gap:1px} #mHud .lt i{font-style:normal;font-size:16px;filter:grayscale(1) brightness(.55);transition:filter .2s} #mHud .lt i.on{filter:none}
+#mHud small{font-size:12px;opacity:.85}
+.mGem{display:inline-block;vertical-align:-3px;transform:rotate(45deg);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 0 0 2px rgba(0,0,0,.25)}
+#mDex{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,14,30,.55)}
+#mDex .bx{width:min(92vw,420px);background:#fff6e3;color:#4A2E1F;border:4px solid #4A2E1F;border-radius:22px;padding:14px 14px 12px;box-shadow:0 6px 0 #4A2E1F;text-align:center}
+#mDex h3{margin:0 0 4px;font-weight:400;font-size:20px} #mDex p{margin:0 0 10px;font-size:14px;opacity:.85}
+#mDex .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#mDex .g div{background:#fff;border:3px solid #e2cfa6;border-radius:14px;padding:10px 2px 6px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#mDex .g div.no{background:#efe6dc;color:#9b8b7c} #mDex .g div.no .mGem{background:#cbbfb2 !important}
+#mDex button{margin-top:12px;min-height:48px;padding:0 26px;font:inherit;font-size:17px;border:3px solid #4A2E1F;border-radius:14px;background:#ffd23f;color:#4A2E1F;box-shadow:0 3px 0 #4A2E1F}
 @media (prefers-reduced-motion:reduce){ .mBeat i{animation-timing-function:steps(4)} }   /* (v580) 왼쪽 위 칸이 두 줄이 되어 알림이 💎·🪙 를 가림 → 그 아래로 */
 body.isleOn #toast{top:calc(160px + env(safe-area-inset-top))}   /* (v563) 섬: 알림이 오른쪽 위 💎·🪱·🪙 칸(두 줄)을 가리지 않게 그 아래로 */
 #toast{width:max-content}   /* (v753 P1 고침) left:50% 라 폭이 화면 반(390 → 195)까지라 「🧑‍🏫 선생님이 🪙 20 보냈어요」가 두 줄 → 글 길이만큼 (88vw 까지) */
@@ -3425,13 +3438,37 @@ const MBEAT=.85; let mBeat=null, mBeatEl=null;
 function beatRing(i){ try{ if(mBeatEl) mBeatEl.remove(); const R=scene.userData.oreG[i]; if(!R) return; const v=new THREE.Vector3(); R.getWorldPosition(v); v.y+=.4; v.project(camera); const cv=renderer.domElement.getBoundingClientRect();
     const el=document.createElement("div"); el.className="mBeat"; el.style.left=(cv.left+(v.x+1)/2*cv.width)+"px"; el.style.top=(cv.top+(1-v.y)/2*cv.height)+"px"; el.style.setProperty("--d", MBEAT+"s"); el.innerHTML="<b></b><i></i>"; document.body.appendChild(el); mBeatEl=el;
     setTimeout(()=>{ if(el.isConnected && !el.classList.contains("go")){ el.classList.add("off"); setTimeout(()=>el.remove(), 300); } }, (MBEAT+.2)*1000); }catch(e){} }
+/* (v757) 사용자 12-21 「개선 많이 해야 한다」 → 2차 시안 「박자 캐기」: 딱이 이어지면 콤보 · 등불 5개 · 딱 5번 연속 = ✨ 반짝 바위(운 없음 · 정해진 순서로 반짝 돌 12개)
+   · 처음 3번은 🐹 광부 햄찌와 연습(창을 넉넉하게) · 박자 창 · +1 · 바위 횟수는 그대로 · 💎 없음 · 빨리/늦게 눌러도 캐지는 것은 그대로(콤보만 처음부터) */
+const SHINY=[["자수정","#a66bff"],["루비","#ff4d6d"],["사파이어","#3d7bff"],["에메랄드","#2fc46b"],["황수정","#ffc83d"],["오팔","#7fe3ff"],["진주돌","#fff4e0"],["흑요석","#3a3550"],["월장석","#cfd8ff"],["산호돌","#ff8a6b"],["호박돌","#e89a2e"],["무지개돌","linear-gradient(135deg,#ff5e5e,#ffd23f,#3fd88a,#3fa2ff,#b46bff)"]];
+let mCombo=0;
+function mx(){ if(!mres.cb || mres.cb.d!==dayKey()) mres.cb={d:dayKey(), b:0}; mres.sh=mres.sh|0; return mres; }
+function gemH(k, sz){ return '<span class="mGem" style="background:'+SHINY[k][1]+';width:'+sz+'px;height:'+sz+'px"></span>'; }
+function mineHud(on){ let el=document.getElementById("mHud"); if(!on){ mCombo=0; if(el) el.style.display="none"; const D=document.getElementById("mDex"); if(D) D.remove(); return; }
+  if(!el){ el=document.createElement("div"); el.id="mHud"; el.setAttribute("role","button"); document.body.appendChild(el); el.onclick=mineDex; } el.style.display=""; mineHudDraw();
+  if(pick && !(mres.tut>=3)) setTimeout(()=>{ if(place===PL.mine) toast("🐹 광부 햄찌: 안녕! 바위를 톡 캐 봐요<br><small>노란 고리가 흰 원에 닿을 때 한 번 더 톡! = 💥 딱! (처음 3번은 넉넉하게)</small>", 4200); }, 700); }
+function mineHudDraw(){ const el=document.getElementById("mHud"); if(!el) return; mx(); const lit=mCombo>0 && mCombo%5===0 ? 5 : mCombo%5;
+  el.innerHTML='<b>⛏ 콤보 <span>'+mCombo+'</span></b><span class="lt">'+[0,1,2,3,4].map(k=>'<i class="'+(k<lit?'on':'')+'">🏮</i>').join("")+'</span><small>✨ '+Math.min(mres.sh,SHINY.length)+'/'+SHINY.length+'</small>'; }
+function mineDex(){ mx(); const D=document.createElement("div"); D.id="mDex";
+  D.innerHTML='<div class="bx"><h3>✨ 반짝 돌 도감 '+Math.min(mres.sh,SHINY.length)+' / '+SHINY.length+'</h3><p>💥 딱! 5번을 이어서 하면 반짝 바위 · 정해진 순서로 하나씩 · 오늘 최고 콤보 '+mres.cb.b+'</p><div class="g">'+
+    SHINY.map((g,k)=>'<div class="'+(k<mres.sh?'':'no')+'">'+gemH(k,26)+'<span>'+(k<mres.sh?g[0]:'?')+'</span></div>').join("")+'</div><button>닫기</button></div>';
+  D.onclick=e=>{ if(e.target===D || e.target.tagName==="BUTTON") D.remove(); }; document.body.appendChild(D); }
+function mineBeat(bonus, miss, tut){ mx(); if(tut) mres.tut=(mres.tut|0)+1;
+  if(bonus){ mCombo++; if(mCombo>mres.cb.b) mres.cb.b=mCombo;
+    if(mCombo%5===0){ const k=mres.sh|0; emote(hero,"✨"); try{ SND.sparkle(); setTimeout(()=>{ try{ SND.sparkle(); }catch(e){} }, 160); }catch(e){}
+      if(k<SHINY.length){ mres.sh=k+1; toast("✨ 반짝 바위! "+gemH(k,18)+" "+SHINY[k][0]+" 찾았어요<br><small>반짝 돌 도감 "+(k+1)+" / "+SHINY.length+" · 위 콤보 칸을 누르면 볼 수 있어요</small>", 2800); }
+      else toast("✨ 반짝! 콤보 "+mCombo+" — 반짝 돌을 다 모았어요", 1800); } }
+  else if(miss){ if(mCombo>=2) toast("🏮 콤보 "+mCombo+" 끝 — 고리가 흰 원에 닿을 때 톡!", 1300); mCombo=0; }
+  if(tut && !(bonus && mCombo%5===0)){ const n=mres.tut|0; if(n>=3) toast("🐹 이제 혼자 해 봐요!<br><small>💥 딱 5번을 이으면 ✨ 반짝 바위</small>", 2400); else if(bonus) toast("🐹 잘했어요! 💥 딱! <small>(연습 "+n+" / 3)</small>", 1500); else toast("🐹 노란 고리가 흰 원에 닿을 때 한 번 더 톡! <small>(연습 "+n+" / 3)</small>", 1800); }
+  store("hyeng_proto_mine", mres); mineHudDraw(); }
 function mineHit(i){ if(!pick){ toast("⛏ 곡괭이가 있어야 캘 수 있어요<br><small>마당 🛠 제작대에서 만들어요 (🪵 branch 3 · 🪨 stone 3)</small>", 2600); return; } tEv("mine");
   regenMine(); const t=oreType(i), R=scene.userData.oreG[i]; wobble(R); act("reel");
-  let bonus=0; if(mBeat && mBeat.i===i){ const d=(performance.now()-mBeat.t)/1000; if(d>MBEAT-.2 && d<MBEAT+.16) bonus=1; } mBeat=null;
+  const tut=!(mres.tut>=3); let bonus=0, miss=false; if(mBeat && mBeat.i===i){ const d=(performance.now()-mBeat.t)/1000; if(d>MBEAT-(tut?.35:.2) && d<MBEAT+(tut?.3:.16)) bonus=1; else miss=true; } mBeat=null;
   if(mres.n[i]<=0){ gotList([]); return; } let k=(t==="stone"?2:1)+bonus; if(!canAdd(t,k)){ if(bonus && canAdd(t,k-1)){ k--; bonus=0; } else { fullMsg(); return; } }
   if(mres.n[i]===3) mres.at[i]=now(); mres.n[i]--; addMat(t,k); store("hyeng_proto_mine", mres); drawOre(i); gotList([[t,k]]);
   if(bonus){ try{ if(mBeatEl){ mBeatEl.classList.add("go"); const el=mBeatEl; setTimeout(()=>el.remove(), 320); mBeatEl=null; } }catch(e){} emote(hero,"💥"); try{ SND.sparkle(); }catch(e){} toast("💥 딱! "+matE(t)+" "+t+" +"+k+"<br><small>고리가 흰 원에 닿을 때 톡!</small>", 1500); }
   else if(t==="gold"||t==="diamond"){ emote(hero,"✨"); }
+  mineBeat(bonus, miss, tut);
   if(mres.n[i]>0){ mBeat={i, t:performance.now()}; beatRing(i); } else if(mBeatEl){ mBeatEl.remove(); mBeatEl=null; }
   return t; }
 function plant(i, seed){ const pl=plots[i]; if(i>=plotN || pl.s || !has(seed+" seeds",1)) return false; if(yd && !yd.pl){ yd.pl=1; try{ ySave(); }catch(e){} } addMat(seed+" seeds",-1); plots[i]={s:seed, g:0, wt:0}; saveFarm(); drawPlot(i); say(seed); tEv("plant"); return true; }
@@ -4319,7 +4356,7 @@ function go(key, at, mid, o){
   if(F.st!=="idle") return; setEdit(false); standUp(); hero.slide=null; trip.busy=true;
   if(visiting && key!=="visit" && key!=="yvisit"){ const m0=mid; mid=()=>{ if(myRoom) restoreMine(); yVisitOut(); visiting=null; if(m0) m0(); }; }   // 지도 등으로 나가도 내 방으로 돌려놓음
   $("fade").classList.add("on");
-  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; try{ heroLoSync(true); }catch(e){} placeSync(); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
+  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; try{ mineHud(key==="mine"); }catch(e){} try{ heroLoSync(true); }catch(e){} placeSync(); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
     const s=at||place.start; hero.cx=s[0]; hero.cz=s[1]; hero.path=[]; hero.moving=false; hero.g.position.set(s[0]+0.5,0,s[1]+0.5);
     if(o && o.from){ const f=typeof o.from==="function"?o.from():o.from, b=[s[0]+0.5,s[1]+0.5]; hero.g.position.set(f[0],0,f[1]); hero.face=Math.atan2(b[0]-f[0],b[1]-f[1]); hero.g.rotation.y=hero.face;
       hero.slide={a:f.slice(), b, t:0, d:Math.max(0.4, Math.hypot(b[0]-f[0],b[1]-f[1])/2.4)}; if(o.door) openDoor(o.door); }
@@ -5112,7 +5149,7 @@ function loopBody(now){
 }
 requestAnimationFrame(loop);
 window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, TW2need, TVCUT, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
-  sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
+  sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, mCombo:()=>mCombo, SHINY, mineDex, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="shop-ui.js"></script>   <!-- (v584) 🧺 가게 계산대 -->
 <script src="home-rooms.js"></script>
