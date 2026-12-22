@@ -768,7 +768,7 @@ Object.assign(Paper, {
     return no; },
   /* (v711) 아래 학년 책 단어 (쉬운 단어 뒤로 보낼 때) */
   bkEasy(g){ const low={g12:["k"], g34:["k","g12"], g56:["k","g12","g34"], mid:["k","g12","g34"]}[g]; if(!low) return null; this._ez=this._ez||{}; if(this._ez[g]) return this._ez[g];
-    const o={}; let n=0; try{ this.psets().forEach(s=>{ if(low.indexOf(this.gr(s))<0) return; Study.ctx(s); Study.lessons(s).forEach(x=>(x.ws||[]).forEach(w=>{ if(w && w.en && !o[w.en.toLowerCase()]){ o[w.en.toLowerCase()]=1; n++; } })); }); }catch(e){}
+    const o={}; let n=0; try{ this.psets().forEach(s=>{ if(low.indexOf(this.gr(s))<0 || s==="basic2") return;   /* (v758) 단어 2 는 새 책이라 위 학년 아이들이 아직 안 배웠음 — 쉬운 단어로 안 봄 */ Study.ctx(s); Study.lessons(s).forEach(x=>(x.ws||[]).forEach(w=>{ if(w && w.en && !o[w.en.toLowerCase()]){ o[w.en.toLowerCase()]=1; n++; } })); }); }catch(e){}
     if(n>50) this._ez[g]=o; return o; },
   /* (v711) 반이 자주 틀린 단어 — 선생님 기기에 받아 둔 기록(관리 → 기록, hyeng_admin_rep 「틀린 단어」) 중 이 책 단어 · 많이 틀린 순 */
   bkMiss(U){ let d=null; try{ d=JSON.parse(localStorage.getItem("hyeng_admin_rep")||"null"); }catch(e){} const rows=(d && d.d && d.d.miss)||[], lo={}, out=[];
