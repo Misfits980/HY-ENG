@@ -1,0 +1,127 @@
+# 초3-4 단어 2 — 단어|예문 1|해석|예문 2|해석|대화 A|대화 B|A 해석 / B 해석|상황  (빈 칸 = 있던 예문·대화를 씀)
+ankle|I hurt my ankle in the race.|나는 달리기를 하다가 발목을 다쳤어요.|My ankle was red and big.|내 발목이 빨갛게 부었어요.|Why can't you walk well?|I hurt my ankle yesterday.|왜 잘 못 걸어? / 어제 발목을 다쳤어.|친구가 절뚝거릴 때
+wrist|I wear a watch on my wrist.|나는 손목에 시계를 차요.|||Where do you wear your watch?|I wear it on my left wrist.|시계를 어디에 차니? / 왼쪽 손목에 차.|시계 이야기를 할 때
+elbow|I hit my elbow on the desk.|나는 책상에 팔꿈치를 부딪혔어요.|My elbow still hurts a little.|내 팔꿈치가 아직 조금 아파요.|Ouch! I hit the door.|Is your elbow okay?|아야! 문에 부딪혔어. / 팔꿈치 괜찮아?|부딪혔을 때
+thumb|The baby has her thumb in her mouth.|아기가 엄지손가락을 입에 넣고 있어요.|I cut my thumb with paper.|나는 종이에 엄지손가락을 베였어요.|Which finger is short and fat?|It is your thumb.|짧고 굵은 손가락은 뭐야? / 엄지손가락이야.|손가락 퀴즈를 할 때
+palm|A small bug is on my palm.|작은 벌레가 내 손바닥 위에 있어요.
+eyebrow|He has a thick black eyebrow.|그는 눈썹이 굵고 까매요.|I drew an eyebrow on the snowman.|나는 눈사람에 눈썹을 그렸어요.|What is above your eye?|My eyebrow is.|네 눈 위에 뭐가 있어? / 눈썹이 있어.|얼굴 그림을 그릴 때
+forehead|Mom put her hand on my forehead.|엄마가 내 이마에 손을 얹었어요.|My forehead is very hot today.|오늘 내 이마가 아주 뜨거워요.|Mom, I feel sick.|Your forehead is really hot.|엄마, 몸이 안 좋아요. / 이마가 정말 뜨겁구나.|열이 날 때
+brain|We think with our brain.|우리는 뇌로 생각해요.|Sleep is good for your brain.|잠은 뇌에 좋아요.|What do we use to think?|We use our brain.|우리는 무엇으로 생각해? / 뇌를 써.|과학 시간에
+bone|The dog hid a bone in the garden.|개가 뼈를 정원에 숨겼어요.
+muscle|My dad has a big muscle in his arm.|우리 아빠는 팔에 큰 근육이 있어요.
+lung|Each lung is full of air.|폐는 양쪽 다 공기로 가득 차 있어요.|My left lung is near my heart.|내 왼쪽 폐는 심장 가까이에 있어요.|Where does the air go?|It goes into your lung.|공기는 어디로 가? / 네 폐로 들어가.|과학 시간에
+stomach|My stomach is full now.|나는 이제 배가 불러요.|My stomach made a loud sound.|내 배에서 큰 소리가 났어요.|Do you want more pizza?|No, my stomach is full.|피자 더 먹을래? / 아니, 배가 불러.|밥을 많이 먹었을 때
+breath|Take a big breath, please.|숨을 크게 쉬세요.|I could see my breath in winter.|겨울에 내 숨이 보였어요.|I am so nervous now.|Take a deep breath.|나 지금 너무 긴장돼. / 숨을 깊이 쉬어 봐.|발표하기 전에
+cough|I cough a lot in winter.|나는 겨울에 기침을 많이 해요.
+headache|I had a headache this morning.|나는 오늘 아침에 두통이 있었어요.|Loud music gives me a headache.|시끄러운 음악은 나에게 두통을 일으켜요.|Why are you lying down?|I have a bad headache.|왜 누워 있어? / 두통이 심해.|머리가 아플 때
+stomachache|I ate too much and got a stomachache.|나는 너무 많이 먹어서 배탈이 났어요.|Tom had a stomachache last night.|톰은 어젯밤에 배탈이 났어요.|I ate five ice creams today.|Now you have a stomachache!|나 오늘 아이스크림을 다섯 개 먹었어. / 그래서 배탈이 났구나!|배가 아플 때
+toothache|I have a toothache from the candy.|나는 사탕 때문에 치통이 있어요.|Yuna went home with a toothache.|유나는 치통이 있어서 집에 갔어요.|Why do you go to the dentist?|I have a toothache.|치과에 왜 가? / 치통이 있어.|치과에 갈 때
+medicine|Take this medicine after lunch.|점심을 먹은 뒤에 이 약을 드세요.
+pill|This pill is too big for me.|이 알약은 나에게 너무 커요.|I took a small white pill.|나는 작고 하얀 알약을 먹었어요.|How do I take this?|Take one pill with water.|이거 어떻게 먹어요? / 물과 함께 알약 한 알을 먹어.|약을 먹을 때
+bandage|||||Oh no, my finger is cut!|Here, put this bandage on it.|앗, 손가락을 베였어! / 자, 이 붕대를 감아.|손을 베였을 때
+patient|The doctor saw the first patient.|의사가 첫 번째 환자를 봤어요.|The patient was in bed all day.|그 환자는 하루 종일 침대에 있었어요.|Is she a nurse here?|No, she is a patient.|저분은 여기 간호사야? / 아니, 환자야.|병원에서
+health|Fruit is good for your health.|과일은 건강에 좋아요.
+sweat|I had sweat on my face after the game.|경기가 끝나고 내 얼굴에 땀이 났어요.|Wash the sweat off your face.|얼굴의 땀을 씻으세요.|Why is your shirt so wet?|It is all sweat!|셔츠가 왜 그렇게 젖었어? / 다 땀이야!|운동을 한 뒤에
+germ|A germ is too small to see.|세균은 너무 작아서 안 보여요.|You can wash a germ off with soap.|비누로 세균을 씻어 낼 수 있어요.|Why should I wash my hands?|There may be a germ on them.|왜 손을 씻어야 해요? / 손에 세균이 있을 수도 있어.|손을 씻을 때
+itch|My arms itch in this sweater.|이 스웨터를 입으면 팔이 가려워요.|The mosquito made my leg itch.|모기 때문에 다리가 가려웠어요.|Why do you touch your leg?|My legs itch so much!|왜 다리를 만져? / 다리가 너무 가려워!|모기에 물렸을 때
+vitamin|I take a vitamin every morning.|나는 아침마다 비타민을 먹어요.
+waiter|The waiter brought us some water.|종업원이 우리에게 물을 가져다줬어요.
+designer|My aunt is a shoe designer.|우리 이모는 신발 디자이너예요.|The designer drew a new dress.|디자이너가 새 드레스를 그렸어요.|Who made this pretty dress?|A famous designer made it.|이 예쁜 드레스는 누가 만들었어? / 유명한 디자이너가 만들었어.|옷을 볼 때
+pianist|The pianist played a sad song.|피아니스트가 슬픈 노래를 연주했어요.|||She plays the piano so well!|Yes, she is a pianist.|저분은 피아노를 정말 잘 친다! / 응, 피아니스트야.|음악회에서
+photographer|The photographer took our family picture.|사진작가가 우리 가족사진을 찍었어요.|I want to be a photographer someday.|나는 언젠가 사진작가가 되고 싶어요.|Who took this great picture?|A photographer took it.|이 멋진 사진은 누가 찍었어? / 사진작가가 찍었어.|사진을 볼 때
+captain|The captain stood on the ship.|선장이 배 위에 서 있었어요.|Jiho is the captain of our team.|지호는 우리 팀의 주장이에요.|Who drives this big ship?|The captain does.|이 큰 배는 누가 몰아요? / 선장님이 몰지.|배를 탔을 때
+sailor|The sailor lived on a ship.|그 선원은 배에서 살았어요.|My grandpa was a sailor long ago.|우리 할아버지는 오래전에 선원이었어요.|Who works on the ship?|A sailor works there.|배에서 누가 일해? / 선원이 일해.|바닷가에서
+fisherman|The fisherman caught ten fish.|어부가 물고기 열 마리를 잡았어요.|A fisherman goes to sea at night.|어부는 밤에 바다로 가요.|He has a boat and a net.|He is a fisherman.|저분은 배와 그물이 있어. / 어부구나.|바닷가 마을에서
+painter|The painter painted a big blue sky.|화가가 크고 파란 하늘을 그렸어요.|The painter drew a beautiful lake.|화가가 아름다운 호수를 그렸어요.|She paints pictures every day.|Is she a painter?|저분은 날마다 그림을 그려. / 화가야?|미술관에서
+reporter|The reporter asked many questions.|기자가 질문을 많이 했어요.|My uncle is a news reporter.|우리 삼촌은 뉴스 기자예요.|Who is the man on TV?|He is a news reporter.|텔레비전에 나온 저 사람은 누구야? / 뉴스 기자야.|뉴스를 볼 때
+judge|The judge wore long black clothes.|판사는 길고 검은 옷을 입었어요.|The judge listened to both men.|판사는 두 남자의 말을 다 들었어요.|Who says it is right or wrong?|The judge does.|옳고 그른 건 누가 정해요? / 판사가 정하지.|직업을 배울 때
+guard|The guard closes the gate at night.|경비원이 밤에 문을 닫아요.|The guard said hello to us.|경비원이 우리에게 인사했어요.
+barber|The barber cut my hair short.|이발사가 내 머리를 짧게 잘랐어요.|My dad goes to the same barber.|우리 아빠는 늘 같은 이발사에게 가요.|Your hair looks so nice!|Thanks! The barber cut it.|머리 정말 멋지다! / 고마워! 이발사가 잘라 줬어.|머리를 자른 뒤에
+librarian|The librarian helped me find a book.|사서가 책 찾는 것을 도와줬어요.
+cleaner|The cleaner washed the school floor.|청소하는 분이 학교 바닥을 닦았어요.|We say thank you to the cleaner.|우리는 청소하는 분께 고맙다고 말해요.|Who keeps our school clean?|The cleaner does.|누가 우리 학교를 깨끗하게 해? / 청소하는 분이 하셔.|학교에서
+mechanic|The mechanic fixed our old car.|정비사가 우리 오래된 차를 고쳤어요.|My brother wants to be a mechanic.|우리 형은 정비사가 되고 싶어 해요.|The car does not start.|Let's call a mechanic.|차가 시동이 안 걸려. / 정비사를 부르자.|차가 고장 났을 때
+gardener|The gardener planted red roses.|정원사가 빨간 장미를 심었어요.|A gardener works with plants all day.|정원사는 하루 종일 식물과 함께 일해요.|Who takes care of these flowers?|The gardener does.|누가 이 꽃들을 돌봐요? / 정원사가 돌봐.|공원에서
+magician|The magician pulled out a rabbit.|마술사가 토끼를 꺼냈어요.|The magician has three birds in his hat.|마술사는 모자 안에 새가 세 마리 있어요.|A bird came out of his hat!|Wow, he is a great magician.|모자에서 새가 나왔어! / 우아, 대단한 마술사다.|마술 쇼에서
+athlete|The athlete ran very fast.|그 운동선수는 아주 빨리 달렸어요.|An athlete exercises every day.|운동선수는 날마다 운동해요.|She runs and swims so well!|She is a great athlete.|저 사람은 달리기도 수영도 정말 잘해! / 대단한 운동선수야.|올림픽을 볼 때
+detective|The detective found the lost ring.|탐정이 잃어버린 반지를 찾았어요.|||Who took the gold ring?|Let's ask the detective.|누가 금반지를 가져갔을까? / 탐정에게 물어보자.|추리 만화를 볼 때
+guide|The guide showed us the old palace.|안내자가 우리에게 옛 궁전을 보여 줬어요.
+programmer|My cousin is a game programmer.|내 사촌은 게임 프로그래머예요.|The programmer fixed the computer game.|프로그래머가 컴퓨터 게임을 고쳤어요.|Who makes computer games?|A programmer does.|컴퓨터 게임은 누가 만들어? / 프로그래머가 만들어.|게임을 할 때
+clerk|The clerk put my toys in a bag.|점원이 내 장난감을 봉지에 넣어 줬어요.|I asked the clerk about the price.|나는 점원에게 가격을 물었어요.|I can't find the milk.|Ask the store clerk.|우유를 못 찾겠어. / 가게 점원에게 물어봐.|가게에서
+boss|My mom is the boss of a small shop.|우리 엄마는 작은 가게의 사장이에요.|The boss gave everyone a day off.|사장님이 모두에게 하루를 쉬게 해 줬어요.|Does your dad work here?|Yes, he is the boss.|너희 아빠가 여기서 일하셔? / 응, 우리 아빠가 사장이야.|아빠 가게에서
+neighbor|Our neighbor has two big dogs.|우리 이웃은 큰 개가 두 마리 있어요.
+volunteer|I was a volunteer at the zoo.|나는 동물원에서 자원봉사자였어요.|A volunteer works for no money.|자원봉사자는 돈을 받지 않고 일해요.|Do you get money for this work?|No, I am a volunteer.|이 일을 하고 돈을 받아? / 아니, 나는 자원봉사자야.|봉사를 할 때
+shy|I was shy on the first day.|나는 첫날에 수줍었어요.|The shy boy hid behind his mom.|수줍은 소년은 엄마 뒤에 숨었어요.
+friendly|Our new teacher is very friendly.|우리 새 선생님은 아주 친절해요.|The friendly dog ran to me.|다정한 개가 나에게 달려왔어요.
+polite|Be polite to your teachers.|선생님들께 예의 바르게 행동하세요.|The polite boy opened the door.|예의 바른 소년이 문을 열어 줬어요.|He always says thank you.|He is so polite.|저 애는 늘 고맙다고 말해. / 정말 예의 바르구나.|친구를 칭찬할 때
+rude|It is rude to shout in the library.|도서관에서 소리치는 것은 무례해요.|The rude man did not say sorry.|무례한 그 남자는 사과하지 않았어요.|He took my seat and laughed!|That was very rude.|쟤가 내 자리를 뺏고 웃었어! / 정말 무례하네.|기분이 상했을 때
+clever|The clever fox ran away.|영리한 여우는 도망갔어요.|||My dog can open the door.|What a clever dog!|우리 개는 문을 열 수 있어. / 정말 영리한 개다!|개를 자랑할 때
+calm|Stay calm and call your mom.|침착하게 엄마에게 전화하세요.|||Help! There is a big bug!|Be calm. It is small.|도와줘! 큰 벌레가 있어! / 침착해. 작은 거야.|벌레를 봤을 때
+curious|The curious cat looked in the box.|호기심 있는 고양이가 상자 안을 봤어요.|I am curious about space.|나는 우주에 대해 호기심이 있어요.|Why does she ask so many questions?|She is very curious.|쟤는 왜 그렇게 질문을 많이 해? / 호기심이 많거든.|수업 시간에
+lonely|||||All my friends went home.|Are you lonely now?|내 친구들이 다 집에 갔어. / 지금 외로워?|혼자 남았을 때
+nervous|I was nervous before the test.|나는 시험 전에 긴장했어요.
+scared|I am scared of big dogs.|나는 큰 개를 보면 겁먹어요.|The scared cat ran up the tree.|겁먹은 고양이가 나무 위로 올라갔어요.|Why did you turn on the light?|I was scared of the dark.|왜 불을 켰어? / 어두워서 겁먹었어.|밤에 깼을 때
+surprised|I was surprised by the gift.|나는 선물에 놀랐어요.|She had a surprised look on her face.|그녀는 놀란 얼굴을 했어요.|Happy birthday! This is for you!|Wow! I am so surprised!|생일 축하해! 이건 너 거야! / 우아! 정말 놀랐어!|깜짝 파티를 할 때
+worried|Mom was worried about me.|엄마가 나를 걱정했어요.|I am worried about the math test.|나는 수학 시험이 걱정돼요.|Why didn't you call me?|Sorry! Were you worried?|왜 전화 안 했어? / 미안해! 걱정했어?|집에 늦게 왔을 때
+jealous|I was jealous of his new bike.|나는 그의 새 자전거가 부러웠어요.|My sister gets jealous of the baby.|내 여동생은 아기를 부러워해요.|He got a new phone again!|Are you jealous of him?|쟤는 또 새 전화기를 받았어! / 부러워?|친구 물건을 볼 때
+confident|I feel confident about the test.|나는 시험에 자신 있어요.|A confident girl sang on the stage.|자신 있는 소녀가 무대에서 노래했어요.|Can you win the race?|Yes, I am confident!|달리기에서 이길 수 있어? / 응, 자신 있어!|경기 전에
+gentle|Be gentle with the baby.|아기를 부드럽고 온화하게 대하세요.|The gentle horse let me ride.|온화한 말이 나를 태워 줬어요.|Can I touch the small rabbit?|Yes, but be gentle.|작은 토끼를 만져도 돼요? / 응, 그런데 살살 온화하게 해.|동물을 만질 때
+mean|The mean boy took my pencil.|못된 소년이 내 연필을 가져갔어요.|Don't be mean to your sister.|동생에게 못되게 굴지 마세요.|He laughed at my drawing.|That was so mean!|쟤가 내 그림을 보고 웃었어. / 정말 못됐다!|친구가 놀릴 때
+selfish|The selfish boy ate all the cake.|이기적인 소년이 케이크를 다 먹었어요.|Don't be selfish. Share your toys.|이기적으로 굴지 마. 장난감을 나눠 써.|I will not share my snack.|Don't be so selfish.|내 간식은 안 나눠 줄 거야. / 그렇게 이기적으로 굴지 마.|간식을 먹을 때
+wise|||||Grandpa always knows the answer.|Yes, he is very wise.|할아버지는 늘 답을 아셔. / 응, 아주 지혜로우셔.|할아버지 이야기를 할 때
+cheerful|She has a cheerful voice.|그녀는 목소리가 명랑해요.|The cheerful girl sang all day.|명랑한 소녀는 하루 종일 노래했어요.|Amy is always smiling!|Yes, she is very cheerful.|에이미는 늘 웃고 있어! / 응, 정말 명랑해.|친구 이야기를 할 때
+careless|I made a careless mistake.|나는 부주의한 실수를 했어요.|The careless boy lost his bag.|부주의한 소년이 가방을 잃어버렸어요.|I broke the glass again.|You were too careless.|내가 유리컵을 또 깼어. / 너무 부주의했구나.|실수를 했을 때
+active|My puppy is very active.|내 강아지는 아주 활동적이에요.|||He plays soccer and swims every day.|Wow, he is so active!|쟤는 날마다 축구하고 수영해. / 우아, 정말 활동적이다!|친구 이야기를 할 때
+serious|My dad looked very serious.|아빠는 아주 진지해 보였어요.|This is a serious problem.|이것은 심각한 문제예요.|Are you joking with me?|No, I am serious.|나한테 장난치는 거야? / 아니, 진지해.|친구가 안 믿을 때
+disappointed|I was disappointed with my score.|나는 내 점수에 실망했어요.|The disappointed boy went home.|실망한 소년은 집에 갔어요.|We can't go to the zoo today.|Oh, I am so disappointed.|오늘 동물원에 못 가. / 아, 정말 실망이야.|약속이 바뀌었을 때
+embarrassed|I was embarrassed by my old shoes.|나는 낡은 신발 때문에 창피했어요.|Tom felt embarrassed and turned red.|톰은 창피해서 얼굴이 빨개졌어요.|I called my teacher "Mom"!|Were you embarrassed?|선생님을 "엄마"라고 불렀어! / 창피했어?|실수를 말할 때
+creative|The creative boy made a paper robot.|창의적인 소년이 종이 로봇을 만들었어요.
+locker|I put my bag in my locker.|나는 가방을 사물함에 넣어요.|My locker was open all day.|내 사물함이 하루 종일 열려 있었어요.|Where is your gym bag?|It is in my locker.|네 체육 가방은 어디 있어? / 내 사물함에 있어.|체육 시간 전에
+schedule|My schedule is full today.|오늘 내 일정이 꽉 찼어요.|I wrote my schedule on the calendar.|나는 달력에 일정을 적었어요.
+report|I wrote a report about bees.|나는 벌에 대한 보고서를 썼어요.|My report is three pages long.|내 보고서는 세 쪽이에요.
+quiz|We had a word quiz today.|우리는 오늘 단어 퀴즈를 봤어요.|The quiz was easy for me.|그 퀴즈는 나에게 쉬웠어요.|How many did you get right?|I got ten on the quiz!|몇 개 맞혔어? / 퀴즈에서 열 개 맞혔어!|퀴즈가 끝났을 때
+topic|||||What is your report about?|My topic is dinosaurs.|네 보고서는 뭐에 대한 거야? / 주제는 공룡이야.|발표를 준비할 때
+contest|I won the singing contest.|나는 노래 대회에서 이겼어요.
+prize|First prize is a new bike.|1등 상은 새 자전거예요.|Yuna got a prize for her drawing.|유나는 그림으로 상을 받았어요.|You won the race!|Yes, and I got a prize!|네가 달리기에서 이겼네! / 응, 상도 받았어!|대회가 끝났을 때
+group|Our group made a big poster.|우리 모둠은 큰 포스터를 만들었어요.
+partner|My partner and I cleaned the desk.|내 짝과 나는 책상을 닦았어요.|||Do you have a dance partner?|Not yet. Dance with me!|춤출 짝이 있어? / 아직 없어. 나랑 추자!|체육 시간에
+seat|My seat is next to the window.|내 자리는 창문 옆이에요.
+copy|Copy the words in your notebook.|공책에 단어를 베껴 쓰세요.|I had to copy the sentence twice.|나는 문장을 두 번 베껴 써야 했어요.|What do we do with this?|Copy it in your notebook.|이걸로 뭐 해요? / 공책에 베껴 쓰렴.|쓰기 시간에
+underline|Underline the new words, please.|새 단어에 밑줄을 그으세요.|I underline words with a red pen.|나는 빨간 펜으로 단어에 밑줄을 그어요.|How do I mark this word?|Underline it with your pencil.|이 단어를 어떻게 표시해요? / 연필로 밑줄을 그어.|책을 읽을 때
+check|Check your answers one more time.|답을 한 번 더 확인하세요.|||I finished my test!|Did you check your answers?|시험 다 풀었어요! / 답을 확인했니?|시험을 볼 때
+correct|Your answer is correct!|네 답은 올바라요!|||Is the answer five?|Yes, that is correct!|답이 5예요? / 응, 올바른 답이야!|문제를 풀 때
+sentence|Write one sentence about your dog.|네 개에 대한 문장을 하나 쓰세요.|This sentence has six words.|이 문장은 낱말이 여섯 개예요.|What should I write here?|Write one short sentence.|여기에 뭘 써요? / 짧은 문장을 하나 써.|쓰기 시간에
+title|The title of my story is "Moon Cat."|내 이야기의 제목은 "달 고양이"예요.
+chapter|I read the first chapter last night.|나는 어젯밤에 첫 장을 읽었어요.|The second chapter is about space.|두 번째 장은 우주에 대한 거예요.|Did you finish the book?|No, I am on the last chapter.|책 다 읽었어? / 아니, 마지막 장을 읽고 있어.|책을 읽을 때
+example|The teacher showed us an example.|선생님이 우리에게 예시를 보여 주셨어요.|Look at the example on the board.|칠판에 있는 예시를 보세요.|I don't know how to do this.|Look at the example first.|이거 어떻게 하는지 모르겠어요. / 먼저 예시를 봐.|문제가 어려울 때
+note|I wrote a short note to my mom.|나는 엄마에게 짧은 메모를 썼어요.|There was a note on the door.|문에 메모가 있었어요.|Where did your mom go?|She left a note on the table.|엄마는 어디 가셨어? / 식탁에 메모를 남기셨어.|집에 왔을 때
+memory|I have a happy memory of that day.|나는 그날의 행복한 기억이 있어요.
+field trip|We went on a field trip to the zoo.|우리는 동물원으로 현장 학습을 갔어요.|Our field trip is next Friday.|우리 현장 학습은 다음 금요일이에요.|Why did you bring a big lunch?|We have a field trip today!|왜 도시락을 크게 싸 왔어? / 오늘 현장 학습이잖아!|체험 학습 날 아침에
+erase|Please erase the board.|칠판을 지워 주세요.|||I wrote the wrong word.|You can erase it.|단어를 틀리게 썼어요. / 지우면 돼.|글씨를 틀렸을 때
+hockey|We play hockey on the ice.|우리는 얼음 위에서 하키를 해요.
+bowling|We went bowling after dinner.|우리는 저녁을 먹고 볼링을 치러 갔어요.|Dad is good at bowling.|아빠는 볼링을 잘 쳐요.|I like to roll a heavy ball.|Then let's go bowling!|나는 무거운 공을 굴리는 게 좋아. / 그럼 볼링 치러 가자!|주말 계획을 세울 때
+archery|I learned archery at camp.|나는 캠프에서 활쏘기를 배웠어요.|Korea is very good at archery.|한국은 양궁을 아주 잘해요.|What sport uses a bow?|Archery does.|활을 쓰는 운동은 뭐야? / 양궁이야.|올림픽을 볼 때
+taekwondo|I learn taekwondo after school.|나는 방과 후에 태권도를 배워요.|Jiho has a black belt in taekwondo.|지호는 태권도 검은 띠예요.|Can you kick that high?|Yes, I learn taekwondo.|그렇게 높이 찰 수 있어? / 응, 나 태권도 배워.|발차기를 볼 때
+gymnastics|She started gymnastics at five.|그녀는 다섯 살에 체조를 시작했어요.|We watched gymnastics on TV.|우리는 텔레비전으로 체조를 봤어요.|She can jump and turn in the air!|She does gymnastics every day.|저 애는 공중에서 뛰어 돌 수 있어! / 날마다 체조를 해.|운동을 볼 때
+yoga|My mom does yoga every morning.|우리 엄마는 아침마다 요가를 해요.|Yoga is good for your back.|요가는 등에 좋아요.|How does your mom stay healthy?|She does yoga at home.|너희 엄마는 어떻게 건강을 지키셔? / 집에서 요가를 하셔.|건강 이야기를 할 때
+surfing|We went surfing in the sea.|우리는 바다에서 파도타기를 했어요.|Surfing was hard but fun.|파도타기는 어렵지만 재미있었어요.|Look at that big wave!|It is a good day for surfing.|저 큰 파도 좀 봐! / 파도타기 하기 좋은 날이네.|바닷가에서
+fishing|I go fishing with my grandpa.|나는 할아버지와 낚시하러 가요.|We went fishing at the lake.|우리는 호수로 낚시하러 갔어요.|How did you get this big fish?|I went fishing with Dad.|이 큰 물고기를 어떻게 구했어? / 아빠와 낚시하러 갔어.|주말 이야기를 할 때
+camping|We went camping near the river.|우리는 강 근처로 캠핑을 갔어요.|I love camping with my family.|나는 가족과 캠핑하는 것을 정말 좋아해요.|Why do you need a tent?|We are going camping.|텐트가 왜 필요해? / 우리 캠핑 갈 거야.|짐을 쌀 때
+marathon|My uncle ran a marathon last year.|우리 삼촌은 작년에 마라톤을 뛰었어요.|A marathon is a very long race.|마라톤은 아주 긴 달리기예요.|He ran for four hours!|Wow, was it a marathon?|그는 네 시간 동안 달렸어! / 우아, 마라톤이었어?|달리기를 볼 때
+cycling|We went cycling in the park.|우리는 공원으로 자전거를 타러 갔어요.|Cycling is good for your legs.|자전거 타기는 다리에 좋아요.|I got a new bike!|Let's go cycling together.|나 새 자전거 생겼어! / 같이 자전거 타러 가자.|새 자전거를 샀을 때
+team|Our team won three games.|우리 팀은 세 경기를 이겼어요.
+player|A soccer player needs strong legs.|축구 선수는 튼튼한 다리가 필요해요.|The player kicked the ball hard.|선수가 공을 세게 찼어요.|Who is number seven?|He is my favorite player.|7번은 누구야? / 내가 가장 좋아하는 선수야.|축구를 볼 때
+referee|The referee stopped the game.|심판이 경기를 멈췄어요.|The referee has a yellow card.|심판은 노란 카드가 있어요.|Who gave him the red card?|The referee did.|누가 저 사람에게 빨간 카드를 줬어? / 심판이 줬어.|축구를 볼 때
+score|The score is three to two.|점수는 3 대 2예요.
+medal|She got a gold medal.|그녀는 금메달을 받았어요.|I keep my medal in a box.|나는 메달을 상자에 보관해요.|What is around your neck?|It is my swimming medal.|목에 건 게 뭐야? / 수영 메달이야.|대회가 끝났을 때
+champion|He is the world champion.|그는 세계 챔피언이에요.|The champion held up the cup.|챔피언이 컵을 들어 올렸어요.|She won every game this year.|She is the champion!|저 사람은 올해 모든 경기를 이겼어. / 챔피언이네!|결승전이 끝났을 때
+winner|The winner gets a big cake.|이긴 사람은 큰 케이크를 받아요.|I was the winner of the game.|내가 그 게임에서 이긴 사람이었어요.|I got more points than you!|You are the winner!|내가 너보다 점수가 많아! / 네가 이긴 사람이야!|게임이 끝났을 때
+court|We played basketball on the court.|우리는 경기장에서 농구를 했어요.|The tennis court is behind the school.|테니스 경기장은 학교 뒤에 있어요.
+net|The ball went over the net.|공이 그물을 넘어갔어요.|He caught a fish in his net.|그는 그물로 물고기를 잡았어요.|How do you catch butterflies?|I catch them with a net.|나비를 어떻게 잡아? / 그물로 잡아.|곤충 채집을 할 때
+whistle|The teacher blew her whistle.|선생님이 호루라기를 불었어요.
+trophy|Our team won a gold trophy.|우리 팀은 금 트로피를 탔어요.|The trophy is on my shelf.|트로피는 내 선반 위에 있어요.|What did the winner get?|She got a big trophy.|이긴 사람은 뭘 받았어? / 큰 트로피를 받았어.|대회가 끝났을 때
+shoot|Shoot the ball now!|지금 공을 쏴!|I can shoot from far away.|나는 멀리서 쏠 수 있어요.|I have the ball. What now?|Shoot it at the goal!|나한테 공이 있어. 이제 뭐 해? / 골대에 쏴!|축구를 할 때
+beat|We can beat the other team.|우리는 다른 팀을 이길 수 있어요.|I beat my dad at chess.|나는 체스에서 아빠를 이겼어요.|Are they a strong team?|Yes, but we can beat them.|저 팀은 강해? / 응, 그런데 우리가 이길 수 있어.|경기 전에
+drawing|My drawing is on the wall.|내 그림이 벽에 걸려 있어요.|She likes drawing animals.|그녀는 동물 그리기를 좋아해요.|Did you make this with a pencil?|Yes, it is my drawing.|이거 연필로 그렸어? / 응, 내 그림이야.|미술 시간에
+knitting|Grandma is knitting a red scarf.|할머니가 빨간 목도리를 뜨개질하고 있어요.|Knitting takes a lot of time.|뜨개질은 시간이 많이 걸려요.|How did you make this scarf?|I learned knitting from Grandma.|이 목도리 어떻게 만들었어? / 할머니께 뜨개질을 배웠어.|목도리를 자랑할 때
+board game|We played a board game after dinner.|우리는 저녁을 먹고 보드게임을 했어요.|This board game needs four people.|이 보드게임은 네 명이 필요해요.|It is raining. What can we do?|Let's play a board game.|비가 와. 뭐 하지? / 보드게임을 하자.|비 오는 날에
+audience|The audience clapped for a long time.|청중이 오랫동안 박수를 쳤어요.|I sang in front of a big audience.|나는 많은 청중 앞에서 노래했어요.|Who is clapping so loudly?|The audience is.|누가 저렇게 크게 박수를 쳐? / 청중이 치고 있어.|공연을 볼 때

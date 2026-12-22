@@ -9,7 +9,7 @@ PD = """(o)=>{ const ch=document.querySelector('.dgChip[data-en="'+o.en+'"]'), r
   ch.dispatchEvent(new PointerEvent(o.t, {pointerId:o.id, bubbles:true, cancelable:true, clientX:r.left+5+(o.dx||0), clientY:r.top+5+(o.dy||0), pointerType:'touch', isPrimary:o.id===1})); }"""
 
 async def find_drag(pg):
-    for book, st in (("g12", "basic"), ("g34", "elem"), ("g12", "basic2")):
+    for book, st in (("g12", "basic"), ("g34", "elem"), ("g12", "basic2"), ("g34", "elem2")):
         for n in range(4):
             await pg.evaluate("(a)=>{ StudyUI.book=a[0]; StudyUI.set=a[1]; StudyUI.path(); StudyUI.start(a[2], false); }", [book, st, n]); await pg.wait_for_timeout(150)
             for i in range(160):

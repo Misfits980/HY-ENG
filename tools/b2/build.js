@@ -17,7 +17,7 @@ W('easy',easy); W('talk',talk); W('dex1',dex);
 /* 3) 짧은 글 — rdst.json 은 사람이 읽게 줄바꿈된 파일이라 basic2 만 끝에 */
 { const P=path.join(R,'data/rdst.json'); let t=fs.readFileSync(P,'utf8'); const o={}; rows('story.txt').forEach(r=>{ const [n,te,tk,ws,a,ak,b,bk,c,ck,bl,o1,k1,v1,w1,o2,k2,v2,w2,q,qk,fr,ch,ex,xk]=r;
     o[n]=[{t:[te,tk], ws:ws.split(','), s:[[a,ak],[b,bk],[c,ck]], bl:bl.split(','), ox:[[o1,k1,v1==='O',+w1],[o2,k2,v2==='O',+w2]], q:[q,qk], fr, ch:ch.split(','), ex:[ex,xk]}]; });
-  t=t.replace(/,\n "basic2": \{[\s\S]*$/, '\n}\n'); const body=JSON.stringify(o,null,1).split('\n').map((l,i)=>i?' '+l:l).join('\n'); t=t.replace(/\n\}\s*$/, ',\n "basic2": '+body+'\n}\n'); JSON.parse(t); fs.writeFileSync(P,t); }
+  t=t.replace(/,\n "basic2": \{[\s\S]*?\n \}(?=,\n "|\n\}\s*$)/, ''); const body=JSON.stringify(o,null,1).split('\n').map((l,i)=>i?' '+l:l).join('\n'); t=t.replace(/\n\}\s*$/, ',\n "basic2": '+body+'\n}\n'); JSON.parse(t); fs.writeFileSync(P,t); }
 /* 4) js/words.js */
 { const P=path.join(R,'js/words.js'); let t=fs.readFileSync(P,'utf8'); const q=JSON.stringify;
   function EMO(r){ return !/^(📅|🔢)$/.test(r[2]) && KEEP.has(r[0]); }

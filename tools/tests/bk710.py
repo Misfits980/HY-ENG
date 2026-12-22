@@ -104,7 +104,7 @@ async def main():
         ok(ab[0] is False and ab[1] is True, f"④ 책 시험 A·B형 기본 끔 · 📝 시험지로 가면 원래 설정(켬) {ab}")
         # ⑨ G3-4 · G1-2 이야기
         await E("()=>localStorage.setItem('hyeng_pp_ver', 'school')")
-        for bk, parts, per in (("elem", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 문법","Ⅳ 이야기"], 4), ("basic", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 이야기"], 3), ("basic2", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 이야기"], 3)):
+        for bk, parts, per in (("elem", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 문법","Ⅳ 이야기"], 4), ("elem2", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 문법","Ⅳ 이야기"], 4), ("basic", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 이야기"], 3), ("basic2", ["Ⅰ 단어","Ⅱ 문장","Ⅲ 이야기"], 3)):
             for plan, nst in (("a", 3), ("b", 6)):
                 await E("(a)=>{ localStorage.setItem('hyeng_paper', JSON.stringify({set:a[0], mode:'bk', bkPlan:a[1]})); Paper.open({mode:'bk', set:a[0]}); }", [bk, plan]); await pg.wait_for_timeout(2500)
                 r=await E("""(bk)=>{ const B=Paper.B, S=B.S.filter(s=>s.k==='rd'), D=(Paper.RDST||{})[bk]||{};
@@ -119,7 +119,7 @@ async def main():
                 good=r["parts"]==parts and len(c)==nst and r["tot"]==(50 if plan=="a" else 100) and not r["bad"] and r["full"]==0 and len(r["G"])==nst and all(r["G"]) and r["key"]==2 \
                   and all(x["cur"] and x["gone"] and x["keep"] and x["ox"]==2 and x["n"]==per and (x["wh"]+x["tc"]==(0 if lv1 else 1)) and x["l1"]==lv1 and x["ln"]==(3 if lv1 else 0) for x in c) \
                   and "".join(x["thk"] for x in c)==("chch" if lv1 else "frfr")
-                if bk=="basic2" and plan=="a": await pg.screenshot(path=OUT+"bk710_b2.png", full_page=True); await (await pg.query_selector("#ppWrap .pp")).screenshot(path=OUT+"bk710_b2p1.png")
+                if bk in ("basic2","elem2") and plan=="a": await pg.screenshot(path=OUT+f"bk710_{bk}.png", full_page=True); await (await pg.query_selector("#ppWrap .pp")).screenshot(path=OUT+f"bk710_{bk}p1.png")
                 ok(good, f"⑨ {bk} {plan}안: {r['parts']} · {r['tot']}문제 · 글 {len(c)}편(한 단에 붙음 {r['G']}) · 글마다 {[(x['n'], x['ox'], x['wh'], x['tc']) for x in c]} · 생각 {[x['thk'] for x in c]} · 답안지 예시 {r['key']} · 넘침 {r['bad']}")
         # ⑤ 인쇄 나누기 · 바꾸기
         await E("()=>{ localStorage.setItem('hyeng_paper', JSON.stringify({set:'rd2', mode:'bk', bkPlan:'a'})); Paper.open({mode:'bk', set:'rd2'}); }"); await pg.wait_for_timeout(2500)

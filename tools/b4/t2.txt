@@ -1,0 +1,85 @@
+# 새 낱말 두 번째 대화 — en|A|B|A 해석 / B 해석|상황
+barber|Where are you going, Dad?|I am going to the barber.|어디 가세요, 아빠? / 이발사에게 가는 길이야.|주말 아침에
+programmer|What do you want to be?|I want to be a programmer.|너는 무엇이 되고 싶어? / 프로그래머가 되고 싶어.|꿈을 말할 때
+worried|You look sad. Are you okay?|I am worried about my dog.|슬퍼 보여. 괜찮아? / 우리 개가 걱정돼.|친구 얼굴을 볼 때
+embarrassed|Why is your face so red?|I fell down. I am embarrassed.|얼굴이 왜 그렇게 빨개? / 넘어졌어. 창피해.|넘어졌을 때
+chapter|How long is this book?|It has only one chapter left.|이 책은 얼마나 길어? / 이제 한 장만 남았어.|책을 읽을 때
+bowling|Did you win at bowling?|No, Mom had the best score.|볼링에서 이겼어? / 아니, 엄마 점수가 가장 좋았어.|볼링을 친 뒤에
+taekwondo|Why do you wear white clothes?|I have a taekwondo class.|왜 하얀 옷을 입었어? / 태권도 수업이 있어.|방과 후에
+gymnastics|Is dance your favorite sport?|No, I like gymnastics more.|춤이 네가 가장 좋아하는 운동이야? / 아니, 나는 체조를 더 좋아해.|운동 이야기를 할 때
+yoga|My back hurts a little.|Try some yoga with me.|등이 조금 아파. / 나랑 요가를 해 봐.|몸이 뻐근할 때
+surfing|Can you swim well?|Yes, and I am learning surfing now.|수영 잘해? / 응, 지금은 파도타기를 배우고 있어.|여름 방학 이야기를 할 때
+fishing|Why is it so quiet here?|People are fishing at the lake.|여기는 왜 이렇게 조용해? / 사람들이 호수에서 낚시하고 있어.|호숫가에서
+camping|Where did you sleep last night?|In a tent! We went camping.|어젯밤에 어디서 잤어? / 텐트에서! 우리 캠핑 갔어.|주말 이야기를 할 때
+cycling|How do you stay so strong?|I go cycling every morning.|어떻게 그렇게 튼튼해? / 아침마다 자전거를 타러 가.|운동 이야기를 할 때
+winner|Who got the first prize?|Yuna is the winner!|누가 1등 상을 받았어? / 유나가 이긴 사람이야!|대회가 끝났을 때
+knitting|What is Grandma making?|She is knitting a hat for you.|할머니는 뭘 만드세요? / 네 모자를 뜨개질하고 계셔.|할머니 댁에서
+souvenir|What did you buy on your trip?|I bought this small souvenir.|여행에서 뭘 샀어? / 이 작은 기념품을 샀어.|여행을 다녀왔을 때
+ferry|Can cars go on this boat?|Yes, this is a big ferry.|이 배에 차도 탈 수 있어요? / 응, 이건 큰 여객선이야.|바닷가에서
+cable car|How did you get to the top?|We took the cable car.|꼭대기에 어떻게 올라갔어? / 케이블카를 탔어.|산에 다녀왔을 때
+gas station|Why are we stopping here, Dad?|The gas station is cheap here.|왜 여기서 멈춰요, 아빠? / 여기 주유소가 싸거든.|차를 타고 갈 때
+compass|What is this round thing?|It is a compass. It shows the north.|이 둥근 건 뭐야? / 나침반이야. 북쪽을 알려 줘.|캠핑을 갔을 때
+landmark|What should we see in Paris?|See the tall tower. It is a landmark.|파리에서 뭘 봐야 해? / 높은 탑을 봐. 명소야.|여행 계획을 세울 때
+breeze|Is it windy outside?|No, only a light breeze.|밖에 바람이 많이 불어? / 아니, 산들바람만 조금 불어.|밖에 나갈 때
+snowflake|Look! It is starting to snow!|I got a snowflake on my hand.|봐! 눈이 오기 시작했어! / 내 손에 눈송이가 앉았어.|첫눈이 올 때
+icicle|Don't stand under the roof!|Why? Oh, there is a big icicle!|지붕 아래에 서지 마! / 왜? 아, 큰 고드름이 있구나!|추운 겨울에
+stem|Which part of the flower drinks water?|The root does, and then the stem.|꽃은 어느 부분으로 물을 마셔? / 뿌리로, 그다음 줄기로.|식물을 배울 때
+petal|How many red leaves does it have?|That is not a leaf. It is a petal.|빨간 잎이 몇 장이야? / 그건 잎이 아니야. 꽃잎이야.|꽃을 볼 때
+sunflower|Which flower is the tallest?|The yellow sunflower is.|어떤 꽃이 가장 커? / 노란 해바라기야.|꽃밭에서
+telescope|How can you see the moon so well?|I have a good telescope.|어떻게 달이 그렇게 잘 보여? / 좋은 망원경이 있거든.|별을 볼 때
+satellite|How do we know the weather?|A satellite takes pictures of the clouds.|날씨를 어떻게 알아요? / 인공위성이 구름 사진을 찍어.|날씨 뉴스를 볼 때
+alien|Do you think there is life on Mars?|Maybe we will meet an alien!|화성에 생물이 있을까? / 어쩌면 외계인을 만날지도 몰라!|우주 이야기를 할 때
+gravity|Can people jump high on the moon?|Yes, the gravity is weak there.|달에서는 높이 뛸 수 있어? / 응, 거기는 중력이 약하거든.|우주를 배울 때
+comet|Is that a plane in the sky?|No, it is a comet with a long tail.|하늘에 저거 비행기야? / 아니, 꼬리가 긴 혜성이야.|밤하늘을 볼 때
+doorbell|Why is the dog barking?|He heard the doorbell.|개가 왜 짖어? / 초인종 소리를 들었거든.|집에 손님이 왔을 때
+toaster|Something smells good!|There is bread in the toaster.|좋은 냄새가 나! / 토스터에 빵이 있어.|아침에
+air conditioner|I am cold in this room.|I will turn off the air conditioner.|이 방은 추워요. / 에어컨을 끌게.|여름 교실에서
+washing machine|Where are my jeans, Mom?|They are in the washing machine.|엄마, 제 청바지 어디 있어요? / 세탁기 안에 있어.|옷을 찾을 때
+vacuum cleaner|What is that loud sound?|Dad is using the vacuum cleaner.|저 시끄러운 소리는 뭐야? / 아빠가 진공청소기를 쓰고 계셔.|청소하는 날에
+remote control|The TV does not turn on.|Did you change the remote control battery?|텔레비전이 안 켜져. / 리모컨 건전지를 갈았어?|텔레비전을 볼 때
+hair dryer|What is that sound in the bathroom?|My sister is using the hair dryer.|욕실에서 나는 저 소리는 뭐야? / 누나가 드라이어를 쓰고 있어.|아침에
+trash can|Don't throw paper on the floor.|Sorry. Where is the trash can?|바닥에 종이를 버리지 마. / 미안해. 쓰레기통이 어디 있어?|교실을 청소할 때
+flashlight|What should we bring for camping?|Bring a tent and a flashlight.|캠핑에 뭘 가져가야 해? / 텐트와 손전등을 가져와.|캠핑을 준비할 때
+hanger|My shirt fell on the floor.|The hanger is broken.|셔츠가 바닥에 떨어졌어. / 옷걸이가 부러졌네.|옷을 정리할 때
+omelet|What did you have for breakfast?|Dad made me an omelet.|아침으로 뭘 먹었어? / 아빠가 오믈렛을 만들어 주셨어.|아침 이야기를 할 때
+slippers|Can I wear my shoes inside?|No, wear these slippers.|안에서 신발을 신어도 돼요? / 아니, 이 실내화를 신어.|친구 집에서
+sandals|Are you wearing socks today?|No, I am wearing sandals.|오늘 양말 신었어? / 아니, 샌들을 신었어.|더운 날에
+hoodie|I like your gray hoodie!|Thanks. It is my brother's.|네 회색 모자 달린 옷 예쁘다! / 고마워. 우리 형 거야.|옷 이야기를 할 때
+earring|Mom, one ear looks different.|Oh no! I lost an earring!|엄마, 한쪽 귀가 달라 보여요. / 이런! 귀걸이를 잃어버렸어!|외출할 때
+amusement park|What was the best day of summer?|The day at the amusement park!|여름에 가장 좋았던 날은? / 놀이공원에 간 날!|방학 이야기를 할 때
+harbor|Where can we take the ferry?|Go to the harbor.|여객선을 어디서 타요? / 항구로 가세요.|길을 물을 때
+escalator|How do we get to the third floor?|Let's use the escalator.|3층에 어떻게 가? / 에스컬레이터를 타자.|백화점에서
+korea|What country has the city of Seoul?|Korea does.|서울이 있는 나라는 어디야? / 한국이야.|나라 퀴즈를 할 때
+japan|Is Tokyo in China?|No, it is in Japan.|도쿄는 중국에 있어? / 아니, 일본에 있어.|나라 퀴즈를 할 때
+england|Which country is London in?|It is in England.|런던은 어느 나라에 있어? / 영국에 있어.|나라 퀴즈를 할 때
+france|Is this bread from Italy?|No, it is from France.|이 빵은 이탈리아 빵이야? / 아니, 프랑스 빵이야.|빵집에서
+germany|Where does your uncle live?|He lives in Germany.|너희 삼촌은 어디 사셔? / 독일에 사셔.|가족 이야기를 할 때
+italy|Where did you eat this spaghetti?|I ate it in Italy.|이 스파게티는 어디서 먹었어? / 이탈리아에서 먹었어.|여행 사진을 볼 때
+spain|Do they speak English there?|No, people in Spain speak Spanish.|거기서는 영어를 해? / 아니, 스페인 사람들은 스페인어를 해.|여행 이야기를 할 때
+canada|Where can I see a lot of snow?|Go to Canada in winter.|눈을 많이 볼 수 있는 곳은 어디야? / 겨울에 캐나다에 가 봐.|여행 계획을 세울 때
+mexico|Who wears this big round hat?|Some people in Mexico do.|이 크고 둥근 모자는 누가 써? / 멕시코에서 쓰는 사람들이 있어.|모자를 볼 때
+brazil|Where is the biggest jungle?|It is in Brazil.|가장 큰 정글은 어디에 있어? / 브라질에 있어.|지구 책을 볼 때
+thailand|Is it cold in Thailand in winter?|No, it is always hot there.|태국은 겨울에 추워? / 아니, 거기는 늘 더워.|여행 계획을 세울 때
+russia|Which country is so cold and big?|I think it is Russia.|아주 춥고 큰 나라는 어디야? / 러시아인 것 같아.|나라 퀴즈를 할 때
+egypt|Where can I ride a camel?|You can ride one in Egypt.|낙타를 어디서 탈 수 있어? / 이집트에서 탈 수 있어.|여행 계획을 세울 때
+korean|What language do you speak?|I speak Korean and English.|너는 어떤 말을 해? / 한국어와 영어를 해.|외국 친구를 만났을 때
+american|Is hockey a Korean sport?|No, but many American kids love it.|하키는 한국 운동이야? / 아니, 하지만 많은 미국 어린이가 아주 좋아해.|운동 이야기를 할 때
+venus|Which planet is the brightest?|It is Venus.|어떤 행성이 가장 밝아? / 금성이야.|행성 퀴즈를 할 때
+jupiter|Is Mars bigger than Jupiter?|No, it is much smaller.|화성은 목성보다 커? / 아니, 훨씬 작아.|행성을 배울 때
+seventh|Is July the sixth month?|No, it is the seventh month.|7월은 여섯 번째 달이야? / 아니, 일곱 번째 달이야.|달력을 볼 때
+gram|Is this leaf heavy?|No, it is only one gram.|이 나뭇잎은 무거워? / 아니, 겨우 1그램이야.|과학 시간에
+centimeter|How small is this bug?|It is only one centimeter long.|이 벌레는 얼마나 작아? / 길이가 겨우 1센티미터야.|벌레를 볼 때
+christmas|What is your favorite day?|It is Christmas!|네가 가장 좋아하는 날은 언제야? / 크리스마스야!|좋아하는 날을 말할 때
+santa|Who has a white beard and a red hat?|It is Santa!|하얀 수염에 빨간 모자를 쓴 사람은? / 산타야!|수수께끼를 낼 때
+thanksgiving|Why is your family coming today?|It is Thanksgiving Day!|오늘 가족들이 왜 와? / 추수 감사절이거든!|명절에
+fireworks|What are those lights in the sky?|They are fireworks!|하늘에 저 불빛은 뭐야? / 불꽃놀이야!|축제 날 밤에
+niece|Who is this doll for?|It is for my little niece.|이 인형은 누구 거예요? / 내 어린 여자 조카 거예요.|장난감 가게에서
+grandson|Is Tom your son, Mr. Lee?|No, he is my grandson.|이 할아버지, 톰은 아들이에요? / 아니, 내 손자란다.|이웃을 만났을 때
+granddaughter|Does your grandma have a grandson?|No, she has only one granddaughter, me.|너희 할머니는 손자가 있으셔? / 아니, 손녀인 나 하나뿐이야.|가족 이야기를 할 때
+or|Which color do you want?|I want red or yellow.|어떤 색을 줄까? / 빨강 또는 노랑이 좋아.|색을 고를 때
+about|I don't know this animal.|Let's read a book about it.|나는 이 동물을 몰라. / 그것에 대하여 쓴 책을 읽자.|도서관에서
+should|It is raining a lot today.|You should take an umbrella.|오늘 비가 많이 와. / 우산을 가져가야 해.|집을 나설 때
+might|Will Amy come today?|She might, but I am not sure.|에이미가 오늘 올까? / 올지도 몰라, 그런데 잘 모르겠어.|친구를 기다릴 때
+which|There are two doors.|Which door should we open?|문이 두 개야. / 어느 문을 열어야 할까?|게임을 할 때
+whose|I found a pencil on the floor.|Whose is it?|바닥에서 연필을 주웠어. / 누구의 것일까?|잃어버린 물건을 찾았을 때
+closed|Let's go to the bakery!|It is closed now. It is too late.|빵집에 가자! / 지금은 닫힌 시간이야. 너무 늦었어.|저녁에

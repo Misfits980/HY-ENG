@@ -1,0 +1,85 @@
+# 새 낱말 84 — en|ko|emoji|album|설명|발음기호|한글 소리|자주 쓰는 말|o|s|f|g|팁|변하는 모양|품사
+barber|이발사||people|머리를 잘라 주는 사람이에요.|/ˈbɑːrbər/|바버|a barber shop (이발소)||||clerk, waiter|미용실에서 머리를 해 주는 사람은 hairdresser라고도 해요.|barbers|명사
+programmer|프로그래머|👩‍💻|people|컴퓨터 프로그램이나 앱을 만드는 사람이에요.|/ˈproʊɡræmər/|프로그래머|a game programmer (게임 프로그래머)|||program (프로그램)|designer, mechanic||programmers|명사
+worried|걱정하는|😟|feel1|나쁜 일이 생길까 봐 마음이 불안한 거예요.|/ˈwɜːrid/|워리드|worried about (~을 걱정하는)|calm (침착한)|nervous (긴장한)|worry (걱정하다)|scared, upset||more worried · most worried|형용사
+embarrassed|창피한|😳|feel1|부끄러워서 얼굴이 빨개지는 마음이에요.|/ɪmˈbærəst/|임배러스트|feel embarrassed (창피하다)|proud (자랑스러운)|shy (수줍은)||nervous, upset|r이 두 개, s도 두 개예요: embarrassed|more embarrassed · most embarrassed|형용사
+chapter|(책의) 장||school|책을 나눈 큰 부분 하나예요.|/ˈtʃæptər/|챕터|the first chapter (첫 장)||||title, page, story|1장은 Chapter 1이라고 써요.|chapters|명사
+bowling|볼링|🎳|play|무거운 공을 굴려 핀을 쓰러뜨리는 운동이에요.|/ˈboʊlɪŋ/|볼링|go bowling (볼링 치러 가다)||||archery, hockey|「볼링 치러 가다」는 go bowling이에요.|bowling|명사
+taekwondo|태권도|🥋|play|발차기를 많이 하는 우리나라 무술이에요.|/ˈtaɪkwɑːndoʊ/|타이콴도|do taekwondo (태권도를 하다)||||archery, yoga|한국말이 그대로 영어가 되었어요.|taekwondo|명사
+gymnastics|체조|🤸|play|몸을 구르고 뛰고 돌리는 운동이에요.|/dʒɪmˈnæstɪks/|짐내스틱스|do gymnastics (체조를 하다)|||gym (체육관)|yoga, dance|끝에 s가 있지만 하나로 세요: Gymnastics is fun.|gymnastics|명사
+yoga|요가|🧘|play|천천히 몸을 펴고 숨을 고르는 운동이에요.|/ˈjoʊɡə/|요가|do yoga (요가를 하다)||||gymnastics, exercise||yoga|명사
+surfing|파도타기|🏄|play|긴 판을 타고 파도 위를 달리는 운동이에요.|/ˈsɜːrfɪŋ/|서핑|go surfing (파도타기하러 가다)||||swimming, fishing|「파도타기하러 가다」는 go surfing이에요.|surfing|명사
+fishing|낚시|🎣|play|물고기를 잡는 일이에요.|/ˈfɪʃɪŋ/|피싱|go fishing (낚시하러 가다)|||fish (물고기), fisherman (어부)|camping, surfing|「낚시하러 가다」는 go fishing이에요.|fishing|명사
+camping|캠핑|🏕️|play|밖에 텐트를 치고 자는 놀이예요.|/ˈkæmpɪŋ/|캠핑|go camping (캠핑하러 가다)|||camp (야영, 캠프)|fishing, tent|「캠핑하러 가다」는 go camping이에요.|camping|명사
+cycling|자전거 타기|🚴|play|운동이나 놀이로 자전거를 타는 거예요.|/ˈsaɪklɪŋ/|사이클링|go cycling (자전거 타러 가다)|||bicycle (자전거)|marathon, surfing|「자전거 타러 가다」는 go cycling이에요.|cycling|명사
+winner|이긴 사람|🏆|play|경기나 게임에서 이긴 사람이에요.|/ˈwɪnər/|위너|the winner of the game (게임에서 이긴 사람)||champion (챔피언)|win (이기다)|player, prize|n이 두 개예요: winner|winners|명사
+knitting|뜨개질||play|실과 긴 바늘로 옷이나 목도리를 뜨는 일이에요.|/ˈnɪtɪŋ/|니팅|like knitting (뜨개질을 좋아하다)|||knit (뜨다)|drawing, sewing|맨 앞 k는 소리가 안 나요: knitting|knitting|명사
+souvenir|기념품||place|여행을 기억하려고 사 오는 물건이에요.|/ˌsuːvəˈnɪr/|수버니어|a souvenir shop (기념품 가게)||||gift, trip|뒤쪽을 세게 말해요: 수버니어|souvenirs|명사
+ferry|여객선|⛴️|place|사람과 차를 태우고 물을 건너는 배예요.|/ˈferi/|페리|take a ferry (여객선을 타다)||ship (배)||boat, harbor||ferries|명사
+cable car|케이블카|🚠|place|줄에 매달려 산을 오르내리는 차예요.|/ˈkeɪbl kɑːr/|케이블 카|ride a cable car (케이블카를 타다)||||ferry, van||cable cars|명사
+gas station|주유소|⛽|place|차에 기름을 넣는 곳이에요.|/ˈɡæs steɪʃn/|개스 스테이션|stop at a gas station (주유소에 들르다)||||parking lot, highway|미국에서는 자동차 기름을 gas라고 해요.|gas stations|명사
+compass|나침반|🧭|place|동서남북을 알려 주는 도구예요.|/ˈkʌmpəs/|컴퍼스|use a compass (나침반을 쓰다)||||map, direction|동그라미를 그리는 컴퍼스도 compass라고 해요.|compasses|명사
+landmark|유명한 건물, 명소||place|그 도시 하면 딱 떠오르는 유명한 곳이에요.|/ˈlændmɑːrk/|랜드마크|a famous landmark (유명한 명소)||||palace, tower||landmarks|명사
+breeze|산들바람||nature|시원하고 약하게 부는 바람이에요.|/briːz/|브리즈|a cool breeze (시원한 산들바람)|storm (폭풍)|wind (바람)||fog, cloud||breezes|명사
+snowflake|눈송이|❄️|nature|하늘에서 떨어지는 눈 한 조각이에요.|/ˈsnoʊfleɪk/|스노우플레이크|a paper snowflake (종이 눈송이)|||snow (눈)|icicle, snowman|snow(눈) + flake(조각)|snowflakes|명사
+icicle|고드름||nature|물이 흘러내리다 길게 언 얼음이에요.|/ˈaɪsɪkl/|아이시클|a long icicle (긴 고드름)|||ice (얼음)|snowflake, freeze||icicles|명사
+stem|줄기||nature|꽃이나 잎을 받쳐 주는 긴 부분이에요.|/stem/|스템|a green stem (초록색 줄기)||||root, petal||stems|명사
+petal|꽃잎||nature|꽃을 이루는 얇고 부드러운 잎이에요.|/ˈpetl/|페틀|a rose petal (장미 꽃잎)||||stem, flower|잎(leaf)과 달라요. 꽃에 달린 잎만 petal이에요.|petals|명사
+sunflower|해바라기|🌻|nature|키가 크고 노란, 해처럼 생긴 꽃이에요.|/ˈsʌnflaʊər/|선플라워|a tall sunflower (키 큰 해바라기)|||sun (해), flower (꽃)|rose, tulip|sun(해) + flower(꽃)|sunflowers|명사
+telescope|망원경|🔭|nature|멀리 있는 별이나 달을 크게 보는 도구예요.|/ˈtelɪskoʊp/|텔레스코프|look through a telescope (망원경으로 보다)||||planet, galaxy||telescopes|명사
+satellite|인공위성|🛰️|nature|지구 둘레를 도는 기계예요.|/ˈsætəlaɪt/|새틀라이트|a weather satellite (날씨 위성)||||spaceship, planet|지구를 도는 달도 satellite(위성)라고 해요.|satellites|명사
+alien|외계인|👽|nature|지구가 아닌 다른 별에서 온 생물이에요.|/ˈeɪliən/|에일리언|a green alien (초록색 외계인)||||spaceship, robot||aliens|명사
+gravity|중력||nature|물건을 땅 쪽으로 끌어당기는 힘이에요.|/ˈɡrævəti/|그래버티|gravity on the moon (달의 중력)||||energy, planet||gravity|명사
+comet|혜성|☄️|nature|긴 꼬리를 달고 우주를 나는 얼음덩어리예요.|/ˈkɑːmɪt/|카밋|the tail of a comet (혜성의 꼬리)||||planet, star|코멧이 아니라 「카밋」에 가까워요.|comets|명사
+doorbell|초인종||home|문 앞에서 누르면 소리가 나는 종이에요.|/ˈdɔːrbel/|도어벨|ring the doorbell (초인종을 누르다)|||door (문), bell (종)|gate, key|door(문) + bell(종)|doorbells|명사
+toaster|토스터||home|식빵을 바삭하게 굽는 기계예요.|/ˈtoʊstər/|토스터|put bread in the toaster (토스터에 빵을 넣다)|||toast (토스트)|oven, microwave||toasters|명사
+air conditioner|에어컨||home|방을 시원하게 해 주는 기계예요.|/ˈer kəndɪʃənər/|에어 컨디셔너|turn on the air conditioner (에어컨을 켜다)|heater (난방기)|||fan, heater|「에어컨」은 우리가 줄여서 부르는 말이에요. 영어로는 끝까지 말해요.|air conditioners|명사
+washing machine|세탁기||home|옷을 빨아 주는 기계예요.|/ˈwɑːʃɪŋ məʃiːn/|워싱 머신|in the washing machine (세탁기 안에)|||wash (씻다)|laundry, iron||washing machines|명사
+vacuum cleaner|진공청소기||home|먼지를 빨아들이는 청소 기계예요.|/ˈvækjuːm kliːnər/|배큐엄 클리너|use a vacuum cleaner (진공청소기를 쓰다)|||clean (청소하다)|dust, sponge|u가 두 개예요: vacuum|vacuum cleaners|명사
+remote control|리모컨||home|멀리서 텔레비전을 켜고 끄는 물건이에요.|/rɪˌmoʊt kənˈtroʊl/|리모트 컨트롤|a TV remote control (텔레비전 리모컨)||||television, battery|짧게 remote라고도 해요. 「리모컨」은 우리만 쓰는 말이에요.|remote controls|명사
+hair dryer|드라이어||home|젖은 머리를 말리는 기계예요.|/ˈher draɪər/|헤어 드라이어|use a hair dryer (드라이어를 쓰다)|||hair (머리카락), dry (말리다)|towel, brush||hair dryers|명사
+trash can|쓰레기통|🗑️|home|쓰레기를 버리는 통이에요.|/ˈtræʃ kæn/|트래시 캔|in the trash can (쓰레기통에)|||trash (쓰레기)|dust, waste||trash cans|명사
+flashlight|손전등|🔦|home|어두울 때 손에 들고 비추는 전등이에요.|/ˈflæʃlaɪt/|플래시라이트|turn on a flashlight (손전등을 켜다)|||light (빛)|battery, lamp||flashlights|명사
+hanger|옷걸이||home|옷을 걸어 두는 물건이에요.|/ˈhæŋər/|행어|on a hanger (옷걸이에)|||hang (걸다)|closet, shelf||hangers|명사
+omelet|오믈렛||food|달걀을 풀어 부친 다음 접은 음식이에요.|/ˈɑːmlət/|아믈릿|make an omelet (오믈렛을 만들다)||||egg, curry|앞에 a가 아니라 an을 써요: an omelet|omelets|명사
+slippers|실내화||home|집이나 교실 안에서 신는 편한 신발이에요.|/ˈslɪpərz/|슬리퍼즈|a pair of slippers (실내화 한 켤레)||||sandals, socks|두 짝이라서 보통 s를 붙여요.|slippers|명사
+sandals|샌들|👡|home|발가락이 보이는 시원한 여름 신발이에요.|/ˈsændlz/|샌들즈|wear sandals (샌들을 신다)|boots (부츠)|||slippers, sneakers|두 짝이라서 보통 s를 붙여요.|sandals|명사
+hoodie|모자 달린 옷||home|뒤에 모자가 달린 편한 윗옷이에요.|/ˈhʊdi/|후디|a gray hoodie (회색 후드 옷)||||jacket, sweater|「후드티」는 영어로 hoodie예요.|hoodies|명사
+earring|귀걸이||home|귀에 다는 장식이에요.|/ˈɪrɪŋ/|이어링|a gold earring (금 귀걸이)|||ear (귀), ring (고리, 반지)|bracelet, necklace|ear(귀) + ring(고리). r이 두 개예요.|earrings|명사
+amusement park|놀이공원|🎡|place|신나는 놀이 기구를 타는 곳이에요.|/əˈmjuːzmənt pɑːrk/|어뮤즈먼트 파크|go to an amusement park (놀이공원에 가다)|||park (공원)|aquarium, zoo||amusement parks|명사
+harbor|항구|⚓|place|배가 들어와 쉬는 곳이에요.|/ˈhɑːrbər/|하버|in the harbor (항구에)||||ferry, ship||harbors|명사
+escalator|에스컬레이터||place|저절로 움직이는 계단이에요.|/ˈeskəleɪtər/|에스컬레이터|take the escalator (에스컬레이터를 타다)||||elevator, stairs||escalators|명사
+korea|한국|🇰🇷|society|우리가 사는 나라예요.|/kəˈriːə/|커리아|live in Korea (한국에 살다)|||korean (한국어, 한국 사람)|japan, china|나라 이름은 항상 대문자로 시작해요: Korea|Korea|명사
+japan|일본|🇯🇵|society|한국의 동쪽 바다 건너에 있는 나라예요.|/dʒəˈpæn/|저팬|go to Japan (일본에 가다)||||korea, china|나라 이름은 항상 대문자로 시작해요: Japan|Japan|명사
+england|영국|🇬🇧|society|축구가 시작된, 런던이 있는 나라예요.|/ˈɪŋɡlənd/|잉글랜드|in England (영국에서)|||English (영어)|france, germany|나라 이름은 항상 대문자로 시작해요: England|England|명사
+france|프랑스|🇫🇷|society|에펠 탑이 있는 유럽의 나라예요.|/fræns/|프랜스|in France (프랑스에서)|||french (프랑스어)|england, spain|나라 이름은 항상 대문자로 시작해요: France|France|명사
+germany|독일|🇩🇪|society|자동차로 유명한 유럽의 나라예요.|/ˈdʒɜːrməni/|저머니|in Germany (독일에서)|||German (독일어)|france, italy|나라 이름은 항상 대문자로 시작해요: Germany|Germany|명사
+italy|이탈리아|🇮🇹|society|피자와 스파게티의 나라예요.|/ˈɪtəli/|이털리|in Italy (이탈리아에서)|||Italian (이탈리아어)|spain, france|지도에서 부츠처럼 생겼어요.|Italy|명사
+spain|스페인|🇪🇸|society|햇볕이 뜨겁고 축구를 잘하는 유럽의 나라예요.|/speɪn/|스페인|in Spain (스페인에서)|||Spanish (스페인어)|italy, france|나라 이름은 항상 대문자로 시작해요: Spain|Spain|명사
+canada|캐나다|🇨🇦|society|미국 위에 있는 아주 넓고 추운 나라예요.|/ˈkænədə/|캐너더|in Canada (캐나다에서)||||america, mexico|나라 이름은 항상 대문자로 시작해요: Canada|Canada|명사
+mexico|멕시코|🇲🇽|society|타코로 유명한, 미국 아래에 있는 나라예요.|/ˈmeksɪkoʊ/|멕시코|in Mexico (멕시코에서)||||america, brazil|나라 이름은 항상 대문자로 시작해요: Mexico|Mexico|명사
+brazil|브라질|🇧🇷|society|큰 정글이 있고 축구를 잘하는 나라예요.|/brəˈzɪl/|브러질|in Brazil (브라질에서)||||mexico, spain|나라 이름은 항상 대문자로 시작해요: Brazil|Brazil|명사
+thailand|태국|🇹🇭|society|코끼리와 바닷가로 유명한 더운 나라예요.|/ˈtaɪlænd/|타일랜드|in Thailand (태국에서)||||vietnam, india|Th지만 「ㅌ」 소리가 나요: Thailand|Thailand|명사
+russia|러시아|🇷🇺|society|세계에서 가장 넓고 추운 나라예요.|/ˈrʌʃə/|러셔|in Russia (러시아에서)||||china, germany|나라 이름은 항상 대문자로 시작해요: Russia|Russia|명사
+egypt|이집트|🇪🇬|society|피라미드와 낙타로 유명한 더운 나라예요.|/ˈiːdʒɪpt/|이집트|in Egypt (이집트에서)||||africa, india|나라 이름은 항상 대문자로 시작해요: Egypt|Egypt|명사
+korean|한국어, 한국 사람||society|한국 사람이나 한국 사람이 쓰는 말이에요.|/kəˈriːən/|커리언|speak Korean (한국어를 하다)|||korea (한국)|french, american|나라말도 대문자로 시작해요: Korean|Koreans|명사
+american|미국 사람||society|미국 사람, 또는 미국에서 온 것이에요.|/əˈmerɪkən/|어메리컨|an American movie (미국 영화)|||america (미국)|korean, french|나라 사람을 말할 때도 대문자로 시작해요: American|Americans|명사
+venus|금성||nature|지구 가까이에 있는 아주 밝은 행성이에요.|/ˈviːnəs/|비너스|Venus at night (밤의 금성)||||mars, jupiter|행성 이름은 대문자로 시작해요: Venus|Venus|명사
+jupiter|목성||nature|태양계에서 가장 큰 행성이에요.|/ˈdʒuːpɪtər/|주피터|the biggest planet, Jupiter (가장 큰 행성 목성)||||mars, venus|행성 이름은 대문자로 시작해요: Jupiter|Jupiter|명사
+seventh|일곱 번째||time|여섯 번째 다음에 오는 차례예요.|/ˈsevnθ/|세븐스|the seventh day (일곱 번째 날)|||seven (7)|sixth, eighth|seven + th = seventh|seventh|서수
+gram|그램||time|아주 가벼운 것의 무게를 말할 때 써요.|/ɡræm/|그램|ten grams (10그램)||||kilogram, weight|1,000그램이 1킬로그램이에요.|grams|명사
+centimeter|센티미터||time|짧은 길이를 말할 때 써요.|/ˈsentɪmiːtər/|센티미터|one centimeter long (길이가 1센티미터인)||||meter, length|100센티미터가 1미터예요.|centimeters|명사
+christmas|크리스마스|🎄|time|12월 25일, 산타가 온다는 날이에요.|/ˈkrɪsməs/|크리스머스|Merry Christmas! (메리 크리스마스!)||||santa, easter|가운데 t는 소리가 안 나요: Christmas|Christmas|명사
+santa|산타|🎅|time|크리스마스에 선물을 준다는 할아버지예요.|/ˈsæntə/|샌터|a letter to Santa (산타에게 쓰는 편지)||||christmas, present|이름이라서 대문자로 시작해요: Santa|Santa|명사
+thanksgiving|추수 감사절||time|가족이 모여 칠면조를 먹는 미국의 명절이에요.|/ˌθæŋksˈɡɪvɪŋ/|쌩스기빙|on Thanksgiving (추수 감사절에)||||christmas, turkey|thanks(고마움) + giving(주기)|Thanksgiving|명사
+fireworks|불꽃놀이|🎆|play|밤하늘에 터지는 예쁜 불꽃이에요.|/ˈfaɪərwɜːrks/|파이어웍스|watch the fireworks (불꽃놀이를 보다)|||fire (불)|parade, festival|여러 개가 터져서 보통 s를 붙여요.|fireworks|명사
+niece|여자 조카||people|형제자매의 딸이에요.|/niːs/|니스|my little niece (어린 여자 조카)|nephew (남자 조카)|||aunt, uncle|남자 조카는 nephew예요.|nieces|명사
+grandson|손자||people|아들이나 딸의 아들이에요.|/ˈɡrænsʌn/|그랜선|her grandson (그녀의 손자)|granddaughter (손녀)||son (아들)|nephew, grandpa|d는 거의 소리가 안 나요: grandson|grandsons|명사
+granddaughter|손녀||people|아들이나 딸의 딸이에요.|/ˈɡrændɔːtər/|그랜도터|his granddaughter (그의 손녀)|grandson (손자)||daughter (딸)|niece, grandma|d가 세 개예요: granddaughter|granddaughters|명사
+or|또는||mind2|둘 중 하나를 고를 때 가운데에 넣는 말이에요.|/ɔːr/|오어|milk or juice (우유 또는 주스)||||because, and||or|접속사
+about|~에 대하여||mind2|무엇에 대한 이야기인지 말할 때 써요.|/əˈbaʊt/|어바웃|a book about animals (동물에 대한 책)||||topic, story|숫자 앞에서는 「~쯤」이라는 뜻이에요: about ten|about|전치사
+should|~해야 한다||mind2|「~하는 게 좋아」 하고 알려 줄 때 써요.|/ʃʊd/|슈드|you should go (너는 가야 해)||must (꼭 ~해야 한다)||can, will|l은 소리가 안 나요. must보다 부드러운 말이에요.|should|조동사
+might|~일지도 모른다||mind2|그럴 수도 있지만 잘 모를 때 써요.|/maɪt/|마이트|it might rain (비가 올지도 몰라)||may (~일지도 모른다)||can, maybe|gh는 소리가 안 나요: might|might|조동사
+which|어느 것||mind2|몇 개 중에서 어느 것인지 물을 때 써요.|/wɪtʃ/|위치|which one (어느 것)||||what, whose|헷갈리지 마요: witch (마녀) — 소리가 똑같아요.|which|의문사
+whose|누구의||mind2|누구 것인지 물을 때 써요.|/huːz/|후즈|whose bag (누구의 가방)|||who (누구)|which, what|헷갈리지 마요: who's (= who is)|whose|의문사
+closed|닫힌||home|문이나 가게가 열려 있지 않은 거예요.|/kloʊzd/|클로즈드|closed on Sunday (일요일에 닫는)|open (열린)||close (닫다)|full, empty||closed|형용사

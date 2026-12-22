@@ -6887,5 +6887,1487 @@
     ]
    }
   ]
+ },
+ "elem2": {
+  "1": [
+   {
+    "t": [
+     "Jiho's Red Ankle",
+     "지호의 빨간 발목"
+    ],
+    "ws": [
+     "ankle",
+     "bandage",
+     "medicine"
+    ],
+    "s": [
+     [
+      "Jiho falls down on the playground.",
+      "지호가 놀이터에서 넘어져요."
+     ],
+     [
+      "His ankle is red, and it hurts a lot.",
+      "발목이 빨갛고 많이 아파요."
+     ],
+     [
+      "The nurse puts a bandage on it and gives him medicine.",
+      "보건 선생님이 발목에 붕대를 감고 약을 줘요."
+     ],
+     [
+      "Jiho sits with his friends and smiles.",
+      "지호는 친구들과 앉아서 웃어요."
+     ]
+    ],
+    "bl": [
+     "bandage",
+     "voice",
+     "fever",
+     "brain"
+    ],
+    "ox": [
+     [
+      "Jiho falls down on the playground.",
+      "지호는 놀이터에서 넘어져요.",
+      true,
+      1
+     ],
+     [
+      "His wrist is red.",
+      "지호의 손목이 빨개요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Jiho's Red Ankle",
+     "A Day at the Zoo",
+     "The Best Doctor"
+    ],
+    "wh": [
+     "Who does Jiho sit with?",
+     "지호는 누구와 앉나요?",
+     "his friends",
+     "his mom",
+     "his teacher",
+     "his dog",
+     4
+    ],
+    "q": [
+     "What do you drink when you are sick?",
+     "아플 때 무엇을 마셔요?"
+    ],
+    "fr": "I drink ___ .",
+    "ex": [
+     "I drink water.",
+     "나는 물을 마셔요."
+    ]
+   }
+  ],
+  "2": [
+   {
+    "t": [
+     "Our Day at the Zoo",
+     "동물원에서 보낸 하루"
+    ],
+    "ws": [
+     "guide",
+     "volunteer",
+     "photographer"
+    ],
+    "s": [
+     [
+      "Our class goes to the zoo today.",
+      "오늘 우리 반은 동물원에 가요."
+     ],
+     [
+      "The guide tells us about the lions.",
+      "안내자가 우리에게 사자 이야기를 해 줘요."
+     ],
+     [
+      "A volunteer gives food to the little goats.",
+      "자원봉사자가 어린 염소들에게 먹이를 줘요."
+     ],
+     [
+      "A photographer takes our picture by the gate.",
+      "사진작가가 문 옆에서 우리 사진을 찍어 줘요."
+     ]
+    ],
+    "bl": [
+     "photographer",
+     "sailor",
+     "judge",
+     "barber"
+    ],
+    "ox": [
+     [
+      "The class goes to the zoo.",
+      "반 아이들은 동물원에 가요.",
+      true,
+      1
+     ],
+     [
+      "The guide tells them about the snakes.",
+      "안내자는 뱀 이야기를 해 줘요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Our Day at the Zoo",
+     "The Angry Lion",
+     "A Trip to the Sea"
+    ],
+    "wh": [
+     "Who gives food to the goats?",
+     "누가 염소들에게 먹이를 주나요?",
+     "a volunteer",
+     "a clerk",
+     "a painter",
+     "a captain",
+     3
+    ],
+    "q": [
+     "What do you want to be?",
+     "무엇이 되고 싶어요?"
+    ],
+    "fr": "I want to be a ___ .",
+    "ex": [
+     "I want to be a painter.",
+     "나는 화가가 되고 싶어요."
+    ]
+   }
+  ],
+  "3": [
+   {
+    "t": [
+     "A New Friend for Amy",
+     "에이미의 새 친구"
+    ],
+    "ws": [
+     "shy",
+     "lonely",
+     "friendly"
+    ],
+    "s": [
+     [
+      "Amy is new at school, and she is very shy.",
+      "에이미는 학교에 새로 왔고 아주 수줍어해요."
+     ],
+     [
+      "She sits at her desk and feels lonely.",
+      "에이미는 책상에 앉아서 외로워해요."
+     ],
+     [
+      "Yuna is friendly, so she sits next to Amy.",
+      "유나는 다정해서 에이미 옆에 앉아요."
+     ],
+     [
+      "They eat lunch together, and Amy smiles.",
+      "둘은 함께 점심을 먹고, 에이미는 웃어요."
+     ]
+    ],
+    "bl": [
+     "lonely",
+     "silly",
+     "noisy",
+     "careless"
+    ],
+    "ox": [
+     [
+      "Yuna sits next to Amy.",
+      "유나는 에이미 옆에 앉아요.",
+      true,
+      3
+     ],
+     [
+      "Amy is noisy at school.",
+      "에이미는 학교에서 시끄러워요.",
+      false,
+      1
+     ]
+    ],
+    "tc": [
+     "A New Friend for Amy",
+     "Yuna's Big Dog",
+     "The Rude Boy"
+    ],
+    "wh": [
+     "What do they do together?",
+     "둘은 함께 무엇을 하나요?",
+     "eat lunch",
+     "play soccer",
+     "read books",
+     "draw pictures",
+     4
+    ],
+    "q": [
+     "How do you feel today?",
+     "오늘 기분이 어때요?"
+    ],
+    "fr": "I feel ___ .",
+    "ex": [
+     "I feel happy.",
+     "나는 행복해요."
+    ]
+   }
+  ],
+  "4": [
+   {
+    "t": [
+     "An Animal Quiz",
+     "동물 퀴즈"
+    ],
+    "ws": [
+     "quiz",
+     "partner",
+     "prize"
+    ],
+    "s": [
+     [
+      "Our class has a quiz about animals.",
+      "우리 반은 동물 퀴즈를 해요."
+     ],
+     [
+      "My partner and I check our answers twice.",
+      "내 짝과 나는 답을 두 번 확인해요."
+     ],
+     [
+      "We make one mistake, but it is okay.",
+      "우리는 실수를 하나 하지만 괜찮아요."
+     ],
+     [
+      "Our group gets the first prize!",
+      "우리 모둠이 1등 상을 받아요!"
+     ]
+    ],
+    "bl": [
+     "prize",
+     "locker",
+     "seat",
+     "title"
+    ],
+    "ox": [
+     [
+      "The quiz is about animals.",
+      "퀴즈는 동물에 대한 거예요.",
+      true,
+      1
+     ],
+     [
+      "They make ten mistakes.",
+      "그들은 실수를 열 개 해요.",
+      false,
+      3
+     ]
+    ],
+    "tc": [
+     "An Animal Quiz",
+     "An Old Dictionary",
+     "My New Locker"
+    ],
+    "wh": [
+     "What do the partners check?",
+     "짝끼리 무엇을 확인하나요?",
+     "answers",
+     "maps",
+     "clocks",
+     "tickets",
+     2
+    ],
+    "q": [
+     "What club do you like?",
+     "어떤 동아리를 좋아해요?"
+    ],
+    "fr": "I like the ___ club.",
+    "ex": [
+     "I like the art club.",
+     "나는 미술 동아리를 좋아해요."
+    ]
+   }
+  ],
+  "5": [
+   {
+    "t": [
+     "Our Soccer Game",
+     "우리의 축구 경기"
+    ],
+    "ws": [
+     "team",
+     "score",
+     "net"
+    ],
+    "s": [
+     [
+      "Our team plays soccer on Saturday.",
+      "우리 팀은 토요일에 축구를 해요."
+     ],
+     [
+      "The score is two to two.",
+      "점수는 2 대 2예요."
+     ],
+     [
+      "Sora kicks the ball into the net!",
+      "소라가 공을 차서 그물 안에 넣어요!"
+     ],
+     [
+      "The referee blows his whistle, and we win.",
+      "심판이 호루라기를 불고, 우리가 이겨요."
+     ]
+    ],
+    "bl": [
+     "whistle",
+     "trophy",
+     "rope",
+     "drawing"
+    ],
+    "ox": [
+     [
+      "The score is two to two.",
+      "점수는 2 대 2예요.",
+      true,
+      2
+     ],
+     [
+      "They play soccer on Sunday.",
+      "그들은 일요일에 축구를 해요.",
+      false,
+      1
+     ]
+    ],
+    "tc": [
+     "Our Soccer Game",
+     "A Board Game Night",
+     "Sora's Knitting Club"
+    ],
+    "wh": [
+     "Who kicks the ball into the net?",
+     "누가 공을 차서 그물 안에 넣나요?",
+     "Sora",
+     "Minho",
+     "Jiho",
+     "Mina",
+     3
+    ],
+    "q": [
+     "What do you like to do?",
+     "무엇을 하는 걸 좋아해요?"
+    ],
+    "fr": "I like ___ .",
+    "ex": [
+     "I like camping.",
+     "나는 캠핑을 좋아해요."
+    ]
+   }
+  ],
+  "6": [
+   {
+    "t": [
+     "Our Island Trip",
+     "우리의 섬 여행"
+    ],
+    "ws": [
+     "suitcase",
+     "ferry",
+     "souvenir"
+    ],
+    "s": [
+     [
+      "My family goes on a trip today.",
+      "오늘 우리 가족은 여행을 가요."
+     ],
+     [
+      "I put my sunglasses in my suitcase.",
+      "나는 선글라스를 여행 가방에 넣어요."
+     ],
+     [
+      "We take a ferry to a small island.",
+      "우리는 여객선을 타고 작은 섬에 가요."
+     ],
+     [
+      "I buy a souvenir for my best friend.",
+      "나는 가장 친한 친구에게 줄 기념품을 사요."
+     ]
+    ],
+    "bl": [
+     "ferry",
+     "passport",
+     "platform",
+     "compass"
+    ],
+    "ox": [
+     [
+      "The family goes on a trip.",
+      "가족은 여행을 가요.",
+      true,
+      1
+     ],
+     [
+      "The sunglasses are in the car.",
+      "선글라스는 차 안에 있어요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Our Island Trip",
+     "A New Passport",
+     "The Loud Airport"
+    ],
+    "wh": [
+     "Who is the souvenir for?",
+     "기념품은 누구에게 줄 건가요?",
+     "a best friend",
+     "a teacher",
+     "an aunt",
+     "a doctor",
+     4
+    ],
+    "q": [
+     "What do you take on a trip?",
+     "여행 갈 때 무엇을 가져가요?"
+    ],
+    "fr": "I take my ___ .",
+    "ex": [
+     "I take my camera.",
+     "나는 카메라를 가져가요."
+    ]
+   }
+  ],
+  "7": [
+   {
+    "t": [
+     "After the Storm",
+     "폭풍이 지나간 뒤"
+    ],
+    "ws": [
+     "storm",
+     "thunder",
+     "puddle"
+    ],
+    "s": [
+     [
+      "There is a big storm tonight.",
+      "오늘 밤 큰 폭풍이 와요."
+     ],
+     [
+      "I see lightning and hear loud thunder.",
+      "번개가 보이고 큰 천둥소리가 들려요."
+     ],
+     [
+      "The next morning, the sky is blue.",
+      "다음 날 아침, 하늘이 파래요."
+     ],
+     [
+      "My dog jumps in every puddle!",
+      "우리 개는 물웅덩이마다 뛰어들어요!"
+     ]
+    ],
+    "bl": [
+     "thunder",
+     "sunset",
+     "soil",
+     "shadow"
+    ],
+    "ox": [
+     [
+      "There is a big storm.",
+      "큰 폭풍이 와요.",
+      true,
+      1
+     ],
+     [
+      "The next morning, the sky is gray.",
+      "다음 날 아침, 하늘이 회색이에요.",
+      false,
+      3
+     ]
+    ],
+    "tc": [
+     "After the Storm",
+     "A Walk in the Cave",
+     "Snow in the Valley"
+    ],
+    "wh": [
+     "Where does the dog jump?",
+     "개는 어디에 뛰어드나요?",
+     "in every puddle",
+     "in the river",
+     "in the mud",
+     "in the snow",
+     4
+    ],
+    "q": [
+     "What weather do you like?",
+     "어떤 날씨를 좋아해요?"
+    ],
+    "fr": "I like ___ days.",
+    "ex": [
+     "I like sunny days.",
+     "나는 해가 쨍쨍한 날을 좋아해요."
+    ]
+   }
+  ],
+  "8": [
+   {
+    "t": [
+     "Mina's Sunflower",
+     "미나의 해바라기"
+    ],
+    "ws": [
+     "sunflower",
+     "stem",
+     "petal"
+    ],
+    "s": [
+     [
+      "Mina plants a sunflower in the garden.",
+      "미나는 정원에 해바라기를 심어요."
+     ],
+     [
+      "She gives it water every morning.",
+      "미나는 아침마다 물을 줘요."
+     ],
+     [
+      "The green stem grows tall and strong.",
+      "초록색 줄기가 크고 튼튼하게 자라요."
+     ],
+     [
+      "Soon, the flower has many yellow petals.",
+      "곧 꽃에 노란 꽃잎이 많이 생겨요."
+     ]
+    ],
+    "bl": [
+     "stem",
+     "planet",
+     "smoke",
+     "alien"
+    ],
+    "ox": [
+     [
+      "The sunflower is in the garden.",
+      "해바라기는 정원에 있어요.",
+      true,
+      1
+     ],
+     [
+      "Mina gives it water every night.",
+      "미나는 밤마다 물을 줘요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Mina's Sunflower",
+     "A Comet at Night",
+     "The Old Cactus"
+    ],
+    "wh": [
+     "What color are the petals?",
+     "꽃잎은 무슨 색인가요?",
+     "yellow",
+     "pink",
+     "white",
+     "purple",
+     4
+    ],
+    "q": [
+     "What flowers do you like?",
+     "어떤 꽃을 좋아해요?"
+    ],
+    "fr": "I like ___ .",
+    "ex": [
+     "I like roses.",
+     "나는 장미를 좋아해요."
+    ]
+   }
+  ],
+  "9": [
+   {
+    "t": [
+     "Cleaning Day at Our House",
+     "우리 집 청소하는 날"
+    ],
+    "ws": [
+     "sponge",
+     "laundry",
+     "shelf"
+    ],
+    "s": [
+     [
+      "Today is cleaning day at our house.",
+      "오늘은 우리 집 청소하는 날이에요."
+     ],
+     [
+      "Dad washes the dishes with a sponge.",
+      "아빠는 스펀지로 설거지를 해요."
+     ],
+     [
+      "I help Mom with the laundry.",
+      "나는 엄마가 세탁물 정리하는 것을 도와요."
+     ],
+     [
+      "My sister puts her toys on the shelf.",
+      "내 여동생은 장난감을 선반에 올려놓아요."
+     ]
+    ],
+    "bl": [
+     "sponge",
+     "hammer",
+     "nail",
+     "battery"
+    ],
+    "ox": [
+     [
+      "The toys are on the shelf.",
+      "장난감은 선반 위에 있어요.",
+      true,
+      4
+     ],
+     [
+      "Today is a holiday trip.",
+      "오늘은 여행 가는 날이에요.",
+      false,
+      1
+     ]
+    ],
+    "tc": [
+     "Cleaning Day at Our House",
+     "A New Television",
+     "The Dark Basement"
+    ],
+    "wh": [
+     "What does the child help Mom with?",
+     "아이는 엄마의 무엇을 도와주나요?",
+     "the laundry",
+     "the garden",
+     "the car",
+     "the balcony",
+     3
+    ],
+    "q": [
+     "What do you clean at home?",
+     "집에서 무엇을 청소해요?"
+    ],
+    "fr": "I clean my ___ .",
+    "ex": [
+     "I clean my room.",
+     "나는 내 방을 청소해요."
+    ]
+   }
+  ],
+  "10": [
+   {
+    "t": [
+     "Soup with Dad",
+     "아빠와 만드는 수프"
+    ],
+    "ws": [
+     "recipe",
+     "chop",
+     "stir"
+    ],
+    "s": [
+     [
+      "Dad makes soup with a new recipe.",
+      "아빠가 새 요리법으로 수프를 만들어요."
+     ],
+     [
+      "He chops the beef and the carrots.",
+      "아빠는 소고기와 당근을 잘게 썰어요."
+     ],
+     [
+      "Mina stirs the soup and tastes it.",
+      "미나는 수프를 젓고 맛봐요."
+     ],
+     [
+      "It is too salty, but they eat it all!",
+      "너무 짜지만 둘은 다 먹어요!"
+     ]
+    ],
+    "bl": [
+     "chops",
+     "wears",
+     "hangs",
+     "reads"
+    ],
+    "ox": [
+     [
+      "Dad has a new recipe.",
+      "아빠에게 새 요리법이 있어요.",
+      true,
+      1
+     ],
+     [
+      "The soup is too bitter.",
+      "수프가 너무 써요.",
+      false,
+      4
+     ]
+    ],
+    "tc": [
+     "Soup with Dad",
+     "A Big Fish Dinner",
+     "The Old Menu"
+    ],
+    "wh": [
+     "Who tastes the soup?",
+     "누가 수프를 맛보나요?",
+     "Mina",
+     "Dad",
+     "Grandma",
+     "a chef",
+     3
+    ],
+    "q": [
+     "What food can you make?",
+     "어떤 음식을 만들 수 있어요?"
+    ],
+    "fr": "I can make ___ .",
+    "ex": [
+     "I can make toast.",
+     "나는 토스트를 만들 수 있어요."
+    ]
+   }
+  ],
+  "11": [
+   {
+    "t": [
+     "New Boots for Tom",
+     "톰의 새 부츠"
+    ],
+    "ws": [
+     "tight",
+     "sale",
+     "fit"
+    ],
+    "s": [
+     [
+      "Tom's old boots are too tight.",
+      "톰의 오래된 부츠는 너무 꽉 껴요."
+     ],
+     [
+      "He and his mom go to a big sale.",
+      "톰과 엄마는 크게 세일하는 곳에 가요."
+     ],
+     [
+      "The yellow boots fit him well.",
+      "노란 부츠가 톰에게 잘 맞아요."
+     ],
+     [
+      "Mom pays, and Tom wears them home.",
+      "엄마가 돈을 내고, 톰은 부츠를 신고 집에 가요."
+     ]
+    ],
+    "bl": [
+     "fit",
+     "wrap",
+     "burn",
+     "bite"
+    ],
+    "ox": [
+     [
+      "The old boots are too tight.",
+      "오래된 부츠는 너무 꽉 껴요.",
+      true,
+      1
+     ],
+     [
+      "Mom wears the boots home.",
+      "엄마가 부츠를 신고 집에 가요.",
+      false,
+      4
+     ]
+    ],
+    "tc": [
+     "New Boots for Tom",
+     "The New Wallet",
+     "Mom's New Earring"
+    ],
+    "wh": [
+     "Where do Tom and his mom go?",
+     "톰과 엄마는 어디에 가나요?",
+     "to a big sale",
+     "to a park",
+     "to a farm",
+     "to a library",
+     2
+    ],
+    "q": [
+     "What color shoes do you want?",
+     "어떤 색 신발을 갖고 싶어요?"
+    ],
+    "fr": "I want ___ shoes.",
+    "ex": [
+     "I want red shoes.",
+     "나는 빨간 신발을 갖고 싶어요."
+    ]
+   }
+  ],
+  "12": [
+   {
+    "t": [
+     "Grandma's New Laptop",
+     "할머니의 새 노트북 컴퓨터"
+    ],
+    "ws": [
+     "laptop",
+     "email",
+     "video"
+    ],
+    "s": [
+     [
+      "Grandma has a new laptop.",
+      "할머니에게 새 노트북 컴퓨터가 있어요."
+     ],
+     [
+      "Ben shows her how to type and click.",
+      "벤이 할머니께 타자 치기와 클릭하기를 알려 드려요."
+     ],
+     [
+      "She sends an email to Leo in Canada.",
+      "할머니는 캐나다에 있는 리오에게 이메일을 보내요."
+     ],
+     [
+      "Leo replies with a funny cat video!",
+      "리오는 웃긴 고양이 동영상으로 답장해요!"
+     ]
+    ],
+    "bl": [
+     "email",
+     "elevator",
+     "ankle",
+     "elbow"
+    ],
+    "ox": [
+     [
+      "Grandma has a new laptop.",
+      "할머니에게 새 노트북 컴퓨터가 있어요.",
+      true,
+      1
+     ],
+     [
+      "Leo replies with a sad song.",
+      "리오는 슬픈 노래로 답장해요.",
+      false,
+      4
+     ]
+    ],
+    "tc": [
+     "Grandma's New Laptop",
+     "A Very Slow Printer",
+     "Leo's Old Radio"
+    ],
+    "wh": [
+     "Who helps Grandma type?",
+     "누가 할머니의 타자를 도와주나요?",
+     "Ben",
+     "Leo",
+     "Tom",
+     "Amy",
+     2
+    ],
+    "q": [
+     "What do you watch on the internet?",
+     "인터넷에서 무엇을 봐요?"
+    ],
+    "fr": "I watch ___ .",
+    "ex": [
+     "I watch videos.",
+     "나는 동영상을 봐요."
+    ]
+   }
+  ],
+  "13": [
+   {
+    "t": [
+     "At the Theater",
+     "극장에서"
+    ],
+    "ws": [
+     "theater",
+     "escalator",
+     "crowd"
+    ],
+    "s": [
+     [
+      "Jun and Mina go to the theater.",
+      "준과 미나는 극장에 가요."
+     ],
+     [
+      "They ride the escalator upstairs.",
+      "둘은 에스컬레이터를 타고 위층으로 가요."
+     ],
+     [
+      "A big crowd waits at the entrance.",
+      "많은 사람들이 입구에서 기다려요."
+     ],
+     [
+      "They sit behind a very tall man.",
+      "둘은 아주 키 큰 남자 뒤에 앉아요."
+     ]
+    ],
+    "bl": [
+     "crowd",
+     "temple",
+     "factory",
+     "sign"
+    ],
+    "ox": [
+     [
+      "They ride the escalator.",
+      "둘은 에스컬레이터를 타요.",
+      true,
+      2
+     ],
+     [
+      "They go to the aquarium.",
+      "둘은 수족관에 가요.",
+      false,
+      1
+     ]
+    ],
+    "tc": [
+     "At the Theater",
+     "A Quiet Palace",
+     "The Big Harbor"
+    ],
+    "wh": [
+     "Who is in front of Jun and Mina?",
+     "준과 미나 앞에 누가 있나요?",
+     "a tall man",
+     "a small baby",
+     "a police officer",
+     "a famous singer",
+     4
+    ],
+    "q": [
+     "Where do you want to go?",
+     "어디에 가고 싶어요?"
+    ],
+    "fr": "I want to go to the ___ .",
+    "ex": [
+     "I want to go to the aquarium.",
+     "나는 수족관에 가고 싶어요."
+    ]
+   }
+  ],
+  "14": [
+   {
+    "t": [
+     "The Kitten in the Tree",
+     "나무 위의 새끼 고양이"
+    ],
+    "ws": [
+     "begin",
+     "rescue",
+     "promise"
+    ],
+    "s": [
+     [
+      "Amy sees a kitten in a tall tree.",
+      "에이미는 높은 나무 위의 새끼 고양이를 봐요."
+     ],
+     [
+      "It is scared, and it begins to cry.",
+      "고양이는 겁먹어서 울기 시작해요."
+     ],
+     [
+      "Dad climbs up to rescue it.",
+      "아빠가 구조하러 올라가요."
+     ],
+     [
+      "Amy promises to take care of the kitten.",
+      "에이미는 새끼 고양이를 돌보겠다고 약속해요."
+     ]
+    ],
+    "bl": [
+     "rescue",
+     "spill",
+     "burn",
+     "trade"
+    ],
+    "ox": [
+     [
+      "The kitten is in a tree.",
+      "새끼 고양이는 나무 위에 있어요.",
+      true,
+      1
+     ],
+     [
+      "The kitten begins to sing.",
+      "새끼 고양이는 노래하기 시작해요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "The Kitten in the Tree",
+     "Dad's New Bird",
+     "The Slow Race"
+    ],
+    "wh": [
+     "Who promises to take care of the kitten?",
+     "누가 새끼 고양이를 돌보겠다고 약속하나요?",
+     "Amy",
+     "Dad",
+     "a neighbor",
+     "a teacher",
+     4
+    ],
+    "q": [
+     "What animals do you like?",
+     "어떤 동물을 좋아해요?"
+    ],
+    "fr": "I like ___ .",
+    "ex": [
+     "I like kittens.",
+     "나는 새끼 고양이를 좋아해요."
+    ]
+   }
+  ],
+  "15": [
+   {
+    "t": [
+     "Ben's Strange Box",
+     "벤의 이상한 상자"
+    ],
+    "ws": [
+     "strange",
+     "thick",
+     "wonderful"
+    ],
+    "s": [
+     [
+      "Ben finds a strange box in the basement.",
+      "벤은 지하실에서 이상한 상자를 찾아요."
+     ],
+     [
+      "It is old, thick, and hard to open.",
+      "상자는 오래되고 두껍고 열기 어려워요."
+     ],
+     [
+      "Suddenly, the box opens!",
+      "갑자기 상자가 열려요!"
+     ],
+     [
+      "There is a wonderful map in the box.",
+      "상자 안에 훌륭한 지도가 있어요."
+     ]
+    ],
+    "bl": [
+     "wonderful",
+     "sleepy",
+     "hungry",
+     "polite"
+    ],
+    "ox": [
+     [
+      "The box is in the basement.",
+      "상자는 지하실에 있어요.",
+      true,
+      1
+     ],
+     [
+      "The box is easy to open.",
+      "상자는 열기 쉬워요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Ben's Strange Box",
+     "A Popular Singer",
+     "The Narrow Road"
+    ],
+    "wh": [
+     "Who finds the strange box?",
+     "누가 이상한 상자를 찾나요?",
+     "Ben",
+     "Mina",
+     "Jun",
+     "Sora",
+     1
+    ],
+    "q": [
+     "What do you want to find?",
+     "무엇을 찾고 싶어요?"
+    ],
+    "fr": "I want to find a ___ .",
+    "ex": [
+     "I want to find a coin.",
+     "나는 동전을 찾고 싶어요."
+    ]
+   }
+  ],
+  "16": [
+   {
+    "t": [
+     "Friends from Many Countries",
+     "여러 나라에서 온 친구들"
+    ],
+    "ws": [
+     "canada",
+     "italy",
+     "nation"
+    ],
+    "s": [
+     [
+      "My class has friends from many countries.",
+      "우리 반에는 여러 나라에서 온 친구들이 있어요."
+     ],
+     [
+      "Amy is from Canada, and Leo is from Italy.",
+      "에이미는 캐나다에서, 리오는 이탈리아에서 왔어요."
+     ],
+     [
+      "They speak English, and now they learn Korean.",
+      "둘은 영어를 하고, 이제 한국어를 배워요."
+     ],
+     [
+      "Today, we eat food from every nation.",
+      "오늘 우리는 모든 나라의 음식을 먹어요."
+     ]
+    ],
+    "bl": [
+     "nation",
+     "elbow",
+     "century",
+     "minute"
+    ],
+    "ox": [
+     [
+      "Amy is from Canada.",
+      "에이미는 캐나다에서 왔어요.",
+      true,
+      2
+     ],
+     [
+      "They learn French now.",
+      "둘은 이제 프랑스어를 배워요.",
+      false,
+      3
+     ]
+    ],
+    "tc": [
+     "Friends from Many Countries",
+     "A Trip to Mars",
+     "The Hot Sun in Egypt"
+    ],
+    "wh": [
+     "Where is Leo from?",
+     "리오는 어디에서 왔나요?",
+     "Italy",
+     "Spain",
+     "Egypt",
+     "Canada",
+     2
+    ],
+    "q": [
+     "What country do you want to visit?",
+     "어떤 나라에 가 보고 싶어요?"
+    ],
+    "fr": "I want to visit ___ .",
+    "ex": [
+     "I want to visit France.",
+     "나는 프랑스에 가 보고 싶어요."
+    ]
+   }
+  ],
+  "17": [
+   {
+    "t": [
+     "Jiho's Tenth Birthday",
+     "지호의 열 번째 생일"
+    ],
+    "ws": [
+     "tenth",
+     "top",
+     "quarter"
+    ],
+    "s": [
+     [
+      "Today is Jiho's tenth birthday.",
+      "오늘은 지호의 열 번째 생일이에요."
+     ],
+     [
+      "There are ten candles on top of the cake.",
+      "케이크 맨 위에 초가 열 개 있어요."
+     ],
+     [
+      "Later, his friends come to his house.",
+      "나중에 친구들이 지호네 집에 와요."
+     ],
+     [
+      "Jiho eats a quarter of the cake!",
+      "지호는 케이크의 4분의 1을 먹어요!"
+     ]
+    ],
+    "bl": [
+     "quarter",
+     "weight",
+     "speed",
+     "noon"
+    ],
+    "ox": [
+     [
+      "Jiho's friends come to his house.",
+      "지호의 친구들이 집에 와요.",
+      true,
+      3
+     ],
+     [
+      "The candles are in a box.",
+      "초는 상자 안에 있어요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Jiho's Tenth Birthday",
+     "A Very Long Race",
+     "The Slow Train"
+    ],
+    "wh": [
+     "What day is it today?",
+     "오늘은 무슨 날인가요?",
+     "Jiho's birthday",
+     "Christmas",
+     "Easter",
+     "the first day of school",
+     1
+    ],
+    "q": [
+     "What do you want for your birthday?",
+     "생일에 무엇을 받고 싶어요?"
+    ],
+    "fr": "I want a ___ .",
+    "ex": [
+     "I want a robot.",
+     "나는 로봇을 갖고 싶어요."
+    ]
+   }
+  ],
+  "18": [
+   {
+    "t": [
+     "Christmas with My Family",
+     "가족과 함께하는 크리스마스"
+    ],
+    "ws": [
+     "christmas",
+     "decorate",
+     "turkey"
+    ],
+    "s": [
+     [
+      "Today is Christmas, and our family is together.",
+      "오늘은 크리스마스이고 우리 가족이 모두 모였어요."
+     ],
+     [
+      "My cousins and I decorate the tree.",
+      "사촌들과 나는 나무를 장식해요."
+     ],
+     [
+      "Grandma cooks a big turkey for dinner.",
+      "할머니는 저녁으로 큰 칠면조를 요리해요."
+     ],
+     [
+      "I open my present first!",
+      "나는 내 선물을 먼저 열어요!"
+     ]
+    ],
+    "bl": [
+     "turkey",
+     "couple",
+     "birth",
+     "ribbon"
+    ],
+    "ox": [
+     [
+      "Today is Christmas.",
+      "오늘은 크리스마스예요.",
+      true,
+      1
+     ],
+     [
+      "The cousins cut the tree.",
+      "사촌들은 나무를 잘라요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "Christmas with My Family",
+     "A Scary Halloween",
+     "The Long Parade"
+    ],
+    "wh": [
+     "What does the child open first?",
+     "아이는 무엇을 먼저 여나요?",
+     "a present",
+     "a window",
+     "a door",
+     "a book",
+     4
+    ],
+    "q": [
+     "What day do you like?",
+     "어떤 날을 좋아해요?"
+    ],
+    "fr": "I like ___ .",
+    "ex": [
+     "I like Christmas.",
+     "나는 크리스마스를 좋아해요."
+    ]
+   }
+  ],
+  "19": [
+   {
+    "t": [
+     "My Dry Umbrella",
+     "나의 마른 우산"
+    ],
+    "ws": [
+     "might",
+     "must",
+     "however"
+    ],
+    "s": [
+     [
+      "Mom says it might rain today.",
+      "엄마가 오늘 비가 올지도 모른다고 해요."
+     ],
+     [
+      "I must take my umbrella to school.",
+      "나는 학교에 꼭 우산을 가져가야 해요."
+     ],
+     [
+      "However, the sky is blue all day!",
+      "그러나 하늘은 하루 종일 파래요!"
+     ],
+     [
+      "I walk home with my dry umbrella.",
+      "나는 마른 우산을 들고 집에 걸어가요."
+     ]
+    ],
+    "bl": [
+     "must",
+     "during",
+     "against",
+     "whose"
+    ],
+    "ox": [
+     [
+      "The sky is blue all day.",
+      "하늘은 하루 종일 파래요.",
+      true,
+      3
+     ],
+     [
+      "Mom says it might snow.",
+      "엄마는 눈이 올지도 모른다고 해요.",
+      false,
+      1
+     ]
+    ],
+    "tc": [
+     "My Dry Umbrella",
+     "A Storm at Night",
+     "The Wet Dog"
+    ],
+    "wh": [
+     "What is dry?",
+     "무엇이 말라 있나요?",
+     "the umbrella",
+     "the hat",
+     "the road",
+     "the coat",
+     4
+    ],
+    "q": [
+     "What do you like on rainy days?",
+     "비 오는 날에 무엇을 좋아해요?"
+    ],
+    "fr": "I like ___ on rainy days.",
+    "ex": [
+     "I like books on rainy days.",
+     "나는 비 오는 날에 책을 좋아해요."
+    ]
+   }
+  ],
+  "20": [
+   {
+    "t": [
+     "The Brave Dog",
+     "용감한 개"
+    ],
+    "ws": [
+     "work",
+     "police",
+     "danger"
+    ],
+    "s": [
+     [
+      "Leo's dog works with the police.",
+      "리오의 개는 경찰과 함께 일해요."
+     ],
+     [
+      "It is not afraid of danger.",
+      "그 개는 위험을 무서워하지 않아요."
+     ],
+     [
+      "One night, it finds a little boy in the forest.",
+      "어느 날 밤, 그 개는 숲에서 어린 소년을 찾아요."
+     ],
+     [
+      "Now you can hear the story on the radio!",
+      "이제 그 이야기를 라디오에서 들을 수 있어요!"
+     ]
+    ],
+    "bl": [
+     "police",
+     "violin",
+     "ceiling",
+     "recipe"
+    ],
+    "ox": [
+     [
+      "The dog finds a little boy.",
+      "개는 어린 소년을 찾아요.",
+      true,
+      3
+     ],
+     [
+      "The dog is afraid of danger.",
+      "개는 위험을 무서워해요.",
+      false,
+      2
+     ]
+    ],
+    "tc": [
+     "The Brave Dog",
+     "Leo's Sleepy Cat",
+     "A Sad Song"
+    ],
+    "wh": [
+     "Where is the little boy?",
+     "어린 소년은 어디에 있나요?",
+     "in the forest",
+     "in the cave",
+     "at school",
+     "on a bus",
+     3
+    ],
+    "q": [
+     "Who helps you?",
+     "누가 여러분을 도와줘요?"
+    ],
+    "fr": "My ___ helps me.",
+    "ex": [
+     "My teacher helps me.",
+     "선생님이 나를 도와줘요."
+    ]
+   }
+  ]
  }
 }

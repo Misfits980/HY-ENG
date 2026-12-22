@@ -1,0 +1,129 @@
+Korea|I live in Korea.|나는 한국에 살아요.|Korea has four seasons.|한국은 사계절이 있어요.|Where are you from?|I am from Korea.|너는 어디에서 왔어? / 나는 한국에서 왔어.|외국 친구를 만났을 때
+Japan|We ate noodles in Japan.|우리는 일본에서 국수를 먹었어요.|Japan is near Korea.|일본은 한국과 가까워요.|Where did you go last winter?|I went to Japan.|지난겨울에 어디 갔어? / 일본에 갔어.|여행 이야기를 할 때
+China|Pandas come from China.|판다는 중국에서 와요.
+England|People in England drink a lot of tea.|영국 사람들은 차를 많이 마셔요.|Soccer started in England.|축구는 영국에서 시작했어요.|Where did soccer start?|It started in England.|축구는 어디에서 시작했어? / 영국에서 시작했어.|축구 이야기를 할 때
+France|The tall tower is in France.|그 높은 탑은 프랑스에 있어요.|We ate good bread in France.|우리는 프랑스에서 맛있는 빵을 먹었어요.|Where is the Eiffel Tower?|It is in France.|에펠 탑은 어디에 있어? / 프랑스에 있어.|탑 사진을 볼 때
+Germany|Many famous cars come from Germany.|유명한 차가 독일에서 많이 와요.|My uncle works in Germany.|우리 삼촌은 독일에서 일해요.|Where was this car made?|It was made in Germany.|이 차는 어디서 만들었어? / 독일에서 만들었어.|자동차를 볼 때
+Italy|Pizza comes from Italy.|피자는 이탈리아에서 왔어요.|Italy looks like a boot on the map.|이탈리아는 지도에서 부츠처럼 보여요.|Where does pizza come from?|It comes from Italy.|피자는 어디에서 왔어? / 이탈리아에서 왔어.|피자를 먹을 때
+Spain|Spain is hot in summer.|스페인은 여름에 더워요.|My cousin plays soccer in Spain.|내 사촌은 스페인에서 축구를 해요.|Is your soccer team from France?|No, it is from Spain.|네 축구팀은 프랑스 팀이야? / 아니, 스페인 팀이야.|축구를 볼 때
+Canada|It snows a lot in Canada.|캐나다에는 눈이 많이 와요.|Canada has a red leaf on its flag.|캐나다 국기에는 빨간 잎이 있어요.|Which flag has a red leaf?|It is the flag of Canada.|빨간 잎이 있는 국기는 어느 나라 거야? / 캐나다 국기야.|국기 퀴즈를 할 때
+Mexico|People eat tacos in Mexico.|멕시코에서는 타코를 먹어요.|Mexico is south of America.|멕시코는 미국의 남쪽에 있어요.|Where do tacos come from?|They come from Mexico.|타코는 어디에서 왔어? / 멕시코에서 왔어.|타코를 먹을 때
+Brazil|Brazil has a very big jungle.|브라질에는 아주 큰 정글이 있어요.|Brazil won many soccer games.|브라질은 축구 경기를 많이 이겼어요.|Which team has yellow shirts?|That is Brazil.|노란 셔츠를 입은 팀은 어디야? / 저건 브라질이야.|월드컵을 볼 때
+Vietnam|I had noodle soup in Vietnam.|나는 베트남에서 쌀국수를 먹었어요.|Vietnam is hot and rainy.|베트남은 덥고 비가 많이 와요.|Where is your mom from?|She is from Vietnam.|너희 엄마는 어디에서 오셨어? / 베트남에서 오셨어.|가족을 소개할 때
+Thailand|We rode an elephant in Thailand.|우리는 태국에서 코끼리를 탔어요.|Thailand has beautiful beaches.|태국에는 아름다운 바닷가가 있어요.|Did you see elephants on your trip?|Yes, I saw them in Thailand.|여행에서 코끼리를 봤어? / 응, 태국에서 봤어.|여행 이야기를 할 때
+Russia|Russia is the biggest country.|러시아는 가장 큰 나라예요.|Winter in Russia is very cold.|러시아의 겨울은 아주 추워요.|What is the biggest country?|It is Russia.|가장 큰 나라는 어디야? / 러시아야.|지도를 볼 때
+Egypt|Egypt is hot and dry.|이집트는 덥고 건조해요.|I saw a camel in Egypt.|나는 이집트에서 낙타를 봤어요.|Where are the old pyramids?|They are in Egypt.|옛 피라미드는 어디에 있어? / 이집트에 있어.|역사책을 볼 때
+Africa|Lions and giraffes live in Africa.|사자와 기린은 아프리카에 살아요.
+Korean|I speak Korean at home.|나는 집에서 한국어를 말해요.|My teacher is Korean.|우리 선생님은 한국 사람이에요.|Can your friend from Canada read this?|Yes, she learned Korean.|캐나다에서 온 네 친구가 이걸 읽을 수 있어? / 응, 한국어를 배웠어.|외국 친구 이야기를 할 때
+American|My English teacher is American.|우리 영어 선생님은 미국 사람이에요.|Two American students came to our school.|미국 사람인 학생 두 명이 우리 학교에 왔어요.|Is Ben from England?|No, he is American.|벤은 영국에서 왔어? / 아니, 미국 사람이야.|친구를 소개할 때
+French|She can speak French well.|그녀는 프랑스어를 잘해요.
+nation|Each nation has its own flag.|나라마다 자기 국기가 있어요.|Our nation is small but strong.|우리 국가는 작지만 강해요.|Is Korea a big country?|No, but it is a strong nation.|한국은 큰 나라야? / 아니, 하지만 강한 국가야.|지도를 볼 때
+language|||||Do people in Brazil speak English?|No, they speak another language.|브라질 사람들은 영어를 해? / 아니, 다른 언어를 써.|세계 여러 나라를 배울 때
+Mars|Mars is a red planet.|화성은 빨간 행성이에요.|We sent a robot to Mars.|우리는 화성에 로봇을 보냈어요.|Which planet is red?|Mars is the red planet.|어떤 행성이 빨개? / 화성이 빨간 행성이야.|행성 퀴즈를 할 때
+Venus|Venus is very bright at night.|금성은 밤에 아주 밝아요.|Venus is near the earth.|금성은 지구와 가까워요.|What is that bright star?|It is not a star. It is Venus.|저 밝은 별은 뭐야? / 별이 아니야. 금성이야.|밤하늘을 볼 때
+Jupiter|Jupiter is the biggest planet.|목성은 가장 큰 행성이에요.|I saw Jupiter with a telescope.|나는 망원경으로 목성을 봤어요.|What is the biggest planet?|It is Jupiter.|가장 큰 행성은 뭐야? / 목성이야.|행성 퀴즈를 할 때
+fourth|My classroom is on the fourth floor.|우리 교실은 4층에 있어요.|I was fourth in the race.|나는 달리기에서 네 번째였어요.|Did you come in third?|No, I was fourth.|네가 세 번째로 들어왔어? / 아니, 네 번째였어.|달리기가 끝났을 때
+fifth|Today is the fifth day of camp.|오늘은 캠프 다섯 번째 날이에요.|I live on the fifth floor.|나는 5층에 살아요.|Which floor do you live on?|I live on the fifth floor.|몇 층에 살아? / 5층에 살아.|엘리베이터에서
+sixth|June is the sixth month.|6월은 여섯 번째 달이에요.|My brother is in sixth grade.|우리 형은 6학년이에요.|Which month is June?|It is the sixth month.|6월은 몇 번째 달이야? / 여섯 번째 달이야.|달 이름을 배울 때
+seventh|July is the seventh month.|7월은 일곱 번째 달이에요.|This is my seventh cookie.|이것은 내 일곱 번째 쿠키예요.|How many cookies did you eat?|This is my seventh one.|쿠키를 몇 개 먹었어? / 이게 일곱 번째야.|간식을 먹을 때
+eighth|My eighth birthday was fun.|내 여덟 번째 생일은 재미있었어요.|August is the eighth month.|8월은 여덟 번째 달이에요.|How old are you today?|It is my eighth birthday!|오늘 몇 살이 됐어? / 여덟 번째 생일이야!|생일 파티에서
+ninth|I was ninth in line.|나는 줄에서 아홉 번째였어요.|September is the ninth month.|9월은 아홉 번째 달이에요.
+tenth|This is my tenth book this month.|이것은 내가 이번 달에 읽은 열 번째 책이에요.|October is the tenth month.|10월은 열 번째 달이에요.|Is it your ninth book?|No, it is my tenth!|이게 네 아홉 번째 책이야? / 아니, 열 번째야!|책 이야기를 할 때
+thousand|This toy is five thousand won.|이 장난감은 5천 원이에요.|A thousand people came to the park.|천 명의 사람이 공원에 왔어요.|How many stars do you have?|I have a thousand stars!|별이 몇 개 있어? / 천 개 있어!|게임을 할 때
+once|I went to Jeju once.|나는 제주에 한 번 갔어요.
+double|This is a double hamburger.|이것은 두 배로 큰 햄버거예요.|I got double points in the game.|나는 게임에서 두 배의 점수를 받았어요.|You have twenty points now!|Yes, I got double points.|너 이제 20점이네! / 응, 두 배의 점수를 받았어.|게임을 할 때
+quarter|I ate a quarter of the pizza.|나는 피자의 4분의 1을 먹었어요.|It is a quarter after three.|세 시 15분이에요.|What time is it now?|It is a quarter after two.|지금 몇 시야? / 두 시 15분이야.|시계를 볼 때
+gram|One gram is very light.|1그램은 아주 가벼워요.|This coin is about one gram.|이 동전은 1그램쯤이에요.|How light is this feather?|It is less than a gram.|이 깃털은 얼마나 가벼워? / 1그램도 안 돼.|과학 시간에
+kilogram|I bought a kilogram of apples.|나는 사과 1킬로그램을 샀어요.|One kilogram is a thousand grams.|1킬로그램은 1,000그램이에요.
+centimeter|This bug is one centimeter long.|이 벌레는 길이가 1센티미터예요.|I grew one centimeter this month.|나는 이번 달에 1센티미터 컸어요.|Did you grow this year?|Yes, but only one centimeter.|올해 키가 컸어? / 응, 그런데 겨우 1센티미터야.|키를 잴 때
+meter|This rope is one meter long.|이 밧줄은 길이가 1미터예요.|One meter is a hundred centimeters.|1미터는 100센티미터예요.
+liter|I drink a liter of water a day.|나는 하루에 물 1리터를 마셔요.|This bottle holds one liter.|이 병에는 1리터가 들어가요.|How much milk is in this?|There is one liter in it.|여기에 우유가 얼마나 들었어? / 1리터가 들었어.|우유를 살 때
+length|What is the length of this rope?|이 밧줄의 길이는 얼마예요?|We checked the length of the desk.|우리는 책상의 길이를 확인했어요.|Is this string long enough?|Let's check the length.|이 끈이 충분히 길까? / 길이를 확인해 보자.|만들기 시간에
+weight|What is the weight of this box?|이 상자의 무게는 얼마예요?|||Is my bag too heavy?|Let's check its weight.|내 가방이 너무 무거워? / 무게를 재 보자.|공항에서
+speed|The train goes at a high speed.|기차는 빠른 속도로 가요.|He ran at full speed.|그는 최고 속도로 달렸어요.|This car is so fast!|Yes, look at its speed.|이 차 정말 빠르다! / 응, 속도 좀 봐.|경주를 볼 때
+cent|I found one cent on the road.|나는 길에서 1센트를 주웠어요.|One cent is very little money.|1센트는 아주 적은 돈이에요.|Is this a big coin?|No, it is only one cent.|이거 큰돈이야? / 아니, 겨우 1센트야.|외국 동전을 볼 때
+midnight|The clock rang at midnight.|시계가 자정에 울렸어요.|I was still awake at midnight.|나는 자정에도 깨어 있었어요.|When does the new year start?|It starts at midnight.|새해는 언제 시작해? / 밤 12시에 시작해.|새해를 기다릴 때
+century|This house is one century old.|이 집은 100년이 됐어요.|People had no phones a century ago.|100년 전에는 사람들에게 전화기가 없었어요.|Is this tree a hundred years old?|Yes, it is a century old.|이 나무는 백 살이야? / 응, 100년 됐어.|오래된 나무를 볼 때
+later|I will call you later.|나중에 전화할게.|Let's eat the cake later.|케이크는 나중에 먹자.|Can you play now?|No, but I can later.|지금 놀 수 있어? / 아니, 나중에는 돼.|바쁠 때
+top|The cat is on top of the closet.|고양이가 옷장 맨 위에 있어요.
+bottom|My ring is at the bottom of the pool.|내 반지가 수영장 바닥에 있어요.|Look at the bottom of the page.|그 쪽의 맨 아래를 보세요.
+side|Sit on this side of the table.|식탁의 이쪽에 앉으세요.
+part|I read the first part of the book.|나는 책의 첫 부분을 읽었어요.|||Did you watch the whole movie?|No, I missed the last part.|영화를 다 봤어? / 아니, 마지막 부분을 놓쳤어.|영화를 본 뒤에
+Christmas|We sing songs at Christmas.|우리는 크리스마스에 노래를 불러요.|I got a bike for Christmas.|나는 크리스마스에 자전거를 받았어요.|Why is there a tree in your house?|It is almost Christmas!|너희 집에 왜 나무가 있어? / 곧 크리스마스잖아!|12월에
+Santa|Santa has a big red bag.|산타는 크고 빨간 자루가 있어요.|I wrote a letter to Santa.|나는 산타에게 편지를 썼어요.|Who left this gift here?|Maybe Santa did!|누가 여기에 선물을 뒀지? / 아마 산타가 뒀을 거야!|크리스마스 아침에
+Halloween|I was a ghost on Halloween.|나는 핼러윈에 유령이 됐어요.|||Why are you dressed like a witch?|It is Halloween today!|왜 마녀처럼 입었어? / 오늘은 핼러윈이잖아!|핼러윈 파티에서
+Thanksgiving|We eat turkey on Thanksgiving.|우리는 추수 감사절에 칠면조를 먹어요.|Thanksgiving is in November in America.|미국의 추수 감사절은 11월이에요.|When do Americans eat turkey?|They eat it on Thanksgiving.|미국 사람들은 언제 칠면조를 먹어? / 추수 감사절에 먹어.|명절을 배울 때
+parade|We watched the parade on the street.|우리는 길에서 행진을 봤어요.
+fireworks|We saw fireworks in the night sky.|우리는 밤하늘에서 불꽃놀이를 봤어요.|The fireworks were loud and bright.|불꽃놀이는 시끄럽고 밝았어요.|Boom! The sky is full of colors!|I love fireworks!|펑! 하늘이 색깔로 가득해! / 나는 불꽃놀이가 정말 좋아!|축제 날 밤에
+celebrate|We celebrate New Year's Day together.|우리는 새해 첫날을 함께 축하해요.
+decorate|Let's decorate the Christmas tree.|크리스마스트리를 장식하자.|I want to decorate my room.|나는 내 방을 장식하고 싶어요.
+ribbon|She has a pink ribbon in her hair.|그녀는 머리에 분홍 리본을 했어요.|I put a ribbon on the gift.|나는 선물에 리본을 달았어요.|The gift box looks too simple.|Put a red ribbon on it.|선물 상자가 너무 심심해 보여. / 빨간 리본을 달아 봐.|선물을 포장할 때
+present|I opened my present first.|나는 내 선물을 먼저 열었어요.
+turkey|The turkey is a big bird.|칠면조는 큰 새예요.|We cooked a turkey for the party.|우리는 파티 때 칠면조를 요리했어요.|Is this a big chicken?|No, it is a turkey.|이거 큰 닭이야? / 아니, 칠면조야.|명절 음식을 볼 때
+husband|Her husband is a firefighter.|그녀의 남편은 소방관이에요.|||Who is that man with your aunt?|He is her husband.|너희 이모와 있는 저 남자는 누구야? / 이모의 남편이야.|가족사진을 볼 때
+wife|His wife is a teacher.|그의 아내는 선생님이에요.|The king and his wife were happy.|왕과 그의 아내는 행복했어요.|Who is the woman next to your uncle?|She is his wife.|너희 삼촌 옆에 있는 여자는 누구야? / 삼촌의 아내야.|가족사진을 볼 때
+parent|A parent must come to the school.|부모님 한 분이 학교에 오셔야 해요.|My mom is a good parent.|우리 엄마는 좋은 부모예요.|Can I go on the field trip?|Yes, ask a parent first.|현장 학습에 가도 돼요? / 응, 먼저 부모님께 여쭤봐.|선생님께 물을 때
+nephew|My nephew is two years old.|내 남자 조카는 두 살이에요.|I gave my nephew a toy car.|나는 남자 조카에게 장난감 차를 줬어요.|Is that baby boy your son?|No, he is my nephew.|저 남자 아기는 당신 아들이에요? / 아니요, 제 남자 조카예요.|가족을 소개할 때
+niece|My niece likes to dance.|내 여자 조카는 춤추는 것을 좋아해요.|Aunt Lily has one niece. It's me!|릴리 이모는 여자 조카가 한 명이에요. 바로 나예요!|Is she your daughter?|No, she is my niece.|저 아이가 당신 딸이에요? / 아니요, 제 여자 조카예요.|가족을 소개할 때
+grandson|The old man played with his grandson.|할아버지가 손자와 놀았어요.|I am my grandma's first grandson.|나는 우리 할머니의 첫 손자예요.|Who is that boy, Mr. Kim?|He is my grandson.|김 할아버지, 저 남자아이는 누구예요? / 내 손자란다.|할아버지를 만났을 때
+granddaughter|She made a doll for her granddaughter.|그녀는 손녀에게 인형을 만들어 줬어요.|My sister is his only granddaughter.|내 여동생은 그분의 하나뿐인 손녀예요.|Who gave you this letter, Mrs. Lee?|My little granddaughter did.|이 할머니, 이 편지는 누가 줬어요? / 우리 어린 손녀가 줬단다.|할머니를 만났을 때
+gentleman|An old gentleman helped us.|나이 많은 신사가 우리를 도와줬어요.|The gentleman held the door for her.|신사가 그녀를 위해 문을 잡아 줬어요.|He gave his seat to the old lady.|He is a real gentleman.|저 사람이 할머니께 자리를 양보했어. / 진짜 신사네.|버스에서
+lady|The lady in the red hat is my aunt.|빨간 모자를 쓴 숙녀는 우리 고모예요.|I helped an old lady with her bag.|나는 나이 많은 숙녀분의 가방을 들어 드렸어요.|Whose umbrella is this?|Ask the lady over there.|이거 누구 우산이야? / 저기 숙녀분께 여쭤봐.|물건 주인을 찾을 때
+couple|The couple got married last May.|그 부부는 지난 5월에 결혼했어요.|A young couple lives next door.|옆집에 젊은 부부가 살아요.|Are they brother and sister?|No, they are a couple.|저 사람들은 남매야? / 아니, 부부야.|이웃을 볼 때
+member|I am a member of the soccer club.|나는 축구 동아리의 회원이에요.|Every member has a blue hat.|회원은 모두 파란 모자가 있어요.|Can I use this pool?|Yes, if you are a member.|이 수영장을 써도 돼요? / 네, 회원이면요.|수영장에서
+birth|What is your date of birth?|태어난 날이 언제예요?|We were happy about the baby's birth.|우리는 아기의 탄생에 행복했어요.|Why is everyone so happy?|It is the birth of a baby panda!|왜 모두 저렇게 기뻐해? / 아기 판다가 탄생했어!|동물원에서
+marry|My uncle will marry next month.|우리 삼촌은 다음 달에 결혼해요.|The prince wanted to marry her.|왕자는 그녀와 결혼하고 싶었어요.|Will you marry me?|Yes, I will!|나와 결혼해 줄래요? / 네, 그럴게요!|영화에서
+luck|Good luck on your test!|시험 잘 보길 행운을 빌어!|I found a coin. What good luck!|동전을 주웠어요. 정말 행운이에요!
+wish|I wish on the first star.|나는 첫 별을 보고 소원을 빌어요.|Close your eyes and wish.|눈을 감고 소원을 비세요.
+because|I am happy because it is my birthday.|나는 행복해요. 왜냐하면 내 생일이거든요.|I was late because I missed the bus.|나는 늦었어요. 왜냐하면 버스를 놓쳤거든요.|Why are you crying?|I am sad because my dog is sick.|왜 울어? / 슬퍼. 왜냐하면 우리 개가 아프거든.|친구가 울 때
+or|Do you want milk or juice?|우유 또는 주스를 줄까요?|Is it a cat or a dog?|그것은 고양이예요, 또는 개예요?|What can we do today?|We can swim or play soccer.|오늘 뭐 할 수 있어? / 수영 또는 축구를 할 수 있어.|주말 계획을 세울 때
+if|If it rains, we will stay home.|만약 비가 오면 우리는 집에 있을 거예요.|Call me if you need help.|만약 도움이 필요하면 나에게 전화해.|What will we do tomorrow?|We can swim if it is hot.|우리 내일 뭐 해? / 만약 더우면 수영할 수 있어.|내일 계획을 말할 때
+while|I read a book while I waited.|나는 기다리는 동안 책을 읽었어요.|Don't talk while you eat.|먹는 동안 말하지 마세요.|What did you do on the bus?|I slept while Mom read a book.|버스에서 뭐 했어? / 엄마가 책을 읽는 동안 잤어.|버스를 탄 뒤에
+about|This book is about animals.|이 책은 동물에 대한 거예요.|Tell me about your new school.|네 새 학교에 대하여 말해 줘.|What is the movie about?|It is a story of a brave dog.|그 영화는 무엇에 대한 거야? / 용감한 개 이야기야.|영화를 고를 때
+also|I like dogs. I also like cats.|나는 개를 좋아해요. 또한 고양이도 좋아해요.|She can sing and also dance.|그녀는 노래할 수 있고 또한 춤도 출 수 있어요.|Can you play the piano?|Yes, and I also play the guitar.|피아노 칠 수 있어? / 응, 또한 기타도 쳐.|잘하는 것을 말할 때
+very|This box is very heavy.|이 상자는 매우 무거워요.|The movie was very long.|그 영화는 매우 길었어요.|Is the soup hot?|Yes, it is very hot!|수프가 뜨거워? / 응, 매우 뜨거워!|밥을 먹을 때
+should|You should wash your hands.|너는 손을 씻어야 해.|We should help our friends.|우리는 친구를 도와야 해요.|I have a bad toothache.|You should see a dentist.|이가 너무 아파. / 치과에 가야 해.|친구에게 말해 줄 때
+might|It might rain tonight.|오늘 밤에 비가 올지도 몰라요.|She might come to the party.|그녀는 파티에 올지도 몰라요.|Where is Tom today?|He might be sick.|톰은 오늘 어디 있어? / 아플지도 몰라.|친구가 안 왔을 때
+must|You must stop at the red light.|빨간불에는 꼭 멈춰야 해요.|I must finish my homework today.|나는 오늘 꼭 숙제를 끝내야 해요.|Can I go out and play?|No, you must do your homework.|나가서 놀아도 돼요? / 아니, 꼭 숙제를 해야 해.|숙제가 남았을 때
+however|I was tired. However, I did not stop.|나는 피곤했어요. 그러나 멈추지 않았어요.|It was sunny. However, it was very cold.|해가 쨍쨍했어요. 그러나 아주 추웠어요.|Was the test hard?|Yes. However, I did my best.|시험이 어려웠어? / 응. 그러나 최선을 다했어.|시험이 끝났을 때
+instead|We had no milk, so I drank water instead.|우유가 없어서 나는 그 대신에 물을 마셨어요.|I didn't take the bus. I walked instead.|나는 버스를 안 탔어요. 그 대신에 걸었어요.|We have no apple juice.|Then I will have water instead.|사과주스가 없어. / 그럼 그 대신에 물을 마실게.|마실 것을 고를 때
+during|I swam a lot during summer vacation.|나는 여름 방학 동안 수영을 많이 했어요.
+into|The frog jumped into the water.|개구리가 물 안으로 뛰어들었어요.|Put the toys into the box.|장난감을 상자 안으로 넣으세요.
+through|The train went through the tunnel.|기차가 터널을 통과하여 지나갔어요.|We walked through the forest.|우리는 숲을 통과하여 걸었어요.|How did the bird get in?|It came through the window.|새가 어떻게 들어왔어? / 창문을 통과하여 들어왔어.|교실에 새가 들어왔을 때
+beside|||||Where is your house?|It is beside the bank.|너희 집은 어디야? / 은행 옆에 있어.|집을 알려 줄 때
+against|We play against a strong team today.|우리는 오늘 강한 팀에 맞서 경기해요.|It is hard to run against the wind.|바람에 맞서 뛰는 것은 힘들어요.|Who is your team playing today?|We play against Class 3.|너희 팀은 오늘 누구랑 경기해? / 3반에 맞서 경기해.|경기 날에
+toward|The dog ran toward me.|개가 내 쪽으로 달려왔어요.|We walked toward the school.|우리는 학교 쪽으로 걸었어요.|Where is that boat going?|It is going toward the island.|저 배는 어디로 가? / 섬 쪽으로 가고 있어.|바닷가에서
+nothing|There is nothing in the box.|상자 안에 아무것도 없어요.|I ate nothing this morning.|나는 오늘 아침에 아무것도 안 먹었어요.|What is in your pocket?|Nothing! Look, it is empty.|주머니에 뭐가 있어? / 아무것도 없어! 봐, 비었어.|주머니를 볼 때
+nobody|||||Who is in the classroom now?|Nobody is there.|지금 교실에 누가 있어? / 아무도 없어.|빈 교실을 볼 때
+anything|You can ask me anything.|나에게 무엇이든 물어봐도 돼.|My dog can eat anything.|우리 개는 무엇이든 먹을 수 있어요.|What do you want to eat?|I can eat anything!|뭐 먹고 싶어? / 무엇이든 먹을 수 있어!|배가 고플 때
+everything|||||Did you bring your book and pen?|Yes, I have everything.|책이랑 펜 가져왔어? / 응, 모든 것을 다 가져왔어.|학교 갈 준비를 할 때
+still|I am still hungry.|나는 아직도 배고파요.
+yet|I am not ready yet.|나는 아직 준비가 안 됐어요.|He did not come home yet.|그는 아직 집에 오지 않았어요.
+only|I have only one brother.|나는 형제가 오직 한 명이에요.|Only Tom knew the answer.|오직 톰만 답을 알았어요.|Do you have two dogs?|No, I have only one.|개가 두 마리야? / 아니, 오직 한 마리야.|반려동물 이야기를 할 때
+which|Which bag is yours?|어느 것이 네 가방이야?|Which do you like, red or blue?|빨강과 파랑 중 어느 것을 좋아해?|Which cup is yours?|The green one is mine.|어느 것이 네 컵이야? / 초록색이 내 거야.|컵을 찾을 때
+whose|Whose shoes are these?|이것은 누구의 신발이에요?|I don't know whose pen this is.|이것이 누구의 펜인지 모르겠어요.|Whose hat is this?|It is my brother's hat.|이거 누구의 모자야? / 우리 형 모자야.|물건 주인을 찾을 때
+different|My twin and I are very different.|내 쌍둥이와 나는 아주 달라요.|||Are these two pictures the same?|No, they are different.|이 두 그림은 같아? / 아니, 달라.|다른 그림 찾기를 할 때
+dead|The plant was dead in winter.|그 식물은 겨울에 죽은 상태였어요.
+alive|The fish is still alive.|물고기가 아직 살아 있어요.|Is this old tree alive?|이 오래된 나무는 살아 있어요?|The bug is not moving. Is it dead?|No, it is alive.|벌레가 안 움직여. 죽었어? / 아니, 살아 있어.|벌레를 볼 때
+awake|Are you awake? It is seven o'clock.|깨어 있니? 일곱 시야.|The baby was awake all night.|아기는 밤새 깨어 있었어요.|Is the baby sleeping?|No, she is awake now.|아기가 자고 있어? / 아니, 지금 깨어 있어.|아기 방 앞에서
+asleep|The cat is asleep on my bed.|고양이가 내 침대에서 잠들어 있어요.|I fell asleep on the sofa.|나는 소파에서 잠들었어요.|Why is Dad so quiet?|He is asleep on the sofa.|아빠가 왜 이렇게 조용해? / 소파에서 잠들었어.|저녁에
+closed|The store is closed on Sunday.|그 가게는 일요일에 닫혀 있어요.|The window was closed all day.|창문은 하루 종일 닫혀 있었어요.|Is the library open now?|No, it is closed today.|도서관이 지금 열려 있어? / 아니, 오늘은 닫혀 있어.|도서관 앞에서
+mad|Mom was mad at me.|엄마가 나에게 화가 나셨어요.|Don't be mad. I am sorry.|화내지 마. 미안해.|I broke your toy car.|What? I am so mad!|내가 네 장난감 차를 망가뜨렸어. / 뭐? 나 정말 화났어!|친구와 다퉜을 때
+hate|I hate bugs in my room.|나는 내 방에 있는 벌레를 몹시 싫어해요.|My cat and dog hate each other.|우리 고양이와 개는 서로를 몹시 싫어해요.|Do you like cold weather?|No, I hate it!|추운 날씨를 좋아해? / 아니, 몹시 싫어해!|날씨 이야기를 할 때
+work|My parents work at a hospital.|우리 부모님은 병원에서 일해요.
+leave|We must leave now.|우리는 지금 떠나야 해요.|The bus will leave in five minutes.|버스는 오 분 뒤에 떠나요.|When does the train go?|It will leave at three.|기차가 언제 가요? / 세 시에 떠나.|기차역에서
+hang|Hang your coat on the wall.|코트를 벽에 거세요.|Monkeys can hang from a branch.|원숭이는 나뭇가지에 매달릴 수 있어요.
+enter|Knock before you enter the room.|방에 들어가기 전에 문을 두드리세요.|You can't enter without a ticket.|표가 없으면 들어갈 수 없어요.
+fail|Don't worry if you fail once.|한 번 실패해도 걱정하지 마세요.
+fight|My brother and I fight a lot.|형과 나는 많이 싸워요.
+cover|Cover your mouth when you cough.|기침할 때 입을 덮어 가리세요.|I cover my bed with a blue blanket.|나는 침대를 파란 이불로 덮어요.|The baby looks cold.|Cover her with this blanket.|아기가 추워 보여. / 이 담요로 덮어 줘.|아기를 돌볼 때
+print|Please print two pages.|두 쪽을 인쇄해 주세요.|I want to print this picture.|나는 이 사진을 인쇄하고 싶어요.|I need this on paper.|You can print it here.|이게 종이로 필요해요. / 여기서 인쇄하면 돼.|숙제를 할 때
+introduce|Let me introduce my friend Yuna.|내 친구 유나를 소개할게.|I had to introduce myself in English.|나는 영어로 나를 소개해야 했어요.|Who is your new friend?|Let me introduce him to you.|네 새 친구는 누구야? / 너에게 소개해 줄게.|친구를 소개할 때
+understand|I don't understand this question.|나는 이 질문을 이해하지 못하겠어요.|Now I understand the story.|이제 나는 그 이야기를 이해해요.|Is the book too hard for you?|Yes, I can't understand it.|그 책이 너무 어렵니? / 네, 이해를 못 하겠어요.|책을 읽을 때
+return|I must return this book today.|나는 오늘 이 책을 돌려줘야 해요.|The birds return every spring.|그 새들은 봄마다 돌아와요.
+care|I care about my little brother.|나는 어린 남동생을 신경 써요.|Nurses care for sick people.|간호사는 아픈 사람을 돌봐요.|Do you like your new puppy?|Yes, I care for him every day.|새 강아지가 좋아? / 응, 날마다 돌봐.|강아지 이야기를 할 때
+police|The police found the lost child.|경찰이 길 잃은 아이를 찾았어요.|Mom called the police last night.|엄마가 어젯밤에 경찰을 불렀어요.|Someone took my bike!|Let's call the police.|누가 내 자전거를 가져갔어! / 경찰을 부르자.|도둑을 맞았을 때
+story|Grandma told me a funny story.|할머니가 나에게 웃긴 이야기를 해 주셨어요.|I wrote a story about a brave cat.|나는 용감한 고양이 이야기를 썼어요.
+danger|The boat was in danger.|배가 위험에 빠졌어요.|The sign says "Danger!"|표지판에 "위험!"이라고 쓰여 있어요.|Can I swim here?|No, that sign says "Danger!"|여기서 수영해도 돼요? / 아니, 저 표지판에 "위험!"이라고 쓰여 있어.|강가에서
+television|We bought a big television.|우리는 큰 텔레비전을 샀어요.|I watch television after dinner.|나는 저녁을 먹고 텔레비전을 봐요.|What do you do after dinner?|I watch television with Dad.|저녁 먹고 뭐 해? / 아빠와 텔레비전을 봐.|저녁 이야기를 할 때
+radio|Grandpa listens to the radio every day.|할아버지는 날마다 라디오를 들으세요.

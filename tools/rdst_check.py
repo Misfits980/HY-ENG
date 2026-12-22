@@ -18,9 +18,9 @@ async def main():
         await boot(pg); E=pg.evaluate
         await E("()=>{ try{ DexData.load(1); DexData.load(2); DexData.load(3); loadEasy(); }catch(e){} }"); await pg.wait_for_timeout(3000)
         out={}
-        for s in ("rd1","rd2","rd3","g56","basic","basic2","elem"):
+        for s in ("rd1","rd2","rd3","g56","basic","basic2","elem","elem2"):
             out[s]=await E(JS, s)
-        out["_lex"]=await E("""()=>{ const o={}; ["kinder","abc","short","long","digr","vowel2","sight","basic","basic2","elem"].forEach(s=>{ Study.ctx(s); const W={}; Study.lessons(s).forEach(l=>(l.ws||[]).forEach(w=>{ if(w&&w.en) W[w.en.toLowerCase()]=1; })); o[s]=Object.keys(W); }); return o; }""")
+        out["_lex"]=await E("""()=>{ const o={}; ["kinder","abc","short","long","digr","vowel2","sight","basic","basic2","elem","elem2"].forEach(s=>{ Study.ctx(s); const W={}; Study.lessons(s).forEach(l=>(l.ws||[]).forEach(w=>{ if(w&&w.en) W[w.en.toLowerCase()]=1; })); o[s]=Object.keys(W); }); return o; }""")
         return out
         await br.close()
 U=asyncio.run(main())
@@ -40,8 +40,8 @@ ALLC=set()
 # ── (v712) G1-2 · G3-4 ──
 LX=U["_lex"]; A1=set()
 for k in ("kinder","abc","short","long","digr","vowel2","sight","basic","basic2"): A1.update(LX[k])
-A2=A1|set(LX["elem"])
-for A in (A1,A2): A.update([t for x in list(A) if " " in x for t in x.split()])
+A2=A1|set(LX["elem"]); A3=A2|set(LX["elem2"])   # (v759) 초3-4 단어 2
+for A in (A1,A2,A3): A.update([t for x in list(A) if " " in x for t in x.split()])
 LNAMES={"Amy","Ben","Tom","Mina","Jiho","Yuna","Minho","Sora","Jun","Hana","Mia","Leo","Grandma","Mom"}
 FW=set("a an the and but or so is are am it its his her their our my your they we you he she i me him them us to of in on at for with by from about then very too not do does can there this that what who where when how".split())
 LIRR={"teeth":"tooth","feet":"foot","children":"child","men":"man","women":"woman"}
@@ -60,10 +60,10 @@ def known(t, A):
 LPAST=re.compile(r"\b(\w+ed|was|were|had|went|took|gave|told|felt|said|brought|bought|found|wrote|ate|ran|met|sold|chose|made|saw|did|came|got|drew|flew|won)\b", re.I)
 OKED={"tired","excited","bored","scared","red","bed","need","feed","seed","sled"}
 TOK=lambda t: re.findall(r"[A-Za-z'’-]+", t)
-for book, lv in (("basic",1),("basic2",1),("elem",2)):
+for book, lv in (("basic",1),("basic2",1),("elem",2),("elem2",2)):
     for u, L in (D.get(book) or {}).items():
         for st in L:
-            prob=[]; txt=" ".join(s[0] for s in st["s"]); words=TOK(txt); n=len(words); A=A1 if lv==1 else A2
+            prob=[]; txt=" ".join(s[0] for s in st["s"]); words=TOK(txt); n=len(words); A=A1 if lv==1 else A3 if book=="elem2" else A2
             uw={e.lower() for e,ko,p in U[book][u]}
             if len(st["s"])!=(3 if lv==1 else 4): prob.append(f"문장 {len(st['s'])}")
             if lv==1: prob+=[f"문장 길이 {len(TOK(s[0]))}" for s in st["s"] if not 3<=len(TOK(s[0]))<=6]
@@ -115,7 +115,7 @@ for book, lv in (("basic",1),("basic2",1),("elem",2)):
             print(f"{book:5s} {u:>2} {st['t'][0][:30]:30s} 단어 {n:2d} {'OK' if not prob else prob}")
             bad+=bool(prob)
 for book, units in D.items():
-    if book in ("_","basic","basic2","elem"): continue
+    if book in ("_","basic","basic2","elem","elem2"): continue
     for u, L in units.items():
         for k, st in enumerate(L):
             txt=" ".join(s[0] for s in st["s"]); words=re.findall(r"[A-Za-z']+", txt); n=len(words)
