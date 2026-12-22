@@ -65,7 +65,7 @@ async def main():
         ok(not r[0] and (r[1]>0 or r[2]), f"④ 지도에서 놀이 공원 → 걸어감 {r}")
         await A.evaluate("()=>{ const h=HOUSE.hero(); h.path=[]; h.moving=false; }")
         # ⑦ 채팅 소식: 잡을 때마다 X · 대물만 (3분에 한 번)
-        r=await A.evaluate("()=>{ IPLAY.S.ft.board=[{s:9999}]; const c=()=>Object.values(VLN.msgs).filter(m=>m.sys).length, f=HOUSE.FISH.find(f=>f.en==='fish'); const n0=c(); IPLAY.onCatch(f, 12, false, false); const n1=c(); IPLAY.onCatch(f, 39, false, false); const n2=c(); IPLAY.onCatch(f, 40, false, false); return [n0,n1,n2,c()]; }")
+        r=await A.evaluate("()=>{ IPLAY.S.ft.board=[{s:9999}]; const c=()=>VLN.feed.filter(f=>/🎣/.test(f.m)).length,   /* (v757) 소식 = 채팅 한 방 */ f=HOUSE.FISH.find(f=>f.en==='fish'); const n0=c(); IPLAY.onCatch(f, 12, false, false); const n1=c(); IPLAY.onCatch(f, 39, false, false); const n2=c(); IPLAY.onCatch(f, 40, false, false); return [n0,n1,n2,c()]; }")
         ok(r[1]==r[0] and r[2]==r[0]+1 and r[3]==r[2], f"⑦ 채팅 소식: 보통 크기는 안 알림 · 🐋 대물은 알림 · 3분 안에 또는 안 알림 {r}")
         # 튜토리얼 hot 이름표가 화면 밖이면 가장자리
         await A.evaluate("()=>{ tutAdv(7); drawLabels(); }"); await A.wait_for_timeout(1200)

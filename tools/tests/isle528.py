@@ -76,8 +76,8 @@ async def main():
         for pg in (B,C): await until(pg, "()=>!!VLN.peers['AAAAA'] && VLN.zone==='plaza'", 60)   # 말풍선은 받는 쪽이 A 를 보고 있어야 뜸 (각자 2초 받기라 보이는 때가 다름)
         r=await A.evaluate("()=>Object.keys(VLN.peers)")
         ok("BBBBB" in r and "CCCCC" in r, f"④ 친구가 보임 {r}")
-        await A.evaluate("()=>HOUSE.vcSay('Hello!')");
-        ok(await until(B, "()=>Object.values(VLN.msgs).some(m=>m.m==='Hello!') && !!VLN.peers['AAAAA'] && !!VLN.peers['AAAAA'].say", 40), "④ 💬 말 → 친구 머리 위 말풍선")
+        await B.evaluate("()=>vcHy({u:'k_x', c:'AAAAA', n:'포포', m:'Hello!'})")   # (v757) 채팅은 하나 — 큰 방에 온 글(집 코드 c)이 그 친구 머리 위에 (보내기·받기는 chat757)
+        ok(await until(B, "()=>!!VLN.peers['AAAAA'] && !!VLN.peers['AAAAA'].say && VLN.peers['AAAAA'].say.el.textContent==='Hello!'", 40), "④ 💬 말 → 친구 머리 위 말풍선")
         # ⑤ 낚시
         r=await A.evaluate("""()=>{ const L=ISLE.lake(); return {pg:PG===ISLE.G, wl:WL, water:ISLE.waterCell(Math.floor(L.x),Math.floor(L.z)), shadows:PS.length, inG:PS.every(o=>o.g.parent===ISLE.G)}; }""")
         await A.wait_for_timeout(3000)
@@ -87,11 +87,12 @@ async def main():
         await A.evaluate("()=>{ const L=ISLE.SPOT.lake; const h=HOUSE.hero(); h.g.position.set(L[0]-2.2,0,L[2]); h.cx=Math.floor(L[0]-2.2); h.cz=Math.floor(L[2]); const lk=ISLE.lake(); HOUSE.tryFish(Math.floor(lk.x-1), Math.floor(lk.z), lk.x-1, lk.z); }")
         ok(await until(A, "()=>['cast','wait','bite'].includes(HOUSE.F.st) || (HOUSE.hero().moving)", 40), "⑤ 호수를 누르면 던지러 감")
         await A.evaluate("()=>{ try{ HOUSE.F.st='idle'; }catch(e){} }")
+        await A.evaluate("()=>{ window.__sys=[]; if(window.HYCHAT) HYCHAT.sys=async m=>{ __sys.push(m); return true; }; IPLAY.S.cast=0; }")   # (v757) 큰 물고기 소식 = 채팅 한 방의 소식 줄 (로그인 안 한 기기는 내 화면 띠에만)
         await A.evaluate("()=>{ localStorage.setItem(TECO.kk('hyeng_isle_fte_'+IPLAY.ftSlot().id), 'in'); IPLAY.onCatch(HOUSE.FISH.find(f=>f.en==='shark')||HOUSE.FISH[0], 88, false, false); }")   # (v563) 참가비는 econ563 에서
         await B.wait_for_timeout(500)
         r=await B.evaluate("async ()=>{ const s=IPLAY.ftSlot(); await IPLAY.ftLoad(s.id); return [s.id, IPLAY.S.ft.board]; }")
         ok(r[1] and r[1][0]["n"]=="포포" and r[1][0]["s"]==88, f"⑤ 🏆 대회 기록이 친구 순위에 {r}")
-        ok(await until(B, "()=>Object.values(VLN.msgs).some(m=>m.sys && /88cm/.test(m.m))", 30), "⑤ 잡으면 모두에게 소식")
+        ok(await until(A, "()=>(window.__sys||[]).concat(VLN.feed.map(f=>f.m)).some(m=>/88cm/.test(m))", 30), "⑤ 잡으면 모두에게 소식")
         g0=await A.evaluate("()=>TECO.coins()")
         await A.evaluate("(id)=>{ localStorage.removeItem(TECO.kk('hyeng_isle_ftp_'+id)); return IPLAY.ftEnd(id); }", r[0]); await A.wait_for_timeout(500)
         g1=await A.evaluate("()=>TECO.coins()")

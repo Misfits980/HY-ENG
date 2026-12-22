@@ -80,7 +80,7 @@ const XMAS=(()=>{
     X.tree=bigTree(G);
     /* 🚂 트리 둘레 기차 */
     { const r=3.15, S=2.3, kt=[]; const TR=Bag(); [-.17,.17].forEach(d=>TR.add(ge("rail"+d,()=>new THREE.TorusGeometry(r+d*1.4,.035,5,56)),0x9aa3b4,0,.1,0,{rx:Math.PI/2})); for(let i=0;i<34;i++){ const a=i/34*Math.PI*2; TR.add(BOX(),0x8a5a34,Math.cos(a)*r,.05,Math.sin(a)*r,{ry:-a,sx:.78,sy:.06,sz:.16}); }
-      const rm=TR.mesh(); rm.position.set(TREE[0]+OX,0,TREE[1]+OZ); rm.userData.solo=1; G.add(rm);
+      const rm=TR.mesh(); rm.position.set(TREE[0]+OX,0,TREE[1]+OZ); rm.userData.solo=rm.userData.deco=1; G.add(rm);
       const car=(k,a)=>kt.push({k, m:M4(Math.cos(a)*r,.12,Math.sin(a)*r,{s:S*.82,ry:-a+Math.PI})}); car("train_locomotive",0); car("train_tender_presents_A",-.62); car("train_wagon",-1.24); car("train_wagon",-1.92);
       const tm=kkMerge(kt); if(tm){ const W=new THREE.Group(); W.position.set(TREE[0]+OX,0,TREE[1]+OZ); W.add(tm); W.userData.solo=1; W.userData.noSnow=1; G.add(W); X.train=W; } }
     /* 🎁 트리 밑 선물 */
