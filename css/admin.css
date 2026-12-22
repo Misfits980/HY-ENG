@@ -1238,7 +1238,7 @@ span.mcT{cursor:default}
 .adChCfgB b{flex:none}.adChCfgB small{flex:1;min-width:0;color:#b9b0e0;font-size:12.5px;font-weight:700}.adChCfgB i{font-style:normal;color:#b9b0e0}
 .adChCfgB+.adChSw{margin-top:10px}
 .adCh .adVcList{max-height:none}
-.adCh .adVcRow{font-size:15px;line-height:1.4;padding:9px 10px;border-radius:12px;flex-wrap:wrap}
+.adCh .adVcRow{align-items:center;font-size:15px;line-height:1.4;padding:9px 10px;border-radius:12px;flex-wrap:wrap}
 .adCh .adVcRow>b{font-size:15px}
 .adCh .adVcRow .adVcM{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 .adCh .adVcRow .mini{min-width:40px;min-height:36px;padding:0 8px}

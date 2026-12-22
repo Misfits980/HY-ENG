@@ -314,7 +314,8 @@ async def main():
             a = await pg.evaluate(PT); await pg.wait_for_timeout(ms); b = await pg.evaluate(PT); s_ = await pg.evaluate(JST)   # 걷는 중 두 때의 자리 · 페이지 시각으로 나눔
             await pg.mouse.up(); await pg.wait_for_timeout(250)
             return round(math.hypot(b[0] - a[0], b[1] - a[1]) / ((b[2] - a[2]) / 1000), 2), s_[3], s_[4]
-        w40 = await push(0.4); w100 = await push(1.2)
+        await pg.evaluate("()=>GUARD.setLevel(3)"); await pg.wait_for_timeout(1200)   # (v757) 빠르기만 재는 곳 — 그래픽 카드 없는 기계는 한 장이 0.6초라 0.9초 사이에 1~2장뿐 → 가볍게 3단계로
+        w40 = await push(0.4, 1500); w100 = await push(1.2, 1500); await pg.evaluate("()=>GUARD.setLevel(0)"); await pg.wait_for_timeout(600)
         NUM["⑥걷기40%_m/초"] = w40[0]; NUM["⑥달리기_m/초"] = w100[0]
         ok(1.7 <= w40[0] <= 2.3 and not w40[1] and not w40[2], f"⑥ 살짝(40%) 밀면 걷기 {w40[0]}m/초 (3.4×0.6=2.04 · 고리 없음 {w40[1:]})")
         ok(3.0 <= w100[0] <= 3.7 and w100[1] and w100[2], f"⑥ 끝까지 밀면 달리기 {w100[0]}m/초 · 노란 고리 {w100[1:]}")

@@ -99,7 +99,7 @@ async def main():
         ok(await E("()=>HOUSE.place()==='tower' && HOUSE.TW.on"), "③ 선생님이 연 패드는 밤에도 타워 그대로")
         await E("()=>{ localStorage.removeItem('hyeng_proto_twnight'); HOUSE.TWN8.force=false; HOUSE.TWN8.test=0; HOUSE.twLeave(); }"); await until(A, "()=>HOUSE.place()==='village'")
         # ④
-        r = await E("""()=>['Hello, friends!','씨발 진짜','시 1 발','너 바보 멍청이','내 번호 010-1234-5678','www.abc.com 와','fuck you','ㅋㅋㅋㅋ 재밌다'].map(s=>{ const o=HOUSE.vcClean(s); return [o.m, o.bad]; })""")
+        r = await E("""()=>['Hello, friends!','씨발 진짜','시 1 발','너 바보 멍청이','내 번호 010-1234-5678','www.abc.com 와','fuck you','ㅋㅋㅋㅋ 재밌다'].map(s=>{ const o=HYCHAT.clean(s,30); return [o.m, o.bad]; })""")
         ok(r[0] == ["Hello, friends!", False] and r[1][1] and "씨발" not in r[1][0] and r[2][1] and "발" not in r[2][0] and r[3][1] and "멍청" not in r[3][0] and "바보" in r[3][0]
            and r[4][1] and "1234" not in r[4][0] and r[5][1] and "abc" not in r[5][0] and r[6][1] and "fuck" not in r[6][0] and r[7] == ["ㅋㅋㅋㅋ 재밌다", False], f"④ 나쁜 말·번호·주소 = *** {r}")
         # ⑤

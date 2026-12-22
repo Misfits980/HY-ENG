@@ -2346,6 +2346,6 @@ var Admin = (function(){
   $("adLockBtn").addEventListener("click", ()=>{ try{ SFX.click(); }catch(e){} if(!ok){ close(); return; } ok=false; tk=""; ss(SK,null); ss(TK,null); try{ localStorage.removeItem(RK); }catch(e){} rep=null; close(); });   // (v306) 머리 줄에서 바로 잠그기
   $("adBody").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="adPin") act("pin"); });
   $("btnAdminClose").addEventListener("click", ()=>{ try{ SFX.click(); }catch(e){} close(); });
-  return { open, close, redraw:()=>{ try{ draw(); }catch(e){} }, isOn:()=>ok, _srv:()=>srv, _tab:t=>{ if(OLD_TAB[t]){ if(t!=="team" && t!=="raid") sub=t; } else if(SUBS.some(x=>x[0]===t)){ sub=t; t="set"; } else if(t==="set" && !SUBS.some(x=>x[0]===sub)) sub="key"; { const t0=tab; tab=normTab(t, sub); if(tab!==t0 || t==="notice" || t==="exam") sdFor(t, t==="set" ? sub : ""); } draw(); after(); }, paintRaid };
+  return { open, close, redraw:()=>{ try{ draw(); }catch(e){} }, isOn:()=>ok, _srv:()=>srv, _tab:t=>{ if(OLD_TAB[t]){ if(t!=="team" && t!=="raid") sub=t; } else if(SUBS.some(x=>x[0]===t)){ sub=t; t="set"; } else if(t==="set" && !SUBS.some(x=>x[0]===sub)) sub="key"; { tab=normTab(t, sub); sdFor(t, t==="set" ? sub : ""); } draw(); after(); }, paintRaid };
 })();
 try{ HYMOD.ran("admin"); }catch(e){}

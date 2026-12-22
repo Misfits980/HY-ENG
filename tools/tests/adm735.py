@@ -143,7 +143,7 @@ async def main():
         await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }"); await E(MOCK, K)
         await E("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }"); await P.wait_for_timeout(2500)
         tb = await E("()=>[...document.querySelectorAll('#adTabs button')].map(b=>b.dataset.t)")
-        ok(tb[0] == "today" and len(tb) == 7 and await E("()=>{ const b=document.querySelectorAll('#adTabs button'); return b[0].getBoundingClientRect().top===b[6].getBoundingClientRect().top; }"), "패드 위 탭 7개 한 줄 (🏠 오늘 먼저) " + str(tb))
+        ok(tb[0] == "today" and len(tb) == 6 and await E("()=>{ const b=document.querySelectorAll('#adTabs button'); return b[0].getBoundingClientRect().top===b[5].getBoundingClientRect().top; }"), "패드 위 탭 6개 한 줄 (🏠 오늘 먼저) " + str(tb))
         lay = await E("()=>{ const a=document.getElementById('a2Care').getBoundingClientRect(), b=document.getElementById('adTodo').getBoundingClientRect(); return [Math.round(a.left), Math.round(b.left), Math.round(a.top-b.top)]; }")
         ok(lay[1] > lay[0] + 200 and abs(lay[2]) < 10, "🏠 오늘 두 칸 (왼쪽 챙길 아이 · 오른쪽 할 일) " + str(lay))
         ok(await E("()=>getComputedStyle(document.querySelector('#adBody .tdyGoW')).position") == "static", "패드 「수업 시작」은 따라붙지 않음")

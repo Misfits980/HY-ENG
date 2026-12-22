@@ -75,7 +75,7 @@ const XMAS=(()=>{
     const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})); hl.position.y=8.55; hl.scale.set(3.4,3.4,1); hl.raycast=()=>{}; W.add(hl); W.userData.halo=hl; return W; }
 
   /* ── 짓기 (섬이 다 지어진 뒤) ── */
-  function build(){ X=null; if(!on() || !C || !ISLE.G) return; const G=ISLE.G, OX=C.OX, OZ=C.OZ, low=LOWD(); seed=5; BL=[]; WR=[]; X={G, spin:[], nx:20};
+  function build(){ X=null; if(!on() || !C || !ISLE.G) return; const G=ISLE.G, n0=G.children.length, OX=C.OX, OZ=C.OZ, low=LOWD(); seed=5; BL=[]; WR=[]; X={G, spin:[], nx:20};
     const B=Bag(), kL=[], K=(k,x,z,s,ry,y)=>kL.push({k, m:M4(x+OX,y||0,z+OZ,{s,ry:ry||0})}), A=(g,col,x,y,z,o)=>B.add(g,col,x+OX,y,z+OZ,o);
     X.tree=bigTree(G);
     /* 🚂 트리 둘레 기차 */
@@ -139,7 +139,7 @@ const XMAS=(()=>{
     { const e4=e=>e.m.elements; cells(B.L, e=>e4(e)[12]-OX, e=>e4(e)[14]-OZ, 40).forEach(c=>{ const b=Bag(); c.L.forEach(e=>b.L.push(e)); const b1=b.mesh(); b1.userData.solo=1; b1.userData.noSnow=1; G.add(b1); }); }
     X.bulbs=bulbMesh(BL); X.bulbs.position.set(OX,0,OZ); G.add(X.bulbs);
     if(WR.length){ const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(WR,3)); const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x4a3a44})); ln.position.set(OX,0,OZ); ln.raycast=()=>{}; ln.userData.noFade=1; G.add(ln); }
-    X.flakes=flakes(low); G.add(X.flakes); X.sl=sleigh(); G.add(X.sl);
+    X.flakes=flakes(low); G.add(X.flakes); X.sl=sleigh(); G.add(X.sl); for(let i=n0;i<G.children.length;i++) G.children[i].userData.part=G.children[i].userData.part||"xmas";
     X.n={bulbs:BL.length, lamps:lamps.length}; BL=[]; WR=[]; paint(true); }
   function miniTree(B,x,z,s,i){ B.add(CYL(8),0x7a4f2c,x,.1*s/.62,z,{sx:.07,sy:.2,sz:.07}); [[.36,.5,.36],[.28,.44,.62],[.18,.38,.86]].forEach(([r,h,y])=>B.add(CON(9),0x23824a,x,y,z,{sx:r,sy:h,sz:r,ry:i})); [[.37,.36],[.29,.62],[.19,.86]].forEach(([r,y])=>B.add(CON(9),0xf1f8ff,x,y-.17,z,{sx:r*.96,sy:.12,sz:r*.96,ry:i})); B.add(ge("ms",()=>starGeo(.11,.03)),0xffc93d,x,1.14,z,{}); }
   function lampSpots(){ const L=[], rn=(ISLE.lamps?ISLE.lamps():[]); rn.forEach(([x,z,h],i)=>L.push([x,z,h,Math.atan2(-x,-z)])); return L; }

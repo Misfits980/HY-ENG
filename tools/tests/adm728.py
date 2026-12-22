@@ -94,7 +94,7 @@ async def main():
         ok(not (await E(ST))["sh"] and q == "토토", "🏷 기기 · 태그 → 한 장 닫고 태그 칸에 「토토」")
         await E("()=>Admin._tab('class')"); await T.wait_for_timeout(500)
         await E("()=>document.querySelector('#a2KList .a2KR[data-k=r3]').click()"); await T.wait_for_timeout(400)
-        await E("()=>Admin._tab('rec')"); await T.wait_for_timeout(700)
+        await E("()=>document.querySelector('#adNav [data-t=work]').click()"); await T.wait_for_timeout(700)
         ok(not (await E(ST))["sh"], "다른 탭으로 가면 한 장 닫힘")
         ok(await E("()=>!!document.querySelector('#adBody .adFab')") is False, "기록 탭엔 둥근 ＋ 없음")
         await E("()=>document.querySelector('#adNav [data-t=class]').click()"); await T.wait_for_timeout(700)

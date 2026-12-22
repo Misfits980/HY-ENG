@@ -35,6 +35,7 @@ async def main():
         await E("()=>{ Admin.open(); Admin._tab('exam'); }"); await T.wait_for_timeout(1200)
         ok(await E("()=>!!document.getElementById('adHwTeam')"), "숙제 반 고르기 칸")
         # ② 숙제 Stage 눌러 고르기 — 사자반 Grade 3-4 Stage 3~6
+        await E("()=>document.querySelector('#adBody .a2WkP [data-v=hw]').click()"); await T.wait_for_timeout(200)   # (v757) 📌 단어 숙제 칸
         await T.select_option("#adHwTeam", "a")
         await E("()=>{ const s=document.getElementById('adHwSet'); s.value='elem'; s.dispatchEvent(new Event('change')); }"); await T.wait_for_timeout(300)
         rows = await E("()=>[...document.querySelectorAll('#adHwFrom, #adHwTo')].map(e=>getComputedStyle(e.closest('.adPinRow')).display)")
@@ -69,6 +70,7 @@ async def main():
         cur = await E("()=>FB.get('/hy/hw/cur')")
         ok(isinstance(cur, dict) and "set" not in cur and len(cur) == 2 and all(isinstance(v, dict) and v.get("set") for v in cur.values()), f"새 모양(반마다)으로 다시 씀 (옛 전체 숙제 + 사자반) {list((cur or {}).keys())}")
         # 돌고래반 숙제 — 다른 책
+        await E("()=>document.querySelector('#adBody .a2WkP [data-v=hw]').click()"); await T.wait_for_timeout(200)   # (v757) 📌 단어 숙제 칸
         await T.select_option("#adHwTeam", "b")
         await E("()=>{ const s=document.getElementById('adHwSet'); s.value='g56'; s.dispatchEvent(new Event('change')); }"); await T.wait_for_timeout(200)
         await T.click("#adHwFromPick .stgGB[data-g='0']"); await T.click("#adHwFromPick .stgGB[data-g='0']"); await T.click("#adHwFromPick .stgC[data-e='1']"); await T.wait_for_timeout(100)

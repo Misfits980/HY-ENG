@@ -27,7 +27,7 @@ body.isleOn .bar.top .ttl, body.isleOn .bar.top .tools, body.isleOn #hud, body.i
 #ihQ .r.ok s b{background:#ffd23f}#ihQ .r.got{opacity:.45}
 #ihQ.hot{animation:ihHop 1s ease-in-out infinite}
 @keyframes ihHop{50%{transform:translateY(-3px)}}
-body.ihMin #ihQ{display:none}
+body.ihMin:not(.ihOpen) #ihQ{display:none}   /* (v757) 낚시 대회 알림이 떠 있는 동안 「…」 를 눌러도 📋 오늘 할 일이 안 나오던 것 */
 
 body.isleOn #ijoy{bottom:calc(26px + env(safe-area-inset-bottom))} body.isleOn #ijump{bottom:calc(30px + env(safe-area-inset-bottom))}
 body.isleOn #ipBan{top:calc(110px + env(safe-area-inset-top))} body.isleOn #emoBar{bottom:calc(150px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%)}

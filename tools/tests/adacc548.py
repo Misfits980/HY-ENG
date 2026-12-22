@@ -19,17 +19,18 @@ async def main():
         st=await E("()=>[...document.querySelectorAll('#adBody section.adCard.acc')].map(s=>(s.classList.contains('shut')?'-':'+')+s.dataset.acc)")
         print(st)
         ok(len(st)>=5, f"기록 카드 {len(st)}개 접기 가능")
-        ok(any(x.startswith('-') for x in st) and any(x.startswith('+') and '오늘한아이' in x for x in st), "처음: 오늘 한 아이 펼침 · 가끔 보는 카드는 접힘")
+        ok(any(x.startswith('+') and '오늘한아이' in x for x in st), "처음: 오늘 한 아이 펼침")
+        await E("()=>[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('오늘언제했나')).querySelector('h3').click()"); await T.wait_for_timeout(900)   # (v757) 처음부터 접힌 카드가 이 탭에 없어 하나 접어 놓고 시작
         ok(await E("()=>!!document.getElementById('adAccBar')"), "모두 펼치기·접기 줄")
         H=lambda k: E("(k)=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes(k)); return s ? [s.classList.contains('shut'), Math.round(s.getBoundingClientRect().height)] : null; }", k)
         # (v753 P0) v736 부터 📊 기록 탭이 보기(오늘·주간 …)로 나뉘어 마을 대화 카드는 다른 보기 안(숨김 · 높이 0) → 그 보기 단추를 먼저 누름
-        rv=await E("()=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('많이틀린단어')); const v=s && s.closest('.a2RcV'); if(!v || !v.hidden) return ''; const b=document.querySelector('#adBody .a2RcTop .a2Seg button[data-v='+v.dataset.rv+']'); if(b) b.click(); return v.dataset.rv+(b?'':' (단추 없음)'); }")
+        rv=await E("()=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('오늘언제했나')); const v=s && s.closest('.a2RcV'); if(!v || !v.hidden) return ''; const b=document.querySelector('#adBody .a2RcTop .a2Seg button[data-v='+v.dataset.rv+']'); if(b) b.click(); return v.dataset.rv+(b?'':' (단추 없음)'); }")
         if rv: await T.wait_for_timeout(300); print("접힌 카드가 있는 보기:", rv)
-        h0=await H("많이틀린단어")
+        h0=await H("오늘언제했나")
         # (v753 P0) 160ms 한 번 재던 것 → 누른 뒤 화면 한 장마다 높이를 모아 「중간 높이가 있었나」(움직임) 봄 — 바쁜 기기에서 첫 장이 늦게 그려져 중간을 놓치던 것
-        hs=await E("""()=>new Promise(res=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('많이틀린단어')); const L=[]; const t0=performance.now();
+        hs=await E("""()=>new Promise(res=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('오늘언제했나')); const L=[]; const t0=performance.now();
             s.querySelector('h3').click(); const f=()=>{ L.push(Math.round(s.getBoundingClientRect().height)); if(performance.now()-t0<1200) requestAnimationFrame(f); else res(L); }; requestAnimationFrame(f); })""")
-        h1=await H("많이틀린단어"); mid=[x for x in hs if h0[1]<x<h1[1]]
+        h1=await H("오늘언제했나"); mid=[x for x in hs if h0[1]<x<h1[1]]
         await T.screenshot(path=OUT+"acc_open.png")
         print(h0, hs[:12], h1)
         ok(not h1[0] and h1[1]>h0[1]+40 and len(mid)>=1, f"제목 누르면 촤라락 펼침 (높이 {h0[1]} → 중간 {mid[:4]} → {h1[1]})")
@@ -40,9 +41,9 @@ async def main():
         await E("()=>Paper.close()")
         # 다시 그려도 그대로 · 닫았다 열어도 기억
         await E("()=>Admin._tab('rec')"); await T.wait_for_timeout(600)
-        ok((await H("많이틀린단어"))[0] is False, "다시 그려도 펼친 채로")
+        ok((await H("오늘언제했나"))[0] is False, "다시 그려도 펼친 채로")
         await E("()=>{ Admin.close(); Admin.open(); }"); await T.wait_for_timeout(800)
-        ok((await H("많이틀린단어"))[0] is False, "닫았다 열어도 기억")
+        ok((await H("오늘언제했나"))[0] is False, "닫았다 열어도 기억")
         # 모두 접기
         await E("()=>document.querySelector('#adAccBar [data-acc=\"0\"]').click()"); await T.wait_for_timeout(1200)
         n=await E("()=>[...document.querySelectorAll('#adBody section.adCard.acc')].filter(s=>!s.classList.contains('shut')).length")
@@ -55,6 +56,7 @@ async def main():
         ok(n==0, f"모두 펼치기 → 접힌 카드 {n}")
         # 접힌 칸 안은 탭 키로 안 들어감
         await E("()=>Admin._tab('work')"); await T.wait_for_timeout(800)
+        await E("()=>document.querySelector('#adBody .a2WkP [data-v=hw]').click()"); await T.wait_for_timeout(200)   # (v757) 📌 단어 숙제 칸
         await E("()=>[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('숙제내기')).querySelector('h3').click()"); await T.wait_for_timeout(800)
         vis=await E("()=>{ const s=[...document.querySelectorAll('#adBody section.adCard.acc')].find(x=>x.dataset.acc.includes('숙제내기')); return getComputedStyle(s.querySelector('.adAccIn')).visibility; }")
         ok(vis=="hidden", f"접힌 칸은 숨김 (visibility {vis})")
