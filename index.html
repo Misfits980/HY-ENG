@@ -48,13 +48,13 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=eb5e2e01" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=e3263bc8" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
 <meta name="description" content="다가오는 문 중 뜻에 맞는 영어 단어를 골라 통과하는 3D 단어 학습 게임">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="script" href="js/words.js?h=7ef2fc42">   <!-- (v753) 📚 단어 자료(js/words.js) — index.html 과 같이 미리 받음 -->
+<link rel="preload" as="script" href="js/words.js?h=bb3d0f81">   <!-- (v753) 📚 단어 자료(js/words.js) — index.html 과 같이 미리 받음 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Jua&family=Lilita+One&display=swap" media="print" onload="this.media='all'">   <!-- (v677) 그림 문자 글꼴은 첫 화면을 막지 않게 (받는 동안 기다리던 것) -->
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -633,7 +633,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
 })();
 </script>
 <script>try{ HY_BOOT.mark("wreq"); }catch(e){}</script>
-<script src="js/words.js?h=7ef2fc42" onerror="window.HY_WORDS_BAD=1"></script>   <!-- (v753) 📚 단어 자료 — 메인보다 먼저 (WORD_BANK · COURSE · COURSE_KO · DEX_*) -->
+<script src="js/words.js?h=bb3d0f81" onerror="window.HY_WORDS_BAD=1"></script>   <!-- (v753) 📚 단어 자료 — 메인보다 먼저 (WORD_BANK · COURSE · COURSE_KO · DEX_*) -->
 <script>
 "use strict";
 try{ HY_BOOT.mark("main"); }catch(e){}
@@ -643,7 +643,7 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v756";
+const HY_MODH_FOR = "v758";
 const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"815763e1cfe55516","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
@@ -870,6 +870,9 @@ const WORD_SETS = {
   /* v223 — 달리기는 Grade 1-2 → 3-4 → 5-6 → 중등. levels = 이 칸의 '본' 단어 (등급·단어 수·도감 📍),
      ramp = 단계가 오를수록 단어 수준 비율이 바뀐다 (점진적 과부하). [시작 비율, 끝 비율, 시작 단계, 끝 단계] */
   basic: {label:"Grade 1-2", icon:"🍎", nm:"새싹", emo:"🌱", grade:"초등 저학년", stLabel:"초등 저학년", sub:"초등 1~2학년", levels:[1], course:"basic",
+          ramp:{1:[1,.85,15,45], 2:[0,.15,15,45]}},
+  /* (v758) 🍏 초1-2 두 번째 책 — 우리가 만든 책 (15과 × 20단어 · 그림 300 · 쉬운 예문·대화 data/b2.json · 짧은 글 15) */
+  basic2:{label:"Grade 1-2 단어 2", icon:"🍏", nm:"새싹 2", emo:"🌱", grade:"초등 저학년", sub:"초등 1~2학년", levels:[1], course:"basic2", tt:B2_TITLE,
           ramp:{1:[1,.85,15,45], 2:[0,.15,15,45]}},
   elem:  {label:"Grade 3-4", icon:"🎒", nm:"나무", emo:"🌳", grade:"초등 고학년", stLabel:"초등 고학년", sub:"초등 3~4학년", levels:[1,2], course:"elem",
           ramp:{1:[.7,.35,1,40], 2:[.3,.65,1,40]}},
@@ -1365,7 +1368,7 @@ function customTags(){
 const RunBook = (function(){
   const DEF = {
     kinder:[["kinder","그림 단어","🖼️"],["abc","단자음","🔤"],["short","단모음","🅰️"],["long","장모음","🌟"],["digr","이중자음","🔗"],["vowel2","이중모음","🎵"],["sight","사이트 워드","👀"]],
-    basic: [["basic","1단계 Voca","📗"]],
+    basic: [["basic","1단계 Voca","📗"],["basic2","1단계 Voca 2","🍏"]],
     elem:  [["elem","2단계 Voca","📘"]],
     g56:   [["g56v","3단계 Voca","📙"],["g56h","고학년 단어","🧭"],["rd1","리딩 1","📖"],["rd2","리딩 2","📖"],["rd3","리딩 3","📖"]],
     mid:   [["mv0","중등 Voca 1","📗"],["mv1","중등 Voca 2","📕"],["jl","중등 리스닝","🎧"],["mid","중등 단어","🏫"]] };
@@ -5681,7 +5684,7 @@ pickers("selSet", v=>{                                // 기본 모드 — 학�
 });
 /* (v294) 책장 — 마법책 표지(그림이 오기 전까지 CSS) · 고르면 아래에 '이번 판' 미리보기, '이 책으로 ▶' 로 확정 */
 const BOOK_LOOK = { kinder:["#4f9fe0","#1f4f8a","#ffe36a"], abc:["#d8433a","#7a1814","#ff8a7a"], short:["#f08a2c","#8a3a0c","#ffc46b"], long:["#e0b02a","#7a5a0c","#fff1a0"],
-  digr:["#2fa88a","#0f4a3a","#6ff0c8"], vowel2:["#8a52d6","#3a1a7a","#d6b0ff"], sight:["#e06a9a","#7a1f48","#ffb0d0"], basic:["#4caa3a","#1c5a14","#b0ff8a"],
+  digr:["#2fa88a","#0f4a3a","#6ff0c8"], vowel2:["#8a52d6","#3a1a7a","#d6b0ff"], sight:["#e06a9a","#7a1f48","#ffb0d0"], basic:["#4caa3a","#1c5a14","#b0ff8a"], basic2:["#2fa8a0","#0c4a4a","#9ffff0"],
   elem:["#3a6ad8","#142a6a","#8ab4ff"], g56v:["#c2551e","#6e2a0c","#ffb347"], g56h:["#2f8a6a","#124232","#5fe0b0"], rd1:["#3256b8","#16245c","#7fb2ff"],
   rd2:["#6a3bb5","#2c1460","#c79bff"], rd3:["#a8326a","#4c0f2c","#ff8fc0"], mv0:["#2f8a4a","#0c3a18","#9ff0b0"], mv1:["#a82a2a","#4a0c0c","#ff8a7a"], jl:["#1f8a9a","#0a3a44","#7ff0ff"], mid:["#2a3a7a","#0c1438","#d0e0ff"] };
 const BOOK_ART = true;    // 마법책 그림(assets/books/book-<id>.webp)이 들어오면 true
@@ -6451,7 +6454,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
     : (G.right>=12 ? "잘 달렸어요" : "여기까지");   // (v322) 말투 통일 (해요체)
 
   /* 어린 학년에게는 숫자보다 별이 와닿는다 */
-  const young = (G.set==="kinder" || G.set==="basic");
+  const young = (G.set==="kinder" || G.set==="basic" || G.set==="basic2");
   const stars = acc>=90 ? 3 : (acc>=70 ? 2 : (G.right>0 ? 1 : 0));
   $("oStars").innerHTML = young
     ? '<i>'+(stars>0?'⭐':'☆')+'</i><i>'+(stars>1?'⭐':'☆')+'</i><i>'+(stars>2?'⭐':'☆')+'</i>'
@@ -6604,7 +6607,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v756";
+const GAME_VER = "v758";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -6935,7 +6938,7 @@ function runBack(err){
    맞힘·틀림은 Rank.record 로 기록되어 도감·등급·약한 단어에 그대로 쓰인다
 ===================================================================== */
 const Study = (function(){
-  const KEY="hyeng_study_v1"; const KEYf=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v417) 공용 패드 수업 모드 아이는 따로 칸 */ let mK=null; const SETS=["kinder","abc","short","long","digr","vowel2","sight","basic","elem","g56","rd1","rd2","rd3","mv0","mv1","jl","mid","phrase"], N=20, MAXW=30;   // (v225) 한 판에 과 단어를 모두 (30개까지)
+  const KEY="hyeng_study_v1"; const KEYf=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v417) 공용 패드 수업 모드 아이는 따로 칸 */ let mK=null; const SETS=["kinder","abc","short","long","digr","vowel2","sight","basic","basic2","elem","g56","rd1","rd2","rd3","mv0","mv1","jl","mid","phrase"], N=20, MAXW=30;   // (v225) 한 판에 과 단어를 모두 (30개까지)
   let m=null;
   function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } m.lv=m.lv||{}; m.seen=m.seen||{}; if(!m.set) m.set="basic"; phMig(m); midMig(m); spMig(m); gvMig(m); tierMig(m); return m; }
   try{ addEventListener("storage", e=>{ if(e.key && mK && e.key===mK) m=null; }); }catch(e){}   /* (v754 P2 2-1-D) 다른 탭이 공부 기록을 고치면 다시 읽음 — 미리 열어 둔 탭이 ★·만난 단어·오늘 Stage 를 옛것으로 덮던 것 */
@@ -7028,12 +7031,13 @@ const Study = (function(){
       out.forEach(x=>{ x.ws=x.ws.map(w=>{ let f=null; if(set==="kinder") f=WIMG[x.n+"|"+w.en] || WIMG["*|"+w.en]; else { const g=byK[w.en]; if(g && w.en!=="back" && w.en!=="cross" && (!g[1] || g[1]===w.ko)) f=g; }
         return f ? Object.assign({}, w, {emoji:'<img class="wimg" src="assets/words/'+f[0]+'.webp" alt="" draggable="false">'}) : w; }); }); } }catch(e){}
     try{ if(NOPIC_BOOK[bookOf(set)]) out.forEach(x=>{ x.ws=x.ws.map(w=>w.emoji ? Object.assign({}, w, {emoji:null}) : w); }); }catch(e){}   // (v483) G3-6 · 중등은 단어 그림 없이 (사용자) — 유치원·G1-2 만 그림(스티커 카드)
-    if(set==="basic") out.forEach(x=>{ x.hl="g12"; });   // (v249) G1-2 도 소리 글자(ee·sh·a_e…)를 노랗게 — 파닉스에서 이어지게
+    if(set==="basic2") out.forEach(x=>{ x.ws=x.ws.map(w=>Object.assign({}, w, {level:1, emoji:'<img class="wimg" src="assets/words/b2_'+w.en.toLowerCase().replace(/[^a-z0-9]+/g,"_")+'.webp" alt="" draggable="false">'})); });   /* (v758) 단어 2 — 300단어 모두 우리가 그린 그림 (tools/b2/pics.js) · level 1 = 모자란 보기를 쉬운 단어에서 */
+    if(set==="basic" || set==="basic2") out.forEach(x=>{ x.hl="g12"; });   // (v249) G1-2 도 소리 글자(ee·sh·a_e…)를 노랗게 — 파닉스에서 이어지게
     return (lcache[set] = SPLIT[set] ? splitL(out) : out);
   }
   /* (v249) 초등 — 교재 과(25~30단어)를 10단어 안팎으로 나눈다: Stage 3 → 3-1 · 3-2 · 3-3 · 🚩(과 전체 모아서 복습)
      저장 번호 n = 과×100 + 순서 (예전 과 번호와 겹치지 않음) · pn = 교재 과 번호 (달리기·리딩 뜻은 과 기준) */
-  const SPLIT={basic:1, elem:1, g56:1, rd1:1, rd2:1, rd3:1, mv0:1, mv1:1, jl:1, mid:1};   // (v324) 중등 단어도
+  const SPLIT={basic:1, basic2:1, elem:1, g56:1, rd1:1, rd2:1, rd3:1, mv0:1, mv1:1, jl:1, mid:1};   // (v324) 중등 단어도
   function splitL(out){ const R=[];
     out.forEach((x,i)=>{ const L=x.ws.length, parts=Math.max(1, Math.ceil(L/12)), sz=Math.ceil(L/parts);
       if(parts<2){ R.push(Object.assign({}, x, {n:x.n*100+1, pn:x.n, wd:i+1, fin:false})); return; }   /* (v503) QA: 남은 몇 단어만 있는 과가 '마지막 시험'만 있는 Stage 가 되어 배우지도 않고 시험부터 → 보통 판으로 */
@@ -7145,7 +7149,9 @@ const Study = (function(){
   const EMO = WORD_BANK.filter(x=>x.emoji);
   let EMO_K=null; const EMO_KID = () => EMO_K || (EMO_K = EMO.filter(x=>(x.level||0)<=1 && /^[a-z]{2,8}$/.test(x.en) && !x.sw));   // (v380) 유치원 그림 보기에 international · photographer 같은 어려운 말이 나왔다 → 쉬운 그림 단어만
   const canPic = w => !!w.emoji && ((w.level||0)<=1 || kidCtx) && EMO.length>8;   // (v248) 유치원 탭은 레벨 2 단어(rat·van…)도 그림 문제
-  const bexOf = w => { const b=w && BEX[w.en]; return ((b && b.x) || []).filter(x=>senseOk(w, x[2])); };   // (v322) Stage 뜻과 맞는 뜻 번호의 교재 예문만
+  /* (v758) 단어 2(basic2) 를 공부할 때는 그 책 예문 · 대화만 (data/b2.json — 초1-2 가 아는 말로 쓴 것). 다른 책에서 배우는 같은 단어는 그대로 */
+  const kx = w => (ctxSet==="basic2" && w && B2X[String(w.en).toLowerCase()]) || null;
+  const bexOf = w => { const K=kx(w); if(K) return K.s; const b=w && BEX[w.en]; return ((b && b.x) || []).filter(x=>senseOk(w, x[2])); };   // (v322) Stage 뜻과 맞는 뜻 번호의 교재 예문만
   function sentOf(w){
     /* (v289) QA: thirty-five · Let's · hide-and-seek 처럼 하이픈·아포스트로피에 붙은 자리도 빈칸이 됐다 → 그런 자리는 건너뛴다 */
     const re=new RegExp("(^|[^A-Za-z'\\-])("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z\\-]|'[A-Za-z])","i"), E=EASY[w.en];
@@ -7155,7 +7161,7 @@ const Study = (function(){
     const bx = hiCtx ? bexOf(w).filter(x=>re.test(x[0])) : [];
     if(bx.length && (!dx.length || Math.random()<0.67)) dx=bx;
     /* (v246) 쉬운 예문(data/easy.json)은 유치원·Grade 1-2 에서만 먼저 — 그 위 학년은 사전 예문 (사전 예문이 없는 표현은 쉬운 예문) */
-    let ex = (E && E[0] && re.test(E[0]) && (easyCtx || !dx.length)) ? [E] : dx;
+    let ex = (E && E[0] && re.test(E[0]) && (easyCtx || !dx.length)) ? [E] : dx; { const K=kx(w); if(K) ex=K.s.filter(x=>re.test(x[0])); }   // (v758)
     /* (v337) QA: 빈칸 답이 문장 다른 곳에 또 보임 61건 (I am ___ tall as you. → as) → 그 단어가 한 번만 나오는 예문만 (없으면 빈칸 문제를 안 냄) */
     const reG=new RegExp(re.source, "gi"); ex=ex.filter(x=>(String(x[0]).match(reG)||[]).length===1);
     if(!ex.length) return null;
@@ -7193,12 +7199,12 @@ const Study = (function(){
     /* (v754 P2 A10) sentOf 와 같은 거르기 — 붙임표·' 에 붙은 자리(Self-___) 건너뛰기 · 답이 문장에 한 번만 나오는 예문만 (The train ___ was cheaper than the bus fare) */
     const re=new RegExp("(^|[^A-Za-z'\\-])("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z\\-]|'[A-Za-z])","i"), reG=new RegExp(re.source, "gi"), E=EASY[w.en], L=[];
     const one=t=>(String(t).match(reG)||[]).length===1;
-    let D=null; try{ D=DexData.of(w.en); }catch(e){}
-    if(E && E[0] && re.test(E[0]) && one(E[0])) L.push(E);
-    (hiCtx ? bexOf(w) : []).concat((D && D[3]) || [], midX(w)).forEach(x=>{ if(x && x[0] && re.test(x[0]) && one(x[0]) && senseOk(w, x[2]) && !L.some(y=>y[0]===x[0])) L.push(x); });   // (v322) 다른 뜻 예문 빼기
+    let D=null; try{ D=DexData.of(w.en); }catch(e){} const K=kx(w);   // (v758)
+    if(K) K.s.forEach(x=>{ if(re.test(x[0]) && one(x[0])) L.push(x); }); else if(E && E[0] && re.test(E[0]) && one(E[0])) L.push(E);
+    if(!K) (hiCtx ? bexOf(w) : []).concat((D && D[3]) || [], midX(w)).forEach(x=>{ if(x && x[0] && re.test(x[0]) && one(x[0]) && senseOk(w, x[2]) && !L.some(y=>y[0]===x[0])) L.push(x); });   // (v322) 다른 뜻 예문 빼기
     return L.map(x=>{ const m=x[0].match(re), at=m.index+m[1].length; return {pre:x[0].slice(0,at), post:x[0].slice(at+m[2].length), ko:x[1]||"", cap:/^[A-Z]/.test(m[2])}; }); }
   /* (v259) 대화 단문 — 단어가 든 줄에 빈칸 */
-  function talkOf(w){ const L0=TALK[w.en]; if(!L0 || !L0.length) return null;
+  function talkOf(w){ const L0=(kx(w)||{}).t || TALK[w.en]; if(!L0 || !L0.length) return null;
     const re=new RegExp("(^|[^A-Za-z'\\-])("+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z\\-]|'[A-Za-z])","i");   // (v289) won't 안의 won 같은 자리는 빈칸으로 안 씀
     const L=L0.filter(x=>senseOk(w, x[4]) && (re.test(x[0]) || re.test(x[1]))); if(!L.length) return null;   // (v322) Stage 뜻과 맞는 대화(x[4] = v6 뜻 번호)·빈칸 자리가 있는 대화만
     const x=L[Math.floor(Math.random()*L.length)], ia=re.test(x[0]) ? 0 : re.test(x[1]) ? 1 : -1; if(ia<0) return null;
@@ -7280,7 +7286,7 @@ const Study = (function(){
   /* (v226) 카테고리 — 슬라이드로 고른다 (책 이름 대신) */
   /* (v227) 위 줄 = 큰 카테고리(슬라이드) · 아래 줄 = 그 안에서 고르는 것 (유치원 → 그림 단어·단모음·장모음·이중자음 / Grade → 책) */
   const BOOKS={ k:  {nm:"유치원",    tab:"유치원", emo:"🧸", sets:["kinder","abc","short","long","digr","vowel2","sight"]},
-                g12:{nm:"Grade 1-2", tab:"G1-2",   emo:"🍎", sets:["basic"]},
+                g12:{nm:"Grade 1-2", tab:"G1-2",   emo:"🍎", sets:["basic","basic2"]},
                 g34:{nm:"Grade 3-4", tab:"G3-4",   emo:"🎒", sets:["elem"]},
                 g56:{nm:"Grade 5-6", tab:"G5-6",   emo:"🧭", sets:["g56","rd1","rd2","rd3"]},
                 mid:{nm:"중등",      tab:"중등",   emo:"🏫", sets:["mv0","mv1","jl","mid"]},
@@ -7292,7 +7298,8 @@ const Study = (function(){
               digr:  {nm:"이중자음", emo:"🔗", sub:"bl · br · st … sh · ch · th"},
               vowel2:{nm:"이중모음", emo:"🎵", sub:"ee · ai · oa · oo · ou · oi · ar · er"},
               sight: {nm:"사이트 워드", emo:"👀", sub:"보자마자 읽는 단어 the · is · said"},
-              basic: {nm:"G1-2 단어",  emo:"📗", sub:"초등 1~2학년 단어"},
+              basic: {nm:"G1-2 단어 1",  emo:"📗", sub:"초등 1~2학년 단어"},
+              basic2:{nm:"G1-2 단어 2",  emo:"🍏", sub:"요일 · 달 · 바다 동물 · 간식 · 마을 …"},
               elem:  {nm:"G3-4 단어",  emo:"📘", sub:"초등 3~4학년 단어"},
               g56:   {nm:"고학년 단어", emo:"🧭", sub:"초등 5~6학년 단어"},
               rd1:   {nm:"리딩 1",   emo:"📖", sub:"리딩책 1권 단어"},
@@ -7306,8 +7313,8 @@ const Study = (function(){
   const bookOf = set => Object.keys(BOOKS).find(b=>BOOKS[b].sets.indexOf(set)>=0) || "g12";
   const NOPIC_BOOK = {g34:1, g56:1, mid:1};
   const WIMG = {"1|head":["head","머리"],"1|arm":["arm","팔"],"1|face":["face","얼굴"],"1|chin":["chin","턱"],"1|neck":["neck","목"],"1|back":["back_body","등"],"1|knee":["knee","무릎"],"1|toe":["toe","발가락"],"1|finger":["finger","손가락"],"2|brother":["brother","남자 형제"],"2|sister":["sister","여자 형제"],"2|child":["child","아이"],"2|artist":["artist","예술가"],"2|dancer":["dancer","무용수"],"3|sick":["sick","아픈"],"3|old":["old","나이 많은, 오래된"],"3|young":["young","어린"],"3|full":["full","배부른, 가득 찬"],"3|short":["short","짧은"],"3|long":["long","긴"],"3|fat":["fat","뚱뚱한"],"3|thin":["thin","마른"],"3|good":["good","좋은"],"3|bad":["bad","나쁜"],"4|glue":["glue","풀"],"4|board":["board","칠판"],"4|name":["name","이름"],"4|test":["test","시험, 시험해 보다"],"4|eraser":["eraser","지우개"],"4|desk":["desk","책상"],"4|class":["class","수업"],"5|tennis":["tennis","테니스"],"5|golf":["golf","골프"],"5|go":["go","가다"],"5|stop":["stop","멈추다"],"5|baseball":["baseball","야구"],"5|ski":["ski","스키를 타다"],"5|helmet":["helmet","헬멧"],"5|exercise":["exercise","운동"],"5|bat":["bat","방망이"],"5|soccer":["soccer","축구"],"5|rule":["rule","규칙"],"5|basketball":["basketball","농구"],"5|skate":["skate","스케이트를 타다"],"5|lose":["lose","잃다"],"6|sing":["sing","노래하다"],"6|stand":["stand","서다"],"6|wake":["wake","깨다"],"6|close":["close","닫다"],"6|open":["open","열다"],"6|hit":["hit","치다, 때리다"],"7|road":["road","길"],"7|left":["left","왼쪽의"],"7|cross":["cross_walk","건너다"],"7|turn":["turn","돌다"],"7|on":["on","위에"],"7|right":["right","오른쪽의"],"7|under":["under","아래에"],"7|front":["front","앞"],"7|in":["in","안에"],"7|back":["back_pos","뒤, 뒷면"],"9|make":["make","만들다"],"9|buy":["buy","사다"],"9|help":["help","돕다"],"9|travel":["travel","여행하다"],"9|ride":["ride","타다"],"9|use":["use","사용하다"],"9|give":["give","주다"],"9|plan":["plan","계획"],"9|try":["try","해 보다"],"11|day":["day","날"],"11|dry":["dry","마른"],"11|wet":["wet","젖은"],"11|tie":["tie","묶다"],"11|skirt":["skirt","치마"],"12|sand":["sand","모래"],"12|hill":["hill","언덕"],"12|blow":["blow","불다"],"12|air":["air","공기"],"12|fresh":["fresh","신선한"],"12|rest":["rest","쉬다, 휴식"],"13|sofa":["sofa","소파"],"13|table":["table","탁자"],"13|stove":["stove","가스레인지"],"14|gray":["gray","회색"],"14|cross":["cross_shape","십자 모양"],"14|rectangle":["rectangle","직사각형"],"15|count":["count","세다"],"15|time":["time","시간"],"15|month":["month","달(월)"],"15|year":["year","해(년)"],"*|necklace":["necklace",""],"*|towel":["towel",""],"*|almond":["almond",""],"*|bottle":["bottle",""]};   // (v489) assets/words/ 그림 (과|단어 → [파일, 뜻])
-  const label = set => { const b=BOOKS[bookOf(set)], u=SUB[set]; return b ? b.emo+" "+(u && b.sets.length>1 ? (String(u.nm).indexOf(b.nm)===0 ? u.nm : b.nm+" · "+u.nm) : b.nm) : set; };   /* (v704) 「중등 · 중등 voca 1」 → 「중등 voca 1」 (갈래 이름이 책 이름으로 시작하면 한 번만) */
-  const tag = set => { const b=BOOKS[bookOf(set)], u=SUB[set]; if(!b) return set; const show = u && set!=="g56" && (b.sets.length>1 || /권/.test(u.nm));
+  const label = set => { const b=BOOKS[bookOf(set)], u=SUB[set]; return b ? b.emo+" "+(u && b.sets.length>1 ? (String(u.nm).indexOf(b.nm)===0 ? u.nm : b.nm+" · "+(set==="basic" || set==="basic2" ? String(u.nm).replace(/^G1-2 /,"") : u.nm)) : b.nm) : set; };   /* (v704) 「중등 · 중등 voca 1」 → 「중등 voca 1」 (갈래 이름이 책 이름으로 시작하면 한 번만) */
+  const tag = set => { const b=BOOKS[bookOf(set)], u=SUB[set]; if(!b) return set; const show = u && set!=="g56" && set!=="basic" && (b.sets.length>1 || /권/.test(u.nm));
     return show ? (u.nm.indexOf(b.tab)===0 ? u.nm : b.tab+" "+u.nm) : b.tab; };   // (v262) '중등 중등 voca 1' 처럼 겹치지 않게   // 시트용 짧은 이름
   const word = en => byEn[en] || null;
   /* Stage 번호 = 카테고리 안의 순서 (교재 과 번호와 따로) · 기록·저장 열쇠는 그대로 과 번호 */
@@ -7316,7 +7323,7 @@ const Study = (function(){
   const canHear = () => Voice.canListen();
   /* 문제 모양 고르기 — 과 단계(⭐)가 오를수록 철자·듣기가 많아진다 */
   /* (v246) 사이트 워드 — 그림·뜻보다 '보자마자 읽기': 듣고 고르기 · 문장 빈칸 · 문장에서 들리는 단어 찾기(find) */
-  let ctxSet=null, swCtx=false, easyCtx=true, kidCtx=false, hiCtx=false, shortCtx=false; const ctx=set=>{ swCtx=!!(WORD_SETS[set]||{}).sight; const s2=set||load().set; ctxSet=s2; shortCtx = s2==="short"; kidCtx = BOOKS.k.sets.indexOf(s2)>=0; easyCtx = kidCtx || s2==="basic"; hiCtx = ["g56","mid"].indexOf(bookOf(s2))>=0; }, isSW=w=>swCtx || !!(w && w.sw);   // 복습·다시 하기는 마지막으로 공부한 반 기준
+  let ctxSet=null, swCtx=false, easyCtx=true, kidCtx=false, hiCtx=false, shortCtx=false; const ctx=set=>{ swCtx=!!(WORD_SETS[set]||{}).sight; const s2=set||load().set; ctxSet=s2; shortCtx = s2==="short"; kidCtx = BOOKS.k.sets.indexOf(s2)>=0; easyCtx = kidCtx || s2==="basic" || s2==="basic2"; hiCtx = ["g56","mid"].indexOf(bookOf(s2))>=0; }, isSW=w=>swCtx || !!(w && w.sw);   // 복습·다시 하기는 마지막으로 공부한 반 기준
   function swFix(bag, w){ if(!canSpell(w)){ delete bag.spell; delete bag.dict; } if(!canHear()){ delete bag.listen; delete bag.dict; delete bag.find; }
     if(!sentOf(w)){ delete bag.sent; delete bag.find; } if(!Object.keys(bag).length) bag.listen=1; return bag; }
   function pickType(w, level, test, phc){
@@ -7365,7 +7372,7 @@ const Study = (function(){
     const em={}, all3=[same].concat(diff).every(z=>z.emoji); [same].concat(diff).forEach(z=>em[z.en]=all3 ? z.emoji : "");
     return {t:"svs", w, so:1, ans:same.en, opts:shuffle([same.en, diff[0].en, diff[1].en]), x:{em, v:s.v, pre:s.pre, post:s.post, v1}}; }
   function blendSeg(en, code){
-    if(!/^[a-z]+$/.test(en)) return null;
+    if(!/^[a-z]+$/.test(en) || isProper(en)) return null;   /* (v758) 요일·달은 소문자 조각(o·c·t·o·b)으로 안 냄 */
     let m, i, mid, alts;
     const vowel = (k)=>({pre:en.slice(0,k), mid:en[k], post:en.slice(k+1), alts:"aeiou".split("").filter(c=>c!==en[k])});
     if(/^[aeiou]$/.test(code)){ i=en.indexOf(code); return i>=0 ? vowel(i) : null; }
@@ -7631,7 +7638,7 @@ const Study = (function(){
     if(tierNow>=2){ if(!wantedNew(set,n).length){ if(tierNow===4) return buildChk(set,les); if(tierNow===5) return buildPrac(set,les); return tierNow===2 ? buildT2(set,les) : buildT3(set,les,(dlNow=deepLv(set,n))); } tierNow=1; }
     /* (v322) 점검: 파닉스·사이트 '🚩 모아서 복습'(les.fin)은 배운 단어를 모은 판 — 새 단어 카드로 다시 가르치지 않고 바로 문제 (아래 buildOld) */
     if(!test){                                                                            // (v242) 새 흐름 · (v301) 판 처음 '먼저 복습'은 없앰 — 복습은 길의 '오늘의 복습 💎+3' 버튼으로 (사용자)
-      const phc0 = ((WORD_SETS[set]||{}).phonics || set==="basic") ? (les.hl||"") : null, nw0=wantedNew(set,n), news = (!nw0.length && level===0 && !les.fin) ? les.ws.slice(0, Math.max(4, Math.min(12, les.ws.length))) : nw0;   // (v308) 다른 책에서 본 단어여도 이 Stage 처음이면 배우기 흐름으로
+      const phc0 = ((WORD_SETS[set]||{}).phonics || set==="basic" || set==="basic2") ? (les.hl||"") : null, nw0=wantedNew(set,n), news = (!nw0.length && level===0 && !les.fin) ? les.ws.slice(0, Math.max(4, Math.min(12, les.ws.length))) : nw0;   // (v308) 다른 책에서 본 단어여도 이 Stage 처음이면 배우기 흐름으로
       if(!news.length && isKid(set) && !swCtx && level>=1) return kidStar(set, les, level);   // (v302) 유치원 ★2 · ★3
       if(news.length){ const gr=gradeOf(set), tl=tierLes(set, les); let out = tl ? buildLearn(set, les, news, phc0) : buildNew(set, les, news, level, phc0);   // (v302) 6단계 배우기
         if(tl && (gr==="g34"||gr==="g56"||gr==="mid") && news.length>=4) out=[{t:"intro", hd:"know", w:news[0], ws:news}].concat(out);   // (v301) 아는 단어 빼기 (G3 부터)
@@ -7648,7 +7655,7 @@ const Study = (function(){
       let ws=pool; if(ws.length>MAXW) ws=shuffle(unseen).concat(shuffle(pool.filter(w=>S.seen[w.en]))).slice(0,MAXW);
       targets=shuffle(ws);
     }
-    const qs=[], intro={}, total = test ? N : Math.max(N, targets.length), phc = ((WORD_SETS[set]||{}).phonics || set==="basic") ? (les.hl||"") : null;
+    const qs=[], intro={}, total = test ? N : Math.max(N, targets.length), phc = ((WORD_SETS[set]||{}).phonics || set==="basic" || set==="basic2") ? (les.hl||"") : null;
     for(let g=0; g<total; g+=3){                             // 세 문제마다, 그 안의 새 단어를 한 장에 먼저 보여 준다
       const grp=[]; for(let k=g;k<Math.min(total,g+3);k++) grp.push(targets[k%targets.length]);
       if(!test){ const nw=grp.filter(w=>!S.seen[w.en] && !intro[w.en] && (intro[w.en]=1)); if(nw.length) qs.push({t:"intro", w:nw[0], ws:nw}); }
@@ -7687,6 +7694,7 @@ const Study = (function(){
   const reW = en => new RegExp("\\b("+String(en).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i");
   function exAll(w){ const L=[], E=EASY[w.en]; let D=null; try{ D=DexData.of(w.en); }catch(e){}
     const add=x=>{ if(x && x[0] && x[1] && senseOk(w, x[2]) && !L.some(y=>y[0]===x[0])) L.push(x); };   // (v322) 다른 뜻 예문 빼기
+    { const K=kx(w); if(K){ K.s.forEach(add); return L; } }   // (v758)
     if(E && E[0]) add(E); bexOf(w).forEach(add); ((D && D[3])||[]).forEach(add); midX(w).forEach(add); return L; }
   const dexOf = w => { try{ return DexData.of(w.en); }catch(e){ return null; } };
   const posOf = w => { const D=dexOf(w), b=BEX[w.en]; return String((D && D[1]) || (b && b.p) || ""); };
@@ -7698,13 +7706,14 @@ const Study = (function(){
     let ex=[]; const pf=pastOf(w.en), pre=pf ? new RegExp("\\b"+pf+"\\b","i") : null;
     if(gr==="g12"){ const E=EASY[w.en]; if(E && E[0]) ex.push(E); }
     const notPass=x=>{ const m=pre && x[0].match(pre); return !!m && !/\b(am|is|are|be|been|being|has|have)\s+(not\s+)?$/i.test(x[0].slice(0,m.index)); };   // (v278) "are permitted" 은 지난 일이 아님
-    if(b.v===6 && b.x) ex=bexOf(w).slice(0,2);                               // (v278) 노션 v6: 예문 1(뜻 1) · 예문 2(뜻 2 또는 지난 일)를 그대로 · (v322) Stage 뜻과 맞는 것만
+    const K2=kx(w); if(K2) ex=K2.s.slice(0,2);   // (v758)
+    else if(b.v===6 && b.x) ex=bexOf(w).slice(0,2);                               // (v278) 노션 v6: 예문 1(뜻 1) · 예문 2(뜻 2 또는 지난 일)를 그대로 · (v322) Stage 뜻과 맞는 것만
     else if(gr==="g56" || gr==="mid"){ const now=L.find(x=>re.test(x[0])), past=pre && L.find(x=>notPass(x) && x!==now); if(now) ex.push(now); if(past) ex.push(past); }
     L.forEach(x=>{ if(ex.length<2 && ex.indexOf(x)<0) ex.push(x); });
     ex=ex.slice(0, gr==="g12" ? 1 : 2);
     const col=String((D && D[6])||"").split(/\s*·\s*/).filter(Boolean).slice(0,2).join(" · ");
     const fm=String((D && D[2])||""), forms = fm && fm.toLowerCase()!==w.en ? fm : "";
-    const SN=(b.P && b.P.length) ? b.P : (D && Array.isArray(D[10]) && D[10].length ? D[10] : null);   // (v278) 노션 v6 품사별 뜻
+    const SN=K2 ? null : (b.P && b.P.length) ? b.P : (D && Array.isArray(D[10]) && D[10].length ? D[10] : null);   // (v278) 노션 v6 품사별 뜻
     const PS=/\b(yesterday|last (night|week|month|year|summer|winter|weekend|time)|ago)\b/i;
     return {sn:SN, g:b.g||{}, ex:ex.map(x=>({en:x[0], ko:x[1], past:!!((pre && notPass(x)) || PS.test(x[0])), s:x[2]||0})), col, forms: gr==="g12" ? "" : forms, other: gr==="g56"||gr==="mid" ? (b.m||"") : "", pos:posOf(w).split("·")[0], tip:(D && D[8] && gr!=="g12") ? String(D[8]) : "",
       bits: gr==="g12" ? soundBits(w.en) : null}; }
@@ -8368,7 +8377,7 @@ const Study = (function(){
   /* (v442) 📖 짧은 글 — DAY 마다 1~2편 (중등 2편) · ★3·💜 를 끝내면 「📖 짧은 글 읽기」 (별과 상관없음 · 처음 읽으면 💎1) */
   /* (v712) G5-6 리딩 1·2·3 · G3-4 · G1-2 도 — data/rdst.json (Stage 마다 1편 · 그 Stage 어느 과든 ★2·★3 을 끝내면) · 읽은 기록 id = 「책-Stage-편」 (중등 DAY 번호와 안 겹치게) */
   function storyFor(set, x){ if(!x) return null; const g=gradeOf(set); let day, L;
-    if(g==="mid"){ day=String(x.pn||x.n); L=(XT.st||{})[day]; }
+    if(g==="mid"){ if(set!=="mv0" && set!=="mv1") return null;   /* (v758) 중등 단어(mid) · 리스닝(jl)도 과 번호만 보고 voca 책 DAY 글(안 배운 단어)이 나오던 것 → voca 두 책만 */ day=String(x.pn||x.n); L=(XT.st||{})[day]; }
     else { const J=loadRd.j; if(!J){ if(g!=="k") loadRd(); return null; } const u=String(x.wd||""); L=(J[set]||{})[u]; day=set+"-"+u; }
     if(!L || !L.length) return null;
     const R=load().rdd||{}, k=L.findIndex((st,i)=>!R[day+"-"+i]); return k>=0 ? {day, k, st:L[k], n:L.length} : null; }
@@ -8832,7 +8841,7 @@ const StudyUI = {
       if(PW){   /* (v243) 슈퍼마리오 월드 지도처럼 — 월드마다 1-1 → 1-2 → … → 🚩 를 왼쪽에서 오른쪽으로 한 줄 */
         const wds=[]; L.forEach(x=>{ if(wds.indexOf(x.wd)<0) wds.push(x.wd); });
         if(!SPL && Study.BOOKS.k.sets.indexOf(st)>=0) try{ const [sn, sN]=STK.count(); h+='<button class="stkBtn" data-stkbook="1">📒 스티커북 <b>'+sn+' / '+sN+'</b></button>'; }catch(e){}   /* (v754 P5 M13) */
-        h+=wds.map(wd=>{ const WL=L.filter(y=>y.wd===wd), W=SPL ? {emo:(st==="basic" ? WORD_SETS[st].icon : '<b class="stWNum">'+wd+'</b>'), nm:(WL[0].title && !RD ? WL[0].title+' · ' : '')+WL[WL.length-1].ws.length+'단어'} : (PW[wd-1]||{}), wf=WL.filter(y=>Study.lv(st,y.n)>0).length, fl=WL.find(y=>y.fin), clr=!!(fl && Study.lv(st,fl.n)>0);
+        h+=wds.map(wd=>{ const WL=L.filter(y=>y.wd===wd), W=SPL ? {emo:(st==="basic" || st==="basic2" ? WORD_SETS[st].icon : '<b class="stWNum">'+wd+'</b>'), nm:(WL[0].title && !RD ? WL[0].title+' · ' : '')+WL[WL.length-1].ws.length+'단어'} : (PW[wd-1]||{}), wf=WL.filter(y=>Study.lv(st,y.n)>0).length, fl=WL.find(y=>y.fin), clr=!!(fl && Study.lv(st,fl.n)>0);
           return '<div class="stWBox'+(clr?' clr':'')+'"><div class="stWorld'+(clr?' clr':'')+'"><i>'+(W.emo||'')+'</i><span><b>'+(SPL?'Stage ':'World ')+wd+'</b><small>'+(W.nm||'')+'</small></span><em>'+(clr?(SPL?'🚩 완성':'🚩 클리어'):wf+' / '+WL.length)+'</em></div>'
             +(()=>{ /* (v245) 굽이치는 길 — 가운데 → 오른쪽 → 가운데 → 왼쪽 → 가운데(🚩) */
               const RH=112, W=340, A=96, T=26, xs=WL.map((x,j)=>W/2+[0,A,0,-A][j%4]), ys=WL.map((x,j)=>T+j*RH+28), H=T+WL.length*RH-30;
@@ -9185,8 +9194,10 @@ const StudyUI = {
   koMark(ko, w, hide){ const k=String(ko||""); for(const p of this.koStems(w)){ const f=this.koFind(k,p); if(f){ const i=f[0], n=f[1]; return this.esc(k.slice(0,i))+'<u class="koU'+(hide?' koH':'')+'">'+this.esc(k.slice(i,i+n))+'</u>'+this.esc(k.slice(i+n)); } } return this.esc(k); },
   say(t){ try{ DexDet.say(t); }catch(e){} },
   /* (v226) 파닉스 Stage 면 소리 글자를 노랗게 */
+  /* (v758) 맞힌 뒤 빈칸에 채우는 말 — 요일·달은 대문자로 · 문장 맨 앞이면 첫 글자 대문자 */
+  fillEn(q){ const e=dispEn(q.w.en), c=q.t==="talk" ? !!(q.tk && !String(q.tk.pre||"").trim()) : !!(q.st && !String(q.st.pre||"").trim()); return c ? e.charAt(0).toUpperCase()+e.slice(1) : e; },
   wd(en){ const hl=this.les && this.les.hl; if(!hl && this.set==="sight" && SW_HEART[en]) return '<span class="wdW">'+swHeart(String(en))+'</span>';   /* (v754 P5 M10) 사이트 워드 = 외우는 글자만 ❤️ 강조 (사용자 「기존 것에서 강조」) */
-    return '<span class="wdW">'+(hl ? phonicsMark(String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
+    return '<span class="wdW">'+(hl ? phonicsMark(isProper(en) ? dispEn(en) : String(en), hl==='g12' && G12X[en] ? 'g12t' : hl) : this.esc(dispEn(en)))+'</span>'; },   // (v486) 한 덩어리로 — .stEn(flex) 안에서 「h ea d」 처럼 벌어지던 것   // (v322) 고유명사 대문자
   /* (v231) 리딩 — 교재 뜻(품사) + 다른 뜻(품사) */
   kp(o){ return this.esc(o.ko)+(o.pos ? ' <em class="stPos">'+this.esc(o.pos)+'</em>' : ''); },
   /* (v234) 응원 캐릭터 — 그림이 있으면 내 캐릭터 그림 (맞히면 만세 · 틀리면 얼굴), 없으면 이모지 */
@@ -9548,7 +9559,7 @@ const StudyUI = {
     const place=(chip, tgt)=>{
       if(!chip || !tgt || q.done[chip.dataset.en] || self.locked) return;
       if(tgt.dataset.en===chip.dataset.en && !tgt.classList.contains("ok")){
-        q.done[chip.dataset.en]=1; tgt.classList.add("ok"); tgt.querySelector("b").textContent=chip.dataset.en; chip.classList.add("used"); chip.disabled=true;
+        q.done[chip.dataset.en]=1; tgt.classList.add("ok"); tgt.querySelector("b").textContent=dispEn(chip.dataset.en); chip.classList.add("used"); chip.disabled=true;
         self.say(chip.dataset.en); try{ Rank.record(chip.dataset.en, true, null, true); }catch(e){} try{ SFX.tone(740,.08,"triangle",.04,990); }catch(e){}
         if(Object.keys(q.done).length===q.ws.length) setTimeout(()=>{ if(self.qs[self.i]===q && !self.locked) self.result(q.miss<=1, true); }, 380);   /* (v738) 사용자: 「한 번은 봐줘」 — 잘못 놓기 1번까지는 맞힘 (2번부터 틀림) */
       } else { q.miss++; tgt.classList.add("bad"); setTimeout(()=>tgt.classList.remove("bad"),400); try{ SFX.tone(200,.1,"square",.03); }catch(e){}
@@ -9776,7 +9787,7 @@ const StudyUI = {
     const mc=this.mas(ok);
     const cheer = ok ? (this.combo>=5 ? ["멈추지 마!","불붙었어! 🔥","천재인데?","계속 가자!"] : ["정답! ✨","잘했어요! 🎉","맞았어요! 👍","최고예요! ⭐"])
                      : ["괜찮아, 다시 해 보자!","정답을 같이 봐요",(/listen|dict|lmean|lsent/.test(q.t)?"다시 들어 봐요!":"천천히 다시 봐요!"),"다음엔 맞힐 거야!"];
-    if((q.t==="sent" && q.st) || q.t==="sent2" || q.t==="talk") $("stQ").querySelectorAll(".stSent u:not(.koU), .stTalk u:not(.koU)").forEach(s2=>{ s2.textContent=q.w.en; s2.className=ok?"ok":"bad"; });   /* (v512) 해석 줄 뜻 칸(koU)은 영어로 덮지 않음 */
+    if((q.t==="sent" && q.st) || q.t==="sent2" || q.t==="talk") $("stQ").querySelectorAll(".stSent u:not(.koU), .stTalk u:not(.koU)").forEach(s2=>{ s2.textContent=this.fillEn(q); s2.className=ok?"ok":"bad"; });   /* (v512) 해석 줄 뜻 칸(koU)은 영어로 덮지 않음 */
     this.talkKo(q);
     f.innerHTML='<div class="stMsg">'+mc+(ok ? '<b>'+cheer[Math.floor(Math.random()*cheer.length)]+'</b>'+bonus+this.alt(q.w)+this.why(q)
       : '<b>'+(q.tout?'⏰ 시간이 다 됐어요':cheer[Math.floor(Math.random()*cheer.length)])+'</b><span>정답: '+this.ansH(q)+'</span>'+this.why(q)+(q.up?'':this.alt(q.w))+(q.up?'<small>🔼 '+q.upNm+' 문제예요 · 지금 몰라도 괜찮아요 · 점수에는 안 들어가요</small>':'')+(q.up||this.test||this.oly||q.chk||q.kn||q.sure||q.once?(q.kn?'<small>이 단어는 이 판에서 같이 배워요</small>':q.sure?'<small>🗂️ 헷갈리는 단어로 옮겼어요 · 내일 확인에 두 번 나와요</small>':''):(this.qs[this.i+1] && this.qs[this.i+1].retry ? '<small>🔁 바로 한 번 더 해 봐요 · 뒤에도 또 나와요</small>' : '<small>이 문제는 뒤에 한 번 더 나와요</small>')))+'</div>'
@@ -9899,7 +9910,7 @@ const StudyUI = {
     if(q.t==="blend"){ const sl=$("bdRow") && $("bdRow").querySelector(".slot"); if(sl){ sl.textContent=q.mid; sl.classList.add("fill"); } }
     if(q.t==="sentp" || (q.so && q.st)) $("stQ").querySelectorAll(".stSent u:not(.koU)").forEach(s2=>{ const a=q.so?q.ans:q.form; s2.textContent=q.st && q.st.cap ? a.charAt(0).toUpperCase()+a.slice(1) : a; s2.className=ok?"ok":"bad"; });
     else if(q.t==="order"){ const row=$("odRow"); if(row) row.innerHTML=q.x.ch.map(c=>'<span class="odP fix '+(ok?'ok':'bad')+'">'+this.esc(c)+'</span>').join(""); }
-    else if((q.t==="sent" && q.st) || q.t==="sent2" || q.t==="talk") $("stQ").querySelectorAll(".stSent u:not(.koU), .stTalk u:not(.koU)").forEach(s2=>{ s2.textContent=q.w.en; s2.className=ok?"ok":"bad"; });   /* (v512) 해석 줄 뜻 칸(koU)은 영어로 덮지 않음 */
+    else if((q.t==="sent" && q.st) || q.t==="sent2" || q.t==="talk") $("stQ").querySelectorAll(".stSent u:not(.koU), .stTalk u:not(.koU)").forEach(s2=>{ s2.textContent=this.fillEn(q); s2.className=ok?"ok":"bad"; });   /* (v512) 해석 줄 뜻 칸(koU)은 영어로 덮지 않음 */
     this.talkKo(q);
     const f=$("stFoot"); f.className="stFoot "+(ok?"good":"bad"); try{ this.bt(ok); }catch(e){} setTimeout(()=>{ try{ this.fitQ(); }catch(e){} }, 30);
     f.innerHTML='<div class="stMsg">'+(ok ? '<b>이번엔 맞았어요! 👍</b><span>'+this.esc(dispEn(q.w.en))+' = '+this.kp(q.w)+'</span>'
@@ -9917,7 +9928,7 @@ const StudyUI = {
      - 맞힘: '보통'을 한 번에 맞히고 아직 안 틀렸으면 마지막 단계를 가장 어렵게(철자·받아쓰기) */
   adapt(q, ok){
     const w=q.w; if(!w) return; const en=w.en, S=this.wst||(this.wst={}), st=S[en]||(S[en]={m:0,o:0});
-    const pool=(this.les && this.les.ws && this.les.ws.length) ? this.les.ws : [w], phc=(this.les && ((WORD_SETS[this.set]||{}).phonics || this.set==="basic")) ? (this.les.hl||"") : null;
+    const pool=(this.les && this.les.ws && this.les.ws.length) ? this.les.ws : [w], phc=(this.les && ((WORD_SETS[this.set]||{}).phonics || this.set==="basic" || this.set==="basic2")) ? (this.les.hl||"") : null;
     const SN=Object.assign({}, Study.load().seen, this._sp||{}), known=pool.filter(o=>SN[o.en]), kid=Study.BOOKS.k.sets.indexOf(this.set)>=0;
     const later=k=>{ for(let j=this.i+1;j<this.qs.length;j++){ const x=this.qs[j]; if(x.t!=="intro" && x.w && x.w.en===en && x.step!=null && x.step>=k && !x.again && !x.tg) return j; } return -1; };   // (v308) 6단계(⑤ 써 보기 등 tg 붙은 문제)는 바꾸지 않음
     if(!ok){
@@ -10984,6 +10995,7 @@ const TITLES = [
   {id:"t-pumpkin", name:"호박 대장",      emo:"🎃", price:90, limited:"halloween", hidden:true},
   /* (v273) 정복 칭호 — 그 반의 모든 Stage 를 💜 심화까지 (공부 화면에서 준다) */
   {id:"t-c-basic", name:"G1-2를 정복한",       emo:"💜", goal:"G1-2 모든 Stage 💜 심화 깨기"},
+  {id:"t-c-basic2", name:"G1-2 단어 2를 정복한", emo:"💜", goal:"G1-2 단어 2 모든 Stage 💜 심화 깨기"},
   {id:"t-c-elem",  name:"G3-4를 정복한",       emo:"💜", goal:"G3-4 모든 Stage 💜 심화 깨기"},
   {id:"t-c-g56",   name:"G5-6을 정복한",       emo:"💜", goal:"G5-6 고학년 단어 모든 Stage 💜 심화 깨기"},
   {id:"t-c-rd1",   name:"리딩 1을 정복한",     emo:"💜", goal:"리딩 1 모든 Stage 💜 심화 깨기"},
@@ -11305,7 +11317,7 @@ const Dex = (function(){
          10단어도 안 되는 주제는 '여러 단어' 한 권으로 모은다. 다음 단계 칸 섞기(mixUp)는 학년을 섞게 되므로 쓰지 않는다 */
       const gOf={}, BK=Study.BOOKS, GIDS=Object.keys(BK);
       /* (v256) 교재 단계가 먼저 (1단계 = G1-2 · 2단계 = G3-4 · 3단계 = G5-6 · 중학교 단어장 = 중등) → 파닉스·그림 단어 → 리딩 · 나머지 */
-      const PRI=["basic","elem","g56","mv0","mv1","jl","abc","short","long","digr","vowel2","sight","kinder","rd1","rd2","rd3","mid","phrase"];
+      const PRI=["basic","elem","g56","mv0","mv1","jl","abc","short","long","digr","vowel2","sight","kinder","rd1","rd2","rd3","mid","phrase","basic2"];   /* (v758) 단어 2 는 맨 뒤 — 이미 다른 학년 앨범에 있는 단어는 그 자리 그대로 */
       try{ PRI.forEach(st=>{ const g=Study.bookOf(st); Study.lessons(st).forEach(l=>l.ws.forEach(w=>{ if(!gOf[w.en]) gOf[w.en]=g; })); }); }catch(e){}
       const gradeOf=w=>gOf[w.en] || ({0:"k",1:"g12",2:"g56",3:"mid"})[w.level] || "g12";
       const TG={act1:"act",act2:"act",act3:"act",feel1:"feel",feel2:"feel",mind1:"mind",mind2:"mind"}, TN={act:["🏃","움직임"],feel:["😊","느낌·모양"],mind:["💬","생각·말"]};
@@ -13376,7 +13388,7 @@ const Cup = {
 };
 const BossPat = {   // (v390 → v392) 판정 시간만 남김
   WIN:{low:{p:190, g:420}, mid:{p:150, g:340}, high:{p:120, g:280}},
-  win(book){ const b=String(book||""); return /^(k|g12|kinder|basic|abc|short|long|digr|vowel2|sight)$/.test(b) ? this.WIN.low : /^(mid|mv0|mv1|jl)$/.test(b) ? this.WIN.high : this.WIN.mid; }
+  win(book){ const b=String(book||""); return /^(k|g12|kinder|basic|basic2|abc|short|long|digr|vowel2|sight)$/.test(b) ? this.WIN.low : /^(mid|mv0|mv1|jl)$/.test(b) ? this.WIN.high : this.WIN.mid; }
 };
 /* (v753) 📦 수업 게임(레이드 · 교실 배틀 · 파티 보드 · TV 중계 · 깃발·달리기 레이스 · 입장 창)은 js/class.js — 들어갈 때 받음(tools/split753.py 대역)
    받기 전 값: 수업 게임 중이 아님(role · room · o · cfg · R = null) · 들어가기(RaidJoin.open · Board.setup · Battle.join …)는 받고 진짜를 부름 ·
@@ -13789,6 +13801,9 @@ const ShopUI = {
 const EASY = {};
 /* (v259) 💬 대화 단문 — 단어마다 두 줄 대화 2개 (G1-2 초1~2 · G3-4 초3~4 · G5-6 고학년). {en:[[A, B, "해석A / 해석B"], …]} */
 const TALK = {};
+/* (v758) 🍏 초1-2 단어 2 (basic2) 의 쉬운 예문 · 대화 {en:{s:[[예문,해석]×2], t:[[A,B,해석,상황]…]}} — tools/b2/build.js */
+const B2X = {};
+function loadB2(){ if(loadB2.st) return loadB2.p; loadB2.st=1; return loadB2.p=fetch("data/b2.json").then(r=>r.json()).then(j=>{ Object.assign(B2X,j); }).catch(()=>{ loadB2.st=0; }); }
 function loadTalk(){ if(loadTalk.st) return loadTalk.p; loadTalk.st=1; return loadTalk.p=fetch("data/talk.json").then(r=>r.json()).then(j=>{ Object.assign(TALK,j); }).catch(()=>{ loadTalk.st=0; }); }   /* (v754 P2 A4) 받기 약속(p)을 돌려줌 — 판을 만들기 전에 기다릴 수 있게 */
 /* (v273) 3단계 1~15과 교재 예문 {en:{x:[[예문,해석]×2], m:다른 뜻, p:품사, a:추가 품사}} — G5-6·중등 예문 문제는 이것을 먼저 */
 const BEX = {};
@@ -13801,7 +13816,7 @@ const XT = {w:{}, st:{}};
 /* (v712) 📖 짧은 글 (data/rdst.json — G5-6 리딩 1·2·3 · G3-4 elem · G1-2 basic) — 게임 「📖 짧은 글 읽기」와 📕 책 시험이 같이 씀 · 받으면 loadRd.j */
 function loadRd(){ if(loadRd.j) return Promise.resolve(loadRd.j); if(!loadRd.p) loadRd.p=fetch("data/rdst.json").then(r=>r.json()).then(j=>{ loadRd.j=j||{}; return loadRd.j; }).catch(()=>{ loadRd.p=null; return null; }); return loadRd.p; }
 function loadXt(){ if(loadXt.st) return; loadXt.st=1; fetch("data/xtra.json").then(r=>r.json()).then(j=>{ XT.w=j.w||{}; XT.st=j.st||{}; }).catch(()=>{ loadXt.st=0; }); }
-function loadEasy(){ try{ loadTalk(); loadBex(); loadMid(); loadXt(); }catch(e){} if(loadEasy.st) return loadEasy.p; loadEasy.st=1; return loadEasy.p=fetch("data/easy.json").then(r=>r.json()).then(j=>{ Object.assign(EASY,j); }).catch(()=>{ loadEasy.st=0; }); }
+function loadEasy(){ try{ loadTalk(); loadBex(); loadMid(); loadXt(); }catch(e){} if(loadEasy.st) return loadEasy.p; loadEasy.st=1; return loadEasy.p=Promise.all([fetch("data/easy.json").then(r=>r.json()).then(j=>{ Object.assign(EASY,j); }).catch(()=>{ loadEasy.st=0; }), loadB2()]).then(()=>{}); }
 const DexData = {
   has:{1:true, 2:true, 3:true}, d:{}, st:{},
   p:{}, load(b){ if(!this.has[b] || this.st[b]) return this.p[b]; this.st[b]="loading";

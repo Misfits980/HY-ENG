@@ -1,0 +1,100 @@
+melon|The melon is big and green.|멜론은 크고 초록색이에요.|I eat a sweet melon in summer.|나는 여름에 달콤한 멜론을 먹어요.|What is this big green fruit?|It is a sweet melon.|이 큰 초록색 과일은 뭐야? / 달콤한 멜론이야.|과일 가게에서
+cherry|A cherry is small and red.|체리는 작고 빨개요.|There is a cherry on the cake.|케이크 위에 체리가 있어요.|What is on top of the cake?|It is a red cherry.|케이크 맨 위에 뭐가 있어? / 빨간 체리야.|케이크를 볼 때
+pineapple|The pineapple is yellow.|파인애플은 노래요.|I drink pineapple juice.|나는 파인애플 주스를 마셔요.|Do you want apple juice?|No, I want pineapple juice.|사과주스 줄까? / 아니, 파인애플 주스 줘.|주스를 고를 때
+mango|The mango is sweet.|망고는 달아요.|I eat a yellow mango.|나는 노란 망고를 먹어요.|This yellow fruit is so sweet!|Yes, it is a mango.|이 노란 과일 정말 달다! / 응, 망고야.|과일을 먹을 때
+kiwi|The kiwi is green inside.|키위는 속이 초록색이에요.|I cut the kiwi in half.|나는 키위를 절반으로 잘라요.|It is brown outside and green inside.|I know! It is a kiwi.|겉은 갈색이고 속은 초록색이야. / 알겠다! 키위야.|과일 퀴즈를 할 때
+blueberry|A blueberry is small and round.|블루베리는 작고 둥글어요.|I eat a blueberry cake.|나는 블루베리 케이크를 먹어요.|What is this small blue fruit?|It is a blueberry.|이 작고 파란 과일은 뭐야? / 블루베리야.|과일을 먹을 때
+coconut|The coconut is hard.|코코넛은 단단해요.|I drink water from a coconut.|나는 코코넛 물을 마셔요.|What fell from the tree?|It is a big coconut.|나무에서 뭐가 떨어졌어? / 큰 코코넛이야.|바닷가 나무 아래에서
+avocado|The avocado is green.|아보카도는 초록색이에요.|I put avocado in my sandwich.|나는 샌드위치에 아보카도를 넣어요.|What is the green food in your sandwich?|It is avocado.|샌드위치에 있는 초록색은 뭐야? / 아보카도야.|점심을 먹을 때
+tomato|The tomato is red.|토마토는 빨개요.|I put a tomato in the salad.|나는 샐러드에 토마토를 넣어요.|What red food is in the hamburger?|It is a fresh tomato.|햄버거 안에 빨간 건 뭐야? / 신선한 토마토야.|햄버거를 만들 때
+corn|The corn is yellow.|옥수수는 노래요.|I like hot corn.|나는 뜨거운 옥수수를 좋아해요.|What is this long yellow food?|It is sweet corn.|이 길고 노란 음식은 뭐야? / 달콤한 옥수수야.|여름 간식을 먹을 때
+cucumber|The cucumber is long and green.|오이는 길고 초록색이에요.|I cut the cucumber.|나는 오이를 썰어요.|Is it a long green banana?|No, it is a cucumber!|그건 길고 초록색인 바나나야? / 아니, 오이야!|부엌에서
+cabbage|The cabbage is big and round.|양배추는 크고 둥글어요.|A rabbit eats cabbage.|토끼가 양배추를 먹어요.|What does your rabbit eat?|It eats green cabbage.|네 토끼는 뭘 먹어? / 초록색 양배추를 먹어.|토끼에게 밥을 줄 때
+mushroom|The mushroom is small.|버섯이 작아요.|There is a mushroom under the tree.|나무 아래에 버섯이 있어요.|Look! A little hat on the grass!|No, it is a mushroom.|봐! 풀 위에 작은 모자가 있어! / 아니, 버섯이야.|숲길을 걸을 때
+bean|I plant a bean.|나는 콩을 심어요.|The bean is small and hard.|콩은 작고 단단해요.|What did you plant?|I planted one bean.|뭘 심었어? / 콩을 하나 심었어.|화분에 심을 때
+pea|The pea is small and green.|완두콩은 작고 초록색이에요.|There is one pea on my dish.|내 접시에 완두콩이 하나 있어요.|What is this green ball in my rice?|It is a pea.|내 밥에 있는 이 초록 공은 뭐야? / 완두콩이야.|밥을 먹을 때
+garlic|I do not like garlic.|나는 마늘을 안 좋아해요.|Dad puts garlic in the soup.|아빠가 수프에 마늘을 넣어요.|This bread smells so good.|There is garlic on it.|이 빵 냄새가 정말 좋다. / 위에 마늘이 있어.|빵집에서
+pepper|The pepper is green.|피망은 초록색이에요.|I cut a red pepper.|나는 빨간 피망을 썰어요.|What do we put on the pizza?|Cheese and a green pepper.|피자에 뭘 올려요? / 치즈랑 초록 피망이야.|피자를 만들 때
+sweet potato|I eat a hot sweet potato.|나는 뜨거운 고구마를 먹어요.|The sweet potato is in the bag.|고구마가 봉지 안에 있어요.|What hot food do you like?|I like a sweet potato.|뜨거운 음식은 뭘 좋아해? / 나는 고구마가 좋아.|추운 날 간식을 살 때
+peanut|I eat a peanut.|나는 땅콩을 먹어요.|The monkey eats a peanut.|원숭이가 땅콩을 먹어요.|What is in this small shell?|There is a peanut in it.|이 작은 껍데기 안에 뭐가 있어? / 안에 땅콩이 있어.|간식을 먹을 때
+lettuce|The lettuce is fresh.|상추가 신선해요.|I put lettuce in my hamburger.|나는 햄버거에 상추를 넣어요.|My hamburger needs something green.|Put lettuce in it.|내 햄버거에 초록색이 필요해. / 상추를 넣어 봐.|햄버거를 만들 때
+cookie|I eat a cookie.|나는 쿠키를 먹어요.|This cookie is for you.|이 쿠키는 너를 위한 거야.|I am hungry, Mom.|Here is a cookie for you.|엄마, 배고파요. / 여기 쿠키 하나 있어.|간식 시간에
+chocolate|I love chocolate.|나는 초콜릿을 아주 좋아해요.|I drink hot chocolate in winter.|나는 겨울에 핫초콜릿을 마셔요.|What is on your mouth?|Oh, it is chocolate.|입에 뭐가 묻었어? / 아, 초콜릿이야.|간식을 먹은 뒤에
+doughnut|The doughnut is round.|도넛은 둥글어요.|I eat a pink doughnut.|나는 분홍색 도넛을 먹어요.|It is round and sweet.|Is it a doughnut?|그건 둥글고 달콤해. / 도넛이야?|간식 퀴즈를 할 때
+pancake|I make a big pancake.|나는 큰 팬케이크를 만들어요.|I put honey on my pancake.|나는 팬케이크에 꿀을 뿌려요.|What is in the pan?|It is a hot pancake.|팬에 뭐가 있어? / 뜨거운 팬케이크야.|아침을 만들 때
+waffle|I eat a waffle with jam.|나는 잼을 바른 와플을 먹어요.|This waffle is hot.|이 와플은 뜨거워요.|Do you want ice cream on it?|Yes, on my waffle, please.|위에 아이스크림 올려 줄까? / 네, 제 와플에 올려 주세요.|와플 가게에서
+ice cream|I like ice cream.|나는 아이스크림을 좋아해요.|The ice cream is cold.|아이스크림은 차가워요.|It is so hot today!|Let us eat ice cream.|오늘 정말 덥다! / 우리 아이스크림 먹자.|더운 날에
+jelly|The jelly is soft.|젤리는 말랑해요.|I eat red jelly.|나는 빨간 젤리를 먹어요.|It is soft and it shakes!|Yes, it is jelly.|말랑하고 흔들려! / 응, 젤리야.|간식을 먹을 때
+honey|Bears like honey.|곰은 꿀을 좋아해요.|I put honey on my bread.|나는 빵에 꿀을 발라요.|What do bees make?|They make sweet honey.|벌은 뭘 만들어? / 달콤한 꿀을 만들어.|벌을 볼 때
+jam|I put jam on my bread.|나는 빵에 잼을 발라요.|We make strawberry jam.|우리는 딸기잼을 만들어요.|What do you want on your bread?|I want red jam.|빵에 뭘 발라 줄까? / 빨간 잼을 발라 주세요.|아침을 먹을 때
+noodle|The noodle is long.|국수는 길어요.|I eat noodle soup.|나는 국수를 먹어요.|What is long in your soup?|It is a noodle.|네 수프에 긴 건 뭐야? / 국수야.|점심을 먹을 때
+dumpling|I eat a hot dumpling.|나는 뜨거운 만두를 먹어요.|We make a dumpling with meat.|우리는 고기로 만두를 만들어요.|There is meat in it.|Yes, it is a dumpling.|안에 고기가 있네. / 응, 만두야.|설날에
+fries|I like hot fries.|나는 뜨거운 감자튀김을 좋아해요.|I eat fries with ketchup.|나는 감자튀김을 케첩에 찍어 먹어요.|Do you want a hamburger?|Yes, and fries, please.|햄버거 줄까? / 네, 감자튀김도 주세요.|햄버거 가게에서
+burger|The burger is big.|햄버거가 커요.|I eat a burger and fries.|나는 햄버거와 감자튀김을 먹어요.|What do you want for lunch?|I want a cheese burger.|점심으로 뭘 먹을래? / 치즈 햄버거요.|점심을 고를 때
+hot dog|I eat a hot dog.|나는 핫도그를 먹어요.|The hot dog is long.|핫도그는 길어요.|I want bread with a sausage.|You want a hot dog!|소시지가 든 빵이 먹고 싶어. / 핫도그가 먹고 싶구나!|놀이공원에서
+sausage|I like sausage.|나는 소시지를 좋아해요.|I cook a sausage in the pan.|나는 팬에 소시지를 구워요.|What is in the hot dog?|There is a sausage in it.|핫도그 안에 뭐가 있어? / 소시지가 있어.|핫도그를 먹을 때
+ham|I like ham and eggs.|나는 햄과 달걀을 좋아해요.|I put ham in my sandwich.|나는 샌드위치에 햄을 넣어요.|What is in your sandwich?|Cheese and pink ham.|샌드위치에 뭐가 들었어? / 치즈랑 분홍색 햄이야.|점심을 먹을 때
+toast|I eat toast in the morning.|나는 아침에 토스트를 먹어요.|The toast is hot.|토스트가 뜨거워요.|Do you want bread or rice?|I want hot toast with jam.|빵 먹을래, 밥 먹을래? / 잼 바른 뜨거운 토스트요.|아침을 먹을 때
+yogurt|I eat yogurt with fruit.|나는 요구르트를 과일과 먹어요.|The yogurt is cold and white.|요구르트는 차갑고 하얘요.|It is white, but it is not milk.|Is it yogurt?|하얀데 우유는 아니야. / 요구르트야?|간식 퀴즈를 할 때
+lemonade|I drink cold lemonade.|나는 차가운 레모네이드를 마셔요.|We make lemonade in summer.|우리는 여름에 레모네이드를 만들어요.|What do we make with lemons?|We make lemonade.|레몬으로 뭘 만들어요? / 레모네이드를 만들지.|더운 날에
+soda|I drink soda.|나는 탄산음료를 마셔요.|The soda is cold.|탄산음료가 차가워요.|Do you want water?|No, I want soda.|물 줄까? / 아니, 탄산음료 줘.|피자를 먹을 때
+spoon|I eat soup with a spoon.|나는 숟가락으로 수프를 먹어요.|The spoon is in the cup.|숟가락이 컵 안에 있어요.|How do I eat this soup?|Use a spoon.|이 수프를 어떻게 먹어요? / 숟가락을 써.|수프를 먹을 때
+fork|I eat cake with a fork.|나는 포크로 케이크를 먹어요.|The fork is on the table.|포크가 식탁 위에 있어요.|Do you eat cake with a spoon?|No, I use a fork.|케이크를 숟가락으로 먹어? / 아니, 포크를 써.|케이크를 먹을 때
+chopsticks|I eat noodles with chopsticks.|나는 젓가락으로 국수를 먹어요.|My chopsticks are long.|내 젓가락은 길어요.|Can I have a fork?|Try the chopsticks!|포크 주실래요? / 젓가락을 써 봐!|국수를 먹을 때
+bottle|The bottle is on the desk.|병이 책상 위에 있어요.|I drink water from my bottle.|나는 내 병에 든 물을 마셔요.|Where is my water?|It is in the blue bottle.|내 물 어디 있어? / 파란 병 안에 있어.|목이 마를 때
+mug|I drink milk in a mug.|나는 머그컵에 우유를 마셔요.|This is my favorite mug.|이것은 내가 가장 좋아하는 머그컵이에요.|Do you want hot milk?|Yes, in my big mug, please.|따뜻한 우유 줄까? / 네, 제 큰 머그컵에 주세요.|추운 날 아침에
+straw|I drink milk with a straw.|나는 빨대로 우유를 마셔요.|The straw is red and white.|빨대는 빨갛고 하얘요.|How do you drink your juice?|I use a straw.|주스를 어떻게 마셔? / 빨대를 써.|주스를 마실 때
+jar|The honey is in the jar.|꿀이 유리 단지 안에 있어요.|There are candies in the jar.|유리 단지 안에 사탕이 있어요.|Where are the cookies?|They are in the big jar.|쿠키가 어디 있어요? / 큰 유리 단지 안에 있어.|간식을 찾을 때
+tray|My lunch is on the tray.|내 점심이 쟁반 위에 있어요.|I put the cups on the tray.|나는 컵을 쟁반에 올려요.|I have rice, soup, and milk!|Put them on a tray.|밥이랑 수프랑 우유가 있어요! / 쟁반에 올려.|급식을 받을 때
+napkin|I use a napkin.|나는 냅킨을 써요.|The napkin is on the table.|냅킨이 식탁 위에 있어요.|There is jam on my mouth.|Here is a napkin.|입에 잼이 묻었어요. / 여기 냅킨이 있어.|밥을 먹을 때
+key|I open the door with a key.|나는 열쇠로 문을 열어요.|The key is in my bag.|열쇠가 내 가방 안에 있어요.|I can not open the door!|Here is the key.|문을 열 수가 없어! / 여기 열쇠가 있어.|집 앞에서
+umbrella|I have a yellow umbrella.|나는 노란 우산이 있어요.|I use an umbrella in the rain.|나는 비가 오면 우산을 써요.|Oh no, it is raining!|Take my umbrella.|이런, 비가 와! / 내 우산을 가져가.|비 오는 날에
+towel|The towel is soft.|수건이 부드러워요.|I dry my hair with a towel.|나는 수건으로 머리를 말려요.|My hair is so wet.|Here is a dry towel.|머리가 다 젖었어요. / 여기 마른 수건이 있어.|수영을 한 뒤에
+toothbrush|My toothbrush is blue.|내 칫솔은 파란색이에요.|I put my toothbrush in the cup.|나는 칫솔을 컵에 꽂아요.|Is this blue one yours?|Yes, it is my toothbrush.|이 파란 거 네 거야? / 응, 내 칫솔이야.|이를 닦을 때
+toothpaste|I use a little toothpaste.|나는 치약을 조금 써요.|The toothpaste is white.|치약은 하얘요.|My teeth are not white.|Use this toothpaste.|내 이가 하얗지 않아. / 이 치약을 써 봐.|이를 닦을 때
+shampoo|I wash my hair with shampoo.|나는 샴푸로 머리를 감아요.|This shampoo smells good.|이 샴푸는 냄새가 좋아요.|How do I wash my hair?|Use this shampoo.|머리를 어떻게 감아요? / 이 샴푸를 써.|머리를 감을 때
+comb|I have a brown comb.|나는 갈색 빗이 있어요.|Mom uses a comb for my hair.|엄마가 빗으로 내 머리를 빗어 줘요.|Look at my funny hair!|Here, use my comb.|내 웃긴 머리 좀 봐! / 자, 내 빗을 써.|자고 일어났을 때
+pillow|My pillow is soft.|내 베개는 푹신해요.|The cat sleeps on my pillow.|고양이가 내 베개 위에서 자요.|What is on your bed?|A soft white pillow.|네 침대 위에 뭐가 있어? / 푹신하고 하얀 베개야.|잠잘 때
+bucket|The bucket is full of water.|양동이에 물이 가득해요.|I put sand in my bucket.|나는 양동이에 모래를 담아요.|I need a lot of sand.|Put it in this bucket.|모래가 많이 필요해. / 이 양동이에 담아.|모래놀이를 할 때
+candle|The candle is hot.|양초가 뜨거워요.|There is one candle on the cake.|케이크 위에 양초가 하나 있어요.|It is dark! I can not see.|I have a candle.|어두워! 안 보여. / 나한테 양초가 있어.|불이 꺼졌을 때
+bubble|I blow a big bubble.|나는 큰 비눗방울을 불어요.|The bubble flies up in the sky.|비눗방울이 하늘로 날아가요.|Blow! Look, it is so big!|Wow, what a pretty bubble!|불어 봐! 와, 정말 크다! / 우아, 정말 예쁜 비눗방울이야!|비눗방울 놀이를 할 때
+doll|This is my doll.|이것은 내 인형이에요.|My doll has yellow hair.|내 인형은 머리가 노란색이에요.|Who is this little girl?|She is my doll.|이 작은 여자아이는 누구야? / 내 인형이야.|장난감을 보여 줄 때
+puzzle|I like this puzzle.|나는 이 퍼즐이 좋아요.|This puzzle has fifty pieces.|이 퍼즐은 조각이 50개예요.|Where does this piece go?|It goes here in the puzzle.|이 조각은 어디에 들어가? / 퍼즐 여기에 들어가.|조각을 맞출 때
+game|We play a game.|우리는 게임을 해요.|This game is so fun.|이 게임은 정말 재미있어요.|I win! Let us play again.|This is a fun game.|내가 이겼다! 또 하자. / 이거 재미있는 게임이네.|친구와 놀 때
+card|I have a red card.|나는 빨간 카드가 있어요.|We play a card game.|우리는 카드 게임을 해요.|What do you have in your hand?|I have a red card.|손에 뭘 가지고 있어? / 빨간 카드가 있어.|카드놀이를 할 때
+dice|I throw the dice.|나는 주사위를 던져요.|The dice says six!|주사위가 6이에요!|It is your turn now.|Okay, give me the dice.|이제 네 차례야. / 좋아, 주사위를 줘.|보드게임을 할 때
+marble|I have a blue marble.|나는 파란 구슬이 있어요.|The marble is small and round.|구슬은 작고 둥글어요.|It is a small glass ball.|Oh, it is a marble!|작은 유리 공이야. / 아, 구슬이구나!|구슬치기를 할 때
+sticker|I have a star sticker.|나는 별 스티커가 있어요.|I put a sticker on my book.|나는 책에 스티커를 붙여요.|What is on your book?|It is a cat sticker.|네 책에 뭐가 붙어 있어? / 고양이 스티커야.|책을 꾸밀 때
+mask|I wear a mask.|나는 마스크를 써요.|He has a tiger mask.|그는 호랑이 가면이 있어요.|Who are you? Are you a lion?|No, this is my mask.|너 누구야? 사자야? / 아니, 이건 내 가면이야.|가면 놀이를 할 때
+crown|The king has a gold crown.|왕은 금 왕관이 있어요.|I wear a paper crown.|나는 종이 왕관을 써요.|What is on the king's head?|It is a big crown.|왕의 머리에 뭐가 있어? / 큰 왕관이야.|동화책을 볼 때
+magic|I can do magic.|나는 마법을 할 수 있어요.|The witch has a magic hat.|마녀는 마법 모자가 있어요.|Wow! A bird came from your hat!|Yes, it is magic!|우아! 네 모자에서 새가 나왔어! / 응, 마법이야!|마술을 볼 때
+drum|I play the drum.|나는 북을 쳐요.|The drum is big and round.|북은 크고 둥글어요.|Boom, boom! What is that?|I am playing the drum.|둥, 둥! 저게 뭐야? / 내가 북을 치고 있어.|음악 시간에
+piano|I play the piano.|나는 피아노를 쳐요.|The piano is black and white.|피아노는 검고 하얘요.|What do you play with ten fingers?|I play the piano.|열 손가락으로 뭘 연주해? / 피아노를 쳐.|음악 시간에
+guitar|My uncle plays the guitar.|우리 삼촌은 기타를 쳐요.|The guitar has six strings.|기타는 줄이 여섯 개예요.|You sing and I play.|Okay, bring your guitar.|네가 노래하고 내가 연주할게. / 좋아, 기타를 가져와.|캠핑할 때
+trumpet|I blow the trumpet.|나는 트럼펫을 불어요.|Tom plays the trumpet at school.|톰은 학교에서 트럼펫을 불어요.|Do you play the drum?|No, I blow a trumpet.|너는 북을 치니? / 아니, 나는 트럼펫을 불어.|음악 시간에
+slide|I go down the slide.|나는 미끄럼틀을 타고 내려가요.|The slide is long and fast.|미끄럼틀이 길고 빨라요.|Go up, sit, and go down!|I love this slide!|올라가서, 앉아서, 내려가! / 나는 이 미끄럼틀이 정말 좋아!|놀이터에서
+seesaw|We play on the seesaw.|우리는 시소를 타요.|I go up on the seesaw.|나는 시소에서 위로 올라가요.|I go up and you go down!|This seesaw is fun!|나는 올라가고 너는 내려가! / 이 시소 재미있다!|놀이터에서
+jump rope|I have a red jump rope.|나는 빨간 줄넘기가 있어요.|I play with my jump rope.|나는 줄넘기를 하고 놀아요.|Can you jump twenty times?|Yes, give me the jump rope.|스무 번 뛸 수 있어? / 응, 줄넘기를 줘.|체육 시간에
+tent|We sleep in a tent.|우리는 텐트에서 자요.|The tent is under the tree.|텐트가 나무 아래에 있어요.|Where do we sleep at camp?|We sleep in a big tent.|캠프에서 어디서 자요? / 큰 텐트에서 자.|캠핑할 때
+sled|I ride a sled in the snow.|나는 눈에서 썰매를 타요.|My sled goes down the hill.|내 썰매가 언덕을 내려가요.|Look at the snowy hill!|Let us ride the sled!|눈 쌓인 언덕 좀 봐! / 우리 썰매 타자!|눈 온 날에
+clown|The clown is funny.|광대는 웃겨요.|A clown has a big red nose.|광대는 코가 크고 빨개요.|He has a big red nose!|He is a funny clown.|저 사람 코가 크고 빨개! / 웃긴 광대야.|서커스에서
+pen|I write with a pen.|나는 펜으로 써요.|My pen is black.|내 펜은 검은색이에요.|Do you have a pencil?|No, but I have a pen.|연필 있어? / 아니, 그런데 펜은 있어.|글씨를 쓸 때
+scissors|I cut paper with scissors.|나는 가위로 종이를 잘라요.|The scissors are on the desk.|가위가 책상 위에 있어요.|I want to cut this paper.|Use the scissors.|이 종이를 자르고 싶어요. / 가위를 써.|만들기 시간에
+tape|I need some tape.|나는 테이프가 필요해요.|I fix my book with tape.|나는 테이프로 책을 고쳐요.|Oh no! I ripped my picture.|Here is some tape.|이런! 내 그림이 찢어졌어. / 여기 테이프가 있어.|종이가 찢어졌을 때
+notebook|This is my new notebook.|이것은 내 새 공책이에요.|I write in my notebook.|나는 공책에 써요.|Where do I write my name?|Write it on your notebook.|이름을 어디에 써요? / 공책에 써.|새 학기 첫날에
+pencil case|My pencil case is blue.|내 필통은 파란색이에요.|I have two pens in my pencil case.|나는 필통에 펜이 두 개 있어요.|Where is my eraser?|It is in your pencil case.|내 지우개 어디 있지? / 네 필통 안에 있어.|지우개를 찾을 때
+marker|I draw with a red marker.|나는 빨간 마커 펜으로 그려요.|The marker is on the board.|마커 펜이 칠판에 있어요.|Can I write on the white board?|Yes, use this marker.|화이트보드에 써도 돼요? / 응, 이 마커 펜을 써.|칠판에 쓸 때
+paint|I have blue paint.|나는 파란 물감이 있어요.|There is paint on my hand.|내 손에 물감이 묻었어요.|Why is your nose green?|Oh, it is paint!|코가 왜 초록색이야? / 아, 물감이야!|미술 시간에
+paintbrush|I draw with a paintbrush.|나는 붓으로 그려요.|Wash your paintbrush, please.|붓을 씻어 주세요.|I have paint and paper.|You need a paintbrush, too.|나 물감이랑 종이가 있어. / 붓도 필요해.|미술 시간에
+clay|I play with clay.|나는 점토를 가지고 놀아요.|I make a bear with clay.|나는 점토로 곰을 만들어요.|How did you make this cat?|I used soft clay.|이 고양이 어떻게 만들었어? / 말랑한 점토를 썼어.|만들기 시간에
+sharpener|I need a sharpener.|나는 연필깎이가 필요해요.|The sharpener is on my desk.|연필깎이가 내 책상 위에 있어요.|My pencil does not write.|Use my sharpener.|내 연필이 안 써져. / 내 연필깎이를 써.|연필이 뭉툭할 때
+folder|My folder is yellow.|내 폴더는 노란색이에요.|I put the paper in my folder.|나는 종이를 폴더에 넣어요.|I have so many papers.|Put them in a folder.|종이가 너무 많아. / 폴더에 넣어.|종이를 정리할 때
+keyboard|I type on the keyboard.|나는 키보드로 글자를 쳐요.|The keyboard is black.|키보드는 검은색이에요.|How do I write on the computer?|Use the keyboard.|컴퓨터에 어떻게 써요? / 키보드를 써.|컴퓨터를 쓸 때
+tablet|I read on my tablet.|나는 태블릿으로 읽어요.|I play a word game on my tablet.|나는 태블릿으로 단어 게임을 해요.|Is it a big phone?|No, it is a tablet.|그건 큰 전화기야? / 아니, 태블릿이야.|영어 게임을 할 때
+page|Open to page ten.|10쪽을 펴요.|I read one page every day.|나는 매일 한 쪽을 읽어요.|Where do we read today?|We read page five.|오늘 어디를 읽어요? / 5쪽을 읽어.|책 읽는 시간에
+alphabet|I can sing the alphabet song.|나는 알파벳 노래를 부를 수 있어요.|The alphabet starts with A.|알파벳은 A로 시작해요.|A, B, C, D! What is next?|You know the alphabet!|A, B, C, D! 다음은 뭐지? / 너 알파벳을 아는구나!|영어 시간에
+gym|We run in the gym.|우리는 체육관에서 뛰어요.|We play basketball in the gym.|우리는 체육관에서 농구를 해요.|It is rainy. Where do we play?|We play in the gym.|비가 와요. 어디서 놀아요? / 체육관에서 놀자.|비 오는 체육 시간에
+hallway|Do not run in the hallway.|복도에서 뛰지 마세요.|My class is down the hallway.|우리 교실은 복도 끝에 있어요.|Can we run here?|No, walk in the hallway.|여기서 뛰어도 돼요? / 아니, 복도에서는 걸어.|쉬는 시간에
+cafeteria|We eat in the cafeteria.|우리는 급식실에서 먹어요.|The cafeteria is big.|급식실은 커요.|Where do you eat lunch?|I eat in the cafeteria.|점심을 어디서 먹어? / 급식실에서 먹어.|점심시간에
+principal|She is our principal.|그분은 우리 교장 선생님이에요.|The principal says hello to us.|교장 선생님이 우리에게 인사해요.|Is she your teacher?|No, she is the principal.|저분은 네 선생님이야? / 아니, 교장 선생님이셔.|학교 문 앞에서
+flag|The flag is red and blue.|깃발은 빨갛고 파래요.|I have a small flag.|나는 작은 깃발이 있어요.|What is at the top of the hill?|It is a red flag.|언덕 꼭대기에 뭐가 있어? / 빨간 깃발이야.|운동회 날에

@@ -1,0 +1,47 @@
+# 새 낱말 46 — en|ko|emoji|album|설명|발음기호|한글 소리|자주 쓰는 말|o|s|f|g|팁|변하는 모양
+january|1월|📅|time|1년의 첫 번째 달이에요.|/ˈdʒænjueri/|재뉴어리|in January (1월에)||||february, march|달 이름은 항상 대문자로 시작해요: January|January
+february|2월|📅|time|1년의 두 번째 달이에요.|/ˈfebrueri/|페브루어리|in February (2월에)||||january, march|달 이름은 항상 대문자로 시작해요: February|February
+March|3월|📅|time|1년의 세 번째 달이에요.|/mɑːrtʃ/|마치|in March (3월에)||||february, april|소문자로 쓴 march는 「행진하다」라는 뜻이에요.|March
+May|5월|📅|time|1년의 다섯 번째 달이에요.|/meɪ/|메이|in May (5월에)||||april, June|소문자로 쓴 may는 「~해도 된다」라는 뜻이에요.|May
+july|7월|📅|time|1년의 일곱 번째 달이에요.|/dʒuˈlaɪ/|줄라이|in July (7월에)||||June, august|달 이름은 항상 대문자로 시작해요: July|July
+august|8월|📅|time|1년의 여덟 번째 달이에요.|/ˈɔːɡəst/|오거스트|in August (8월에)||||july, september|달 이름은 항상 대문자로 시작해요: August|August
+september|9월|📅|time|1년의 아홉 번째 달이에요.|/sepˈtembər/|셉템버|in September (9월에)||||august, october|달 이름은 항상 대문자로 시작해요: September|September
+october|10월|📅|time|1년의 열 번째 달이에요.|/ɑːkˈtoʊbər/|악토우버|in October (10월에)||||september, november|달 이름은 항상 대문자로 시작해요: October|October
+november|11월|📅|time|1년의 열한 번째 달이에요.|/noʊˈvembər/|노벰버|in November (11월에)||||october, december|달 이름은 항상 대문자로 시작해요: November|November
+december|12월|📅|time|1년의 마지막, 열두 번째 달이에요.|/dɪˈsembər/|디셈버|in December (12월에)||||november, january|달 이름은 항상 대문자로 시작해요: December|December
+sixteen|십육 (16)|🔢|time|15 다음 숫자예요.|/ˌsɪkˈstiːn/|식스틴|sixteen years old (열여섯 살)||||fifteen, seventeen|-teen은 뒤를 길고 세게, -ty(sixty)는 앞을 세게 읽어요.|sixteenth (열여섯 번째)
+seventeen|십칠 (17)|🔢|time|16 다음 숫자예요.|/ˌsevnˈtiːn/|세븐틴|seventeen years old (열일곱 살)||||sixteen, eighteen|seven(7) 뒤에 teen을 붙여요.|seventeenth (열일곱 번째)
+eighteen|십팔 (18)|🔢|time|17 다음 숫자예요.|/ˌeɪˈtiːn/|에이틴|eighteen years old (열여덟 살)||||seventeen, nineteen|eight 뒤에 een만 붙여요. t를 두 번 쓰지 않아요.|eighteenth (열여덟 번째)
+nineteen|십구 (19)|🔢|time|18 다음 숫자예요.|/ˌnaɪnˈtiːn/|나인틴|nineteen years old (열아홉 살)||||eighteen, twenty|nine(9) 뒤에 teen을 붙여요.|nineteenth (열아홉 번째)
+sixty|육십 (60)|🔢|time|10이 여섯 번 모인 숫자예요.|/ˈsɪksti/|식스티|sixty minutes (60분)||||fifty, seventy|한 시간은 sixty minutes예요.|sixtieth (예순 번째)
+seventy|칠십 (70)|🔢|time|10이 일곱 번 모인 숫자예요.|/ˈsevnti/|세븐티|seventy years old (일흔 살)||||sixty, eighty|seven(7) 뒤에 ty를 붙여요.|seventieth (일흔 번째)
+eighty|팔십 (80)|🔢|time|10이 여덟 번 모인 숫자예요.|/ˈeɪti/|에이티|eighty years old (여든 살)||||seventy, ninety|eight 뒤에 y만 붙여요.|eightieth (여든 번째)
+ninety|구십 (90)|🔢|time|10이 아홉 번 모인 숫자예요.|/ˈnaɪnti/|나인티|ninety years old (아흔 살)||||eighty, hundred|nine(9) 뒤에 ty를 붙여요.|ninetieth (아흔 번째)
+swan|백조|🦢|animal|목이 길고 온몸이 하얀 물새예요.|/swɑːn/|스완|a white swan (하얀 백조)||||duck, goose|아기 백조는 회색이에요.|swans
+caterpillar|애벌레|🐛|animal|자라서 나비가 되는 벌레예요.|/ˈkætərpɪlər/|캐터필러|a green caterpillar (초록 애벌레)||||butterfly, bug|애벌레는 자라서 butterfly(나비)가 돼요.|caterpillars
+starfish|불가사리|⭐|animal|별 모양으로 생긴 바다 동물이에요.|/ˈstɑːrfɪʃ/|스타피시|an orange starfish (주황색 불가사리)|||star (별) + fish (물고기)|seahorse, crab|이름에 fish가 있지만 물고기는 아니에요.|starfish
+seahorse|해마|🌊|animal|머리가 말처럼 생긴 작은 바다 동물이에요.|/ˈsiːhɔːrs/|시호스|a small seahorse (작은 해마)|||sea (바다) + horse (말)|starfish, jellyfish|해마는 서서 헤엄쳐요.|seahorses
+clam|조개|🐚|animal|단단한 껍데기 두 장 안에 사는 바다 동물이에요.|/klæm/|클램|clam soup (조개 수프)||||crab, shrimp|조개껍데기는 shell이라고 해요.|clams
+tadpole|올챙이|🐸|animal|자라서 개구리가 되는 아기 개구리예요.|/ˈtædpoʊl/|태드폴|a black tadpole (까만 올챙이)||||frog, fish|올챙이는 자라서 frog(개구리)가 돼요.|tadpoles
+mango|망고|🥭|food|더운 나라에서 나는 노랗고 달콤한 과일이에요.|/ˈmæŋɡoʊ/|망고우|mango juice (망고 주스)||||kiwi, pineapple|여러 개는 mangoes 또는 mangos예요.|mangoes
+kiwi|키위|🥝|food|겉은 갈색 털, 속은 초록색인 새콤달콤한 과일이에요.|/ˈkiːwi/|키위|green kiwi (초록 키위)||||mango, melon|뉴질랜드에는 kiwi라는 새도 있어요.|kiwis
+ice cream|아이스크림|🍦|food|우유를 얼려 만든 차갑고 달콤한 간식이에요.|/ˈaɪs kriːm/|아이스 크림|chocolate ice cream (초콜릿 아이스크림)|||ice (얼음) + cream (크림)|cake, jelly|두 낱말을 띄어 써요.|ice creams
+jelly|젤리|🍮|food|말랑말랑하고 달콤한 간식이에요.|/ˈdʒeli/|젤리|red jelly (빨간 젤리)||||jam, candy|해파리는 젤리처럼 말랑해서 jellyfish예요.|jellies
+hot dog|핫도그|🌭|food|긴 빵 사이에 소시지를 넣은 음식이에요.|/ˈhɑːt dɔːɡ/|핫 도그|a hot dog with ketchup (케첩 뿌린 핫도그)||||hamburger, sausage|진짜 개(dog)와는 상관없는 말이에요.|hot dogs
+napkin|냅킨|🍽️|home|밥 먹을 때 입과 손을 닦는 종이나 천이에요.|/ˈnæpkɪn/|냅킨|a paper napkin (종이 냅킨)||||towel, tray|밥을 먹을 때 무릎 위에 펴 놓기도 해요.|napkins
+shampoo|샴푸|🧴|home|머리를 감을 때 쓰는 거품 나는 물비누예요.|/ʃæmˈpuː/|섐푸|baby shampoo (아기 샴푸)||||soap, comb|뒤쪽 -poo를 길고 세게 읽어요.|shampoos
+marble|구슬|🔮|play|손가락으로 튕겨 노는 작은 유리 공이에요.|/ˈmɑːrbl/|마블|play marbles (구슬치기를 하다)||||ball, dice|구슬치기 놀이는 marbles라고 해요.|marbles
+jump rope|줄넘기|🤸|play|손잡이를 잡고 돌리며 뛰어넘는 줄이에요.|/ˈdʒʌmp roʊp/|점프 로프|a red jump rope (빨간 줄넘기)|||jump (뛰다) + rope (밧줄)|slide, seesaw|줄넘기를 하다는 skip rope 또는 jump rope라고 해요.|jump ropes
+pencil case|필통|✏️|school|연필과 지우개를 넣어 두는 통이에요.|/ˈpensl keɪs/|펜슬 케이스|a blue pencil case (파란 필통)|||pencil (연필) + case (상자)|bag, folder|두 낱말을 띄어 써요.|pencil cases
+marker|마커 펜|🖍️|school|굵고 진하게 써지는 펜이에요.|/ˈmɑːrkər/|마커|a red marker (빨간 마커 펜)||||pen, crayon|화이트보드에 쓰는 펜도 marker예요.|markers
+sharpener|연필깎이|✏️|school|연필을 뾰족하게 깎는 물건이에요.|/ˈʃɑːrpənər/|샤프너|a pencil sharpener (연필깎이)|||sharp (뾰족한)|pencil, eraser|sharp(뾰족한)하게 만들어 주는 물건이에요.|sharpeners
+alphabet|알파벳|🔤|school|A부터 Z까지 영어 글자 26개를 모두 부르는 말이에요.|/ˈælfəbet/|앨퍼벳|the alphabet song (알파벳 노래)||||letter, word|글자 하나는 letter, 글자 모두는 alphabet이에요.|alphabets
+fire truck|소방차|🚒|place|불을 끄러 갈 때 타는 빨간 차예요.|/ˈfaɪər trʌk/|파이어 트럭|a red fire truck (빨간 소방차)|||fire (불) + truck (트럭)|ambulance, police car|fire engine이라고도 해요.|fire trucks
+police car|경찰차|🚓|place|경찰관이 타고 다니는 차예요.|/pəˈliːs kɑːr/|펄리스 카|a fast police car (빠른 경찰차)|||police (경찰) + car (차)|fire truck, ambulance|두 낱말을 띄어 써요.|police cars
+sailboat|돛단배|⛵|place|돛에 바람을 받아 움직이는 배예요.|/ˈseɪlboʊt/|세일보트|a white sailboat (하얀 돛단배)|||sail (돛) + boat (배)|ship, submarine|바람이 있어야 잘 가요.|sailboats
+submarine|잠수함|🌊|place|바닷속으로 다니는 배예요.|/ˌsʌbməˈriːn/|서브머린|a yellow submarine (노란 잠수함)||||ship, sailboat|sub는 「아래」, marine은 「바다의」라는 뜻이에요.|submarines
+traffic light|신호등|🚦|place|빨강·노랑·초록 불로 길을 건널 때를 알려 주는 등이에요.|/ˈtræfɪk laɪt/|트래픽 라이트|stop at the traffic light (신호등에서 멈추다)|||traffic (차들) + light (불빛)|crosswalk, road|빨간불에는 stop, 초록불에는 go!|traffic lights
+mailbox|우편함|📬|home|편지가 들어오는 상자예요.|/ˈmeɪlbɑːks/|메일박스|check the mailbox (우편함을 보다)|||mail (우편) + box (상자)|letter, post office|컴퓨터에서 이메일이 모이는 곳도 mailbox예요.|mailboxes
+lighthouse|등대|🗼|place|밤에 배에게 불빛으로 길을 알려 주는 높은 탑이에요.|/ˈlaɪthaʊs/|라이트하우스|a tall lighthouse (높은 등대)|||light (불빛) + house (집)|tower, ship|바닷가에 서 있어요.|lighthouses
+fire station|소방서|🚒|place|소방관과 소방차가 있는 곳이에요.|/ˈfaɪər steɪʃn/|파이어 스테이션|visit the fire station (소방서에 가다)|||fire (불) + station (서, 역)|police station, fire truck|두 낱말을 띄어 써요.|fire stations
+grandma|할머니|👵|people|할머니를 부르는 정다운 말이에요.|/ˈɡrænmɑː/|그랜마|my grandma (우리 할머니)|grandpa (할아버지)|grandmother||grandpa, mom|grandmother를 편하게 부르는 말이에요.|grandmas

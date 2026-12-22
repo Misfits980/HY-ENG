@@ -4502,7 +4502,8 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 #scStudy.thK .stOpt.pic{min-height:116px;font-size:54px;padding:10px 18px 22px}
 #scStudy.thK .stOpt.pic,#scStudy.thK .stOpt.pic.sel,#scStudy.thK .stOpt.pic.ok,#scStudy.thK .stOpt.pic.bad{border:0;box-shadow:none}
 #scStudy.thK .stOpts.pic.n3 .stOpt.pic{min-height:96px;font-size:46px}
-#scStudy.thK .stOpt.pic .stStk{display:inline-grid;place-items:center;width:1.42em;height:1.42em;font-size:.8em;background:#fff;border:3px solid #3b2414;border-radius:16px;box-shadow:0 4px 0 #3b2414;transform:rotate(-4deg);text-shadow:none}
+/* (v758) 스티커 알림 .stStk(아래쪽 padding 10px 12px)과 이름이 겹쳐 그림이 흰 카드 밖으로 밀려 있던 것 → 여기서 되돌림 */
+#scStudy.thK .stOpt.pic .stStk{padding:0;margin:0;gap:0;max-width:none;animation:none;display:inline-grid;place-items:center;width:1.42em;height:1.42em;font-size:.8em;background:#fff;border:3px solid #3b2414;border-radius:16px;box-shadow:0 4px 0 #3b2414;transform:rotate(-4deg);text-shadow:none}
 #scStudy.thK .stOpt.pic:nth-child(even) .stStk{transform:rotate(3deg)}
 #scStudy.thK .stOpt.pic.ok .stStk{border-color:#2fae4f;box-shadow:0 4px 0 #1d7a35}
 /* 도움말 칸 = 밝은 종이 · 얼굴 = 개구리 */

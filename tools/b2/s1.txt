@@ -1,0 +1,101 @@
+# 초1-2 단어 2 — 단어|쉬운 예문|해석|예문 2|해석|대화 A|대화 B|A 해석 / B 해석|상황
+Monday|I go to school on Monday.|나는 월요일에 학교에 가요.|Monday comes after Sunday.|월요일은 일요일 다음에 와요.|Sunday is over now.|Yes, today is Monday.|이제 일요일이 끝났어. / 응, 오늘은 월요일이야.|학교 가는 아침에
+Tuesday|I play soccer on Tuesday.|나는 화요일에 축구를 해요.|Tuesday comes after Monday.|화요일은 월요일 다음에 와요.|Is it Monday today?|No, it is Tuesday.|오늘 월요일이야? / 아니, 화요일이야.|요일을 물어볼 때
+Wednesday|I draw on Wednesday.|나는 수요일에 그림을 그려요.|Wednesday is after Tuesday.|수요일은 화요일 다음이에요.|What day is after Tuesday?|It is Wednesday.|화요일 다음은 무슨 요일이야? / 수요일이야.|요일 퀴즈를 할 때
+Thursday|I swim on Thursday.|나는 목요일에 수영해요.|My piano class is on Thursday.|내 피아노 수업은 목요일에 있어요.|Is tomorrow Friday?|Yes, today is Thursday.|내일이 금요일이야? / 응, 오늘은 목요일이야.|달력을 보면서
+Friday|I am happy on Friday.|나는 금요일에 행복해요.|We watch a movie every Friday.|우리는 금요일마다 영화를 봐요.|No school tomorrow!|Yes, it is Friday today.|내일은 학교에 안 가! / 응, 오늘은 금요일이야.|학교가 끝났을 때
+Saturday|I rest on Saturday.|나는 토요일에 쉬어요.|We go to the park on Saturday.|우리는 토요일에 공원에 가요.|Is your party on Friday?|No, it is on Saturday.|네 파티는 금요일이야? / 아니, 토요일이야.|생일 파티 날을 물을 때
+Sunday|I sleep late on Sunday.|나는 일요일에 늦잠을 자요.|Sunday comes before Monday.|일요일은 월요일 앞에 와요.|We go to school tomorrow.|Right, today is Sunday.|우리 내일 학교 가. / 맞아, 오늘은 일요일이지.|쉬는 날 저녁에
+weekend|I play on the weekend.|나는 주말에 놀아요.|We camp every weekend.|우리는 주말마다 캠핑을 해요.|Do you go to school on Saturday?|No, it is the weekend.|토요일에 학교에 가니? / 아니, 주말이야.|쉬는 날을 이야기할 때
+yesterday|I was sick yesterday.|나는 어제 아팠어요.|Yesterday was my birthday.|어제는 내 생일이었어요.|Is your birthday today?|No, it was yesterday.|오늘이 네 생일이야? / 아니, 어제였어.|생일을 물어볼 때
+tonight|I see the moon tonight.|오늘 밤에 달이 보여요.|We eat pizza tonight.|우리는 오늘 밤에 피자를 먹어요.|Can we see the stars?|Yes, we can see them tonight.|별을 볼 수 있어요? / 그럼, 오늘 밤에 볼 수 있어.|별을 보고 싶을 때
+calendar|Look at the calendar.|달력을 봐요.|My birthday is on the calendar.|내 생일이 달력에 있어요.|What day is it today?|Look at the calendar.|오늘 며칠이야? / 달력을 봐.|날짜를 알고 싶을 때
+date|What is the date today?|오늘은 며칠이에요?|I write the date in my book.|나는 책에 날짜를 써요.|What do I write here?|Write your name and the date.|여기에 뭘 써요? / 이름과 날짜를 써.|시험지를 받았을 때
+hello|Hello, I am Yuna.|안녕, 나는 유나야.|I say hello to my friend.|나는 친구에게 안녕이라고 말해요.|Hello, my name is Tom.|Hi, Tom! I am Amy.|안녕, 내 이름은 톰이야. / 안녕, 톰! 나는 에이미야.|처음 만났을 때
+goodbye|Goodbye, Mr. Lee!|이 선생님, 안녕히 계세요!|We say goodbye at the bus stop.|우리는 버스 정류장에서 잘 가라고 말해요.|I must go home now.|Goodbye! See you again.|나 이제 집에 가야 해. / 잘 가! 또 보자.|친구와 헤어질 때
+sorry|I am sorry, Mom.|엄마, 미안해요.|I am sorry. I am late.|미안해요. 내가 늦었어요.|Ouch! That is my foot!|Oh, I am so sorry.|아야! 그건 내 발이야! / 앗, 정말 미안해.|친구 발을 밟았을 때
+thank|I thank my teacher.|나는 선생님께 고마워해요.|Thank you for the gift.|선물 고마워요.|This gift is for you.|Wow! Thank you, Jiho.|이 선물은 너 거야. / 우아! 고마워, 지호야.|선물을 받을 때
+welcome|Welcome to my house!|우리 집에 온 걸 환영해!|We welcome our new friend.|우리는 새 친구를 환영해요.|I am new here.|Welcome to our class!|나는 여기 새로 왔어. / 우리 반에 온 걸 환영해!|새 친구가 왔을 때
+okay|I am okay now.|나는 이제 괜찮아요.|Okay, let us go!|좋아, 가자!|Oh no! Is your knee okay?|Yes, I can walk.|이런! 무릎 괜찮아? / 응, 걸을 수 있어.|친구가 넘어졌을 때
+yes|Yes, I can swim.|네, 나는 수영할 수 있어요.|I say yes to my mom.|나는 엄마에게 네라고 말해요.|Do you like cake?|Yes, I love it!|케이크 좋아하니? / 네, 정말 좋아해요!|간식을 고를 때
+no|No, I am not cold.|아니요, 나는 안 추워요.|No, that is not my bag.|아니요, 그건 내 가방이 아니에요.|Is this your hat?|No, my hat is red.|이거 네 모자야? / 아니, 내 모자는 빨간색이야.|물건 주인을 찾을 때
+January|It is cold in January.|1월은 추워요.|January is the first month.|1월은 첫 번째 달이에요.|When is the new year?|It comes in January.|새해는 언제야? / 1월에 와.|새해를 기다릴 때
+February|February is a short month.|2월은 짧은 달이에요.|My birthday is in February.|내 생일은 2월이에요.|What month is after January?|It is February.|1월 다음은 몇 월이야? / 2월이야.|달 이름을 배울 때
+March|School starts in March.|학교는 3월에 시작해요.|We meet new friends in March.|우리는 3월에 새 친구를 만나요.|When do we go to school?|We go back in March.|우리 언제 학교에 가? / 3월에 다시 가.|방학이 끝날 때
+April|I see flowers in April.|4월에는 꽃이 보여요.|We plant a tree in April.|우리는 4월에 나무를 심어요.|Look at the pink flowers!|Yes, it is April now.|분홍 꽃 좀 봐! / 응, 이제 4월이야.|꽃이 핀 날에
+May|We play outside in May.|우리는 5월에 밖에서 놀아요.|I get a gift in May.|나는 5월에 선물을 받아요.|What month is after April?|It is May.|4월 다음은 몇 월이야? / 5월이야.|달 이름을 배울 때
+June|It is hot in June.|6월은 더워요.|It rains a lot in June.|6월에는 비가 많이 와요.|What month is before July?|It is June.|7월 앞은 몇 월이야? / 6월이야.|달 이름을 배울 때
+July|I swim in July.|나는 7월에 수영해요.|We go to the beach in July.|우리는 7월에 바닷가에 가요.|When do you go to the beach?|We go in July.|바닷가에 언제 가니? / 7월에 가.|여름 계획을 말할 때
+August|August is very hot.|8월은 아주 더워요.|We eat ice cream in August.|우리는 8월에 아이스크림을 먹어요.|What month is after July?|It is August.|7월 다음은 몇 월이야? / 8월이야.|달 이름을 배울 때
+September|I see a big moon in September.|9월에는 큰 달이 보여요.|September is after August.|9월은 8월 다음이에요.|What month is after August?|It is September.|8월 다음은 몇 월이야? / 9월이야.|달 이름을 배울 때
+October|The trees are red in October.|10월에는 나무가 빨개요.|We hike in October.|우리는 10월에 등산을 해요.|Why are the trees red?|It is October now.|나무가 왜 빨개? / 이제 10월이잖아.|가을 산을 볼 때
+November|It is windy in November.|11월은 바람이 불어요.|I wear my coat in November.|나는 11월에 코트를 입어요.|Is it December now?|No, it is November.|지금 12월이야? / 아니, 11월이야.|달력을 볼 때
+December|It is snowy in December.|12월에는 눈이 와요.|December is the last month.|12월은 마지막 달이에요.|When is Christmas?|It is in December.|크리스마스는 언제야? / 12월에 있어.|크리스마스를 기다릴 때
+spring|Flowers open in spring.|봄에 꽃이 피어요.|I plant flowers in spring.|나는 봄에 꽃을 심어요.|Winter is over!|Yes, it is spring now.|겨울이 끝났어! / 응, 이제 봄이야.|날씨가 따뜻해질 때
+summer|Summer is hot.|여름은 더워요.|I swim in the river in summer.|나는 여름에 강에서 수영해요.|I like the hot sun.|Then you like summer.|나는 뜨거운 해가 좋아. / 그럼 여름을 좋아하는구나.|좋아하는 계절을 말할 때
+autumn|The trees are red in autumn.|가을에는 나무가 빨개요.|I pick apples in autumn.|나는 가을에 사과를 따요.|The leaves are red and yellow!|Yes, it is autumn.|잎이 빨갛고 노래! / 응, 가을이야.|낙엽을 볼 때
+winter|Winter is cold.|겨울은 추워요.|I ski in winter.|나는 겨울에 스키를 타요.|Can we ski now?|Yes, it is winter.|이제 스키 탈 수 있어? / 응, 겨울이야.|눈 온 산에서
+sunny|It is sunny today.|오늘은 해가 쨍쨍해요.|I wear a hat on a sunny day.|나는 해가 쨍쨍한 날에 모자를 써요.|Is it rainy today?|No, it is sunny.|오늘 비 와? / 아니, 화창해.|날씨를 물어볼 때
+rain|I walk in the rain.|나는 빗속을 걸어요.|The rain is cold.|비가 차가워요.|Why are you so wet?|I ran in the rain.|왜 그렇게 젖었어? / 빗속을 뛰었어.|비 오는 날에
+snow|The snow is white.|눈은 하얘요.|We play in the snow.|우리는 눈 속에서 놀아요.|It is so white outside!|Yes, look at the snow!|밖이 온통 하얘! / 응, 눈 좀 봐!|눈이 온 아침에
+wind|The wind is cold.|바람이 차가워요.|My kite flies in the wind.|내 연이 바람에 날아요.|Oh no! My hat!|The wind took it.|앗! 내 모자! / 바람이 가져갔어.|바람 부는 날에
+sixteen|I have sixteen candies.|나는 사탕이 열여섯 개 있어요.|My brother is sixteen.|우리 형은 열여섯 살이에요.|What is after fifteen?|It is sixteen.|15 다음은 뭐야? / 16이야.|숫자를 셀 때
+seventeen|I see seventeen birds.|새가 열일곱 마리 보여요.|My cousin is seventeen now.|내 사촌은 이제 열일곱 살이에요.|What is after sixteen?|It is seventeen.|16 다음은 뭐야? / 17이야.|숫자를 셀 때
+eighteen|I have eighteen books.|나는 책이 열여덟 권 있어요.|We count to eighteen.|우리는 열여덟까지 세어요.|What is nine and nine?|It is eighteen.|9 더하기 9는 뭐야? / 18이야.|덧셈을 할 때
+nineteen|I have nineteen balls.|나는 공이 열아홉 개 있어요.|Nineteen comes before twenty.|19는 20 앞에 와요.|What is before twenty?|It is nineteen.|20 앞은 뭐야? / 19야.|숫자를 셀 때
+twenty|I can count to twenty.|나는 스물까지 셀 수 있어요.|There are twenty kids in my class.|우리 반에는 아이가 스무 명 있어요.|What is ten and ten?|It is twenty.|10 더하기 10은 뭐야? / 20이야.|덧셈을 할 때
+thirty|I read thirty books.|나는 책을 서른 권 읽어요.|This month has thirty days.|이번 달은 30일이 있어요.|Can you count to thirty?|Yes! One, two, three...|서른까지 셀 수 있어? / 응! 하나, 둘, 셋...|숫자를 셀 때
+forty|I jump forty times.|나는 마흔 번 뛰어요.|My father is forty.|우리 아빠는 마흔 살이에요.|How old is your father?|He is forty.|아빠는 몇 살이셔? / 마흔 살이셔.|나이를 물어볼 때
+fifty|I see fifty ants.|개미가 쉰 마리 보여요.|My uncle is fifty now.|우리 삼촌은 이제 쉰 살이에요.|How many stars do you have?|I have fifty stars!|별이 몇 개 있어? / 별이 50개 있어!|게임에서 별을 모을 때
+sixty|I count to sixty.|나는 60까지 세어요.|My grandmother is sixty.|우리 할머니는 예순 살이에요.|How old is your grandfather?|He is sixty.|할아버지는 몇 살이셔? / 예순 살이셔.|나이를 물어볼 때
+seventy|My grandfather is seventy.|우리 할아버지는 일흔 살이에요.|The bus has seventy windows.|그 버스는 창문이 70개예요.|What is after sixty-nine?|It is seventy.|69 다음은 뭐야? / 70이야.|숫자를 셀 때
+eighty|The tree is eighty years old.|그 나무는 여든 살이에요.|I have eighty stars in my book.|내 책에는 별이 80개 있어요.|Is this turtle old?|Yes, it is eighty.|이 거북이는 나이가 많아? / 응, 여든 살이야.|동물원에서
+ninety|I can count to ninety.|나는 90까지 셀 수 있어요.|There are ninety eggs here.|여기에 달걀이 아흔 개 있어요.|What is after eighty-nine?|It is ninety.|89 다음은 뭐야? / 90이야.|숫자를 셀 때
+hundred|I have a hundred stars.|나는 별이 백 개 있어요.|I can count to a hundred.|나는 백까지 셀 수 있어요.|What is after ninety-nine?|It is a hundred!|99 다음은 뭐야? / 100이야!|숫자를 셀 때
+zero|I have zero candies.|나는 사탕이 하나도 없어요.|Zero comes before one.|0은 1 앞에 와요.|How many cookies are left?|Zero! I ate them all.|쿠키가 몇 개 남았어? / 0개! 내가 다 먹었어.|쿠키 상자가 비었을 때
+first|I am first in line.|나는 줄에서 첫 번째예요.|This is my first bike.|이것은 내 첫 번째 자전거예요.|Did you win the race?|Yes, I came in first!|달리기에서 이겼어? / 응, 내가 첫 번째로 들어왔어!|달리기가 끝났을 때
+third|I am third in line.|나는 줄에서 세 번째예요.|This is my third cookie.|이것은 내 세 번째 쿠키예요.|Are you second in line?|No, I am third.|네가 줄에서 두 번째야? / 아니, 세 번째야.|줄을 설 때
+last|I am last in line.|나는 줄에서 마지막이에요.|This is the last apple.|이것은 마지막 사과예요.|Are there more cookies?|No, this is the last one.|쿠키가 더 있어? / 아니, 이게 마지막이야.|간식을 먹을 때
+number|Ten is a number.|10은 숫자예요.|I like the number seven.|나는 숫자 7을 좋아해요.|What is your favorite number?|I like five.|네가 가장 좋아하는 숫자는 뭐야? / 나는 5가 좋아.|숫자 이야기를 할 때
+half|I eat half of the pizza.|나는 피자의 절반을 먹어요.|Cut the apple in half.|사과를 절반으로 잘라요.|There is only one cookie.|You can have half.|쿠키가 하나밖에 없어. / 너 절반 먹어도 돼.|간식을 나눠 먹을 때
+pair|I have a pair of socks.|나는 양말이 한 켤레 있어요.|This is my new pair of shoes.|이것은 내 새 신발 한 켤레예요.|I have only one red sock.|Look for the pair.|빨간 양말이 한 짝밖에 없어. / 짝을 찾아 봐.|양말을 신을 때
+mouse|The mouse is small.|쥐는 작아요.|The cat runs after the mouse.|고양이가 쥐를 쫓아가요.|What is the cat looking at?|It sees a small mouse.|고양이가 뭘 보고 있어? / 작은 쥐를 보고 있어.|고양이를 볼 때
+goat|The goat eats grass.|염소가 풀을 먹어요.|A goat stands on the rock.|염소가 바위 위에 서 있어요.|Is that a sheep?|No, it is a goat.|저건 양이야? / 아니, 염소야.|농장에서
+shark|The shark has big teeth.|상어는 이빨이 커요.|A shark swims very fast.|상어는 아주 빨리 헤엄쳐요.|Look at its big teeth!|Oh no, it is a shark!|저 큰 이빨 좀 봐! / 이런, 상어야!|수족관에서
+squirrel|A squirrel runs up the tree.|다람쥐가 나무 위로 뛰어 올라가요.|The squirrel eats a nut.|다람쥐가 견과를 먹어요.|What is up in the tree?|It is a small squirrel.|나무 위에 뭐가 있어? / 작은 다람쥐야.|공원에서
+camel|A camel walks on the sand.|낙타가 모래 위를 걸어요.|We ride a camel.|우리는 낙타를 타요.|It has a big back.|Yes, it is a camel.|등이 아주 크네. / 응, 낙타야.|사막 그림을 볼 때
+panda|The panda is black and white.|판다는 검고 하얘요.|The baby panda is sleeping.|아기 판다가 자고 있어요.|It is a black and white bear.|I know! It is a panda.|검고 하얀 곰이야. / 알겠다! 판다야.|동물 퀴즈를 할 때
+koala|The koala sleeps in a tree.|코알라는 나무에서 자요.|A koala has a big nose.|코알라는 코가 커요.|What sleeps in the tree all day?|A koala does.|하루 종일 나무에서 자는 건 뭐야? / 코알라야.|동물 퀴즈를 할 때
+kitten|The kitten is so small.|새끼 고양이가 아주 작아요.|My cat has a white kitten.|내 고양이는 하얀 새끼가 있어요.|Is this a baby cat?|Yes, it is a kitten.|이거 아기 고양이야? / 응, 새끼 고양이야.|고양이를 만났을 때
+dinosaur|The dinosaur is very big.|공룡은 아주 커요.|I have a green dinosaur toy.|나는 초록색 공룡 장난감이 있어요.|What is your favorite toy?|I like my big dinosaur.|네가 가장 좋아하는 장난감은 뭐야? / 나는 큰 공룡이 좋아.|장난감 이야기를 할 때
+owl|The owl is awake at night.|올빼미는 밤에 깨어 있어요.|An owl has big round eyes.|올빼미는 눈이 크고 둥글어요.|What bird is awake at night?|It is an owl.|밤에 깨어 있는 새는 뭐야? / 올빼미야.|새 퀴즈를 할 때
+hen|The hen sits on her eggs.|암탉이 알 위에 앉아 있어요.|The hen has six eggs.|암탉은 알이 여섯 개 있어요.|Where do these eggs come from?|They come from my hen.|이 달걀은 어디서 왔어? / 우리 암탉이 낳았어.|농장에서
+seal|The seal swims in the sea.|물개가 바다에서 헤엄쳐요.|The seal can play with a ball.|물개는 공을 가지고 놀 수 있어요.|What animal has the ball?|The seal has it.|어떤 동물이 공을 가지고 있어? / 물개가 가지고 있어.|물개 쇼를 볼 때
+crab|The crab is red.|게는 빨개요.|A crab walks on the sand.|게가 모래 위를 걸어요.|Ouch! What is in the sand?|It is a little crab.|아야! 모래 속에 뭐야? / 작은 게야.|바닷가에서
+eagle|The eagle flies up high.|독수리가 높이 날아요.|An eagle has big wings.|독수리는 날개가 커요.|What is that big bird?|It is an eagle.|저 큰 새는 뭐야? / 독수리야.|하늘을 볼 때
+octopus|An octopus has eight arms.|문어는 팔이 여덟 개예요.|The octopus is under the rock.|문어가 바위 아래에 있어요.|What animal has eight arms?|An octopus does!|팔이 여덟 개인 동물은 뭐야? / 문어야!|바다 동물 퀴즈를 할 때
+snail|The snail is slow.|달팽이는 느려요.|A snail has a house on its back.|달팽이는 등에 집이 있어요.|Why is it so slow?|It is a snail.|쟤는 왜 저렇게 느려? / 달팽이잖아.|비 온 뒤 풀밭에서
+swan|The swan is white.|백조는 하얘요.|A swan swims in the river.|백조가 강에서 헤엄쳐요.|Is that white bird a duck?|No, it is a swan.|저 하얀 새는 오리야? / 아니, 백조야.|강가에서
+gorilla|The gorilla is big and black.|고릴라는 크고 까매요.|A gorilla eats a banana.|고릴라가 바나나를 먹어요.|What is that big black animal?|It is a gorilla.|저 크고 까만 동물은 뭐야? / 고릴라야.|동물원에서
+kangaroo|A kangaroo can jump far.|캥거루는 멀리 뛸 수 있어요.|The baby kangaroo is in the bag.|아기 캥거루가 주머니 안에 있어요.|What animal can jump very far?|A kangaroo can.|아주 멀리 뛸 수 있는 동물은 뭐야? / 캥거루야.|동물 퀴즈를 할 때
+polar bear|The polar bear is white.|북극곰은 하얘요.|A polar bear lives in the snow.|북극곰은 눈 속에 살아요.|What big white animal likes snow?|A polar bear does.|눈을 좋아하는 크고 하얀 동물은 뭐야? / 북극곰이야.|동물 퀴즈를 할 때
+ladybug|The ladybug is red and black.|무당벌레는 빨갛고 까매요.|A ladybug sits on my hand.|무당벌레가 내 손에 앉아 있어요.|What is that small red bug?|It is a ladybug.|저 작고 빨간 벌레는 뭐야? / 무당벌레야.|꽃밭에서
+caterpillar|The caterpillar eats a leaf.|애벌레가 잎을 먹어요.|A green caterpillar is on the tree.|초록색 애벌레가 나무에 있어요.|It is long and green.|Look! It is a caterpillar.|길고 초록색이야. / 봐! 애벌레야.|나뭇잎을 볼 때
+dragonfly|The dragonfly has long wings.|잠자리는 날개가 길어요.|A red dragonfly flies over the river.|빨간 잠자리가 강 위를 날아요.|What is that bug over the river?|It is a dragonfly.|강 위에 저 벌레는 뭐야? / 잠자리야.|강가에서
+grasshopper|The grasshopper jumps high.|메뚜기는 높이 뛰어요.|A grasshopper is in the grass.|메뚜기가 풀 속에 있어요.|What jumps in the grass?|It is a green grasshopper.|풀 속에서 뭐가 뛰어? / 초록색 메뚜기야.|풀밭에서
+mosquito|I do not like the mosquito.|나는 모기가 싫어요.|A mosquito bit my arm.|모기가 내 팔을 물었어요.|Why is your arm red?|A mosquito bit me.|팔이 왜 빨개? / 모기가 물었어.|여름밤에
+beetle|The beetle is black.|딱정벌레는 까매요.|A big beetle is on the tree.|큰 딱정벌레가 나무에 있어요.|What is that big black bug?|It is a beetle.|저 크고 까만 벌레는 뭐야? / 딱정벌레야.|나무 아래에서
+jellyfish|The jellyfish has no eyes.|해파리는 눈이 없어요.|A jellyfish swims up and down.|해파리가 위아래로 헤엄쳐요.|Can I touch the jellyfish?|No! It can hurt you.|해파리를 만져도 돼? / 안 돼! 다칠 수 있어.|바다에서
+starfish|A starfish has five arms.|불가사리는 팔이 다섯 개예요.|The starfish is on the rock.|불가사리가 바위 위에 있어요.|Is that a star in the sea?|No, it is a starfish.|바다에 있는 저건 별이야? / 아니, 불가사리야.|바닷가에서
+seahorse|The seahorse is small.|해마는 작아요.|A seahorse swims very slowly.|해마는 아주 느리게 헤엄쳐요.|It looks like a small horse.|Yes, it is a seahorse.|작은 말처럼 생겼네. / 응, 해마야.|수족관에서
+clam|The clam has a hard shell.|조개는 껍데기가 단단해요.|I find a clam in the sand.|나는 모래에서 조개를 찾아요.|What is in this shell?|It is a clam.|이 껍데기 안에 뭐가 있어? / 조개야.|갯벌에서
+shrimp|I eat shrimp.|나는 새우를 먹어요.|There is shrimp in my soup.|내 수프에 새우가 있어요.|What is in the soup?|There is shrimp in it.|수프에 뭐가 들었어요? / 새우가 들었어.|저녁을 먹을 때
+lobster|A lobster is red.|바닷가재는 빨개요.|The lobster has two big claws.|바닷가재는 큰 집게발이 두 개예요.|Is it a crab?|No, it is a big lobster.|그건 게야? / 아니, 큰 바닷가재야.|수산 시장에서
+sea turtle|The sea turtle is old.|그 바다거북은 나이가 많아요.|A sea turtle swims in the sea.|바다거북이 바다에서 헤엄쳐요.|What is that big green animal?|It is a sea turtle.|저 큰 초록색 동물은 뭐야? / 바다거북이야.|바닷속 영화를 볼 때
+lizard|The lizard sits in the sun.|도마뱀이 햇볕에 앉아 있어요.|A lizard runs up the wall.|도마뱀이 벽을 뛰어 올라가요.|Is it a snake?|No, a lizard has legs.|저거 뱀이야? / 아니, 도마뱀은 다리가 있어.|바위 옆에서
+feather|I have a white feather.|나는 하얀 깃털이 있어요.|The bird has a red feather.|그 새는 빨간 깃털이 있어요.|What is this on the ground?|It is a bird's feather.|땅에 있는 이건 뭐야? / 새의 깃털이야.|공원에서
+paw|The dog gives me its paw.|개가 나에게 발을 줘요.|My cat has a white paw.|내 고양이는 발 하나가 하얘요.|Can your dog say hello?|Yes, it gives you its paw.|네 개는 인사할 수 있어? / 응, 발을 내밀어.|강아지와 인사할 때
+claw|The crab has a big claw.|게는 큰 집게발이 있어요.|The lion's claw is long.|사자의 발톱은 길어요.|Ouch! The crab got me!|Look at its big claw.|아야! 게가 나를 잡았어! / 저 큰 집게발 좀 봐.|바닷가에서
+nest|The bird is in the nest.|새가 둥지 안에 있어요.|There are three eggs in the nest.|둥지에 알이 세 개 있어요.|Where are the baby birds?|They are in the nest.|아기 새들은 어디 있어? / 둥지 안에 있어.|나무 아래에서
+cage|The bird is in the cage.|새가 새장 안에 있어요.|The lion is in a big cage.|사자가 큰 우리 안에 있어요.|Where is your bird?|It is in its cage.|네 새는 어디 있어? / 새장 안에 있어.|친구 집에서
+tadpole|The tadpole has no legs.|올챙이는 다리가 없어요.|A tadpole swims in the pond.|올챙이가 연못에서 헤엄쳐요.|What does a baby frog look like?|Look! It is a tadpole.|아기 개구리는 어떻게 생겼어? / 봐! 올챙이야.|연못가에서

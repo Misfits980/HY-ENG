@@ -1,0 +1,47 @@
+# 새 낱말 두 번째 대화 — en|A|B|A 해석 / B 해석|상황
+january|Is it December now?|No, it is January.|지금 12월이야? / 아니, 1월이야.|새해 달력을 볼 때
+february|What month has 28 days?|I think it is February.|28일까지 있는 달은 뭐야? / 2월인 것 같아.|달 퀴즈를 할 때
+March|When is your first day of school?|It is in March.|학교 첫날이 언제야? / 3월이야.|새 학년을 기다릴 때
+May|When is Children's Day?|It is in May.|어린이날은 언제야? / 5월에 있어.|어린이날을 기다릴 때
+july|What month is after June?|It is July.|6월 다음은 몇 월이야? / 7월이야.|달 이름을 배울 때
+august|It is so hot this month!|Yes, August is very hot.|이번 달은 정말 덥다! / 응, 8월은 아주 더워.|한여름에
+september|When do you see the big moon?|I see it in September.|큰 달은 언제 봐? / 9월에 봐.|추석 이야기를 할 때
+october|What month is after September?|It is October.|9월 다음은 몇 월이야? / 10월이야.|달 이름을 배울 때
+november|What month is before December?|It is November.|12월 앞은 몇 월이야? / 11월이야.|달 이름을 배울 때
+december|What is the last month?|It is December.|마지막 달은 뭐야? / 12월이야.|달 퀴즈를 할 때
+sixteen|What is eight and eight?|It is sixteen.|8 더하기 8은 뭐야? / 16이야.|덧셈을 할 때
+seventeen|What is before eighteen?|It is seventeen.|18 앞은 뭐야? / 17이야.|숫자를 셀 때
+eighteen|What is after seventeen?|It is eighteen.|17 다음은 뭐야? / 18이야.|숫자를 셀 때
+nineteen|What is after eighteen?|It is nineteen.|18 다음은 뭐야? / 19야.|숫자를 셀 때
+sixty|What is thirty and thirty?|It is sixty.|30 더하기 30은 뭐야? / 60이야.|덧셈을 할 때
+seventy|How old is your grandmother?|She is seventy.|할머니는 몇 살이셔? / 일흔 살이셔.|나이를 물어볼 때
+eighty|What is forty and forty?|It is eighty.|40 더하기 40은 뭐야? / 80이야.|덧셈을 할 때
+ninety|What is ten before one hundred?|It is ninety.|100에서 10 앞은 뭐야? / 90이야.|숫자를 셀 때
+swan|What bird has a long white neck?|A swan does.|목이 길고 하얀 새는 뭐야? / 백조야.|새 퀴즈를 할 때
+caterpillar|What comes before a butterfly?|A caterpillar does.|나비가 되기 전에는 뭐야? / 애벌레야.|곤충 책을 볼 때
+starfish|What sea animal has five arms?|A starfish does.|팔이 다섯 개인 바다 동물은 뭐야? / 불가사리야.|바다 동물 퀴즈를 할 때
+seahorse|Can you ride this horse?|No, it is a seahorse!|이 말은 탈 수 있어? / 아니, 이건 해마야!|수족관에서
+clam|What did you find in the sand?|I found a big clam.|모래에서 뭘 찾았어? / 큰 조개를 찾았어.|갯벌에서
+tadpole|Is this a small black fish?|No, it is a tadpole.|이거 작고 까만 물고기야? / 아니, 올챙이야.|연못가에서
+mango|What juice do you want?|I want mango juice.|무슨 주스 줄까? / 망고 주스요.|주스를 고를 때
+kiwi|What green fruit do you like?|I like kiwi.|초록색 과일은 뭘 좋아해? / 키위를 좋아해.|과일 이야기를 할 때
+ice cream|Do you want something cold?|Yes, I want ice cream!|차가운 거 먹을래? / 네, 아이스크림이요!|더운 날에
+jelly|What soft snack do you want?|I want red jelly.|말랑한 간식은 뭐가 좋아? / 빨간 젤리요.|간식을 고를 때
+hot dog|What did you eat at the zoo?|I ate a big hot dog.|동물원에서 뭘 먹었어? / 큰 핫도그를 먹었어.|나들이 이야기를 할 때
+napkin|My hands are not clean.|Use this paper napkin.|손이 깨끗하지 않아요. / 이 종이 냅킨을 써.|밥을 먹을 때
+shampoo|Your hair smells so good!|Thanks! It is my new shampoo.|네 머리 냄새 정말 좋다! / 고마워! 새 샴푸야.|머리를 감은 뒤에
+marble|What is in your hand?|I have one green marble.|손에 뭐가 있어? / 초록 구슬 하나가 있어.|구슬치기를 할 때
+jump rope|What do we need for P.E. class?|You need a jump rope.|체육 시간에 뭐가 필요해요? / 줄넘기가 필요해.|준비물을 챙길 때
+pencil case|Where do you put your pencils?|I put them in my pencil case.|연필을 어디에 넣어? / 필통에 넣어.|책가방을 쌀 때
+marker|Can I use your red pen?|This is not a pen. It is a marker.|네 빨간 펜 써도 돼? / 이건 펜이 아니야. 마커 펜이야.|그림을 그릴 때
+sharpener|My pencil is too short now!|You used the sharpener too much.|내 연필이 너무 짧아졌어! / 연필깎이를 너무 많이 썼네.|연필을 깎을 때
+alphabet|Do you know all the letters?|Yes, I know the alphabet.|글자를 다 알아? / 응, 알파벳을 알아.|영어 시간에
+fire truck|What car helps in a fire?|A fire truck does.|불이 나면 어떤 차가 도와줘? / 소방차야.|불조심을 배울 때
+police car|Who rides in this blue car?|A police officer. It is a police car.|이 파란 차는 누가 타? / 경찰관이 타. 경찰차거든.|길에서
+sailboat|What boat needs the wind?|A sailboat does.|바람이 필요한 배는 뭐야? / 돛단배야.|배 퀴즈를 할 때
+submarine|What ship goes under the sea?|A submarine does.|바다 아래로 가는 배는 뭐야? / 잠수함이야.|배 퀴즈를 할 때
+traffic light|Can we go now?|Yes, the traffic light is green.|이제 가도 돼요? / 응, 신호등이 초록색이야.|길을 건널 때
+mailbox|Where do I put this letter?|Put it in the mailbox.|이 편지를 어디에 넣어요? / 우편함에 넣어.|편지를 넣을 때
+lighthouse|What is that light by the sea?|It is a lighthouse.|바닷가의 저 불빛은 뭐야? / 등대야.|밤바다에서
+fire station|Where did your class go today?|We went to the fire station.|오늘 너희 반은 어디 갔어? / 소방서에 갔어.|현장 학습을 한 날에
+grandma|Who made this good soup?|My grandma made it.|이 맛있는 수프는 누가 만들었어? / 우리 할머니가 만드셨어.|저녁을 먹을 때

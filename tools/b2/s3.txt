@@ -1,0 +1,100 @@
+truck|The truck is big.|트럭은 커요.|My uncle drives a truck.|우리 삼촌은 트럭을 몰아요.|How do we move this big bed?|We need a truck.|이 큰 침대를 어떻게 옮겨요? / 트럭이 필요해.|이사하는 날에
+taxi|We ride in a taxi.|우리는 택시를 타요.|The taxi is yellow.|택시는 노란색이에요.|There is no bus now.|Then let us take a taxi.|지금은 버스가 없어. / 그럼 택시를 타자.|버스를 놓쳤을 때
+ship|The ship is on the sea.|배가 바다 위에 있어요.|A big ship goes to the island.|큰 배가 섬으로 가요.|How do we go to the island?|We go by ship.|섬에 어떻게 가요? / 배를 타고 가.|섬에 갈 때
+subway|I ride the subway.|나는 지하철을 타요.|The subway goes under the city.|지하철은 도시 아래로 다녀요.|This train goes under the road!|Yes, it is the subway.|이 기차는 길 아래로 가네! / 응, 지하철이야.|지하철역에서
+helicopter|The helicopter is in the sky.|헬리콥터가 하늘에 있어요.|A helicopter can fly up and down.|헬리콥터는 위아래로 날 수 있어요.|Is that a plane?|No, it is a helicopter.|저거 비행기야? / 아니, 헬리콥터야.|하늘을 볼 때
+rocket|The rocket goes to the moon.|로켓이 달에 가요.|I made a paper rocket.|나는 종이 로켓을 만들었어요.|How do we go to the moon?|We ride in a rocket.|달에 어떻게 가요? / 로켓을 타고 가.|우주 책을 볼 때
+jet|The jet is so fast.|제트기는 정말 빨라요.|A jet flies over my school.|제트기가 우리 학교 위로 날아가요.|Wow! That plane is so fast!|Yes, it is a jet.|우아! 저 비행기 정말 빠르다! / 응, 제트기야.|하늘을 볼 때
+tractor|The farmer drives a tractor.|농부가 트랙터를 몰아요.|The green tractor is slow.|초록색 트랙터는 느려요.|What does the farmer ride?|He rides a tractor.|농부는 뭘 타? / 트랙터를 타.|농장에서
+scooter|I ride my scooter.|나는 스쿠터를 타요.|My scooter has two wheels.|내 스쿠터는 바퀴가 두 개예요.|Do you walk to the park?|No, I ride my scooter.|공원에 걸어가니? / 아니, 스쿠터를 타.|공원에 갈 때
+motorcycle|The motorcycle is loud.|오토바이는 시끄러워요.|My uncle has a black motorcycle.|우리 삼촌은 검은 오토바이가 있어요.|Is it a bike?|No, it is a fast motorcycle.|저거 자전거야? / 아니, 빠른 오토바이야.|길에서
+fire truck|The fire truck is red.|소방차는 빨개요.|A fire truck goes to the fire.|소방차가 불난 곳으로 가요.|Look, a big red truck!|It is a fire truck.|봐, 크고 빨간 차야! / 소방차야.|길에서
+ambulance|The ambulance is white.|구급차는 하얘요.|The ambulance goes to the hospital.|구급차가 병원으로 가요.|Oh no! He is very sick.|Call an ambulance!|이런! 저 사람 많이 아파. / 구급차를 불러!|사람이 아플 때
+police car|The police car is fast.|경찰차는 빨라요.|I see a police car on the road.|길에 경찰차가 보여요.|Can I ride with the police officer?|Yes, get in the police car.|경찰관과 같이 타도 돼요? / 그럼, 경찰차에 타렴.|경찰 체험을 할 때
+sailboat|The sailboat is white.|돛단배는 하얘요.|A sailboat goes with the wind.|돛단배는 바람을 타고 가요.|How does this boat go?|The wind helps the sailboat.|이 배는 어떻게 가? / 바람이 돛단배를 도와줘.|바닷가에서
+submarine|The submarine is yellow.|잠수함은 노란색이에요.|A submarine goes under the sea.|잠수함은 바다 아래로 가요.|Can we go under the sea?|Yes, in a submarine!|우리 바다 아래로 갈 수 있어? / 응, 잠수함을 타면!|바다 책을 볼 때
+skateboard|I ride a skateboard.|나는 스케이트보드를 타요.|My skateboard is new.|내 스케이트보드는 새것이에요.|What do you do at the park?|I ride my skateboard.|공원에서 뭐 해? / 스케이트보드를 타.|공원에서
+traffic light|The traffic light is red.|신호등이 빨간색이에요.|Stop at the traffic light.|신호등에서 멈춰요.|Why do we stop here?|The traffic light is red.|왜 여기서 멈춰요? / 신호등이 빨간색이야.|길을 건널 때
+crosswalk|I walk on the crosswalk.|나는 횡단보도로 걸어요.|The crosswalk is black and white.|횡단보도는 검고 하얘요.|Can I cross the road here?|No, use the crosswalk.|여기서 길을 건너도 돼요? / 아니, 횡단보도로 건너.|길을 건널 때
+bridge|The bridge is long.|다리가 길어요.|We walk over the bridge.|우리는 다리 위로 걸어가요.|How do we cross the river?|We walk on the bridge.|강을 어떻게 건너요? / 다리 위로 걸어가.|강가에서
+tunnel|The tunnel is dark.|터널은 어두워요.|The train goes in the tunnel.|기차가 터널로 들어가요.|Why is it so dark now?|We are in a tunnel.|왜 갑자기 이렇게 어두워요? / 우리는 터널 안에 있어.|차를 타고 갈 때
+house|This is my house.|이것은 우리 집이에요.|The house has a red door.|그 집은 문이 빨간색이에요.|Do you live here?|Yes, this is my house.|너 여기 사니? / 응, 여기가 우리 집이야.|친구를 데려왔을 때
+home|I go home.|나는 집에 가요.|I am home, Mom!|엄마, 저 집에 왔어요!|School is over now.|Good, let us go home.|이제 학교가 끝났어. / 좋아, 집에 가자.|학교가 끝났을 때
+roof|A cat is on the roof.|고양이가 지붕 위에 있어요.|The roof of my house is red.|우리 집 지붕은 빨간색이에요.|Where is my ball?|It is on the roof!|내 공 어디 있지? / 지붕 위에 있어!|공놀이를 할 때
+stairs|I go up the stairs.|나는 계단을 올라가요.|Do not run on the stairs.|계단에서 뛰지 마세요.|How do I go up?|Walk up the stairs.|위로 어떻게 올라가요? / 계단으로 걸어 올라가.|건물 안에서
+chimney|The chimney is on the roof.|굴뚝은 지붕 위에 있어요.|A bird sits on the chimney.|새가 굴뚝 위에 앉아 있어요.|How does Santa come in?|He comes down the chimney.|산타는 어떻게 들어와요? / 굴뚝으로 내려오시지.|크리스마스 전날에
+gate|Open the gate, please.|대문을 열어 주세요.|I wait at the school gate.|나는 학교 정문에서 기다려요.|Where do we meet?|Let us meet at the gate.|우리 어디서 만나? / 대문에서 만나자.|만날 곳을 정할 때
+fence|The fence is white.|울타리는 하얘요.|The dog jumps over the fence.|개가 울타리를 뛰어넘어요.|Can the sheep run away?|No, there is a fence.|양이 도망갈 수 있어요? / 아니, 울타리가 있어.|농장에서
+mailbox|The mailbox is red.|우편함은 빨간색이에요.|There is a letter in the mailbox.|우편함에 편지가 있어요.|Did I get a letter?|Look in the mailbox.|저한테 편지 왔어요? / 우편함을 봐.|편지를 기다릴 때
+village|I live in a small village.|나는 작은 마을에 살아요.|There are ten houses in the village.|마을에 집이 열 채 있어요.|Do you live in a big city?|No, in a small village.|너는 큰 도시에 사니? / 아니, 작은 마을에 살아.|사는 곳을 말할 때
+castle|The king lives in a castle.|왕은 성에 살아요.|We make a sand castle.|우리는 모래성을 만들어요.|Where does the princess live?|She lives in a castle.|공주는 어디에 살아? / 성에 살아.|동화책을 볼 때
+tower|The tower is very tall.|탑은 아주 높아요.|I make a tower with blocks.|나는 블록으로 탑을 만들어요.|You have so many blocks!|I will make a tall tower.|너 블록이 정말 많구나! / 높은 탑을 만들 거야.|블록 놀이를 할 때
+barn|The cow is in the barn.|소가 헛간에 있어요.|The barn is red and white.|헛간은 빨갛고 하얘요.|Where do the horses sleep?|They sleep in the barn.|말들은 어디서 자? / 헛간에서 자.|농장에서
+lighthouse|The lighthouse is by the sea.|등대는 바다 옆에 있어요.|The lighthouse is bright at night.|등대는 밤에 밝아요.|How do ships see at night?|They look at the lighthouse.|배는 밤에 어떻게 봐요? / 등대를 봐.|밤바다에서
+airport|We are at the airport.|우리는 공항에 있어요.|I see many planes at the airport.|공항에 비행기가 많이 보여요.|Where do we get on the plane?|We go to the airport.|비행기는 어디서 타요? / 공항에 가야지.|여행 가는 날에
+hotel|We sleep at a hotel.|우리는 호텔에서 자요.|The hotel is by the beach.|호텔은 바닷가 옆에 있어요.|Do we sleep in a tent?|No, we sleep in a hotel.|우리 텐트에서 자요? / 아니, 호텔에서 자.|여행 갈 때
+supermarket|I buy milk at the supermarket.|나는 슈퍼마켓에서 우유를 사요.|The supermarket is very big.|슈퍼마켓은 아주 커요.|We have no eggs or milk.|Let us go to the supermarket.|달걀도 우유도 없어요. / 슈퍼마켓에 가자.|장을 보러 갈 때
+post office|I go to the post office.|나는 우체국에 가요.|The post office is by the bank.|우체국은 은행 옆에 있어요.|I want to send this letter.|Go to the post office.|이 편지를 보내고 싶어요. / 우체국에 가렴.|편지를 보낼 때
+police station|The police station is open.|경찰서는 열려 있어요.|A police car is at the police station.|경찰차가 경찰서에 있어요.|I found this bag on the road.|Take it to the police station.|길에서 이 가방을 찾았어요. / 경찰서에 가져다주렴.|물건을 주웠을 때
+fire station|The fire station is big.|소방서는 커요.|There are two trucks at the fire station.|소방서에 차가 두 대 있어요.|Where does the fire truck sleep?|At the fire station!|소방차는 어디서 자요? / 소방서에서 자지!|소방서 앞에서
+bench|I sit on the bench.|나는 벤치에 앉아요.|The bench is under the tree.|벤치가 나무 아래에 있어요.|My legs hurt.|Sit on this bench.|다리가 아파요. / 이 벤치에 앉아.|공원에서
+boy|The boy is my friend.|그 소년은 내 친구예요.|The boy has a blue hat.|그 소년은 파란 모자가 있어요.|Who is that boy?|He is my brother Tom.|저 남자아이는 누구야? / 내 동생 톰이야.|사진을 볼 때
+girl|The girl is my sister.|그 소녀는 내 여동생이에요.|The girl has long hair.|그 소녀는 머리가 길어요.|Who is that girl?|She is my sister Amy.|저 여자아이는 누구야? / 우리 언니 에이미야.|사진을 볼 때
+man|The man is tall.|그 남자는 키가 커요.|The man has a black bag.|그 남자는 검은 가방이 있어요.|Who is that tall man?|He is my father.|저 키 큰 남자는 누구야? / 우리 아빠야.|학교 앞에서
+woman|The woman is a doctor.|그 여자는 의사예요.|The woman has a red coat.|그 여자는 빨간 코트를 입었어요.|Who is that woman?|She is my mother.|저 여자는 누구야? / 우리 엄마야.|학교 앞에서
+mom|I love my mom.|나는 엄마를 사랑해요.|My mom makes a cake for me.|엄마가 나에게 케이크를 만들어 줘요.|Who made your lunch?|My mom made it.|네 점심은 누가 만들었어? / 우리 엄마가 만들었어.|도시락을 먹을 때
+dad|My dad is tall.|우리 아빠는 키가 커요.|I play soccer with my dad.|나는 아빠와 축구를 해요.|Who plays soccer with you?|My dad plays with me.|누가 너랑 축구를 해? / 우리 아빠가 같이 해.|주말 이야기를 할 때
+grandpa|My grandpa is a farmer.|우리 할아버지는 농부예요.|Grandpa has white hair.|할아버지는 머리가 하얘요.|Who is this old man?|He is my grandpa.|이 나이 많은 분은 누구야? / 우리 할아버지야.|가족사진을 볼 때
+grandma|I love my grandma.|나는 할머니를 사랑해요.|Grandma makes good soup.|할머니는 맛있는 수프를 만들어요.|Who is your mom's mom?|She is my grandma.|네 엄마의 엄마는 누구야? / 우리 할머니야.|가족을 소개할 때
+daughter|She is my daughter.|이 아이는 내 딸이에요.|The king has one daughter.|왕은 딸이 하나 있어요.|Is this girl your baby?|Yes, she is my daughter.|이 여자아이는 당신 아기예요? / 네, 제 딸이에요.|아기를 소개할 때
+twin|He is my twin brother.|그는 내 쌍둥이 형제예요.|My twin has the same face.|내 쌍둥이는 얼굴이 똑같아요.|You two have the same face!|Yes, he is my twin.|너희 둘은 얼굴이 똑같아! / 응, 내 쌍둥이야.|닮은 친구를 만났을 때
+prince|The prince rides a white horse.|왕자는 하얀 말을 타요.|The prince lives in a castle.|왕자는 성에 살아요.|Is he the king's son?|Yes, he is the prince.|저 사람은 왕의 아들이야? / 응, 왕자야.|동화책을 볼 때
+princess|The princess has a crown.|공주는 왕관이 있어요.|The princess wears a pink dress.|공주는 분홍색 드레스를 입어요.|Is she the king's daughter?|Yes, she is a princess.|저 사람은 왕의 딸이야? / 응, 공주야.|동화책을 볼 때
+hero|You are my hero.|너는 나의 영웅이야.|The hero helps the people.|영웅은 사람들을 도와요.|He saved my little cat!|Wow, he is a hero.|저분이 내 작은 고양이를 구했어! / 우아, 영웅이네.|도움을 받았을 때
+pirate|The pirate has one eye.|해적은 눈이 하나예요.|The pirate looks for gold.|해적은 금을 찾아요.|He has a ship and a map.|Is he a pirate?|저 사람은 배와 지도가 있어. / 해적이야?|동화책을 볼 때
+fairy|The fairy can fly.|요정은 날 수 있어요.|The fairy has small wings.|요정은 작은 날개가 있어요.|She is so small and she can fly!|She is a fairy.|저 애는 아주 작고 날 수 있어! / 요정이야.|동화책을 볼 때
+witch|The witch has a black hat.|마녀는 검은 모자가 있어요.|The witch makes magic soup.|마녀는 마법 수프를 만들어요.|She has a black hat and a cat.|Oh, she is a witch!|저 사람은 검은 모자와 고양이가 있어. / 아, 마녀구나!|동화책을 볼 때
+pilot|The pilot flies a plane.|조종사는 비행기를 몰아요.|I want to be a pilot.|나는 조종사가 되고 싶어요.|Who flies this big plane?|The pilot does.|이 큰 비행기는 누가 몰아요? / 조종사가 몰지.|비행기 안에서
+driver|The driver is nice.|운전사는 친절해요.|My dad is a bus driver.|우리 아빠는 버스 운전사예요.|Who stops the bus for us?|The bus driver does.|누가 우리를 위해 버스를 세워요? / 버스 운전사야.|버스를 탈 때
+police officer|The police officer helps us.|경찰관은 우리를 도와줘요.|A police officer has a blue hat.|경찰관은 파란 모자가 있어요.|I can not find my mom!|Tell the police officer.|엄마를 못 찾겠어요! / 경찰관에게 말하렴.|길을 잃었을 때
+astronaut|The astronaut goes to the moon.|우주비행사는 달에 가요.|I want to be an astronaut.|나는 우주비행사가 되고 싶어요.|Who goes up in a rocket?|An astronaut does.|누가 로켓을 타고 올라가? / 우주비행사야.|우주 책을 볼 때
+tall|My brother is tall.|우리 형은 키가 커요.|The tree is very tall.|나무가 아주 커요.|You are so big now!|Yes, I am tall.|너 이제 정말 컸구나! / 네, 저 키가 커요.|키를 잴 때
+high|The bird flies high.|새가 높이 날아요.|The kite is high in the sky.|연이 하늘 높이 있어요.|Can you get my ball?|No, it is too high.|내 공을 꺼내 줄 수 있어? / 아니, 너무 높아.|공이 나무에 걸렸을 때
+low|The chair is low.|의자가 낮아요.|The bird flies low today.|오늘은 새가 낮게 날아요.|Is the desk too high for you?|No, it is low.|책상이 너한테 너무 높니? / 아니요, 낮아요.|책상에 앉을 때
+dark|The room is dark.|방이 어두워요.|It is dark at night.|밤에는 어두워요.|I can not see you!|Yes, it is very dark.|네가 안 보여! / 응, 아주 어두워.|불이 꺼졌을 때
+bright|The sun is bright.|해가 밝아요.|My room is bright in the morning.|내 방은 아침에 밝아요.|Is your room dark?|No, it is very bright.|네 방은 어두워? / 아니, 아주 밝아.|방을 소개할 때
+quiet|The baby is quiet.|아기가 조용해요.|My class is quiet now.|우리 반은 지금 조용해요.|The baby is sleeping now.|Okay, I will be quiet.|아기가 지금 자고 있어. / 네, 조용히 할게요.|아기가 잘 때
+funny|The monkey is funny.|원숭이가 웃겨요.|My friend has a funny hat.|내 친구는 웃긴 모자가 있어요.|Why do you smile?|This book is so funny.|왜 웃어? / 이 책이 정말 웃겨.|만화책을 볼 때
+scary|The movie is scary.|그 영화는 무서워요.|I saw a scary snake.|나는 무서운 뱀을 봤어요.|Do you like this ghost movie?|No, it is scary.|이 귀신 영화 좋아해? / 아니, 무서워.|영화를 볼 때
+easy|This game is easy.|이 게임은 쉬워요.|The test is easy for me.|시험이 나에게 쉬워요.|Is the test too hard?|No, it is easy.|시험이 너무 어려워? / 아니, 쉬워.|시험을 볼 때
+hard|This puzzle is hard.|이 퍼즐은 어려워요.|The test is too hard for me.|시험이 나에게 너무 어려워요.|I can not do this. Help me!|Yes, it is very hard.|이거 못 하겠어. 도와줘! / 응, 정말 어렵네.|퍼즐을 맞출 때
+rich|The king is rich.|왕은 부자예요.|The rich man has ten cars.|부자인 그 남자는 차가 열 대 있어요.|He has a big house and ten cars!|Wow, he is rich.|저 사람은 큰 집과 차가 열 대나 있어! / 우아, 부자네.|동네 이야기를 할 때
+poor|The man is poor.|그 남자는 가난해요.|The poor boy has no shoes.|가난한 소년은 신발이 없어요.|He has no food and no house.|Oh, he is so poor.|저 사람은 음식도 집도 없어. / 아, 정말 가난하구나.|동화책을 볼 때
+sour|The lemon is sour.|레몬은 셔요.|I do not like sour candy.|나는 신 사탕을 안 좋아해요.|Is the lemon sweet?|No! It is so sour!|레몬은 달아? / 아니! 정말 셔!|레몬을 먹을 때
+salty|The soup is salty.|수프가 짜요.|The sea water is salty.|바닷물은 짜요.|Why do you drink so much water?|The soup was salty.|왜 물을 그렇게 많이 마셔? / 수프가 짰어.|밥을 먹은 뒤에
+spicy|The noodles are spicy.|국수가 매워요.|I can eat spicy food.|나는 매운 음식을 먹을 수 있어요.|Your face is so red!|This food is spicy!|너 얼굴이 정말 빨개! / 이 음식이 매워!|떡볶이를 먹을 때
+round|The ball is round.|공은 둥글어요.|The moon is big and round.|달은 크고 둥글어요.|Is the clock a square?|No, it is round.|시계는 네모야? / 아니, 둥글어.|모양을 배울 때
+near|My school is near.|우리 학교는 가까워요.|The park is near my house.|공원은 우리 집 가까이에 있어요.|Is your house far from here?|No, it is near.|네 집은 여기서 멀어? / 아니, 가까워.|집에 같이 갈 때
+far|The moon is far.|달은 멀어요.|My school is far from my house.|우리 학교는 집에서 멀어요.|Can we walk to the sea?|No, it is too far.|바다까지 걸어갈 수 있어요? / 아니, 너무 멀어.|바다에 가고 싶을 때
+lazy|The cat is lazy.|고양이가 게을러요.|My lazy dog sleeps all day.|게으른 우리 개는 하루 종일 자요.|He sleeps all day!|Yes, he is a lazy cat.|얘는 하루 종일 자! / 응, 게으른 고양이야.|고양이를 볼 때
+shiny|My shoes are shiny.|내 신발은 반짝반짝 빛나요.|She has a shiny ring.|그녀는 빛나는 반지가 있어요.|Look at my new shoes!|Wow, they are so shiny!|내 새 신발 봐! / 우아, 정말 반짝반짝 빛난다!|새 신발을 샀을 때
+come|Come here, please.|이리 와 주세요.|My friends come to my house.|친구들이 우리 집에 와요.|My party is on Saturday.|I will come with a gift.|내 파티는 토요일이야. / 선물을 가지고 올게.|생일 파티에 부를 때
+look|Look at me!|나를 봐요!|Look at the big moon.|큰 달을 봐요.|Look! There is a red bird!|Where? I can not see it.|봐! 빨간 새가 있어! / 어디? 안 보여.|새를 찾았을 때
+want|I want a cake.|나는 케이크를 원해요.|I want a new bike.|나는 새 자전거를 원해요.|Do you want some milk?|No, thank you.|우유 좀 줄까? / 아니요, 괜찮아요.|간식을 고를 때
+like|I like apples.|나는 사과를 좋아해요.|I like my new teacher.|나는 새 선생님이 좋아요.|What is your favorite food?|I like pizza!|네가 가장 좋아하는 음식은 뭐야? / 나는 피자를 좋아해!|좋아하는 것을 말할 때
+start|Let us start the game.|게임을 시작하자.|We start school at nine.|우리는 아홉 시에 학교를 시작해요.|Are you ready to run?|Yes, let us start!|달릴 준비 됐어? / 응, 시작하자!|달리기를 할 때
+hold|Hold my hand, please.|내 손을 잡아 주세요.|I hold the baby's hand.|나는 아기의 손을 잡아요.|I am scared, Dad!|Then hold my hand.|아빠, 무서워요! / 그럼 내 손을 잡아.|길을 건널 때
+think|I think it is a cat.|나는 그게 고양이라고 생각해요.|I think before I write.|나는 쓰기 전에 생각해요.|Is it a duck or a swan?|I think it is a duck.|저건 오리야, 백조야? / 나는 오리라고 생각해.|새를 볼 때
+dig|I dig in the sand.|나는 모래를 파요.|The dog can dig very fast.|개는 땅을 아주 빨리 팔 수 있어요.|How do we plant this tree?|First, dig a big hole.|이 나무를 어떻게 심어요? / 먼저 큰 구멍을 파.|나무를 심을 때
+hop|A rabbit can hop.|토끼는 깡충 뛸 수 있어요.|I hop on one foot.|나는 한 발로 깡충 뛰어요.|Can you walk like a rabbit?|Yes, look! I can hop.|토끼처럼 걸을 수 있어? / 응, 봐! 깡충 뛸 수 있어.|동물 흉내를 낼 때
+crawl|The baby can crawl.|아기는 기어갈 수 있어요.|Ants crawl on the table.|개미가 식탁 위를 기어가요.|Can your baby brother walk?|No, but he can crawl.|네 아기 동생은 걸을 수 있어? / 아니, 그런데 기어갈 수 있어.|아기를 볼 때
+hug|I hug my teddy bear.|나는 곰 인형을 껴안아요.|I hug my mom every morning.|나는 아침마다 엄마를 껴안아요.|I am so sad today.|Come here. I will hug you.|나 오늘 너무 슬퍼. / 이리 와. 안아 줄게.|친구가 슬플 때
+kiss|I kiss my baby brother.|나는 아기 남동생에게 뽀뽀해요.|I kiss my mom at night.|나는 밤에 엄마에게 뽀뽀해요.|Good night, Mom!|Come and kiss me.|안녕히 주무세요, 엄마! / 와서 뽀뽀해 줘.|잠자기 전에
+shake|I shake the bottle.|나는 병을 흔들어요.|The wet dog can shake its body.|젖은 개는 몸을 흔들 수 있어요.|Can I drink this juice now?|First, shake it well.|이 주스 지금 마셔도 돼요? / 먼저 잘 흔들어.|주스를 마실 때
+bounce|I bounce the ball.|나는 공을 튀겨요.|The ball can bounce high.|공은 높이 튈 수 있어요.|How do you play with this ball?|I bounce it like this.|이 공으로 어떻게 놀아? / 이렇게 튀겨.|공놀이를 할 때
+knock|I knock on the door.|나는 문을 두드려요.|Please knock before you come in.|들어오기 전에 문을 두드려 주세요.|Can I open the door?|No, knock first.|문을 열어도 돼요? / 아니, 먼저 두드려.|방에 들어갈 때
+pour|I pour the milk.|나는 우유를 부어요.|I pour water in the cup.|나는 컵에 물을 부어요.|My cup is empty.|I will pour you some juice.|내 컵이 비었어. / 내가 주스를 부어 줄게.|주스를 마실 때
+peel|I peel the banana.|나는 바나나 껍질을 벗겨요.|Mom can peel an apple fast.|엄마는 사과 껍질을 빨리 벗길 수 있어요.|Can I eat this orange now?|First, peel it.|이 오렌지 지금 먹어도 돼요? / 먼저 껍질을 벗겨.|과일을 먹을 때
+yawn|I yawn at night.|나는 밤에 하품해요.|I yawn in the morning, too.|나는 아침에도 하품해요.|Why do you yawn so much?|I did not sleep well.|왜 그렇게 하품을 많이 해? / 잠을 잘 못 잤어.|졸릴 때
+sneeze|I sneeze a lot.|나는 재채기를 많이 해요.|I sneeze when I am cold.|나는 추우면 재채기를 해요.|I have a cold. Achoo!|Do not sneeze on me!|나 감기 걸렸어. 에취! / 나한테 재채기하지 마!|감기에 걸렸을 때
+whisper|I whisper to my friend.|나는 친구에게 속삭여요.|We whisper in the library.|우리는 도서관에서 속삭여요.|The baby is sleeping.|Okay, let us whisper.|아기가 자고 있어. / 알았어, 속삭이자.|아기가 잘 때

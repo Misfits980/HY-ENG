@@ -1,0 +1,20 @@
+/* 초1-2 단어 2 글 점검 — node tools/b2/check.js : 칸 수 · 단어가 한 번만 · 낱말 수 · 모르는 낱말 · 해석에 뜻 */
+const fs=require('fs'),path=require('path'),vm=require('vm'); const D=__dirname, R=path.join(D,'../..');
+const c={}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(R,'js/words.js'),'utf8')+';this.C=COURSE;',c);
+const rows=['s1','s2','s3'].flatMap(f=>fs.readFileSync(path.join(D,f+'.txt'),'utf8').split('\n').filter(l=>l && l[0]!=='#').map(l=>l.split('|')));
+const list=JSON.parse(fs.readFileSync(path.join(D,'words.json'))).flatMap(l=>l.w); let bad=0; const B=(w,m)=>{ bad++; console.log('❌',w,m); };
+if(rows.length!==list.length) B('줄 수',rows.length+' / '+list.length);
+const f=k=>Object.values(c.C[k]).flatMap(x=>x.split('|')); const ok=new Set([...f('kinder'),...f('basic'),...f('sight'),...f('abc'),...f('short'),...f('long'),...f('digr'),...f('vowel2'),...list.map(w=>w[0])].flatMap(x=>x.toLowerCase().split(' ')));
+"minsu jiho yuna tom amy lily is are am was were be do does did don't not a an the i you he she it we they my your his her our its me him them us this that these those there here what who where when why how which and but or so too very much many more some any in on at to of for from with by up down over under out off after before then than as if like can will must let please yes no oh wow hi hey okay ouch let's mr lee yours all every both have has had get got go went goes come came see saw say says said tell make made take took ran sat ate fell bit gave wrote rode found lost left lives live need needs wear wears first second next new because into food fun dad's mom's day days today tomorrow kids kid people pizza milk".split(' ').forEach(x=>ok.add(x));
+const st=w=>{ const L=[w]; if(/ies$/.test(w)) L.push(w.slice(0,-3)+'y'); if(/es$/.test(w)) L.push(w.slice(0,-2)); if(/s$/.test(w)) L.push(w.slice(0,-1)); if(/ing$/.test(w)) L.push(w.slice(0,-3),w.slice(0,-3)+'e',w.slice(0,-4)); if(/ed$/.test(w)) L.push(w.slice(0,-2),w.slice(0,-1),w.slice(0,-3)); if(/er$/.test(w)) L.push(w.slice(0,-2),w.slice(0,-1)); return L; };
+const unk={}, wc=s=>s.split(/\s+/).length, seen={};
+rows.forEach((r,i)=>{ const w=r[0]; if(!list[i] || list[i][0]!==w) return B(w,'순서가 다름 '+(list[i]||[])[0]); if(r.length!==9) return B(w,'칸 '+r.length);
+  const re=new RegExp("(^|[^A-Za-z'\\-])("+w+")(?![A-Za-z\\-]|'[A-Za-z])","gi"), n=s=>(s.match(re)||[]).length;
+  if(n(r[1])!==1) B(w,'쉬운 예문 '+r[1]); if(n(r[3])!==1) B(w,'예문2 '+r[3]); const a=n(r[5]),b=n(r[6]); if(a+b!==1) B(w,'대화 '+r[5]+' / '+r[6]);
+  if(wc(r[1])<2||wc(r[1])>8) B(w,'길이1 '+r[1]); if(wc(r[3])<3||wc(r[3])>9) B(w,'길이2 '+r[3]); [5,6].forEach(k=>{ if(wc(r[k])>8) B(w,'대화 길이 '+r[k]); });
+  if(r[7].split(' / ').length!==2) B(w,'대화 해석 '+r[7]); [2,4,7,8].forEach(k=>{ if(/[A-Za-z]{2,}/.test(r[k])) B(w,'해석에 영어 '+r[k]); });
+  [1,3,5,6].forEach(k=>{ if(!/[.!?]$/.test(r[k])) B(w,'끝 부호 '+r[k]); if(!/^[A-Z]/.test(r[k])) B(w,'첫 글자 '+r[k]); if(seen[r[k]] && k<4) B(w,'같은 문장 '+r[k]); seen[r[k]]=1; r[k].toLowerCase().replace(/[^a-z' -]/g,' ').split(/[\s-]+/).filter(Boolean).forEach(x=>{ x=x.replace(/^'+|'+$/g,'').replace(/'s$/,''); if(x && !st(x).some(y=>ok.has(y))) (unk[x]=unk[x]||[]).push(w); }); });
+  const kos=list[i][1].replace(/\(.*?\)/g,'').split(/,\s*/).map(x=>x.trim()), hit=s=>kos.some(k=>{ const q=k.replace(/(하다|다|한|운|은|른|는)$/,'').slice(0,3); return s.replace(/\s/g,'').includes(q.replace(/\s/g,'').slice(0,Math.max(1,q.length))); });
+  if(process.argv[2]==='ko') [2,4,7].forEach(k=>{ if(!hit(r[k])) console.log('⚠️ 뜻?',w,'('+list[i][1]+')',r[k]); });
+});
+console.log('줄',rows.length,'문제',bad); console.log('모르는 낱말:',Object.keys(unk).map(x=>x+'('+unk[x].join(',')+')').join(' '));
