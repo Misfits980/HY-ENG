@@ -4827,6 +4827,9 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 .rdMas.frog{display:block;width:120px;height:120px;margin:8px auto 4px;font-size:0;background:center/contain no-repeat;animation:bdPop 1.2s ease-in-out infinite}
 #scStudy.thK .rdBreak{background:#fffaf0;border:3px solid #5a3412;border-radius:22px;box-shadow:0 5px 0 #4a250a;padding:16px 12px;margin-top:20px}
 #scStudy.thK .rdBreak .rdT{color:#c25a00;text-shadow:none}#scStudy.thK .rdBreak p{color:#3a1d06}
+/* (v758) 📖 짧은 글 카드 — 어두운 화면용 색(연노랑 · 연두 · 연보라)이 유치원·G1-2 크림색 카드에서 안 읽히던 것 */
+#scStudy.thK .rdCard .rdT{color:#a84300} #scStudy.thK .rdCard .rdT small,#scStudy.thK .rdCard .rdKo,#scStudy.thK .rdWs{color:#6b4a2a} #scStudy.thK b.rdW{color:#1a7a38} #scStudy.thK .rdWs span{background:#dff5e2;color:#1a6b33}
+#scStudy.thK .rdWd{color:#8a3d00;border-color:#c98a2a;background:rgba(0,0,0,.05)} #scStudy.thK .rdThink{color:#3a1d06;border-color:#d9b27a;background:#fffaf0}
 #scStudy.thK .rdSt{color:#8a5a20}#scStudy.thK .rdSt b{color:#1f7a3a}
 #scStudy.thB .rdBreak{background:linear-gradient(180deg,rgba(32,27,78,.96),rgba(18,15,48,.97));border:3px solid var(--bGold);border-radius:18px;padding:16px 12px;margin-top:20px}
 #scStudy.thK .rbS,#scStudy.thB .rbS{display:inline-block;width:44px;height:44px;font-size:0;background:url(../assets/d30/k/star0.webp) center/contain no-repeat;margin:0 2px}
