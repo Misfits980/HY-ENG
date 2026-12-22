@@ -306,14 +306,14 @@ const ISLE=(()=>{
   function signTex(txt, bg, w){ const c=document.createElement("canvas"); c.width=w||512; c.height=128; const g=c.getContext("2d"); g.fillStyle=bg||"#fffdf7"; g.strokeStyle="#3b2433"; g.lineWidth=10;
     g.beginPath(); g.roundRect ? g.roundRect(8,10,c.width-16,108,54) : g.rect(8,10,c.width-16,108); g.fill(); g.stroke(); g.fillStyle="#3b2433"; g.font="bold 58px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,c.width/2,68);
     const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
-  function arch(h, i, open){ const C=MAP.curve(h.p), A=MAP.at(C.Q,C.L,Math.max(1.2,h.s0-2.3)), nx=-A.tz, nz=A.tx, ry=Math.atan2(A.tx,A.tz);
-    if(open){ [-1,1].forEach(sd=>{ prim(geo_("arP",()=>new THREE.CylinderGeometry(.09,.11,2.5,8)), 0x8a5a34, A.x+nx*sd*1.25,1.25,A.z+nz*sd*1.25); cols.push([A.x+nx*sd*1.25+OX, A.z+nz*sd*1.25+OZ, .2]); });
-      prim(geo_("arB",()=>new THREE.BoxGeometry(2.9,.16,.16)), 0x8a5a34, A.x,2.45,A.z,{ry:ry+Math.PI/2});
+  function arch(h, i, open){ const C=MAP.curve(h.p), A=MAP.at(C.Q,C.L,Math.max(1.2,h.s0-2.3)), nx=-A.tz, nz=A.tx, ry=Math.atan2(-nz,nx);   /* (v757) 버그: 들보·울타리 가로대가 기둥 줄과 90° 어긋나 있었음(길 따라 누움) → 기둥에서 기둥으로 */
+    if(open){ [-1,1].forEach(sd=>{ prim(geo_("arP",()=>new THREE.CylinderGeometry(.09,.11,2.5,8)), 0x99563a, A.x+nx*sd*1.25,1.25,A.z+nz*sd*1.25); prim(geo_("arS",()=>new THREE.BoxGeometry(.4,.3,.4)), 0xa7abb1, A.x+nx*sd*1.25,.15,A.z+nz*sd*1.25,{ry}); cols.push([A.x+nx*sd*1.25+OX, A.z+nz*sd*1.25+OZ, .2]); });
+      prim(geo_("arB",()=>new THREE.BoxGeometry(2.9,.16,.16)), 0x99563a, A.x,2.45,A.z,{ry});
       const T={blossom:0xffb7d0, sun:0xffd23f, palm:0x5cc46a, clover:0x7be39a, maple:0xff8a4a, star:0xc7a6ff}[h.tree]||0xffd23f;
       for(let k=-3;k<=3;k++){ prim(geo_("arF",()=>new THREE.IcosahedronGeometry(.17,0)), k%2?T:0xffffff, A.x+nx*k*.4,2.6,A.z+nz*k*.4); } }
     else { for(let k=-2;k<=2;k++){ prim(geo_("fcP",()=>new THREE.BoxGeometry(.12,.8,.12)), 0xfff1c4, A.x+nx*k*.6,.4,A.z+nz*k*.6); cols.push([A.x+nx*k*.6+OX, A.z+nz*k*.6+OZ, .45]); }
-      [.25,.6].forEach(y=>prim(geo_("fcR",()=>new THREE.BoxGeometry(2.6,.12,.06)), 0xff9a3d, A.x,y,A.z,{ry:ry+Math.PI/2})); kk("isle","resource_lumber",A.x+A.tx*1.6,A.z+A.tz*1.6,{s:1.2,chunk:"m"}); }
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex((open?"":"🚧 ")+h.ic+" "+h.id+" "+h.nm, open?"#fffdf7":"#ffd23f"), depthWrite:false})); sp.scale.set(3.0,.75,1); sp.position.set(A.x+OX, open?2.95:1.7, A.z+OZ); sp.renderOrder=2; G.add(sp); SIGNS.push(sp);
+      [.25,.6].forEach(y=>prim(geo_("fcR",()=>new THREE.BoxGeometry(2.6,.12,.06)), 0xff9a3d, A.x,y,A.z,{ry})); kk("isle","resource_lumber",A.x+A.tx*1.6,A.z+A.tz*1.6,{s:1.2,chunk:"m"}); }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex((open?"":"🚧 ")+h.ic+" "+h.id+" "+h.nm, open?"#fffdf7":"#ffd23f"), depthWrite:false})); sp.scale.set(3.0,.75,1); sp.position.set(A.x+OX, open?3.2:1.7, A.z+OZ); sp.renderOrder=2; G.add(sp); SIGNS.push(sp);
     return A; }
   /* 동네 나무 — 길마다 색 (🌸 벚꽃 · 🌻 해바라기 · 🌊 야자 · 🍀 클로버 · 🍁 단풍 · ⭐ 별빛) · 땅 뒤 마당 쪽 */
   function laneTrees(h){ const C=MAP.curve(h.p), end=C.L[C.L.length-1];
@@ -434,7 +434,7 @@ const ISLE=(()=>{
           const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const mat=new THREE.MeshStandardMaterial({map:tx, roughness:.9, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-4});
           [0,Math.PI].forEach(t=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.62), mat), fr=bry+t; m.position.set(gx+Math.sin(fr)*.056+OX,2.08,gz+Math.cos(fr)*.056+OZ); m.rotation.y=fr; G.add(m); });
           for(let i=0;i<7;i++){ const t=-1+i/3, x=gx+px*2.3*t, z=gz+pz*2.3*t, y=2.42-(1-t*t)*.18; prim(geo_("gfF",()=>new THREE.SphereGeometry(.09,10,8)), i%2?0xfffdf7:0xff4d4d, x,y,z); } }
-        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(Z.nm, "#"+new THREE.Color(Z.c).lerp(new THREE.Color(0xffffff),.35).getHexString(), 512), depthWrite:false})); sp.scale.set(3.4,.85,1); sp.position.set(gx+OX,3.25,gz+OZ); sp.renderOrder=2; G.add(sp); SIGNS.push(sp); } });
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(Z.nm, "#"+new THREE.Color(Z.c).lerp(new THREE.Color(0xffffff),.35).getHexString(), 512), depthWrite:false})); sp.scale.set(3.4,.85,1); sp.position.set(gx+OX,window.BLD && !BLD.off()?4.0:3.25,gz+OZ);   /* (v757) 기와 지붕이 이름판을 반쯤 가리던 것 */ sp.renderOrder=2; G.add(sp); SIGNS.push(sp); } });
     }
     /* 🎓 캠퍼스 마당 (학교·도서관·박물관이 봄) */
     if(Sx.campus){ disc(Sx.campus[0],Sx.campus[1],5.6,STONE); roadP([MAP.roads.school.p[MAP.roads.school.p.length-1], Sx.campus], 2.2, ROAD, ROADE); }

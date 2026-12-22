@@ -27,85 +27,126 @@ function av(a, kind){ kind=kind||"bust"; const key=kind+"|"+JSON.stringify(a||{}
     const c=new THREE.PerspectiveCamera(full?30:24, w/h, .1, 20); if(full){ c.position.set(.4,1.0,3.4); c.lookAt(0,.95,0); } else { c.position.set(.05,1.12,2.9); c.lookAt(0,1.08,0); }
     RR.render(sc,c); const url=RR.domElement.toDataURL("image/png"); AVC[key]=url;
     sc.remove(P.g); try{ avFree(P); }catch(e){} return url; }catch(e){ console.warn("PUI av", e); return ""; } }
+/* ── (v757) 단추 그림 = 이모지 대신 게임 물건을 3D 로 한 번 찍은 것 (모양별 저장) ── */
+function ic3(n){ const key="ic3|"+n; if(AVC[key]!=null) return AVC[key]; let url="";
+  try{ if(!RR){ RR=new THREE.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true}); RR.setPixelRatio(1); RR.outputEncoding=THREE.sRGBEncoding; }
+    RR.setSize(176,176,false); RR.setClearColor(0x000000,0); const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0xc9a890,.66)); const l=new THREE.DirectionalLight(0xffffff,.5); l.position.set(-1.4,2.4,2.6); sc.add(l);
+    const G=new THREE.Group(), J=[]; sc.add(G); const M=(c,o)=>{ const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o||{})); J.push(m); return m; };
+    const P=(g,m,x,y,z,rx,ry,rz)=>{ J.push(g); const e=new THREE.Mesh(g,typeof m==="number"?M(m):m); e.position.set(x||0,y||0,z||0); e.rotation.set(rx||0,ry||0,rz||0); G.add(e); return e; };
+    const B=(w,h,d,r)=>rbox(w,h,d,r||.05).clone(), C=(a,b,h,k)=>new THREE.CylinderGeometry(a,b,h,k||28), S=(r)=>new THREE.SphereGeometry(r,26,18), PI=Math.PI;
+    const T=(w,h,f)=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; f(c.getContext("2d"),w,h); const x=new THREE.CanvasTexture(c); x.encoding=THREE.sRGBEncoding; J.push(x); const m=new THREE.MeshBasicMaterial({map:x,transparent:true}); J.push(m); return m; };
+    const pin=(x,z,s)=>{ const g=new THREE.LatheGeometry([[0,0],[.1,0],[.18,.25],[.17,.42],[.085,.72],[.078,.8],[.12,.94],[.11,1.05],[.06,1.13],[0,1.15]].map(a=>new THREE.Vector2(a[0],a[1])),24); const p=P(g,0xfffaf2,x,-.6,z); p.scale.setScalar(s||1); const b=P(C(.088,.1,.075),0xf04a55,x,-.6+.74*(s||1),z); b.scale.setScalar(s||1); };
+    const board=(r)=>{ P(C(r+.07,r+.07,.12,40),0x6b4630,0,0,-.06,PI/2); P(new THREE.CircleGeometry(r,40),T(256,256,g=>{ const D=(q,c)=>{ g.fillStyle=c; g.beginPath(); g.arc(128,128,q,0,7); g.fill(); }; D(128,"#2f2a3a"); for(let i=0;i<20;i++){ const a=(i-.5)*PI/10,b=(i+.5)*PI/10; [[118,i%2?"#e8463e":"#2f9a56"],[106,i%2?"#fff3dc":"#3a3346"],[72,i%2?"#e8463e":"#2f9a56"],[60,i%2?"#fff3dc":"#3a3346"]].forEach(([q,c])=>{ g.fillStyle=c; g.beginPath(); g.moveTo(128,128); g.arc(128,128,q,a,b); g.fill(); }); } D(20,"#2f9a56"); D(10,"#e8463e"); }),0,0,.01); };
+    const dart=(x,y,c)=>{ const g=new THREE.Group(); G.add(g); const q=(ge,m,z,r)=>{ J.push(ge); const e=new THREE.Mesh(ge,M(m)); e.position.z=z; e.rotation.set(PI/2,0,r||0); g.add(e); }; q(C(.012,.02,.2,8),0xb9c2cc,.1); q(C(.05,.045,.3,14),0xffce45,.34); q(C(.022,.03,.22,10),0x6b4630,.6); [0,PI/2].forEach(r=>{ const f=new THREE.BoxGeometry(.26,.02,.24); J.push(f); const e=new THREE.Mesh(f,M(c)); e.position.z=.76; e.rotation.z=r; g.add(e); }); g.position.set(x,y,0); g.rotation.set(-.5,.62,0); };
+    const face=(a,x,s)=>{ const A=buildAvatar(a||{}); A.setExpr("grin"); A.g.position.set(x,-1.62*s,0); A.g.scale.setScalar(s); A.armR.rotation.set(-2.5,0,-.3); G.add(A.g); return A; };
+    const card=(c,x,y,z,r,b)=>{ const m=T(120,176,(g,w,h)=>{ const R=(X,Y,W,H,q)=>{ g.beginPath(); g.moveTo(X+q,Y); g.arcTo(X+W,Y,X+W,Y+H,q); g.arcTo(X+W,Y+H,X,Y+H,q); g.arcTo(X,Y+H,X,Y,q); g.arcTo(X,Y,X+W,Y,q); g.fill(); }; g.fillStyle="#d8c3a0"; R(0,0,w,h,18); g.fillStyle="#fffdf6"; R(3,3,w-6,h-6,16); g.fillStyle=c; R(11,11,w-22,h-22,12); g.fillStyle="#fffdf6"; if(b){ g.font="66px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#ffce45"; g.fillText("★",w/2,h/2+4); } else { g.save(); g.translate(w/2,h/2); g.rotate(-.45); g.beginPath(); g.ellipse(0,0,34,56,0,0,7); g.fill(); g.restore(); } }); P(new THREE.PlaneGeometry(.72,1.06),m,x,y,z,0,0,r); };
+    let cz=4.1, ry=.38, rx=.16;
+    if(n==="bowl"){ pin(-.3,-.3,1); pin(.36,-.34,.98); pin(.03,-.7,.95); const b=P(S(.4),M(0x6a4be0,{roughness:.22}),.08,-.24,.42); [[-.09,.12],[.07,.13],[0,-.03]].forEach(([x,y])=>P(S(.05),0x221650,.03+x,-.14+y,.8)); b.rotation.y=.4; ry=.12; }
+    else if(n==="dart"){ board(.74); dart(.02,.02,0xff6f7d); dart(.34,.3,0x57c7ff); ry=-.34; rx=.06; }
+    else if(n==="d301"){ board(.62); G.children.forEach(o=>{ o.position.y+=.24; }); P(B(1.5,.58,.14,.08),0x5a3522,0,-.5,.2); P(new THREE.PlaneGeometry(1.4,.5),T(224,80,(g,w,h)=>{ g.font="900 74px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#ffd34e"; g.fillText("301",w/2,h/2+4); }),0,-.5,.28); ry=-.2; rx=.04; }
+    else if(n==="duo"){ face({skin:1,hair:"short",hc:1,style:"hoodie",top:3,pc:2,hat:"cap"},-.42,.98); face({skin:0,hair:"bun",hc:6,style:"dress",top:6,pc:5,hat:"none",acc:"ribbon"},.42,.98); ry=0; rx=0; cz=3.5; G.position.y=.62; }
+    else if(n==="puzzle"){ const s=new THREE.Shape(), k=.62; s.moveTo(-k,-k); s.lineTo(-.18,-k); s.absarc(0,-k-.12,.21,PI*.8,PI*.2,false); s.lineTo(k,-k); s.lineTo(k,-.18); s.absarc(k+.12,0,.21,-PI*.7,PI*.7,false); s.lineTo(k,k); s.lineTo(-k,k); s.lineTo(-k,-k); const g=new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3}); P(g,0x57b8f5,-.06,.04,-.1); P(S(.13),0xffce45,-.2,.2,.2); P(S(.1),0xff7f8c,.2,-.12,.18); ry=-.4; rx=.2; cz=4.3; }
+    else if(n==="crayon"){ [[0xff5f6d,-.34,.32],[0xffce45,0,0],[0x4aa8f0,.34,-.32]].forEach(([c,x,r])=>{ const g=new THREE.Group(); G.add(g); const q=(ge,m,y)=>{ J.push(ge); const e=new THREE.Mesh(ge,M(m)); e.position.y=y; g.add(e); }; q(C(.15,.15,1.1),c,0); q(C(.155,.155,.5),0xfffaf0,-.05); q(new THREE.ConeGeometry(.13,.3,24),c,.69); g.position.set(x,-.1,x?-.1:.08); g.rotation.z=-r; }); ry=0; }
+    else if(n==="frame"){ P(B(1.7,1.4,.14,.07),0xa9683c,0,0,-.04); P(new THREE.PlaneGeometry(1.42,1.12),T(256,202,(g,w,h)=>{ g.fillStyle="#bfe9ff"; g.fillRect(0,0,w,h); g.fillStyle="#7fcf6f"; g.beginPath(); g.ellipse(w*.35,h*1.08,w*.6,h*.46,0,0,7); g.fill(); g.fillStyle="#5fb867"; g.beginPath(); g.ellipse(w*.86,h*1.1,w*.42,h*.42,0,0,7); g.fill(); g.fillStyle="#ffd23f"; g.beginPath(); g.arc(w*.76,h*.28,24,0,7); g.fill(); g.fillStyle="#fff"; [[60,54,16],[82,48,20],[104,56,15]].forEach(([x,y,r])=>{ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }); }),0,0,.05); ry=-.28; }
+    else if(n==="how"){ P(B(1.2,1.2,1.2,.18),0xffc22e,0,0,0); const m=T(128,128,g=>{ g.font="900 104px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.lineWidth=14; g.lineJoin="round"; g.strokeStyle="#c4760f"; g.strokeText("?",64,70); g.fillStyle="#fffdf6"; g.fillText("?",64,70); }); P(new THREE.PlaneGeometry(1,1),m,0,0,.61); P(new THREE.PlaneGeometry(1,1),m,.61,0,0,0,PI/2); ry=-.55; rx=.35; cz=4.5; }
+    else if(n==="learn"){ P(B(1.5,1.2,.2,.05),0x4a90e0,0,0,-.06); [-1,1].forEach(s=>P(B(.7,1.06,.16,.04),0xfffaf0,s*.36,.02,.05,0,s*-.12)); P(new THREE.PlaneGeometry(.5,.7),T(100,140,g=>{ g.strokeStyle="#c9b492"; g.lineWidth=8; g.lineCap="round"; [30,58,86,112].forEach((y,i)=>{ g.beginPath(); g.moveTo(14,y); g.lineTo(i===3?54:86,y); g.stroke(); }); }),.36,.02,.17,0,-.12); P(new THREE.PlaneGeometry(.44,.44),T(90,90,g=>{ g.font="76px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#ff9a3d"; g.fillText("★",45,50); }),-.36,.06,.17,0,.12); rx=.35; ry=-.2; }
+    else if(n==="miss"){ [[.78,0xf04a55],[.58,0xfffaf0],[.38,0xf04a55],[.18,0xffce45]].forEach(([r,c],i)=>P(C(r,r,.12,40),c,0,0,i*.05,PI/2)); dart(.02,.02,0x57c7ff); ry=-.3; rx=.06; }
+    else if(n==="backs"){ card("#7a4fa0",-.34,-.02,0,.26,1); card("#ff8a3d",.3,.02,.06,-.2,1); ry=0; rx=0; cz=3.7; }
+    else if(n==="co"){ card("#f04a55",-.5,-.06,0,.42); card("#ffc22e",-.17,.05,.05,.14); card("#3fb563",.17,.05,.1,-.14); card("#3f98f0",.5,-.06,.15,-.42); ry=0; rx=0; cz=4.2; }
+    else if(n==="rule"){ const g=new THREE.Group(); G.add(g); const q=(ge,x,y,r)=>{ J.push(ge); const e=new THREE.Mesh(ge,M(0x8fa6bd)); e.position.set(x,y,0); e.rotation.set(PI/2,0,0); if(r!=null) e.rotation.set(0,0,r); g.add(e); }; q(new THREE.TorusGeometry(.42,.2,14,36),0,0,0); for(let i=0;i<8;i++){ const a=i/8*PI*2; q(B(.3,.26,.3,.05),Math.cos(a)*.7,Math.sin(a)*.7,a); } ry=-.4; rx=.25; }
+    else if(n==="rec"){ P(C(.5,.26,.62,30),0xffc22e,0,.24,0); P(C(.1,.1,.3,16),0xf0a92a,0,-.2,0); P(C(.34,.4,.2,30),0x8a5a3c,0,-.46,0); [-1,1].forEach(s=>P(new THREE.TorusGeometry(.2,.055,10,24),0xffc22e,s*.52,.3,0)); P(S(.12),0xfffaf0,0,.28,.42); ry=-.2; }
+    else if(n==="sea"){ P(C(.95,.95,.16,40),0xffe3a1,0,-.5,0); P(B(.62,.62,.5,.06),0xf2c675,0,-.12,0); [-.38,.38].forEach(x=>{ P(C(.2,.22,.8,18),0xf7d48c,x,-.05,.05); P(new THREE.ConeGeometry(.27,.36,18),0xff7f6a,x,.52,.05); }); P(C(.012,.012,.5,6),0x8a5a3c,0,.42,0); P(B(.28,.18,.03,.01),0x57c7ff,.15,.58,0); ry=-.35; rx=.3; cz=4.3; }
+    else if(n==="pool"){ P(C(.95,.95,.18,40),0xffffff,0,-.5,0); P(C(.84,.84,.2,40),0x57c0f5,0,-.48,0); P(new THREE.TorusGeometry(.5,.13,14,30,PI*1.2),0xffc22e,.05,.0,-.12,0,0,-.4); P(new THREE.TorusGeometry(.3,.12,14,30),0xff7fa8,-.28,-.3,.42,PI/2-.2); ry=-.2; rx=.42; cz=4.3; }
+    else if(n==="toy"){ const b=0xb9804f; P(S(.42),b,0,-.3,0); P(S(.36),b,0,.3,.06); [-.27,.27].forEach(x=>{ P(S(.13),b,x,.58,.04); P(S(.15),b,x*1.35,-.18,.24); P(S(.17),b,x,-.62,.26); }); P(S(.16),0xf2dcb8,0,.22,.33); P(S(.05),0x3b2433,0,.29,.48); [-.13,.13].forEach(x=>P(S(.04),0x3b2433,x,.4,.37)); P(S(.24),0xf2dcb8,0,-.3,.24); ry=-.2; }
+    else if(n==="set"){ [-.45,0,.45].forEach((y,i)=>{ P(B(1.4,.13,.13,.05),0xd9c3a0,0,y,0); P(C(.18,.18,.22,24),[0xff7f8c,0x57b8f5,0xffc22e][i],[-.35,.3,-.05][i],y,.06,PI/2); }); ry=-.25; }
+    else if(n==="g_bowl") return AVC[key]=ic3("bowl"); else if(n==="g_draw") return AVC[key]=ic3("crayon"); else if(n==="g_card") return AVC[key]=ic3("co"); else if(n==="g_arena") return AVC[key]="../assets/mg/arena/w-shot.webp";
+    else if(n==="g_fruit"){ const b=P(S(.78),0x3f9f4e,0,-.06,0); for(let i=0;i<6;i++){ const m=P(new THREE.TorusGeometry(.785,.035,8,40),0x226b36,0,-.06,0,0,i*PI/6,0); m.scale.set(1,1,1); } P(C(.03,.045,.26,10),0x7a5a34,.02,.8,0,0,0,.3); P(S(.1),0x3b2433,-.26,.02,.72); P(S(.1),0x3b2433,.26,.02,.72); P(S(.035),0xffffff,-.23,.06,.81); P(S(.035),0xffffff,.29,.06,.81); [-.45,.45].forEach(x=>{ const c=P(S(.09),0xff8f9a,x,-.16,.62); c.scale.set(1,.6,.4); }); P(new THREE.TorusGeometry(.09,.026,8,18,PI),0x3b2433,0,-.13,.76,0,0,PI); ry=-.12; rx=.1; cz=4.2; }
+    else if(n==="g_c4"){ P(B(1.6,1.6,.22,.08),0x3f6ef0,0,.04,0); P(B(1.9,.16,.5,.05),0x2a4fc0,0,-.82,0); [[0,0,0],[1,0,1],[2,0,0],[0,1,1],[1,1,0],[2,1,1],[0,2,2],[1,2,2],[2,2,0]].forEach(([c,r,k])=>P(C(.21,.21,.26,28),[0xf5525c,0xffce45,0x244596][k],-.5+c*.5,-.46+r*.5,.01,PI/2)); ry=-.32; rx=.12; cz=4.4; }
+    else if(n==="g_grid"){ [[-.52,-.4,.5,0x2f8cff],[.52,-.4,.5,0xff3358],[0,-.4,-.35,0x2fd866]].forEach(([x,y,z,c])=>{ P(B(.94,.24,.94,.09),c,x,y,z); }); P(S(.2),0xffce45,0,.42,-.2); rx=.6; ry=.45; cz=4.6; }
+    else return AVC[key]="";
+    G.rotation.set(rx,ry,0); const c=new THREE.PerspectiveCamera(26,1,.1,20); c.position.set(0,0,cz); c.lookAt(0,0,0); RR.render(sc,c); url=RR.domElement.toDataURL("image/png"); J.forEach(x=>{ try{ x.dispose(); }catch(e){} });
+  }catch(e){ console.warn("PUI ic3", n, e); url=""; } return AVC[key]=url; }
 function css(){ if(document.getElementById("puCss")) return; const s=document.createElement("style"); s.id="puCss"; s.textContent=`
 #mgUI .puI{display:inline-block;background-repeat:no-repeat;vertical-align:middle;flex:none}
-/* ═ B 게임쇼 (메뉴 · 결과) ═ */
-#mgUI .puM,#mgUI .puR{--nv:#1E2160;--nv2:#262a78;--deep:#0D0F33;--gold:#FFC94A;--pink:#FF4FA8;--mint:#2FD49A;--sky:#3FD8FF;font-family:var(--kr);color:#fff}
-#mgUI .puM{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto;overflow:hidden;
-  padding:calc(58px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
-  background:radial-gradient(circle at 50% 44%,rgba(63,216,255,.42) 0 60px,transparent 190px),radial-gradient(circle at 20% 15%,#fff 0 1.4px,transparent 2px) 0 0/62px 62px,radial-gradient(circle at 70% 60%,#ffe 0 1px,transparent 1.5px) 0 0/45px 45px,linear-gradient(#2a1d6e,#0e1240)}
+/* ═ (v757) 🎪 첫 화면 · 결과 = 새 마을과 같은 모양 — 위 = 게임마다 자기 방(mg-stage.js) + 나무 간판 · 아래 = 크림색 종이 + 줄무늬 차양(가게 창과 같은 것) ═ */
+#mgUI .puM,#mgUI .puR{--pp:#fff9ee;--pl:#e2c49a;--pk:#4a3228;--ps:rgba(110,72,36,.18);--aw:#8a6fe0;font-family:var(--kr);color:var(--pk)}
+#mgUI .g-fruit{--aw:#ee5a63} #mgUI .g-c4{--aw:#4f7df0} #mgUI .g-draw{--aw:#2fa896} #mgUI .g-grid{--aw:#5a64d8} #mgUI .g-card{--aw:#a65bb8} #mgUI .g-arena{--aw:#2f9fe0}
+#mgUI .puM{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:auto;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 0 0;background:none}
+#mgUI .puM.noSt{background:radial-gradient(circle at 50% 38%,#fff 0,rgba(255,255,255,0) 46%),linear-gradient(#cfe9fb,#fdf3dc)}
 #mgUI .puM *{box-sizing:border-box}
-#mgUI .puM .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-#mgUI .puChip{display:inline-flex;align-items:center;gap:6px;background:var(--nv);border:2px solid var(--gold);border-radius:999px;padding:3px 12px 3px 5px;font-size:16px;color:#fff;box-shadow:0 3px 0 var(--deep);white-space:nowrap}
-#mgUI .puChip b{font-family:var(--en);font-weight:900}
-#mgUI .puTtl{text-align:center;line-height:1}
-#mgUI .puTtl h2{margin:0;font-weight:400;font-size:clamp(40px,12vw,62px);color:#ffd860;-webkit-text-stroke:9px var(--deep);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--deep)) drop-shadow(0 0 16px rgba(255,201,74,.55));transform:rotate(-4deg);display:inline-block}
-#mgUI .puTtl p{margin:10px 0 0;display:inline-block;font-size:16px;background:rgba(255,255,255,.13);border-radius:999px;padding:5px 16px}
-#mgUI .puHero{position:relative;flex:1;min-height:120px;width:100%;display:flex;align-items:flex-end;justify-content:center}
-#mgUI .puHero img{position:relative;z-index:1;height:min(100%,250px);max-height:250px;margin-bottom:22px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
-#mgUI .puHero .stage{position:absolute;bottom:0;left:50%;width:210px;height:52px;margin-left:-105px;border-radius:50%;background:radial-gradient(#7fe9ff 30%,#3a4ad0 70%);border:3px solid var(--gold);box-shadow:0 0 40px #3fd8ff}
-#mgUI .puHero .tag{position:absolute;z-index:2;left:calc(50% + 46px);top:18%;transform:rotate(8deg)}
-#mgUI .puHero .deco{position:absolute;z-index:0;font-size:40px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
-#mgUI .puPanel{width:min(100%,480px);background:linear-gradient(#262a78,#171a52);border:3px solid var(--gold);border-radius:22px;box-shadow:0 0 0 3px var(--deep),inset 0 0 0 2px rgba(255,201,74,.22),0 0 30px rgba(63,216,255,.22);padding:12px;display:flex;flex-direction:column;gap:10px;flex:none}
-#mgUI .puTiles{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
-#mgUI .puTile{font:inherit;position:relative;border:2px solid var(--gold);border-radius:18px;background:var(--nv2);color:#fff;padding:8px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 var(--deep);min-height:104px;justify-content:center;cursor:pointer}
-#mgUI .puTile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
-#mgUI .puTile .pic{width:60px;height:60px;border-radius:50%;border:3px solid var(--deep);background:#bfe6ff center/cover;display:flex;align-items:center;justify-content:center;font-size:34px}
-#mgUI .puTile b{font-weight:400;font-size:18px} #mgUI .puTile small{font-size:12.5px;opacity:.75}
-#mgUI .puTile .bd{position:absolute;top:-10px;right:-6px;background:var(--gold);color:var(--deep);border:2px solid var(--deep);border-radius:10px;font-size:12px;padding:1px 6px}
-#mgUI .puTile.on{background:#3a3fa8;box-shadow:0 0 0 3px var(--sky),0 5px 0 var(--deep)}
-#mgUI .puBtn{font:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--deep);border-radius:18px;color:#fff;font-size:23px;padding:10px 16px;min-height:52px;cursor:pointer;
-  box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.3),0 5px 0 var(--deep);text-shadow:0 2px 0 rgba(0,0,0,.25);background:var(--nv2)}
-#mgUI .puBtn:active{transform:translateY(4px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 1px 0 var(--deep)}
-#mgUI .puBtn.pk{background:var(--pink)} #mgUI .puBtn.two span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left} #mgUI .puBtn.two b{font-weight:400} #mgUI .puBtn.two small{font-size:13px;opacity:.92} #mgUI .puBtn.mt{background:var(--mint)} #mgUI .puBtn.sm{font-size:17px;min-height:42px;padding:6px 14px;border-radius:14px}
-#mgUI .puRow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#mgUI .puRow .pay{font-size:15px;opacity:.9}
-#mgUI .puSeg{display:flex;gap:6px;justify-content:center} #mgUI .puSeg button{font:inherit;border:2px solid rgba(255,201,74,.5);background:transparent;color:#fff;border-radius:12px;padding:6px 12px;min-height:40px;font-size:15px;cursor:pointer} #mgUI .puSeg button.on{background:var(--gold);color:var(--deep);border-color:var(--gold)}
-#mgUI .puExtra{width:min(100%,480px)}
-@media (orientation:landscape) and (max-height:620px){
-  #mgUI .puM{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"hero stats" "hero ttl" "hero extra" "hero panel";column-gap:18px;row-gap:6px;padding-top:calc(48px + env(safe-area-inset-top))}
-  #mgUI .puM .stats{grid-area:stats} #mgUI .puTtl{grid-area:ttl} #mgUI .puTtl h2{font-size:40px} #mgUI .puHero{grid-area:hero;height:100%} #mgUI .puPanel{grid-area:panel;align-self:end;justify-self:center} #mgUI .puExtra{grid-area:extra;align-self:end;justify-self:center} #mgUI .puM:has(.puExtra) .stats{display:none} #mgUI .puM:has(.puExtra) .puTtl h2{font-size:34px}
-  #mgUI .puTile{min-height:72px;padding:4px} #mgUI .puBtn.two small{display:none} #mgUI .puM:has(.puBtn.two) .stats{display:none} #mgUI .puM:has(.puSeg):has(.puBtn.pk) .stats{display:none} #mgUI .puSeg button{min-height:36px;padding:4px 10px} #mgUI .puTile .pic{width:40px;height:40px;font-size:24px} #mgUI .puTile b{font-size:16px} #mgUI .puTtl p{display:none} #mgUI .puM{row-gap:4px}
-  #mgUI .puHero{min-height:0} #mgUI .puHero img{height:auto;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);margin-bottom:18px} #mgUI .puHero .stage{width:170px;margin-left:-85px;height:42px} #mgUI .puPanel{gap:7px;padding:9px} #mgUI .puBtn{min-height:44px;font-size:20px;padding:6px 12px}
-}
-/* (v741) 낮은 가로 휴대폰(667×375): 그림 맞히기·볼링 메뉴의 「🏝 섬으로」가 화면 밖(반쯤) → 넘칠 때만 줄임(.puTight) · 그래도 넘치면 끌어 내리기(.puScroll) */
-#mgUI .puM.puTight .stats{display:none} #mgUI .puM.puTight .puTtl h2{font-size:30px} #mgUI .puM.puTight .puTile small,#mgUI .puM.puTight .puSeg small{display:none}
-#mgUI .puM.puTight .puTile{min-height:56px;padding:3px} #mgUI .puM.puTight .puPanel{gap:6px;padding:8px} #mgUI .puM.puTight .puSeg button{min-height:34px}
+/* 첫 화면이 떠 있는 동안 게임 화면(점수 줄 · 상자 · 그림판)은 뒤로 비치지 않게 */
+#mgUI.puOn>*{visibility:hidden} #mgUI.puOn .puM,#mgUI.puOn .gHow,#mgUI.puOn>.mgRoomP,#mgUI.puOn>.aCardW.on,#mgUI.puOn>.mgConf.on,#mgUI.puOn>.mgMsg.on{visibility:visible}   /* 끌어 내리는 판을 숨은 부모(#mgUI) 안에 두면 크롬이 검은 네모를 그림 → 자식만 숨김 */ #mgUI.puOn .mgMsg{z-index:46}
+#mgUI .puBar{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));position:relative;z-index:3}
+#mgUI .puCoin{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 13px 0 9px;border-radius:999px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font-size:15px;color:#3b2433;white-space:nowrap} #mgUI .puCoin .puSv{width:22px;height:22px} #mgUI .puCoin b{font-family:var(--en);font-weight:900}
+#mgUI .puM .puTtl{flex:none;position:relative;z-index:2;text-align:center;line-height:1;margin-top:-6px;padding-top:12px}
+#mgUI .puM .puTtl::before,#mgUI .puM .puTtl::after{content:"";position:absolute;top:-60px;height:78px;width:5px;border-radius:3px;background:repeating-linear-gradient(-38deg,#c99a63 0 4px,#a87743 4px 8px)} #mgUI .puM .puTtl::before{left:calc(50% - 84px)} #mgUI .puM .puTtl::after{right:calc(50% - 84px)}
+#mgUI .puM .puTtl h2{position:relative;z-index:1;margin:0;font-weight:400;font-size:clamp(28px,8.6vw,44px);line-height:1.08;color:#5a3522;display:inline-block;min-width:220px;max-width:calc(100vw - 40px);padding:11px 24px 12px;border:6px solid #a9683c;border-radius:17px;background:repeating-linear-gradient(#fff6e0 0 21px,#f8ebcc 21px 23px);box-shadow:0 6px 0 #7d4a28,inset 0 0 0 2px #f3dfb8,0 14px 18px rgba(60,30,20,.2);white-space:nowrap}
+#mgUI .puM .puTtl h2::before,#mgUI .puM .puTtl h2::after{content:"";position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:#c98a4a;box-shadow:inset 0 -2px 0 #8f5c36} #mgUI .puM .puTtl h2::before{left:8px} #mgUI .puM .puTtl h2::after{right:8px}
+#mgUI .puM .puTtl p{position:relative;z-index:0;margin:-5px auto 0;display:table;font-size:14.5px;line-height:1.25;background:var(--aw);color:#fff;border-radius:0 0 13px 13px;padding:14px 17px 7px;text-shadow:0 1px 0 rgba(40,20,20,.3);max-width:calc(100vw - 60px)}
+#mgUI .puHero{position:relative;flex:1;min-height:90px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+#mgUI .puHero img{position:relative;height:min(100%,250px);max-height:250px;filter:drop-shadow(0 6px 0 rgba(60,30,20,.18))}
+#mgUI .puM .stats{flex:none;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2;margin:0 10px -9px}
+#mgUI .puChip{display:inline-flex;align-items:center;gap:5px;background:#fffdf7;border:2.5px solid var(--pl);border-radius:999px;padding:2px 11px 2px 5px;min-height:32px;font-size:13.5px;color:#7a5a44;box-shadow:0 3px 0 var(--ps);white-space:nowrap} #mgUI .puChip b{font-family:var(--en),var(--kr);font-weight:900;font-size:16px;color:var(--pk)}
+#mgUI .puPanel{flex:none;width:min(100%,560px);position:relative;z-index:1;background:var(--pp);border:2.5px solid var(--pl);border-bottom:0;border-radius:25px 25px 0 0;box-shadow:0 -8px 26px rgba(60,30,20,.2);padding:40px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:11px}
+#mgUI .puPanel::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:31px;border-radius:23px 23px 0 0;pointer-events:none;
+  background:radial-gradient(circle at 14px 0,var(--aw) 13.5px,transparent 14px) 0 16px/56px 15px repeat-x,radial-gradient(circle at 14px 0,#fffdf6 13.5px,transparent 14px) 28px 16px/56px 15px repeat-x,repeating-linear-gradient(90deg,var(--aw) 0 28px,#fffdf6 28px 56px) 0 0/100% 17px no-repeat;filter:drop-shadow(0 3px 0 var(--ps))}
+#mgUI .puTiles{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:9px}
+#mgUI .puTile{font:inherit;position:relative;border:2.5px solid var(--pl);border-radius:19px;background:#fffefa;color:var(--pk);padding:7px 3px 9px;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 4px 0 var(--ps);min-height:112px;justify-content:center;cursor:pointer;transition:transform .08s}
+#mgUI .puTile:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 var(--ps)}
+#mgUI .puTile .pic{width:66px;height:66px;border-radius:17px;background:#f6ead2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:3px}
+#mgUI .puTile b{font-weight:400;font-size:17.5px;line-height:1.15} #mgUI .puTile small{font-size:12px;line-height:1.25;color:#8d6f58;padding:0 2px}
+#mgUI .puTile .bd{position:absolute;top:-9px;right:-5px;background:#ffd34e;color:#5a3522;border:2.5px solid #fffdf7;box-shadow:0 2px 0 var(--ps);border-radius:11px;font-size:11.5px;padding:1px 6px}
+#mgUI .puBtn{font:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border:2.5px solid var(--pl);border-radius:18px;color:var(--pk);font-size:21px;padding:9px 16px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 var(--ps);background:#fffefa;transition:transform .08s}
+#mgUI .puBtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ps)}
+#mgUI .puBtn.pk,#mgUI .puBtn.mt{border-color:#d9781f;background:linear-gradient(#ffc257,#f7932f);color:#fff;text-shadow:0 2px 0 rgba(150,70,0,.45);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #c4660f;min-height:62px} #mgUI .puBtn.pk:active,#mgUI .puBtn.mt:active{box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 1px 0 #c4660f}
+#mgUI .puTwo{display:grid;grid-template-columns:1fr 1fr;gap:9px} #mgUI .puTwo .puBtn{padding:7px 8px;gap:6px;align-self:stretch;height:auto;margin:0} #mgUI .puBtn .pp{width:42px;height:42px;flex:none;background:center/contain no-repeat} #mgUI .puBtn.pk.sec{border-color:rgba(40,30,70,.28);background:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,0)),var(--aw);text-shadow:0 2px 0 rgba(40,30,70,.35);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 rgba(60,40,70,.42)}
+#mgUI .puBtn.two span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left} #mgUI .puBtn.two b{font-weight:400} #mgUI .puBtn.two small{font-size:13px;opacity:.95} #mgUI .puBtn.sm{font-size:16px;min-height:42px;padding:6px 14px;border-radius:14px}
+#mgUI .puBar .out{height:44px;min-height:44px;border:3px solid #3b2433;border-radius:999px;background:#fffdf7;color:#3b2433;box-shadow:0 3px 0 #3b2433;padding:0 15px 0 10px;font-size:16px;gap:5px} #mgUI .puBar .out svg{width:17px;height:17px} #mgUI .puBar .out:active{box-shadow:0 1px 0 #3b2433}
+#mgUI .puSeg{display:flex;gap:6px;justify-content:center} #mgUI .puSeg button{flex:1 1 0;min-width:0;font:inherit;border:2.5px solid var(--pl);background:#fffefa;color:#7a5a44;border-radius:14px;padding:5px 2px;min-height:44px;font-size:14px;line-height:1.15;cursor:pointer;white-space:nowrap} #mgUI .puSeg button.on{background:var(--aw);color:#fff;border-color:var(--aw);box-shadow:0 3px 0 var(--ps);text-shadow:0 1px 0 rgba(40,20,20,.3)}
+#mgUI .puExtra{width:100%}
+/* 넘칠 때만: 부제 → 기록 칩 → 작은 글 차례로 줄임(.puTight) · 그래도 넘치면 끌어 내리기(.puScroll) */
+#mgUI .puM.puTight .puTtl p{display:none} #mgUI .puM.puTight .stats{display:none} #mgUI .puM.puTight .puTtl h2{font-size:26px;padding:7px 22px 8px} #mgUI .puM.puTight .puTile small{display:none} #mgUI .puM.puTight .puTile{min-height:84px} #mgUI .puM.puTight .puTile .pic{width:48px;height:48px} #mgUI .puM.puTight .puHero{min-height:64px} #mgUI .puM.puTight .puPanel{gap:8px;padding-top:36px;padding-bottom:calc(10px + env(safe-area-inset-bottom))} #mgUI .puM.puTight .puBtn.pk{min-height:54px}
 #mgUI .puM.puScroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (min-width:700px) and (min-height:700px){
+  #mgUI .puM{padding-bottom:calc(26px + env(safe-area-inset-bottom))} #mgUI .puBar .out{height:52px;font-size:19px;padding:0 20px 0 14px} #mgUI .puCoin{height:48px;font-size:18px} #mgUI .puM .puTtl{margin-top:-22px} #mgUI .puM .puTtl h2{font-size:50px;min-width:330px;padding:15px 38px 17px;border-width:8px} #mgUI .puM .puTtl p{font-size:19px;padding:18px 24px 9px} #mgUI .puM .puTtl::before{left:calc(50% - 130px)} #mgUI .puM .puTtl::after{right:calc(50% - 130px)}
+  #mgUI .puPanel{width:min(680px,calc(100% - 56px));border-bottom:2.5px solid var(--pl);border-radius:28px;padding:48px 22px 22px;gap:15px;box-shadow:0 16px 40px rgba(60,30,20,.28)} #mgUI .puTile{min-height:158px;border-radius:24px} #mgUI .puTile .pic{width:96px;height:96px;font-size:52px;border-radius:24px} #mgUI .puTile b{font-size:23px} #mgUI .puTile small{font-size:15px} #mgUI .puTile .bd{font-size:15px;padding:2px 9px} #mgUI .puBtn.pk{min-height:80px;font-size:32px!important} #mgUI .puTwo .puBtn.pk{font-size:29px!important} #mgUI .puBtn .pp{width:62px;height:62px} #mgUI .puBtn.two small{font-size:17px} #mgUI .puM .frLed{width:100%!important;max-width:none!important;box-sizing:border-box} #mgUI .puM .puSeg button .dwSg{font-size:14.5px} #mgUI .puM .puSeg button{min-height:58px;font-size:20px} #mgUI .puChip{min-height:40px;font-size:17px;padding:3px 15px 3px 8px} #mgUI .puChip b{font-size:20px} }
+@media (orientation:landscape) and (max-height:620px){
+  #mgUI .puM{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,46%);grid-template-rows:auto auto minmax(0,1fr);padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 0;column-gap:6px}
+  #mgUI .puBar{grid-column:1;grid-row:1;padding-right:0} #mgUI .puM .puTtl{grid-column:2;grid-row:1;margin-top:-6px;padding-top:8px} #mgUI .puM .puTtl h2{font-size:23px;padding:5px 20px 6px;min-width:180px;border-width:5px} #mgUI .puM .puTtl p{display:none} #mgUI .puM .stats{display:none} #mgUI .puHero{grid-column:1;grid-row:2 / span 2;min-height:0;height:100%} #mgUI .puHero img{max-height:70vh}
+  #mgUI .puPanel{grid-column:2;grid-row:2 / span 2;align-self:end;width:100%;padding:33px 10px calc(9px + env(safe-area-inset-bottom));gap:7px} #mgUI .puTile{min-height:76px;padding:4px 2px 5px} #mgUI .puTile .pic{width:44px;height:44px;font-size:26px;border-radius:12px} #mgUI .puTile b{font-size:15px} #mgUI .puTile small{display:none} #mgUI .puBtn.pk{min-height:48px;font-size:19px!important} #mgUI .puBtn.two small{display:none} #mgUI .puSeg button{min-height:38px;font-size:13px} }
 /* 결과 */
-#mgUI .puR{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(13,15,51,.72);padding:calc(30px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:puFade .3s}
+#mgUI .puR{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(58,36,30,.5);padding:calc(30px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:puFade .3s}
 @keyframes puFade{from{opacity:0}}
-#mgUI .puR .rays{position:absolute;top:50%;left:50%;width:640px;height:640px;margin:-430px 0 0 -320px;background:repeating-conic-gradient(rgba(255,215,90,.28) 0 12deg,transparent 12deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:puSpin 18s linear infinite;pointer-events:none}
+#mgUI .puR .rays{position:absolute;top:50%;left:50%;width:640px;height:640px;margin:-430px 0 0 -320px;background:repeating-conic-gradient(rgba(255,226,130,.36) 0 12deg,transparent 12deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:puSpin 18s linear infinite;pointer-events:none}
 @keyframes puSpin{to{transform:rotate(360deg)}}
-#mgUI .puR .box{position:relative;width:min(100%,420px);background:linear-gradient(#262a78,#171a52);border:3px solid var(--gold);border-radius:24px;box-shadow:0 0 0 3px var(--deep),0 0 40px rgba(63,216,255,.3);padding:58px 14px 14px;text-align:center;margin-top:96px;animation:puPop .45s cubic-bezier(.3,1.6,.6,1)}
+#mgUI .puR .box{position:relative;box-sizing:border-box;width:min(100%,420px);background:var(--pp);border:2.5px solid var(--pl);border-radius:26px;box-shadow:0 7px 0 rgba(90,55,30,.35),0 18px 44px rgba(60,30,20,.35);padding:56px 14px 14px;text-align:center;margin-top:96px;animation:puPop .45s cubic-bezier(.3,1.6,.6,1)}
 @keyframes puPop{from{transform:scale(.6);opacity:0}}
 #mgUI .puR .stars{position:absolute;left:0;right:0;top:-104px;display:flex;justify-content:center;align-items:flex-end;gap:0}
-#mgUI .puR .stars .puI{filter:drop-shadow(0 5px 0 var(--deep));animation:puStar .5s backwards} #mgUI .puR .stars .puI:nth-child(2){margin-bottom:16px;animation-delay:.15s} #mgUI .puR .stars .puI:nth-child(3){animation-delay:.3s}
-#mgUI .puR .stars .puI.off{filter:grayscale(1) brightness(.6) drop-shadow(0 5px 0 var(--deep))}
+#mgUI .puR .stars .puI{filter:drop-shadow(0 5px 0 rgba(120,70,20,.55));animation:puStar .5s backwards} #mgUI .puR .stars .puI:nth-child(2){margin-bottom:16px;animation-delay:.15s} #mgUI .puR .stars .puI:nth-child(3){animation-delay:.3s}
+#mgUI .puR .stars .puI.off{filter:grayscale(1) brightness(1.15) opacity(.75) drop-shadow(0 5px 0 rgba(90,70,60,.5))}
 @keyframes puStar{from{transform:scale(0) rotate(-90deg)}}
-#mgUI .puR .who{position:absolute;left:-8px;top:-150px;width:110px;transform:rotate(-8deg);filter:drop-shadow(0 5px 0 rgba(0,0,0,.3))}
-#mgUI .puR .rib{position:absolute;top:-28px;left:50%;transform:translateX(-50%);border:3px solid var(--deep);border-radius:14px;padding:5px 26px;font-size:32px;white-space:nowrap;box-shadow:0 6px 0 var(--deep);text-shadow:0 3px 0 rgba(0,0,0,.25);background:var(--mint)}
-#mgUI .puR .rib.lose{background:#6a72d8} #mgUI .puR .rib.draw{background:#ff9a3d}
-#mgUI .puR .sub{font-size:16.5px;opacity:.88;margin:2px 0 10px}
+#mgUI .puR .who{position:absolute;left:-8px;top:-150px;width:110px;transform:rotate(-8deg);filter:drop-shadow(0 5px 0 rgba(0,0,0,.22))}
+#mgUI .puR .rib{position:absolute;top:-28px;left:50%;transform:translateX(-50%);border:5px solid #a9683c;border-radius:15px;padding:5px 24px;font-size:29px;color:#5a3522;white-space:nowrap;box-shadow:0 5px 0 #7d4a28;background:repeating-linear-gradient(#fff6e0 0 17px,#f8ebcc 17px 19px)}
+#mgUI .puR .sub{font-size:16px;color:#7a5a44;margin:2px 0 10px;line-height:1.35}
 #mgUI .puR .rw{display:flex;justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-#mgUI .puR .rw .it{width:92px;background:var(--nv2);border:2px solid var(--gold);border-radius:16px;padding:6px 4px 8px;box-shadow:0 4px 0 var(--deep);position:relative}
-#mgUI .puR .rw .it .e{font-size:32px;line-height:40px;display:block} #mgUI .puR .rw .it b{display:block;font-family:var(--en);font-weight:900;font-size:21px} #mgUI .puR .rw .it small{font-size:12.5px;opacity:.75}
-#mgUI .puR .rw .it .nw{position:absolute;top:-10px;right:-6px;background:var(--pink);border:2px solid var(--deep);border-radius:9px;font-size:12px;padding:1px 6px;transform:rotate(8deg)}
+#mgUI .puR .rw .it{width:92px;box-sizing:border-box;background:#fffefa;border:2.5px solid var(--pl);border-radius:17px;padding:6px 4px 8px;box-shadow:0 4px 0 var(--ps);position:relative}
+#mgUI .puR .rw .it .e{font-size:32px;line-height:40px;display:block} #mgUI .puR .rw .it b{display:block;font-family:var(--en),var(--kr);font-weight:900;font-size:21px} #mgUI .puR .rw .it small{font-size:12.5px;color:#8d6f58}
+#mgUI .puR .rw .it .nw{position:absolute;top:-10px;right:-6px;background:#ff6f8f;color:#fff;border:2.5px solid #fffdf7;border-radius:10px;font-size:12px;padding:1px 6px;transform:rotate(8deg)}
 #mgUI .puR .extra{margin:-4px 0 10px;font-size:14.5px}
-#mgUI .puRank{display:flex;flex-direction:column;gap:3px;text-align:left} #mgUI .puRank div{display:flex;justify-content:space-between;background:rgba(255,255,255,.08);border-radius:10px;padding:4px 10px} #mgUI .puRank div.me{background:rgba(255,201,74,.25)} #mgUI .puRank b{font-family:var(--en);font-weight:900}
-#mgUI .puR .prog{text-align:left;font-size:14.5px;margin:0 4px 12px} #mgUI .puR .prog .b{height:16px;border:2px solid var(--gold);border-radius:10px;background:var(--deep);overflow:hidden;margin-top:4px} #mgUI .puR .prog .b i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--gold) 0 10px,#ffd76b 10px 20px)}
-#mgUI .puR .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px} #mgUI .puR .bt .big{grid-column:1/-1;font-size:26px;padding:12px}
+#mgUI .puRank{display:flex;flex-direction:column;gap:3px;text-align:left} #mgUI .puRank div{display:flex;justify-content:space-between;background:#f7ecd6;border-radius:10px;padding:4px 10px} #mgUI .puRank div.me{background:#ffe39a} #mgUI .puRank b{font-family:var(--en);font-weight:900}
+#mgUI .puR .prog{text-align:left;font-size:14.5px;color:#7a5a44;margin:0 4px 12px} #mgUI .puR .prog .b{height:16px;border:2px solid var(--pl);border-radius:10px;background:#f5ead6;overflow:hidden;margin-top:4px} #mgUI .puR .prog .b i{display:block;height:100%;background:repeating-linear-gradient(-45deg,#ffc22e 0 10px,#ffd76b 10px 20px)}
+#mgUI .puR .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px} #mgUI .puR .bt .big{grid-column:1/-1;font-size:25px;padding:10px} #mgUI .puR .bt .puBtn:not(.big){font-size:18px}
 @media (max-height:640px){ #mgUI .puR .box{margin-top:60px;padding-top:46px} #mgUI .puR .stars{top:-78px} #mgUI .puR .stars .puI{transform:scale(.75)} #mgUI .puR .who{display:none} }
 /* (v741) 375×667 물총 아레나 결과(6명 순위)에서 「☰ 메뉴 · 🏝 섬으로」가 반쯤 화면 밖 → 넘칠 때만 줄임 · 그래도 넘치면 위부터 끌어 내리기 */
 #mgUI .puR.puTight .box{margin-top:60px;padding-top:46px} #mgUI .puR.puTight .stars{top:-78px} #mgUI .puR.puTight .stars .puI{transform:scale(.75)} #mgUI .puR.puTight .who{display:none}
-#mgUI .puR.puTight .rw .it{padding:3px 4px 5px} #mgUI .puR.puTight .rw .it .e{font-size:26px;line-height:30px} #mgUI .puR.puTight .puRank div{padding:2px 10px} #mgUI .puR.puTight .bt .big{font-size:22px;padding:8px} #mgUI .puR.puTight .sub{margin-bottom:6px}
+#mgUI .puR.puTight .rw .it{padding:3px 4px 5px} #mgUI .puR.puTight .rw .it .e{font-size:26px;line-height:30px} #mgUI .puR.puTight .puRank div{padding:2px 10px} #mgUI .puR.puTight .bt .big{font-size:22px;padding:8px;min-height:54px} #mgUI .puR.puTight .sub{margin-bottom:6px}
 #mgUI .puR.puScroll{align-items:flex-start;overflow-y:auto}
 @media (orientation:landscape) and (max-height:620px){
-  #mgUI .puR{align-items:flex-start;padding-top:calc(8px + env(safe-area-inset-top));overflow:auto} #mgUI .puR .box{margin-top:42px;padding:40px 12px 10px;width:min(100%,560px)} #mgUI .puR .stars{top:-66px} #mgUI .puR .stars .puI{transform:scale(.62)} #mgUI .puR .who{display:none} #mgUI .puR .rib{font-size:24px;top:-22px}
-  #mgUI .puR .rw .it{width:84px;padding:3px} #mgUI .puR .rw .it .e{font-size:24px;line-height:28px} #mgUI .puR .rw .it b{font-size:17px} #mgUI .puR .prog{display:none} #mgUI .puR .sub{margin-bottom:6px} #mgUI .puR .bt{grid-template-columns:2fr 1fr 1fr} #mgUI .puR .bt .big{grid-column:auto;font-size:21px;padding:6px} #mgUI .puR .extra{margin:-2px 0 6px} #mgUI .puR .puRank div:nth-child(n+4):not(.me){display:none} #mgUI .puR .puRank div{padding:2px 10px} #mgUI .puR .rw{margin-bottom:8px}
+  #mgUI .puR{align-items:flex-start;padding-top:calc(8px + env(safe-area-inset-top));overflow:auto} #mgUI .puR .box{margin-top:42px;padding:40px 12px 10px;width:min(100%,560px)} #mgUI .puR .stars{top:-66px} #mgUI .puR .stars .puI{transform:scale(.62)} #mgUI .puR .who{display:none} #mgUI .puR .rib{font-size:23px;top:-22px}
+  #mgUI .puR .rw .it{width:84px;padding:3px} #mgUI .puR .rw .it .e{font-size:24px;line-height:28px} #mgUI .puR .rw .it b{font-size:17px} #mgUI .puR .prog{display:none} #mgUI .puR .sub{margin-bottom:6px} #mgUI .puR .bt{grid-template-columns:2fr 1fr 1fr} #mgUI .puR .bt .big{grid-column:auto;font-size:21px;padding:6px;min-height:48px} #mgUI .puR .extra{margin:-2px 0 6px} #mgUI .puR .puRank div:nth-child(n+4):not(.me){display:none} #mgUI .puR .puRank div{padding:2px 10px} #mgUI .puR .rw{margin-bottom:8px}
 }
-@media (min-width:700px) and (min-height:900px), (min-width:1000px) and (min-height:700px){ #mgUI .puPanel,#mgUI .puExtra{zoom:1.25} #mgUI .puM .stats,#mgUI .puTtl{zoom:1.2} #mgUI .puHero img{max-height:360px;height:min(100%,360px)} #mgUI .puHero .stage{transform:scale(1.3)} #mgUI .puR .box{zoom:1.3} }
-@media (min-width:1000px) and (min-height:700px) and (max-height:899px){ #mgUI .puR .box{zoom:1.08} #mgUI .puPanel,#mgUI .puExtra{zoom:1.05} #mgUI .puM .stats,#mgUI .puTtl{zoom:1} #mgUI .puHero img{max-height:240px} }
+@media (min-width:700px) and (min-height:900px), (min-width:1000px) and (min-height:700px){ #mgUI .puR .box{zoom:1.3} }
+@media (min-width:1000px) and (min-height:700px) and (max-height:899px){ #mgUI .puR .box{zoom:1.08} }
 /* ═ A 섬 스티커 (게임 중) ═ */
 #mgUI .paPill{--paper:#FFF6E3;--cocoa:#4A2E1F;display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--cocoa);border:3px solid var(--cocoa);border-radius:999px;box-shadow:0 0 0 3px #fff,0 5px 0 3px rgba(74,46,31,.35);font-family:var(--kr)}
 #mgUI .paBtn{--cocoa:#4A2E1F;font:inherit;font-family:var(--kr);display:flex;align-items:center;justify-content:center;gap:6px;border:3px solid var(--cocoa);border-radius:16px;background:#fff;color:var(--cocoa);box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 4px 0 var(--cocoa);cursor:pointer}
@@ -117,7 +158,7 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
 #mgUI .paBan.pop{animation:paBan .4s cubic-bezier(.3,1.6,.6,1)} @keyframes paBan{from{transform:translateX(-50%) rotate(-3deg) scale(.4)}}
 /* 카운트다운 */
 #mgUI .puCnt{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none}
-#mgUI .puCnt b{font-family:var(--kr);font-weight:400;font-size:120px;color:#ffd860;-webkit-text-stroke:12px #0D0F33;paint-order:stroke fill;filter:drop-shadow(0 8px 0 #0D0F33);animation:puCnt .7s cubic-bezier(.3,1.6,.6,1) both}
+#mgUI .puCnt b{font-family:var(--kr);font-weight:400;font-size:120px;color:#ffd860;-webkit-text-stroke:12px #5a3522;paint-order:stroke fill;filter:drop-shadow(0 7px 0 #5a3522);animation:puCnt .7s cubic-bezier(.3,1.6,.6,1) both}
 #mgUI .puCnt b.go{font-size:92px;color:#2FD49A}
 @keyframes puCnt{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:0}}
 /* (v659) 사용자: 「UI 퀄리티도 올리고」 → 화면이 살아 있게: 캐릭터 둥실 · 무대 빛 · 장식 떠다님 · 제목/판 등장 · 큰 단추 반짝 · 보상 칸 차례로 · 숫자 올라감 · 꽃가루 · 그린 코인 */
@@ -127,14 +168,10 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
 #mgUI .puR .cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;pointer-events:none;z-index:1;animation:puCf linear forwards} @keyframes puCf{to{transform:translateY(112vh) rotate(700deg)}}
 @media (prefers-reduced-motion:no-preference){
 #mgUI .puM .puHero img{animation:puBob 2.4s ease-in-out infinite;transform-origin:50% 100%} @keyframes puBob{50%{transform:translateY(-7px) rotate(1.4deg) scale(1.015)}}
-#mgUI .puM .puHero .stage{animation:puGlow 2.4s ease-in-out infinite} @keyframes puGlow{50%{box-shadow:0 0 64px #7fe9ff;scale:1.05}}
-#mgUI .puM .puHero .deco{animation:puFloat 3.2s ease-in-out infinite} #mgUI .puM .puHero .deco:nth-of-type(odd){animation-duration:2.5s;animation-delay:-1.1s} @keyframes puFloat{50%{translate:0 -11px;rotate:9deg}}
-#mgUI .puM .puHero .tag{animation:puFloat 2.8s ease-in-out infinite -.6s}
 #mgUI .puBtn.pk::after{content:"";position:absolute;top:0;bottom:0;width:50px;left:-70px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:puShine 2.8s infinite;pointer-events:none} @keyframes puShine{0%,58%{left:-70px}100%{left:calc(100% + 20px)}}
-#mgUI .puM.puIn .puTtl h2{animation:puTtl .6s cubic-bezier(.3,1.7,.5,1) backwards} @keyframes puTtl{from{transform:rotate(-14deg) scale(.3);opacity:0}}
-#mgUI .puM.puIn .puPanel,#mgUI .puM.puIn .puExtra{animation:puUp .5s cubic-bezier(.3,1.35,.6,1) backwards .12s} @keyframes puUp{from{translate:0 70px;opacity:0}}
-#mgUI .puM.puIn .stats .puChip{animation:puUp .4s cubic-bezier(.3,1.35,.6,1) backwards} #mgUI .puM.puIn .stats .puChip:nth-child(2){animation-delay:.08s} #mgUI .puM.puIn .stats .puChip:nth-child(3){animation-delay:.16s}
-#mgUI .puM.puIn .puHero img{animation:puHeroIn .55s cubic-bezier(.3,1.5,.6,1) backwards .05s, puBob 2.4s ease-in-out infinite .6s} @keyframes puHeroIn{from{transform:translateY(40px) scale(.5);opacity:0}}
+#mgUI .puM.puIn .puTtl{animation:puDrop .7s cubic-bezier(.3,1.5,.5,1) backwards .08s;transform-origin:50% -60px} @keyframes puDrop{0%{transform:translateY(-190px)}60%{transform:rotate(2.4deg)}80%{transform:rotate(-1.2deg)}}
+#mgUI .puM.puIn .puPanel{animation:puUp .5s cubic-bezier(.3,1.2,.6,1) backwards .12s} @keyframes puUp{from{transform:translateY(110%)}}
+#mgUI .puM.puIn .stats .puChip{animation:puChp .35s cubic-bezier(.3,1.5,.6,1) backwards .5s} #mgUI .puM.puIn .stats .puChip:nth-child(2){animation-delay:.58s} #mgUI .puM.puIn .stats .puChip:nth-child(3){animation-delay:.66s} @keyframes puChp{from{transform:scale(0)}}
 #mgUI .puR .rw .it{animation:puPop .4s cubic-bezier(.3,1.6,.6,1) backwards .35s} #mgUI .puR .rw .it:nth-child(2){animation-delay:.5s} #mgUI .puR .rw .it:nth-child(3){animation-delay:.65s} #mgUI .puR .rw .it:nth-child(4){animation-delay:.8s}
 #mgUI .puR .rib{animation:puRib .55s cubic-bezier(.3,1.7,.5,1) backwards .15s} @keyframes puRib{from{transform:translateX(-50%) scale(.3) rotate(-14deg);opacity:0}}
 #mgUI .puR .who{animation:puWho 1s ease-in-out infinite alternate} @keyframes puWho{to{transform:rotate(-3deg) translateY(-8px)}}
@@ -143,28 +180,36 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
 }
 `; document.head.appendChild(s); }
 
-/* ── 메뉴 (B) ── o={title, sub, av, stats:[[icon|emoji, num, label]], tiles:[{k, pic|emoji, nm, sub, bd}], n, primary:{k,label,ic}, seg:{title, items:[[k,label]], on, pick}, pay, more:html, onPick, onOut, cls} */
-function pbtn(p){ return '<button class="puBtn pk'+(p.sub?' two':'')+'" data-m="'+esc(p.k)+'" style="font-size:25px">'+(p.ic?ic(p.ic,36):'')+(p.sub?'<span><b>'+esc(p.label)+'</b><small>'+esc(p.sub)+'</small></span>':esc(p.label))+'</button>'; }
+/* ── 첫 화면 ── o={g:게임 이름표, title, sub, av, stats:[[icon|emoji, num, label]], tiles:[{k, pic|emoji, nm, sub, bd}], n, primary:{k,label,ic,sub}, seg:{items:[[k,label]], on, pick}, pay, more:html, onPick, onOut, cls, st:무대에 줄 것}
+   (v757) 무대 = mg-stage.js(MST) · 못 만들면(또는 ?mst=0) 하늘색 바탕 + 내 캐릭터 그림 */
+function pbtn(p, sec){ return '<button class="puBtn pk'+(sec?' sec':'')+(p.sub?' two':'')+'" data-m="'+esc(p.k)+'" style="font-size:'+(p.fs||24)+'px">'+(p.pic?'<i class="pp" style="background-image:url('+p.pic+')"></i>':p.ic?ic(p.ic,36):'')+(p.sub?'<span><b>'+esc(p.label)+'</b><small>'+esc(p.sub)+'</small></span>':esc(p.label))+'</button>'; }
+const BACK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const payTx=n=>'<span class="puCoin">'+SV.coin+(n>0?'오늘 <b>'+n+'</b>판':'오늘 상 끝')+'</span>';
 let FIT=null, FITON=0;
-function menu(host, o){ css(); let el=host.querySelector(".puM"); if(!el){ el=document.createElement("div"); el.className="puM puIn"; host.appendChild(el); setTimeout(()=>el.classList.remove("puIn"), 1100); } if(o.cls) el.classList.add(o.cls);
-  const st=(o.stats||[]).map(([i,n,l])=>'<span class="puChip">'+(ic(i,26)||'<span style="font-size:20px">'+i+'</span>')+'<b>'+esc(n)+'</b>'+esc(l)+'</span>').join("");
-  const url=o.av===false?"":av(o.av||{}, "wave");
-  el.innerHTML='<div class="stats">'+st+'</div><div class="puTtl"><h2>'+esc(o.title)+'</h2><br><p>'+esc(o.sub||"")+'</p></div>'+
-    '<div class="puHero"><div class="stage"></div>'+(url?'<img alt="" src="'+url+'">':'')+(o.deco||[]).map(d=>'<span class="deco" style="'+d[1]+'">'+d[0]+'</span>').join("")+(o.nick?'<span class="puChip tag">'+esc(o.nick)+'</span>':'')+'</div>'+
-    (o.more||"")+
-    '<div class="puPanel">'+(o.primary&&o.primaryTop?pbtn(o.primary):'')+(o.seg?'<div class="puSeg">'+o.seg.items.map(([k,l])=>'<button data-sg="'+esc(k)+'" class="'+(String(o.seg.on)===String(k)?"on":"")+'">'+l+'</button>').join("")+'</div>':'')+
-      ((o.tiles&&o.tiles.length)?'<div class="puTiles" style="--n:'+(o.n||Math.min(3,o.tiles.length))+'">'+o.tiles.map(t=>'<button class="puTile" data-m="'+esc(t.k)+'">'+(t.bd?'<span class="bd">'+t.bd+'</span>':'')+'<span class="pic" style="'+(t.pic?'background-image:url('+t.pic+');':'')+(t.bg?'background-color:'+t.bg+';':'')+'">'+(t.pic?'':(t.emoji||""))+'</span><b>'+esc(t.nm)+'</b>'+(t.sub?'<small>'+t.sub+'</small>':'')+'</button>').join("")+'</div>':'')+
-      (o.primary&&!o.primaryTop?pbtn(o.primary):'')+
-      '<div class="puRow"><span class="pay">오늘 '+SV.coin+' 상 '+(o.pay>0?'<b>'+o.pay+'</b>판 남음':'다 받았어요 (연습은 계속!)')+'</span><button class="puBtn sm out">🏝 섬으로</button></div></div>';
+const onRe=()=>{ if(!FITON){ FITON=1; addEventListener("resize", ()=>setTimeout(()=>{ try{ FIT && FIT(); }catch(_){} }, 120)); } };
+/* 무대가 보일 자리 = 간판 아래 ~ 종이 판 위 */
+function stBox(el){ const h=el.querySelector(".puHero"); if(!h || !window.MST || !MST.cur) return; const r=h.getBoundingClientRect(), s=el.querySelector(".stats"), q=s&&s.offsetHeight?s.offsetHeight:0; MST.cur.setBox({x:r.left, y:r.top-6, w:Math.max(60,r.width), h:Math.max(60,r.height+q*.6)}); }
+function menu(host, o){ css(); const ui=document.getElementById("mgUI"), g=o.g||(window.MG&&MG.k)||"bowl"; let el=host.querySelector(".puM"); if(!el){ el=document.createElement("div"); el.className="puM puIn"; host.appendChild(el); setTimeout(()=>el.classList.remove("puIn"), 1300); } el.classList.add("g-"+g); if(o.cls) el.classList.add(o.cls);
+  const S=window.MST ? MST.show(g, Object.assign({av:o.av, low:!!(typeof LOW!=="undefined"&&LOW)}, o.st||{})) : null; el.classList.toggle("noSt", !S); if(ui) ui.classList.add("puOn");
+  const st=(o.stats||[]).map(([i,n,l])=>'<span class="puChip">'+(ic(i,24)||'<span style="font-size:17px">'+i+'</span>')+'<b>'+esc(n)+'</b>'+esc(l)+'</span>').join("");
+  const url=S||o.av===false?"":av(o.av||{}, "wave");
+  el.innerHTML='<div class="puBar"><button class="puBtn out" aria-label="섬으로 나가기">'+BACK+'섬으로</button>'+payTx(o.pay)+'</div><div class="puTtl"><h2>'+esc(o.title)+'</h2><p>'+esc(o.sub||"")+'</p></div>'+
+    '<div class="puHero">'+(url?'<img alt="" src="'+url+'">':'')+'</div>'+(st?'<div class="stats">'+st+'</div>':'')+
+    '<div class="puPanel">'+(o.more||"")+(o.primary&&o.primaryTop?(o.second?'<div class="puTwo">'+pbtn(o.primary)+pbtn(o.second,1)+'</div>':pbtn(o.primary)):'')+(o.seg?'<div class="puSeg">'+o.seg.items.map(([k,l])=>'<button data-sg="'+esc(k)+'" class="'+(String(o.seg.on)===String(k)?"on":"")+'">'+l+'</button>').join("")+'</div>':'')+
+      ((o.tiles&&o.tiles.length)?'<div class="puTiles" style="--n:'+(o.n||Math.min(3,o.tiles.length))+'">'+o.tiles.map(t=>'<button class="puTile'+(t.on?' on':'')+'" data-m="'+esc(t.k)+'">'+(t.bd?'<span class="bd">'+t.bd+'</span>':'')+'<span class="pic" style="'+(t.pic?'background-image:url('+t.pic+');':'')+(t.bg?'background-color:'+t.bg+';':'')+'">'+(t.pic?'':(t.emoji||""))+'</span><b>'+esc(t.nm)+'</b>'+(t.sub?'<small>'+t.sub+'</small>':'')+'</button>').join("")+'</div>':'')+
+      (o.primary&&!o.primaryTop?pbtn(o.primary):'')+'</div>';
   el.style.display="";
-  const fit=()=>{ if(!el.isConnected || el.style.display==="none") return; el.classList.remove("puTight","puScroll"); if(el.scrollHeight>el.clientHeight+1){ el.classList.add("puTight"); if(el.scrollHeight>el.clientHeight+1) el.classList.add("puScroll"); } };
-  FIT=fit; requestAnimationFrame(fit); setTimeout(fit, 450); if(!FITON){ FITON=1; addEventListener("resize", ()=>setTimeout(()=>{ try{ FIT && FIT(); }catch(_){} }, 120)); }
+  /* (v757) 버그: 종이 판이 아래에서 올라오는 동안 재면 「넘쳤다」로 읽혀 늘 줄인 모양(작은 제목 · 기록 없음)으로 굳었음 → 움직임과 상관없는 제자리 높이로 잼 */
+  const long=()=>{ const q=el.querySelector(".puPanel"); return q ? q.offsetTop+q.offsetHeight>el.clientHeight+1 : false; };
+  const over=()=>{ const h=el.querySelector(".puHero"); return long() || (h && h.clientHeight<(innerHeight>innerWidth?innerHeight*.2:60)); };
+  const fit=()=>{ if(!el.isConnected || el.style.display==="none") return; el.classList.remove("puTight","puScroll"); if(over()){ el.classList.add("puTight"); if(long()) el.classList.add("puScroll"); } stBox(el); };
+  FIT=fit; fit(); requestAnimationFrame(fit); setTimeout(fit, 450); onRe(); try{ document.fonts && document.fonts.ready && document.fonts.ready.then(()=>{ if(FIT===fit) fit(); }); }catch(_){}
   el.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; try{ MG.SFX.tone(660,.06,"triangle",.04); }catch(_){} if(b.classList.contains("out")){ (o.onOut||MG.exit)(); return; } if(b.dataset.sg!=null){ o.seg.pick(b.dataset.sg); return; } if(b.dataset.m) o.onPick(b.dataset.m); };
   return el; }
-function menuHide(host){ const el=host.querySelector(".puM"); if(el) el.style.display="none"; }
+function menuHide(host){ const el=host.querySelector(".puM"); if(el) el.style.display="none"; const ui=document.getElementById("mgUI"); if(ui) ui.classList.remove("puOn"); try{ window.MST && MST.hide(); }catch(e){} }
 
 /* ── 결과 (B) ── o={res:"win"|"lose"|"draw", stars, title, sub, av, rewards:[[icon|emoji, value, label, isNew]], extra, prog:{t, v}, onAgain, onMenu, onOut} */
-function result(host, o){ css(); let el=host.querySelector(".puR"); if(el) el.remove(); el=document.createElement("div"); el.className="puR"; host.appendChild(el);
+function result(host, o){ css(); let el=host.querySelector(".puR"); if(el) el.remove(); el=document.createElement("div"); el.className="puR"; host.appendChild(el); el.classList.add("g-"+((window.MG&&MG.k)||"bowl"));
   const s=Math.max(0,Math.min(3,o.stars|0)), who=av(o.av||{}, o.res==="lose"?"sad":"cheer");
   el.innerHTML='<div class="rays"></div><div class="box">'+'<div class="stars">'+[0,1,2].map(i=>ic("star", i===1?104:82).replace('class="puI"','class="puI'+(i<s?'':' off')+'"')).join("")+'</div>'+
     (who?'<img class="who" alt="" src="'+who+'">':'')+'<div class="rib '+(o.res||"win")+'">'+esc(o.title)+'</div><div class="sub">'+(o.sub||"")+'</div>'+
@@ -174,7 +219,7 @@ function result(host, o){ css(); let el=host.querySelector(".puR"); if(el) el.re
     '<div class="bt"><button class="puBtn mt big again">'+ic("retry",34)+'한 판 더</button><button class="puBtn menu">☰ 메뉴</button><button class="puBtn out">🏝 섬으로</button></div></div>';
   const fitR=()=>{ if(!el.isConnected) return; el.classList.remove("puTight","puScroll"); let land=false; try{ land=matchMedia("(orientation:landscape) and (max-height:620px)").matches; }catch(_){}   /* 낮은 가로는 원래 따로 줄인 모양 + 끌기 */
     if(!land && el.scrollHeight>el.clientHeight+1){ el.classList.add("puTight"); if(el.scrollHeight>el.clientHeight+1) el.classList.add("puScroll"); } };
-  FIT=fitR; requestAnimationFrame(fitR); setTimeout(fitR, 520); if(!FITON){ FITON=1; addEventListener("resize", ()=>setTimeout(()=>{ try{ FIT && FIT(); }catch(_){} }, 120)); }
+  FIT=fitR; requestAnimationFrame(fitR); setTimeout(fitR, 520); onRe();
   el.querySelector(".again").onclick=()=>{ el.remove(); o.onAgain && o.onAgain(); };
   el.querySelector(".menu").onclick=()=>{ el.remove(); o.onMenu && o.onMenu(); };
   el.querySelector(".out").onclick=()=>{ el.remove(); (o.onOut||MG.exit)(); };
@@ -191,5 +236,5 @@ function award(api, r){ const got=api.end(r)|0; const el=document.getElementById
 /* ── 3 · 2 · 1 · 시작! ── */
 function count(host, cb, fast){ css(); if(fast || navigator.webdriver){ cb && cb(); return; } const el=document.createElement("div"); el.className="puCnt"; host.appendChild(el); let n=3;
   const st=()=>{ if(!el.isConnected) return; if(n>0){ el.innerHTML='<b>'+n+'</b>'; try{ MG.SFX.tick(); }catch(e){} n--; setTimeout(st,650); } else { el.innerHTML='<b class="go">시작!</b>'; try{ MG.SFX.up(); }catch(e){} setTimeout(()=>{ el.remove(); cb && cb(); }, 600); } }; st(); return el; }
-window.PUI={ic, av, css, menu, menuHide, result, award, count};
+window.PUI={ic, ic3, av, css, menu, menuHide, result, award, count};
 })();

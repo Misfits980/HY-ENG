@@ -29,12 +29,12 @@ async def main():
         # ── 휴대폰 가로
         cP,P,eP=await boot(br, 844, 390)
         await P.evaluate("()=>MG.lobby('arena')"); await P.wait_for_timeout(1600)
-        r=await P.evaluate("""()=>{ const s=document.querySelector('#mgUI .aSide'), q=x=>document.querySelector(x); const vis=e=>!!e && getComputedStyle(e).display!=='none' && e.offsetWidth>0;
+        r=await P.evaluate("""()=>{ const s=document.querySelector('#mgUI .puM .puPanel'), q=x=>document.querySelector(x); const vis=e=>!!e && getComputedStyle(e).display!=='none' && e.offsetWidth>0;
             return [MG.run.phase, !document.getElementById('mgLob') || !document.getElementById('mgLob').classList.contains('on'), vis(s), s.scrollHeight<=s.clientHeight+1, s.getBoundingClientRect().bottom<=innerHeight, vis(q('#mgUI [data-b=fire]')), vis(q('#mgUI .mgJoyH')), vis(q('#mgUI .aClock')), MG.run.ACT.length]; }""")
         ok(r==["menu",True,True,True,True,False,False,False,1], f"① 탑 → 바로 아레나 메뉴 · 메뉴가 화면 안에 다 들어감 · 쏘기 버튼·조이스틱·시계 숨김 · 봇은 아직 없음 {r}")
         await P.wait_for_timeout(800); await P.screenshot(path=OUT+"arena599_menu_phone.png")
         # ② 설정
-        await P.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=set]').click()"); await P.wait_for_timeout(200)
+        await P.evaluate("()=>document.querySelector('#mgUI .puM [data-m=set]').click()"); await P.wait_for_timeout(200)
         r=await P.evaluate("()=>[document.querySelectorAll('#mgUI .aCard .aSet').length, document.querySelector('#mgUI .aCard').scrollHeight>0]")
         ok(r[0]==6, f"② 설정 6가지 {r}")
         await P.screenshot(path=OUT+"arena599_set_phone.png")
@@ -42,15 +42,15 @@ async def main():
         r=await P.evaluate("()=>{ const S=JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}'); return [S.sens, S.btn, S.aim, S.vol, S.fov, document.getElementById('mgUI').classList.contains('aBs2'), MG.SFX.vol]; }")
         ok(r==[5,2,0,1,2,True,0.45], f"② 고르면 기기에 저장 · 버튼 크게 · 소리 작게 바로 적용 {r}")
         await P.evaluate("()=>document.querySelector('#mgUI .aCard .x').click()")
-        await P.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=wp]').click()"); await P.wait_for_timeout(200)
+        await P.evaluate("()=>document.querySelector('#mgUI .puM [data-m=wp]').click()"); await P.wait_for_timeout(200)
         r=await P.evaluate("()=>document.querySelectorAll('#mgUI .aCard .aWpL>div').length")
         ok(r==8, f"① 무기 8단계 보기 {r}"); await P.screenshot(path=OUT+"arena599_wp_phone.png")
         await P.evaluate("()=>document.querySelector('#mgUI .aCardW').click()")
-        await P.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=rec]').click()"); await P.wait_for_timeout(200)
+        await P.evaluate("()=>document.querySelector('#mgUI .puM [data-m=rec]').click()"); await P.wait_for_timeout(200)
         r=await P.evaluate("()=>document.querySelectorAll('#mgUI .aCard .aRec>div').length"); ok(r==6, f"① 내 기록 {r}")
         await P.evaluate("()=>document.querySelector('#mgUI .aCard .x').click()")
         # 감도 5 = 같은 끌기에 더 많이 돎 (메뉴에서 혼자 → 시작)
-        await P.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=solo]').click()"); await P.wait_for_timeout(150)
+        await P.evaluate("()=>document.querySelector('#mgUI .puM [data-m=solo]').click()"); await P.wait_for_timeout(150)
         await P.evaluate("()=>document.querySelector('#mgUI .aCard [data-go=solo]').click()"); await P.wait_for_timeout(100)
         r=await P.evaluate("()=>[MG.run.phase, MG.run.ACT.length, getComputedStyle(document.querySelector('#mgUI .aVs')).display, document.querySelectorAll('#mgUI .aVs .ps span').length]")
         ok(r==["intro",6,"block",6], f"④ 시작 → 시작 연출 (6명 이름표) {r}")
@@ -81,9 +81,9 @@ async def main():
         cA,A,eA=await boot(br, 1180, 820, True)
         await A.evaluate("()=>MG.enter('arena',{})"); await A.wait_for_timeout(1600)
         for k in ["pool","sand","toy"]:
-            await A.evaluate("(k)=>document.querySelector('#mgUI .aMaps [data-m='+k+']').click()", k); await A.wait_for_timeout(1200)
+            await A.evaluate("(k)=>document.querySelector('#mgUI .puM [data-sg='+k+']').click()", k); await A.wait_for_timeout(1200)
             r=await A.evaluate("""()=>{ const R=MG.run; const bad=R.SPAWN.filter(([x,z])=>R.BOX.some(b=>b.y0<1.7 && b.y1>3 && x+.34>b.x0 && x-.34<b.x1 && z+.34>b.z0 && z-.34<b.z1)).length;
-                return [R.MAPK, R.BOX.length, R.SPAWN.length, bad, R.PADS.length, document.querySelector('#mgUI .aMaps .on').dataset.m, JSON.parse(localStorage.getItem('hyeng_proto_arenaset')).map]; }""")
+                return [R.MAPK, R.BOX.length, R.SPAWN.length, bad, R.PADS.length, document.querySelector('#mgUI .puM .puSeg .on').dataset.sg, JSON.parse(localStorage.getItem('hyeng_proto_arenaset')).map]; }""")
             ok(r[0]==k and r[1]>20 and r[2]>=10 and r[3]==0 and r[4]==4 and r[5]==k and r[6]==k, f"③ {k}: 고르면 바로 바뀜 · 상자 {r[1]} · 나오는 자리 {r[2]} (막힌 곳 {r[3]}) · 발판 {r[4]}")
             await A.screenshot(path=OUT+f"arena599_menu_{k}.png")
         # 맵마다 봇 25초
@@ -104,10 +104,10 @@ async def main():
         # ── 패드 세로
         cV,V,eV=await boot(br, 820, 1180, True)
         await V.evaluate("()=>MG.enter('arena',{})"); await V.wait_for_timeout(2000)
-        r=await V.evaluate("()=>{ const s=document.querySelector('#mgUI .aSide').getBoundingClientRect(); return [s.bottom<=innerHeight+1, s.top>innerHeight*.35]; }")
+        r=await V.evaluate("()=>{ const s=document.querySelector('#mgUI .puM .puPanel').getBoundingClientRect(); return [s.bottom<=innerHeight+1, s.top>innerHeight*.35]; }")
         ok(r==[True,True], f"① 패드 세로: 메뉴는 아래 · 캐릭터는 위 {r}")
         await V.screenshot(path=OUT+"arena599_menu_portrait.png")
-        await V.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=set]').click()"); await V.wait_for_timeout(300)
+        await V.evaluate("()=>document.querySelector('#mgUI .puM [data-m=set]').click()"); await V.wait_for_timeout(300)
         await V.screenshot(path=OUT+"arena599_set_portrait.png")
         allerr+=eV
         await br.close()

@@ -56,11 +56,12 @@ function css(){ if(document.getElementById("c4Css")) return; const s=document.cr
 #mgUI .c4Menu button .e{font-size:34px} #mgUI .c4Menu button small{font-size:12px;opacity:.7} #mgUI .c4Menu button.co{grid-column:1/-1;min-height:70px;flex-direction:row;gap:10px;background:linear-gradient(135deg,#ff5a5f,#ffc83d);color:#fff;box-shadow:0 5px 0 #c8642e}
 #mgUI .c4Menu button:active{transform:translateY(4px);box-shadow:0 1px 0 #9aa6d8} #mgUI .c4Menu .out{min-height:46px;background:rgba(255,255,255,.2);color:#fff;box-shadow:none;padding:8px 20px}
 #mgUI .c4Menu .rec{font-size:13.5px;opacity:.9;text-align:center}
-#mgUI .c4Emo{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+/* (v757) 세로 화면: 표정 단추 셋이 판 왼쪽 아래 칸(1번 줄 밑 세 칸)을 가려서 거기에 못 넣고 안 보였음 → 판 아래 가운데 한 줄 */
+#mgUI .c4Emo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));display:flex;flex-direction:row;gap:12px;pointer-events:auto}
 #mgUI .c4Emo button{width:52px;height:52px;border-radius:16px;border:3px solid #4A2E1F;background:#fff;font-size:26px;padding:0;box-shadow:0 4px 0 #4A2E1F} #mgUI .c4Emo button:active{transform:scale(.9)}
 #mgUI .c4Me{position:absolute;left:calc(66px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));font-size:40px;pointer-events:none;opacity:0;transition:all .3s;transform:translateY(10px)} #mgUI .c4Me.on{opacity:1;transform:none}
 #mgUI.c4Menu0 .c4Top,#mgUI.c4Menu0 .c4Emo,#mgUI.c4Menu0 .c4Ban{display:none}
-@media (orientation:landscape) and (max-height:620px){ #mgUI .c4Say{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none} #mgUI .c4Emo{flex-direction:row;bottom:calc(14px + env(safe-area-inset-bottom))} #mgUI .c4Me{bottom:calc(70px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left))} #mgUI .c4Top{top:calc(8px + env(safe-area-inset-top));width:min(60vw,520px)} #mgUI .c4Ban{top:calc(74px + env(safe-area-inset-top))} #mgUI .c4Menu .g{grid-template-columns:repeat(4,1fr);width:min(100%,640px)} #mgUI .c4Menu button.co{grid-column:auto;flex-direction:column;min-height:96px} }`; document.head.appendChild(s); }
+@media (orientation:landscape) and (max-height:620px){ #mgUI .c4Say{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none} #mgUI .c4Emo{left:calc(12px + env(safe-area-inset-left));transform:none;gap:8px;bottom:calc(14px + env(safe-area-inset-bottom))} #mgUI .c4Me{bottom:calc(70px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left))} #mgUI .c4Top{top:calc(8px + env(safe-area-inset-top));width:min(60vw,520px)} #mgUI .c4Ban{top:calc(74px + env(safe-area-inset-top))} #mgUI .c4Menu .g{grid-template-columns:repeat(4,1fr);width:min(100%,640px)} #mgUI .c4Menu button.co{grid-column:auto;flex-direction:column;min-height:96px} }`; document.head.appendChild(s); }
 
 function start(api){
   const SFX=api.sfx, LOW=!!api.low; api.menu=true; css(); api.ui.classList.add("c4On");
@@ -215,9 +216,8 @@ function start(api){
   window.addEventListener("keydown", onKey);
   /* ══ 메뉴 ══ */
   function menuShow(){ mode="menu"; U.classList.add("c4Menu0"); over=true; clearDiscs(); bd=fresh(); TMR.style.display="none"; say(""); const r=REC(), tw=Object.values(r.w).reduce((a,b)=>a+(b|0),0);
-    PUI.menu(U, {title:"4줄 팡!", sub:"알 4개를 먼저 이으면 이겨요", av:api.av, nick:api.nick, stats:[["trophy",tw,"이긴 판"],["fire",r.bs,"최고 연승"]],
-      deco:[["🔴","left:calc(50% - 130px);top:20%;transform:rotate(-14deg)"],["🟡","left:calc(50% - 104px);top:52%;font-size:30px"]],
-      tiles:Object.keys(LV).map((k,i)=>{ const B=botOf(k); return {k, pic:PUI.av(B.av,"bust"), bg:["#bfe6ff","#ffe08a","#ffc2d6"][i], nm:B.nm, sub:LV[k].nm+" · 이김 "+(r.w[k]|0), bd:"★".repeat(i+1)}; }).concat([{k:"duo", emoji:"👫", bg:"#c8f0d8", nm:"둘이서", sub:"한 패드로 번갈아"}]), n:4,
+    PUI.menu(U, {g:"c4", title:"4줄 팡!", sub:"알 4개를 먼저 이으면 이겨요", av:api.av, nick:api.nick, stats:[["trophy",tw,"이긴 판"],["fire",r.bs,"최고 연승"]],
+      tiles:Object.keys(LV).map((k,i)=>{ const B=botOf(k); return {k, pic:PUI.av(B.av,"bust"), bg:["#bfe6ff","#ffe08a","#ffc2d6"][i], nm:B.nm, sub:LV[k].nm+" · "+(r.w[k]|0)+"승", bd:"★".repeat(i+1)}; }).concat([{k:"duo", emoji:"👫", pic:PUI.ic3("duo"), bg:"#d9f3e2", nm:"둘이서", sub:"번갈아 두기"}]), n:4,
       primary:{k:"co", label:"친구랑 1:1", ic:"swords"}, pay:MG.payLeft("c4"), onPick:k=>menuGo(k)}); }
   function menuGo(k){ PUI.menuHide(U); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} if(k==="co"){ startCo(); return; } if(k==="duo"){ newGame({mode:"duo", opp:"duo", first:Math.random()<.5?0:1, me:0, names:["빨강","노랑"], av:botOf("easy").av}); return; } const f=Math.random()<.5?0:1, B=botOf(k); newGame({mode:"bot", opp:"bot", lv:k, first:f, me:0, names:[String(api.nick||"나"), B.nm], av:B.av}); }
   function botOf(k){ const L=(window.CPA&&CPA.BOTS)||[], i={easy:0,normal:1,hard:2}[k]|0; return L[i]||{nm:"봇", av:{}}; }

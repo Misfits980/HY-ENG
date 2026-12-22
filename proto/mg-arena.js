@@ -836,7 +836,7 @@ function start(api){
 #mgUI .aVs .ps span.me{background:#ff8466;border-color:#fff} #mgUI .aVs .ps span.fr{background:#2f8cff}
 #mgUI .aVs .rl{margin-top:12px;font-size:15px;background:rgba(8,24,66,.66);display:inline-block;border-radius:12px;padding:5px 12px;animation:aPop .4s .8s both}
 @keyframes aPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-#mgUI .aCardW{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,12,35,.5);pointer-events:auto;z-index:6}
+#mgUI .aCardW{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(58,36,30,.5);pointer-events:auto;z-index:45}
 #mgUI .aCardW.on{display:flex}
 #mgUI .aCard{width:min(470px,calc(100vw - 28px));max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;background:#fff8ea;color:#4b3527;border-radius:24px;border:3px solid #cfae7e;padding:12px 16px 14px;position:relative;box-shadow:0 10px 0 rgba(0,0,0,.15)}
 #mgUI .aCard h3{margin:2px 0 4px;font-size:22px;font-weight:400;text-align:center}
@@ -895,9 +895,9 @@ function start(api){
 #mgUI .aMaps button.on{background:#FFC94A;color:#0D0F33;border-color:#FFC94A;box-shadow:0 0 0 3px #3FD8FF,0 4px 0 #0D0F33}
 #mgUI .aRow button{background:#262a78;border:2px solid rgba(255,201,74,.6);box-shadow:0 4px 0 #0D0F33}
 #mgUI .aMe{background:#1E2160;border:2px solid #FFC94A;border-radius:16px;box-shadow:0 3px 0 #0D0F33}
-#mgUI .aCard{background:#FFF6E3;border:3px solid #4A2E1F;box-shadow:0 0 0 4px #fff,0 8px 0 4px rgba(74,46,31,.35);color:#4A2E1F}
-#mgUI .aGo{background:#FF4FA8;border:3px solid #4A2E1F;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14),0 5px 0 #4A2E1F}
-#mgUI .aSeg button.on{background:#FFC53D;color:#4A2E1F;box-shadow:0 0 0 2.5px #4A2E1F}
+#mgUI .aCard{background:#fff9ee;border:2.5px solid #e2c49a;box-shadow:0 7px 0 rgba(90,55,30,.35),0 18px 44px rgba(60,30,20,.35);color:#4a3228}
+#mgUI .aGo{background:linear-gradient(#ffc257,#f7932f);border:2.5px solid #d9781f;text-shadow:0 2px 0 rgba(150,70,0,.45);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #c4660f}
+#mgUI .aSeg button.on{background:#2f9fe0;color:#fff;box-shadow:0 3px 0 rgba(110,72,36,.18);text-shadow:0 1px 0 rgba(20,60,100,.35)}
 #mgUI .aVs h2{font-family:var(--kr);font-weight:400;font-size:54px;color:#ffd860;-webkit-text-stroke:10px #0D0F33;paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 5px 0 #0D0F33)}
 #mgUI .aVs .mp,#mgUI .aVs .rl{background:#1E2160;border:2px solid #FFC94A}
 @media (max-height:440px) and (orientation:landscape){ #mgUI .aLogo b{font-size:32px;-webkit-text-stroke-width:7px} #mgUI .aLogo span{font-size:12.5px;margin-top:1px} #mgUI .aVs h2{font-size:40px} #mgUI .aKill{font-size:22px;top:62%} }
@@ -1027,17 +1027,14 @@ function start(api){
   const PZ=document.createElement("button"); PZ.className="aPzB"; PZ.textContent="☰ 메뉴"; api.ui.appendChild(PZ); PZ.addEventListener("pointerdown", e=>e.stopPropagation());
   PZ.onclick=()=>{ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} card("pz"); };
   function menuUI(m){ const U=api.ui; U.classList.toggle("aMenuOn", m!=="play"); U.classList.toggle("aIntro", m==="intro"); U.classList.toggle("aRoom", m==="room"); api.menu=m!=="play";
-    SHOW.visible=m==="main" || m==="room"; if(m==="main") drawSide(); if(m!=="main" && cardK!=="pz") closeCard(); }
-  function drawSide(){ const left=MG.payLeft("arena");
-    MU.querySelector(".aSide").innerHTML='<div class="aLogo"><b>물총 아레나</b><br><span>💦 한 명 적실 때마다 다음 물총 · 8단계</span></div>'+
-      '<button class="aBig solo" data-c="solo"><span>▶ 혼자 하기</span><small>봇 5명이랑 · '+DFN[SET.diff]+'</small></button>'+
-      '<button class="aBig co" data-c="co"><span>👫 친구랑 같이</span><small>최대 6명 · 빈자리는 봇이 채워요</small></button>'+
-      '<div class="aMaps">'+MAPL.map(k=>'<button data-m="'+k+'" class="'+(k===MAPK?"on":"")+'"><i>'+MAPS[k].ic+'</i>'+MAPS[k].nm+'</button>').join("")+'</div>'+
-      '<div class="aRow"><button data-c="set">⚙<small>설정</small></button><button data-c="wp">🔫<small>무기</small></button><button data-c="rec">🏆<small>기록</small></button><button data-c="out">🏝<small>섬으로</small></button></div>';
-    MU.querySelector(".aMe").innerHTML='<b>⭐ '+esc(me.nm)+'</b><small>'+(left>0?'오늘 🪙 상 '+left+'판 남음':'오늘 🪙 상 다 받았어요')+'</small>'; }
-  MU.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b || phase!=="menu") return; try{ api.sfx.tick(); }catch(_){}
-    if(b.dataset.m){ SET.map=b.dataset.m; saveSet(); setMap(SET.map); drawSide(); return; }
-    const c=b.dataset.c; if(c==="solo") card("solo"); else if(c==="co") goCo(); else if(c==="set") card("set"); else if(c==="wp") card("wp"); else if(c==="rec") card("rec"); else if(c==="out") MG.exit(); });
+    SHOW.visible=m==="room"; if(m==="main") drawSide(); else { try{ PUI.menuHide(MU); }catch(e){} } if(m!=="main" && cardK!=="pz") closeCard(); }
+  /* (v757) 첫 화면 = 다른 오락실 게임과 같은 틀(PUI.menu + mg-stage.js) — 전엔 여기만 남색 판이라 다른 게임 같았고, 흰 기둥이 캐릭터 옆을 반쯤 가림 */
+  function drawSide(){ const r=MG.rec(), b=r.b.arena||{}, t=r.t.arena||{};
+    PUI.menu(MU, {g:"arena", title:"물총 아레나", sub:"한 명 적실 때마다 다음 물총으로!", av:api.av, stats:[["trophy",t.win|0,"우승"],["💦",t.kills|0,"적신 수"]],
+      primary:{k:"solo", label:"혼자 하기", sub:"봇 5명 · "+DFN[SET.diff], ic:"play", fs:20}, second:{k:"co", label:"친구랑 같이", sub:"최대 6명", pic:PUI.ic3("duo"), fs:20}, primaryTop:true,
+      seg:{items:MAPL.map(k=>[k, MAPS[k].ic+" "+MAPS[k].nm.replace("거인 ","")]), on:MAPK, pick:k=>{ SET.map=k; saveSet(); setMap(SET.map); drawSide(); }},
+      tiles:[{k:"wp", pic:"../assets/mg/arena/w-shot.webp", bg:"#dff2ff", nm:"무기"},{k:"rec", pic:PUI.ic3("rec"), bg:"#fff0c4", nm:"기록"},{k:"set", pic:PUI.ic3("set"), bg:"#f1e6fb", nm:"설정"}], n:3,
+      pay:MG.payLeft("arena"), onPick:c=>{ if(phase!=="menu") return; try{ api.sfx.tick(); }catch(_){} if(c==="solo") card("solo"); else if(c==="co"){ PUI.menuHide(MU); goCo(); } else card(c); }}); }
   function closeCard(){ CW.classList.remove("on"); cardK=""; if(phase==="play" && !CO) paused=false; }
   CW.addEventListener("click", e=>{ if(e.target===CW) closeCard(); });
   const seg=(k, vals)=>'<div class="aSeg">'+vals.map(([v,t])=>'<button data-s="'+k+'" data-v="'+v+'" class="'+(String(SET[k])===String(v)?"on":"")+'">'+t+'</button>').join("")+'</div>';

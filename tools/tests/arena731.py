@@ -32,7 +32,7 @@ async def main():
         ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
         await E("()=>MG.lobby('arena')"); await P.wait_for_timeout(1600)
         # ⑥ 처음 기기 = 쉬움
-        r = await E("()=>[MG.run.SET.diff, document.querySelector('#mgUI .aSide [data-c=solo] small').textContent]")
+        r = await E("()=>[MG.run.SET.diff, document.querySelector('#mgUI .puM [data-m=solo] small').textContent]")
         ok(r[0] == "easy" and "쉬움" in r[1], f"⑥ 처음 하는 기기 = 🐣 쉬움 {r}")
         # ① 다리 위 나오는 자리 · 아이템
         r = await E("""()=>{ const R=MG.run; R.setMap('pool'); const me=R.me; const out=[]; for(const s of [[-19,-4],[19,4]]){ const gy=R.groundY(s[0],s[1]); out.push(+gy.toFixed(2)); } const q=R.pkSpawn('shoe', [-19,-4]); const y=q?+q.g.position.y.toFixed(2):-1; if(q){ R.PKS.splice(R.PKS.indexOf(q),1); R.scene.remove(q.g); } return [out, y]; }""")

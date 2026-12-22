@@ -91,15 +91,13 @@ function css(){ if(document.getElementById("frCss")) return; const s=document.cr
 @keyframes frBulb{50%{background-position:7px 0,0 0}}
 #mgUI .frLed{position:relative;margin:6px 0}
 #mgUI .frR *{box-sizing:border-box}
-#mgUI .puM .ch{display:grid;grid-template-columns:repeat(6,1fr);gap:2px 2px;margin:0 auto 6px;max-width:360px} #mgUI .puM .ch span{display:flex;flex-direction:column;align-items:center;font-size:8.5px;letter-spacing:-.2px;font-family:var(--en);font-weight:800;min-width:0;white-space:nowrap;opacity:.9} #mgUI .puM .ch span i{font-style:normal;font-size:22px} #mgUI .puM .frLed{margin:4px auto 0}
-@media (max-height:760px){ #mgUI .puM .ch{display:none} }
 #mgUI .frLed{width:min(100%,560px);flex:none;background-color:#06090f;background-image:radial-gradient(rgba(120,255,190,.07) 1px,transparent 1.5px);background-size:4px 4px;border:3px solid #232a3f;border-radius:14px;
   box-shadow:inset 0 0 22px rgba(61,255,154,.12),0 0 0 2px #000,0 6px 18px rgba(0,0,0,.25);padding:6px 10px 8px;color:#3dff9a;font-family:"Courier New",ui-monospace,monospace;font-weight:700;text-shadow:0 0 3px #3dff9a,0 0 10px rgba(61,255,154,.55)}
 #mgUI .frLed .mq{white-space:nowrap;overflow:hidden;font-size:13px;color:#ffe14d;text-shadow:0 0 4px #ffe14d,0 0 10px rgba(255,225,77,.6);border-bottom:1px dashed rgba(61,255,154,.3);padding-bottom:3px;margin-bottom:4px}
 #mgUI .frLed .mq span{display:inline-block;padding-left:100%;animation:frMq 14s linear infinite}
 @keyframes frMq{to{transform:translateX(-100%)}}
 #mgUI .frLed .tb{display:flex;gap:6px;margin-bottom:4px}
-#mgUI .frLed .tb button{font:inherit;flex:1;border:1.5px solid rgba(61,255,154,.35);background:transparent;color:rgba(61,255,154,.55);border-radius:8px;padding:4px 0;font-size:14px;text-shadow:none;min-height:34px}
+#mgUI .frLed .tb button{font:inherit;flex:1;border:1.5px solid rgba(61,255,154,.35);background:transparent;color:rgba(61,255,154,.55);border-radius:8px;padding:4px 0;font-size:14px;text-shadow:none;min-height:34px} #mgUI .puM .frLed .tb button{min-height:42px}
 #mgUI .frLed .tb button.on{color:#ff5ce1;border-color:#ff5ce1;text-shadow:0 0 4px #ff5ce1,0 0 12px rgba(255,92,225,.7);box-shadow:0 0 10px rgba(255,92,225,.35) inset}
 #mgUI .frLed .rw{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:6px;font-size:15px;line-height:1.55;padding:0 4px;border-radius:6px}
 #mgUI .frLed .rw .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -179,9 +177,8 @@ function start(api){
     ledPaint(); return newRec; }
   /* ══ 시작 화면 ══ */
   function title(){ phase="title"; const r=REC();
-    PUI.menu(U, {title:"과일 합치기", sub:"같은 과일끼리 닿으면 쑥! 수박까지 만들어요", av:api.av, nick:api.nick, stats:[["trophy",(r.best|0).toLocaleString(),"내 최고"],[EMO[r.top|0],FR[r.top|0][1],"가장 큰 과일"]],
-      deco:[["🍒","left:calc(50% - 128px);top:20%;transform:rotate(-14deg)"],["🍉","left:calc(50% + 72px);top:56%;font-size:36px"]],
-      more:'<div class="puExtra"><div class="ch">'+FR.map((f,i)=>'<span><i>'+EMO[i]+'</i>'+f[0]+'</span>').join("")+'</div>'+ledHTML+'</div>', primary:{k:"go", label:"시작!", ic:"play"}, pay:MG.payLeft("fruit"), onPick:()=>{ try{ SFX.up(); }catch(e){} begin(); }});
+    PUI.menu(U, {g:"fruit", title:"과일 합치기", sub:"같은 과일끼리 닿으면 쑥! 수박까지 만들어요", av:api.av, nick:api.nick, stats:[["trophy",(r.best|0).toLocaleString(),"내 최고"],[EMO[r.top|0],FR[r.top|0][1],"가장 큰 과일"]],
+      more:'<div class="puExtra">'+ledHTML+'</div>', st:{fruit:ART.map(a=>a.c)}, primary:{k:"go", label:"시작!", ic:"play"}, pay:MG.payLeft("fruit"), onPick:()=>{ try{ SFX.up(); }catch(e){} begin(); }});
     ledPaint(); }
   /* ══ 게임 ══ */
   let RG=[], combo=0, lastM=-9, gt=0, B=[], P=[], TX=[], score=0, aimX=BW/2, held=0, next=0, cool=0, danger=0, over=false, idn=0, made={}, maxLv=0, drops=0, merges=0, acc=0, holdOn=false, shake=0;
@@ -198,7 +195,7 @@ function start(api){
     combo=gt-lastM<1.1?combo+1:1; lastM=gt; if(combo<2) text(mx,my-r*.4,nmT,"#fff"); if(combo>=2){ const cb=combo*3; score+=cb; text(mx,my-r*.4,nmT+" 콤보 x"+combo+" +"+cb,"#ffe14d"); try{ SFX.tone(700+combo*90,.1,"square",.03); }catch(e){} }
     if(!made[n]){ made[n]=1; if(n>=4) sayW(FR[n][0]); } try{ SFX.tone(440*Math.pow(1.122,n),.14,"triangle",.05,0); SFX.tone(660*Math.pow(1.122,n),.12,"sine",.03,0,.05); }catch(e){} if(n>=8) shake=.25; top(); }
   function burst(x,y,lv,n){ for(let i=0;i<n;i++){ const a=Math.random()*7, s=120+Math.random()*320; P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,t:.6+Math.random()*.4,c:i%3?FR[lv][3]:"#fff",r:3+Math.random()*5}); } }
-  function text(x,y,t,c){ x=Math.max(110,Math.min(BW-110,x)); let cy=y; for(const o of TX.filter(o=>Math.abs(o.x-x)<200).sort((a,b)=>b.y-a.y)){ if(o.y>cy-40){ o.y=cy-40; o.tt=Math.min(o.tt,.6); } cy=o.y; } TX.push({x:Math.max(110,Math.min(BW-110,x)),y,t,c,tt:1.1}); }
+  function text(x,y,t,c){ let hw=110; try{ g.font='900 32px Jua, "Noto Sans KR", sans-serif'; hw=Math.min(BW/2-4, Math.max(60, g.measureText(t).width/2+12)); }catch(e){}   /* (v757) 긴 글(「orange! 콤보 x2」)이 상자 왼쪽·오른쪽에서 잘리던 것 */ x=Math.max(hw,Math.min(BW-hw,x)); let cy=y; for(const o of TX.filter(o=>Math.abs(o.x-x)<200).sort((a,b)=>b.y-a.y)){ if(o.y>cy-40){ o.y=cy-40; o.tt=Math.min(o.tt,.6); } cy=o.y; } TX.push({x,y,t,c,tt:1.1}); }
   function phys(h){ const L=B;
     for(const b of L){ b.vy+=GRAV*h; b.vx*=1-.6*h; const sp=Math.hypot(b.vx,b.vy); if(sp>1400){ b.vx*=1400/sp; b.vy*=1400/sp; } if(b.vy<-700) b.vy=-700; b.x+=b.vx*h; b.y+=b.vy*h; b.a+=b.vx/b.r*h; b.age+=h; if(b.sc<1) b.sc=Math.min(1,b.sc+h*4); }
     for(const b of L) b.cn=0;
@@ -225,7 +222,7 @@ function start(api){
     setTimeout(()=>{ if(gone) return; const left=MG.payLeft("fruit");
       PUI.result(U, {res:"win", stars:score>=1500?3:score>=800?2:score>=300?1:0, title:isBest?"내 최고 기록!":score.toLocaleString()+"점!", sub:"가장 큰 과일 "+EMO[maxLv]+" "+FR[maxLv][0]+" ("+FR[maxLv][1]+")", av:api.av,
         rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 상 끝"],["🍉", score.toLocaleString(), "점", isBest],["trophy", rk?rk+"등":"-", "이번 주"]],
-        extra:(nr.W?'📟 <b style="color:#ff8ef0">이번 주 기록 NEW!</b> ':'')+(nr.A?'<b style="color:#ff8ef0">전체 기록 NEW!</b>':''), prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3},
+        extra:(nr.W?'📟 <b style="color:#c22f7e">이번 주 기록 NEW!</b> ':'')+(nr.A?'<b style="color:#c22f7e">전체 기록 NEW!</b>':''), prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3},
         onAgain:()=>api.restart({go:"play"}), onMenu:()=>api.restart({}), onOut:()=>MG.exit()}); }, fast?50:900); }
   /* ── 조작: 상자를 눌러 끌기 → 떼면 떨어짐 · 키보드 ←→ 스페이스 ── */
   const toX=e=>{ const r=cv.getBoundingClientRect(); return (e.clientX-r.left)/r.width*BW; };

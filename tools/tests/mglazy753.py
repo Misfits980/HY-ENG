@@ -1,11 +1,11 @@
 """(v753) 0-4 ④ 🕹 오락실 게임 파일 나중에 받기 — mglazy753 (진짜 3D · 죽은 프록시 · ?isle=1&v5=1&mglazy=1)
-   ① 섬까지 받은 js 에 오락실 파일 9개(mg-ui·arena·grid·card-art·card·draw·fruit·c4·sport) 없음 · 게임 집 7채·문 빛 7·이름표 7개는 있음
-   ⑤ 섬이 뜨고 15초 뒤 미리 받기가 9개를 fetch 만 (실행 안 함 = window.PUI 없음 · MG.GM 비어 있음) · 15초 전에는 0개
+   ① 섬까지 받은 js 에 오락실 파일 10개(mg-ui·arena·grid·card-art·card·draw·fruit·c4·sport) 없음 · 게임 집 7채·문 빛 7·이름표 7개는 있음
+   ⑤ 섬이 뜨고 15초 뒤 미리 받기가 10개를 fetch 만 (실행 안 함 = window.PUI 없음 · MG.GM 비어 있음) · 15초 전에는 0개
    ④ 🍉 mg-fruit.js 를 503 → (v754 4차) 섬 단추 줄 알약 「🎮 받는 중」 → 「🎮 다시 받기 ↻」(한국어만 · 섬 안 가림) → 503 을 풀고 알약 누르기 → 메뉴
    ② 7게임 각각: 문 앞 → 상황 단추 → 「준비 중」 카드 → 메뉴 → 한 판 시작 → 나가기 → 섬
    ③ META[k].nm·ic === GM[k].nm·ic (섬 이름표 = 게임 이름 그대로)
    ⑦ 데이터 절약(saveData) = 15초가 지나도 미리 받기 0개 · 휴대폰 390 「다시」 카드 사진
-   ⑥ ?lite=0 = 예전처럼 처음부터 9개(<script>) · 옛 아이패드 768 사진
+   ⑥ ?lite=0 = 예전처럼 처음부터 10개(<script>) · 옛 아이패드 768 사진
    (시험 36개는 자동 시험 기본 = 예전처럼 다 받음 · 나중에 받는 길은 이 시험이 봄)"""
 import asyncio, sys, os, re, time, json
 os.environ["HY_REAL3D"] = "1"
@@ -19,7 +19,7 @@ def ok(c, m):
     if not c: bad.append(m)
 OUTD = OUT + "mglazy753/"; os.makedirs(OUTD, exist_ok=True)
 SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAAR1')); localStorage.setItem('hyeng_nick', '콩콩'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }"""
-MGF = ["mg-ui", "mg-arena", "mg-grid", "mg-card-art", "mg-card", "mg-draw", "mg-fruit", "mg-c4", "mg-sport"]
+MGF = ["mg-ui", "mg-stage", "mg-arena", "mg-grid", "mg-card-art", "mg-card", "mg-draw", "mg-fruit", "mg-c4", "mg-sport"]
 GAMES = [("arena", "아레나"), ("grid", "발판"), ("card", "컬러팡"), ("draw", "그림"), ("c4", "4줄"), ("bowl", "볼링")]   # 🍉 과일은 ④ 에서
 START = {   # 메뉴 → 한 판 시작 (메뉴 단추 · 시험 손잡이)
     "arena": "()=>MG.run.beginSolo()",
@@ -140,7 +140,7 @@ async def main():
         seq = all(t1[i + 1] - t1[i] >= 0.5 for i in range(len(t1) - 1))   # 하나씩 (한 파일 0.6초 · 끝나야 다음)
         nums["prefetch_start_ms"] = pr["go"]; nums["prefetch_ms"] = pr["end"]
         ok(14900 <= pr["go"] <= 17500, "⑤ 미리 받기 시작 = 섬 뜬 뒤 %.1f초" % (pr["go"] / 1000))
-        ok(sorted(pr["done"]) == sorted(MGF) and sorted(net.names()) == sorted(MGF) and kinds == ["fetch"] and seq, "⑤ 9개를 하나씩 fetch (종류 %s · %s)" % (kinds, pr["done"]))
+        ok(sorted(pr["done"]) == sorted(MGF) and sorted(net.names()) == sorted(MGF) and kinds == ["fetch"] and seq, "⑤ 10개를 하나씩 fetch (종류 %s · %s)" % (kinds, pr["done"]))
         ok(not pr["pui"] and not pr["cpa"] and pr["gm"] == 0 and pr["sc"] == 0, "⑤ 실행은 안 함 (window.PUI 없음 · MG.GM 0 · <script> 0) %s" % pr)
         net.reset()
         # ④ 🍉 503 → 「다시」 카드 → 풀고 「🔄 다시」 → 메뉴
@@ -176,7 +176,7 @@ async def main():
             c = await wait_card(pg, "load")
             ok(bool(c) and "받는 중" in c["t"], "② %s 「받는 중」 알약" % k)
             ok(await wait_on(pg, k), "② %s 메뉴" % k)
-            want = [f for f in (["mg-card-art", "mg-card"] if k == "card" else ["mg-" + ("sport" if k == "bowl" else k)])]
+            want = [f for f in (["mg-card"] if k == "card" else ["mg-c4"] if k == "c4" else ["mg-" + ("sport" if k == "bowl" else k)])]
             sc = net.names("script")
             ok(sc == want, "② %s 받은 것 = %s (공통 화면 mg-ui 는 처음 한 번만)" % (k, sc))
             await play_exit(pg, k, k)
@@ -184,7 +184,7 @@ async def main():
         r = await pg.evaluate("()=>Object.keys(MG.META).map(k=>[k, !!MG.GM[k] && MG.GM[k].nm===MG.META[k].nm && MG.GM[k].ic===MG.META[k].ic, MG.META[k].ic+' '+MG.META[k].nm])")
         ok(len(r) == 7 and all(x[1] for x in r), "③ META = 게임 이름·아이콘 %s" % [x[2] for x in r])
         sc = await pg.evaluate("()=>[...document.scripts].map(s=>(s.src.match(/mg-[a-z0-9-]+/)||[''])[0]).filter(n=>n && n!=='mg-core')")
-        ok(sorted(sc) == sorted(MGF), "③ 다 들어간 뒤 오락실 파일 <script> = 9개 하나씩 %s" % sc)
+        ok(sorted(sc) == sorted(MGF), "③ 다 들어간 뒤 오락실 파일 <script> = 10개 하나씩 %s" % sc)
         # 다시 들어가면 바로 (카드 없음)
         b = await door(pg, "arena", "아레나"); await press(pg, "arena", b); await pg.wait_for_timeout(80)
         c = await pg.evaluate(CARD); ok(c is None or c["st"] != "load", "② 한 번 받은 게임은 「받는 중」 없이 바로 (%s)" % c)
@@ -207,7 +207,7 @@ async def main():
         ctx, pg = await open_isle(br, 768, 1024, "isle=1&v5=1&mglazy=1&lite=0", net)
         r = await pg.evaluate("()=>({lazy:MG.lazy, gm:Object.keys(MG.GM).sort().join(','), pui:!!window.PUI})")
         sc = net.names("script"); nums["eager_js_kb"] = kb(net.js); nums["eager_js_n"] = len(net.js)
-        ok(not r["lazy"] and r["gm"] == "arena,bowl,c4,card,draw,fruit,grid" and r["pui"] and sorted(sc) == sorted(MGF), "⑥ ?lite=0 = 처음부터 9개 %s · %s" % (r, sc))
+        ok(not r["lazy"] and r["gm"] == "arena,bowl,c4,card,draw,fruit,grid" and r["pui"] and sorted(sc) == sorted(MGF), "⑥ ?lite=0 = 처음부터 10개 %s · %s" % (r, sc))
         b = await door(pg, "card", "컬러팡"); await press(pg, "card", b); await pg.wait_for_timeout(80)
         ok(await pg.evaluate(CARD) is None and await wait_on(pg, "card"), "⑥ 「준비 중」 없이 바로 메뉴")
         await pg.evaluate("()=>MG.exit()"); await pg.wait_for_timeout(1600)

@@ -51,13 +51,13 @@ function css(){ if(document.getElementById("spCss")) return; const s=document.cr
 #mgUI .spAim .rg{position:absolute;inset:-11px;border-radius:50%;display:none;text-decoration:none;background:conic-gradient(#7CFF9A calc(var(--k,0)*360deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
 #mgUI .spAim.hold .rg{display:block} #mgUI .spAim.hot .rg{background:#ff8a3d;animation:spHot .5s ease-in-out infinite alternate} #mgUI .spAim.hot{border-color:#ffb2a8}
 @keyframes spHot{to{background:#ff4d5e}}
-#mgUI .spPw{position:absolute;right:calc(12px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:22px;height:170px;border-radius:12px;background:rgba(255,246,227,.92);border:3px solid #4A2E1F;box-shadow:0 3px 0 rgba(74,46,31,.35);pointer-events:none}
+#mgUI .spPw{position:absolute;right:calc(16px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:22px;height:170px;border-radius:12px;background:rgba(255,246,227,.92);border:3px solid #4A2E1F;box-shadow:0 3px 0 rgba(74,46,31,.35);pointer-events:none}
 #mgUI .spPw i{position:absolute;left:2px;right:2px;background:#3fc46a;border-radius:6px;transition:top .3s,height .3s}
 #mgUI .spPw b{position:absolute;left:-7px;right:-7px;height:6px;margin-top:-3px;border-radius:3px;background:#ff4d5e;box-shadow:0 0 0 2px #fff} #mgUI .spPw b.ok{background:#2f8cff}
-#mgUI .spPw small{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+#mgUI .spPw small{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);font-size:12.5px;line-height:1;padding:4px 6px;border-radius:9px;background:#4A2E1F;color:#fff6e3;white-space:nowrap}
 #mgUI .spGoal{position:absolute;left:50%;top:calc(126px + env(safe-area-inset-top));transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:#FFF6E3;border:2.5px solid #4A2E1F;color:#4A2E1F;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 rgba(74,46,31,.35)}
 #mgUI .spGoal b{font-weight:400;color:#c2410c} #mgUI .spGoal i{font-style:normal;font-family:var(--en);font-weight:900;color:#3fc46a;margin-left:2px}
-#mgUI .spGoal.vs{top:calc(178px + env(safe-area-inset-top))} #mgUI .spSc.dvs{gap:8px} #mgUI .spSc.dvs div.dv{width:min(42vw,170px)} #mgUI .spSc.dvs .dv small{font-size:13px;padding:3px 0;font-family:var(--kr)} #mgUI .spSc.dvs .dv .t{font-size:30px;line-height:1.15;min-height:34px} #mgUI .spSc.dvs .dv .m{justify-content:center;gap:12px;color:#8a6a4a}
+#mgUI .spGoal.vs{top:calc(158px + env(safe-area-inset-top))} #mgUI .spSc.dvs{gap:8px} #mgUI .spSc.dvs div.dv{width:min(42vw,170px)} #mgUI .spSc.dvs .dv small{font-size:13px;padding:3px 0;font-family:var(--kr)} #mgUI .spSc.dvs .dv .t{font-size:30px;line-height:1.15;min-height:34px} #mgUI .spSc.dvs .dv .m{justify-content:center;gap:12px;color:#8a6a4a}
 #mgUI .spGoal.ok{background:#e3f8e6;border-color:#2f8a4a} #mgUI .spGoal.v3{font-size:15px} #mgUI .spGoal.v3 b{font-family:var(--en);font-weight:900;font-size:18px;color:#4A2E1F}
 #mgUI .spSc div .t em{font-style:normal;font-size:11px;color:#3fc46a;margin-left:2px}
 #mgUI .spSc div .m,#mgUI .spSc div .t{width:auto;white-space:nowrap}   /* 안쪽 칸이 54px 로 좁아 「60」 이 두 줄로 갈라지던 것 */
@@ -242,9 +242,8 @@ function start(api){
   function big(t, sub, s){ BIG.style.fontSize=String(t).length>7 ? Math.max(26, Math.min(62, Math.round(Math.min(innerWidth,820)*1.45/String(t).length)))+"px" : ""; BIG.classList.toggle("dt", mode==="dart"); BIG.innerHTML=t+(sub?'<small>'+sub+'</small>':''); BIG.classList.add("on"); clearTimeout(big.h); big.h=setTimeout(()=>BIG.classList.remove("on"), (s||1.2)*1000*(fast?.05:1)); }
   /* ══ 메뉴 ══ */
   function menuShow(){ mode="menu"; TM.length=0; SC.style.display="none"; BTN.style.display="none"; AIM.style.display="none"; say(""); BOWL.visible=true; DART.visible=false; const r=REC();
-    PUI.menu(U, {title:"볼링 · 다트", sub:"하나 골라 한 판!", cls:"spMenuVs", av:api.av, nick:api.nick, stats:[["🎳",r.bw,"볼링 최고"],["🎯",r.dt3|0,"다트 최고"],["star",r.strikes,"스트라이크"]],
-      deco:[["🎳","left:calc(50% - 132px);top:24%;transform:rotate(-14deg)"],["🎯","left:calc(50% + 70px);top:58%;font-size:34px"]],
-      tiles:[{k:"bowl", emoji:"🎳", bg:"#c9b8ff", nm:"볼링", sub:({"0":"5프레임", co:"👫 친구랑"}[vsOf()]||"🤖 대결")+" · 최고 "+r.bw}, {k:"dart", emoji:"🎯", bg:"#ffd1e6", nm:"다트", sub:"9개 · 최고 "+(r.dt3|0)+(r.dt?" · 예전 "+r.dt:"")}, {k:"d301", emoji:"🎯", bg:"#c8f0d8", nm:"다트 301", sub:(vsOf()==="0"?"0 만들기":"🤖 대결")+" · "+(r.d301?"최고 "+r.d301+"개":"처음!")}], n:3,
+    PUI.menu(U, {g:"bowl", title:"볼링 · 다트", sub:"누구랑 할지 고르고, 게임을 눌러요", cls:"spMenuVs", av:api.av, nick:api.nick, stats:[["🎳",r.bw,"최고"],["🎯",r.dt3|0,"최고"],["star",r.strikes,"스트라이크"]],
+      tiles:[{k:"bowl", emoji:"🎳", pic:PUI.ic3("bowl"), bg:"#ece4fb", nm:"볼링", sub:({"0":"5프레임", co:"👫 친구랑"}[vsOf()]||"🤖 대결")+" · 최고 "+r.bw}, {k:"dart", emoji:"🎯", pic:PUI.ic3("dart"), bg:"#ffe6dd", nm:"다트", sub:"9개 · 최고 "+(r.dt3|0)+(r.dt?" · 예전 "+r.dt:"")}, {k:"d301", emoji:"🎯", pic:PUI.ic3("d301"), bg:"#fff0c4", nm:"다트 301", sub:(vsOf()==="0"?"0 만들기":"🤖 대결")+" · "+(r.d301?"최고 "+r.d301+"개":"처음!")}], n:3,
       seg:{items:[["0","🙋 혼자"],["easy","🤖 쉬움"],["normal","🤖 보통"],["hard","🤖 잘함"],["co","👫 친구"]], on:vsOf(), pick:v=>{ SET.vs=v; st("hyeng_proto_spset", SET); menuShow(); }},   /* (v731) 볼링 상대 (범퍼는 게임 안 단추) */
       pay:MG.payLeft("bowl"), onPick:k=>menuGo(k)}); }
   function menuGo(k){ TM.length=0; CONF.forEach(m=>scene.remove(m)); CONF.length=0; PUI.menuHide(U); if(k==="bowl"){ if(vsOf()==="co") coRoom(); else { CO=false; bowlStart(); } } else dartStart(k==="d301"); }
@@ -561,12 +560,15 @@ function start(api){
   function fitCam(){ const w=innerWidth, h=innerHeight, asp=w/h; cam.aspect=asp;
     if(mode==="dart"){ const need=DB.R*2.9, t=Math.tan(cam.fov*Math.PI/360), d=Math.max(need/2/t, need/2/t/asp); const Z=DT.zm, k=Z?Z.k*Z.k*(3-2*Z.k):0; cam.position.set((Z?Z.x:0)*k*.8, DB.y+(Z?(Z.y-DB.y)*k*.8:0), DB.z+d*(1-k*.52)); cam.lookAt((Z?Z.x:0)*k, DB.y-.05+(Z?(Z.y-DB.y+.05)*k:0), DB.z); if(DT.shk>0){ const k=DT.shk/.12; cam.position.x+=(Math.random()-.5)*.05*k; cam.position.y+=(Math.random()-.5)*.04*k; } }
     else { const b=ball.position, portrait=asp<.9; cam.fov=portrait?62:50;
-      if(BW.rp){ const S=BW.rp, k=Math.min(1,(S.t-S.t0)/Math.max(.01,S.t1-S.t0)); cam.position.set(2.45-.45*k, 1.25-.1*k, HZ+2.05-.25*k); cam.lookAt(-.08,.28,HZ-.7); cam.updateProjectionMatrix(); return; }   /* 🔁 다시 보기 = 옆에서 가까이 */
+      if(BW.rp){ const S=BW.rp, k=Math.min(1,(S.t-S.t0)/Math.max(.01,S.t1-S.t0)); cam.position.set(2.45-.45*k, 1.25-.1*k, HZ+2.05-.25*k); cam.lookAt(-.08,.28,HZ-.7); if(BW.vs){ cam.clearViewOffset(); BW.vs=0; BW.vo=0; } cam.updateProjectionMatrix(); return; }   /* 🔁 다시 보기 = 옆에서 가까이 */
       const pinCam=(BW.ph==="roll"||BW.ph==="count") && (b.z<HZ+3.4 || !ball.visible) && !BW.gutter, vsW=!portrait && SIDE.some(L=>L.on), wait=BW.ph==="done";
       const z=BW.ph==="roll"||BW.ph==="count"?Math.max(-6.2, Math.min(BW.camZ, b.z+3.4)):BW.camZ; BW.camZ=z;
       const swc=pinCam && BW.sw, des=swc?new THREE.Vector3(.75, 1.3, HZ+3.1):pinCam?new THREE.Vector3(.9, .95, HZ+2.6):wait?new THREE.Vector3(0, portrait?3.4:2.5, portrait?5.6:5.4):new THREE.Vector3(0, portrait?2.05:(vsW?1.9:1.6), z+(portrait?.9:(vsW?1.3:.3))), tgt=swc?new THREE.Vector3(-.05,.62,HZ-.7):pinCam?new THREE.Vector3(-.1,.3,HZ-.6):wait?new THREE.Vector3(0,.2,-6):new THREE.Vector3(0,.1,z-8);   /* (v731) 옆 레인 친구가 보이게 가로 화면은 한 걸음 뒤 · 다 굴리고 기다릴 땐 넓게 */
       if(!camP || fast || BW.ph==="aim"){ camP=des.clone(); camT=tgt.clone(); } else { camP.lerp(des, pinCam?.08:wait?.05:.25); camT.lerp(tgt, pinCam?.08:wait?.05:.25); } cam.position.copy(camP); cam.lookAt(camT);
-      if(shk>0){ cam.position.x+=(Math.random()-.5)*shk*.09; cam.position.y+=(Math.random()-.5)*shk*.06; } }
+      if(shk>0){ cam.position.x+=(Math.random()-.5)*shk*.09; cam.position.y+=(Math.random()-.5)*shk*.06; }
+      /* (v757) 세로 화면: 핀을 볼 때 아래 절반이 빈 나무 바닥이고 핀이 친구 작은 화면·점수판에 바짝 붙었음 → 그림을 통째로 조금 내림 */
+      { const to=portrait && (BW.ph==="roll"||BW.ph==="count") ? (pinCam?.15:.05) : 0; BW.vo=fast?to:(BW.vo||0)+(to-(BW.vo||0))*.08; if(BW.vo>.002){ cam.setViewOffset(w,h,0,-BW.vo*h,w,h); BW.vs=1; } else if(BW.vs){ cam.clearViewOffset(); BW.vs=0; } } }
+    if(mode==="dart" && BW.vs){ cam.clearViewOffset(); BW.vs=0; BW.vo=0; }
     cam.updateProjectionMatrix(); }
   /* ══ 틀 ══ */
   function tick(dt){ if(gone || paused) return; if(fast) dt=Math.min(.1, dt*4); if(RM) coTick(dt);

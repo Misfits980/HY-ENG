@@ -59,10 +59,10 @@ async def main():
                     if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.phase==='menu')"): break
                     await pg.wait_for_timeout(250)
                 await pg.wait_for_timeout(600)
-                r=await pg.evaluate("()=>{ const s=document.querySelector('#mgUI .aSide'); return [!!s && s.offsetWidth>0, s && s.innerText.includes('혼자 하기'), document.querySelectorAll('#mgUI .aMaps [data-m]').length, /3판/.test(document.querySelector('#mgUI .aMe').innerText), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
+                r=await pg.evaluate("()=>{ const s=document.querySelector('#mgUI .aM .puM'); return [!!s && s.offsetWidth>0, s && s.innerText.includes('혼자 하기'), s.querySelectorAll('.puSeg [data-sg]').length, /3\\s*판/.test(s.querySelector('.puCoin').innerText), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
                 ok(r==[True,True,3,True,"none"], f"① (v599) 누르면 아레나 메뉴 화면 (혼자 · 같이 · 맵 3 · 오늘 🪙 3판 · 쏘기 버튼은 숨김) {r}")
                 await pg.screenshot(path=OUT+"mg590_lobby.png")
-                await pg.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=solo]').click()"); await pg.wait_for_timeout(200)
+                await pg.evaluate("()=>document.querySelector('#mgUI .puM [data-m=solo]').click()"); await pg.wait_for_timeout(200)
                 await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-s=diff][data-v=easy]').click()")
                 r=await pg.evaluate("()=>JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}').diff")
                 ok(r=="easy", f"① 고른 실력은 기억 {r}")

@@ -22,12 +22,13 @@ const MG=(()=>{
      · 미리 받기 = 섬이 뜨고 15초 뒤 한 파일씩 fetch 만 (실행 안 함 → 서비스 워커·HTTP 캐시만 채움) · 데이터 절약·게임 중이면 안 함
        (사파리 15 에는 requestIdleCallback 이 없어서 setTimeout)
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
-  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-grid"]},
-    card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-draw"]},
-    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-sport"]}};
-  const FILES=["mg-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
+  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
+    card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
+    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-sport"]}};
+  /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
+  const FILES=["mg-ui","mg-stage","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
   /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
-  const FOK={"mg-ui":()=>!!window.PUI, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
+  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
   const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
     if(!lite || /[?&]mglazy=0/.test(q)) return false; if(navigator.webdriver && !/[?&]mglazy=1/.test(q)) return false; return true; })();
   const LD={};
@@ -89,11 +90,11 @@ const MG=(()=>{
 
   /* ── 화면 (게임 중 섬 UI 는 숨김) ── */
   function css(){ if($$("mgCss")) return; const st=document.createElement("style"); st.id="mgCss"; st.textContent=`
-body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
+body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
 #mgUI{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--kr);color:#fff;display:none;overflow:hidden}
 #mgUI.on{display:block}
 #mgUI .mgTop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:8px;pointer-events:none}
-#mgUI .mgX{pointer-events:auto;border:0;background:rgba(20,30,60,.55);color:#fff;font:inherit;font-size:15px;border-radius:14px;padding:8px 12px;min-height:40px;white-space:nowrap;flex:none}   /* (v741) 360 폭 컬러팡: 「✕ 나가기」가 두 줄로 꺾여 아래 소식 줄을 가림 */
+#mgUI .mgX{pointer-events:auto;border:2.5px solid #3b2433;background:rgba(255,253,247,.94);color:#3b2433;font:inherit;font-size:15px;border-radius:999px;padding:5px 13px;min-height:40px;box-shadow:0 2.5px 0 #3b2433;white-space:nowrap;flex:none}   /* (v741) 360 폭 컬러팡: 「✕ 나가기」가 두 줄로 꺾여 아래 소식 줄을 가림 */
 #mgUI .mgB{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(20,40,80,.38);color:#fff;font-size:26px;line-height:1;pointer-events:auto;touch-action:none;transition:transform .06s}
 #mgUI .mgB small{font-size:11px;margin-top:3px;opacity:.95}
 #mgUI .mgB.tx{font-family:var(--en);font-weight:900;font-size:15px;letter-spacing:.04em}
@@ -104,13 +105,20 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
 #mgUI .mgJoyH{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:3px dashed rgba(255,255,255,.4);pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.75);text-align:center}
 #mgUI.joyOn .mgJoyH{display:none}
 #mgUI .mgMsg{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .18s;font-size:30px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
-#mgUI .mgMsg small{display:block;font-size:16px;margin-top:6px}
+#mgUI .mgMsg small{display:table;font-size:16px;margin:8px auto 0;padding:5px 14px;border-radius:999px;background:rgba(20,16,40,.72);text-shadow:none}
 #mgUI .mgMsg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #mgUI .mgConf{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.45);pointer-events:auto}
 #mgUI .mgConf.on{display:flex}
 #mgUI .mgConf div{background:#fff8ea;color:#4b3527;border-radius:22px;padding:18px 20px;text-align:center;font-size:18px;min-width:240px;border:3px solid #cfae7e}
 #mgUI .mgConf button,#mgRes button,#mgLob button{font:inherit;border:0;border-radius:16px;padding:12px 18px;font-size:17px;margin:12px 4px 0;min-height:48px;background:#e9dcc4;color:#4b3527}
 #mgUI .mgConf button.go,#mgRes button.go,#mgLob button.go{background:#ff8466;color:#fff;box-shadow:0 4px 0 #d9604a}
+/* (v757) 🎪 들어갈 때·나올 때 = 검은 화면 대신 그 게임 색 줄무늬 막이 닫혔다 열림 (가운데 나무 간판) */
+#mgCur{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none;visibility:hidden;transition:visibility 0s .45s;font-family:var(--kr)} #mgCur.on{visibility:visible;transition:none;pointer-events:auto}
+#mgCur i{position:absolute;top:-2%;bottom:-2%;width:51%;background:linear-gradient(90deg,rgba(60,30,20,.16),rgba(60,30,20,0) 12% 88%,rgba(60,30,20,.16)),repeating-linear-gradient(90deg,var(--aw) 0 32px,#fffaf0 32px 64px);transition:transform .42s cubic-bezier(.5,0,.2,1);will-change:transform} #mgCur .l{left:0;transform:translateX(-103%);box-shadow:6px 0 18px rgba(60,30,20,.25)} #mgCur .r{right:0;transform:translateX(103%);box-shadow:-6px 0 18px rgba(60,30,20,.25)} #mgCur.on i{transform:none;transition:transform .26s cubic-bezier(.3,.7,.4,1)}
+#mgCur .sg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(0);transition:transform .2s ease-in;min-width:190px;padding:14px 26px 15px;border:7px solid #a9683c;border-radius:24px;background:repeating-linear-gradient(#fff6e0 0 21px,#f8ebcc 21px 23px);box-shadow:0 7px 0 #7d4a28,0 18px 30px rgba(60,30,20,.3);text-align:center;color:#5a3522;font-size:28px;white-space:nowrap} #mgCur.on .sg{transform:translate(-50%,-50%) scale(1);transition:transform .34s cubic-bezier(.3,1.7,.5,1) .1s}
+#mgCur .sg img,#mgCur .sg em{display:block;width:104px;height:104px;margin:0 auto 2px;object-fit:contain;font-style:normal;font-size:72px;line-height:104px;animation:mgCurB .7s ease-in-out infinite alternate} @keyframes mgCurB{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+@media (min-width:700px) and (min-height:700px){ #mgCur .sg{font-size:42px;padding:22px 44px 24px;border-width:10px;border-radius:32px} #mgCur .sg img,#mgCur .sg em{width:168px;height:168px;line-height:168px;font-size:116px} }
+@media (prefers-reduced-motion:reduce){ #mgCur i,#mgCur .sg,#mgCur.on i,#mgCur.on .sg{transition:none} #mgCur .sg img,#mgCur .sg em{animation:none} }
 #mgRes,#mgLob{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.55);font-family:var(--kr);touch-action:none}
 #mgRes.on,#mgLob.on{display:flex}
 #mgRes .bx,#mgLob .bx{width:min(440px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow:auto;background:#fff8ea;color:#4b3527;border-radius:26px;border:3px solid #cfae7e;padding:18px 18px 16px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
@@ -230,10 +238,14 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   let msgT=0; function msg(h, ms){ if(!ROOT) return; const m=ROOT.querySelector(".mgMsg"); m.innerHTML=h; m.classList.add("on"); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove("on"), ms||1400); }
 
   /* ── 들어가기 · 나가기 ── */
+  const AW={bowl:"#8a6fe0", fruit:"#ee5a63", c4:"#4f7df0", draw:"#2fa896", grid:"#5a64d8", card:"#a65bb8", arena:"#2f9fe0"};
+  function curtain(k, on){ css(); let c=$$("mgCur"); if(!c){ c=document.createElement("div"); c.id="mgCur"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c); }
+    if(on){ if(c.dataset.k!==k){ c.dataset.k=k; const m=META[k]||{}; let p=""; try{ p=window.PUI && PUI.ic3 ? PUI.ic3("g_"+k) : ""; }catch(e){} c.style.setProperty("--aw", AW[k]||"#8a6fe0"); c.innerHTML='<i class="l"></i><i class="r"></i><div class="sg">'+(p?'<img alt="" src="'+p+'">':'<em>'+(m.ic||"🎮")+'</em>')+esc(m.nm||"")+'</div>'; } void c.offsetWidth; c.classList.add("on"); }
+    else requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("on"))); }
   function canEnter(){ try{ if(typeof F!=="undefined" && F.st!=="idle") return false; if(typeof trip!=="undefined" && trip.busy) return false; if(typeof TW!=="undefined" && TW.on) return false; }catch(e){} return !S.on && !S.busy; }
   function enter(k, opt){ const def=GM[k]; if(!def || !canEnter()) return false; S.busy=true; try{ SFX.ctx(); }catch(e){}
     try{ hero.path=[]; hero.moving=false; }catch(e){}
-    const fd=$$("fade"); if(fd) fd.classList.add("on");
+    curtain(k, true);
     setTimeout(()=>{ try{
         S.k=k; S.on=true; document.body.classList.add("mgOn"); try{ TOON.near(0); }catch(e){} resetI(); mkUI(def);   /* (v687) 섬의 「카메라 앞 비침」은 끔 — 게임 안에선 섬 그리기(updCam)가 멈춰 값이 남음 */
         try{ S.sun=[sun.intensity, sun.color.getHex()]; sun.intensity=.95; sun.color.setHex(0xfff0d8); TOON.light(); }catch(e){ S.sun=null; }   /* 툰 그림자 기준 = 낮 (섬이 밤이어도 게임은 밝게) */
@@ -243,30 +255,30 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
         S.run=def.start(S.api); S.last=performance.now(); cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(frame);
         try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(true); }catch(e){}   /* (v753 P3-1) 게임 안 = 섬 친구 받기 멈춤 (내 칸엔 🎮 한 번) */
       }catch(e){ console.warn("MG", e); S.on=false; document.body.classList.remove("mgOn"); }
-      S.busy=false; if(fd) setTimeout(()=>fd.classList.remove("on"), 60); }, 240);
+      S.busy=false; curtain(k, false); }, 300);
     return true; }
   /* (v684) QA: 게임에 들어갔다 나올 때마다(한 판 더 포함) 그 판의 도형이 GPU 에 남음 — 컬러팡 한 판 ≈ 20개, 아레나 ≈ 10개 (오래 하면 패드 탭이 다시 불러와짐)
      → 다 쓴 장면의 도형을 풀어 줌 (섬과 같이 쓰는 도형이어도 다음에 그릴 때 저절로 다시 올라가서 안전) */
   function freeScene(sc){ if(!sc || !sc.traverse) return; const seen=new Set(); try{ sc.traverse(o=>{ const g=o.geometry; if(g && !seen.has(g) && g.dispose){ seen.add(g); try{ g.dispose(); }catch(e){} } }); }catch(e){} }
   /* (v599) 같은 게임을 처음부터 (메뉴로 · 한 판 더) */
-  function restart(k, o){ const def=GM[k]; if(!S.on || !def) return; $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+  function restart(k, o){ const def=GM[k]; if(!S.on || !def) return; try{ window.MST && MST.hide(); }catch(e){} $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
     const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=def.start(S.api); }
   function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); if(now-PW.chk>1000){ PW.chk=now; pwSend(false); } }
   function step(dt, show){ const R=S.run; if(!R) return; try{ R.tick(dt); }catch(e){ console.warn("MG tick", e); }
     I.jumpP=I.slideP=I.fireP=0;
     if(show){ const cv=renderer.domElement, w=cv.clientWidth||innerWidth, h=cv.clientHeight||innerHeight; if(R.cam && Math.abs(R.cam.aspect-w/h)>1e-3){ R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); }
-      try{ if(R.render) R.render(renderer); else draw(R.scene, R.cam); }catch(e){ console.warn("MG draw", e); } } }
+      try{ const T=window.MST; if(T && T.on){ T.tick(dt); draw(T.scene, T.cam); }   /* (v757) 첫 화면 = 게임마다 자기 방 */ else if(R.render) R.render(renderer); else draw(R.scene, R.cam); }catch(e){ console.warn("MG draw", e); } } }
   /* 섬과 같은 툰 테두리 (TOON 의 깊이 테두리 후처리를 게임 장면에도) — 느린 기기는 테두리 없이 */
   function draw(sc, cm){ let T=null; try{ T=TOON; }catch(e){} if(T && T.edge && T.post){ try{ if(!T.rt) T.resize(); }catch(e){} }
     if(T && T.edge && T.rt && T.post){ const u=T.post.material.uniforms; u.n.value=cm.near; u.f.value=cm.far; renderer.setRenderTarget(T.rt); renderer.render(sc, cm); renderer.setRenderTarget(null); renderer.render(T.ps, T.pc); }
     else renderer.render(sc, cm); }
-  function exit(){ if(!S.on) return; const fd=$$("fade"); if(fd) fd.classList.add("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
+  function exit(){ if(!S.on) return; const ck=S.k; curtain(ck, true); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); try{ window.MST && MST.drop(); }catch(e){} S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
       $$("mgRes") && $$("mgRes").classList.remove("on"); if(ROOT){ ROOT.remove(); ROOT=null; } document.body.classList.remove("mgOn"); resetI();
       try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); } }catch(e){}
       try{ renderer.autoClear=true; if(renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
       try{ dirty=true; last=performance.now(); }catch(e){} try{ drawLabels(); }catch(e){}
-      if(fd) setTimeout(()=>fd.classList.remove("on"), 60); }, 240); }
+      curtain(ck, false); }, 300); }
 
   /* ── 결과 창 ── r = {k, title, sub, rows:[[이름, 오른쪽 글, me]], coins, upd(best,tot)} ── */
   function result(k, r){ const def=GM[k]; if(!S.on) return; css(); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
@@ -473,17 +485,24 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     const BASE=()=>"/hy/day/"+cfg.pre+day(), esc2=x=>String(x==null?"":x).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
     const R={code, phase:"room", id:null, path:null, d:null, host:false, rooms:[], busy:false, listT:0, pollT:0, sendT:0, hbT:0, last:null, seenE:{}, seenF:{}, onEv:null, onFeed:null, onStart:null, node:null};
     const P=document.createElement("div"); P.className="mgRoomP"; api.ui.appendChild(P); P.addEventListener("pointerdown", e=>e.stopPropagation());
-    if(!$$("mgRoomCss")){ const st=document.createElement("style"); st.id="mgRoomCss"; st.textContent=`#mgUI .mgRoomP{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));background:rgba(10,14,50,.86);border:2px solid rgba(127,224,255,.55);border-radius:20px;padding:12px 14px;pointer-events:auto;text-align:center;font-size:16px;z-index:3}
-#mgUI .mgRoomP h4{margin:0 0 6px;font-size:20px;font-weight:400} #mgUI .mgRoomP .sub{font-size:13.5px;opacity:.85;margin:4px 0}
-#mgUI .mgRoomP button{font:inherit;border:0;border-radius:14px;padding:10px 14px;margin:5px 3px 0;min-height:46px;background:#2f8cff;color:#fff;font-size:16px} #mgUI .mgRoomP button.go{background:#2fd866;color:#10123a} #mgUI .mgRoomP button.gr{background:rgba(255,255,255,.18)}
-#mgUI .mgRoomP .rl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:34vh;overflow:auto} #mgUI .mgRoomP .rl button{margin:0;width:100%;text-align:left;background:rgba(255,255,255,.12)}
-#mgUI .mgRoomP .pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0} #mgUI .mgRoomP .pl span{background:rgba(255,255,255,.14);border-radius:12px;padding:5px 10px} #mgUI .mgRoomP .pl span.me{background:#ff8466} #mgUI .mgRoomP .pl span.bt{opacity:.5;border:1.5px dashed rgba(255,255,255,.5);background:none}
+    if(!$$("mgRoomCss")){ const st=document.createElement("style"); st.id="mgRoomCss"; st.textContent=`#mgUI .mgRoomP{--aw:#8a6fe0;--pl:#e2c49a;--ps:rgba(110,72,36,.18);position:absolute;box-sizing:border-box;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);background:#fff9ee;border:2.5px solid var(--pl);border-bottom:0;border-radius:25px 25px 0 0;box-shadow:0 -8px 26px rgba(60,30,20,.2);padding:42px 16px calc(18px + env(safe-area-inset-bottom));pointer-events:auto;text-align:center;font-size:16px;color:#4a3228;z-index:21}
+#mgUI .mgRoomP::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:31px;border-radius:23px 23px 0 0;pointer-events:none;background:radial-gradient(circle at 14px 0,var(--aw) 13.5px,transparent 14px) 0 16px/56px 15px repeat-x,radial-gradient(circle at 14px 0,#fffdf6 13.5px,transparent 14px) 28px 16px/56px 15px repeat-x,repeating-linear-gradient(90deg,var(--aw) 0 28px,#fffdf6 28px 56px) 0 0/100% 17px no-repeat}
+#mgUI .mgRoomP h4{margin:0 0 4px;font-size:23px;font-weight:400} #mgUI .mgRoomP h4 small{color:#8d6f58} #mgUI .mgRoomP .sub{font-size:14px;color:#8d6f58;margin:4px 0;line-height:1.35}
+#mgUI .mgRoomP button{font:inherit;border:2.5px solid var(--pl);border-radius:17px;padding:9px 16px;margin:8px 3px 0;min-height:50px;background:#fffefa;color:#4a3228;font-size:17px;box-shadow:0 4px 0 var(--ps)} #mgUI .mgRoomP button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ps)} #mgUI .mgRoomP button.go{background:linear-gradient(#ffc257,#f7932f);border-color:#d9781f;color:#fff;text-shadow:0 2px 0 rgba(150,70,0,.45);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #c4660f}
+#mgUI .mgRoomP .rl{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:30vh;overflow:auto} #mgUI .mgRoomP .rl button{margin:0;width:100%;text-align:left;border-color:var(--aw)} #mgUI .mgRoomP .rl .no{border:2.5px dashed var(--pl);border-radius:17px;padding:14px 8px;margin:0}
+#mgUI .mgRoomP .pl{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;margin:12px 0 6px} #mgUI .mgRoomP .pl span{width:76px;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #mgUI .mgRoomP .pl span i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;box-sizing:border-box;margin:0 auto 3px;border-radius:50%;border:3px solid var(--pl);background:#eef6ff center/cover;font-style:normal;font-size:28px} #mgUI .mgRoomP .pl span.me i{border-color:#f7932f} #mgUI .mgRoomP .pl span.bt{color:#a58d78} #mgUI .mgRoomP .pl span.bt i{border-style:dashed;background:#fbf3e2}
+@media (min-width:700px) and (min-height:700px){ #mgUI .mgRoomP{bottom:28px;width:min(620px,calc(100% - 56px));border-bottom:2.5px solid var(--pl);border-radius:28px;padding:52px 24px 24px;font-size:19px} #mgUI .mgRoomP h4{font-size:31px} #mgUI .mgRoomP .sub{font-size:18px} #mgUI .mgRoomP button{font-size:22px;min-height:62px;padding:10px 24px} #mgUI .mgRoomP .pl span{width:104px;font-size:18px} #mgUI .mgRoomP .pl span i{width:92px;height:92px;font-size:40px} }
+@media (orientation:landscape) and (max-height:620px){ #mgUI .mgRoomP{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(48%,460px)} #mgUI .mgRoomP .pl span{width:62px} #mgUI .mgRoomP .pl span i{width:46px;height:46px;font-size:21px} }
 #mgUI .mgRoomCnt{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:84px;font-family:var(--en);font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.35);pointer-events:none;color:#fff}`; document.head.appendChild(st); }
     const CNT=document.createElement("div"); CNT.className="mgRoomCnt"; api.ui.appendChild(CNT);
     function live(withMe){ const d=R.d||{}, t=now(), L=[]; Object.keys(d.p||{}).forEach(k=>{ const p=d.p[k]; if(!p) return; if(k!==code && t-(p.t||0)>10000) return; if(!withMe && k===code) return; L.push(Object.assign({}, p, {k})); }); if(withMe && !L.some(p=>p.k===code)) L.push({k:code, n:nm}); return L.sort((a,b)=>a.k<b.k?-1:1); }
-    function ui(){ if(R.phase!=="room" && R.phase!=="wait"){ P.style.display="none"; return; } P.style.display="";
-      if(R.phase==="room"){ P.innerHTML='<h4>👫 '+cfg.title+' <small style="font-size:13px;opacity:.8">(최대 '+MAX+'명)</small></h4><div class="sub">친구 방에 들어가거나, 내 방을 만들어요</div><div class="rl">'+(R.rooms.length?R.rooms.map(r=>'<button data-j="'+r.id+'">'+cfg.ic+' '+esc2(r.n)+'의 방 · '+(cfg.tag?cfg.tag(r.h)+' · ':'')+r.c+'/'+MAX+'명</button>').join(""):'<div class="sub">아직 열린 방이 없어요</div>')+'</div><button class="go" data-mk="1">＋ 내 방 만들기</button>'+(cfg.back?'<button class="gr" data-bk="1">← 뒤로</button>':''); }
-      else { const h=(R.d&&R.d.h)||{}, ps=live(true); P.innerHTML='<h4>'+cfg.ic+' '+esc2(h.n||"")+'의 방</h4><div class="pl">'+ps.map(p=>'<span class="'+(p.k===code?"me":"")+'">'+(p.k===h.c?"👑 ":"")+esc2(p.n)+'</span>').join("")+(cfg.fill?Array.from({length:Math.max(0,MAX-ps.length)},()=>'<span class="bt">🤖 봇</span>').join(""):'')+'</div><div class="sub">'+(cfg.tag?cfg.tag(h)+' · ':'')+ps.length+' / '+MAX+'명'+(cfg.fill?' · 빈자리는 봇이 채워요':'')+'</div>'+
+    /* (v757) 기다리는 방 = 첫 화면과 같은 무대 + 종이 판 · 온 친구는 얼굴로 (전: 남색 작은 상자가 게임 화면 위에 겹쳐 뜸) */
+    let stOn=false; function stage(v){ try{ if(v){ if(!stOn){ stOn=true; const c=window.MST && MST.show(S.k, {av:api.av, low:api.low}); if(c) api.ui.classList.add("puOn"); } P.style.setProperty("--aw", AW[S.k]||"#8a6fe0"); if(window.MST && MST.cur){ const r=P.getBoundingClientRect(), land=innerWidth>innerHeight && innerHeight<=620; MST.cur.setBox(land ? {x:0,y:0,w:Math.max(80,r.left),h:innerHeight} : {x:0,y:8,w:innerWidth,h:Math.max(80,r.top-8)}); } } else if(stOn){ stOn=false; api.ui.classList.remove("puOn"); window.MST && MST.hide(); } }catch(e){} }
+    const seat=(p,h)=>{ let u=""; try{ const a=p.k===code ? api.av : p.av; u=a && window.PUI ? PUI.av(a,"bust") : ""; }catch(e){} return '<span class="'+(p.k===code?"me":"")+'"><i style="'+(u?"background-image:url("+u+")":"")+'">'+(u?"":"🙂")+'</i>'+(p.k===h.c?"👑 ":"")+esc2(p.n)+'</span>'; };
+    function ui(){ ui0(); stage(R.phase==="room" || R.phase==="wait"); }
+    function ui0(){ if(R.phase!=="room" && R.phase!=="wait"){ P.style.display="none"; return; } P.style.display="";
+      if(R.phase==="room"){ P.innerHTML='<h4>👫 '+cfg.title+' <small style="font-size:13px;opacity:.8">(최대 '+MAX+'명)</small></h4><div class="sub">친구 방에 들어가거나, 내 방을 만들어요</div><div class="rl">'+(R.rooms.length?R.rooms.map(r=>'<button data-j="'+r.id+'">'+cfg.ic+' '+esc2(r.n)+'의 방 · '+(cfg.tag?cfg.tag(r.h)+' · ':'')+r.c+'/'+MAX+'명</button>').join(""):'<div class="sub no">아직 열린 방이 없어요<br>내가 먼저 만들면 친구가 들어올 수 있어요</div>')+'</div><button class="go" data-mk="1">＋ 내 방 만들기</button>'+(cfg.back?'<button class="gr" data-bk="1">← 뒤로</button>':''); }
+      else { const h=(R.d&&R.d.h)||{}, ps=live(true); P.innerHTML='<h4>'+cfg.ic+' '+esc2(h.n||"")+'의 방</h4><div class="pl">'+ps.map(p=>seat(p,h)).join("")+Array.from({length:Math.max(0,MAX-ps.length)},()=>cfg.fill?'<span class="bt"><i>🤖</i>봇</span>':'<span class="bt"><i>＋</i>빈자리</span>').join("")+'</div><div class="sub">'+(cfg.tag?cfg.tag(h)+' · ':'')+ps.length+' / '+MAX+'명'+(cfg.fill?' · 빈자리는 봇이 채워요':'')+'</div>'+
         (h.st?'<div class="sub">곧 시작해요!</div>':R.host?'<button class="go" data-st="1">▶ 게임 시작 ('+WS+'초 뒤)</button>':'<div class="sub">방장(👑)이 「게임 시작」을 누르면 '+WS+'초 뒤 시작해요</div>')+'<button class="gr" data-lv="1">방 나가기</button>'; } }
     P.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b || R.busy) return; if(b.dataset.mk) R.make(); else if(b.dataset.j) R.join(b.dataset.j); else if(b.dataset.st) R.start(); else if(b.dataset.lv) R.leave(true); else if(b.dataset.bk && cfg.back) cfg.back(); });
     R.list=async()=>{ if(!OK) return; let d=null; try{ d=await NET.get(BASE()); }catch(e){ return; } const t=now(), L=[];
@@ -563,7 +582,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       if(R.host && R.phase==="wait"){ R.hbT-=dt; if(R.hbT<=0){ R.hbT=3; NET.put(R.path+"/h/hb", now()).catch(()=>{}); } }
       if(R.phase==="count"){ const left=((R.d.h.st||0)-now())/1000; CNT.textContent=left>0?Math.ceil(left):""; if(left<=3 && left>0 && Math.ceil(left)!==R.lc){ R.lc=Math.ceil(left); try{ api.sfx.tick(); }catch(e){} }
         if(left<=0){ CNT.textContent=""; R.phase="play"; playSet({s:"p"}); try{ R.onStart && R.onStart(R.d.h, live(true)); }catch(e){ console.warn(e); } } } };
-    R.dispose=()=>{ R.leave(false); try{ P.remove(); CNT.remove(); }catch(e){} };
+    R.dispose=()=>{ stage(false); R.leave(false); try{ P.remove(); CNT.remove(); }catch(e){} };
     R.list(); ui();
     /* (v754 · 4차 시안 P3-mgfriend) 섬에서 친구의 「같이 하기」로 들어옴 = 방 목록 없이 바로 그 방 */
     const jn=api.opt && api.opt.join; if(jn && !api._joined){ api._joined=1; setTimeout(()=>{ if(R.phase==="room" && !R.path) R.join(jn); }, 60); }
@@ -619,6 +638,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;

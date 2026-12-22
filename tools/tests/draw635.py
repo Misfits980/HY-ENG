@@ -137,7 +137,7 @@ async def main():
                 await x.evaluate("()=>MG.run.RM.list()"); await steps(2)
                 if await x.evaluate("()=>document.querySelectorAll('#mgUI [data-j]').length"): break
             await x.evaluate("()=>document.querySelector('#mgUI [data-j]').click()"); await steps(4)
-        r=[await x.evaluate("()=>[MG.run.RM.phase, document.querySelectorAll('#mgUI .mgRoomP .pl span').length]") for x in P3]
+        r=[await x.evaluate("()=>[MG.run.RM.phase, document.querySelectorAll('#mgUI .mgRoomP .pl span:not(.bt)').length]") for x in P3]
         ok(all(q==["wait",3] for q in r), f"④ 셋이 같은 방 {r}")
         await A_.screenshot(path=OUTD+"co_room.png")
         for x in P3: await x.evaluate("()=>{ MG.run.fast=true; }")

@@ -428,16 +428,12 @@ function start(api){
   const MENU=$(".cpMenu");
   function menuShow(v){ phase="menu"; MENU.style.display="flex"; HUD.classList.add("inMenu"); const R=REC(), t=T0(), b=B0(), lg=league(t.win), left=MG.payLeft("card");
     const ml=missList(), md=ml.filter(m=>m.ok).length, bo=BACKS.filter(B=>backOpen(B,R)).length;
-    if(!v){ MENU.innerHTML='<div class="pn"><div class="lg"><span>컬</span><span>러</span><span>팡</span><span>!</span></div>'
-      +'<div class="me"><span>'+lg.ic+' '+lg.nm+'</span><span>🏆 '+(t.win|0)+'승</span><span>🔥 최고 '+(b.bs|0)+'연승</span><span>🪙 '+(left>0?'오늘 '+left+'판':'오늘 상 끝')+'</span></div>'
-      +'<div class="bb"><button class="big" data-m="solo">▶ 혼자 하기<small>봇 3명과</small></button>'
-      +'<div style="grid-column:1/-1" class="df">'+[["easy","🐣 쉬운 봇"],["normal","🙂 보통 봇"]].map(q=>'<button data-df="'+q[0]+'" class="'+(SET.df===q[0]?"on":"")+'">'+q[1]+'</button>').join("")+'</div>'
-      +'<button class="co" data-m="co">👫 같이 하기<small>친구 최대 4명 · 빈자리 봇</small></button>'
-      +'<button data-m="tut" class="'+(!(t.play|0) && !t.tut?"new":"")+'">📖 배우기<small>따라 하며 한 판</small></button>'
-      +'<button data-m="mis">🎯 오늘의 미션<small>'+md+' / 3 깼어요</small></button>'
-      +'<button data-m="bk">🎴 카드 뒷면<small>'+bo+' / '+BACKS.length+' 모음</small></button>'
-      +'<button data-m="rule" style="grid-column:1/-1">⚙️ 규칙<small>시작 '+SET.hs+'장 · +2 쌓기 '+(SET.stk?"켬":"끔")+'</small></button></div>'
-      +'<div class="bt2"><button data-m="out">🏝 섬으로</button></div></div>'; return; }
+    if(!v){ MENU.innerHTML=""; MENU.classList.add("pu"); PUI.menu(MENU, {g:"card", title:"컬러팡", sub:"같은 색이나 같은 모양을 내서 먼저 다 버려요", av:api.av, stats:[[lg.ic,lg.nm,""],["trophy",(t.win|0)+"승","이긴 판"],["fire",b.bs|0,"최고 연승"]],
+        primary:{k:"solo", label:"혼자 하기", sub:"봇 3명과", ic:"play", fs:20}, second:{k:"co", label:"친구랑 같이", sub:"최대 4명", pic:PUI.ic3("duo"), fs:20}, primaryTop:true,
+        seg:{items:[["easy","🐣 쉬운 봇"],["normal","🙂 보통 봇"]], on:SET.df, pick:k=>{ SET.df=k; saveSet(); menuShow(); }},
+        tiles:[{k:"tut", pic:PUI.ic3("learn"), bg:"#dff2ff", nm:"배우기", bd:!(t.play|0) && !t.tut?"처음!":""},{k:"mis", pic:PUI.ic3("miss"), bg:"#ffe6dd", nm:"미션", sub:md+" / 3"},{k:"bk", pic:PUI.ic3("backs"), bg:"#f1e6fb", nm:"카드 뒷면", sub:bo+" / "+BACKS.length},{k:"rule", pic:PUI.ic3("rule"), bg:"#e6eef4", nm:"규칙", sub:"시작 "+SET.hs+"장"}], n:4,
+        pay:left, onPick:k=>menuGo(k)}); return; }
+    PUI.menuHide(MENU); MENU.classList.remove("pu");
     const back='<div class="bt2"><button data-m="home">← 메뉴</button></div>';
     if(v==="mis") MENU.innerHTML='<div class="pn"><h4>🎯 오늘의 미션</h4><div class="ml">'+ml.map(m=>'<div class="mi '+(m.ok?"ok":"")+'"><div class="t">'+(m.ok?"✅ ":"")+m.t+'<div class="b"><i style="width:'+Math.min(100,Math.round(m.v/m.n*100))+'%"></i></div></div><div class="c">'+Math.min(m.v,m.n)+'/'+m.n+' · 🪙'+m.c+'</div></div>').join("")+'</div><div class="me" style="margin-top:10px"><span>🎁 셋 다 깨면 🪙+20</span><span>내일 새 미션</span></div>'+back+'</div>';
     else if(v==="bk") MENU.innerHTML='<div class="pn"><h4>🎴 카드 뒷면</h4><div class="me"><span>고른 뒷면 = 내 뽑기 더미 · 같이 하면 친구 화면에서 내 카드</span></div><div class="bg2">'+BACKS.map(B=>{ const o=backOpen(B,R); return '<button class="bk '+(o?"":"lock")+(SET.bk===B.k?" on":"")+'" data-bk="'+B.k+'">'+cardSVG(null,"back",72,B.k)+B.nm+'<small>'+(o?(SET.bk===B.k?"✔ 쓰는 중":"고르기"):B.need[2]+' ('+Math.min(backVal(B.need[0],R),B.need[1])+'/'+B.need[1]+')')+'</small></button>'; }).join("")+'</div>'+back+'</div>';
@@ -446,12 +442,12 @@ function start(api){
       +'<div class="r"><b>👫 같이 하기</b><small>방장이 고른 규칙으로 해요</small></div></div>'+back+'</div>';
   }
   MENU.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; try{ SFX.ctx(); SFX.tone(660,.05,"triangle",.03); }catch(_){}
-    const m=b.dataset.m; if(b.dataset.df){ SET.df=b.dataset.df; saveSet(); menuShow(); return; }
+    if(b.closest(".puM")) return;   /* 첫 화면 단추는 PUI 가 처리 */ const m=b.dataset.m; if(b.dataset.df){ SET.df=b.dataset.df; saveSet(); menuShow(); return; }
     if(b.dataset.bk){ const B=BACK[b.dataset.bk]; if(!backOpen(B,REC())){ shake(b); return; } SET.bk=B.k; saveSet(); setDeckBack(); menuShow("bk"); return; }
     if(b.dataset.hs){ SET.hs=+b.dataset.hs; saveSet(); menuShow("rule"); return; } if(b.dataset.stk){ SET.stk=+b.dataset.stk; saveSet(); menuShow("rule"); return; }
     menuGo(m); });
   function menuGo(m){ if(m==="home") return menuShow(); if(m==="solo"||m==="tut"||m==="co") HUD.classList.remove("inMenu"); if(m==="mis"||m==="bk"||m==="rule") return menuShow(m); if(m==="out") return MG.exit();
-    if(m==="solo"||m==="tut"){ MENU.style.display="none"; startSolo(m==="tut"); }
+    if(m==="solo"||m==="tut"||m==="co") PUI.menuHide(MENU); if(m==="solo"||m==="tut"){ MENU.style.display="none"; startSolo(m==="tut"); }
     else if(m==="co"){ MENU.style.display="none"; startCo(); } }
 
   /* ══ 혼자 ══ */

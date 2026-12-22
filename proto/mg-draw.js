@@ -171,9 +171,9 @@ function css(){ if(document.getElementById("dwCss")) return; const s=document.cr
 #mgUI .dwOv .big{font-size:min(20vw,110px);line-height:1}
 #mgUI .dwOv .en{font-family:var(--en);font-weight:900;font-size:min(10vw,46px);color:#5b3a7a;letter-spacing:.04em}
 #mgUI .dwOv .ko{font-size:18px;opacity:.8}
-#mgUI .dwOv .ch{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#mgUI .dwOv .ch button{font:inherit;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #d9bfa0;padding:8px 10px;min-width:96px;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#3b2433}
-#mgUI .dwOv .ch button .e{font-size:34px} #mgUI .dwOv .ch button .w{font-family:var(--en);font-weight:900;font-size:19px} #mgUI .dwOv .ch button small{font-size:12px;opacity:.75}
+#mgUI .dwOv .ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,520px)}   /* (v757) 세 장이 2+1 로 꺾이던 것 → 한 줄에 셋 */
+#mgUI .dwOv .ch button{font:inherit;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #d9bfa0;padding:10px 4px;min-width:0;min-height:128px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:2px;color:#3b2433}
+#mgUI .dwOv .ch button .e{font-size:44px;line-height:1.15} #mgUI .dwOv .ch button .w{font-family:var(--en);font-weight:900;font-size:clamp(15px,4.4vw,21px);max-width:100%;overflow-wrap:anywhere;line-height:1.1} #mgUI .dwOv .ch button small{font-size:12px;opacity:.75}
 #mgUI .dwOv .ch button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9bfa0}
 #mgUI .dwBx{display:flex;gap:4px;justify-content:center;flex:none;min-height:46px;transition:transform .1s}
 #mgUI .dwBx i{width:var(--bw,36px);height:46px;border-radius:10px;background:#fff;border:3px solid #5b3a7a;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--en);font-weight:900;font-size:24px;color:#3b2433}
@@ -334,9 +334,8 @@ function start(api){
 
   /* ══ 메뉴 ══ */
   function menuShow(){ mode="menu"; kb(false); VB.classList.remove("on"); show(KB,0); show(TL,0); GAL.classList.remove("on"); const r=REC(), G0=st("hyeng_proto_dwg")||[];
-    PUI.menu(U, {title:"그림 맞히기", sub:"친구 그림을 보고 영어로 직접 써서 맞혀요", av:api.av, nick:api.nick, stats:[["trophy",r.best,"최고 점수"],["✅",r.ok,"맞힌 단어"],["🖍️",r.drawn,"그린 그림"]],
-      deco:[["🎨","left:calc(50% - 132px);top:20%;transform:rotate(-14deg)"],["✏️","left:calc(50% + 72px);top:58%;font-size:34px"]],
-      tiles:[{k:"solo", emoji:"🧩", bg:"#ffd36b", nm:"혼자 연습", sub:"그림 퍼즐 · 8문제"},{k:"sketch", emoji:"🖍️", bg:"#bfe6ff", nm:"그려 보기", sub:"그림첩에 쏙"},{k:"gal", emoji:"🖼️", bg:"#ffd1e6", nm:"그림첩", sub:G0.length+"장"}],
+    PUI.menu(U, {g:"draw", title:"그림 맞히기", sub:"친구 그림을 보고 영어로 직접 써서 맞혀요", av:api.av, nick:api.nick, stats:[["trophy",r.best,"최고 점수"],["✅",r.ok,"맞힌 단어"],["🖍️",r.drawn,"그린 그림"]],
+      tiles:[{k:"solo", emoji:"🧩", pic:PUI.ic3("puzzle"), bg:"#fff0c4", nm:"혼자 연습", sub:"그림 퍼즐 · 8문제"},{k:"sketch", emoji:"🖍️", pic:PUI.ic3("crayon"), bg:"#dff2ff", nm:"그려 보기", sub:"그림첩에 쏙"},{k:"gal", emoji:"🖼️", pic:PUI.ic3("frame"), bg:"#ffe6ee", nm:"그림첩", sub:G0.length+"장"}],
       seg:{items:[1,2,3].map(i=>[String(i), LV[i].ic+" "+LV[i].nm+'<small class="dwSg">'+LV[i].gr+'</small>']), on:SET.lv, pick:v=>{ SET.lv=+v; st("hyeng_proto_dwset", SET); menuShow(); }},
       primary:{k:"co", label:"친구랑 그리고 맞히기", sub:"2~6명 · 그리고, 영어로 맞히고, 작품 투표!", ic:"swords"}, primaryTop:true, pay:MG.payLeft("draw"), onPick:k=>menuGo(k)});
     bar("","",1); }
@@ -373,7 +372,7 @@ function start(api){
     const got=PUI.award(api, {title:S.ok+" / "+S.n, sub:"그림 퍼즐", rows:null, coins, again:{go:"solo"}, upd:(b,t)=>{ b.best=Math.max(b.best|0, S.sc); t.ok=(t.ok|0)+S.ok; }}), left=MG.payLeft("draw");
     PUI.result(U, {res:"win", stars:S.ok>=7?3:S.ok>=5?2:S.ok>=3?1:0, title:S.ok+" / "+S.n+" 맞혔어요!", sub:"그림 퍼즐 · "+lv.ic+" "+lv.nm, av:api.av,
       rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 상 끝"],["star", S.sc, "점", isBest],["✅", r.ok, "모은 단어"]],
-      extra:'<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">'+S.res.map(([i,o])=>'<span style="background:'+(o?"#2FD49A":"#6a72d8")+';border-radius:10px;padding:2px 8px;font-size:13.5px">'+W[i][2]+' <b style="font-family:var(--en)">'+W[i][0]+'</b></span>').join("")+'</div>',
+      extra:'<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">'+S.res.map(([i,o])=>'<span style="background:'+(o?"#cdeecb":"#efe3d2")+';color:#4a3228;border-radius:10px;padding:2px 8px;font-size:13.5px">'+W[i][2]+' <b style="font-family:var(--en)">'+W[i][0]+'</b></span>').join("")+'</div>',
       prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3}, onAgain:()=>api.restart({go:"solo"}), onMenu:()=>api.restart({}), onOut:()=>MG.exit()}); }
 
   /* ══ 🖍️ 그리기 도구 (같이 · 그려 보기) ══ */
