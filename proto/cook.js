@@ -314,7 +314,7 @@ const COOKX=(()=>{
     if(F.mon && F.mon.indexOf(kMon())<0){ toast("🌰 밤은 <b>가을(9~11월)</b>에 열려요 — 그때 다시 와요", 2200); return; }
     if(s.got[k]){ toast(F.ic+" 오늘은 다 주웠어요 — 내일 또 생겨요", 1800); return; }
     if(typeof canAdd==="function" && !canAdd(k, F.n)){ fullMsg(); return; }
-    s.got[k]=1; store("hyeng_proto_forage", s); addMat(k, F.n); try{ act("reel"); emote(hero, F.ic); SND.pop(); }catch(_){} sayS(F.en);
+    s.got[k]=1; store("hyeng_proto_forage", s); addMat(k, F.n); try{ act("pick"); emote(hero, F.ic); SND.pop(); }catch(_){} sayS(F.en);
     toast(F.ic+" <b>"+F.en+"</b> +"+F.n+" → 🎒<br><small>요리 재료예요 · 내일 또 생겨요</small>", 2000); try{ tEv("forage"); }catch(_){} try{ if(window.ISLE && ISLE.fgDraw) ISLE.fgDraw(); }catch(_){} }
   return {play, close, openRest, drawRest, orders, give, forage, fgReady, FG, cheer, stars:()=>stars(), _s:()=>({steps, si, scores, lm, R, burnt})};
 })();
