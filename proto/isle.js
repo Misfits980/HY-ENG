@@ -406,8 +406,17 @@ const ISLE=(()=>{
       if(Z.gate){ const [gx,gz]=Z.gate; let L=Math.hypot(gx,gz)||1, fx=gx/L, fz=gz/L;   /* (v608) 다리 끝 문 = 다리 방향 (비스듬한 다리에서 문이 틀어져 기둥이 물에 섬) */
         (MAP.links||[]).forEach(b=>{ [[b[0],b[1]],[b[2],b[3]]].forEach(([ex,ez])=>{ if(Math.hypot(ex-gx,ez-gz)<4){ const dl=Math.hypot(b[2]-b[0],b[3]-b[1])||1; fx=(b[2]-b[0])/dl; fz=(b[3]-b[1])/dl; } }); });
         const px=-fz, pz=fx, W2=2.5;
+        if(window.BLD && !BLD.off()){   /* (v757) 🏠 마을 건물과 같은 나무 문 — 돌 받침 · 나무 기둥 · 작은 기와 지붕 (구역마다 지붕 색) */
+          const TB=0x99563a, TB2=0x7c432d, RC={lake:0x3f7fc0,park:0x7a5ab0,farm:0xc98a3a,adv:0x5d7a94,campus:0x4a8fd6}[Z.k]||0xd2574b, bry=Math.atan2(-pz,px);
+          [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; prim(geo_("gtS",()=>new THREE.BoxGeometry(.58,.42,.58)), 0xa7abb1, x,.21,z,{ry:bry}); prim(geo_("gtS2",()=>new THREE.BoxGeometry(.46,.14,.46)), 0xbcbfc2, x,.48,z,{ry:bry}); prim(geo_("gtP",()=>new THREE.BoxGeometry(.28,2.7,.28)), TB, x,1.4,z,{ry:bry});
+            prim(geo_("gtD"+sd,()=>{ const g=new THREE.BoxGeometry(.13,.8,.13); g.rotateZ(sd*.75); return g; }), TB2, x-px*.36*sd,2.28,z-pz*.36*sd,{ry:bry}); prim(geo_("gtL",()=>new THREE.BoxGeometry(.2,.28,.2)), 0xffe9a0, x+fx*.28,1.75,z+fz*.28,{ry:bry}); prim(geo_("gtL2",()=>new THREE.BoxGeometry(.26,.06,.26)), 0x4a3a44, x+fx*.28,1.92,z+fz*.28,{ry:bry}); prim(geo_("gtL2",()=>new THREE.BoxGeometry(.26,.06,.26)), 0x4a3a44, x+fx*.28,1.58,z+fz*.28,{ry:bry});
+            cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });
+          prim(geo_("gtB",()=>new THREE.BoxGeometry(5.7,.24,.24)), TB, gx,2.66,gz,{ry:bry}); prim(geo_("gtB2",()=>new THREE.BoxGeometry(5.0,.12,.16)), TB2, gx,2.44,gz,{ry:bry});
+          [-1,1].forEach(q=>{ for(let i=0;i<3;i++) prim(geo_("gtR"+q+i,()=>{ const g=new THREE.BoxGeometry(6.2-i*.02,.075,.27); g.translate(0,.05*(i%2),q*(.12+i*.21)); g.rotateX(q*.62); return g; }), i%2?RC:BLD.sh(RC,-.1), gx,3.2,gz,{ry:bry}); }); prim(geo_("gtT",()=>{ const g=new THREE.BoxGeometry(6.26,.13,.13); g.rotateX(Math.PI/4); return g; }), BLD.sh(RC,-.22), gx,3.24,gz,{ry:bry});
+          [-1,1].forEach(sd=>prim(geo_("gball",()=>new THREE.SphereGeometry(.2,10,8)), 0xf2b92e, gx+px*3.12*sd,3.3,gz+pz*3.12*sd,{sx:.7,sy:.7,sz:.7}));
+        } else {
         [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; prim(geo_("gpost",()=>new THREE.CylinderGeometry(.13,.15,2.8,10)), 0xfffdf7, x,1.4,z); prim(geo_("gball",()=>new THREE.SphereGeometry(.2,10,8)), 0xffd23f, x,2.9,z); cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });
-        prim(geo_("gbeam",()=>new THREE.BoxGeometry(5.5,.26,.26)), Z.k==="lake"?0x2f86c4:0xc94545, gx,2.62,gz,{ry:Math.atan2(-pz,px)});
+        prim(geo_("gbeam",()=>new THREE.BoxGeometry(5.5,.26,.26)), Z.k==="lake"?0x2f86c4:0xc94545, gx,2.62,gz,{ry:Math.atan2(-pz,px)}); }
         /* (v749) 🕹 오락실 문 — 사용자: 오락실 다듬기 · 들보 아래 네온 「오락실」 판(앞뒤 · 밤에도 빛남) + 안에 있는 게임 그림 줄 → 다리를 건너오면서 「여기가 오락실」 */
         if(Z.k==="park"){ const bry=Math.atan2(-pz,px); prim(geo_("gfB2",()=>new THREE.BoxGeometry(3.2,.9,.12)), 0x2a1d5c, gx,2.06,gz,{ry:bry}); [-1,1].forEach(sd=>prim(geo_("gfR",()=>new THREE.CylinderGeometry(.018,.018,.34,5)), 0xe8d2a6, gx+px*1.35*sd,2.45,gz+pz*1.35*sd));
           const c=document.createElement("canvas"); c.width=512; c.height=144; const g2=c.getContext("2d"); g2.fillStyle="#1d1442"; g2.fillRect(0,0,512,144);
@@ -475,6 +484,8 @@ const ISLE=(()=>{
       const door=(dx,c,h,w)=>{ BX(w||.62,h||1.05,.08,c||0x6a4430,dx||0,0,1.12); SP(.04,0xffd23f,(dx||0)+.2,(h||1.05)*.52,1.17); };
       const win=(px,py,pz,w,h,ry)=>{ BX(w+.1,h+.1,.06,0xffffff,px,py-.05,pz,{ry}); BX(w,h,.08,0xaee3ff,px,py,pz+.01,{ry}); };
       const D=1.1;   /* 앞면 z */
+      /* (v757) 🏠 같은 부품으로 지은 몸 (town-bld.js) — 지붕 위 상징은 그대로 · ?bld=0 = 예전 모양 */
+      if(window.BLD && !BLD.off()) try{ const K=BLD.kit((g,c,m)=>L.push({g, col:c, m}), {seed:11+k.charCodeAt(0)*7+k.length}); if(BLD.shop(k, K, col)){ const g=new THREE.Group(); g.position.set(x+OX,0,z+OZ); g.rotation.y=Math.atan2(-nx,-nz); g.userData.solo=1; g.add(BLD.ground(vcMerge(L))); const sm=BLD.signMesh(K.signs); if(sm) g.add(sm); G.add(g); try{ TOON.scan(g); }catch(e){} g.userData.shopK=k; return g; } }catch(e){ console.warn("bld", k, e); L.length=0; }
       if(k==="fish"){ BX(2.6,1.65,2.2,0xb98a5a,0,0,0); for(let j=0;j<7;j++) BX(.04,1.6,.02,0x8a5a34,-1.2+j*.4,0,D+.01); gable(2.6,2.2,1.0,0x3d6fb0,1.65,.22); BX(2.9,.12,.06,0xffffff,0,1.62,D+.24);
         SP(.62,0x5aa7ff,0,3.05,0,{sx:1.7,sy:.85,sz:.55}); put(new THREE.ConeGeometry(.45,.65,4),0x3d8be0,-1.2,3.05,0,{rz:Math.PI/2}); SP(.11,0xffffff,.7,3.2,.25); SP(.06,0x3b2433,.74,3.2,.3); CY(.05,.05,.45,0x8a8a96,0,2.55,0);
         win(.85,1.15,D+.02,.45,.4); door(-.15); put(new THREE.TorusGeometry(.24,.07,8,18),0xff5a5a,-.95,1.25,D+.06); put(new THREE.TorusGeometry(.24,.071,8,18),0xffffff,-.95,1.25,D+.065,{rz:Math.PI/4, sx:.98,sy:.98});
@@ -515,7 +526,7 @@ const ISLE=(()=>{
       const P=(geo,c,px,py,pz,rx,ry,rz,o)=>{ const m=new THREE.Mesh(geo, o&&o.basic?new THREE.MeshBasicMaterial({color:LIN(c)}):MC(c)); m.position.set(px,py,pz); m.rotation.set(rx||0,ry||0,rz||0); m.castShadow=true; g.add(m); return m; };
       const Bx=(w,h,d,c,px,py,pz)=>P(new THREE.BoxGeometry(w,h,d),c,px,py+h/2,pz), Sp=(r,c,px,py,pz,sx,sy,sz)=>{ const m=P(new THREE.SphereGeometry(r,12,10),c,px,py,pz); if(sx) m.scale.set(sx,sy,sz); return m; }, Cy=(rt,rb,h,c,px,py,pz,rx,rz)=>P(new THREE.CylinderGeometry(rt,rb,h,14),c,px,py,pz,rx,0,rz);
       /* 차양 (가게 색 줄무늬) — (v575) 가판대 처마에 붙이고 앞 기둥 2개로 받침 */ for(let j=0;j<5;j++){ const a=P(new THREE.BoxGeometry(.5,.05,1.0),j%2?0xffffff:col,-1+j*.5,1.78,1.55,.32); a.castShadow=false; }
-      [-1.22,1.22].forEach(px=>Cy(.035,.035,1.62,0xfffdf7,px,.8,1.98)); P(new THREE.BoxGeometry(2.6,.08,.06),col,0,1.6,2.0);
+      [-1.22,1.22].forEach(px=>Cy(.05,.05,1.62,(window.BLD && !BLD.off())?0x99563a:0xfffdf7,px,.8,1.98)); P(new THREE.BoxGeometry(2.6,.08,.06),col,0,1.6,2.0);
       const R=2.0, sx=-1.95, sz=1.9;   // 지붕 위(가게 지붕 ≈ 1.7) · 문 옆
       if(k==="rest"){ /* (v747) 메뉴판 (A자) · 허브 화분 */ const mb=Bx(.62,.78,.06,0x3b2433,sx,.18,sz); mb.rotation.x=-.12; [-.24,.24].forEach(o=>Cy(.025,.025,.9,0x8a5a34,sx+o,.45,sz-.08,.12,0));
         [[.58,.34],[.48,.24],[.36,.3],[.24,.22]].forEach(([y,w])=>Bx(w,.03,.012,0xfffdf7,sx,y,sz+.04)); Sp(.06,0xffd23f,sx-.2,.82,sz+.05); Cy(.14,.11,.22,0xc48a58,sx+.62,.11,sz); Sp(.16,0x5fb85a,sx+.62,.3,sz); }
@@ -541,7 +552,7 @@ const ISLE=(()=>{
     { const MK=["building_market_red","building_market_blue","building_market_yellow","building_market_green"], Cm=MAP.curve(MAP.roads.market.p); SPOT.shops=[];
       /* (v539) 가게 · (v550) 상점가 큰길 양옆 8채 (🍦 간식 · 🐶 펫 · 📸 사진관도 여기로) */
       MAP.shopLots().forEach((L,i)=>{ const SH=L.sh, nx=L.nx, nz=L.nz, x=L.x, z=L.z; if(!shopBody(SH,x,z,nx,nz)) kk("isle",MK[i%4],x,z,{s:1.9,ry:Math.atan2(-nx,-nz),chunk:"m",col:1.35,solo:1}); else cols.push([x+OX,z+OZ,1.35]); busy.push([x,z,2.4]);
-        { const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(SH[1]+" "+SH[2], "#"+new THREE.Color(SH[3]).lerp(new THREE.Color(0xffffff),.55).getHexString(), 448), depthWrite:false})); sp.scale.set(2.5,.72,1); sp.position.set(x-nx*1.5+OX,3.1,z-nz*1.5+OZ); sp.renderOrder=2; sp.userData.lbl=SH[0]; G.add(sp); SIGNS.push(sp); }
+        { const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(SH[1]+" "+SH[2], "#"+new THREE.Color(SH[3]).lerp(new THREE.Color(0xffffff),.55).getHexString(), 448), depthWrite:false})); sp.scale.set(2.5,.72,1); { const b=window.BLD && !BLD.off(), q=b?2.1:1.5; sp.position.set(x-nx*q+OX,b?3.3:3.1,z-nz*q+OZ); } sp.renderOrder=2; sp.userData.lbl=SH[0]; G.add(sp); SIGNS.push(sp); }
         SPOT.shops.push({k:SH[0], ic:SH[1], t:SH[2], p:[x-nx*2.3+OX,1.4,z-nz*2.3+OZ], door:[L.rx+nx*1.9+OX, L.rz+nz*1.9+OZ], at:[x+OX,z+OZ]});   /* (v753) at = 가게 가운데 (문 봇 · 문 자석의 바깥쪽) */
         const tx=-nz, tz=nx; kk("isle",(i%2)?"barrel":"crate_A_big",x-nx*.6+tx*1.9,z-nz*.6+tz*1.9,{s:.45,chunk:"m",col:.3});
         try{ shopDeco(SH, x, z, nx, nz); }catch(e){ console.warn("shopDeco", e); }
@@ -559,11 +570,17 @@ const ISLE=(()=>{
       let rs=11; const rn=()=>{ rs=(rs*16807)%2147483647; return rs/2147483647; };
       const SWG=geo_("swk",()=>new THREE.BoxGeometry(1,.06,1));
       /* 블록마다 파스텔 벽 — 원래 회색 벽·지붕(채도 낮은 색)만 그 색으로 (유리·흰 테·간판 색은 그대로) · 마을 가게들과 어울리게 */
-      const TINT=CP.tint||[0xffe9cf,0xcdeedd,0xffd6e2,0xcfe4ff,0xfff1b8,0xe4d8ff], TM={};
+      const BL_=!!(window.BLD && !BLD.off()), TINT=CP.tint||(BL_?[0xf6e2c4,0xd3e6cf,0xf3cfcf,0xcfdff0,0xf5e3ae,0xdccfee]:[0xffe9cf,0xcdeedd,0xffd6e2,0xcfe4ff,0xfff1b8,0xe4d8ff]), TM={};
+      /* (v757) 🏠 시내 건물 = 꼭대기 자리를 재서 마을과 같은 기와 지붕을 얹고 · 아래층에 차양·꽃 상자 */
+      const ROOFC=[0xd2574b,0x4a8fd6,0xc98a3a,0x5d9a94,0x7a5ab0,0xb5563f], TOPX={}, topOf=(k,g)=>{ if(TOPX[k]) return TOPX[k]; const P_=g.attributes.position, bb=g.boundingBox, yc=bb.max.y-(bb.max.y-bb.min.y)*.045; let x0=9,x1=-9,z0=9,z1=-9; for(let i=0;i<P_.count;i++) if(P_.getY(i)>yc){ const x=P_.getX(i), z=P_.getZ(i); if(x<x0) x0=x; if(x>x1) x1=x; if(z<z0) z0=z; if(z>z1) z1=z; } return TOPX[k]={x:(x0+x1)/2, z:(z0+z1)/2, w:x1-x0, d:z1-z0, y:bb.max.y}; };
+      const dressCity=(Lg,bi)=>{ if(!BL_) return null; const out=[]; Lg.forEach((e,i)=>{ const t=topOf(e.k,e.g), K=BLD.kit((geo,col,m)=>out.push({g:geo, col, m:new THREE.Matrix4().multiplyMatrices(e.B,m)}), {seed:bi*17+i*5+3}), w=t.w*Ks, d=t.d*Ks, rc=ROOFC[(bi+i*2)%ROOFC.length];
+          if(w>.7 && d>.7) K.at(-t.x*Ks+e.cx*Ks,(t.y-e.y0)*Ks-.04,-t.z*Ks+e.cz*Ks,0,()=>K.hip(w,d,Math.min(1.25,Math.min(w,d)*.36),0,{col:rc,ov:.14,n:4,fin:i%2?0:1}));
+          const fw=e.w*.74, fz=e.d/2; K.awn(0,e.fy,fz+.02,fw,.5,rc,0xfff6ea,{tilt:.5}); [-1,1].forEach(s=>K.pot(s*(e.w/2-.22),fz+.3,{tall:(i+s)%2})); });
+        return out; };
       const cityMat=(hex)=>{ if(TM[hex]) return TM[hex]; const c=document.createElement("canvas"); c.width=c.height=512; const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; tx.flipY=false; tx.anisotropy=4;
         const m=R_.mat.clone(); m.map=tx; TM[hex]=m; const col=new THREE.Color(hex), pr=col.r*255, pg=col.g*255, pb=col.b*255;
         const paint=(tries)=>{ const im=R_.tex.image; if(!im || !im.width){ if(tries<40) setTimeout(()=>paint(tries+1), 250); return; } const g=c.getContext("2d"); g.drawImage(im,0,0,512,512); const D=g.getImageData(0,0,512,512), a=D.data;
-          for(let i=0;i<a.length;i+=4){ const r=a[i], gg=a[i+1], b=a[i+2], mx=Math.max(r,gg,b), mn=Math.min(r,gg,b); if(mx<30 || mx>235 || (mx-mn)>mx*.2) continue; const l=mx/255, k=.6+.6*l; a[i]=Math.min(255,pr*k); a[i+1]=Math.min(255,pg*k); a[i+2]=Math.min(255,pb*k); }
+          for(let i=0;i<a.length;i+=4){ const r=a[i], gg=a[i+1], b=a[i+2], mx=Math.max(r,gg,b), mn=Math.min(r,gg,b); if(BL_ && b>r && gg>=r-6 && mx>=50 && mx-mn>mx*.08 && mx-mn<mx*.42){ if(mx>=112 && mx<172){ const k=.8+.24*(mx/172); a[i]=Math.min(255,150*k); a[i+1]=Math.min(255,86*k); a[i+2]=Math.min(255,60*k); continue; } if(gg-r<9 && mx<236){ const k=mx<112 ? .8+.08*(mx/112) : .9+.1*(mx/236); a[i]=Math.min(255,pr*k); a[i+1]=Math.min(255,pg*k); a[i+2]=Math.min(255,pb*k); continue; } }   /* (v757) 남색 띠·창틀 → 마을 나무색 */ if(mx<30 || mx>235 || (mx-mn)>mx*.2) continue; const l=mx/255, k=.6+.6*l; a[i]=Math.min(255,pr*k); a[i+1]=Math.min(255,pg*k); a[i+2]=Math.min(255,pb*k); }
           g.putImageData(D,0,0); tx.needsUpdate=true; try{ dirty=true; }catch(e){} }; paint(0); return m; };
       CP.blocks.forEach(B=>{ const L=[], occ=[], fit=(a,b,c,d)=>!occ.some(o=>a<o[2]-.05 && c>o[0]+.05 && b<o[3]-.05 && d>o[1]+.05);
         B.f.forEach(f=>{ let a,b,c,d; if(f==="N"){ a=B.x0; c=B.x1; b=B.z0; d=B.z0+SW; } else if(f==="S"){ a=B.x0; c=B.x1; b=B.z1-SW; d=B.z1; } else if(f==="W"){ a=B.x0; c=B.x0+SW; b=B.z0; d=B.z1; } else { a=B.x1-SW; c=B.x1; b=B.z0; d=B.z1; }
@@ -574,10 +591,10 @@ const ISLE=(()=>{
             if(s+w>s1-.3){ s+=.6; continue; }
             const inset=SW+.15+d/2, c1=s+w/2, cx=along?c1:edge-fx*inset, cz=along?edge-fz*inset:c1, hx=(along?w:d)/2, hz=(along?d:w)/2, a=cx-hx, c=cx+hx, b=cz-hz, dd=cz+hz;
             if(a<B.x0-.01||c>B.x1+.01||b<B.z0-.01||dd>B.z1+.01||!fit(a,b,c,dd)){ s+=.8; continue; }
-            occ.push([a,b,c,dd]); const M4=new THREE.Matrix4().compose(new THREE.Vector3(cx+OX,0,cz+OZ), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), Math.atan2(fx,fz)+Math.PI), new THREE.Vector3(Ks,Ks,Ks))   /* (v613) Kenney 상가 앞 = -z (사용자 사진: 건물이 길 반대쪽을 봄) */.multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2, -bb.min.y, -(bb.min.z+bb.max.z)/2));
-            L.push({g, m:M4, k, grp:f+Math.floor(L.filter(e=>e.f===f).length/3), f}); rects.push([a+OX+.1,b+OZ+.1,c+OX-.1,dd+OZ-.1]); busy.push([cx,cz,Math.max(w,d)*.62+.5]); s+=w+.35; } });
+            occ.push([a,b,c,dd]); const B0=new THREE.Matrix4().makeRotationY(Math.atan2(fx,fz)).setPosition(cx+OX,0,cz+OZ), M4=new THREE.Matrix4().compose(new THREE.Vector3(cx+OX,0,cz+OZ), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), Math.atan2(fx,fz)+Math.PI), new THREE.Vector3(Ks,Ks,Ks))   /* (v613) Kenney 상가 앞 = -z (사용자 사진: 건물이 길 반대쪽을 봄) */.multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2, -bb.min.y, -(bb.min.z+bb.max.z)/2));
+            L.push({g, m:M4, k, grp:f+Math.floor(L.filter(e=>e.f===f).length/3), f, B:B0, w, d, cx:(bb.min.x+bb.max.x)/2, cz:(bb.min.z+bb.max.z)/2, y0:bb.min.y, fy:.4*Ks}); rects.push([a+OX+.1,b+OZ+.1,c+OX-.1,dd+OZ-.1]); busy.push([cx,cz,Math.max(w,d)*.62+.5]); s+=w+.35; } });
         /* 가리면 흐려지는 단위 = 한 줄에 3채씩 (블록 통째로 흐려지지 않게) */
-        [...new Set(L.map(e=>e.grp))].forEach(gk=>{ const Lg=L.filter(e=>e.grp===gk), W_=new THREE.Group(); W_.userData.solo=1; W_.userData.city=B.k; const mm=mergeList(Lg, R_); mm.material=cityMat(TINT[CP.blocks.indexOf(B)%TINT.length]); W_.add(mm); G.add(W_); });
+        [...new Set(L.map(e=>e.grp))].forEach(gk=>{ const Lg=L.filter(e=>e.grp===gk), W_=new THREE.Group(); W_.userData.solo=1; W_.userData.city=B.k; const mm=mergeList(Lg, R_); mm.material=cityMat(TINT[CP.blocks.indexOf(B)%TINT.length]); W_.add(mm); try{ const dl=dressCity(Lg, CP.blocks.indexOf(B)*3+gk.charCodeAt(0)); if(dl && dl.length) W_.add(vcMerge(dl)); }catch(e){ console.warn("dressCity", e); } G.add(W_); });
         if(L.length) (G.userData.cityInfo=G.userData.cityInfo||[]).push({k:B.k, n:L.length, b:L.map(e=>e.k)}); });
       /* 🦓 건널목 — 큰길이 만나는 곳 앞뒤 */
       const ZB=geo_("zeb",()=>{ const g=new THREE.PlaneGeometry(.32,1.1); g.rotateX(-Math.PI/2); return g; });

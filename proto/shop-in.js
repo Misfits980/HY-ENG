@@ -224,6 +224,7 @@ const SHOPIN=(()=>{
       part(g, new THREE.BoxGeometry(N+T,.18,T+.06), trimMat, 0,.09,0); part(g, new THREE.BoxGeometry(N+T+.04,.12,T+.1), trimMat, 0,H,0); shell.add(g); if(r) shell.userData.left=g; });
     door=makeDoor(.84,1.95,0x9a6a40,true); shell.userData.left.add(door); door.position.set(N/2-(N-1+.5),0,T/2+.01);
     const mat=new THREE.Mesh(rbox(.66,.02,.82,.01), M(0xd9a35a)); mat.position.set(.42,.012,N-.5); mat.receiveShadow=true; shell.add(mat);
+    try{ if(window.INN) INN.shell(shell, N, H, T, shell.children.filter(o=>o.isGroup)); }catch(e){ console.warn("INN", e); }   /* (v757) */
     shell.traverse(o=>{ o.userData.noFade=1; }); }
 
   /* ── 합치기 — 같은 재료(그림 없는 것)를 한 덩어리로 (움직이는 것 · 자식 있는 것은 그대로) ── */
@@ -245,6 +246,7 @@ const SHOPIN=(()=>{
     if(wallM.map) wallM.map.dispose(); wallM.map=canvasTex(256,256,D.wall,[N/2,1]); wallM.needsUpdate=true;
     deco=new THREE.Group(); deco.name="shopDeco:"+k; G.add(deco); counter(deco,k,D); const sg=sign(deco,D);
     try{ DECO[k](deco); }catch(e){ console.warn("shopDeco", k, e); }
+    try{ if(window.INN && !INN.off()){ yLin(deco); yLin(shell); } }catch(e){}   /* (v757) 색 바램 고침 */
     deco.updateMatrixWorld(true); words.forEach(w=>{ w.box=new THREE.Box3().setFromObject(w.o); });
     deco.userData.n=bake(deco); deco.traverse(o=>{ o.userData.noFade=1; }); sg.userData.sign=1;
     keeper=mkKeeper(D); try{ TOON.scan(G); }catch(e){} dirty=true; }

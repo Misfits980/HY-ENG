@@ -90,11 +90,15 @@ const TFAC=(()=>{
       [[300,.5,.05],[60,.8,.034]].forEach(([deg,k,wd])=>{ const a=deg*Math.PI/180, len=r*k; X(new THREE.BoxGeometry(wd,len,.02),0x3b2433,cx+Math.sin(a)*len/2,cy+Math.cos(a)*len/2,cz+.045+(k>.6?.008:0),0,0,-a); });
       X(new THREE.CylinderGeometry(.035,.035,.03,10),0xe24b4b,cx,cy,cz+.06,Math.PI/2); };
     const w=f.w, d=f.d, h=f.h, fr=d/2;
+    /* (v757) 🏠 같은 부품으로 지음 (town-bld.js) — 안 되면 예전 모양 */
+    let KB=null; if(window.BLD && !BLD.off() && C.vcMerge) try{ const KL=[], K_=BLD.kit((g,c,m)=>KL.push({g, col:c, m}), {seed:23+f.k.length*5+f.k.charCodeAt(0)}); if(BLD.fac(f.k, K_, f)) KB={m:BLD.ground(C.vcMerge(KL)), s:BLD.signMesh(K_.signs)}; }catch(e){ console.warn("bld", f.k, e); KB=null; }
     // 공통 — 바닥 판 · 벽 · 문 · 창 · 띠
+    if(!KB){
     B(w+.4,.18,d+.4,0xd9c9a8,0,0,0); B(w,h,d,f.wall,0,.18,0); B(.95,1.5,.12,0x8a5a3a,0,.18,fr+.02); B(.18,.18,.1,0xffd23f,.3,.9,fr+.1);
     [-1,1].forEach(s=>{ if(w>3.2){ B(.82,.72,.1,0x9fd8ff,s*(w/2-.85),1.05,fr+.02); B(.95,.1,.14,0xffffff,s*(w/2-.85),.98,fr+.06); } });
     B(w+.04,.22,d+.04,f.roof,0,h-.05,0);
-    let top=h+.18;
+    }
+    let top=h+.18; if(KB && f.k!=="station"){} else
     if(f.k==="post"){ gable(w,d,1.1,f.roof,top); B(.5,.8,.42,0xe24b4b,w/2+.6,.0,fr+.6); X(new THREE.CylinderGeometry(.21,.21,.42,14,1,false,0,Math.PI),0xe24b4b,w/2+.6,.8,fr+.6,Math.PI/2,0,Math.PI/2); B(.12,.5,.12,0x7a4f2c,w/2+.6,0,fr+.6); B(.3,.06,.02,0x3b2433,w/2+.6,.55,fr+.82);
       B(1.1,.7,.08,0xffffff,0,top+.15,fr+.24); X(new THREE.BoxGeometry(.7,.42,.05),0xffd0d0,0,top+.5,fr+.3); }
     else if(f.k==="snack"){ B(w+.2,.25,d+.2,f.roof,0,top-.1,0); for(let i=0;i<6;i++){ const aw=X(new THREE.BoxGeometry((w+.2)/6,.06,.9),i%2?0xffffff:0xff7aa8,-w/2-.1+(i+.5)*(w+.2)/6,1.95,fr+.38,.42); aw.castShadow=false; }
@@ -110,9 +114,9 @@ const TFAC=(()=>{
     else if(f.k==="library"){ for(let r=0;r<2;r++) [-1,0,1].forEach(c=>{ if(r===0 && c===0) return; B(.7,.75,.1,0x9fd8ff,c*1.45,.8+r*1.35,fr+.02); }); B(w+.1,.14,d+.1,0xc9925c,0,1.72,0); gable(w,d,1.2,f.roof,top);
       [[0xff6b6b,0],[0x5aa7ff,.32],[0xffd23f,.64]].forEach(([c,y],i)=>B(1.1-i*.12,.3,.75,c,-w/2-.85,y,fr-.1)); clock(0,top+.55,fr+.25,.32,0x2f6fc4); }
     /* (v576) 점검: 건물보다 큰 초록 판(8×4)이 빨간 지붕을 덮음 → 초록 차양은 뒤 기찻길 위로만(처마 아래) + 문 위 작은 차양 · 빨간 지붕이 보이게 */
-    else if(f.k==="station"){ X(new THREE.BoxGeometry(w+4.2,.12,2.4),0x4caf50,0,h-.08,-fr-1.25); B(w+4.25,.08,.08,0xfffdf7,0,h-.2,-fr-2.45); [-1,0,1].forEach(s=>B(.12,h-.14,.12,0xffffff,s*(w/2+1.75),0,-fr-2.38));
+    else if(f.k==="station"){ if(!KB){ X(new THREE.BoxGeometry(w+4.2,.12,2.4),0x4caf50,0,h-.08,-fr-1.25); B(w+4.25,.08,.08,0xfffdf7,0,h-.2,-fr-2.45); [-1,0,1].forEach(s=>B(.12,h-.14,.12,0xffffff,s*(w/2+1.75),0,-fr-2.38));
       X(new THREE.BoxGeometry(1.7,.08,.75),0x4caf50,0,1.86,fr+.36,.22); [-1,1].forEach(s=>X(new THREE.CylinderGeometry(.04,.04,.4,6),0xffffff,s*.75,1.68,fr+.66));
-      gable(w,d,.9,0xc94545,h+.13); clock(0,h+.52,fr+.24,.3,0xc94545);
+      gable(w,d,.9,0xc94545,h+.13); clock(0,h+.52,fr+.24,.3,0xc94545); }
       const rz=-fr-1.25; B(w+5,.12,2.0,0xcfc8b8,0,0,-fr-1.25+.0); for(let i=-5;i<=5;i++) B(.18,.06,1.2,0x7a4f2c,i*.62,.12,rz); [-.42,.42].forEach(o=>B(w+5,.08,.08,0x8f8f9a,0,.18,rz+o));
       const car=(cx,col,eng)=>{ B(1.35,.75,.92,col,cx,.36,rz); B(1.45,.1,1.0,0x3b2433,cx,1.11,rz); [-.42,.42].forEach(wx=>[-.48,.48].forEach(wz=>X(new THREE.CylinderGeometry(.18,.18,.08,12),0x3b2433,cx+wx,.34,rz+wz,Math.PI/2)));
         if(eng){ X(new THREE.CylinderGeometry(.3,.3,.9,14),col,cx+.45,.95,rz,0,0,Math.PI/2); X(new THREE.CylinderGeometry(.09,.13,.4,10),0x3b2433,cx+.75,1.45,rz); B(.6,.5,.92,0xffd23f,cx-.35,1.11,rz); } else [-.32,.32].forEach(wx=>B(.36,.3,.04,0x9fd8ff,cx+wx,.66,rz+.47)); };
@@ -125,9 +129,9 @@ const TFAC=(()=>{
       const coin=X(new THREE.CylinderGeometry(.42,.42,.1,24),0xffd23f,0,h+.82,fr+.62,Math.PI/2); coin.userData.spin=1; X(new THREE.CylinderGeometry(.3,.3,.12,20),0xe0a800,0,h+.82,fr+.64,Math.PI/2);
       X(new THREE.CylinderGeometry(.34,.34,.06,20),0x9a9aa6,0,1.0,fr+.09,Math.PI/2); X(new THREE.TorusGeometry(.2,.03,6,16),0x5b5b66,0,1.0,fr+.14);
       [[-1,0xd9a62e],[1,0x7fd36a]].forEach(([s2,col])=>{ X(new THREE.SphereGeometry(.28,12,10),col,s2*(w/2+.55),.36,fr+.3); X(new THREE.CylinderGeometry(.08,.12,.16,10),col,s2*(w/2+.55),.68,fr+.3); X(new THREE.TorusGeometry(.1,.025,6,12),0x7a4f2c,s2*(w/2+.55),.6,fr+.3,Math.PI/2); }); }
-    C.flush(W); mergeIn(W); C.G.add(W);
+    C.flush(W); mergeIn(W); if(KB){ W.add(KB.m); if(KB.s) W.add(KB.s); } C.G.add(W);
     const rad=Math.max(w,d)/2*.92+(f.k==="museum"?.3:0); C.cols.push([x+OX,z+OZ,rad]); C.busy.push([x,z,rad+1.4]); { const df=L2W(0,fr+1.7); C.busy.push([df[0],df[1],1.7]); if(f.k==="post"){ const mb=L2W(w/2+.6,fr+.6); C.busy.push([mb[0],mb[1],1.0]); } }   /* (v575) 점검: 문 앞·우체통이 꽃밭에 묻히던 것 */ if(f.k==="pet"){ const p=L2W(w/2+1.5,0); C.cols.push([p[0]+OX,p[1]+OZ,1.1]); C.busy.push([p[0],p[1],1.6]); }
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:C.signTex(f.ic+" "+f.t, f.bg, 448), depthWrite:false})); sp.scale.set(2.5,.72,1); const sg=L2W(0,fr+.5); sp.position.set(sg[0]+OX, f.k==="museum"?h+1.95:(f.k==="library"?h+2.0:h+1.65), sg[1]+OZ); sp.renderOrder=2; sp.userData.lbl="f_"+f.k; C.G.add(sp); C.SIGNS.push(sp);   /* (v576) 이름표 f_… 가 펴지면 숨김 (isle.js tick) */
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:C.signTex(f.ic+" "+f.t, f.bg, 448), depthWrite:false})); sp.scale.set(2.5,.72,1); const sg=L2W(0,fr+.5); sp.position.set(sg[0]+OX, KB ? h+({bank:2.25,museum:2.45,library:2.15,post:2.0,station:1.95}[f.k]||2) : f.k==="museum"?h+1.95:(f.k==="library"?h+2.0:h+1.65), sg[1]+OZ); sp.renderOrder=2; sp.userData.lbl="f_"+f.k; C.G.add(sp); C.SIGNS.push(sp);   /* (v576) 이름표 f_… 가 펴지면 숨김 (isle.js tick) */
     const dp=L2W(0,fr+(f.k==="museum"?1.9:1.25)), lp=L2W(0,fr+.4); SP[f.k]={k:f.k, ic:f.ic, t:f.t, p:[lp[0]+OX,1.6,lp[1]+OZ], door:[dp[0]+OX, dp[1]+OZ], at:[x+OX,z+OZ]}; }
   /* 📣 목표판 — 광장 쪽을 보는 큰 판 (글씨 = 그림판, 서버 값이 오면 다시 그림) */
   function goalBoard(f){ const [x,z]=f.at, OX=C.OX, OZ=C.OZ, ry=Math.atan2(-x,-z), W=new THREE.Group(); W.position.set(x+OX,0,z+OZ); W.rotation.y=ry;
@@ -345,7 +349,7 @@ const TFAC=(()=>{
       if(t==="dog") Cy(.035,.025,.26,mA,0,.45,-.32,-.7); else if(t==="cat") Cy(.03,.025,.42,mA,0,.52,-.36,-.4); else if(t==="fox"){ S(.12,mA,0,.38,-.4,[.8,.8,1.6]); S(.06,mB,0,.38,-.6); } else if(t==="bunny"||t==="panda") S(.07,t==="panda"?mB:mA,0,.36,-.3); }
     g.userData.body=B; return g; }
   let petObj=null, petT0="", petAnim=null, visPet=null, visKey="";
-  function petSync(){ const P=PET(), key=P?P.t:""; if(key===petT0) return; petT0=key; if(petObj){ scene.remove(petObj); petObj=null; } if(P){ petObj=petMesh(P.t); petObj.position.copy(hero.g.position); scene.add(petObj); try{ TOON.scan(petObj); }catch(e){} } }
+  function petSync(){ const P=PET(), key=P?P.t:""; if(key===petT0) return; petT0=key; if(petObj){ scene.remove(petObj); petObj=null; } if(P){ petObj=petMesh(P.t); try{ if(window.INN && !INN.off()) yLin(petObj); }catch(e){} petObj.position.copy(hero.g.position); scene.add(petObj); try{ TOON.scan(petObj); }catch(e){} } }
   function trick(k){ if(!petObj) return; petAnim={k, t:0}; try{ say(k); }catch(e){} }
   function petTick(dt){ if(!petObj || !hero) return false; const hide=(typeof TW!=="undefined" && TW.on) || place===PL.visit || place===PL.yvisit; petObj.visible=!hide; if(hide) return false;
     const hp=hero.g.position, f=hero.face||0, tx=hp.x-Math.sin(f)*.85+Math.cos(f)*.45, tz=hp.z-Math.cos(f)*.85-Math.sin(f)*.45, p=petObj.position, dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz);
@@ -373,7 +377,7 @@ const TFAC=(()=>{
   function openPet(){ const P=PET();
     let h=hd("🐶 펫 가게", "나를 따라다니는 친구 · 💎 <b>"+gems+"</b> · 🪙 <b>"+TECO.coins()+"</b>")+'<div class="hlList"><button data-food><span style="font-size:28px">🦴</span><span><b style="font:800 16px var(--en)">pet food</b><br><small style="color:#8a6a4a">펫 밥 · 가방에 '+(mats["pet food"]|0)+'</small></span><em>🪙 10</em></button></div>';
     if(P) h+=petCard(P);
-    h+='<p style="margin:8px 4px 4px">'+(P?'🔁 다른 친구로 바꾸기 (재주는 그대로)':'🐾 같이 다닐 친구를 골라요')+'</p><div class="tfGrid">'+PETS.map(p=>'<button data-buy="'+p.k+'"'+(P&&P.t===p.k?' class="no"':'')+'><i>'+p.ic+'</i><span>'+p.nm+'</span><b>💎 '+p.p+'</b></button>').join("")+'</div>';
+    h+='<p style="margin:8px 4px 4px">'+(P?'🔁 다른 친구로 바꾸기 (재주는 그대로)':'🐾 같이 다닐 친구를 골라요')+'</p><div class="tfGrid">'+PETS.map(p=>'<button data-buy="'+p.k+'"'+(P&&P.t===p.k?' class="no"':'')+'>'+(typeof fPic==='function' ? fPic(p.k, p.ic, 'p') : '<i>'+p.ic+'</i>')+'<span>'+p.nm+'</span><b>💎 '+p.p+'</b></button>').join("")+'</div>';
     const d=show("tfPt", h);
     d.querySelector(".lb").onclick=e=>{ if(e.target.closest("[data-food]")){ if(!TECO.pay2({g:0,c:10})) return; addMat("pet food",1); saveBag(); try{ say("pet food"); SND.pop(); }catch(_){} openPet(); return; }
       const b=e.target.closest("[data-buy]"); if(b){ const p=PETS_BY[b.dataset.buy]; if(P && P.t===p.k) return; ask(p.ic+" <b>"+p.nm+"</b> 를 데려갈까요? (💎 "+p.p+")", ()=>{ const old=PET(); if(old){ if(!spend(p.p)) return; old.t=p.k; store("hyeng_proto_pet", old); petSync(); trick("happy"); openPet(); return; } if(gems<p.p){ spend(p.p); return; } pickName(p); }); return; }   /* (v734 #19) 첫 펫 = 이름을 고른 뒤에 💎 (예전: 💎 먼저 → 이름 창을 닫으면 펫 없이 💎 만 빠짐) */

@@ -318,7 +318,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     draw(); el.classList.add("on"); }
 
   /* ── 섬 놀이 공원 입구 양옆 게임 타워 2채 ── */
-  const SPOT={}, DG={}, DOOR={}, DOOR_V={card:1.99, draw:1.89, fruit:1.79, c4:1.71, bowl:1.78, arena:2.33, grid:1.89}, DOOR_U={bowl:-.7};
+  const SPOT={}, DG={}, DOOR={}, DOOR_V=(window.BLD && !BLD.off()) ? {card:2.06, draw:1.98, fruit:1.88, c4:1.8, bowl:1.88, arena:2.4, grid:1.98} : {card:1.99, draw:1.89, fruit:1.79, c4:1.71, bowl:1.78, arena:2.33, grid:1.89}, DOOR_U={bowl:-.7};
   let DOOR_GEO=null; const DOOR_G=()=>DOOR_GEO||(DOOR_GEO=new THREE.PlaneGeometry(1.35,2.0));
   let glowK="", glowT=0;
   /* (v749) 가까운 게임 집 문 빛 — k = 지금 가까운 게임(없으면 "") · 반환 = 그리는 중인지 (섬이 다시 그리게) */
@@ -326,14 +326,18 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     Object.keys(DG).forEach(n=>{ const D=DG[n], to=n===glowK ? 1 : 0; D.v+=(to-D.v)*Math.min(1,(dt||.016)*(to?10:12)); if(D.v<.02 && !to){ D.v=0; if(D.m.visible) D.m.visible=false; return; }
       D.m.visible=true; D.m.material.opacity=D.v*(.74+.14*Math.sin(glowT*5.5)); D.m.scale.set(1, .97+.03*Math.sin(glowT*5.5), 1); on=true; }); return on; }
   const GATES=[{k:"arena", at:[46.5,11.5], face:Math.PI*.12}, {k:"grid", at:[65.5,11.5], face:-Math.PI*.12}, {k:"card", at:null, face:-Math.PI/2, sp:"mgCard"}, {k:"draw", at:null, face:-Math.PI/2, sp:"mgDraw"}, {k:"fruit", at:null, face:0, sp:"mgFruit"}, {k:"c4", at:null, face:Math.PI, sp:"mgC4"}, {k:"bowl", at:null, face:Math.PI/2, sp:"mgBowl"}];   /* (v635) 🎨 그림 공방 = 놀이 섬 동쪽 */   /* (v633) 🃏 카드 카페 = 새 섬 놀이 섬 가운데만 */
-  function build(ctx){ const {G, OX, OZ, busy, cols, vcMerge}=ctx; if(!vcMerge) return; const L=[], GL=[];
+  function build(ctx){ const {G, OX, OZ, busy, cols, vcMerge}=ctx; if(!vcMerge) return; const L=[], GL=[], QY=new THREE.Quaternion(), UPV=new THREE.Vector3(0,1,0);
     { const SPm=ctx.MAP && ctx.MAP.spots; if(SPm && SPm.mgArena){ GATES[0].at=SPm.mgArena; GATES[1].at=SPm.mgGrid; GATES[0].face=GATES[1].face=Math.PI; } GATES.forEach(g=>{ if(g.sp) g.at=(SPm && SPm[g.sp]) || null; }); }   /* (v607~) 새 섬 5판 = 🎡 놀이 섬 */
-    const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
+    const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); if(o.f) q.premultiply(QY.setFromAxisAngle(UPV, o.f));   /* (v757) 건물 방향은 바깥에서 돌림 — 전엔 rx·ry 가 섞여 카드 카페 문 위 둥근 판·차양이 비스듬히 튀어나와 있었음 */ m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
+    const SGN=[];
     const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CY=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||20), SP=(r)=>new THREE.SphereGeometry(r,18,12);
-    GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.ry=(o.ry||0)+f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
+    GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.f=f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
       busy.push([gx,gz,4.2]); cols.push([X,Z,2.3]);
       ctx.disc && ctx.disc(gx,gz,3.3,g.k==="arena"?0xbfe6ff:g.k==="draw"?0xffe2c4:g.k==="fruit"?0xd8f5c8:g.k==="c4"?0xcfdcff:g.k==="bowl"?0xe3d6ff:0xd6d0ff,1);
-      if(g.k==="card"){   /* (v633) 🃏 카드 카페 — 크림색 집 · 4색 줄무늬 차양 · 지붕 위 부채꼴 카드 4장(빛남) · 창문 · 문 · 입간판 */
+      /* (v757) 🏠 마을 건물과 같은 부품으로 지은 몸 (town-bld.js) */
+      let bd=false; if(window.BLD && !BLD.off()){ const n0=L.length, n1=GL.length; try{ const M0=new THREE.Matrix4().makeRotationY(f).setPosition(X,0,Z), K=BLD.kit((geo,col,m)=>L.push({g:geo, col, m:new THREE.Matrix4().multiplyMatrices(M0,m)}), {seed:41+g.k.charCodeAt(0)*3+g.k.length}); bd=BLD.game(g.k, K, (u,y,v,geo,col,o)=>P(u,y,v,geo,col,o)); if(bd) K.signs.forEach(s2=>SGN.push(Object.assign({},s2,{m:new THREE.Matrix4().multiplyMatrices(M0,s2.m)}))); }catch(e){ console.warn("bld", g.k, e); bd=false; L.length=n0; GL.length=n1; } }
+      if(bd) SPOT[g.k]=[X, {card:4.2,draw:4.2,fruit:4.6,c4:5.2,bowl:5.0,arena:3.9,grid:3.9}[g.k]||4.2, Z];
+      else if(g.k==="card"){   /* (v633) 🃏 카드 카페 — 크림색 집 · 4색 줄무늬 차양 · 지붕 위 부채꼴 카드 4장(빛남) · 창문 · 문 · 입간판 */
         P(0,1.5,0, BX(4.4,3,3.8), 0xfff1dc); P(0,.12,0, BX(4.6,.24,4), 0x8a5a3c); P(0,3.12,0, BX(4.7,.26,4.1), 0x5b3a7a); P(0,3.34,0, BX(4.3,.18,3.7), 0x7a4fa0);
         for(let i=0;i<8;i++) P(-1.925+i*.55,2.62,2.25, BX(.55,.16,.95), [0xff5a5f,0xffc83d,0x3fc46a,0x3ea2ff][i%4], {rx:.42});
         P(0,1.0,1.92, BX(1.2,1.9,.12), 0x6e4430); P(0,1.95,1.92, CY(.6,.6,.12,18,1,false), 0x6e4430, {rx:Math.PI/2}); P(.38,1.0,2.0, SP(.07), 0xffd36b);
@@ -406,7 +410,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       /* (v749) 🚪 문 빛 — 가까이 가면 그 게임 집 문이 빛나며 「띠링」 (MG.glow · isle-hud 가 매 프레임 가장 가까운 것을 알려 줌) · 평소엔 안 그림 */
       { const v=DOOR_V[g.k]||1.9, u=DOOR_U[g.k]||0, gm=new THREE.Mesh(DOOR_G(), new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:0, depthWrite:false, toneMapped:false}));
         gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } });
-    const m=vcMerge(L); m.name="mgGates"; G.add(m);
+    const m=vcMerge(L); m.name="mgGates"; try{ if(window.BLD && !BLD.off()){ BLD.ground(m); const sm=BLD.signMesh(SGN); if(sm) G.add(sm); } }catch(e){} G.add(m);
     if(GL.length){ const gm=vcMerge(GL, new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false})); gm.castShadow=false; gm.receiveShadow=false; G.add(gm); } }
   function walkNear(p, then){ try{ const x=Math.floor(p[0]), z=Math.floor(p[2]); let best=null; for(let r=2;r<6 && !best;r++) for(let dx=-r;dx<=r && !best;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!ISLE.blocked(x+dx,z+dz)){ best=[x+dx,z+dz]; break; } }
       const hp=hero.g.position; if(Math.hypot(hp.x-p[0],hp.z-p[2])<4.2 || !best){ then(); return; } walkTo(best[0],best[1],then); }catch(e){ then(); } }
