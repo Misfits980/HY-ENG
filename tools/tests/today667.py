@@ -140,7 +140,7 @@ async def main():
             await T.evaluate("(r)=>{ r.at=Date.now(); localStorage.setItem('hyeng_admin_rep', JSON.stringify(r)); sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }", REP)
             await T.reload(); await T.wait_for_timeout(1500)
             await T.evaluate("(R)=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:R.d} : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); window._clip=''; try{ Object.defineProperty(navigator, 'clipboard', {value:{writeText:t=>{ window._clip=t; return Promise.resolve(); }}, configurable:true}); }catch(e){} Admin.open(); }", REP)
-            await T.wait_for_timeout(500); await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(800)
+            await T.wait_for_timeout(500); await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(800)
             await T.click('#adBody [data-ad="v2Rv"][data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
             GET = "()=>{ const t=document.querySelector('#adBody table.rkStat'); if(t) t.scrollIntoView({block:'center'}); return [[...document.querySelectorAll('#adBody .adSeg button')].map(x=>x.textContent+(x.classList.contains('on')?'*':'')), t ? [...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim())) : null, document.getElementById('adBody').scrollWidth-document.getElementById('adBody').clientWidth]; }"
             r = await T.evaluate(GET)
@@ -157,7 +157,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 390, "height": 844}); T = await ctx.new_page(); await boot(T)
         await T.evaluate("()=>{ localStorage.setItem('hyeng_admin_rep', JSON.stringify({at:Date.now(), d:{nicks:[]}})); sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }"); await T.reload(); await T.wait_for_timeout(1500)
         await T.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:{nicks:[]}} : {ok:true, v:22}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }")
-        await T.wait_for_timeout(500); await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(800)
+        await T.wait_for_timeout(500); await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(800)
         await T.click('#adBody [data-ad="v2Rv"][data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
         tx = await T.evaluate("()=>{ const c=[...document.querySelectorAll('#adBody .adCard')].find(x=>/랭킹 통계/.test(x.textContent)); return c ? c.textContent : ''; }")
         ok("v23" in tx and "새 Code.gs 복사" in tx, "옛 서버: 랭킹 통계 카드에 서버 올리는 법")

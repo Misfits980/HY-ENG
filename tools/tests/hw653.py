@@ -80,7 +80,7 @@ async def main():
         await E("(id)=>document.querySelector('[data-ad=hwEnd][data-id=\"'+id+'\"]').click()", gid); await T.wait_for_timeout(900)
         cur = await E("()=>FB.get('/hy/hw/cur')"); ok(len(cur) == 2 and gid not in cur, f"■ 끝내기 = 그 숙제만 {len(cur)}")
         # 📒 문법별 정답률 (기록 탭)
-        await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(900)
+        await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(900)
         await T.click('#adBody [data-ad="v2Rv"][data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 기록 탭 「시트 표」 보기 안
         await E("()=>{ document.querySelectorAll('#adBody details').forEach(d=>{ if(/문법별|며칠 뒤/.test(d.textContent)) d.open=true; }); const el=[...document.querySelectorAll('#adBody h3, #adBody summary')].find(x=>/문법별 정답률/.test(x.textContent)); if(el) el.scrollIntoView({block:'start'}); }")
         t = await E("()=>document.getElementById('adBody').innerText")

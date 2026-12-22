@@ -86,7 +86,7 @@ async def part_A(br):
     ok("📌 확인 필요" not in tx, "① C 📌 확인 필요는 시트 표에서 빠짐 (단어·문법 보기 한 곳)")
     await pg.screenshot(path=OUT + "adm753_A_390_sheet_off.png")
     seen = []
-    for t in ["today", "now", "class", "rec", "more", "set"]:
+    for t in ["today", "now", "class", "rec", "chat", "set"]:
         await E(GO, t); await pg.wait_for_timeout(700)
         tx = await E(BODY); w = await E(WARN); s = await E(SRVIN)
         seen.append((t, w, s))
@@ -305,7 +305,7 @@ NOWSEED = """()=>{ const n=Date.now(), dk=HyDay.key(), s=Math.round(n/1000);
     r6:{n:'젤리',t:'t2',w:'m',d:'🎣 호수',p:[86,-74],li:n-2000,at:n}, r9:{n:'포포',t:'t2',w:'r',d:'Stage 4',sc:12400,li:n-1000,at:n},
     r10:{n:'방울',t:'t2',w:'s',m:'d30',li:n-180000,at:n}, r1:{n:'토토',t:'t1',w:'s',m:'d30',li:n-70000,at:n-70000} };
   return Promise.all([FB.set('/hy/now', R), FB.set('/hy/day/'+dk+'/r7', {n:'쿠키',t:'t2',la:n-480e3,lk:'m',tl:{['m'+(s-3000).toString(36)]:[s-3000, s-480]}}),
-    FB.set('/hy/day/vc'+HyVc.ymd(0), {a1:{n:'마루',m:'hello',at:n-60e3}, a2:{n:'쿠키',m:'hi 마루',at:n-30e3}})]); }"""
+    (()=>{ HyChatT.tk='testkey'; HyChatT.L=null; HyChatT.at=0; HyChatT.last3=null; HyChatT.call=o=>Promise.resolve({ok:true, list:o.type==='chatGet' ? [{id:'a1',u:'k_1',n:'마루',m:'hello',at:n-60e3},{id:'a2',u:'k_2',n:'쿠키',m:'hi 마루',at:n-30e3}] : []}); })()]); }"""
 SUB = "()=>{ window._sub=[]; const s=Online.submit; Online.submit=o=>{ if(o && o.type==='actAdd') window._sub.push(o); return s(o); }; }"
 BAND = "()=>{ const b=document.getElementById('adNowB'); return b && !b.hidden ? b.innerText.replace(/\\s+/g,' ').trim() : ''; }"
 # 넘침: 시트 · 판 · 작은 창 · 아이 한 장 — 상자 밖으로 나간 것(svg 안은 svg 하나로)
@@ -372,7 +372,7 @@ async def part_C(br):
             v:[...document.querySelectorAll('#nwTw .mtV p')].map(e=>e.innerText.replace(/\\s+/g,' ')), open:document.querySelectorAll('#nwGs .n3C.op').length, svgH:Math.round((document.querySelector('#nwTw svg.mtMap')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height)})""")
         ok(sum(r["kd"]) == 3 and len(r["kd"]) == 2 and len(r["rows"]) == 2 and "광장" in r["rows"][0] and "2명" in r["rows"][0], "④ %s 🏡 My Town 지금: 지도 점 3명(광장 둘은 한 점) · 곳 2줄 %s %s" % (tg, r["kd"], r["rows"]))
         ok(len(r["y"]) == 1 and "쿠키" in r["y"][0] and "42분" in r["y"][0] and "말 보내기" in r["y"][0], "④ %s 노랑 = 「쿠키 — 오늘 공부 0 · My Town 42분 · 💬 말 보내기」 %s" % (tg, r["y"]))
-        ok(len(r["v"]) == 2 and "hi 마루" in r["v"][0] and r["svgH"] >= 200, "④ %s 💬 마을 대화 방금 (새것 먼저) · 지도 높이 %d %s" % (tg, r["svgH"], r["v"]))
+        ok(len(r["v"]) == 2 and "hi 마루" in r["v"][0] and r["svgH"] >= 200, "④ %s 💬 채팅 방금 (새것 먼저) · 지도 높이 %d %s" % (tg, r["svgH"], r["v"]))
         ov = await E(OVC, "#adNowSh .nwPan"); ok(not ov, "④ %s My Town 넘침 0 %s" % (tg, ov))
         await E("()=>{ const t=document.getElementById('nwTw'); if(t) t.scrollIntoView({block:'start'}); }"); await pg.wait_for_timeout(200)
         await pg.screenshot(path=OUT + "adm753_C_%s_town.png" % tg)
@@ -591,21 +591,16 @@ async def part_F(br):
     ok(c3 == c2, "③ 화면을 숨기면 안 불러옴 (%d → %d)" % (c2, c3))
     await E("()=>{ delete document.hidden; Admin.close(); }"); await pg.wait_for_timeout(300); c4 = await E("()=>window._acN"); await pg.wait_for_timeout(1000)
     ok(await E("()=>window._acN") == c4, "③ 관리를 닫으면 안 불러옴")
-    await E("()=>{ window.HY_APPR_MS=0; Admin.open(); Admin._tab('more'); }"); await pg.wait_for_timeout(900)
-    # ☰ 더보기 알약
-    r = await E("()=>[...document.querySelectorAll('#adBody .moR')].map(b=>[(b.querySelector('.moT b')||{}).textContent, [...b.querySelectorAll('.moP em')].map(e=>e.textContent+'|'+e.className)])")
-    d = {x[0]: x[1] for x in r}; print("   ", d)
-    ok(any(x.startswith("숙제 1|b") for x in d.get("숙제 · 시험", [])), "③ ☰ 숙제·시험 알약 「숙제 1」 (파랑) %s" % d.get("숙제 · 시험"))
-    ok(any(x.startswith("🔔 승인 대기 1|r") for x in d.get("설정", [])), "③ ☰ 설정 알약 「🔔 승인 대기 1」 (빨강) %s" % d.get("설정"))
-    ok("학부모" not in await E(BODY), "① ☰ 더보기에 학부모 문자 없음")
-    ov = await E(OVC, "#shAdmin .sheetIn"); ok(not ov, "③ ☰ 390 옆 넘침 0 %s" % ov)
-    await pg.screenshot(path=OUT + "adm753_F_390_more.png")
+    await E("()=>{ window.HY_APPR_MS=0; Admin.open(); Admin._tab('today'); }"); await pg.wait_for_timeout(900)
+    # (v757) ☰ 더보기 없앰 — 숫자는 아래 탭(📝 1)과 위 톱니의 빨간 점으로
+    r = await E("()=>[(document.querySelector('#adNav [data-t=work] .adTabN')||{}).textContent, document.getElementById('adGearBtn').classList.contains('dot'), !!document.querySelector('[data-t=more]')]")
+    ok(r == ["1", True, False], "③ 📝 숙제 탭 숫자 1 · ⚙️ 톱니 빨간 점(승인 대기) · 더보기 없음 %s" % r)
     # ⚙️ 설정 칩 7개 · 🔐 계정 맨 위 같은 카드
     await E("()=>Admin._tab('set')"); await pg.wait_for_timeout(700)
     r = await E("()=>[...document.querySelectorAll('#adBody .adSub button')].map(b=>[b.dataset.s, b.innerText.replace(/\\s+/g,' ').trim(), Math.round(b.getBoundingClientRect().height)])")
     ok([x[0] for x in r] == ["key", "acct", "rlv", "tag", "dev", "fix", "move"] and "🔔1" in r[1][1] and all(x[2] >= 34 for x in r), "④ ⚙️ 설정 = 🔌 연결 · 🔐 계정 · 🏆 랭킹 단계 · 🏷 태그 · 📊 이 기기 · 🛠 고치기 · 💾 옮기기 (계정 🔔1) %s" % r)
     r = await E("()=>{ const s=document.querySelector('#adBody .adSub'); return [s.scrollWidth-s.clientWidth, getComputedStyle(s).overflowX]; }")
-    ok(r[1] == "auto", "④ 390 설정 칩 줄은 옆으로 밀기 (화면은 안 넘침) %s" % r)
+    ok(r[1] == "visible" and r[0] <= 0, "④ (v757) 390 설정 칩 = 네 칸씩 다 보임 (옆으로 안 밀어도 됨) %s" % r)
     await E("()=>document.querySelector('#adBody .adSub [data-s=acct]').click()"); await pg.wait_for_timeout(900)
     t = await E(APPR, "#acApprS")
     ok(t and "새 기기 승인 1" in t and "토토" in t, "④ ⚙️ → 🔐 계정 맨 위 같은 승인 카드 %s" % t)

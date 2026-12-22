@@ -47,6 +47,7 @@ async def main():
         await pg.route("**/*", fake)
         await pg.goto(ORIGIN + "proto/house.html?isle=1&perf=off"); await pg.wait_for_timeout(300)
         await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k));
+            localStorage.setItem('hyeng_acct', JSON.stringify({uid:'k_joy00753', tok:'x', dk:'d', exp:Date.now()+864e5, n:'토토'})); localStorage.setItem('hyeng_chat_ok','1');   /* (v757) 채팅 = 로그인 아이 */
             localStorage.setItem('hyeng_proto_code', JSON.stringify('TOTO7')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
             localStorage.setItem('hyeng_proto_full', JSON.stringify({h:3, t:Date.now()})); }""")   # 배부름 3 → 빠르기 ×1 (3.4m/초)
         await pg.reload(); await pg.wait_for_timeout(2200)
@@ -124,16 +125,16 @@ async def main():
 
         # ③ 💬 글 칸에 쓰기 → 글 그대로 · 안 움직임
         await pg.evaluate(SPOT)
-        r0 = await pg.evaluate("()=>{ try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('vcTxt'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
+        r0 = await pg.evaluate("()=>{ try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('hycTx'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
         ok(r0 is True, f"③ 💬 글 칸 열림·포커스 {r0}")
         a = await pg.evaluate(POS)
         await pg.keyboard.type("wwww dddd", delay=110); await pg.wait_for_timeout(400)
-        r = await pg.evaluate("()=>({val:document.getElementById('vcTxt').value, air:ISLE.J.air, keys:Object.keys(ISLE.J.key).filter(k=>ISLE.J.key[k])})")
+        r = await pg.evaluate("()=>({val:document.getElementById('hycTx').value, air:ISLE.J.air, keys:Object.keys(ISLE.J.key).filter(k=>ISLE.J.key[k])})")
         b = await pg.evaluate(POS); m = round(await dist(a, b), 3)
         NUM["③글칸_걸음_m"] = m; NUM["③글칸_글"] = r["val"]
         ok(r["val"] == "wwww dddd", f"③ 글 그대로(띄어쓰기 있음) {r['val']!r}")
         ok(m < 0.05 and not r["air"] and b[2] == 0, f"③ 쓰는 동안 나는 안 움직임 {m}m · 점프 {r['air']} · 높이 {b[2]}")
-        await pg.evaluate("()=>{ const t=document.getElementById('vcTxt'); t.value=''; t.blur(); document.getElementById('vcPane').classList.remove('on'); }")
+        await pg.evaluate("()=>{ const t=document.getElementById('hycTx'); t.value=''; t.blur(); HYCHAT.close(); }")
         # 창이 떠 있으면 키를 안 받음 → 닫은 뒤에도 키가 남지 않음
         a = await pg.evaluate(POS)
         await pg.evaluate("()=>document.getElementById('bagP').classList.add('on')")
@@ -281,16 +282,16 @@ async def main():
         # 💬 단추 · 오목한 자리 · 구역 밖
         ch = await pg.evaluate("()=>{ const r=document.getElementById('ihChat').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2, r.right, r.top]; }")
         await pg.mouse.move(ch[0], ch[1]); await pg.mouse.down(); await pg.wait_for_timeout(250)
-        c1 = await pg.evaluate("()=>[ISLE.J.on, document.getElementById('vcPane').classList.contains('on')]")
+        c1 = await pg.evaluate("()=>[ISLE.J.on, HYCHAT.isOpen()]")
         await pg.mouse.up(); await pg.wait_for_timeout(300)
-        c1b = await pg.evaluate("()=>[ISLE.J.on, document.getElementById('vcPane').classList.contains('on')]")
-        await pg.evaluate("()=>{ document.getElementById('vcPane').classList.remove('on'); const t=document.getElementById('vcTxt'); if(t) t.blur(); }"); await pg.wait_for_timeout(200)
+        c1b = await pg.evaluate("()=>[ISLE.J.on, HYCHAT.isOpen()]")
+        await pg.evaluate("()=>{ HYCHAT.close(); const t=document.getElementById('hycTx'); if(t) t.blur(); }"); await pg.wait_for_timeout(200)
         await pg.mouse.move(ch[0], ch[3] - 30); await pg.mouse.down(); await pg.wait_for_timeout(200)   # 💬 위 오목한 자리
         c2 = await pg.evaluate("()=>ISLE.J.on"); await pg.mouse.up(); await pg.wait_for_timeout(200)
         await pg.mouse.move(z[2] + 60, z[3] - 60); await pg.mouse.down(); await pg.wait_for_timeout(200)   # 구역 밖(오른쪽)
         c3 = await pg.evaluate("()=>ISLE.J.on"); await pg.mouse.up(); await pg.wait_for_timeout(200)
         ok(not c1[0] and c1b[1] and not c2 and not c3, f"⑥ 💬 단추 → 조이스틱 안 됨·말하기 열림 {c1}/{c1b} · 💬 위 오목한 자리 {c2} · 구역 밖 {c3}")
-        await pg.evaluate("()=>{ document.getElementById('vcPane').classList.remove('on'); const t=document.getElementById('vcTxt'); if(t) t.blur(); }")
+        await pg.evaluate("()=>{ HYCHAT.close(); const t=document.getElementById('hycTx'); if(t) t.blur(); }")
         # (v753 검토) 구역 안에 떠 있는 이름표(화면 #cv 가 아닌 것)를 누르면 조이스틱이 안 됨 — 이름표 흉내(.tl)를 구역 안 (px,py) 에 놓고 진짜로 누름
         await pg.evaluate("([x,y])=>{ const d=document.createElement('div'); d.id='__tlz'; d.className='tl'; d.textContent='🏠'; d.style.cssText='position:fixed;left:'+(x-40)+'px;top:'+(y-22)+'px;width:80px;height:44px;z-index:5;background:#fff;border-radius:12px;transform:none';   /* .tl 은 원래 위로 옮겨 그림(transform) → 여기선 끔 (누를 자리를 덮게) */ document.body.appendChild(d); }", [px, py])
         await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(200)

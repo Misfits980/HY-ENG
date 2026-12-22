@@ -70,7 +70,7 @@ async def main():
                 # 옛 서버 (v2) — 처음부터
                 await pg.reload(); await pg.wait_for_timeout(1000)
                 await pg.evaluate("(R)=>{ window._srvV=2; Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:2, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:false, err:'type'} : {ok:true}); localStorage.removeItem('hyeng_admin_rep'); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
-                await pg.wait_for_timeout(500); await pg.click('#adTabs [data-t="rec"]'); await pg.wait_for_timeout(700)
+                await pg.wait_for_timeout(500); await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(700)
                 t2=await pg.evaluate("()=>document.getElementById('adBody').innerText"); print("old", t2[:80].replace("\n"," / "))
                 if "Code.gs" not in t2: bad.append("옛 서버 안내 없음")
                 await pg.screenshot(path=OUT+"class_old.png")

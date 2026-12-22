@@ -114,13 +114,11 @@ async def main():
         ok(await until(B, "()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return !!(c && c.lo); }", 30), "⑧ B 가볍게 2단계 → 친구 A 낮은 도형")
         r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [String(c.nm||'').split('|')[0], !!c.tag && c.tag.uuid===window._t473 && c.tag.parent===c.g, c.g.visible, c!==window._c473, !window._c473.g.parent, HOUSE.vlCount(), !!HOUSE.hero().lo]; }")
         ok(r0 is False and r == ["포포", True, True, True, True, 1, False], f"⑧ 다시 만든 친구 = 이름표 「포포」 옮김 · 보임 · 옛 캐릭터는 장면에서 뺌 · 마을의 나는 보통 {r}")
-        await E("()=>{ document.getElementById('bChat').click(); }")
-        r = await E("()=>[document.getElementById('vcPane').classList.contains('on'), document.querySelectorAll('#vcQuick button').length, document.querySelectorAll('#vcEmo button').length, document.getElementById('vcWho').textContent]")
-        ok(r[0] and r[1] >= 15 and r[2] == 8 and "1명" in r[3], f"⑤ 💬 말하기 창: 정해진 말 {r[1]} · 이모지 {r[2]} · {r[3]}")
-        await E("()=>document.querySelector('#vcQuick [data-q=\"1\"]').click()")
-        r = await E("()=>[!!HOUSE.hero().say, document.getElementById('vcFeed').innerText, document.getElementById('vcList').innerText]")
-        ok(r[0] and "Hello, friends!" in r[1] and "Hello, friends!" in r[2], f"⑤ 내 머리 위 말풍선 · 대화 띠 · 목록 {r[1:]}")
-        ok(await until(B, "()=>document.getElementById('vcFeed').innerText.indexOf('Hello, friends!')>=0", 40), "⑤ B 화면 대화 띠에 「포포 Hello, friends!」")
+        # (v757) 말하는 창 = 게임과 같은 채팅 하나(chat.js · 시험 chat757) — 여기서는 받은 글이 친구 머리 위·띠에 뜨는지만
+        r = await E("()=>{ document.getElementById('bChat').click(); return [!!document.getElementById('vcPane'), document.getElementById('toast').textContent]; }")
+        ok(r[0] is False and "로그인" in r[1], f"⑤ 로그인 안 한 기기의 💬 = 안내 한 줄 (옛 창 없음) {r}")
+        SAY = "()=>{ const k=Object.keys(HOUSE.VLN.peers)[0]; HOUSE.vcHy({u:'k_other', n:'포포', c:k, m:'Hello, friends!', at:Date.now()}); }"
+        await B.evaluate(SAY)
         r = await B.evaluate("()=>{ const c=Object.values(HOUSE.VLN.peers)[0]; return [!!c.say, document.getElementById('vcFeed').innerText]; }")
         ok(r[0] and "포포" in r[1], f"⑤ B 화면 A 머리 위 말풍선 {r}")
         # ⑧ 말풍선 = 낮은 도형 친구 머리 위 (말풍선 아래 끝이 머리 꼭대기보다 위) — A 는 B 화면 밖(9칸 옆)이라 B 를 A 앞으로 옮겨 봄
@@ -137,30 +135,10 @@ async def main():
             return [!!c.lo, String(c.nm||'').split('|')[0], !!c.tag && c.tag.uuid===window._t473, n>0 && n===v, c.g.visible, !!c.say===say]; }""")
         ok(r == [False, "포포", True, True, True, True], f"⑧ 0단계 → 친구 보통 도형 · 이름표·말풍선 옮김 · 테두리 보임 {r}")
         await A.screenshot(path=OUT + "town473_a.png"); await B.screenshot(path=OUT + "town473_b.png")
-        await A.wait_for_timeout(1600)
-        await E("()=>{ const i=document.getElementById('vcTxt'); i.value='야 씨발 내 번호 01012345678'; document.getElementById('vcSend').click(); }")
-        ok(await until(B, "()=>document.getElementById('vcFeed').innerText.indexOf('***')>=0", 40), "④ 나쁜 말 → B 에게는 *** 로")
-        r = await B.evaluate("()=>document.getElementById('vcFeed').innerText"); ok("씨발" not in r and "0101" not in r, f"④ B 화면에 원래 말 없음 {r!r}")
-        # ⑥
-        r = await E("""async ()=>{ const H=HOUSE, w=ms=>new Promise(r=>setTimeout(r,ms)); H.vcSay('Hi! 👋'); const a=H.vcSay('Yes!'); const t1=document.getElementById('toast').innerText; await w(1600); const b=H.vcSay('Yes!'); await w(1600); const c=H.vcSay('Yes!'); await w(1600); const d=H.vcSay('Yes!'); const t2=document.getElementById('toast').innerText; return [a, t1, b, c, d, t2]; }""")
-        ok(r[0] is False and "천천히" in r[1] and r[2] and r[3] and r[4] is False and "10초" in r[5], f"⑥ 1.5초 안 = 천천히 · 같은 말 3번째 = 10초 쉬기 {r}")
         await E("()=>HOUSE.go('yard')"); await until(A, "()=>HOUSE.place()==='yard'")
         ok(await until(B, "()=>HOUSE.vlCount()===0", 60), "⑥ A 가 마당으로 → B 화면에서 사라짐")
-        day = await E("()=>HOUSE.VLN.mp")
-        r = db_get(day) or {}
-        bads = [v for v in r.values() if v.get("b")]
-        ok(len(r) >= 4 and len(bads) == 1 and "씨발" in bads[0].get("r", "") and "***" in bads[0]["m"], f"⑦ 서버: 말 {len(r)}개 · 나쁜 말 1개(원래 글은 r) {bads}")
-        # ⑦ 선생님 화면 (관리자 카드 그리기)
-        T = await (await br.new_context(viewport={"width": 430, "height": 900})).new_page(); T.on("pageerror", lambda e: errs.append(str(e)))
-        await T.route("**/*", fake); await T.goto(ORIGIN + "index.html", wait_until="domcontentloaded"); await T.wait_for_timeout(2500)
-        r = await T.evaluate("""async (path)=>{ const k=path.slice(-8); if(HyVc.ymd(0)!==k) return ['day', HyVc.ymd(0), k]; await HyVc.load(); const h=HyVc.html(); const id=HyVc.list.find(x=>x.b).id;
-            return [HyVc.list.length, (h.match(/adVcRow bad/g)||[]).length, h.indexOf('원래: ')>=0, id]; }""", day)
-        ok(r[0] >= 4 and r[1] == 1 and r[2], f"⑦ 💬 마을 대화 카드: 말 {r[0]} · 빨간 줄 {r[1]} · 원래 글 {r[2]}")
-        n0 = len(db_get(day) or {})
-        await T.evaluate("""(id)=>{ const d=document.createElement('div'); d.id='adVc'; document.body.appendChild(d); HyVc.paint(); const b=()=>document.querySelector('#adVc [data-id="'+id+'"]'); HyVc.act('vcDel', b()); HyVc.act('vcDel', b()); }""", r[3])
-        await T.wait_for_timeout(800)
-        r2 = db_get(day) or {}
-        ok(r[3] not in r2 and len(r2) == n0 - 1, f"⑦ 🗑 두 번 → 서버에서 지움 ({len(r2)}개 남음)")
+        # ⑦ (v757) 옛 공개 줄 /hy/day/vc<날> 에는 아무것도 안 남음
+        day = await E("()=>'/hy/day/vc'+dayKey().replace(/\\D/g,'')"); r = db_get(day) or {}; ok(not r, f"⑦ 옛 마을 공개 줄 = 비어 있음 {len(r)}")
         ok(not real_errs(errs), "오류 없음 " + str(real_errs(errs)[:3]))
         await br.close()
     print("결과:", "통과" if not bad else f"실패 {len(bad)}")

@@ -119,7 +119,7 @@ async def main():
         ok(await E("()=>!!document.getElementById('adTmMv') && document.querySelectorAll('#adKidSh [data-ad=kdJump]').length===2 && !document.querySelector('#adKidSh .a2KMore').open"), "⋯ 더(반 옮기기 · 랭킹 · 태그)는 접힘")
         ok(await E("()=>!document.querySelector('#adKidSh [data-ad=v2Wk]')"), "(v753 P1-F) 한 장에 「학부모 문자 복사」 단추 없음")
         ov = await E(OVER); ok(not ov, "한 장 넘침 없음 " + str(ov))
-        await E("()=>document.querySelector('#adNav [data-t=rec]').click()"); await T.wait_for_timeout(1200)
+        await E("()=>Admin._tab('rec')"); await T.wait_for_timeout(1200)
         tx = await E("()=>document.getElementById('adBody').innerText")
         ok("v23 으로 바꾸면" not in tx and "v19 로 올리면" not in tx and "v21 로 올리면" not in tx, "(v735) 서버 v28 인데 「서버를 vNN 으로」 안내 안 나옴")
         # (v753 P1-A) 인터넷이 잠깐 끊겨도(서버 버전을 모름) 「서버를 vNN 으로」 안내 안 나옴 · 카드 안은 「연결되면 보여요」

@@ -53,8 +53,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
     let why=""; try{ const R=(FISH_BY[f.en]||{}).r|0, v=cm>0 ? sizeV(f.en, cm) : 0;
       if(f.en==="treasure") why="보물"; else if(sh) why="반짝이"; else if(cm>0 && v>=0.9) why="대물"; else if(rec==="first" || (R && R<=2 && (dex[f.en]|0)<=1)) why="희귀"; }catch(_){}
     const ftS=ftSlot(); if(ftS && cm>0){ const top=(S.ft.board||[])[0]; if(!top || cm>top.s) why=why||"대회 1등"; }
-    if(why && Date.now()-(S.cast||0)>180000){ S.cast=Date.now(); const m="🎣 "+f.e+" "+f.en+(cm?" "+cm+"cm":"")+(sh?" ✨":"")+" — "+{보물:"🎁 보물!", 반짝이:"✨ 반짝반짝!", 대물:"🐋 대물!", 희귀:"💎 희귀!", "대회 1등":"🏆 대회 1등!"}[why]; const id=Date.now().toString(36)+myCode, vv={c:myCode, n:K, m, at:Date.now(), sys:1};
-      try{ VLN.msgs[id]=vv; vcFeed(K, m, true); NET.put(VLN.mp+"/"+id, vv).catch(()=>{}); }catch(e){} }
+    if(why && Date.now()-(S.cast||0)>180000){ S.cast=Date.now(); const m="🎣 "+f.e+" "+f.en+(cm?" "+cm+"cm":"")+(sh?" ✨":"")+" — "+{보물:"🎁 보물!", 반짝이:"✨ 반짝반짝!", 대물:"🐋 대물!", 희귀:"💎 희귀!", "대회 1등":"🏆 대회 1등!"}[why]; try{ if(!(window.HYCHAT && HYCHAT.acct && HYCHAT.acct())) vcFeed(K, m, true); else HYCHAT.sys(m).then(ok=>{ if(!ok) vcFeed(K, m, true); }); }catch(e){} }   /* (v757) 소식도 학원 채팅 한 곳으로 (옛 마을 공개 줄 없앰) · 못 보내는 때(밤·수업 중)엔 내 화면에만 */
     const s=ftSlot(); if(s && cm>0 && cm>S.ft.best){
       /* (v563) 💰 대회 참가비 🪙20 — 모인 참가비를 1~3등이 나눠 가짐 (돈이 새로 생기지 않음) · 처음 기록할 때 한 번 묻기 */
       const ek=kidK("hyeng_isle_fte_"+s.id); let st=""; try{ st=localStorage.getItem(ek)||""; }catch(e){}

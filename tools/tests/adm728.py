@@ -1,4 +1,4 @@
-"""(v728) 📱 관리 화면 휴대폰 — 아래 탭 5개(🏠 오늘 · ⚔️ 수업 · 👥 아이들 · 🎯 기록 · ☰ 더보기) · 연결 점 · 🏠 오늘 숫자 · 아이 한 줄 · 아이 자세히 한 장 · 예전 모양으로
+"""(v728) 📱 관리 화면 휴대폰 — (v757) 아래 탭 6개(오늘 · 수업 · 아이들 · 숙제 · 채팅 · 보내기) + 위 ⚙️ · 연결 점 · 🏠 오늘 숫자 · 아이 한 줄 · 아이 자세히 한 장 · 예전 모양으로
    사용자: 「패드뿐만 아니라 난 휴대폰으로 확인을 많이 해」 · (이름은 지어낸 별명)"""
 import asyncio, sys, os
 os.environ["HY_ADM_PH"] = "1"          # 이 시험만 휴대폰 모양 (harness 기본 = 예전 탭)
@@ -34,7 +34,7 @@ async def main():
         await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }"); await E(MOCK)
         await E("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }"); await T.wait_for_timeout(1600)
         s = await E(ST)
-        ok(s["ph"] and s["nav"] == ["today", "now", "class", "rec", "more"] and not s["tabsVis"], "휴대폰 = 아래 탭 5개 · 위 탭 6개 숨김 " + str(s["nav"]))
+        ok(s["ph"] and s["nav"] == ["today", "now", "class", "work", "chat", "send"] and not s["tabsVis"], "휴대폰 = 아래 탭 6개 · 위 탭 6개 숨김 " + str(s["nav"]))
         ok(s["on"] == "today" and "adP_today" in s["pane"], "처음 = 🏠 오늘")
         # 🏠 오늘 숫자
         t = await E("()=>[...document.querySelectorAll('#adBody .a2S')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
@@ -52,18 +52,12 @@ async def main():
         await E("()=>document.getElementById('adConn').click()"); await T.wait_for_timeout(700)
         s = await E(ST); cc = await E("()=>{ const c=document.getElementById('adConnCard'); return c ? c.innerText : ''; }")
         # (v754 P7 4차 서버 연결 카드) 줄마다 「이름 · 칩」 — 잘 되는 열쇠·게임 서버 줄은 안 보이고 문제 있을 때만 빨간 줄
-        ok(s["on"] == "more" and "시트 서버" in cc and "v28" in cc and "규칙" in cc and "올리는 순서" in cc and "이 기기에 없어요" not in cc, "연결 점 → ⚙️ 설정 🔌 서버 연결 카드 (☰ 켜진 채 · 시트 v28 · 규칙 · 올리는 순서 · 열쇠 문제 없음) " + repr(cc[:160]))
+        ok(not s["on"] and "시트 서버" in cc and "v28" in cc and "규칙" in cc and "올리는 순서" in cc and "이 기기에 없어요" not in cc, "연결 점 → ⚙️ 설정 🔌 서버 연결 카드 (시트 v28 · 규칙 · 올리는 순서 · 열쇠 문제 없음) " + repr(cc[:160]))
         ok(await E("()=>{ const p=document.querySelector('#adBody .adPane'); return !!p && p.classList.contains('adP_set') && !document.querySelector('#adBody .adP_more #adConnCard'); }"), "(v753 P1-A) 연결 칸은 ⚙️ 설정 안 (더보기 맨 아래 칸 없앰)")
-        await E("()=>Admin._tab('more')"); await T.wait_for_timeout(600)
-        # 더보기 → 숙제·시험 → ← 더보기
-        await E("()=>document.querySelector('#adBody .moR[data-t=work]').click()"); await T.wait_for_timeout(800)
-        s = await E(ST); bh = await E("()=>(document.querySelector('#adBody .adBackH')||{}).innerText||''")
-        ok("adP_work" in s["pane"] and s["on"] == "more" and "더보기" in bh and "숙제" in bh, "더보기 → 📝 숙제 · 시험 (아래 ☰ 켜진 채 · 위 「← 더보기」)")
-        ok(await E("()=>{ const b=document.getElementById('adAccBar'), h=document.querySelector('#adBody .adBackH'); return !b || !!(h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }"), "모두 펼치기 줄은 「← 더보기」 아래")
-        await E("()=>document.querySelector('#adBody .adBackH .mini').click()"); await T.wait_for_timeout(500)
-        ok("adP_more" in (await E(ST))["pane"], "← 더보기 = 다시 더보기")
-        await E("()=>document.querySelector('#adBody .moR[data-t=set]').click()"); await T.wait_for_timeout(700)
-        ok(await E("()=>{ const b=document.querySelector('#adBody .adSetH .mini'); return !!b && b.dataset.t==='more'; }"), "⚙️ 설정 위 「← 더보기」")
+        # (v757) ☰ 더보기 없앰 — 📝 숙제가 바로 아래 탭 · 예전 「more」 는 ⚙️ 설정으로
+        await E("()=>document.querySelector('#adNav [data-t=work]').click()"); await T.wait_for_timeout(800)
+        s = await E(ST); ok("adP_work" in s["pane"] and s["on"] == "work", "아래 📝 숙제 → 바로 (← 더보기 없음)")
+        await E("()=>Admin._tab('more')"); await T.wait_for_timeout(500); ok("adP_set" in (await E(ST))["pane"] and await E("()=>!document.querySelector('[data-t=more]') && !!document.getElementById('adGearBtn').offsetParent"), "예전 더보기 = ⚙️ 설정 · 위 톱니가 보임")
         # 수업 시작 단추
         await E("()=>document.querySelector('#adNav [data-t=today]').click()"); await T.wait_for_timeout(700)
         await E("()=>document.querySelector('#adBody .tdyGo').click()"); await T.wait_for_timeout(800)
@@ -100,7 +94,7 @@ async def main():
         ok(not (await E(ST))["sh"] and q == "토토", "🏷 기기 · 태그 → 한 장 닫고 태그 칸에 「토토」")
         await E("()=>Admin._tab('class')"); await T.wait_for_timeout(500)
         await E("()=>document.querySelector('#a2KList .a2KR[data-k=r3]').click()"); await T.wait_for_timeout(400)
-        await E("()=>document.querySelector('#adNav [data-t=rec]').click()"); await T.wait_for_timeout(700)
+        await E("()=>Admin._tab('rec')"); await T.wait_for_timeout(700)
         ok(not (await E(ST))["sh"], "다른 탭으로 가면 한 장 닫힘")
         ok(await E("()=>!!document.querySelector('#adBody .adFab')") is False, "기록 탭엔 둥근 ＋ 없음")
         await E("()=>document.querySelector('#adNav [data-t=class]').click()"); await T.wait_for_timeout(700)
@@ -110,7 +104,7 @@ async def main():
         ok(await E("()=>document.getElementById('a2Mgr').open && document.getElementById('adTmAdd').open"), "＋ → 🏫 반 관리 · 반·아이 넣기 펼침")
         # 넘침 없음
         ov = {}
-        for tb in ("today", "now", "class", "rec", "more", "work", "prize", "send", "set"):
+        for tb in ("today", "now", "class", "rec", "chat", "work", "prize", "send", "set"):
             await E("(t)=>Admin._tab(t)", tb); await T.wait_for_timeout(500); ov[tb] = (await E(ST))["over"]
         ok(all(v <= 0 for v in ov.values()), "가로 넘침 없음 " + str(ov))
         tb = await E("()=>{ const b=document.getElementById('adToast'); return b ? parseFloat(getComputedStyle(b).bottom) : -1; }")
@@ -124,14 +118,7 @@ async def main():
             hid[tb] = await E("(q)=>{ const b=document.querySelector(q), n=document.getElementById('adNav'), s=document.querySelector('#shAdmin .sheetIn'); if(!b) return 'none'; const r=b.getBoundingClientRect(); return [Math.round(r.bottom), Math.round(n.getBoundingClientRect().top), s.scrollHeight>s.clientHeight]; }", sel)
         ok(all(isinstance(v, list) and v[2] and v[0] <= v[1] for v in hid.values()), "내려도 「수업 시작」 · ＋ 는 아래 탭 위에 " + str(hid))
         await T.set_viewport_size({"width": 390, "height": 844})
-        # 예전 모양 ↔ 휴대폰 모양
-        await E("()=>Admin._tab('more')"); await T.wait_for_timeout(500)
-        await E("()=>document.querySelector('#adBody [data-ad=phMode][data-v=\"0\"]').click()"); await T.wait_for_timeout(700)
-        s = await E(ST)
-        ok(not s["ph"] and not s["nav"] and s["tabsVis"] and "adP_now" in s["pane"], "🖥 예전 모양 → 위 탭 6개 · ⚔️ 수업")
-        ok(await E("()=>localStorage.getItem('hyeng_admin_ph')==='0'"), "이 기기에 기억")
-        await E("()=>document.querySelector('#adBody .adPhBack [data-ad=phMode]').click()"); await T.wait_for_timeout(700)
-        s = await E(ST); ok(s["ph"] and s["on"] == "today", "📱 휴대폰 모양으로 → 다시 🏠 오늘")
+        await E("()=>Admin._tab('today')"); await T.wait_for_timeout(600)
         await T.screenshot(path=OUT + "adm728_today.png")
         await ctx.close()
         # 패드: 그대로

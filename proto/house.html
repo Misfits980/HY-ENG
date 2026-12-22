@@ -507,7 +507,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 #twView.fp{background:rgba(47,180,110,.92)}
 .twPin{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.twPin input{width:150px;font-size:18px;padding:8px 10px;border-radius:12px;border:3px solid var(--line2);text-align:center}.twPin .btn{margin:0}
 #twPinM{color:#d23b3b;font-weight:700}
-/* (v473) 💬 마을 말하기 */
+/* (v473) 💬 마을 말풍선 · 아래 띠 — 말하는 창은 chat.js 하나 (v757) */
 #vcFeed{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(64vw,340px);pointer-events:none}
 #vcBub{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .vcB{position:absolute;left:0;top:0;max-width:190px;background:#fff;border:3px solid #4b3527;border-radius:16px;padding:5px 11px;font-size:15px;font-weight:800;line-height:1.2;color:#2b1d12;text-align:center;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 0 rgba(75,53,39,.25);transition:opacity .5s;margin-top:-10px}
@@ -517,25 +517,8 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 @media (min-width:700px) and (min-height:700px){ #vcFeed{width:min(56vw,520px)} #vcFeed div{font-size:17px;padding:6px 13px;border-radius:14px} .vcB{font-size:17px;max-width:230px} }   /* (v754 P4-H · 시안 P4-M6) 패드 17px · 휴대폰 14px */
 .vcB.stk{background:none;border:none;box-shadow:none;font-size:40px;padding:0}.vcB.stk::after{display:none}
 #bChat{position:relative}#bChat u{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ff4d5e;color:#fff;border:2.5px solid #fff;font:800 12px/17px var(--en);text-decoration:none;box-sizing:border-box}
-.vcBox.kd .vcIn,.vcBox.kd .vcNote{display:none}.vcBox.kd .vcEmo button{font-size:30px;width:54px;height:54px}
 #vcFeed b{color:#ffd23f;margin-right:4px}#vcFeed .me b{color:#9fe7ff}
 @keyframes vcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-#vcPane{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(40,25,10,.25)}
-#vcPane.on{display:flex}
-.vcBox{width:min(560px,100vw);max-height:78vh;display:flex;flex-direction:column;gap:8px;background:#fffaf0;border:3px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(90,60,30,.25)}
-.vcHead{display:flex;align-items:center;gap:8px}.vcHead b{font-size:17px;color:#4b3527}.vcHead span{flex:1;font-size:12px;color:#8a7055}
-#vcX{width:38px;height:38px;border-radius:12px;border:2px solid var(--line2);background:#fff;font-size:16px}
-.vcList{flex:1;min-height:90px;max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:6px;background:#f6ecd8;border-radius:14px}
-.vcList p{margin:0;align-self:flex-start;max-width:85%;background:#fff;border:2px solid #ead9bb;border-radius:14px 14px 14px 4px;padding:5px 10px;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
-.vcList p.me{align-self:flex-end;background:#dff4ff;border-color:#b6e2fb;border-radius:14px 14px 4px 14px}
-.vcList p small{display:block;font-size:11px;color:#8a7055;font-weight:800}.vcList .vcEmpty{align-self:center;background:none;border:0;color:#8a7055;word-break:keep-all;text-align:center}
-.vcQuick{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow-y:auto}
-.vcQuick button{border:2px solid #ead9bb;background:#fff;border-radius:16px;padding:6px 10px;font-size:14px;font-weight:700;color:#4b3527;text-align:left;line-height:1.15}
-.vcQuick button small{display:block;font-size:10.5px;font-weight:600;color:#a08465}
-.vcEmo{display:flex;gap:6px;justify-content:space-between}.vcEmo button{flex:1;height:44px;border-radius:14px;border:2px solid #ead9bb;background:#fff;font-size:24px;padding:0}
-.vcIn{display:flex;gap:6px}.vcIn input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:14px;border:3px solid var(--line2)}
-.vcIn button{border:0;border-radius:14px;padding:0 16px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5cc8ff,#2f9be0)}
-.vcNote{color:#8a7055;text-align:center}
 #twUI.hurt::after{content:"";position:fixed;inset:0;background:rgba(255,80,80,.25);z-index:6;pointer-events:none}
 .twNew{display:flex!important;flex-direction:column;align-items:center;width:100%;height:auto!important;min-height:64px;margin:12px 0 2px!important;padding:8px 12px!important;background:linear-gradient(180deg,#7fd8ff,#3fa8f5)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 5px 0 #2a7fbf!important;white-space:normal;line-height:1.25}.twNew b{font-size:18px}.twNew u{text-decoration:none;background:#ff4f6d;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;vertical-align:2px}.twNew small{display:block;font-size:12px;opacity:.95}
 .twPick{display:flex;gap:8px;justify-content:center;margin:12px 0 8px}.twPick .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:110px;flex:1 1 0;height:auto;min-height:62px;white-space:normal;line-height:1.25;padding:8px 10px}.twPick small{display:block;font-size:11px;opacity:.85;white-space:normal;margin-top:2px}#infoT .twPick small{color:inherit;font-size:11px}#infoT .twPick .btn.on small{color:#fff;opacity:.95}
@@ -553,7 +536,6 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 /* (v577) 홈 화면 앱 아래 빈 띠 — 아래에 붙는 창을 모자란 만큼 더 내림 (위 #cv 설명) */
 .bar.bot,#drawer,.sheet,#dlg{margin-bottom:calc(0px - var(--gapB,0px))} .bar.bot{padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--gapB,0px))}
 #drawer,.sheet{padding-bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--gapB,0px))} #dlg{padding-bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--gapB,0px))}
-#vcPane{bottom:calc(0px - var(--gapB,0px))} .vcBox{padding-bottom:calc(12px + env(safe-area-inset-bottom) + var(--gapB,0px))}
 </style>
 
 </head>
@@ -625,14 +607,6 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
   <div id="twMeter"><i id="twBar"></i></div><button id="twJump" aria-label="점프">⬆️<span>JUMP</span></button><button id="twEmo" aria-label="감정 표현">😀</button><div id="twEmoBar"></div>
   <div class="twHelp">왼쪽 아래 동그라미 = 움직이기 · JUMP = 점프<br>화면 끌기 = 둘러보기 (좌우·위아래) · 🪜 기둥은 밀면 올라가요<br><span id="twHelpCp">🚫 체크포인트 없음 — 떨어지면 거기서 다시 · 🔥 용암은 아래 🏝 땅으로!</span></div></div>
 <div id="vcBub"></div><div id="vcFeed" aria-live="polite"></div>
-<div id="vcPane"><div class="vcBox" role="dialog" aria-label="마을에서 말하기">
-  <div class="vcHead"><b>💬 마을에서 말하기</b><span id="vcWho"></span><button id="vcX" aria-label="닫기">✕</button></div>
-  <div class="vcList" id="vcList"></div>
-  <div class="vcQuick" id="vcQuick"></div>
-  <div class="vcEmo" id="vcEmo"></div>
-  <div class="vcIn"><input id="vcTxt" maxlength="30" autocomplete="off" placeholder="직접 쓰기 (30자까지)" enterkeyhint="send"><button id="vcSend">보내기</button></div>
-  <small class="vcNote">🙅 나쁜 말·전화번호는 *** 로 바뀌어요 · 선생님이 대화를 볼 수 있어요</small>
-</div></div>
 <div id="toast"></div>
 <div id="fps"></div>
 <div id="fade"></div>
@@ -2882,25 +2856,13 @@ function twEmote(e){ if(!TW.on) return; const now=Date.now(); if(now-(TW.emoT||0
 $("twEmoBar").innerHTML=TW_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("");
 $("twEmo").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); $("twEmoBar").classList.toggle("on"); });
 $("twEmoBar").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); const b=e.target.closest("[data-e]"); if(!b) return; twEmote(b.dataset.e); $("twEmoBar").classList.remove("on"); });
-/* (v473) 💬 마을 — 사용자: "마을에서 애들이 떠들고 이야기할 수 있는 수단" → 같은 날 마을에 있는 친구가 보이고(이름표) · 💬 말하기 = 영어 문장·이모지 고르기 + 직접 쓰기(30자)
-   · 머리 위 말풍선 + 왼쪽 위 대화 띠 · 나쁜 말·전화번호·주소는 *** (원래 글은 선생님만 · 관리자 → 지금 수업 → 💬 마을 대화) · 천천히(1.5초) · 같은 말 3번 = 잠깐 쉬기
-   서버: /hy/day/vl<날짜>/<코드> = {i:{n,av,at}, p:[x,z,얼굴,동작,시각]} · /hy/day/vc<날짜>/<id> = {c,n,m,at,(b,r)} */
-const VC_QUICK=[["Hi! 👋","안녕"],["Hello, friends!","친구들 안녕"],["Let's play!","같이 놀자"],["Follow me!","따라와"],["Come here!","이리 와"],["Wait for me!","기다려 줘"],["Let's go to the tower!","타워 가자"],["Let's go fishing!","낚시 가자"],["Visit my house!","우리 집 놀러 와"],["Nice house!","집 멋지다"],["Good job! 👍","잘했어"],["Thank you!","고마워"],["Sorry!","미안해"],["How are you?","잘 지내?"],["I'm good!","잘 지내"],["Yes!","응"],["No!","아니"],["See you! 👋","또 봐"]];
-const VC_EMO=["😀","😆","😍","😢","😮","👍","💖","🎉"];   /* (v754 P4-E) HY_STK 안에서 */
-window.VC_QUICK_EN=null;
-const VC_BAD=["씨발","시발","씨빨","씨바","시바","씹","ㅅㅂ","ㅆㅂ","ㅄ","병신","븅신","빙신","ㅂㅅ","개새","새끼","새기","색기","ㅅㄲ","존나","졸라","좆","ㅈㄴ","지랄","ㅈㄹ","미친","미쳤","ㅁㅊ","꺼져","닥쳐","닥처","엠창","느금","니애미","니엄마","니미","애미","애비","썅","등신","찐따","멍청","장애","죽어","죽을래","뒤져","뒈져","fuck","fuk","fck","shit","bitch","asshole","dick","pussy","stupid","idiot","dumb","ugly","loser","kill"];
-function vcClean(s){ s=String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,30); const a=s.split(""), keep=[]; let n="";
-  a.forEach((ch,i)=>{ if(/[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]/.test(ch)){ keep.push(i); n+=ch.toLowerCase(); } });
-  let bad=false; VC_BAD.forEach(w=>{ let k=n.indexOf(w); while(k>=0){ bad=true; for(let j=k;j<k+w.length;j++) a[keep[j]]="*"; k=n.indexOf(w, k+1); } });
-  let m=a.join("");
-  m=m.replace(/\d[\d\s.\-]{2,}\d/g, x=>{ if(x.replace(/\D/g,"").length>=4){ bad=true; return "***"; } return x; });   /* 전화번호 */
-  m=m.replace(/(https?:\/\/|www\.)\S*|\S+\.(com|net|kr|co|me|io)\b\S*|\S+@\S+/gi, ()=>{ bad=true; return "***"; });   /* 주소·메일 */
-  return {m, bad}; }
-const VLN={tree:{}, peers:{}, es:null, poll:0, sendT:0, sent:null, path:"", on:false, g:null, seen:{}, mp:"", mes:null, mpoll:0, msgs:{}, ready:false, lastT:0, rep:[], feed:[], cool:0,
-  base:"", zoned:false, zone:"", wz:{}, day0:0, tp:0, lp:null, lw:0, v:[0,0], sendW:0, paused:false, pbusy:false, mbusy:false, esTok:0, tickW:0, mgM:{}, me:null, esGot:-1};
+/* (v473) 🏝 마을 친구 — 같은 날 마을에 있는 친구가 보이고(이름표) · 머리 위 말풍선 · 아래 띠
+   (v757) 💬 말하기 = 게임과 같은 채팅 하나(chat.js) — 옛 「마을에서 말하기」 창 · 거르기 · 공개 줄(/hy/day/vc<날짜>)은 없앰 · 정해진 말·스티커도 chat.js 한 벌(QUICK · QTOWN · HY_STK)
+   서버: /hy/day/vl<날짜>/<코드> = {i:{n,av,at}, p:[x,z,얼굴,동작,시각]} */
+const VLN={tree:{}, peers:{}, es:null, poll:0, sendT:0, sent:null, path:"", on:false, g:null, seen:{}, ready:false, feed:[],
+  base:"", zoned:false, zone:"", wz:{}, day0:0, tp:0, lp:null, lw:0, v:[0,0], sendW:0, paused:false, pbusy:false, esTok:0, tickW:0, mgM:{}, me:null, esGot:-1};
 function vlNetPath(){ return (PL.isle && place===PL.isle ? "/hy/day/i5" : "/hy/day/vl")+dayKey().replace(/\D/g,""); }   /* (v608) 새 섬 5판은 방을 따로 (옛 마을 친구와 자리가 달라 엉뚱한 곳에 보이던 것) */   /* (v528) 🏝 섬은 따로 */
 const vlHere=()=>place===PL.village || (PL.isle && place===PL.isle);
-function vcPath(){ return "/hy/day/vc"+dayKey().replace(/\D/g,""); }
 /* (v753 P3-1) 🏝 친구 자리 보내기·받기 — 사용자(지시서): 친구가 툭툭 끊겨 보임 · 1시간 다운로드가 하루 한도의 절반
    · 보내기(vlSend): 벽시계로 셈 — 걸을 때 0.5초마다 · 출발·멈춤·순간이동은 바로 · 30도 넘게 꺾으면 0.2초 지나 · 서 있으면 10초마다
      p = [x, z, 얼굴, 동작, 보낸 시각, vx, vz, tp] (옛 게임은 앞 5칸만 읽음 · tp = 2.5m 넘게 옮겨질 때마다 +1) · 위치 PUT 은 NET.putQ(답 본문 없음)
@@ -2931,14 +2893,8 @@ function vlApply(path, data, patch){ const P=String(path||"/").split("/").filter
   const k=P[0]; VLN.seen[k]=now;
   if(P.length===1){ if(data==null) delete T[k]; else T[k]=patch ? Object.assign(T[k]||{}, vlFix(k, data)) : vlFix(k, data); return; }
   const o=T[k]||(T[k]={}); if(data==null) delete o[P[1]]; else o[P[1]]=(P[1]==="p" && P.length===2) ? vlNewer(k, vlP({p:data})) : data; }
-function vcApply(path, data, patch){ const P=String(path||"/").split("/").filter(Boolean), init=!VLN.ready;
-  if(!P.length){ const d=data||{}; if(!patch){ Object.keys(VLN.msgs).forEach(k=>{ const o=VLN.msgs[k]; if(!(k in d) && !(o.c===myCode && Date.now()-(+o.at||0)<15000)) delete VLN.msgs[k]; }); }   /* 방금 보낸 내 말은 서버에 닿기 전이라도 남김 */ Object.keys(d).forEach(k=>{ if(d[k]==null) delete VLN.msgs[k]; else vcGot(k, d[k], init); }); VLN.ready=true; vcDraw(); return; }
-  const k=P[0]; if(P.length===1){ if(data==null){ delete VLN.msgs[k]; vcDraw(); } else vcGot(k, data, false); } }
-function vcGot(k, v, init){ if(!v || typeof v!=="object" || !v.m) return; const isNew=!VLN.msgs[k]; VLN.msgs[k]=v; if(!isNew) return;
-  const age=Math.abs(Date.now()-(+v.at||0)); if(init && age>8000){ return; } if(v.c===myCode && Date.now()-VLN.lastT<4000) return;   /* 내 것은 보낼 때 이미 보여 줌 */
-  const c=v.c===myCode ? hero : VLN.peers[v.c]; if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); try{ if(window.IPLAY) IPLAY.onMsg(v); }catch(e){} vcFeed(v.n, v.m, v.c===myCode); vcDraw(); }
-function vlNetStart(){ if(VLN.on) return; const K=kidInfo(); VLN.on=true; VLN.base=vlNetPath(); VLN.zoned=vlZoned(); VLN.mp=vcPath(); VLN.tree={}; VLN.seen={}; VLN.ready=false;
-  VLN.wz={}; VLN.zone=""; VLN.paused=false; VLN.pbusy=VLN.mbusy=false; VLN.lp=null; VLN.v=[0,0]; VLN.me={n:K.n, av:av||{}, at:Date.now()}; try{ const pc=HYCHAT.myPic(); if(pc) VLN.me.pc=pc; }catch(e){}
+function vlNetStart(){ if(VLN.on) return; const K=kidInfo(); VLN.on=true; VLN.base=vlNetPath(); VLN.zoned=vlZoned(); VLN.tree={}; VLN.seen={};
+  VLN.wz={}; VLN.zone=""; VLN.paused=false; VLN.pbusy=false; VLN.lp=null; VLN.v=[0,0]; VLN.me={n:K.n, av:av||{}, at:Date.now()}; try{ const pc=HYCHAT.myPic(); if(pc) VLN.me.pc=pc; }catch(e){}
   VLN.day0=Date.parse(dayKey()+"T00:00:00+09:00")||0;   /* 구역 p[4] = 그날(한국 자정)부터 0.1초 */
   if(VLN.zoned){ const h=hero.g.position, a=vlZone(h.x, h.z); VLN.zone=a ? a[2] : ""; if(!VLN.zone) VLN.zoned=false; }
   VLN.path=VLN.zoned ? vzPath(VLN.zone) : VLN.base;
@@ -2949,17 +2905,15 @@ function vlNetStart(){ if(VLN.on) return; const K=kidInfo(); VLN.on=true; VLN.ba
   /* 계속 받기는 첫 소식이 와야 「살아 있음」(esLive) — 열리자마자 막히는 곳(503)에서 구역을 바꾼 뒤 2초 받기 답을 버리던 것 */
   const esLive=()=>!!VLN.es && VLN.esGot===VLN.esTok;
   VLN.pollF=()=>{ if(!VLN.on) return;
-      if(!esLive() && !VLN.paused && !VLN.pbusy){ const P=VLN.path; VLN.pbusy=true; NET.get(P).then(d=>{ if(VLN.on && !esLive() && !VLN.paused && VLN.path===P) vlApply("/", d||{}); }).catch(()=>{}).then(()=>{ VLN.pbusy=false; if(VLN.on && !esLive() && !VLN.paused && VLN.path!==P) VLN.pollF(); }); }
-      if(!VLN.mes && !VLN.hy && !VLN.mbusy && !VLN.paused){ VLN.mbusy=true; NET.query(VLN.mp, 'orderBy=%22%24key%22&limitToLast=40').then(d=>{ if(VLN.on && !VLN.mes && !VLN.hy) vcApply("/", d||{}); }).catch(()=>{}).then(()=>{ VLN.mbusy=false; }); } };
+      if(!esLive() && !VLN.paused && !VLN.pbusy){ const P=VLN.path; VLN.pbusy=true; NET.get(P).then(d=>{ if(VLN.on && !esLive() && !VLN.paused && VLN.path===P) vlApply("/", d||{}); }).catch(()=>{}).then(()=>{ VLN.pbusy=false; if(VLN.on && !esLive() && !VLN.paused && VLN.path!==P) VLN.pollF(); }); } };
   VLN.go=()=>{ if(!VLN.on || !NET.stream) return;
     if(!VLN.es && !VLN.paused && !VLN.esOpen){ const tok=++VLN.esTok, P=VLN.path; VLN.esOpen=true;
-      NET.stream(P, (k, m)=>{ if(VLN.on && VLN.esTok===tok){ VLN.esGot=tok; vlApply(m.path, m.data, k==="patch"); } }).then(es=>{ VLN.esOpen=false; if(!VLN.on || VLN.esTok!==tok || VLN.paused){ try{ es.close(); }catch(e){} return; } VLN.es=es; es.onerror=()=>{ try{ es.close(); }catch(e){} if(VLN.es===es) VLN.es=null; }; }).catch(()=>{ VLN.esOpen=false; }); }
-    if(!VLN.mes && !VLN.hy && !VLN.paused) NET.stream(VLN.mp, (k, m)=>{ if(VLN.on) vcApply(m.path, m.data, k==="patch"); }, 'orderBy=%22%24key%22&limitToLast=40').then(es=>{ if(!VLN.on || VLN.paused || VLN.mes || VLN.hy){ try{ es.close(); }catch(e){} return; } VLN.mes=es; es.onerror=()=>{ try{ es.close(); }catch(e){} if(VLN.mes===es) VLN.mes=null; }; }).catch(()=>{}); };
-  vcHyOn(); VLN.go(); VLN.pollF(); VLN.poll=setInterval(()=>{ vcHyOn(); if(!VLN.paused && (!esLive() || (!VLN.mes && !VLN.hy))){ VLN.pollF(); if(Math.random()<0.15) VLN.go(); } }, 2000); }
-function vlNetStop(){ const was=VLN.on; VLN.on=false; clearInterval(VLN.poll); VLN.esTok++; VLN.esOpen=false; if(VLN.hy){ VLN.hy=false; try{ HYCHAT.unwatch(vcHy); }catch(e){} } [VLN.es, VLN.mes].forEach(es=>{ if(es) try{ es.close(); }catch(e){} }); VLN.es=VLN.mes=null;
+      NET.stream(P, (k, m)=>{ if(VLN.on && VLN.esTok===tok){ VLN.esGot=tok; vlApply(m.path, m.data, k==="patch"); } }).then(es=>{ VLN.esOpen=false; if(!VLN.on || VLN.esTok!==tok || VLN.paused){ try{ es.close(); }catch(e){} return; } VLN.es=es; es.onerror=()=>{ try{ es.close(); }catch(e){} if(VLN.es===es) VLN.es=null; }; }).catch(()=>{ VLN.esOpen=false; }); } };
+  vcHyOn(); VLN.go(); VLN.pollF(); VLN.poll=setInterval(()=>{ vcHyOn(); if(!VLN.paused && !esLive()){ VLN.pollF(); if(Math.random()<0.15) VLN.go(); } }, 2000); }
+function vlNetStop(){ const was=VLN.on; VLN.on=false; clearInterval(VLN.poll); VLN.esTok++; VLN.esOpen=false; if(VLN.hy){ VLN.hy=false; try{ HYCHAT.unwatch(vcHy); }catch(e){} } if(VLN.es) try{ VLN.es.close(); }catch(e){} VLN.es=null;
   if(was) Object.keys(VLN.wz).forEach(P=>NET.del(P+"/"+myCode).catch(()=>{})); VLN.wz={}; VLN.paused=false;
   try{ vlMgMark([]); }catch(e){}
-  Object.values(VLN.peers).forEach(c=>{ sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); }); VLN.peers={}; VLN.sent=null; $("vcFeed").innerHTML=""; VLN.feed=[]; $("vcPane").classList.remove("on"); sayOff(hero); }
+  Object.values(VLN.peers).forEach(c=>{ sayOff(c); if(c.g.parent) c.g.parent.remove(c.g); avFree(c); }); VLN.peers={}; VLN.sent=null; $("vcFeed").innerHTML=""; VLN.feed=[]; sayOff(hero); }
 addEventListener("pagehide", ()=>{ try{ if(VLN.on){ Object.keys(VLN.wz).forEach(P=>{ NET.del(P+"/"+myCode).catch(()=>{}); }); VLN.wz={}; VLN.sent=null; } }catch(e){} });   /* (v753) 구역이면 쓴 구역 모두 · (검토) 지운 뒤 페이지가 되살아나면(뒤로 가기 캐시) 다음 쓰기에서 이름(i)까지 다시 씀 — 전엔 p 만 써서 친구 화면에 안 보였음 */
 /* 구역 바꾸기 — 새 구역 안으로 6칸 더 들어가야(왔다 갔다 막기) · 순간이동(tp)이면 바로 · 받기를 새 구역으로 다시 엶 (친구 자리는 그대로 두고 이어 그림) */
 function vlZoneCheck(x, z, force){ const a=vlZone(x, z); if(!a || a[2]===VLN.zone) return false; if(!force && VLN.zone && vzIn(x, z, a, VLN.zone)<6) return false;
@@ -2988,8 +2942,8 @@ function vlSend(force){ if(!VLN.on || (VLN.paused && !force)) return; const W=pe
 /* (v753) 🎮 오락실 게임에 들어가면 섬 친구 받기를 멈춤(연결 덜 · 다운로드 덜) — 내 칸엔 "mg" 를 한 번 · 마을 말 받기(계속 받기)도 닫음 · 나오면 다시 받기
    (말은 나온 뒤 처음 받을 때 8초 넘은 것은 말풍선·띠로 다시 안 띄움 = vcGot 의 처음 받기 규칙) */
 function vlPause(on){ on=!!on; if(!VLN.on || VLN.paused===on) return false;
-  if(on){ try{ vlSend("mg"); }catch(e){} VLN.paused=true; VLN.esTok++; VLN.esOpen=false; [VLN.es, VLN.mes].forEach(es=>{ if(es) try{ es.close(); }catch(e){} }); VLN.es=VLN.mes=null; }
-  else { VLN.paused=false; VLN.sent=null; VLN.lp=null; VLN.tickW=0; if(!VLN.hy) VLN.ready=false; try{ VLN.go(); VLN.pollF(); }catch(e){} }
+  if(on){ try{ vlSend("mg"); }catch(e){} VLN.paused=true; VLN.esTok++; VLN.esOpen=false; if(VLN.es) try{ VLN.es.close(); }catch(e){} VLN.es=null; }
+  else { VLN.paused=false; VLN.sent=null; VLN.lp=null; VLN.tickW=0; try{ VLN.go(); VLN.pollF(); }catch(e){} }
   return true; }
 /* 받는 쪽 이어 그리기 — 보낸 빠르기로 앞으로(최대 0.35초) + 새 소식과 그리던 자리의 틈을 0.25초 동안 메움 (P3 계획 sim_recv 의 dr2)
    · LAT = 늦음 짐작(받은 때 이미 그만큼 지났다고 봄) · 앞뒤 두 소식의 방향이 천천히(초당 1.5rad 아래) 돌고 있으면 돌던 대로 이어 그림(빙글 걷기) */
@@ -3044,7 +2998,7 @@ function vlTick(dt){ if(!VLN.on) return false; if(!vlHere() || VLN.base!==vlNetP
 function vlCount(){ return Object.values(VLN.peers).filter(c=>c.g.visible).length; }   /* (v753) 구역이면 「근처 친구 수」(내 구역) */
 /* 머리 위 말풍선 (글) — 5초 · 화면 글씨(HTML)라 멀리서도 또렷 */
 function sayBubble(c, txt){ if(!c) return; if(!c.say){ const el=document.createElement("div"); el.className="vcB"; $("vcBub").appendChild(el); c.say={el, t:0, v:new THREE.Vector3()}; }
-  c.say.el.textContent=txt; c.say.t=0; c.say.el.classList.remove("out"); dirty=true; }
+  c.say.el.textContent=txt; { const k=(window.HY_STK||[]).indexOf(txt)>=0; c.say.el.classList.toggle("stk", k); } c.say.t=0; c.say.el.classList.remove("out"); dirty=true; }
 function sayOff(c){ if(c && c.say){ c.say.el.remove(); c.say=null; } }
 function sayTick(dt){ let a=false; const W=innerWidth, H=VH(); [hero].concat(Object.values(VLN.peers)).forEach(c=>{ if(!c || !c.say) return; const S=c.say; S.t+=dt; a=true;
   if(S.t>5){ sayOff(c); return; } if(S.t>4.4) S.el.classList.add("out");
@@ -3054,41 +3008,20 @@ function sayTick(dt){ let a=false; const W=innerWidth, H=VH(); [hero].concat(Obj
 function vcFeed(n, m, me){ VLN.feed.push({n:vcNm(n), m, me, at:Date.now()}); VLN.feed=VLN.feed.slice(-4); vcFeedDraw(); }
 function vcFeedDraw(){ const now=Date.now(); VLN.feed=VLN.feed.filter(f=>now-f.at<20000); $("vcFeed").innerHTML=VLN.feed.map(f=>'<div class="'+(f.me?'me':'')+'"><b>'+esc(f.n)+'</b>'+esc(f.m)+'</div>').join(""); }
 function vcFeedTick(){ const now=Date.now(); if(VLN.feed.length && now-VLN.feed[0].at>20000) vcFeedDraw(); }
-/* 💬 말하기 창 */
-/* (v722) 보안 점검 33 — 마을 대화에서 「선생님 · 관리자」 이름으로 말하기 막기 (보낼 때 · 보일 때 모두 「친구」) */
+/* 💬 말하기 (v757) 채팅은 하나 — chat.js 창(게임 첫 화면과 같은 방)이 마을 위쪽에 작게 뜸. 한 번 더 누르면 닫힘
+   초등·중등 = 자유 글 · 👫 둘이 방 / 유치부 = 스티커·정해진 말만 / 로그인 안 한 기기 = 안내 한 줄 (사용자 12-22: 「채팅 마이타운이랑 합치고」) */
+/* (v722) 보안 점검 33 — 「선생님 · 관리자」 이름은 「친구」로 */
 const VC_STAFF=/선\s*생\s*님|쌤|관\s*리\s*자|운\s*영\s*자|원\s*장\s*님|teacher|admin|staff|manager/i, vcNm=n=>{ n=String(n||"친구").slice(0,10); return VC_STAFF.test(n) ? "친구" : n; };
-function vcDraw(){ if(!$("vcPane").classList.contains("on")) return; const L=Object.keys(VLN.msgs).sort().slice(-30).map(k=>VLN.msgs[k]);
-  $("vcList").innerHTML=L.length ? L.map(v=>'<p class="'+(v.c===myCode?'me':'')+'"><small>'+esc(vcNm(v.n))+'</small>'+esc(v.m)+'</p>').join("") : '<p class="vcEmpty">아직 아무도 말하지 않았어요 — 먼저 인사해 봐요! 👋</p>';
-  const el=$("vcList"); el.scrollTop=el.scrollHeight; const n=vlCount(); $("vcWho").textContent=n?(VLN.zoned?"👥 근처 친구 ":"👥 마을 친구 ")+n+"명":"지금은 나 혼자예요"; }
-/* (v748) 💬 로그인한 초등·중등 아이 = 게임 첫 화면과 같은 「학원 친구들」 채팅(chat.js) — 사용자: 「마이타운에서도 이게 이어질 수 있게」
-   유치부·선생님 기기·로그인 안 한 기기는 예전 마을 대화 그대로 */
-const HYC=()=>{ try{ return !!(window.HYCHAT && HYCHAT.can()); }catch(e){ return false; } };
-/* (v754 P4-E·H) 🐣 유치부 계정 = 학원 채팅을 듣고(말풍선 · 띠) 말하기 판은 글 칸 없이 스티커 · 정해진 말만 → 큰 방(HYCHAT.sendK) */
-const HYK=()=>{ try{ return !!(window.HYCHAT && HYCHAT.acct() && !HYCHAT.can() && HYCHAT.canRead() && HYCHAT.kinder()); }catch(e){ return false; } };
-function vcOpen(){ if(HYC()){ HYCHAT.open(); return; } if(!vlHere()) return; $("vcPane").classList.add("on"); $("vcPane").querySelector(".vcBox").classList.toggle("kd", HYK()); vcDraw(); }
+window.HY_SAY1=t=>toast(t, 1800);
+/* 집 안·마당·친구 집 = 떠 있는 💬 (섬·마을은 자기 단추 · 가게·타워·오락실·꾸미는 중엔 없음) */
+window.HY_TOWN_SPOT=()=>{ if(trip.busy || (window.MG && MG.on) || (typeof edit!=="undefined" && edit) || document.querySelector(".sheet.on,#dlg.on,#drawer.on")) return ""; return place===PL.room || place===PL.yard || place===PL.visit || (PL.yvisit && place===PL.yvisit) ? "home" : ""; };
+function vcOpen(){ const H=window.HYCHAT; if(!H){ toast("📡 채팅을 못 불러왔어요 — 인터넷을 확인해요", 1600); return false; } if(H.isOpen()){ H.close(); return false; } return H.open(); }
 /* 학원 채팅 글 → 그 아이가 마을에 보이면 머리 위 말풍선 · 아래 띠 (집 코드 c 로 찾음) */
-function vcHy(v){ if(!VLN.on || !v) return; let me=""; try{ me=(JSON.parse(localStorage.getItem("hyeng_acct")||"{}")||{}).uid||""; }catch(e){} const mine=!!me && v.u===me;
-  const c=mine ? hero : (v.c ? VLN.peers[v.c] : null); if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); vcFeed(HYCHAT.nmv ? HYCHAT.nmv(v) : v.n, v.m, mine);
-  /* (v754 P4-H) 게스트(계정 없음)도 보게 — 내 스티커 · 정해진 말만 마을 줄(/hy/day/vc)에 복사 (자유 글은 공개 줄에 안 남김 · Q6) */
-  if(mine && VLN.on && (HYCHAT.HY_STK.indexOf(v.m)>=0 || VC_QUICK.some(q=>q[0]===v.m) || /^(👋 안녕!|🎮 같이 하자!|👍 좋아!|Good job!|Let's play!|Thank you!|See you!|😂)$/.test(v.m))){ const K=kidInfo(), now=Date.now(); NET.put(vcPath()+"/"+now.toString(36)+myCode, {c:myCode, n:vcNm(K.n), m:String(v.m).slice(0,30), at:now}).catch(()=>{}); } }
-function vcHyOn(){ if(!VLN.hy){ if(!HYC() && !HYK()) return; VLN.hy=true; HYCHAT.watch(vcHy); } if(VLN.mes && HYC()){ try{ VLN.mes.close(); }catch(e){} VLN.mes=null; } }
-function vcSay(raw){ const now=Date.now(); if(now<VLN.cool){ toast("🙊 잠깐 쉬었다가 말해요", 1200); return false; } if(now-VLN.lastT<1500){ toast("🐢 천천히 말해요", 900); return false; }
-  const {m, bad}=vcClean(raw); if(!m.replace(/[\s*]/g,"")){ if(bad) toast("🙅 그 말은 보낼 수 없어요", 1400); return false; }
-  VLN.rep=VLN.rep.filter(r=>now-r[1]<20000); if(VLN.rep.filter(r=>r[0]===m).length>=2){ VLN.cool=now+10000; VLN.rep=[]; toast("🙊 같은 말을 너무 많이 했어요 — 10초 쉬어요", 1600); return false; } VLN.rep.push([m, now]);
-  VLN.lastT=now; const K=kidInfo(), id=now.toString(36)+myCode, v={c:myCode, n:vcNm(K.n), m, at:now}; if(bad){ v.b=1; v.r=String(raw).slice(0,30); }
-  VLN.msgs[id]=v; sayBubble(hero, m); vcFeed(K.n, m, true); vcDraw(); NET.put(VLN.mp+"/"+id, v).catch(()=>{}); if(bad) toast("🙅 나쁜 말은 *** 로 바꿨어요", 1400); try{ tEv("vchat"); }catch(e){} return true; }
-$("vcQuick").innerHTML=VC_QUICK.map(([en,ko],i)=>'<button data-q="'+i+'">'+en.replace(/</g,"&lt;")+'<small>'+ko+'</small></button>').join("");
-$("vcEmo").innerHTML=VC_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("");
-const vcK=m=>HYCHAT.sendK(m).then(ok=>{ if(!ok){ const L=HYCHAT.locked(); toast(L ? "🔒 지금은 수업 시간이에요" : HYCHAT.muted() ? "🔇 선생님이 잠깐 쉬게 했어요" : "🐢 천천히 말해요", 1200); } return ok; });
-$("vcQuick").addEventListener("click", e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const m=VC_QUICK[+b.dataset.q][0]; if(HYK()) vcK(m); else vcSay(m); });
-$("vcEmo").addEventListener("click", e=>{ const b=e.target.closest("[data-e]"); if(!b) return; if(HYK()) vcK(b.dataset.e); else vcSay(b.dataset.e); });
-window.VC_QUICK=VC_QUICK;   /* (v754) chat.js sendK 가 정해진 말 목록으로 씀 */
-/* (v754 P4-H) 💬 말하기 안 읽은 수 — 로그인 아이 = 학원 채팅(큰 방 + 👫 둘이 방) */
+function vcHy(v){ if(!VLN.on || !v) return; let me=""; try{ me=(HYCHAT.me()||{}).uid||""; }catch(e){} const mine=!!me && v.u===me;
+  const c=mine ? hero : (v.c ? VLN.peers[v.c] : null); if(c && c.g.visible!==false && vlHere()) sayBubble(c, v.m); vcFeed(HYCHAT.nmv ? HYCHAT.nmv(v) : v.n, v.m, mine); }
+function vcHyOn(){ if(VLN.hy) return; try{ if(!(window.HYCHAT && HYCHAT.canRead())) return; VLN.hy=true; HYCHAT.watch(vcHy); }catch(e){} }
+/* 안 읽은 수 (큰 방 + 👫 둘이 방) */
 try{ if(window.HYCHAT && HYCHAT.onBadge) HYCHAT.onBadge(n=>{ ["bChat","ihChat"].forEach(id=>{ const b=$(id); if(!b) return; let u=b.querySelector("u"); if(!u){ u=document.createElement("u"); u.hidden=true; b.appendChild(u); } u.hidden=!n; u.textContent=n>9?"9+":String(n); b.setAttribute("aria-label", "말하기"+(n?" · 안 읽은 말 "+n+"개":"")); }); }); }catch(e){}
-$("vcSend").onclick=()=>{ const i=$("vcTxt"); if(vcSay(i.value)) i.value=""; };
-$("vcTxt").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("vcSend").click(); } });
-$("vcX").onclick=()=>$("vcPane").classList.remove("on");
-$("vcPane").addEventListener("click", e=>{ if(e.target===$("vcPane")) $("vcPane").classList.remove("on"); });
 $("bChat").onclick=()=>vcOpen();
 /* 마을의 타워 건물 */
 { const B=new THREE.Group(); B.position.set(TW_AT[0]+1, 0, TW_AT[1]+1); villageG.add(B); scene.userData.towerObj=B;
@@ -5135,7 +5068,7 @@ function loopBody(now){
   fN++; fT+=dt; if(fT>=1){ $("fps").textContent=Math.round(fN/fT)+" fps"; fN=0; fT=0; }
 }
 requestAnimationFrame(loop);
-window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcSay, vcClean, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, TW2need, TVCUT, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
+window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, TW2need, TVCUT, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight, rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
   sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="town-ui.js"></script>   <!-- (v757) 🪟 마을 창 한 모양 · 가구 사진 카드 -->

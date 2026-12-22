@@ -8,6 +8,9 @@
    연결: 창을 열었을 때만 듣기(1줄) · 닫혀 있으면 30초마다 마지막 글 몇 개만 읽어 안 읽은 수 · My Town 은 마을에 있는 동안 듣기(옛 마을 대화 줄 대신 — 줄 수 그대로)
    (v751) 👫 친구 상태 /kchat/on/<uid> = {n, tn, f, s, at} — s = home 쉬는 중 · d30 Daily 30 · run 달리기 · town My Town · class 수업 게임 · 바뀔 때 + 1분마다(화면이 보일 때만) · 2.5분 지나면 안 보임
           읽기 = 창을 열었을 때 15초마다 + 「무엇을 할까요?」 My Town 카드 친구 수 · 🏫 학원 패드 = 선생님이 켜야 채팅(/hy/acon/pc · 기본 끔)
+   (v757) 🏝 사용자(12-22): 「채팅 마이타운이랑 합치고」 → 채팅은 이 창 하나 · My Town 의 옛 「마을에서 말하기」 창과 공개 줄(/hy/day/vc)은 없앰
+          My Town 에서는 작은 창(#hyc.tw)이 화면 위쪽에 떠서 마을을 보며·걸으며 말함 · 유치부 = 같은 창에서 스티커·정해진 말만(#hyc.kd) · 집·마당에서도 💬(#hycFab.tw)
+          정해진 말은 한 벌(QUICK + QTOWN) · 🎣 큰 물고기 소식 = 가운데 작은 줄(sys) · 접속한 친구를 누르면 「둘이 말하기 · My Town 가기」
    지키기: 60자 · 3초에 한 마디 · 같은 말 되풀이 쉬기 · 나쁜 말·전화번호·주소·링크 *** · 「선생님·관리자」 이름 막기 · 밤 10시~아침 7시 쉼 · 꾹 → 🚩 알리기 / 🙈 숨기기 */
 (function(){
 "use strict";
@@ -19,6 +22,9 @@ const BAD=["씨발","시발","씨빨","씨바","시바","씹","ㅅㅂ","ㅆㅂ",
 const STAFF=/선\s*생\s*님|쌤|관\s*리\s*자|운\s*영\s*자|원\s*장\s*님|teacher|admin|staff|manager/i;
 const YOUNG=/유치|씨앗|킨더|새싹반|kinder|seed|🧸|🌰/i;
 const QUICK=["👋 안녕!","🎮 같이 하자!","👍 좋아!","Good job!","Let's play!","Thank you!","See you!","😂"];
+/* (v757) My Town 말하기의 정해진 말을 여기로 옮김 — 마을에서는 앞에, 게임에서는 뒤에 (t = 마을에서만 뜻이 통하는 말) */
+const QTOWN=[["Hi! 👋","안녕"],["Hello, friends!","친구들 안녕"],["Let's play!","같이 놀자"],["Follow me!","따라와",1],["Come here!","이리 와",1],["Wait for me!","기다려 줘",1],["Let's go to the tower!","타워 가자",1],["Let's go fishing!","낚시 가자",1],["Visit my house!","우리 집 놀러 와",1],["Nice house!","집 멋지다",1],["Good job! 👍","잘했어"],["Thank you!","고마워"],["Sorry!","미안해"],["How are you?","잘 지내?"],["I'm good!","잘 지내"],["Yes!","응"],["No!","아니"],["See you! 👋","또 봐"]];
+const SYS=/^🎣 .+ — .+!$/;
 /* (v754 P4-E) 🌟 스티커 한 세트 20 — 우체국 편지 스티커 8개 순서 그대로 앞 · 컵 응원(Cup.EM) · 마을 감정(TW_EMO) · 말하기(VC_EMO) · 방명록(STK) 이 모두 여기서 고름
    m 이 이 중 하나와 똑같으면 말풍선 없이 크게 그림(새 칸 없음 — v752 기기는 그냥 글로 봄) */
 const HY_STK=["🌟","💖","🌈","🐶","🍦","🎉","🌸","⚽","👋","👍","👏","💪","🔥","⭐","😀","😆","😍","😢","😮","🐟"];
@@ -134,11 +140,11 @@ function listen(){ if(!me()) return; if(newDay()){ S.ready=false; stopListen(); 
   if(!openES()) poll();
   S.pt=setInterval(()=>{ if(newDay()){ S.ready=false; stopListen(); listen(); return; } if(S.es) return; if(S.esDead && Date.now()-S.esDead>60000){ S.esDead=Date.now(); if(openES()) return; } poll(); }, 10000); }
 function stopListen(){ if(S.es){ try{ S.es.close(); }catch(e){} S.es=null; } clearInterval(S.pt); S.pt=0; S.esDead=0; }
-function need(){ if((S.open && (can() || S.tOpen)) || (S.W.length && canRead())) listen(); else stopListen(); }   /* (v754 P4-H) 마을은 유치부도 들음(말풍선 · 띠) */
+function need(){ if((S.open && (can() || S.tOpen || S.kd)) || (S.W.length && canRead())) listen(); else stopListen(); }   /* (v754 P4-H) 마을은 유치부도 들음(말풍선 · 띠) */
 /* 안 읽은 수 — 닫혀 있을 때 30초마다 마지막 글 10개만 (첫 화면이 보일 때만) */
 function count(){ const a=me(); if(!a){ S.un=0; badge(); return; } const k=S.open ? "" : seen(), H=hidden();
   S.un=S.open || locked() ? 0 : Object.keys(S.msgs).filter(id=>id>k && S.msgs[id] && S.msgs[id].u!==a.uid && !H[S.msgs[id].u]).length; badge(); }
-async function peek(){ if(S.open || S.W.length || document.hidden || !can()) return; const hb=$("hycBtn"); if(!(hb && hb.offsetParent) && !S.sp) return;   /* (v751) 💬 단추가 보일 때(첫 화면 캡슐 · 쉬는 화면 단추 · Daily 30 지도 칩)만 — 달리기·문제 푸는 중엔 안 읽음 */ newDay();
+async function peek(){ if(S.open || S.W.length || document.hidden || !(can() || (S.sp==="twn" && acct() && canRead()))) return; const hb=$("hycBtn"); if(!(hb && hb.offsetParent) && !S.sp) return;   /* (v751) 💬 단추가 보일 때(첫 화면 캡슐 · 쉬는 화면 단추 · Daily 30 지도 칩)만 — 달리기·문제 푸는 중엔 안 읽음 */ newDay();
   /* (v754 P4-B) 마지막 글 1개만 보고 키가 바뀌었을 때만 10개 (전: 30초마다 10개) */
   const r1=await fb("/kchat/a/"+S.day, "GET", null, Q+"1"); if(!r1.ok) return; const k1=Object.keys(r1.v||{})[0]||""; if(k1===S.pk && S.pkd===S.day) return; S.pk=k1; S.pkd=S.day; if(!k1){ if(S.pv===undefined) S.pv="";   /* 아직 아무 말도 없음 = 다음 말부터 미리보기 */ count(); return; }
   const r=await fb("/kchat/a/"+S.day, "GET", null, Q+"10"); if(r.ok){ const d=r.v||{}; const H=hidden(); Object.keys(d).forEach(k=>{ if(d[k] && !H[d[k].u]) S.msgs[k]=d[k]; }); count(); preview(); } }
@@ -162,9 +168,13 @@ function friends(){ const a=acct(), me=a && a.uid, H=hidden(); return Object.key
   .sort((x,y)=>ON_ORD.indexOf(x.s)-ON_ORD.indexOf(y.s) || String(x.n).localeCompare(String(y.n), "ko")); }
 /* (v754 P4-J) 🧑‍🏫 선생님 칩 — /kchat/tch/<t_n> {n, on} · 60초 저장 · 「지금 n명」에는 안 셈 */
 async function tchGet(){ const now=Date.now(); if(S.tt && now-S.ttAt<60000) return S.tt; const r=await fb("/kchat/tch", "GET"); S.ttAt=now; S.tt=r.ok && r.v && typeof r.v==="object" ? r.v : {}; return S.tt; }
-function paintOn(){ const el=$("hycOn"); if(!el || !S.open) return; const L=friends(), a=me(), TL=Object.keys(S.tt||{}).filter(u=>/^t_\d+$/.test(u) && S.tt[u] && S.tt[u].on===1 && (!a || u!==a.uid));
+/* (v757) 친구를 누르면 = 지금 무엇을 하는지 + 👫 둘이 말하기 · 🏝 My Town 가기(그 친구가 섬에 있을 때 · 게임 첫 화면에서만) */
+function whoRow(L){ const v=S.who && L.find(x=>x.u===S.who); if(!v){ S.who=null; return ''; } const s=ON_ST[v.s];
+  return '<div class="pzW"><b>'+esc(nm(v.n))+(v.tn?' <small>'+esc(v.tn)+'</small>':'')+'</b><span>'+s[0]+' '+s[1]+(v.s==="home"||v.s==="town"?'':' 하는 중')+(v.s==="town" && BASE?' · 같이 있어요':'')+'</span><div>'+(S.kd || !acct()?'':'<button type="button" data-c="dm" data-u="'+esc(v.u)+'">👫 둘이 말하기</button>')
+    +(v.s==="town" && !BASE && document.querySelector('#selRule [data-v="town"]')?'<button type="button" class="g" data-c="go2">🏝 My Town 가기</button>':'')+'</div></div>'; }
+function paintOn(){ const el=$("hycOn"); if(!el || !S.open) return; const pn=$("hycPn"); if(pn) pn.textContent=friends().length||""; const L=friends(), a=me(), TL=Object.keys(S.tt||{}).filter(u=>/^t_\d+$/.test(u) && S.tt[u] && S.tt[u].on===1 && (!a || u!==a.uid));
   const tc=TL.map(u=>'<button type="button" class="pc tc" data-tc="'+esc(u)+'" style="--c:#3fd2b2"><i>🧑‍🏫</i><b>'+esc(String(S.tt[u].n||"").slice(0,12))+'</b><small>✓선생님</small></button>').join("");
-  el.innerHTML=L.length || tc ? '<div class="pzH'+(L.length?'':' off')+'"><i></i>'+(L.length ? '지금 접속한 친구 '+L.length+'명' : '지금은 접속한 친구가 없어요')+'</div><div class="pzL">'+tc+L.map(v=>{ const s=ON_ST[v.s]; return '<button type="button" class="pc" data-on="'+esc(v.u)+'" style="--c:'+s[2]+'"><i style="'+picSt(v)+'">'+picIn(v)+'<u>'+s[0]+'</u></i><b>'+esc(nm(v.n))+'</b><small>'+s[1]+'</small></button>'; }).join("")+'</div>'
+  el.innerHTML=L.length || tc ? '<div class="pzH'+(L.length?'':' off')+'"><i></i>'+(L.length ? '지금 접속한 친구 '+L.length+'명' : '지금은 접속한 친구가 없어요')+'</div><div class="pzL">'+tc+L.map(v=>{ const s=ON_ST[v.s]; return '<button type="button" class="pc" data-on="'+esc(v.u)+'" style="--c:'+s[2]+'"><i style="'+picSt(v)+'">'+picIn(v)+'<u>'+s[0]+'</u></i><b>'+esc(nm(v.n))+'</b><small>'+s[1]+'</small></button>'; }).join("")+'</div>'+whoRow(L)
     : '<div class="pzH off"><i></i>지금은 접속한 친구가 없어요</div>'; }
 /* 「무엇을 할까요?」 My Town 카드 = 지금 섬에 있는 친구 수 (0명이면 안 보임 · 잠긴 카드엔 안 붙임) */
 async function townTag(){ const sc=$("scSetup"), t=document.querySelector("#selRule .c-town"); if(!sc || !t) return; let g=t.querySelector(".hycTown");
@@ -324,18 +334,54 @@ const CSS=`
 #hyc .tabs .bd{min-width:20px;height:20px;border-radius:10px;background:#ff3b5c;color:#fff;font:900 12px/20px "Pretendard",sans-serif;padding:0 5px}
 #hyc .tabs .bd[hidden]{display:none}
 #hyc .tabs .lb{flex:1;justify-content:flex-start;padding:0 12px;border:none;background:linear-gradient(180deg,#ffd970,#f2a93a);color:#3a2300;box-shadow:0 3px 0 #b8741f}
-#hyc .tabs small{font-size:11.5px;font-weight:800;opacity:.85}`;
+#hyc .tabs small{font-size:11.5px;font-weight:800;opacity:.85}
+/* (v757) 소식 줄 · 친구 누름 · 정해진 말 뜻 */
+#hyc .sy{align-self:center;max-width:94%;text-align:center;font-size:13px;font-weight:800;color:#bfe9ff;background:rgba(90,184,255,.14);border-radius:12px;padding:5px 11px;line-height:1.35}
+#hyc .sy b{color:#ffd970}
+#hyc .pzW{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+#hyc .pzW b{font-size:14.5px;font-weight:900;color:#fff}#hyc .pzW b small{font-size:11.5px;color:#a99ed0}
+#hyc .pzW span{font-size:13px;font-weight:800;color:#c9f5d9;flex:1;min-width:90px}
+#hyc .pzW div{display:flex;gap:6px;width:100%}#hyc .pzW div:empty{display:none}
+#hyc .pzW button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,229,138,.5);background:rgba(255,255,255,.08);color:#fff3c4;font:900 14px inherit;padding:0 8px}
+#hyc .pzW button.g{background:linear-gradient(180deg,#8fe6b4,#3fbf7d);border-color:#d9ffe9;color:#083a20}
+#hyc .qk button small{margin-left:6px;font-size:11.5px;font-weight:700;color:#b9aee0}
+#hyc .tabs .on2{display:none}
+/* (v757) 🏝 My Town = 위쪽에 뜨는 작은 창 — 아래 조이스틱·점프가 비어 있어 걸으며 말함 · 글자판이 올라와도 안 가림 */
+#hyc.tw{inset:auto;left:0;right:0;top:0;height:0}
+#hyc.tw .dim{display:none}
+#hyc.tw .box{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));height:min(400px,52vh);padding:0;border:2px solid #b8902e;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(36,27,86,.93),rgba(17,13,44,.88));box-shadow:0 8px 24px rgba(10,5,30,.45)}
+#hyc.tw .hd{padding:7px 8px 5px 10px;gap:8px}
+#hyc.tw .hd i{width:32px;height:32px;border-width:2px}
+#hyc.tw .hd h2{font-size:18px;display:flex;align-items:baseline;gap:8px}#hyc.tw .hd h2 small{display:inline;min-width:0}
+#hyc.tw .x{width:44px;height:44px;font-size:18px}
+#hyc.tw .tabs{margin:0 8px 5px}#hyc.tw .tabs button{min-height:44px;font-size:14.5px;border-radius:14px}
+#hyc.tw .tabs .on2{display:flex;width:auto;padding:0 10px}#hyc.tw .tabs .on2 b{color:#7fe3a0;font-size:14.5px}
+#hyc.tw .pz{display:none;margin:0 8px 5px}#hyc.tw.pzo .pz{display:block}
+#hyc.tw .list{padding:2px 10px 6px;gap:7px}
+#hyc.tw .m i{width:30px;height:30px}#hyc.tw .m .bb{font-size:15px;padding:6px 11px}#hyc.tw .m .bb.stk{font-size:42px;padding:0 4px}
+#hyc.tw .qk{padding:4px 8px 0}#hyc.tw .em{padding:4px 8px 0;max-height:104px}
+#hyc.tw .in{padding:6px 8px 8px}#hyc.tw .in .eb{width:44px;height:44px}#hyc.tw .in input,#hyc.tw .in .go{height:44px}
+#hyc.tw .cnt{display:none}
+#hyc.tw .pro{position:absolute}#hyc.tw.pro .box{height:auto;min-height:min(470px,86vh)}
+#hyc.kd .in,#hyc.kd .tabs [data-tab],#hyc.kd .tabs [data-c=pro],#hyc.kd .cnt{display:none}
+#hyc.kd .em{display:flex}#hyc.kd .em button{width:54px;height:54px;font-size:32px}#hyc.kd .em{padding-bottom:8px;max-height:132px}
+@media (min-width:700px) and (min-height:600px){#hyc.tw .box{right:auto;width:400px;height:min(540px,54vh)}}
+@media (max-height:520px){#hyc.tw .box{left:calc(158px + env(safe-area-inset-left,0px));right:auto;width:min(390px,calc(100vw - 300px));height:calc(100vh - 16px - env(safe-area-inset-bottom,0px))}#hyc.tw .tabs button{min-height:38px}#hyc.tw .hd{padding:4px 8px 3px 10px}}
+body.hycOn #vcFeed{display:none}
+#hycFab.tw{left:auto;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);width:54px;height:54px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433}`;
 function css(){ if($("hycCss")) return; const st=document.createElement("style"); st.id="hycCss"; st.textContent=CSS; document.head.appendChild(st); }
+/* 정해진 말 한 벌 — 같은 말은 한 번만 (마을 = 마을 말 먼저) */
+function quick(){ const A=QUICK.map(q=>[q,""]), B=QTOWN.filter(q=>BASE || !q[2]), U={}; return (BASE ? B.concat(A) : A.concat(B)).filter(q=>{ const k=q[0].replace(/[^a-z가-힣]/gi,"").toLowerCase()||q[0]; if(U[k]) return false; U[k]=1; return true; }); }
 function build(){ let d=$("hyc"); if(d) return d; css();
-  d=document.createElement("div"); d.id="hyc"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","학원 친구들 채팅");
+  d=document.createElement("div"); d.id="hyc"; if(BASE) d.className="tw"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","학원 친구들 채팅");
   d.innerHTML='<div class="dim"></div><div class="box"><div class="hd"><i id="hycMe"></i><h2>💬 채팅<small id="hycSub"></small></h2><button class="x" data-c="x" aria-label="닫기">✕</button></div>'
-    +'<div class="tabs" id="hycTabs"><button type="button" data-tab="a" class="on">🎒 학원 친구들</button><button type="button" data-tab="d" hidden>👫 둘이 방<b class="bd" hidden>0</b></button><button type="button" class="pr" data-c="pro" aria-label="채팅 약속">📜</button></div>'
+    +'<div class="tabs" id="hycTabs"><button type="button" data-tab="a" class="on">🎒 학원 친구들</button><button type="button" data-tab="d" hidden>👫 둘이 방<b class="bd" hidden>0</b></button><button type="button" class="pr on2" data-c="pz" aria-label="접속한 친구">🟢<b id="hycPn"></b></button><button type="button" class="pr" data-c="pro" aria-label="채팅 약속">📜</button></div>'
     +'<div class="pz" id="hycOn"></div>'
     +'<div class="ngt">🌙 밤 10시 ~ 아침 7시는 채팅이 쉬어요 · 읽기만 돼요</div>'
     +'<div class="mut" id="hycMu"></div>'
     +'<div class="lkc" id="hycLk"></div>'
     +'<div class="list" id="hycList" aria-live="polite"></div>'
-    +'<div class="qk">'+QUICK.map(q=>'<button data-q="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>'
+    +'<div class="qk">'+quick().map(q=>'<button data-q="'+esc(q[0])+'">'+esc(q[0])+(q[1]?'<small>'+esc(q[1])+'</small>':'')+'</button>').join("")+'</div>'
     +'<div class="em">'+EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("")+'</div>'
     +'<div class="in"><button class="eb" data-c="emo" aria-label="스티커">🌟</button><input id="hycTx" maxlength="'+MAX+'" placeholder="친구들에게 말해요…" autocomplete="off" enterkeyhint="send"><button class="go" data-c="go">보내기</button></div><div class="cnt" id="hycCnt"></div>'
     +'<div id="hycNote"></div></div>'
@@ -350,14 +396,16 @@ function build(){ let d=$("hyc"); if(d) return d; css();
   d.addEventListener("click", async e=>{ const t=e.target; const c=t.closest("[data-c]"), q=t.closest("[data-q]"), em=t.closest("[data-e]"), pb=t.closest("[data-p]");
     if(t.classList.contains("dim")){ close(); return; }
     if(c){ const k=c.dataset.c; if(k==="x"){ close(); return; } if(k==="pro"){ proPaint(); d.classList.add("pro"); return; } if(k==="ok"){ jset("hyeng_chat_ok", 1); d.classList.remove("pro"); tone(1046,.12); setTimeout(()=>{ try{ tx.focus(); }catch(e){} }, 50); return; }
-      if(k==="emo"){ d.classList.toggle("emo"); return; }
+      if(k==="emo"){ d.classList.toggle("emo"); return; } if(k==="pz"){ d.classList.toggle("pzo"); return; }   /* (v757) 마을 작은 창 = 접속한 친구 줄은 눌러서 폄 */
+      if(k==="dm"){ const u=c.dataset.u; S.who=null; kit().then(K=>K.friends2()).then(L=>{ const x=(L||[]).find(y=>y.u===u); if(x) return kit().then(K=>K.openDM(u)); toast("🏝 My Town 에서 친구를 맺으면 둘이 말할 수 있어요"); }).catch(()=>toast("📡 인터넷이 잠깐 안 돼요")); return; }
+      if(k==="go2"){ close(); const b=document.querySelector('#selRule [data-v="town"]'); if(b) b.click(); return; }
       if(k==="go"){ const v=tx.value; if(!v.trim()) return; if(await send(v)){ tx.value=""; upd(); } return; } }
     const tb=t.closest("[data-tab]"); if(tb){ tab(tb.dataset.tab); return; }
     if(c && c.dataset.c==="unhide"){ jset("hyeng_chat_hide", {}); proPaint(); draw(); toast("🙈 숨긴 친구 말이 다시 보여요"); return; }
-    if(q){ send(q.dataset.q); return; } if(em){ if(await send(em.dataset.e)) d.classList.remove("emo"); return; }   /* (v754 P4-E) 스티커 = 누르면 바로 보냄 */
+    if(q){ S.kd ? sendK(q.dataset.q) : send(q.dataset.q); return; } if(em){ if(await (S.kd ? sendK(em.dataset.e) : send(em.dataset.e)) && !S.kd) d.classList.remove("emo"); return; }   /* (v754 P4-E) 스티커 = 누르면 바로 보냄 */
     if(pb){ const id=S.pend; S.pend=null; const k=pb.dataset.p; if(k==="rep" && id) report(id); if(k==="hide" && id && S.msgs[id]){ const H=hidden(); H[S.msgs[id].u]=1; jset("hyeng_chat_hide", H); toast("🙈 이 친구 말은 안 보여요 · 📜 약속에서 다시 볼 수 있어요"); } draw(); count(); return; }
     const tcb=t.closest("[data-tc]"); if(tcb){ const x=(S.tt||{})[tcb.dataset.tc]||{}; toast("🧑‍🏫 "+esc(String(x.n||""))+" 선생님이 채팅방에 있어요"); return; }
-    const oc=t.closest("[data-on]"); if(oc){ const v=onOf(oc.dataset.on); if(v){ const s=ON_ST[v.s]; toast(esc(nm(v.n))+(v.tn?" · "+esc(v.tn):"")+" · "+s[0]+" "+s[1]+(v.s==="home"?"":" 하는 중")); } return; }
+    const oc=t.closest("[data-on]"); if(oc){ S.who=S.who===oc.dataset.on ? null : oc.dataset.on; paintOn(); return; }
     const mm=t.closest(".m[data-id]"); if(mm && !mm.classList.contains("me") && !mm.classList.contains("t")){ S.pend=S.pend===mm.dataset.id ? null : mm.dataset.id; draw(); return; }
     if(S.pend){ S.pend=null; draw(); } });
   /* 꾹 누르기(0.5초)도 같은 메뉴 */
@@ -371,6 +419,7 @@ function draw(stick){ if(!S.open) return; const d=$("hyc"); if(!d) return; const
   const ids=Object.keys(S.msgs).sort().filter(k=>!H[(S.msgs[k]||{}).u]).slice(-80);
   let h=""; ids.forEach(k=>{ const v=S.msgs[k], mine=v.u===a.uid, tc=isT(v), stk=HY_STK.indexOf(v.m)>=0;
     const st=(o=>o?'<em style="color:'+ON_ST[o.s][2]+'">'+ON_ST[o.s][0]+' '+ON_ST[o.s][1]+'</em>':'')(mine||tc?null:onOf(v.u));
+    if(!tc && SYS.test(v.m)){ h+='<div class="sy"><b>'+esc(nmv(v))+'</b> '+esc(v.m)+'</div>'; return; }   /* (v757) 🎣 큰 물고기 소식 */
     h+='<div class="m'+(mine?' me':'')+(tc?' t':'')+(S.fail[k]?' fail':'')+(S.pend===k?' sel':'')+'" data-id="'+esc(k)+'"><i style="'+(tc?'':picSt(v))+'">'+(tc?'🧑‍🏫':picIn(v))+'</i><div class="bx"><span class="n">'+(tc?'✓ ':'')+esc(nmv(v))+(tc?'<em class="tb">선생님</em>':'')+(v.tn&&!tc?'<small>'+esc(String(v.tn).slice(0,12))+'</small>':'')+st+'</span><span class="bb'+(stk?' stk':'')+'">'+esc(v.m)+'</span></div><span class="tm">'+hm(v.at)+'</span></div>';
     if(S.pend===k) h+='<div class="pop"><button data-p="rep">🚩 선생님께 알리기</button><button data-p="hide">🙈 이 친구 말 숨기기</button><button data-p="x">닫기</button></div>'; });
   L.innerHTML=h || '<div class="emp">아직 오늘은 아무도 말하지 않았어요<br>먼저 인사해 봐요! 👋</div>';
@@ -398,32 +447,36 @@ function paint(){ const d=$("hyc"); if(!d) return; const a=me(); if(!a) return; 
   const mt=$("hycMu"); if(mt) mt.textContent=mu ? "🔇 선생님이 채팅을 잠깐 쉬게 했어요 · "+hmK(mu)+" 까지" : "";
   const off=n || !!L || !!mu || (T && !!S.tOff); d.querySelector("#hycTx").disabled=off; d.querySelector('[data-c=go]').disabled=off; d.querySelector('[data-c=emo]').disabled=off;
   d.querySelectorAll(".qk button").forEach(b=>{ b.disabled=off; }); }
-function open(o){ const tOpen=!!(o && o.t && tch()); if(!can() && !tOpen){ const a=acct(); toast(a ? "💬 채팅은 초등·중등 친구들이 해요" : "🔑 로그인하면 친구들과 채팅해요"); return false; }
+function open(o){ const tOpen=!!(o && o.t && tch()), kd=!!BASE && !tOpen && !can() && !!acct() && kinder() && canRead();   /* (v757) 🐣 유치부 = My Town 에서만 · 스티커·정해진 말 */
+  if(!can() && !tOpen && !kd){ const a=acct(); say1(a ? "💬 채팅은 초등·중등 친구들이 해요" : "🔑 로그인하면 친구들과 채팅해요"); return false; } S.kd=kd; S.who=null;
   if(tOpen!==!!S.tOpen){ stopListen(); S.msgs={}; S.ready=false; } S.tOpen=tOpen || (!acct() && !!tch());
-  const d=build(); S.open=true; newDay(); d.classList.add("on"); d.classList.toggle("pro", !!acct() && !jget("hyeng_chat_ok", 0)); paint(); draw(true); need(); count();
+  const d=build(); S.open=true; document.body.classList.add("hycOn"); newDay(); d.classList.add("on"); d.classList.toggle("kd", kd); d.classList.toggle("emo", kd); d.classList.remove("pzo"); d.classList.toggle("pro", !kd && !!acct() && !jget("hyeng_chat_ok", 0)); paint(); draw(true); need(); count();
   Promise.all([cfg(), muGet(true)]).then(()=>{ paint(); badge(); }); tabPaint("a"); dmPeek(true);
   paintOn(); onPut(); Promise.all([onGet(), tchGet()]).then(()=>{ paintOn(); draw(); }); clearInterval(S.ot); S.ot=setInterval(()=>{ if(!S.open || document.hidden) return; onGet().then(()=>{ paintOn(); draw(); }); cfg().then(()=>paint()); }, 30000);   /* (v754) 15초 → 30초 */
   try{ if(window.Pop && Pop.close) Pop.close(); }catch(e){} tone(660,.06); tipOff(); place(); try{ if(window.HYCHATKIT && HYCHATKIT.opened) HYCHATKIT.opened(); }catch(e){} return true; }
-function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo"); if(S.tOpen && acct()){ S.tOpen=false; stopListen(); S.msgs={}; S.ready=false; } try{ if(window.HYCHATKIT) HYCHATKIT.closed(); }catch(e){} tabPaint("a"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
+/* 창이 없을 때 하는 짧은 말 — 마을은 마을 알림 글 (게임은 hyToast) */
+function say1(t){ if(BASE && typeof window.HY_SAY1==="function") return window.HY_SAY1(t); toast(t); }
+function close(){ const d=$("hyc"); if(d) d.classList.remove("on","emo","kd","pzo"); S.kd=false; document.body.classList.remove("hycOn"); if(S.tOpen && acct()){ S.tOpen=false; stopListen(); S.msgs={}; S.ready=false; } try{ if(window.HYCHATKIT) HYCHATKIT.closed(); }catch(e){} tabPaint("a"); S.open=false; clearInterval(S.ot); S.ot=0; setTimeout(place, 0); S.pend=null; need(); count(); }
 
 /* ── (v751) 💬 첫 화면 밖에서도 — 사용자: 「채팅이 나가야만 보이면 너무 메인 화면만 보는 거 아닐까?」 · 「달리기랑 데일리30 하는 중엔 못 하게 · 데일리30 스테이지 선택 창에서 나오면 좋겠는데 위치가 거기만 다른 곳」
    (12-07 「결과 창은 두 개 다 치워야겠다」 → 달리기 결과엔 없음) 쉬는 화면(무엇을 할까요? · 랭킹) = 왼쪽 아래 떠 있는 💬(#hycFab · My Town 「말하기」와 같은 쪽) · Daily 30 지도(스테이지 고르기) = 위 칩 줄 오른쪽 「💬 채팅」(#hycChip)
    없음 = 첫 화면(캡슐 💬) · 달리기 결과 · 달리는 중 · 멈춤 · Daily 30 문제 푸는 중 · 수업 게임 · 2인 대결 · 창·시트가 덮을 때 · My Town(자기 단추)
    새 말 = 4초 미리보기(#hycTip · 누를 수 없음 — 밑의 단추를 가리지 않게) · 빨간 수는 숨어 있는 동안 안 읽고 나오면 바로 다시 셈 */
-function spot(){ if(BASE || !can()) return ""; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
+function spot(){ if(BASE){ if(S.open || !(can() || (acct() && kinder() && canRead()))) return ""; let P=""; try{ P=window.HY_TOWN_SPOT ? window.HY_TOWN_SPOT() : ""; }catch(e){} return P ? "twn" : ""; }   /* (v757) 집·마당·친구 집에서도 💬 (섬은 자기 단추) */
+  if(!can()) return ""; const on=id=>{ const e=$(id); return !!(e && e.classList.contains("on")); };
   if(on("scStart") || on("scRaid") || on("scVs") || on("scVsOver") || on("scPause") || S.open) return "";
   try{ if(typeof G!=="undefined" && G.running) return ""; }catch(e){}
   if(document.querySelector(".sheet.on, .modal.on, #acctUI.on, #acIdle")) return "";
   if(on("scStudy")){ const L=$("stLesson"), C=$("sbChips"); return (!L || L.style.display==="none") && C && C.offsetParent ? "chip" : ""; }
   return (on("scSetup") || on("scRank")) ? "fab" : ""; }
 function place(){ const k=spot(); let f=$("hycFab"), c=$("hycChip");
-  if(k!=="fab" && f) f.remove(); if(k!=="chip" && c) c.remove(); if(!k){ tipOff(); S.sp=""; return; } css();
-  if(k==="fab"){ if(!f){ f=document.createElement("button"); f.id="hycFab"; f.type="button"; f.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; f.addEventListener("click", e=>{ e.stopPropagation(); open(); }); document.body.appendChild(f); }
+  if(k!=="fab" && k!=="twn" && f) f.remove(); if(k!=="chip" && c) c.remove(); if(!k){ tipOff(); S.sp=""; return; } css();
+  if(k==="fab" || k==="twn"){ if(!f){ f=document.createElement("button"); f.id="hycFab"; f.type="button"; if(BASE) f.className="tw"; f.setAttribute("aria-label","말하기"); f.innerHTML='<span>💬</span><b class="bd" hidden>0</b>'; f.addEventListener("click", e=>{ e.stopPropagation(); open(); }); document.body.appendChild(f); }
   }
   if(k==="chip"){ const C=$("sbChips"); if(!c || c.parentNode!==C){ if(c) c.remove(); c=document.createElement("button"); c.id="hycChip"; c.type="button"; c.className="sbChip"; c.innerHTML='💬 채팅<b class="bd" hidden>0</b>'; c.addEventListener("click", e=>{ e.stopPropagation(); open(); }); C.appendChild(c); } }
   const was=S.sp; S.sp=k; if(!was) peek(); badge(); }
 function tipOff(){ const t=$("hycTip"); if(t) t.classList.remove("on"); }
-function tip(v){ const k=S.sp, b=k==="fab" ? $("hycFab") : k==="chip" ? $("hycChip") : null; if(!b || !v) return; css(); let t=$("hycTip"); if(!t){ t=document.createElement("div"); t.id="hycTip"; t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
+function tip(v){ const k=S.sp==="twn" ? "fab" : S.sp, b=k==="fab" ? $("hycFab") : k==="chip" ? $("hycChip") : null; if(!b || !v) return; css(); let t=$("hycTip"); if(!t){ t=document.createElement("div"); t.id="hycTip"; t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
   const o=onOf(v.u), s=o ? ON_ST[o.s] : null; t.innerHTML='<i style="'+picSt(v)+'">'+picIn(v)+'</i><div><b>'+esc(nm(v.n))+(s ? ' · '+s[0]+' '+s[1] : '')+'</b><span>'+esc(v.m)+'</span></div>';
   const r=b.getBoundingClientRect(); t.className=k==='fab' ? 'tF' : 'tC'; t.style.left=t.style.right=t.style.top=t.style.bottom="";
   if(k==="fab"){ t.style.left=Math.max(12, r.left)+"px"; t.style.bottom=(innerHeight-r.top+10)+"px"; } else { t.style.right=Math.max(12, innerWidth-r.right)+"px"; t.style.top=(r.bottom+8)+"px"; }
@@ -462,13 +515,15 @@ window.addEventListener("pagehide", onGone);
 document.addEventListener("click", e=>{ if(e.target && e.target.closest && e.target.closest("#btnGo, #btnBack")) setTimeout(()=>{ onPut(); townTag(); }, 400); }, true);
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ()=>setTimeout(boot, 900)); else setTimeout(boot, 900);
 /* (v754 P4-E) 🐣 유치부(·게스트 아닌 로그인 아이) 보내기 = 스티커 · 정해진 말만 → 큰 방 /kchat/a (마을 💬 말하기 판) */
-const QUICK_K=()=>QUICK.concat(Array.isArray(window.VC_QUICK) ? window.VC_QUICK.map(x=>Array.isArray(x) ? x[0] : x) : []);
+const QUICK_K=()=>QUICK.concat(QTOWN.map(x=>x[0]));
+/* (v757) 🎣 마을 소식(큰 물고기 · 대회 1등) — isle-play.js 가 정한 한 줄만 · 밤·수업 중·쉬는 중이면 조용히 안 보냄 */
+async function sys(m){ m=String(m||"").slice(0,MAX); if(!acct() || !SYS.test(m) || kinder() || night() || locked() || muted() || Date.now()-S.last<GAP) return false; return send(m, {k:1, sys:1}); }
 async function sendK(m){ m=String(m||"").trim(); if(!acct() || (HY_STK.indexOf(m)<0 && QUICK_K().indexOf(m)<0)) return false; return send(m, {k:1}); }
 /* (v754 P4-B) 👫 둘이 방 · 📮 편지 화면 = chat-kit.js — 처음 쓸 때 한 번만 받음 */
 function kit(){ if(window.HYCHATKIT) return Promise.resolve(window.HYCHATKIT); if(S.kitP) return S.kitP;
   S.kitP=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src=BASE+"chat-kit.js"; s.onload=()=>window.HYCHATKIT ? ok(window.HYCHATKIT) : no(new Error("kit")); s.onerror=()=>{ S.kitP=null; no(new Error("kit")); }; document.head.appendChild(s); });
   return S.kitP; }
-window.HYCHAT={picOk, picSt, picIn, myPic, setPic, myF, PIC_B, PIC_S, PIC_P, PIC_SK, PIC_HC, PIC_TP, can, kinder, open, close, isOpen:()=>S.open, spot, place, preview, peek, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg,
+window.HYCHAT={sys, quick, SYS, picOk, picSt, picIn, myPic, setPic, myF, PIC_B, PIC_S, PIC_P, PIC_SK, PIC_HC, PIC_TP, can, kinder, open, close, isOpen:()=>S.open, spot, place, preview, peek, send, watch, unwatch, mount, badge, clean, night, boot, teamGet, S, _apply:apply, ON, onPut, onGet, friends, stNow, townTag, padCfg,
   HY_STK, cfg, locked, muted, muGet, canRead, canSend, onBadge, kit, sendK, report, me, tch, fb, acct, nm, nmv, hidden, esc, face, myFace, myCode, toast, tone, hmK, FBU, BASE, tchGet, tab, dmPeek,
   openDM:x=>kit().then(K=>K.openDM(x)), friends2:f=>kit().then(K=>K.friends2(f)), mailSend:(u, m, st, c)=>kit().then(K=>K.mailSend(u, m, st, c)), mailGet:()=>kit().then(K=>K.mailGet())};
 })();

@@ -67,7 +67,7 @@ var Paper = {
       +'<label class="ppWdO ppRgO">Stage<select id="ppFrom"></select>~<select id="ppTo"></select></label>'
       +'<span class="ppPlan ppBkO" role="group" aria-label="책 시험 문제 수"><button class="ppNew'+(P.bkPlan!=="b"?' on':'')+'" data-pp="bkp" data-v="a">A안 · 50문제</button><button class="ppNew'+(P.bkPlan==="b"?' on':'')+'" data-pp="bkp" data-v="b">B안 · 100문제</button></span>'
       +'<label class="ppBkO" title="학원 프린터가 한 번에 많이 못 받으면 나눠서 — 시험지는 아이 수만큼 · 답안지는 한 장">인쇄<select id="ppOut"><option value="all">시험지 + 답안지</option><option value="test">시험지만</option><option value="key">답안지만</option></select></label>'
-      +'<label class="ppBkO" title="반 오답 = 관리 → 기록의 「📕 반이 많이 틀린 단어」 중 이 책 단어 (아이마다 달라서 모두에게 같은 시험지로 낼 때만)">단어<select id="ppBkW"><option value="even">책 전체 고르게</option><option value="miss"'+(P.bkW==="miss"?' selected':'')+'>반이 자주 틀린 단어 더</option></select></label>'
+      +'<label class="ppBkO" title="반 오답 = 관리 → 👥 아이들 → 이번 주의 「📕 반이 많이 틀린 단어」 중 이 책 단어 (아이마다 달라서 모두에게 같은 시험지로 낼 때만)">단어<select id="ppBkW"><option value="even">책 전체 고르게</option><option value="miss"'+(P.bkW==="miss"?' selected':'')+'>반이 자주 틀린 단어 더</option></select></label>'
       +'<label class="ppChk ppBkO" title="시험지 끝에 번호표 한 쪽 — 선생님은 이 한 장으로 채점"><input type="checkbox" id="ppGrid"'+(P.bkGrid!==false?' checked':'')+'>✍️ 답 적는 칸</label>'
       +'<label class="ppLfO">수준<select id="ppLv">'+Object.keys(this.LV_NM).map(k=>'<option value="'+k+'"'+(k===(P.lfLv||"g12")?' selected':'')+'>'+this.LV_NM[k]+'</option>').join('')+'</select></label><label class="ppLfO">상황<select id="ppLF"></select>~<select id="ppLT"></select></label>'
       +'<label class="ppGmO">책<select id="ppGb">'+Object.keys(this.GB_NM).map(k=>'<option value="'+k+'"'+(k===(P.gmBk||"g34")?' selected':'')+'>'+this.GB_NM[k]+' 문법</option>').join('')+'</select></label><label class="ppGmO">문법<select id="ppGF"></select>~<select id="ppGT"></select></label>'
@@ -753,7 +753,7 @@ Object.assign(Paper, {
     const cnt=PN.map(([nm, a])=>nm+" "+(S[a] ? S[a].partN : 0)).join(" · ");
     return {S, warn, swap, total, nw:Object.keys(U.of).length, xv:0,
       info:(b ? "B안" : "A안")+" "+total+"문제 · "+c.max+"점 (문제마다 "+c.pt+"점) · "+cnt+(stS.length ? " (글 "+stS.length+"편)" : want ? (wait ? " · 📖 이야기 글 받는 중…" : " · 이 책엔 이야기 글이 아직 없어서 단어·문장으로 채웠어요") : "")+(total<c.n ? " · 책 단어가 모자라 "+total+"문제만" : "")+(c.ab ? " · A·B형" : "")
-        +(MS ? (!MS.has ? " · 반 오답 기록이 없어요 (관리 → 기록 → 🔄 새로고침 뒤 다시)" : " · 반 오답 단어 "+pri.length+"개 먼저") : "")+(c.grid ? " · ✍️ 답 적는 칸" : "")}; },
+        +(MS ? (!MS.has ? " · 반 오답 기록이 없어요 (관리 → 👥 아이들 → 이번 주에서 🔄 새로고침 뒤 다시)" : " · 반 오답 단어 "+pri.length+"개 먼저") : "")+(c.grid ? " · ✍️ 답 적는 칸" : "")}; },
   /* (v711) 이야기 쪽 — 사용자 시안 「글 하나 + 문제를 한 쪽에」: 새 쪽 · 위 = Ⅳ 머리 + 글(넓게 2단) · 아래 = 문제 두 단(높이를 맞춰 나눔) · 안 들어가면 보통처럼 다음 단·쪽 */
   fullPage(s, si, no, c, newPage, pg, cl, add, KIND, kind){ const T=this.T[s.k], n0=no, n1=no+s.qs.length-1;
     newPage(false); const page=pg(), cols=cl(), top=document.createElement("div"); top.className="ppTop";

@@ -48,9 +48,6 @@ async def main():
         # ① 마을: body keep-all · 채팅 빈 글 · 말풍선
         r=await A.evaluate("()=>[getComputedStyle(document.body).wordBreak, (()=>{ const p=document.createElement('p'); p.className='vcB'; document.body.appendChild(p); const w=getComputedStyle(p).wordBreak; p.remove(); return w; })()]")
         ok(r==["keep-all","keep-all"], f"① 마을 글자: 띄어쓰기에서만 줄바꿈 (body · 채팅 말풍선) {r}")
-        await A.evaluate("()=>{ try{ vcOpen(); }catch(e){} }"); await A.wait_for_timeout(500)
-        r=await A.evaluate(BRK, "#vcPane"); ok(r==[], f"① 채팅 창: 낱자 중간 줄바꿈 없음 {r}")
-        await A.evaluate("()=>{ try{ vcClose(); }catch(e){ document.getElementById('vcPane') && document.getElementById('vcPane').classList.remove('on'); } }")
         # ④ 가방 씨앗 봉투
         await A.evaluate("()=>{ HOUSE.addMat('carrot seeds', 3); HOUSE.addMat('wheat seeds', 2); HOUSE.openBag(); }"); await A.wait_for_timeout(500)
         r=await A.evaluate("()=>[...document.querySelectorAll('#bagP .slot i.pk')].map(i=>i.closest('.slot').dataset.slot+'='+i.textContent)")

@@ -151,16 +151,16 @@ async def main():
             # ── ④ 유치부 ──
             sctx, S = await house(br, errs, "S", SP, "SPRT6", {"t": "t9", "v": ROSTER["t"]["t9"]}, 820, 1180)
             st = await S.evaluate("()=>({can:HYCHAT.can(), read:HYCHAT.canRead(), k:HYCHAT.kinder()})")
-            ok(not st["can"] and st["read"] and st["k"], "④ 유치부 = 채팅 창은 없고 읽기만 %s" % st)
+            ok(not st["can"] and st["read"] and st["k"], "④ 유치부 = 자유 글은 없고 읽기만 %s" % st)
             await S.evaluate("()=>{ GUARD.setLevel(2); HOUSE.go('village'); }")
             for _ in range(80):
                 if await S.evaluate("()=>HOUSE.place()==='village' && !HOUSE.trip().busy"): break
                 await S.wait_for_timeout(500)
             await S.evaluate("()=>HOUSE.vcOpen()"); await S.wait_for_timeout(800)
-            kd = await S.evaluate("()=>{ const b=document.querySelector('#vcPane .vcBox'); return {on:document.getElementById('vcPane').classList.contains('on'), kd:b.classList.contains('kd'), inp:getComputedStyle(document.querySelector('#vcPane .vcIn')).display}; }")
+            kd = await S.evaluate("()=>{ const b=document.getElementById('hyc'); return {on:b.classList.contains('on'), kd:b.classList.contains('kd'), inp:getComputedStyle(b.querySelector('.in')).display}; }")
             ok(kd["on"] and kd["kd"] and kd["inp"] == "none", "④ 말하기 판 = 글 칸 없음 (스티커 · 정해진 말) %s" % kd)
             await S.screenshot(path=OUTD + "kinder_pane_pad.png")
-            await S.evaluate("()=>{ const b=document.querySelector('#vcEmo [data-e]'); b.click(); }"); await S.wait_for_timeout(1500)
+            await S.evaluate("()=>{ const b=document.querySelector('#hyc .em [data-e=\"👍\"]'); b.click(); }"); await S.wait_for_timeout(1500)
             A_ = (kc().get("a") or {}).get(day) or {}
             ok(any(v.get("u") == SP["uid"] and v.get("m") in ("😀", "😆", "😍", "😢", "😮", "👍", "💖", "🎉") for v in A_.values()), "④ 유치부 스티커 → 큰 방 /kchat/a")
             r = await S.evaluate("()=>HYCHAT.sendK('나는 자유 글')"); ok(r is False, "④ 유치부 자유 글은 안 됨(sendK)")
@@ -175,4 +175,4 @@ async def main():
     finally:
         node.terminate()
     print("ALL OK" if not bad else "BAD %d" % len(bad)); sys.exit(1 if bad else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
