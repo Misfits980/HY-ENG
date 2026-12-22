@@ -167,7 +167,8 @@ const TFAC=(()=>{
     const ring=(r, n, fn)=>{ for(let k=0;k<n;k++){ const a=k/n*6.283+.35, x=Math.cos(a)*r, z=Math.sin(a)*r; try{ if(ISLE.onPave(x+OX,z+OZ) && Math.hypot(x,z)>C.MAP.plaza.r-.2) continue; }catch(e){} fn(x,z,a,k); } };
     const P_=(geo,c,x,y,z,o)=>{ const m=new THREE.Mesh(geo, C.MC(c)); m.position.set(x,y,z); if(o) m.scale.set(o[0],o[1],o[2]); m.castShadow=true; DG.add(m); return m; };
     if(S==="autumn") ring(PR*.57, 12, (x,z,a,k)=>{ if(k%2) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.3,12,8),0xff8a3d,x,.24,z,[1,.75,1]); P_(new THREE.CylinderGeometry(.04,.05,.16,6),0x5a8a3a,x,.5,z); });
-    if(S==="winter"){ ring(PR*.57, 12, (x,z,a,k)=>{ if(k%3) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.34,12,10),0xffffff,x,.32,z); P_(new THREE.SphereGeometry(.24,12,10),0xffffff,x,.82,z); P_(new THREE.ConeGeometry(.05,.22,6),0xff8a3d,x+Math.cos(a+3.14)*.24,.84,z+Math.sin(a+3.14)*.24).rotation.set(0,0,Math.PI/2); });
+    const XM=S==="winter" && window.XMAS && XMAS.on(); if(XM) try{ XMAS.reserve(C); }catch(e){ console.warn(e); }   /* 🎄 크리스마스 동안은 큰 트리 · 새 눈사람이 대신 */
+    if(S==="winter" && !XM){ ring(PR*.57, 12, (x,z,a,k)=>{ if(k%3) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.34,12,10),0xffffff,x,.32,z); P_(new THREE.SphereGeometry(.24,12,10),0xffffff,x,.82,z); P_(new THREE.ConeGeometry(.05,.22,6),0xff8a3d,x+Math.cos(a+3.14)*.24,.84,z+Math.sin(a+3.14)*.24).rotation.set(0,0,Math.PI/2); });
       const tx=9.2, tz=-3.8; C.busy.push([tx,tz,2]); [[1.25,1.3,.7],[1.0,1.1,1.5],[.7,.9,2.2]].forEach(([r,h,y])=>P_(new THREE.ConeGeometry(r,h,14),0x2f8f3f,tx,y,tz)); P_(new THREE.CylinderGeometry(.18,.2,.5,8),0x7a4f2c,tx,.25,tz);
       P_(new THREE.OctahedronGeometry(.28),0xffd23f,tx,2.85,tz); C.cols.push([tx+OX,tz+OZ,1.2]);
       for(let i=0;i<14;i++){ const a=i*2.4, r=.5+(i%4)*.18, y=.9+(i%5)*.3, b=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6), new THREE.MeshBasicMaterial({color:C.LIN([0xff6b6b,0xffd23f,0x5aa7ff,0xffffff][i%4])})); b.position.set(tx+Math.cos(a)*r*(1.6-y/2.4), y, tz+Math.sin(a)*r*(1.6-y/2.4)); b.material=C.MC([0xff6b6b,0xffd23f,0x5aa7ff,0xffffff][i%4]); DG.add(b); } }
@@ -175,7 +176,7 @@ const TFAC=(()=>{
     if(S==="spring") ring(PR*.58, 12, (x,z,a,k)=>{ if(k%2) return; C.busy.push([x,z,.4]); P_(new THREE.CylinderGeometry(.24,.18,.32,10),0xc9925c,x,.16,z); [0,1,2].forEach(j=>P_(new THREE.SphereGeometry(.1,8,6),[0xff9ac8,0xffffff,0xffd23f][j],x+Math.cos(j*2.1)*.1,.42,z+Math.sin(j*2.1)*.1)); });
     mergeIn(DG);
     // 날리는 것 (여름 = 없음)
-    parts=null; if(sea.p){ const n=(typeof LOW!=="undefined" && LOW)?120:240, g=new THREE.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=(Math.random()-.5)*40; a[i*3+1]=Math.random()*14; a[i*3+2]=(Math.random()-.5)*40; } g.setAttribute("position",new THREE.BufferAttribute(a,3));
+    parts=null; if(sea.p && !XM){ const n=(typeof LOW!=="undefined" && LOW)?120:240, g=new THREE.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=(Math.random()-.5)*40; a[i*3+1]=Math.random()*14; a[i*3+2]=(Math.random()-.5)*40; } g.setAttribute("position",new THREE.BufferAttribute(a,3));
       const cv=document.createElement("canvas"); cv.width=cv.height=32; const x2=cv.getContext("2d"); x2.fillStyle="#"+new THREE.Color(sea.p).getHexString(); x2.beginPath(); if(S==="winter") x2.arc(16,16,13,0,7); else x2.ellipse(16,16,14,8,.6,0,7); x2.fill();
       const tx=new THREE.CanvasTexture(cv); const m=new THREE.PointsMaterial({size:S==="winter"?.22:.28, map:tx, transparent:true, depthWrite:false, alphaTest:.3}); parts=new THREE.Points(g,m); parts.frustumCulled=false; parts.userData.kind=S; C.G.add(parts); }
     fw=new THREE.Group(); C.G.add(fw); }
@@ -506,7 +507,7 @@ const TFAC=(()=>{
   let lastPl=null, fwT=0, pillT=0, mailSeen=-1;
   function tick(dt){ let anim=false; try{ if(window.TECO && TECO.tick(dt)) anim=true; }catch(e){} try{ if(petT0===""&&!tick.s){ tick.s=1; petSync(); } if(petTick(dt)) anim=true; if(visTick(dt)) anim=true; }catch(e){}
     pillT+=dt; if(pillT>1){ pillT=0; ensurePill(); updPill(); try{ petSync(); }catch(e){} }
-    const isle=isIsle(); if(isle!==lastPl){ lastPl=isle; if(isle){ loadMail().then(M=>{ let tOn=false; try{ tOn=tut.s<TUT.length-1; }catch(e){} if(M.unread && !tOn && M.unread!==mailSeen){ mailSeen=M.unread; toast("📮 편지 <b>"+M.unread+"통</b>이 왔어요! 우체국에 가 봐요", 2400); } });   /* (v561) QA: 튜토리얼 중엔 안 띄움(Mia 안내와 겹침) · 같은 수면 다시 안 띄움 */ if(Date.now()-GOAL.at>60e3) loadGoal(); } }
+    const isle=isIsle(); if(isle!==lastPl){ lastPl=isle; if(isle){ loadMail().then(M=>{ let tOn=false; try{ tOn=tut.s<TUT.length-1; }catch(e){} if(M.unread && !tOn && M.unread!==mailSeen){ mailSeen=M.unread; setTimeout(()=>{ if(isIsle()) toast("📮 편지 <b>"+M.unread+"통</b>이 왔어요! 우체국에 가 봐요", 2400); }, ISLE.helloLeft ? ISLE.helloLeft() : 0); } });   /* (v561) QA: 튜토리얼 중엔 안 띄움(Mia 안내와 겹침) · 같은 수면 다시 안 띄움 */ if(Date.now()-GOAL.at>60e3) loadGoal(); } }
     if(!isle) return anim;
     if(parts){ const a=parts.geometry.attributes.position, hp=hero.g.position, k=parts.userData.kind, tm=performance.now()/1000;
       for(let i=0;i<a.count;i++){ let x=a.getX(i), y=a.getY(i), z=a.getZ(i); y-=dt*(k==="winter"?.9:.7); x+=Math.sin(tm+i)*dt*(k==="winter"?.2:.5); if(y<0){ y=14; } a.setXYZ(i,x,y,z); }

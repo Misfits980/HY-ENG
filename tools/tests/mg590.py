@@ -55,7 +55,7 @@ async def main():
                 await pg.wait_for_timeout(2200); await pg.screenshot(path=OUT+"mg590_gates.png")
                 await pg.evaluate("()=>{ const g=MG.SPOT.arena; TFAC.warp(g[0]+.5, g[2]+3.6); }"); await pg.wait_for_timeout(600)   # 시험 화면은 걸음이 느림 → 문 앞으로
                 await pg.evaluate("()=>{ const L=LBL.find(l=>l.d.k==='mg_arena'); L.d.act(); }")
-                for _ in range(60):
+                for _ in range(140):
                     if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.phase==='menu')"): break
                     await pg.wait_for_timeout(250)
                 await pg.wait_for_timeout(600)

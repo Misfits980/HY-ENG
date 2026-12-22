@@ -39,7 +39,7 @@ async def main():
         ctx,pg,errs=await boot(br,"포포","C4637A", isle=False)
         await enter(pg)
         r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .puM'); return [MG.run.mode, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), !!M.querySelector('.out')]; }")
-        ok(r==["menu","flex","easy,normal,hard,co",True], f"① 메뉴 (쉬움·보통·어려움·친구랑·섬으로) {r}")
+        ok(r==["menu","flex","easy,normal,hard,duo,co",True], f"① 메뉴 (쉬움·보통·어려움·친구랑·섬으로) {r}")
         await pg.screenshot(path=OUTD+"menu.png")
         # ② 규칙 · 봇
         r=await pg.evaluate("""()=>{ const R=MG.run, F=()=>Array.from({length:7},()=>[]);

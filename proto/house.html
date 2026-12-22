@@ -443,6 +443,7 @@ body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563)
 @keyframes dropA{from{transform:translate(-50%,-50%)}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 40px));opacity:0}}
 #tint{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 55%,rgba(40,50,120,.08),rgba(18,24,70,.42))}
 body.night.isleOn #tint{background:radial-gradient(ellipse at 50% 58%,rgba(30,42,110,.26),rgba(12,18,60,.56))}   /* (v700) 사용자 QA: 「밤인데 섬이 한낮처럼 밝음」 → 섬은 더 어둑하게 (가로등은 그대로 켜짐) */
+body.night.isleOn.xmN #tint{background:radial-gradient(ellipse at 50% 58%,rgba(20,26,80,0),rgba(12,14,54,.34))}
 body.night #tint{display:block}   /* (v414) 밤 = 화면 가장자리가 어둑하게 */
 .pill.envP b{font-weight:400;font-size:15px} .pill.envP small{font-size:12px;color:var(--sub)} .pill.envP u{text-decoration:none;color:#b8860b;font:800 13px var(--en)} .pill.envP.ru{border-color:#f0c040;background:#fff6d6}
 #quiz .fishBig span{display:inline-block} #quiz .fishBig span.sh{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ffb000)}
@@ -792,18 +793,22 @@ scene.add(sun); scene.add(sun.target);
    · 테두리 = 깊이 차이로 그리는 후처리 한 번 (느린 기기 LOW 는 테두리 없이 툰 그림자만) · ?toon=0 이면 끔 */
 const TOON = (()=>{
   const q=new URLSearchParams(location.search), off=q.get("toon")==="0";
-  const U={uLit:{value:.85}, uSunC:{value:new THREE.Color(1,1,1)}, uNear:{value:0}, uSnow:{value:0}};   /* (v747b) uSnow = ❄️ 겨울 섬 (위를 보는 면 = 눈) · 섬에 있을 때만 1 */   /* (v687) uNear = 카메라 바로 앞(이 깊이 안) 물건은 점점이 비침 — 섬에서만 */
+  const U={uLit:{value:.85}, uSunC:{value:new THREE.Color(1,1,1)}, uNear:{value:0}, uSnow:{value:0}, uGlow:{value:0}};   /* uGlow = 🎄 밤 창문 불빛 (0~1) */   /* (v747b) uSnow = ❄️ 겨울 섬 (위를 보는 면 = 눈) · 섬에 있을 때만 1 */   /* (v687) uNear = 카메라 바로 앞(이 깊이 안) 물건은 점점이 비침 — 섬에서만 */
   const T={on:!off, edge:!off && (q.get("edge")==="1" || (!LOW && q.get("edge")!=="0" && PLV()<1)), n:0, rt:null, post:null};
+  /* (v757) 눈 무늬 = 64×64 난수 그림 한 장을 부드럽게 읽음 (점마다 sin 계산 16번 → 그림 읽기 2번) */
+  let nzU=null; const NZ=()=>{ if(nzU) return nzU; const n=64, a=new Uint8Array(n*n*4); for(let i=0;i<n*n;i++){ const x=i%n, y=(i/n)|0, v=Math.sin(x*12.9898+y*78.233)*43758.5453; a[i*4]=a[i*4+1]=a[i*4+2]=Math.floor((v-Math.floor(v))*256); a[i*4+3]=255; } const t=new THREE.DataTexture(a,n,n,THREE.RGBAFormat); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return nzU={value:t}; };
   T.mat=function(m){ if(!T.on || !m || !m.isMeshStandardMaterial || m.userData.toon) return; m.userData.toon=1;
-    m.onBeforeCompile=(s)=>{ s.uniforms.uLit=U.uLit; s.uniforms.uSunC=U.uSunC; s.uniforms.uNear=U.uNear; const SN=!!m.userData.snow; if(SN) s.uniforms.uSnow=U.uSnow;
+    m.onBeforeCompile=(s)=>{ s.uniforms.uLit=U.uLit; s.uniforms.uSunC=U.uSunC; s.uniforms.uNear=U.uNear; s.uniforms.uGlow=U.uGlow; const SN=!!m.userData.snow, WN=!!m.userData.win, DU=SN?0:(m.userData.dust|0), LQ=(()=>{ try{ return LOW || OLDDEV || PLV()>=1; }catch(e){ return false; } })(); if(SN||DU){ s.uniforms.uSnow=U.uSnow; s.uniforms.uNz=NZ(); }
       /* (v687) 사용자 「의견도 잘 만져 봐」 — 벚나무·다리 입구 기둥이 카메라 바로 앞에서 화면 절반을 가림 → 카메라에서 uNear 안쪽 + 땅 위(높이 .35 넘게)는 바둑무늬로 비움 (땅·길은 그대로)
          (v694) ⚠ 고침: 깊이 부호가 거꾸로(-vViewPosition.z)라 섬의 모든 물건이 높이 .35 위로 잘려 보였음(나무 = 컵 · 목표판·간판 사라짐). vViewPosition.z = 카메라에서의 깊이(+) */
-      s.vertexShader=s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWY;").replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWY=(modelMatrix*wq).y; }");
+      s.vertexShader=s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWY; varying vec2 vWX;").replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n wq=modelMatrix*wq; vWY=wq.y; vWX=wq.xz; }");
       s.fragmentShader=s.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform float uLit; uniform vec3 uSunC; uniform float uNear; varying float vWY;"+(SN?"\nuniform float uSnow;":""))
+        .replace("#include <common>", "#include <common>\nuniform float uLit; uniform vec3 uSunC; uniform float uNear; varying float vWY; varying vec2 vWX;"+(SN||DU?"\nuniform float uSnow; float snK=0.; float snH(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } uniform sampler2D uNz; float snN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(uNz,(i+f+.5)/64.).r; }":"")+(WN?"\nuniform float uGlow; float wLit=0.;":""))
         /* (v747b) ❄️ 눈 — 위를 보는 면(세계 법선 y)만 하얗게 · 진한 빨강·노랑·파랑(간판·꽃·우체통)은 색이 조금 남음 · 초록(풀·잎)은 다 덮임 */
-        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow*mix(1.,.45,sat*(1.-gr)); diffuseColor.rgb=mix(c0, vec3(.76,.83,.92), k); }":""))
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(WN?"\nif(uGlow>0.){ vec3 gc=diffuseColor.rgb; float gs=(gc.b-gc.r)/max(gc.b,1e-3); vec3 gn=inverseTransformDirection(normal, viewMatrix); wLit=step(.3,gc.b)*step(gc.r,gc.g)*step(gc.g,gc.b)*smoothstep(.5,.56,gs)*(1.-smoothstep(.9,.95,gs))*(1.-smoothstep(.3,.5,abs(gn.y))); diffuseColor.rgb=mix(gc, vec3(.55,.36,.16), wLit*uGlow); }":"")+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow*mix(1.,.45,sat*(1.-gr)); if(k>.01){ snK=k; "+(LQ?"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28); float sn=snN(dq);":"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28)+snN(vWX*.09)*2.2; float sn=snN(dq)*.7+snN(dq*2.6+9.)*.3;")+" vec3 sc=mix(vec3(.425,.495,.592), vec3(.468,.524,.594), smoothstep(.47,.495,sn)); sc+=vec3(.03,.028,.02)*smoothstep(.495,.52,sn)*(1.-smoothstep(.52,.56,sn));"+(LQ?"":" vec2 gq=vWX*6.5, gc=floor(gq); float gh=snH(gc); if(gh>.987 && length(fract(gq)-.5)<.17 && fract(gh*917.+(vViewPosition.x-vViewPosition.y)*.45)>.45) sc+=.28;")+" diffuseColor.rgb=mix(c0, sc, k); } }":"")
+          +(DU?"\nif(uSnow>0.){ float sn="+(LQ?"snN(vWX*.8)":"snN(vWX*.55)*.62+snN(vWX*1.9+4.)*.38")+"; float k="+(DU===2?"smoothstep(.27,.31,sn)*.9":"smoothstep(.655,.67,sn)*.42")+"*uSnow; snK=k; diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.43,.495,.59), k); }":""))
         .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uNear>0. && vWY>.35){ float t=clamp(vViewPosition.z-uNear+1.,0.,1.); if(t<1.){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); if(h>.25+t*.75) discard; } }")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>"+(WN?"\ntotalEmissiveRadiance+=vec3(1.,.62,.22)*wLit*uGlow*1.15;":""))
         .replace("#include <color_fragment>", "#include <color_fragment>\n{ float g=dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); diffuseColor.rgb=clamp(mix(vec3(g), diffuseColor.rgb, 1.18),0.,1.); }")
         .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
 { vec3 lc = reflectedLight.directDiffuse / max(material.diffuseColor, vec3(1e-3));
@@ -812,10 +817,12 @@ const TOON = (()=>{
   float nl = tk / max(uLit, 1e-3);
   float tq = smoothstep(.2, .27, nl);
   reflectedLight.directDiffuse = material.diffuseColor * lcol * uLit * mix(.36, 1., tq);
-  reflectedLight.directSpecular *= .25; }`); };
-    m.customProgramCacheKey=()=>"toon694"+(m.userData.snow?"s":""); m.needsUpdate=true; };
+  reflectedLight.directSpecular *= .25;`+(SN||DU?`
+  reflectedLight.indirectDiffuse += vec3(-.035,.005,.10)*(1.-tq)*snK*uSnow;`:``)+` }`); };
+    m.customProgramCacheKey=()=>"toon757"+(m.userData.win?"w":"")+(m.userData.dust?"d"+m.userData.dust:"")+(m.userData.snow?"s":""); m.needsUpdate=true; };
   T.near=function(v){ if(U.uNear.value!==v) U.uNear.value=v; }; T.nearV=()=>U.uNear.value;
   T.snow=function(v){ if(U.uSnow.value!==v){ U.uSnow.value=v; try{ dirty=true; }catch(e){} } }; T.snowV=()=>U.uSnow.value;
+  T.glow=function(v){ if(U.uGlow.value!==v){ U.uGlow.value=v; try{ dirty=true; }catch(e){} } }; T.glowV=()=>U.uGlow.value;
   T.scan=function(root){ if(!T.on) return; (root||scene).traverse(o=>{ if(!o.isMesh || !o.material) return; if(Array.isArray(o.material)) o.material.forEach(T.mat); else T.mat(o.material); }); };
   T.light=function(){ U.uLit.value=Math.max(.05, sun.intensity); U.uSunC.value.copy(sun.color); };
   function mkPost(){ const sz=new THREE.Vector2(); renderer.getDrawingBufferSize(sz);
@@ -1965,7 +1972,7 @@ const AV_OPT = {
   top:["#ff7a7a","#6ec3ff","#7be39a","#ffd23f","#b28dff","#ffffff","#ff9ed2","#3d4f7a"],
   pc:["#4f5f96","#3b3b48","#8a5a34","#e8c26b","#5db95a","#ff8fa3"],
   sc:["#6a4430","#e85d5d","#f4ead8","#2c2c3a","#6ec3ff","#ffd23f"],
-  hat:[["none","none"],["cap","cap"],["straw","straw hat"],["beanie","beanie"],["crown","crown"]],
+  hat:[["none","none"],["cap","cap"],["straw","straw hat"],["beanie","beanie"],["crown","crown"],["santa","🎅 Santa hat"]],
   acc:[["none","none"],["glasses","glasses"],["ribbon","ribbon"],["flower","flower"],["backpack","backpack"]],
   /* (v461) 사용자: "표정이랑 선택해서" — 평소 표정 고르기 */
   expr:[["smile","😊 방긋"],["grin","😄 활짝"],["wink","😉 윙크"],["wow","😮 깜짝"],["cat","😺 고양이"],["cool","😏 새침"]]
@@ -2043,11 +2050,12 @@ function buildAvatar(c){ c=Object.assign({}, AV_DEF, c);
   if(c.hat==="none" && c.hair==="short"){ const ah=tp(head, cone(0.035,0.14,8), HC, 0.04,0.385,0.02, 1.08); ah.rotation.z=-0.6; }
   if(c.hat==="none" && c.hair==="spiky") [[0,0.37,-0.02,0],[0.15,0.33,0.03,-0.5],[-0.15,0.33,0.02,0.5],[0.08,0.34,-0.16,-0.2],[-0.09,0.34,-0.15,0.2],[0.26,0.24,-0.02,-0.9],[-0.26,0.24,-0.02,0.9]].forEach(([x,y,z,rz])=>{ const sp=tp(head, cone(0.085,0.2,8), HC, x,y,z, 1.06); sp.rotation.z=rz; });
   if(c.hat==="none" && c.hair==="bun"){ tp(head, sph(0.135), HC, 0,0.36,-0.1, 1.05); const rb=tp(head, torus(0.075,0.02,Math.PI*2), "#ff7a9c", 0,0.27,-0.08); rb.rotation.x=Math.PI/2.3; }
-  if(c.hair==="pigtails" && c.hat!=="beanie") [-1,1].forEach(s=>{ const t=tp(head, sph(0.135), HC, s*0.43,-0.04,-0.08, 1.05); t.scale.set(0.9,1.25,0.9); t.rotation.z=s*0.25; tp(head, sph(0.045), "#ff7a9c", s*0.36,0.1,-0.04, 1.08); });
+  if(c.hair==="pigtails" && c.hat!=="beanie" && c.hat!=="santa") [-1,1].forEach(s=>{ const t=tp(head, sph(0.135), HC, s*0.43,-0.04,-0.08, 1.05); t.scale.set(0.9,1.25,0.9); t.rotation.z=s*0.25; tp(head, sph(0.045), "#ff7a9c", s*0.36,0.1,-0.04, 1.08); });
   /* 모자 */
   if(c.hat==="straw"){ const H=new THREE.Group(); H.position.set(0,0.215,-0.05); H.rotation.x=-0.3; head.add(H); const dm=tp(H, hemi(0.262), "#f2d98a", 0,0.0,0, 1.04); dm.scale.set(1,0.86,1); tp(H, cyl(0.43,0.45,0.03,30), "#f2d98a", 0,0.012,0, 1.03); const b2=tp(H, torus(0.44,0.018,Math.PI*2), "#e3c46a", 0,0.012,0); b2.rotation.x=Math.PI/2; tp(H, cyl(0.266,0.27,0.05,24), "#e0563e", 0,0.045,0); const kn=tp(H, sph(0.04), "#e0563e", 0.25,0.045,0.1, 1.08); kn.scale.set(1,1,0.6); }
   if(c.hat==="cap"){ const k=tp(head, hemi(0.345), "#ef5d5d", 0,0.07,-0.015, 1.04); k.scale.set(1.16,0.92,1.08); k.rotation.x=-0.12; const b=tp(head, rbox(0.36,0.03,0.24,0.014), "#d94a4a", 0,0.1,0.37, 1.05); b.rotation.x=0.16; tp(head, sph(0.03), "#ffffff", 0,0.385,-0.01); const lg=tp(head, sph(0.05), "#ffffff", 0,0.2,0.345); lg.scale.set(1,1,0.3); }
   if(c.hat==="beanie"){ const BN=new THREE.Group(); BN.position.set(0,0.05,-0.012); BN.rotation.x=-0.26; head.add(BN); const k=tp(BN, hemi(0.35), "#6ec3ff", 0,0,0, 1.04); k.scale.set(1.15,1.02,1.08); const rm=tp(BN, cyl(0.36,0.36,0.085,26), "#bfe6ff", 0,0.045,0, 1.03); rm.scale.set(1.15,1,1.08); tp(BN, sph(0.085), "#ffffff", 0,0.385,0, 1.07); }
+  if(c.hat==="santa"){ const S=new THREE.Group(); S.position.set(0,0.1,-0.012); S.rotation.x=-0.22; head.add(S); const rd="#e02f45"; const k=tp(S, hemi(0.33), rd, 0,0.02,0, 1.04); k.scale.set(1.16,0.95,1.08); const c1=tp(S, cone(0.27,0.36,14), rd, 0.03,0.4,-0.02, 1.05); c1.rotation.z=-0.25; const c2=tp(S, cone(0.13,0.3,10), rd, 0.2,0.55,-0.02, 1.07); c2.rotation.z=-1.5; tp(S, sph(0.085), "#ffffff", 0.36,0.5,-0.02, 1.07); const rm=tp(S, cyl(0.36,0.37,0.1,26), "#ffffff", 0,0.04,0, 1.03); rm.scale.set(1.13,1,1.07); }   /* 🎅 */
   if(c.hat==="crown"){ const C=new THREE.Group(); C.position.y=0.31; head.add(C); const gold=M(0xffd23f,{metalness:.15, roughness:.35, emissive:0x8a5a00, emissiveIntensity:.35});
     part(C, cyl(0.2,0.2,0.1,6), gold, 0,0,0); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+Math.PI/6; part(C, cone(0.055,0.13,4), gold, Math.sin(a)*0.18,0.1,Math.cos(a)*0.18); part(C, sph(0.025), M(k%2?0x6ec3ff:0xff4d6d,{emissive:k%2?0x2a6aa0:0xa01030, emissiveIntensity:.4}), Math.sin(a)*0.2,0.0,Math.cos(a)*0.2); } }
   /* 꾸미기 */
@@ -4350,13 +4358,13 @@ function placeMenu(){ if(!sel) return; if(sel.y) return yPlaceMenu(); $("mBox").
 const AV_FREE={style:["tee"], top:[0,1,2], pc:[0,1], sc:[0,1], hat:["none","straw"], acc:["none"], hair:["short","long"], hc:[0,1,2], expr:["smile","grin"]};
 const AV_COST={style:15, top:5, pc:4, sc:4, hat:10, acc:8, hair:10, hc:6, expr:5}; Object.keys(AV_COST).forEach(k=>{ AV_COST[k]=bigP(ECON(AV_COST[k])); })   /* (v559) 💰 옷·머리도 가구점과 같은 물가 (최소 💎50) */;
 let avOwn=store("hyeng_proto_avown")||{}, avMode="home", avPend=null, avSnap={};
-function avOwned(k,v){ if(k==="skin") return true; if(k==="hat" && v==="crown") return !!crown; const F=AV_FREE[k]; return (F && F.indexOf(v)>=0) || !!avOwn[k+":"+v]; }
+function avOwned(k,v){ if(k==="skin") return true; if(k==="hat" && v==="crown") return !!crown; if(k==="hat" && v==="santa") return true; const F=AV_FREE[k]; return (F && F.indexOf(v)>=0) || !!avOwn[k+":"+v]; }
 function avPrice(k,v){ return k==="acc" && v==="backpack" ? 12 : (AV_COST[k]||5); }
 function drawAv(){
   const shop=avMode!=="home";
   const row=(k,t,list,isCol)=>'<div class="avRow"><h4>'+t+'</h4><div class="chips">'+list.map((v,i)=>{ const val=isCol?i:v[0], on=av[k]===val, own=avOwned(k,val);
     return '<button class="chip'+(isCol?' col':'')+(on?' on':'')+(own?'':' lk')+'" data-k="'+k+'" data-v="'+val+'"'+(isCol?' style="background:'+v+'" aria-label="색 '+(i+1)+'"':'')+'>'+(isCol?'':v[1])+(own?'':'<em>'+(shop?'💎'+avPrice(k,val):'🔒')+'</em>')+'</button>'; }).join("")+'</div></div>';
-  const hats=AV_OPT.hat.filter(h=>h[0]!=="crown" || crown);
+  const xmOn=(()=>{ try{ return !!(window.XMAS && XMAS.on()); }catch(e){ return false; } })(); const hats=AV_OPT.hat.filter(h=>h[0]==="santa" ? (xmOn || av.hat==="santa") : (h[0]!=="crown" || crown));   /* 🎅 산타 모자 = 크리스마스 동안 모두 공짜 */
   const TB=avMode==="clothes" ? [["wear","👕 옷"],["hat","🎩 모자·꾸미기"]] : avMode==="hair" ? [["face","💇 머리·표정"]] : [["face","🙂 얼굴·머리"],["wear","👕 옷"],["hat","🎩 모자·꾸미기"]];
   if(!TB.some(t=>t[0]===avTab)) avTab=TB[0][0];
   const tabs='<div class="bTabs avTabs">'+TB.map(([k,t])=>'<button class="bTab'+(avTab===k?' on':'')+'" data-avt="'+k+'">'+t+'</button>').join("")+'</div>';
@@ -4946,6 +4954,7 @@ function envApply(force){ const out=place===PL.yard || place===PL.village || pla
   envRuWas=ru; updEnvPill(out, ti, rn, ru); try{ if(yNightOn!==(ti==="n"||ti==="e")) yNight(ti==="n"||ti==="e"); }catch(e){} try{ if(window.ISLE && ISLE.night) ISLE.night(ti==="n"||ti==="e"); }catch(e){}   /* (v575) 섬 가로등 */ const k=place.key+ti+rn+ru; if(k===envK && !force) return; envK=k;
   const E=out ? ENV[ti] : ENV.d; let sky=out ? (E.sky||place.sky||0x8fd3f0) : (place.sky||0xf1e2c8); if(rn) sky=new THREE.Color(sky).lerp(new THREE.Color(0x8796aa), 0.45).getHex();
   scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85;
+  { let xn=false; try{ xn=ti==="n" && PL.isle && place===PL.isle && window.XMAS && XMAS.on(); }catch(e){} document.body.classList.toggle("xmN", !!xn); hemiL.color.setHex(xn?0x8ea6ff:0xfff4e0); hemiL.groundColor.setHex(xn?0x2e2f66:0x6a5a8a); if(xn){ hemiL.intensity=.24; sun.intensity=.2; } }   /* 🎄 크리스마스 밤 = 화면을 덮는 어두운 막 대신 진짜로 어둡게 → 불빛이 삶 */
   document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } try{ if(window.RAIN) RAIN.env(rn, place.key, force); }catch(e){} dirty=true; }
 const wetIc=()=>{ try{ return PL.isle && place===PL.isle && ISLE.snowOn() ? "❄️" : "🌧"; }catch(e){ return "🌧"; } };   /* (v754) 겨울 섬은 눈 */
 function updEnvPill(out, ti, rn, ru){ const p=$("hEnv"); if(!p) return; p.hidden=!out; if(!out) return; const r=rush(); p.querySelector("b").innerHTML=TOD[ti][0]+(rn?wetIc():"")+(r?' <u>✨ '+Raid_mmss(r.en-now())+'</u>':'')+' <small>'+TOD[ti][1]+'</small>'; p.classList.toggle("ru", !!r); }
@@ -5060,7 +5069,7 @@ try{ GUARD.onLevel=perfApply; }catch(e){}
 function loopBody(now){
   if(window.MG && MG.on){ last=now; return; }   /* (v590) 🎮 게임 타워 안 — 섬은 멈추고 게임이 그림 (mg-core.js) */
   const rawMs=now-last, dt=Math.min(0.05,rawMs/1000), rdt=Math.max(0, Math.min(0.25,rawMs/1000)); last=now;   /* (v753 P3-2) rdt = 실제 한 장 간격(최대 0.25초) — 섬 조이스틱·키 걷기와 카메라 따라가기만 (낚시·그림·다른 곳은 dt 그대로) */
-  let anim=updateHero(dt); try{ if(window.ISLE && ISLE.tick(dt, rdt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.VIL && VIL.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.DAYR && DAYR.tick(dt)) anim=true; }catch(e){} try{ if(window.GUEST && GUEST.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.TPACK && TPACK.tick(dt)) anim=true; }catch(e){} try{ if(window.TFAC && TFAC.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } if(updDoors(dt)) anim=true; if(updateFish(dt)) anim=true; if(updWobble(dt)) anim=true; if(updateNpcs(dt)) anim=true; if(updEmotes(dt)) anim=true; if(updOcclude(dt)) anim=true; if(roomTick(dt)) anim=true; if(yTick(dt)) anim=true; if(yRide(dt)) anim=true; if(hostDoll && place===PL.visit && animChar(hostDoll, dt)) anim=true; if(yHost && place===PL.yvisit && animChar(yHost, dt)) anim=true;
+  let anim=updateHero(dt); try{ if(window.ISLE && ISLE.tick(dt, rdt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.VIL && VIL.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.DAYR && DAYR.tick(dt)) anim=true; }catch(e){} try{ if(window.GUEST && GUEST.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.TPACK && TPACK.tick(dt)) anim=true; }catch(e){} try{ if(window.XMAS && XMAS.tick(dt)) anim=true; }catch(e){} try{ if(window.TGFX && TGFX.tick(dt)) anim=true; }catch(e){} try{ if(window.TFAC && TFAC.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } if(updDoors(dt)) anim=true; if(updateFish(dt)) anim=true; if(updWobble(dt)) anim=true; if(updateNpcs(dt)) anim=true; if(updEmotes(dt)) anim=true; if(updOcclude(dt)) anim=true; if(roomTick(dt)) anim=true; if(yTick(dt)) anim=true; if(yRide(dt)) anim=true; if(hostDoll && place===PL.visit && animChar(hostDoll, dt)) anim=true; if(yHost && place===PL.yvisit && animChar(yHost, dt)) anim=true;
   farmT+=dt; if(farmT>2){ farmT=0; if(place===PL.yard){ regen(); checkPlots(); } if(place===PL.mine){ regenMine(); drawOres(); } }
   if(Math.abs(yawTo-yaw)>0.001){ yaw+=(yawTo-yaw)*Math.min(1,dt*8); if(Math.abs(yawTo-yaw)<0.002) yaw=yawTo; if(sel) placeMenu(); anim=true; if(avOpen) hero.face=yaw; }
   if(TW.on){ twTick(dt); anim=true; } else if(updCam(rdt)) anim=true;
@@ -5102,6 +5111,8 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="isle-guest.js"></script>
 <script src="isle-pack.js"></script>   <!-- (v754 P6-4) 🤝 다 같이 채우기 → 다리 -->   <!-- (v694) 🐾 단어 손님 -->
 <script src="isle-day.js"></script>
+<script src="town-gfx.js"></script>   <!-- 🎨 마을 바탕 그림 (광장 돌바닥 · 발밑 그늘 · 물거품 · 빛 웅덩이 · 눈 둑) -->
+<script src="town-xmas.js"></script>   <!-- 🎄 크리스마스 마을 (12/15 ~ 1/3) -->
 <script src="town-rain.js"></script>   <!-- (v754) 🌧 3D 비 · 튀는 물방울 · 물결 · 겨울 섬은 ❄️ 눈 (옛 줄무늬 #rain 뺌) -->   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->

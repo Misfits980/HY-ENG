@@ -51,7 +51,7 @@ const ISLE=(()=>{
         for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(e.m); P[(ov+i)*3]=v.x; P[(ov+i)*3+1]=v.y; P[(ov+i)*3+2]=v.z; v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize(); Nn[(ov+i)*3]=v.x; Nn[(ov+i)*3+1]=v.y; Nn[(ov+i)*3+2]=v.z; }
         const n=ix ? ix.count : pa.count; for(let i=0;i<n;i++) I[oi+i]=(ix ? ix.getX(i) : i)+ov; ov+=pa.count; oi+=n; });
       const geo=new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(P,3)); geo.setAttribute("normal", new THREE.BufferAttribute(Nn,3)); geo.setIndex(new THREE.BufferAttribute(I,1)); geo.computeBoundingSphere();
-      let mat=MC(col); if(flat){ mat=mat.clone(); delete mat.userData.snow; delete mat.userData.toon; mat.polygonOffset=true; mat.polygonOffsetFactor=-1; mat.polygonOffsetUnits=-4; }   /* (v572) 사용자 사진: 땅에 초록 줄무늬(깊이 겹침) — 바닥에 붙은 판(길·패드)은 땅보다 앞으로 */
+      let mat=MC(col); if(flat){ mat=mat.clone(); delete mat.userData.snow; delete mat.userData.toon; if([PATH,STONE,PAD,PADE,ROAD,LANE,ASPH].indexOf(col)>=0 || col===0xd4bd8a) mat.userData.dust=col===ASPH?1:2;   /* 겨울 = 길에 눈이 조금 덮임 */ mat.polygonOffset=true; mat.polygonOffsetFactor=-1; mat.polygonOffsetUnits=-4; }   /* (v572) 사용자 사진: 땅에 초록 줄무늬(깊이 겹침) — 바닥에 붙은 판(길·패드)은 땅보다 앞으로 */
       const m=new THREE.Mesh(geo, mat); m.castShadow=!flat; m.receiveShadow=true; G.add(m); delete pbag[key]; }); }
   const GEO={};   // 같은 모양은 한 번만 만듦
   const geo_=(k,f)=>GEO[k]||(GEO[k]=f());
@@ -81,7 +81,7 @@ const ISLE=(()=>{
   function strip(x1,z1,x2,z2,w,col){ const L=Math.hypot(x2-x1,z2-z1), a=Math.atan2(x2-x1,z2-z1); const p=new THREE.Mesh(new THREE.PlaneGeometry(w,L), MC(col||PATH)); p.rotation.set(-Math.PI/2,0,a); p.position.set((x1+x2)/2+OX,.01,(z1+z2)/2+OZ); p.material=poMat(col||PATH,-5); p.receiveShadow=true; G.add(p);
     [[x1,z1],[x2,z2]].forEach(([x,z])=>{ const c=new THREE.Mesh(new THREE.CircleGeometry(w/2,20), MC(col||PATH)); c.rotation.x=-Math.PI/2; c.position.set(x+OX,.011,z+OZ); c.receiveShadow=true; G.add(c); }); paved.push([x1,z1,x2,z2,w/2]); }
   /* (v575) 점검: 둥근 바닥(광장·캠퍼스·공원·OX·놀이터)이 멀리서 풀밭에 덮이고 줄무늬 — 판마다 polygonOffset · 겹치는 판은 lv 로 한 층 위 */
-  const POM={}; const poMat=(col,u)=>{ const k=col+"|"+u; if(POM[k]) return POM[k]; const m=MC(col).clone(); delete m.userData.snow; delete m.userData.toon; m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=u; return POM[k]=m; };
+  const POM={}; const poMat=(col,u)=>{ const k=col+"|"+u; if(POM[k]) return POM[k]; const m=MC(col).clone(); delete m.userData.snow; delete m.userData.toon; if([PATH,STONE,PAD,PADE,ROAD,LANE,ASPH,0xe7dcc2,0xf1dca0].indexOf(col)>=0) m.userData.dust=col===ASPH?1:2;   /* (v757) 겨울 = 둥근 마당에도 눈 */ m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=u; return POM[k]=m; };
   function disc(x,z,r,col,lv){ lv=lv|0; const c=new THREE.Mesh(new THREE.CircleGeometry(r,40), poMat(col||STONE,-6-lv*4)); c.rotation.x=-Math.PI/2; c.position.set(x+OX,.013+lv*.006,z+OZ); c.receiveShadow=true; G.add(c);
     const e=new THREE.Mesh(new THREE.RingGeometry(r-.12,r,40), poMat(0xb9ac94,-8-lv*4)); e.rotation.x=-Math.PI/2; e.position.set(x+OX,.016+lv*.006,z+OZ); G.add(e); paved.push([x,z,r]); }
   const onPave=(x,z,m)=>paved.some(p=>{ if(p.length===3) return Math.hypot(x-p[0],z-p[1])<p[2]+(m||0); const [ax,az,bx,bz,w]=p, dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });
@@ -301,7 +301,7 @@ const ISLE=(()=>{
     const Q=MAP.cr(P,8); for(let i=1;i<Q.length;i++){ const a=Q[i-1], b=Q[i], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1e-3) continue; const ry=Math.atan2(b[0]-a[0],b[1]-a[1]), mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2;
       const AS=col===ASPH, yE=AS?.004:.003, yC=AS?.018:.011;   /* 흙길은 아스팔트보다 아래 (흙길이 큰길에서 시작하는 곳이 깨지던 것 — 사용자 사진 2) */   /* (v613) 새 섬: 가장자리와 길 높이 차를 넓힘 — 길끼리 만나는 곳에서 밝은 테두리가 아스팔트를 뚫고 깨져 보이던 것 */
       prim(UPL, edge, mx,yE,mz,{ry, sx:w+.34, sz:L+.02, flat:1}); prim(UPL, col, mx,yC,mz,{ry, sx:w, sz:L+.02, flat:1}); paved.push([a[0],a[1],b[0],b[1],w/2]); }
-    Q.forEach((p,i)=>{ if(i%2 && i!==Q.length-1) return; prim(UCI, edge, p[0],col===ASPH?.0035:.0025,p[1],{sx:w+.34,sz:w+.34,flat:1}); prim(UCI, col, p[0],col===ASPH?.0175:.0105,p[1],{sx:w,sz:w,flat:1}); }); return Q; }
+    Q.forEach((p,i)=>{ if(col!==ASPH && i%2 && i!==Q.length-1) return; prim(UCI, edge, p[0],col===ASPH?.0035:.0025,p[1],{sx:w+.34,sz:w+.34,flat:1}); prim(UCI, col, p[0],col===ASPH?.0175:.0105,p[1],{sx:w,sz:w,flat:1}); }); return Q; }
   /* 이름 있는 길 입구 — 나무 아치 + 이름판 (잠긴 길 = 🚧 공사 중 울타리) */
   function signTex(txt, bg, w){ const c=document.createElement("canvas"); c.width=w||512; c.height=128; const g=c.getContext("2d"); g.fillStyle=bg||"#fffdf7"; g.strokeStyle="#3b2433"; g.lineWidth=10;
     g.beginPath(); g.roundRect ? g.roundRect(8,10,c.width-16,108,54) : g.rect(8,10,c.width-16,108); g.fill(); g.stroke(); g.fillStyle="#3b2433"; g.font="bold 58px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,c.width/2,68);
@@ -839,7 +839,7 @@ const ISLE=(()=>{
       [[fx+8,fz+6,-.3,0xff9a3d,0xffd23f],[fx+11,fz+3,.6,0x4fb8c4,0xfff1c4]].forEach(([tx,tz,ry,c1,c2])=>{ tent(tx,tz,ry,c1,c2); busy.push([tx,tz,2.0]); cols.push([tx+OX,tz+OZ,1.0]); });
       G.userData.tents=2; }
     /* 🎡 공원 — ⭕❌ OX 마당 · 🧊 놀이터 · 🎁 보물 상자 (v528 놀이 자리) */
-    { const pk=Sx.park; disc(pk.x,pk.z,pk.r,0xa8dc8a); }
+    { const pk=Sx.park; if(!isWinter()) disc(pk.x,pk.z,pk.r,0xa8dc8a); }   /* 겨울 = 눈밭 (예전엔 혼자 초록) */
     { const ox=Sx.ox; SPOT.oxC=[ox[0]+OX,ox[1]+OZ]; busy.push([ox[0],ox[1],4.2]); disc(ox[0],ox[1],3.9,0xe7dcc2,1);
       [[-2,0x7fd3ff,"O"],[2,0xff9a9a,"X"]].forEach(([dx,col,ch])=>{ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"); g.fillStyle="#"+new THREE.Color(col).getHexString(); g.fillRect(0,0,128,128); g.fillStyle="#fff"; g.font="900 96px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(ch,64,70); g.strokeStyle="#3b2433"; g.lineWidth=8; g.strokeRect(4,4,120,120);
         const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.1), new THREE.MeshStandardMaterial({map:tx, roughness:.9, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-16})); m.rotation.x=-Math.PI/2; m.position.set(ox[0]+dx+OX,.03,ox[1]+OZ); m.receiveShadow=true; G.add(m); G.userData["ox"+ch]=m; });
@@ -945,7 +945,7 @@ const ISLE=(()=>{
       Object.keys(cells).forEach(key=>{ const gs=cells[key], [ci,cj]=key.split("_").map(Number), cx=(ci+.5)*CS, cz=(cj+.5)*CS, sph=new THREE.Sphere(new THREE.Vector3(0,.2,0), CS*.75);
         const geo=g0.clone(); geo.boundingSphere=sph; const im=new THREE.InstancedMesh(geo, MC(0x5aa845), gs.length*3); im.position.set(cx+OX,0,cz+OZ); im.frustumCulled=true; im.userData.grassT=1; /* (v608) three r128 은 InstancedMesh 를 기본으로 안 걸러서(늘 그림) 풀 덩어리 147개가 다 그려지던 것 → 칸마다 둥근 범위로 거름 */ let k=0;
         gs.forEach(([x,z,r])=>{ for(let j=0;j<3;j++){ d.position.set(x-cx+(j-1)*.06,0,z-cz+(j%2)*.04); d.rotation.set((j-1)*.35,r*6,0); d.scale.setScalar(.8+r*.6); d.updateMatrix(); im.setMatrixAt(k++, d.matrix); } }); G.add(im);
-        const fl=gs.filter(g=>g[2]<.4); if(!fl.length) return; const fg=f0.clone(); fg.boundingSphere=sph.clone(); const fm=new THREE.InstancedMesh(fg, MC(0xffffff), fl.length); fm.position.set(cx+OX,0,cz+OZ); fm.frustumCulled=true; fm.userData.grassT=1;
+        const fl=gs.filter(g=>g[2]<.4); if(!fl.length) return; const fg=f0.clone(); fg.boundingSphere=sph.clone(); const fm=new THREE.InstancedMesh(fg, MC(0xffffff), fl.length); fm.position.set(cx+OX,0,cz+OZ); fm.frustumCulled=true; fm.userData.grassT=2;
         fl.forEach(([x,z,r],i)=>{ d.position.set(x-cx+.15,.08,z-cz-.1); d.rotation.set(0,r*6,0); d.scale.setScalar(1); d.updateMatrix(); fm.setMatrixAt(i,d.matrix); fm.setColorAt(i,col.set([0xff7aa8,0xffd23f,0xffffff,0xb28dff][Math.floor(r*97)%4])); }); G.add(fm); }); }
     for(let i=0;i<10;i++){ const a=i/10*6.283+0.3, d=(MAP.farR||95)+rnd()*30; kk("nature",["mountain_A_grass_trees","mountain_B_grass_trees","hills_A_trees","hills_C_trees"][i%4],Math.cos(a)*d,Math.sin(a)*d,{s:1.6+rnd(),y:-0.76,chunk:"far",cast:false}); }
     merge(); mergeP(); mergeBoards(); walkmap(); lampGlow();
@@ -959,17 +959,21 @@ const ISLE=(()=>{
      겨울(12~2월 · 한국 시간 · hySeason) 이면 땅·나무·지붕·바위 윗면에 눈(TOON 셰이더 uSnow — 위를 보는 면만 · 빨강·노랑·파랑처럼 진한 색은 남김 · 길은 그대로)
      · 풀포기·들꽃 숨김 · 호수 가장자리 살얼음 · 눈송이(town-fac) · 처음 오면 「It's snowing!」 한 번 · 봄(3월)이 되면 저절로 돌아옴 · ?season=winter 로 미리 보기 */
   function isWinter(){ try{ return hySeason()==="winter"; }catch(e){ return false; } }
+  const TGF=()=>{ try{ return window.TGFX && !TGFX.off(); }catch(e){ return false; } };
   function snowApply(){ const on=isWinter(); G.userData.snow=on; try{ TOON.snow(on?1:0); }catch(e){}
+    { const s=G.userData.sea; if(s){ if(!s.material.userData.c0) s.material.userData.c0=s.material.color.clone(); if(on) s.material.color.copy(LIN(0x5b9cc0)); else s.material.color.copy(s.material.userData.c0); } }   /* 겨울 바다 = 차분한 파랑 (형광 하늘색이던 것) */
+    G.traverse(o=>{ if(!o.isMesh) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m && m.isMeshStandardMaterial && !m.userData.win && (m.vertexColors || (m.map && m.map.isCanvasTexture)) && !m.transparent){ m.userData.win=1; m.needsUpdate=true; } }); });   /* 밤 창문 불빛 = 가게 · 시내 건물 재질만 */
     const NO=new Set([PATH,STONE,PAD,PADE,ROAD,ROADE,LANE,LANEE,ASPH,ASPHE,0xb9ac94,0xffd85a].map(c=>MT[c]).filter(Boolean));
-    G.traverse(o=>{ if(o.userData.grassT) o.visible=!on; if(o.userData.ice) o.visible=on; });
+    G.traverse(o=>{ if(o.userData.grassT){ o.visible=!on || (o.userData.grassT===1 && !!TGF()); if(o.userData.grassT===1){ if(!o.userData.m0) o.userData.m0=o.material; o.material=on?MC(0x86b09a):o.userData.m0; } } if(o.userData.ice) o.visible=on; });   /* 풀포기 = 서리 맞은 색으로 (예전엔 숨김) · 들꽃만 숨김 */
     if(on){ let toonOn=true; try{ toonOn=!!TOON.on; }catch(e){}
       if(!toonOn){ const g=MT[GRASS]; if(g && !g.userData.snow0){ g.userData.snow0=g.color.clone(); g.color.copy(LIN(0xe8eef3)); } }   /* 툰이 꺼진 기기 = 풀색만 눈색 */
       const skip=o=>{ for(let p=o; p && p!==G; p=p.parent) if(p.userData && p.userData.noSnow) return true; return false; };
       G.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || skip(o)) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m || !m.isMeshStandardMaterial || m.userData.snow || m.userData.noSnow || m.userData.leg || NO.has(m) || m.transparent || m.polygonOffset || (m.map && m.map.isCanvasTexture)) return; m.userData.snow=1; m.needsUpdate=true; }); }); }
     else { const g=MT[GRASS]; if(g && g.userData.snow0){ g.color.copy(g.userData.snow0); delete g.userData.snow0; } }
     try{ dirty=true; }catch(e){} return on; }
+  let helloT=0;   /* 첫눈 알림이 떠 있는 동안 편지 알림은 기다림 (서로 덮어쓰지 않게) */
   function snowHello(){ if(!isWinter() || place!==PL.isle) return; const d=new Date(now()+9*3600e3), y=d.getUTCMonth()<2 ? d.getUTCFullYear()-1 : d.getUTCFullYear(), k="w"+y;   /* 겨울마다 한 번 (12월 · 1~2월 = 같은 겨울) */
-    let sv=null; try{ sv=store("hyeng_proto_snow"); }catch(e){} if(sv===k) return; try{ store("hyeng_proto_snow", k); }catch(e){}
+    let sv=null; try{ sv=store("hyeng_proto_snow"); }catch(e){} if(sv===k) return; try{ store("hyeng_proto_snow", k); }catch(e){} helloT=performance.now()+5600;
     setTimeout(()=>{ try{ say("It's snowing!"); toast("❄️ <b>It's snowing!</b> 눈이 와요!<br><small>겨울이 와서 마을이 하얗게 변했어요 · 봄이 오면 다시 초록</small>", 3400); }catch(e){} }, 1800); }
   /* 다시 짓기 (땅을 옮겼을 때) */
   function rebuild(){ while(G.children.length){ const o=G.children.pop(); o.traverse(m=>{ if(m.isMesh && m.geometry && !Object.values(KK.R).some(R=>Object.values(R.G).indexOf(m.geometry)>=0)) m.geometry.dispose(); }); }
@@ -979,7 +983,7 @@ const ISLE=(()=>{
   let GLOW=null; function lampGlow(){ if(GLOW) return; const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d"), gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,"rgba(255,240,180,1)"); gr.addColorStop(.35,"rgba(255,214,120,.55)"); gr.addColorStop(1,"rgba(255,200,100,0)"); g.fillStyle=gr; g.fillRect(0,0,64,64);
     const mat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true}); GLOW=new THREE.Group(); GLOW.visible=false;
     LAMPS.forEach(([x,z,h])=>{ const sp=new THREE.Sprite(mat); sp.scale.set(1.6,1.6,1); sp.position.set(x+OX,h*.93,z+OZ); sp.raycast=()=>{}; GLOW.add(sp);   /* 누르기·가림 검사에 안 걸리게 */ }); GLOW.userData.noFade=1; G.add(GLOW); }
-  function night(on){ try{ if(window.VIL) VIL.night(on); }catch(e){} if(GLOW && GLOW.visible!==!!on){ GLOW.visible=!!on; try{ dirty=true; }catch(e){} } }
+  function night(on){ try{ if(window.VIL) VIL.night(on); }catch(e){} try{ if(TOON.glow) TOON.glow(on ? (tod()==="n"?1:.8) : 0); }catch(e){}   /* 밤 = 창문에 불 */ if(GLOW && GLOW.visible!==!!on){ GLOW.visible=!!on; try{ dirty=true; }catch(e){} } }
   function onBridge(x,z){ return bridges.some(([ax,az,bx,bz,w])=>{ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)), px=ax+dx*t, pz=az+dz*t; return Math.hypot(x-px,z-pz)<=w; }); }
   function walkmap(){ W.fill(0); for(let gx=0;gx<N;gx++) for(let gz=0;gz<N;gz++){ const x=gx+.5, z=gz+.5, lx=x-OX, lz=z-OZ; let ok=ISL.some(I=>inIsle(I,lx,lz,.45)) && !water(lx,lz);
       if(onBridge(x,z)) ok=true;
@@ -1228,7 +1232,7 @@ const ISLE=(()=>{
     if(SPOT.nu) L.push({k:"nu", ic:"🚧", t:(SPOT.nuName||"새 동네")+" (친구가 오면)", p:SPOT.nu, r:4, act:()=>toast("🚧 학원 친구가 늘면 <b>새 동네</b>가 여기에 생겨요!", 2600)});
     if(SPOT.camp) L.push({k:"camp", ic:"🔥", t:"모닥불", p:SPOT.camp, r:2.6, act:()=>{ hero.act="sit"; hero.actT=0; toast("🔥 따뜻해요 — 친구들이 모이는 곳이에요", 2200); }});
     try{ if(window.TFAC) TFAC.labels(L); }catch(e){ console.warn(e); }
-    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.TPACK) TPACK.labels(L); }catch(e){ console.warn(e); } try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
+    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.TPACK) TPACK.labels(L); }catch(e){ console.warn(e); } try{ if(window.XMAS) XMAS.labels(L); }catch(e){} try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
     try{ if(window.DAYR) DAYR.labels(L); }catch(e){ console.warn(e); }   /* (v696) 맨 끝 — 밤엔 가게 이름표 = 닫힘 */
     return L; }
   /* (v539) 가게 — 문 앞까지 걸어가서 그 가게 창 */
@@ -1410,6 +1414,6 @@ const ISLE=(()=>{
 #ijump b{font-size:30px;line-height:1} #ijump span{font-size:15px}
 #ijump:active{transform:translateY(3px);box-shadow:inset 0 -5px 0 rgba(200,110,10,.45),0 2px 0 #3b2433}
 body.isleOn #bEmo{bottom:calc(220px + env(safe-area-inset-bottom))}`; document.head.appendChild(st); }
-  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}, doors, backAt, exitCell, goodCell, openN, MAG, magnet, COLS:()=>cols};
+  return {shoreHere, fishHere, sea, seaHere, fishSea, fgDraw, snowApply, isWinter, snowOn:()=>!!G.userData.snow, lamps:()=>LAMPS, helloLeft:()=>Math.max(0, helloT-performance.now()), glowG:()=>GLOW, rects:()=>rects, colL:()=>cols, isl:()=>ISL, rr, S, fieldDirty, fieldTick, fieldTap, goField, fieldAt, fieldCode, myFd, fieldsBuild, claimField, SLOTS:()=>SPOT.fields||[], trees:()=>TREES, treeIn:(x0,z0,x1,z1)=>TREES.filter(([x,z])=>x>x0 && x<x1 && z>z0 && z<z1).length, night, riseHouse, recLot, openHouse, setStyle, styleOf, tierOf, TIER, syncMine, stuckDoors, ensureDoors, reachFrom, plazaCell, doorCellOf, onBuild:f=>onB.push(f), MC, W, ON, CAM, lake, waterCell, claim, loadLots, autoClaim, myKey, hoodCount, houseAt, visitLot, doorOf, SRV:()=>SRV, D, HOODS, LOT, HOODR, inIsle:(x,z)=>ISL.some(I=>inIsle(I,x-OX,z-OZ,.4)), onPave:(x,z)=>onPave(x-OX,z-OZ), busyAt:(x,z,r)=>busy.some(([bx,bz,br])=>Math.hypot(x-OX-bx,z-OZ-bz)<br+(r||0)), faceOut, back, ready, G, PLC, N, OX, OZ, S, build, enter, tick, show, labels, tap, blocked, nameOk, gate, SPOT, lots, rebuild, openLots, pickLot, lotState, studyDays, myHouse:()=>myHouse, W, J, doorCell, enterHome, tripTo, JZ:{zone, inZone, draw:jzDraw, hint:jzHint, home:jzHome}, doors, backAt, exitCell, goodCell, openN, MAG, magnet, COLS:()=>cols};
 })();
 window.ISLE=ISLE; PL.isle=ISLE.PLC; LBL_DEF.isle=ISLE.labels; LBL_NEAR.isle=1;

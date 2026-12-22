@@ -169,38 +169,41 @@ function start(api){
   /* ══ 판 상태 ══ */
   let bd=fresh(), mv=[], first=0, me=0, over=false, win=null, busy=false, opp="bot", lv="normal", names=["나","봇"], turnT=0, hov=-1, RM=null, oppGone=0, coStart=0;
   const turn=()=>(first+mv.length)%2;
-  function seats(){ [0,1].forEach(k=>{ const p=k===0?me:1-me, el=$(".c4P.p"+k); el.querySelector("i").style.background=COLS[p]; el.style.setProperty("--c", COLS[p]); el.querySelector("canvas").style.borderColor=COLS[p]; el.querySelector("b").textContent=names[p]; el.classList.toggle("on", !over && turn()===p); }); trays(); const B=$(".c4Ban"), t=over||mode==="menu"?"":turn()===me?"내 차례!":names[1-me]+" 차례"; if(B.textContent!==t){ B.textContent=t; B.style.display=t?"":"none"; B.className="paBan c4Ban pop "+(turn()===me?"":"y"); } }
+  function seats(){ [0,1].forEach(k=>{ const p=k===0?me:1-me, el=$(".c4P.p"+k); el.querySelector("i").style.background=COLS[p]; el.style.setProperty("--c", COLS[p]); el.querySelector("canvas").style.borderColor=COLS[p]; el.querySelector("b").textContent=names[p]; el.classList.toggle("on", !over && turn()===p); }); trays(); const B=$(".c4Ban"), t=over||mode==="menu"?"":opp==="duo"?DUO[turn()]+" 차례!":turn()===me?"내 차례!":names[1-me]+" 차례"; if(B.textContent!==t){ B.textContent=t; B.style.display=t?"":"none"; B.className="paBan c4Ban pop "+(turn()===me?"":"y"); } }
   function clearDiscs(){ DM.forEach(d=>board.remove(d)); DM.length=0; FALL.length=0; clearFx(); }
   function newGame(o){ bd=fresh(); mv=[]; over=false; win=null; busy=false; clearDiscs(); first=o.first|0; me=o.me|0; opp=o.opp; lv=o.lv||lv; names=o.names; turnT=0; oppGone=0; meStale=0; mode=o.mode; U.classList.remove("c4Menu0"); TMR.style.display=""; oppAv(o.av); oppRest(); if(ME_AV) ME_AV.setExpr("smile"); seats();
-    bub(opp==="bot"?["한 판 해요! 😆","내가 이길걸? 😝","잘 부탁해! 👋"][Math.floor(Math.random()*3)]:"반가워! 👋", 1.8);
+    bub(opp==="duo"?"둘이서 한 판! 😆":opp==="bot"?["한 판 해요! 😆","내가 이길걸? 😝","잘 부탁해! 👋"][Math.floor(Math.random()*3)]:"반가워! 👋", 1.8);
     busy=true; PUI.count(U, ()=>{ busy=false; turnT=0; if(opp==="bot" && turn()!==me && !over) later(.4, botGo); }, fast);
-    say(turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요")); }
+    say(turnSay()); }
   function put(c, p, anim){ const r=bd[c].length; if(r>=Rw) return false; bd[c].push(p); mv.push(c); const d=discMesh(p); d.position.set(cx(c), anim?cy(Rw)+.6:cy(r), 0); board.add(d); DM.push(d); d.userData.c=c; d.userData.r=r; if(p!==me){ OPP.reach=.55; OPP.col=c; }
     if(anim) FALL.push({d, y:cy(Rw)+.6, ty:cy(r), v:0, b:0}); else d.position.y=cy(r);
     try{ SFX.tone(p?520:660,.06,"triangle",.04); }catch(e){}
     const w=line4(bd,c,r); if(w){ over=true; win={p, L:w}; later(fast?.02:.55, ()=>finish()); } else if(full(bd)){ over=true; win={p:-1}; later(fast?.02:.4, ()=>finish()); }
-    turnT=0; seats(); if(!over){ say(turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요")); } return true; }
-  function play(c){ if(over || busy || turn()!==me || mode==="menu") return false; if(c<0||c>=C||bd[c].length>=Rw){ try{ SFX.bad(); }catch(e){} return false; }
+    turnT=0; seats(); if(!over) say(turnSay()); return true; }
+  function play(c){ if(opp==="duo") return duoPlay(c); if(over || busy || turn()!==me || mode==="menu") return false; if(c<0||c>=C||bd[c].length>=Rw){ try{ SFX.bad(); }catch(e){} return false; }
     const thr=threat(1-me); put(c, me, true); if(!over && thr>=0 && thr!==c) { try{ OPP.P && OPP.P.setExpr("wow"); OPP.act=1.2; }catch(e){} } if(opp==="co" && RM) RM.put("g", {mv:mv.slice(), first, ro:coRo, sq:mv.length}); else if(!over) later(fast?.02:.45, botGo); return true; }
+  /* 👫 한 패드 둘이서 (12-22) — 사용자 「4줄팡은 사람끼리 모르겠고」 · 같은 패드에서 빨강 ↔ 노랑 번갈아 · 규칙은 진짜 4줄 그대로 */
+  function duoPlay(c){ if(over || busy || mode==="menu") return false; if(c<0||c>=C||bd[c].length>=Rw){ try{ SFX.bad(); }catch(e){} return false; } const p=turn(), t2=threat(1-p); put(c, p, true); if(!over && t2>=0 && t2!==c) bub("앗, "+DUO[1-p]+" 3줄! 👀", 1.4); return true; }
+  const DUO=["빨강","노랑"], turnSay=()=>opp==="duo" ? DUO[turn()]+" 차례! 칸을 콕 👆" : turn()===me?"칸을 콕! 알 넣기 👆":(opp==="bot"?"생각하는 중…":"친구 차례예요");
   function threat(p){ for(let c=0;c<C;c++){ if(bd[c].length>=Rw) continue; bd[c].push(p); const w=line4(bd,c,bd[c].length-1); bd[c].pop(); if(w) return c; } return -1; }
   function botGo(){ if(over || opp!=="bot" || turn()===me || gone) return; OPP.think=fast?.02:(.7+Math.random()*.7); if(Math.random()<.45) bub(["🤔","음…","어디 둘까?"][Math.floor(Math.random()*3)], 1); later(OPP.think, botPut); }
   function botPut(){ if(over || opp!=="bot" || turn()===me || gone) return; OPP.think=0; const c=aiMove(bd.map(x=>x.slice()), 1-me, lv); if(c<0) return;
     const b=bd.map(x=>x.slice()); b[c].push(me); const blk=!!line4(b,c,b[c].length-1); put(c, 1-me, true); if(over) return; if(blk) bub("막았다! 😝", 1.6); else if(Math.random()<.15) bub(["여기!","헤헤","좋았어!"][Math.floor(Math.random()*3)], 1.1); }
-  function finish(){ if(gone) return; const r=REC(); const res=win.p<0?"draw":win.p===me?"win":"lose";
+  function finish(){ if(gone) return; const r=REC(); const res=win.p<0?"draw":(opp==="duo"||win.p===me)?"win":"lose";
     if(win.L) win.L.forEach(([c,rr])=>{ const i=DM.findIndex(d=>Math.abs(d.position.x-cx(c))<.01 && Math.abs(d.position.y-cy(rr))<.05); if(i>=0) DM[i].userData.glow=1; });
     if(win.L){ const L=win.L.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]), a=L[0], b=L[L.length-1], ax=cx(a[0]), ay=cy(a[1]), bx=cx(b[0]), by=cy(b[1]), len=Math.hypot(bx-ax,by-ay)+.9;
       winBar=new THREE.Mesh(GE(new THREE.CylinderGeometry(.12,.12,len,10)), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.85})); disp.push(winBar.material); winBar.position.set((ax+bx)/2,(ay+by)/2,.32); winBar.rotation.z=Math.atan2(by-ay,bx-ax)-Math.PI/2; board.add(winBar); }
     oppReact(res); if(res==="win") confetti(LOW?40:90);
-    if(res==="win"){ try{ SFX.win(); }catch(e){} say("🎉 4줄 팡! 이겼어요!"); } else if(res==="lose"){ try{ SFX.bad(); }catch(e){} say(opp==="bot"?"아깝다! 다시 해 봐요":"친구가 이겼어요!"); } else say("비겼어요 🤝");
-    const key=opp==="bot"?lv:"co"; r.n++; if(res==="win"){ r.w[key]=(r.w[key]|0)+1; r.s++; r.bs=Math.max(r.bs,r.s); } else if(res==="lose") r.s=0; st("hyeng_proto_c4r", r);
+    if(res==="win"){ try{ SFX.win(); }catch(e){} say(opp==="duo" ? "🎉 "+DUO[win.p]+" 승리!" : "🎉 4줄 팡! 이겼어요!"); } else if(res==="lose"){ try{ SFX.bad(); }catch(e){} say(opp==="bot"?"아깝다! 다시 해 봐요":"친구가 이겼어요!"); } else say("비겼어요 🤝");
+    const key=opp==="bot"?lv:opp==="duo"?"duo":"co"; if(opp!=="duo") r.n++; if(opp==="duo"){} else if(res==="win"){ r.w[key]=(r.w[key]|0)+1; r.s++; r.bs=Math.max(r.bs,r.s); } else if(res==="lose") r.s=0; st("hyeng_proto_c4r", r);
     seats(); TMR.style.display="none";
-    later(fast?.05:1.8, ()=>{ if(gone) return; const coins=res==="win"?8:res==="draw"?5:3, B=opp==="bot"?botOf(lv):null, vs=opp==="bot"?LV[lv].ic+" "+B.nm:"👫 "+esc(names[1-me]);
+    later(fast?.05:1.8, ()=>{ if(gone) return; const coins=opp==="duo"?3:res==="win"?8:res==="draw"?5:3, B=opp==="bot"?botOf(lv):null, vs=opp==="duo"?"👫 둘이서":opp==="bot"?LV[lv].ic+" "+B.nm:"👫 "+esc(names[1-me]);   /* 둘이서 = 🪙 3 (일부러 져 주기로 모으지 않게) */
       const stars=res==="win"?((opp!=="bot"||lv==="hard"||mv.length<=16)?3:2):res==="draw"?1:0, tw=Object.values(r.w).reduce((a,b)=>a+(b|0),0);
-      const got=PUI.award(api, {title:res==="win"?"이겼어요!":res==="draw"?"비겼어요":"졌어요", sub:"4줄 팡 · "+vs, rows:null, coins, again:opp==="bot"?{go:lv}:{}, upd:(b,t)=>{ if(res==="win") t.win=(t.win|0)+1; if(opp==="co") t.co=(t.co|0)+1; }});
+      const got=PUI.award(api, {title:res==="win"?"이겼어요!":res==="draw"?"비겼어요":"졌어요", sub:"4줄 팡 · "+vs, rows:null, coins, again:opp==="bot"?{go:lv}:opp==="duo"?{go:"duo"}:{}, upd:(b,t)=>{ if(res==="win" && opp!=="duo") t.win=(t.win|0)+1; if(opp==="co") t.co=(t.co|0)+1; }});
       const left=MG.payLeft("c4");
-      PUI.result(U, {res, stars, title:res==="win"?"이겼어요!":res==="draw"?"비겼어요!":"아깝다!", sub:vs+(res==="win"?"를 ":"와 ")+mv.length+"수 만에 "+(res==="win"?"이겼어요":res==="draw"?"비겼어요":"졌어요 — 다시 해 봐요!"), av:api.av,
+      PUI.result(U, {res, stars, title:opp==="duo"&&res==="win"?DUO[win.p]+" 승리! 🎉":res==="win"?"이겼어요!":res==="draw"?"비겼어요!":"아깝다!", sub:opp==="duo"?"👫 둘이서 · "+mv.length+"수 만에 "+(win.p<0?"비겼어요":"4줄 완성!"):vs+(res==="win"?"를 ":"와 ")+mv.length+"수 만에 "+(res==="win"?"이겼어요":res==="draw"?"비겼어요":"졌어요 — 다시 해 봐요!"), av:api.av,
         rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 상 끝"],["fire", r.s, "연승", res==="win" && r.s>=r.bs && r.s>1],["trophy", tw, "이긴 판"]],
-        prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3}, onAgain:()=>api.restart(opp==="bot"?{go:lv}:{}), onMenu:()=>api.restart({}), onOut:()=>MG.exit()});
+        prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3}, onAgain:()=>api.restart(opp==="bot"?{go:lv}:opp==="duo"?{go:"duo"}:{}), onMenu:()=>api.restart({}), onOut:()=>MG.exit()});
       try{ if(RM){ RM.dispose(); RM=null; } }catch(e){} }); }
   /* ── 칸 고르기 (화면 x → 칸) ── */
   const v3=new THREE.Vector3();
@@ -214,9 +217,9 @@ function start(api){
   function menuShow(){ mode="menu"; U.classList.add("c4Menu0"); over=true; clearDiscs(); bd=fresh(); TMR.style.display="none"; say(""); const r=REC(), tw=Object.values(r.w).reduce((a,b)=>a+(b|0),0);
     PUI.menu(U, {title:"4줄 팡!", sub:"알 4개를 먼저 이으면 이겨요", av:api.av, nick:api.nick, stats:[["trophy",tw,"이긴 판"],["fire",r.bs,"최고 연승"]],
       deco:[["🔴","left:calc(50% - 130px);top:20%;transform:rotate(-14deg)"],["🟡","left:calc(50% - 104px);top:52%;font-size:30px"]],
-      tiles:Object.keys(LV).map((k,i)=>{ const B=botOf(k); return {k, pic:PUI.av(B.av,"bust"), bg:["#bfe6ff","#ffe08a","#ffc2d6"][i], nm:B.nm, sub:LV[k].nm+" · 이김 "+(r.w[k]|0), bd:"★".repeat(i+1)}; }),
+      tiles:Object.keys(LV).map((k,i)=>{ const B=botOf(k); return {k, pic:PUI.av(B.av,"bust"), bg:["#bfe6ff","#ffe08a","#ffc2d6"][i], nm:B.nm, sub:LV[k].nm+" · 이김 "+(r.w[k]|0), bd:"★".repeat(i+1)}; }).concat([{k:"duo", emoji:"👫", bg:"#c8f0d8", nm:"둘이서", sub:"한 패드로 번갈아"}]), n:4,
       primary:{k:"co", label:"친구랑 1:1", ic:"swords"}, pay:MG.payLeft("c4"), onPick:k=>menuGo(k)}); }
-  function menuGo(k){ PUI.menuHide(U); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} if(k==="co"){ startCo(); return; } const f=Math.random()<.5?0:1, B=botOf(k); newGame({mode:"bot", opp:"bot", lv:k, first:f, me:0, names:[String(api.nick||"나"), B.nm], av:B.av}); }
+  function menuGo(k){ PUI.menuHide(U); try{ SFX.tone(660,.06,"triangle",.04); }catch(e){} if(k==="co"){ startCo(); return; } if(k==="duo"){ newGame({mode:"duo", opp:"duo", first:Math.random()<.5?0:1, me:0, names:["빨강","노랑"], av:botOf("easy").av}); return; } const f=Math.random()<.5?0:1, B=botOf(k); newGame({mode:"bot", opp:"bot", lv:k, first:f, me:0, names:[String(api.nick||"나"), B.nm], av:B.av}); }
   function botOf(k){ const L=(window.CPA&&CPA.BOTS)||[], i={easy:0,normal:1,hard:2}[k]|0; return L[i]||{nm:"봇", av:{}}; }
   /* ══ 👫 친구랑 1:1 ══ */
   let coRo=[], lastSq=-1;
@@ -242,9 +245,9 @@ function start(api){
     if(RM) coTick(dt);
     for(let i=FALL.length-1;i>=0;i--){ const f=FALL[i]; f.v-=(fast?200:28)*dt; f.y+=f.v*dt; if(f.y<=f.ty){ f.y=f.ty; if(f.b<2 && Math.abs(f.v)>2){ f.v=-f.v*.28; f.b++; try{ SFX.tone(300+f.b*80,.04,"sine",.03); }catch(e){} } else FALL.splice(i,1); } f.d.position.y=f.y; }
     if(mode!=="menu" && !over){ turnT+=dt; const lim=30, left=Math.max(0,lim-turnT); TMR.style.setProperty("--p", (left/lim*100)+"%"); TMR.querySelector("span").textContent=Math.ceil(left);
-      if(turn()===me && turnT>lim){ const ok=[...Array(C).keys()].filter(c=>bd[c].length<Rw); play(ok[Math.floor(Math.random()*ok.length)]); }
+      if((opp==="duo" || turn()===me) && turnT>lim){ const ok=[...Array(C).keys()].filter(c=>bd[c].length<Rw); play(ok[Math.floor(Math.random()*ok.length)]); }
       if(opp==="co" && turn()!==me && turnT>lim+20 && coFresh()){ over=true; win={p:me}; say("친구가 오래 안 놔서 이겼어요"); later(.5, finish); } }
-    const showG=mode!=="menu" && !over && turn()===me && hov>=0 && bd[hov].length<Rw; ghost.visible=arrow.visible=showG;
+    const showG=mode!=="menu" && !over && (opp==="duo" || turn()===me) && hov>=0 && bd[hov].length<Rw; ghost.visible=arrow.visible=showG;
     if(showG){ ghost.position.set(cx(hov), cy(Rw)+.6, 0); arrow.position.set(cx(hov), cy(Rw)+1.35+Math.sin(performance.now()/180)*.08, 0); }
     const tg=performance.now()/1000; DM.forEach(d=>{ if(d.userData.glow){ const s=1+Math.sin(tg*8)*.12; d.scale.set(s,s,1); } }); if(winBar) winBar.material.opacity=.55+Math.sin(tg*10)*.3;
     for(const m of CONF){ m.position.y-=m.userData.v*dt; m.rotation.x+=m.userData.s*dt; m.rotation.y+=dt*2; if(m.position.y<TY+.01 && Math.abs(m.position.x)<1.05 && m.position.z>-.9 && m.position.z<.4) m.position.y=TY+.01; else if(m.position.y<.01) m.position.y=.01; }
@@ -270,7 +273,7 @@ function start(api){
       rn.setScissorTest(false); const c=rn.domElement; rn.setViewport(0,0,c.width/rn.getPixelRatio(),c.height/rn.getPixelRatio()); }); }
     MG.draw(scene, cam); }
   function dispose(){ gone=true; TM.length=0; try{ avFree(PSc); }catch(e){} window.removeEventListener("keydown", onKey); try{ if(RM) RM.dispose(); }catch(e){} RM=null; try{ R.remove(); }catch(e){} disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); }
-  fitCam(); oppAv(botOf("normal").av); trays(); const O=api.opt||{}; if(O.join) menuGo("co"); else if(O.go && LV[O.go]) menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
+  fitCam(); oppAv(botOf("normal").av); trays(); const O=api.opt||{}; if(O.join) menuGo("co"); else if(O.go==="duo") menuGo("duo"); else if(O.go && LV[O.go]) menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   return {scene, cam, tick, render, dispose, pause:v=>{ paused=!!v; },
     get mode(){ return mode; }, get bd(){ return bd; }, get mv(){ return mv; }, get turn(){ return turn(); }, get me(){ return me; }, get over(){ return over; }, get win(){ return win; }, get ready(){ return ready; }, get RM(){ return RM; }, get falling(){ return FALL.length; }, get board(){ return board; }, get opp(){ return OPP; },
     set fast(v){ fast=v?1:0; }, play, menuGo, menuShow, ai:(l,p)=>aiMove(bd.map(x=>x.slice()), p==null?me:p, l||"normal"), colAt, aiMove, line4 };
