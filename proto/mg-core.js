@@ -22,7 +22,7 @@ const MG=(()=>{
      · 미리 받기 = 섬이 뜨고 15초 뒤 한 파일씩 fetch 만 (실행 안 함 → 서비스 워커·HTTP 캐시만 채움) · 데이터 절약·게임 중이면 안 함
        (사파리 15 에는 requestIdleCallback 이 없어서 setTimeout)
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
-  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]}, floor:{ic:"🟦", nm:"발판 모험", f:["mg-ui","mg-stage","mg-floor"]},
+  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]}, floor:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-floor"]},
     card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
     fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-sport"]}};
   /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
