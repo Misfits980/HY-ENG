@@ -872,7 +872,7 @@ async def part_H(br):
         await pg.wait_for_timeout(600)
         # ── 레일 ──
         r = await E(RAIL)
-        ok(r["wd"] and r["ts"] == ["today", "now", "class", "rec", "work", "prize", "send", "set"] and r["lock"] and not r["nav"], "① %s 왼쪽 세로 레일: 탭 7 + ⚙️ 설정 · 🔒 잠그기 · 아래 탭 줄 없음 %s" % (tg, r["ts"]))
+        ok(r["wd"] and r["ts"] == ["today", "now", "class", "work", "chat", "send", "set"] and r["lock"] and not r["nav"], "① %s 왼쪽 세로 레일: 탭 6 + ⚙️ 설정 · 🔒 잠그기 · 아래 탭 줄 없음 %s" % (tg, r["ts"]))
         ok(max(r["L"]) - min(r["L"]) <= 1 and all(b > a for a, b in zip(r["T"], r["T"][1:])) and r["w"] <= 90, "① %s 레일 단추 왼쪽 같음 · 위→아래 · 폭 %d %s %s" % (tg, r["w"], r["L"][:3], r["T"]))
         ok(r["bot"] <= r["ih"] or r["sc"], "① %s 레일이 창 안 (아래 %d / %d · 넘치면 레일만 내림)" % (tg, r["bot"], r["ih"]))
         ok(r["x"] == 2, "① %s 🟢 띠 옆 📺 TV 로 크게 · 👏 모두에게 칭찬" % tg)

@@ -103,7 +103,11 @@ async def main():
         allerr+=eA
         # ── 패드 세로
         cV,V,eV=await boot(br, 820, 1180, True)
-        await V.evaluate("()=>MG.enter('arena',{})"); await V.wait_for_timeout(2000)
+        await V.evaluate("()=>MG.enter('arena',{})"); await V.wait_for_timeout(4000)
+        for _ in range(40):   # 판이 다 올라올 때까지 (느린 그리기)
+            if await V.evaluate("()=>{ const m=document.querySelector('#mgUI .puM'); return !!m && !m.classList.contains('puIn'); }"): break
+            await V.wait_for_timeout(250)
+        await V.wait_for_timeout(500)
         r=await V.evaluate("()=>{ const s=document.querySelector('#mgUI .puM .puPanel').getBoundingClientRect(); return [s.bottom<=innerHeight+1, s.top>innerHeight*.35]; }")
         ok(r==[True,True], f"① 패드 세로: 메뉴는 아래 · 캐릭터는 위 {r}")
         await V.screenshot(path=OUT+"arena599_menu_portrait.png")

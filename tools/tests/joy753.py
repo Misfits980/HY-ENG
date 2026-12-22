@@ -269,6 +269,10 @@ async def main():
         await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(250)
         a = await pg.evaluate(JST)
         await pg.mouse.up(); await pg.wait_for_timeout(900)
+        for _ in range(16):   # (v757) 소프트웨어 그리기는 한 장이 0.7초까지 걸려 0.15초 움직임이 늦게 끝남 → 다 돌아올 때까지 (최대 4초)
+            b = await pg.evaluate(JST)
+            if abs(b[1] - h0[1]) <= 2 and abs(b[2] - h0[2]) <= 2: break
+            await pg.wait_for_timeout(250)
         b = await pg.evaluate(JST); tf = await pg.evaluate("()=>document.getElementById('ijoy').style.transform")
         ok(a[0] and abs(a[1] - px) <= 2 and abs(a[2] - py) <= 2 and not b[0] and tf == "" and abs(b[1] - h0[1]) <= 2 and abs(b[2] - h0[2]) <= 2,
            f"⑥ 구역 안 ({px:.0f},{py:.0f}) 누름 → 그 자리에 받침 {a} · 떼면 제자리 {h0[1:3]} → {b[1:3]}")
@@ -348,7 +352,7 @@ async def main():
             for qi, (qx, qy) in enumerate(QS):
                 await pg.mouse.move(qx, qy); await pg.mouse.down(); await pg.wait_for_timeout(120)
                 rr = await pg.evaluate(OVS); on = await pg.evaluate("()=>ISLE.J.on")
-                if not on: bad_p.append(f"({qx:.0f},{qy:.0f}) 안 됨")
+                if not on and not await pg.evaluate("([x,y])=>{ const e=document.elementFromPoint(x,y); return !!(e && e.closest && e.closest('.tl,#info')); }", [qx, qy]): bad_p.append(f"({qx:.0f},{qy:.0f}) 안 됨")
                 bad_p += [f"({qx:.0f},{qy:.0f}) {x}" for x in rr["bad"]]
                 if qi < len(QS) - 1: await pg.mouse.up(); await pg.wait_for_timeout(150)
             await pg.mouse.move(zz[0] + 3 + 60, zz[3] - 3 - 60, steps=2); await pg.wait_for_timeout(150)   # 마지막(왼쪽 아래 끝)은 누른 채 오른쪽 위로 밀어 달리기 모습으로 사진

@@ -77,7 +77,7 @@ async def main():
                 ok(r==[True,False], f"② 3초 세기 동안은 못 쏨 {r}")
                 await pg.evaluate("()=>{ for(let i=0;i<70;i++) MG.step(.05,false); }")
                 r=await pg.evaluate("""()=>{ const R=MG.run, me=R.me, b=R.ACT[1]; R.ACT.forEach(a=>{ if(a.bot && a!==b){ a.alive=false; a.resp=999; } });
-                    me.p.set(0,0,22); me.v.set(0,0,0); b.p.set(0,0,16); b.v.set(0,0,0); b.prot=0; b.soak=0; b.brain.think=99; const out=[];
+                    me.p.set(0,0,22); me.v.set(0,0,0); me.yaw=0; me.pitch=0; MG.step(.01,true); me.p.set(0,0,22); me.v.set(0,0,0); b.p.set(0,0,16); b.v.set(0,0,0); b.prot=0; b.soak=0; b.brain.think=99; const out=[];
                     for(let k=0;k<3;k++){ me.cd=0; const e=new THREE.Vector3(me.p.x, me.p.y+1.48, me.p.z), c=new THREE.Vector3(b.p.x, b.p.y+.7, b.p.z); b.p.set(0,0,16); const d=c.clone().sub(e).normalize(); R.fire(me, e, d); out.push(Math.round(b.soak)); }
                     return [out, b.alive, me.wi, me.kills, document.querySelector('#mgUI .aLad b.c').textContent, document.querySelector('#mgUI .aFd').innerText.includes('Tom')]; }""")
                 ok(r[1]==False and r[2]==1 and r[3]==1 and r[4]=="✌️" and r[5], f"② 3번 맞히면 흠뻑 → 다음 무기 ✌️ 쌍권총 · 알림 {r}")

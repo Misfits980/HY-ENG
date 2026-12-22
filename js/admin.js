@@ -1200,10 +1200,12 @@ var Admin = (function(){
       +(L.length<RNG_MAX ? '<button class="a3RgC add" data-ad="rngSave">＋ 지금 범위 저장</button>' : '<small class="a3RgF">8개 다 찼어요 · 칩을 꾹 = 빼기</small>')+'</div>'; }
   function paintRng(){ const el=$("a3Rg"); if(!el) return; const h=rngHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } rngBind(el); }
   /* 꾹(0.55초) = 빼기 — 놀이 그림 꾹(bindTiles)과 같은 방식 · 꾹 뒤에 오는 click 은 삼킴 */
-  function rngBind(W){ if(!W || W._b) return; W._b=1; let tm=0, held=false, x0=0, y0=0, cur=null;
+  function rngBind(W){ if(!W || W._b) return; W._b=1; let tm=0, held=false, x0=0, y0=0, cur=null, ts=0;
     const clr=()=>{ clearTimeout(tm); tm=0; if(cur) cur.classList.remove("press"); cur=null; };
-    W.addEventListener("pointerdown", e=>{ held=false; const b=e.target.closest && e.target.closest('[data-ad="rngGo"]'); if(!b) return; clr(); cur=b; x0=e.clientX; y0=e.clientY; b.classList.add("press");
-      tm=setTimeout(()=>{ tm=0; held=true; if(cur) cur.classList.remove("press"); try{ navigator.vibrate && navigator.vibrate(25); }catch(er){} act("rngDel", b); cur=null; }, 550); });
+    const del=b=>{ clearTimeout(tm); tm=0; held=true; b.classList.remove("press"); try{ navigator.vibrate && navigator.vibrate(25); }catch(er){} act("rngDel", b); cur=null; };
+    W.addEventListener("pointerdown", e=>{ held=false; const b=e.target.closest && e.target.closest('[data-ad="rngGo"]'); if(!b) return; clr(); cur=b; ts=e.timeStamp; x0=e.clientX; y0=e.clientY; b.classList.add("press"); tm=setTimeout(()=>del(b), 550); });
+    /* (v757) 기기가 바쁘면 0.55초 타이머보다 손 떼기가 먼저 와서 「빼기」 대신 「오늘 단어 바꾸기」가 됐음 → 누른 시간으로 다시 봄 */
+    W.addEventListener("pointerup", e=>{ if(tm && cur && e.timeStamp-ts>=550) del(cur); });
     W.addEventListener("pointermove", e=>{ if(tm && Math.hypot(e.clientX-x0, e.clientY-y0)>10) clr(); });
     ["pointerup","pointercancel","pointerleave"].forEach(ev=>W.addEventListener(ev, clr));
     W.addEventListener("contextmenu", e=>{ if(e.target.closest && e.target.closest('[data-ad="rngGo"]')) e.preventDefault(); });
