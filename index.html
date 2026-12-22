@@ -644,7 +644,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v759";
-const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"f4dfb3602ba21039","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"44d81f80c0bad990","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -7602,8 +7602,14 @@ const Study = (function(){
   /* (v737) 사용자가 본 것: fair(이 Stage 뜻 = 박람회, 축제) 새 단어 카드에 「≈ 비슷한 말 just (공정한)」 — 도감 반대말·비슷한 말은 첫 뜻(공정한) 기준
      → 이 Stage 뜻이 첫 뜻이 아니면 안 보여 줌 · 비슷한 말 괄호 뜻이 있으면 Stage 뜻과 같아야 (반대말은 뜻이 반대라 괄호 비교는 안 함) */
   /* (v759) 품사가 다른 짝 빼기 — 도감 반대말이 다른 뜻 것(환자 patient ↔ impatient 참을성 없는 · 선물 present ↔ absent 결석한 · 쏘다 shoot ↔ root 뿌리)이라 문제가 말이 안 되던 것 → 이 Stage 뜻의 품사와 짝의 품사가 하나도 안 겹치면 안 씀 (짝이 도감에 없으면 괄호 뜻 끝을 봄 · 그래도 모르면 그대로) */
-  function relPos(w, item){ try{ const D=DexData.of(w.en), e=String(item||"").replace(/\(.*$/,"").trim().toLowerCase(), X=DexData.of(e); if(!D) return true; const k=String(w.ko||"").replace(/\([^)]*\)\s*/g,""), S=(Array.isArray(D[10]) ? D[10] : []).filter(z=>z && koSame(k, z[1])).map(z=>z[0]);
-    const sp=t=>String(t||"").split(/[·,\/\s]+/).filter(Boolean), A=S.length ? [].concat(...S.map(sp)) : sp(D[1]), gl=(/\(([^)]*)\)/.exec(String(item||""))||[])[1]||"", B=X && X[1] ? sp(X[1]) : /다$/.test(gl) ? ["동사"] : /(한|는|은|운|된|없는|있는)$/.test(gl) ? ["형용사"] : []; return !A.length || !B.length || A.some(q=>B.indexOf(q)>=0); }catch(e){ return true; } }
+  function relPos(w, item){ try{ const D=DexData.of(w.en), e=String(item||"").replace(/\(.*$/,"").trim().toLowerCase(), X=DexData.of(e); if(!D) return true;
+    const G=t=>[...new Set(String(t||"").split(/[·,\/\s]+/).filter(Boolean).map(q=>q==="명사" ? "N" : q==="동사" ? "V" : "O"))], cut=t=>String(t||"").replace(/\([^)]*\)\s*/g,"").split(/[,;\/]/).map(q=>q.replace(/[\s~·.…]/g,"")).filter(Boolean);
+    const sen=(Y, k, ex)=>[].concat(...(Y && Array.isArray(Y[10]) ? Y[10] : []).filter(z=>z && (ex ? cut(z[1]).some(q=>cut(k).indexOf(q)>=0) : koSame(k, z[1]))).map(z=>G(z[0])));   /* N 이름 · V 움직임 · O 나머지(형용사·부사·전치사 … 끼리는 짝이 됨: in ↔ out) */
+    const k=String(w.ko||"").replace(/\([^)]*\)\s*/g,""), gl=((/\(([^)]*)\)/.exec(String(item||""))||[])[1]||"").trim(); let A=sen(D, k, 1), B=gl ? sen(X, gl, 1) : [];
+    if(!A.length) A=sen(D, k); if(!A.length) A=G(D[1]);
+    if(/색$|바다$|~.*다$/.test(gl)) return true;   /* 검은 ↔ 흰색 · 바다 ≈ 큰 바다 · ~해야 한다 */
+    if(!B.length) B=/않다$/.test(gl) ? [] : /다$/.test(gl) ? ["V"] : /(한|는|은|운|된|린)$/.test(gl) ? ["O"] : gl ? [] : X ? G(X[1]) : [];
+    return !A.length || !B.length || A.some(q=>B.indexOf(q)>=0); }catch(e){ return true; } }
   function relSense(w, item, opp){ let S=null; try{ S=senseNos(w.en, w.ko); }catch(e){} if(S && S.indexOf(1)<0) return false;
     if(!relPos(w, item)) return false;
     const m=/\(([^)]*)\)/.exec(String(item||"")); if(!opp && m && m[1] && /[가-힣]/.test(m[1]) && !koSame(m[1], w.ko)) return false; return true; }
@@ -8129,7 +8135,7 @@ const Study = (function(){
   const BE_S=[["I","am"],["You","are"],["He","is"],["She","is"],["It","is"],["We","are"],["They","are"],["My mom","is"],["Tom","is"],["My friends","are"]];
   const beWhy=b=>{ b=b.toLowerCase(); return b==="am" ? "🟡 I 다음에는 am" : b==="is" ? "🟡 한 사람·하나 (he · she · it · Tom) → is" : "🟡 you · we · they · 여럿 → are"; };
   const NO_PL=/^(dust|fog|soil|mud|environment|universe|earth|coffee|tea|danger|itch|health|gravity)$/;   /* (v759) 「four dusts」「two fogs」 — 보통 하나하나 안 세는 말은 여러 개 문제로 안 냄 */
-  const plOf = w => { if(NO_PL.test(w.en) || pos1(w)!=="명사" || !/^[a-z]+$/.test(w.en)) return null; const fs=formsOf(w); const s=sForm(w,fs); if(s) return s; const ir=fs.find(f=>f!==w.en && f.slice(0,2)===w.en.slice(0,2) && !/ing$|ed$|er$|est$/.test(f)); return ir||null; };   /* (v558) white → whiter 를 복수로 잡던 것 */
+  const plOf = w => { if(NO_PL.test(w.en) || isProper(w.en) || pos1(w)!=="명사" || !/^[a-z]+$/.test(w.en)) return null; const fs=formsOf(w); const s=sForm(w,fs); if(s) return s; const ir=fs.find(f=>f!==w.en && f.slice(0,2)===w.en.slice(0,2) && !/ing$|ed$|er$|est$/.test(f)); return ir||null; };   /* (v558) white → whiter 를 복수로 잡던 것 */
   const s3Of = w => { if(pos1(w)!=="동사" || !/^[a-z]+$/.test(w.en) || /^(be|have|can|will|must|may|shall)$/.test(w.en)) return null; return sForm(w) || null; };
   const cap1 = t => t.charAt(0).toUpperCase()+t.slice(1);
   const CTX_STOP={}; "that this with from they them their there were what when where which while would could should about after before because very just then than into your have been will also some many much more most only other such these those".split(" ").forEach(x=>CTX_STOP[x]=1);

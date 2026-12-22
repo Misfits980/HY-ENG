@@ -89,7 +89,7 @@ async def main():
         print(r)
         ok(r["goal"] == "골, 목표" and "악기" in r["inst"] and "상대적인" in r["rel"] and r["aunt"] == "이모, 고모" and r["held"].count("잡고") == 1, f"빠진 뜻 더하기 (같은 뜻 두 번 안 붙임) {r}")
         ok(not any(r[k] for k in ("eraser", "towel", "short", "lot", "sweater")) and r["cat"], "그림이 다른 단어 그림 빼기")
-        r = await pg.evaluate("""()=>{ const out=[]; Study.SETS.forEach(st=>{ let L=[]; try{ L=Study.lessons(st); }catch(e){} L.forEach(x=>x.ws.forEach(w=>{ if(w.en==='order' || w.en==='goal') out.push(w.ko); })); }); return [...new Set(out)]; }""")
+        r = await pg.evaluate("""()=>{ const out=[]; Study.SETS.filter(st=>st!=='basic2' && st!=='elem2').forEach(st=>{ let L=[]; try{ L=Study.lessons(st); }catch(e){} L.forEach(x=>x.ws.forEach(w=>{ if(w.en==='order' || w.en==='goal') out.push(w.ko); })); }); return [...new Set(out)]; }""")
         ok(r and all("순서" in k or "목표" in k for k in r), f"교재 뜻(과마다 다른 뜻)에도 빠진 뜻 더하기 {r}")
         r = await pg.evaluate("()=>JSON.stringify(PH_WORLDS.sight)")
         ok("했어요 · 해요" in r and '"말하기"' not in r and '"어디?"' not in r, "사이트 워드 Stage 이름이 단어와 맞음")

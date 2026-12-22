@@ -209,7 +209,7 @@ var Paper = {
     return '<header class="ppHd"><div class="ppHdT"><b>'+E(c.title || this.ttl(c))+'</b><small>'+E(this.rng(c))+' · '+total+'문제</small></div>'+(F?'<em class="ppForm">'+F+'형</em>':'')
       +'<div class="ppHdF"><span>반 <i></i></span><span>이름 <i class="w"></i></span><span>날짜 <i class="d"></i></span><span>점수 <i></i> / '+(c.max||total)+'</span></div>'
       +(c.bk ? '<div class="ppHdN"><span>시험 시간 <i></i> 분</span><span>답은 번호에 ○ · O·X 문제는 O 나 X 에 ○</span>'+(c.grid ? '<span>다 풀면 마지막 쪽 「답 적는 칸」에도 써요</span>' : '')+'</div>' : '')+'</header>'; },   /* (v711) 책 시험 안내 한 줄 */
-  ttl(c){ if(c.ttlT) return c.ttlT; const l=Study.label(c.set); return /단어$/.test(l) ? l+" 시험" : l+" 단어 시험"; },
+  ttl(c){ if(c.ttlT) return c.ttlT; const l=Study.label(c.set); return /단어( \d)?$/.test(l) ? l+" 시험" : l+" 단어 시험"; },
   rng(c){ if(c.rngT) return c.rngT; const L=Study.lessons(c.set), A=L[c.from], B=L[c.to]; return Study.label(c.set)+" Stage "+(A?Study.stageNo(c.set,A.n):"")+(c.to>c.from && B?" ~ "+Study.stageNo(c.set,B.n):""); },
   /* 쪽 나누기 — A4 (2단) 에 하나씩 넣어 보다가 넘치면 다음 단 · 다음 쪽 */
   pages(W, c, F, secs, total, tight){ const pages=[]; let page=null, cols=null, ci=0, fresh=false, gridP=null, regL=null; const KIND=[], kind=h=>/class="ppOXc"/.test(h) ? "ox" : /<ol class="ppOp/.test(h) ? "c" : "w";
@@ -364,7 +364,7 @@ var Paper = {
     if(ks && gm!=="off" && !this.SVA){ this.svaLoad(); I.textContent="📐 문법 자료를 받는 중…"; }
     if(ks){ for(const w of all){ if(items.length>=c.n) break; const x=this.kjSent(w, gm); if(x) items.push(x); else miss++; } } else items=all.slice(0, c.n).map(w=>({en:dispEn(w.en), ko:w.ko, emo:w.emoji||"", x: gm!=="off" ? this.kjWx(w, gr) : null}));
     if(!items.length){ I.textContent = ks ? "이 범위엔 예문이 있는 단어가 없어요" : "범위에 단어가 없어요"; return; }
-    const ttl=c.title || (Study.label(c.set)+(ks?" 문장 따라쓰기": /단어$/.test(Study.label(c.set)) ? " 따라쓰기" : " 단어 따라쓰기")),   /* (v701) 「고학년 단어 단어 따라쓰기」 */ rep=c.rep, tr=c.tr, pages=[], young=/^g(12|34)$/.test(this.gr(c.set)), pic=!ks && young && items.some(x=>x.emo); let body=null;
+    const ttl=c.title || (Study.label(c.set)+(ks?" 문장 따라쓰기": /단어( \d)?$/.test(Study.label(c.set)) ? " 따라쓰기" : " 단어 따라쓰기")),   /* (v701) 「고학년 단어 단어 따라쓰기」 */ rep=c.rep, tr=c.tr, pages=[], young=/^g(12|34)$/.test(this.gr(c.set)), pic=!ks && young && items.some(x=>x.emo); let body=null;
     /* (v581) 사용자: 「깜지 말고 따라쓰기 · 조금 더 이쁘게」 → 영어 4선 공책 줄(빨간 바닥 줄) · 동그라미 번호 · 카드 줄 · 그림(초1-4) · 다 쓰면 ✔ 칸 · 머리에 「참 잘했어요」 도장 자리 */
     const head=first=>first
       ? '<header class="kjHd"><div class="kjTt"><b>✏️ '+E(ttl)+'</b><small>'+E(this.rng(c))+' · '+items.length+(ks?'문장':'단어')+' · '+rep+'번씩 써요</small></div><div class="kjStamp"><span>참<br>잘했어요</span></div>'
@@ -521,7 +521,7 @@ var Paper = {
         if(this._pdfStop) throw new Error("stop");
         const u=cv.toDataURL("image/jpeg", this.mode==="bk" ? 0.8 : 0.9),   /* (v710) 책 시험(쪽이 많음) = 조금 더 가볍게 */ bin=atob(u.slice(u.indexOf(",")+1)), b=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) b[k]=bin.charCodeAt(k);
         jp.push({w:cv.width, h:cv.height, b}); cv.width=cv.height=0; const t=$("ppPdfN"); if(t) t.textContent=(i+1)+" / "+pg.length+"쪽"; await new Promise(r=>setTimeout(r, 30)); }
-      const c=this.mode==="bk" && this.c ? this.c : this.cfg(), nm=String((c.title || c.ttlT || (Study.label(c.set)+" 단어 시험"))+(out==="key" ? " 답안지" : "")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,40) || "시험지";
+      const c=this.mode==="bk" && this.c ? this.c : this.cfg(), nm=String((c.title || c.ttlT || (l=>/단어( \d)?$/.test(l) ? l+" 시험" : l+" 단어 시험")(Study.label(c.set)))+(out==="key" ? " 답안지" : "")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,40) || "시험지";
       const bl=this.pdfBlob(jp, nm); this._pdfF=new File([bl], nm+".pdf", {type:"application/pdf"}); this._pdfU && URL.revokeObjectURL(this._pdfU); this._pdfU=URL.createObjectURL(bl);
       if(this.iosApp() || this.mob()) this.pdfBox('<b>✅ PDF 완성 · '+pg.length+'쪽</b><p>아래를 누르면 📤 공유 창이 떠요 — 「프린트」 · 「파일에 저장」 · 카톡으로 보내기</p><button class="ppGo" data-pp="pdfShare">📤 공유 · 인쇄 · 저장</button>'+(this.iosApp() ? '' : '<button class="ppNew" data-pp="pdfDl" style="margin-bottom:8px">💾 PDF 파일로 받기</button>')+'<button class="ppNew" data-pp="pdfX">닫기</button>');   /* (v720) 휴대폰(안드로이드·아이폰) = 공유 창 — 갤럭시 크롬은 새 탭에서 PDF 를 못 보여 줌 */
       else this.pdfBox('<b>✅ 인쇄용 PDF 완성 · '+pg.length+'쪽</b><p>「인쇄 창 열기」를 누르면 새 탭에 PDF 가 열려요 — 거기서 🖨 인쇄를 눌러요</p><p class="ppTip">💡 인쇄 창에서 <b>용지 A4</b>인지 확인 · 그래도 아래가 잘리면 <b>배율 「맞춤」</b>(페이지·용지에 맞추기)으로</p><button class="ppGo" data-pp="pdfOpen">🖨 인쇄 창 열기</button><button class="ppNew" data-pp="pdfDl" style="margin-bottom:8px">💾 PDF 파일로 받기</button><button class="ppNew" data-pp="pdfX">닫기</button>');   /* (v674) PC = 새 탭(크롬 PDF 보기)에서 인쇄 · 내려받기 */

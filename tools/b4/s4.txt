@@ -74,7 +74,7 @@ member|I am a member of the soccer club.|나는 축구 동아리의 회원이에
 birth|What is your date of birth?|태어난 날이 언제예요?|We were happy about the baby's birth.|우리는 아기의 탄생에 행복했어요.|Why is everyone so happy?|It is the birth of a baby panda!|왜 모두 저렇게 기뻐해? / 아기 판다가 탄생했어!|동물원에서
 marry|My uncle will marry next month.|우리 삼촌은 다음 달에 결혼해요.|The prince wanted to marry her.|왕자는 그녀와 결혼하고 싶었어요.|Will you marry me?|Yes, I will!|나와 결혼해 줄래요? / 네, 그럴게요!|영화에서
 luck|Good luck on your test!|시험 잘 보길 행운을 빌어!|I found a coin. What good luck!|동전을 주웠어요. 정말 행운이에요!
-wish|I wish on the first star.|나는 첫 별을 보고 소원을 빌어요.|Close your eyes and wish.|눈을 감고 소원을 비세요.
+wish|I wish on the first star.|나는 첫 별을 보고 소원을 빌어요.|Close your eyes and wish.|눈을 감고 소원을 비세요.|What do you do on your birthday?|I blow the candles and wish.|생일에 뭘 해? / 촛불을 불고 소원을 빌어.|생일 이야기를 할 때
 because|I am happy because it is my birthday.|나는 행복해요. 왜냐하면 내 생일이거든요.|I was late because I missed the bus.|나는 늦었어요. 왜냐하면 버스를 놓쳤거든요.|Why are you crying?|I am sad because my dog is sick.|왜 울어? / 슬퍼. 왜냐하면 우리 개가 아프거든.|친구가 울 때
 or|Do you want milk or juice?|우유 또는 주스를 줄까요?|Is it a cat or a dog?|그것은 고양이예요, 또는 개예요?|What can we do today?|We can swim or play soccer.|오늘 뭐 할 수 있어? / 수영 또는 축구를 할 수 있어.|주말 계획을 세울 때
 if|If it rains, we will stay home.|만약 비가 오면 우리는 집에 있을 거예요.|Call me if you need help.|만약 도움이 필요하면 나에게 전화해.|What will we do tomorrow?|We can swim if it is hot.|우리 내일 뭐 해? / 만약 더우면 수영할 수 있어.|내일 계획을 말할 때
@@ -110,7 +110,7 @@ asleep|The cat is asleep on my bed.|고양이가 내 침대에서 잠들어 있�
 closed|The store is closed on Sunday.|그 가게는 일요일에 닫혀 있어요.|The window was closed all day.|창문은 하루 종일 닫혀 있었어요.|Is the library open now?|No, it is closed today.|도서관이 지금 열려 있어? / 아니, 오늘은 닫혀 있어.|도서관 앞에서
 mad|Mom was mad at me.|엄마가 나에게 화가 나셨어요.|Don't be mad. I am sorry.|화내지 마. 미안해.|I broke your toy car.|What? I am so mad!|내가 네 장난감 차를 망가뜨렸어. / 뭐? 나 정말 화났어!|친구와 다퉜을 때
 hate|I hate bugs in my room.|나는 내 방에 있는 벌레를 몹시 싫어해요.|My cat and dog hate each other.|우리 고양이와 개는 서로를 몹시 싫어해요.|Do you like cold weather?|No, I hate it!|추운 날씨를 좋아해? / 아니, 몹시 싫어해!|날씨 이야기를 할 때
-work|My parents work at a hospital.|우리 부모님은 병원에서 일해요.
+work|My parents work at a hospital.|우리 부모님은 병원에서 일해요.|Farmers work hard every day.|농부들은 날마다 열심히 일해요.|Where does your dad work?|He is a chef in a hotel.|너희 아빠는 어디에서 일하셔? / 호텔 요리사이셔.|가족 이야기를 할 때
 leave|We must leave now.|우리는 지금 떠나야 해요.|The bus will leave in five minutes.|버스는 오 분 뒤에 떠나요.|When does the train go?|It will leave at three.|기차가 언제 가요? / 세 시에 떠나.|기차역에서
 hang|Hang your coat on the wall.|코트를 벽에 거세요.|Monkeys can hang from a branch.|원숭이는 나뭇가지에 매달릴 수 있어요.
 enter|Knock before you enter the room.|방에 들어가기 전에 문을 두드리세요.|You can't enter without a ticket.|표가 없으면 들어갈 수 없어요.
