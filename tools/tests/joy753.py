@@ -125,7 +125,7 @@ async def main():
 
         # ③ 💬 글 칸에 쓰기 → 글 그대로 · 안 움직임
         await pg.evaluate(SPOT)
-        r0 = await pg.evaluate("()=>{ try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('hycTx'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
+        r0 = await pg.evaluate("()=>{ window.HY_CHAT_NIGHT=0; try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('hycTx'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
         ok(r0 is True, f"③ 💬 글 칸 열림·포커스 {r0}")
         a = await pg.evaluate(POS)
         await pg.keyboard.type("wwww dddd", delay=110); await pg.wait_for_timeout(400)

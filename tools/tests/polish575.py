@@ -28,11 +28,11 @@ async def main():
         r=await pg.evaluate("""()=>{ let disc=0, po=0; ISLE.G.children.forEach(m=>{ if(m.isMesh && m.geometry && m.geometry.type==='CircleGeometry'){ disc++; if(m.material.polygonOffset) po++; } });
             let glow=0; ISLE.G.traverse(o=>{ if(o.isSprite && o.material.blending===THREE.AdditiveBlending) glow++; });
             let lines=0; ISLE.G.traverse(o=>{ if(o.isLineSegments) lines++; });
-            return [disc, po, glow, lines, !!(KK.R.isle && KK.R.isle.G.school_nc), ISLE_MAP.spots.goal]; }""")
+            return [disc, po, glow, lines, !!(KK.R.isle && KK.R.isle.G.school_nc) || !!ISLE.G.getObjectByName('school764'), ISLE_MAP.spots.goal]; }""")
         ok(r[1]>=r[0]-2 and r[0]>3, f"둥근 바닥 polygonOffset {r[:2]}")
         ok(r[2]>=5, f"밤 가로등 빛 {r[2]}")
         ok(r[3]>=1, f"깃발 줄 {r[3]}")
-        ok(r[4], "학교 = 십자가 잘라 낸 모델")
+        ok(r[4], "학교 = 십자가 없는 모델 (v764 새로 지은 학교)")
         async def at(name, x, z, zoom=1.5, pitch=.9):
             await pg.evaluate("([x,z,zm,pt])=>{ ISLE.CAM.zoom=zm; ISLE.CAM.pitch=pt; TFAC.warp(x+98,z+98); }", [x, z, zoom, pitch])
             await pg.wait_for_timeout(1100); await pg.screenshot(path=D+name+".png")

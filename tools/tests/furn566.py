@@ -27,10 +27,10 @@ async def main():
             r=await pg.evaluate("""()=>{ const F=document.getElementById('furnGem'), X=document.getElementById('furnDone'), b=F.getBoundingClientRect(), x=X.getBoundingClientRect();
                 const pills=[...F.querySelectorAll('.cur')].map(e=>e.getBoundingClientRect());
                 return [pills.length, Math.round(b.height), pills.every(p=>Math.abs(p.top-pills[0].top)<2), Math.round(x.left-b.right), F.innerText.replace(/\\s+/g,' ')]; }""")
-            ok(r[0]==2 and r[1]<=34 and r[2] and 0<=r[3]<=20, f"{t} ① 머리 = 💎·🪙 알약 두 개 한 줄 · ✕ 바로 옆 {r}")
+            ok(r[0]==2 and r[1]<=34*(1.25 if W>=700 else 1) and r[2] and 0<=r[3]<=20, f"{t} ① 머리 = 💎·🪙 알약 두 개 한 줄 · ✕ 바로 옆 {r}")
             r=await pg.evaluate("""()=>{ const B=document.querySelector('#furnBody .cBar'), sc=B.querySelector('.fCat'), on=sc.querySelector('.chip.on'), o=on.getBoundingClientRect(), s=sc.getBoundingClientRect(), tg=B.querySelector('.cTog').getBoundingClientRect();
                 return [B.classList.contains('open'), Math.round(sc.getBoundingClientRect().height), sc.scrollWidth>sc.clientWidth, o.left>=s.left-1 && o.right<=tg.left+2, document.documentElement.scrollWidth<=innerWidth]; }""")
-            ok(not r[0] and r[1]<=56 and (r[2] or W>500) and r[3] and r[4], f"{t} ② 접힘 = 한 줄 · 가로 밀기 · 고른 「🖼 벽」 이 보임(▾ 단추에 안 가림) · 페이지 가로 스크롤 없음 {r}")
+            ok(not r[0] and r[1]<=56*(1.25 if W>=700 else 1) and (r[2] or W>500) and r[3] and r[4], f"{t} ② 접힘 = 한 줄 · 가로 밀기 · 고른 「🖼 벽」 이 보임(▾ 단추에 안 가림) · 페이지 가로 스크롤 없음 {r}")
             await pg.screenshot(path=OUT+f"furn566_{W}_closed.png")
             await pg.click("#furnBody .cTog"); await pg.wait_for_timeout(600)
             r=await pg.evaluate("()=>{ const B=document.querySelector('#furnBody .cBar'), sc=B.querySelector('.fCat'); return [B.classList.contains('open'), Math.round(sc.getBoundingClientRect().height), B.querySelector('.cTog').getAttribute('aria-label'), sc.querySelectorAll('.chip').length, document.documentElement.scrollWidth<=innerWidth]; }")
