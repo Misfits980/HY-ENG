@@ -423,7 +423,7 @@ function start(api){
   function kbHtml(extra, noHint){ const rows=["qwertyuiop","asdfghjkl","zxcvbnm"]; return rows.map((r,i)=>'<div>'+r.split("").map(c=>'<button data-k="'+c+'">'+c+'<sub style="position:absolute;right:4px;bottom:2px;font-size:9px;opacity:.6">'+(PTL[c]||1)+'</sub></button>').join("")+(i===2?'<button class="w" data-k="bs">⌫</button>':'')+'</div>').join("")+
       '<div>'+(noHint?'':'<button class="w gv" data-k="hint">💡 힌트</button>')+(extra||'')+'<button class="w go" data-k="ok" style="flex:2.4">✔ 확인</button></div>'; }
   KB.addEventListener("pointerdown", e=>{ const b=e.target.closest("button"); if(!b) return; e.preventDefault(); b.classList.add("dn"); setTimeout(()=>b.classList.remove("dn"),110); key(b.dataset.k); });
-  function key(k){ if(!kbOn || gone) return; if(k==="bs"){ typed=typed.slice(0,-1); boxes(); return; } if(k==="ok"){ if(onSubmit) onSubmit(); return; } if(k==="hint"){ if(mode==="solo") soloHint(); return; } if(k==="give"){ if(mode==="solo") giveUp(); return; }
+  function key(k){ if(!kbOn || gone) return; if(S){ S.idle=0; } if(k==="bs"){ typed=typed.slice(0,-1); boxes(); return; } if(k==="ok"){ if(onSubmit) onSubmit(); return; } if(k==="hint"){ if(mode==="solo") soloHint(); return; } if(k==="give"){ if(mode==="solo") giveUp(); return; }
     if(/^[a-z]$/.test(k) && typed.length<wordLen){ typed+=k; try{ SFX.tone(700+typed.length*40,.05,"triangle",.03); }catch(e){} boxes(); if(typed.length===wordLen) setTimeout(()=>{ if(typed.length===wordLen && onSubmit) onSubmit(); }, 160); } }
   const onKey=e=>{ if(gone || !kbOn) return; if(e.key==="Backspace"){ key("bs"); e.preventDefault(); } else if(e.key==="Enter") key("ok"); else if(/^[a-zA-Z]$/.test(e.key)) key(e.key.toLowerCase()); };
   window.addEventListener("keydown", onKey);
@@ -453,11 +453,16 @@ function start(api){
     S={q:q0, n:NQ, done:0, sc:0, ok:0, streak:0, res:[], again:{}, cur:-1, t:0, pop:0, hint:0, miss:0, wait:false};
     r.recent=r.recent.concat(S.q.map(i=>W[i][0])).slice(-40); saveRec(r);
     show(KB,1); show(TL,0); show(PL,0); BD.classList.remove("dwT"); kbBuild('<button class="w gv" data-k="give">🤔 모르겠어요</button>'); onSubmit=soloSubmit; nextQ(); }
-  function nextQ(){ if(!S.q.length){ soloEnd(); return; } S.cur=S.q.shift(); S.t=0; S.pop=0; S.hint=0; S.miss=0; S.wait=false; typed=""; hintMap={}; wordLen=W[S.cur][0].length; OV.classList.remove("on");
+  function nextQ(){ if(!S.q.length){ soloEnd(); return; } S.cur=S.q.shift(); S.t=0; S.pop=0; S.hint=0; S.miss=0; S.wait=false; S.idle=0; S.left=0; typed=""; hintMap={}; wordLen=W[S.cur][0].length; OV.classList.remove("on");
     emojiPic(W[S.cur][2]); COV.style.display=""; const ord=shuffle([...Array(12).keys()]); S.ord=ord; COV.innerHTML=ord.map((_,i)=>{ const q=k=>30+((i*37+k*53+S.done*11)%35); return '<i style="margin:-7px;border-radius:'+q(1)+'% '+q(2)+'% '+q(3)+'% '+q(4)+'% / '+q(5)+'% '+q(6)+'% '+q(7)+'% '+q(8)+'%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.45) 0 16%,transparent 17%),'+TCOL[(i*5+S.done)%8]+'">?</i>'; }).join("");
     boxes(); VB.classList.toggle("on", isV(S.cur)); fb(isV(S.cur)?"하는 일(동사)을 영어로 써 봐요 ✏️":"그림이 보이면 영어로 써 봐요 ✏️"); kb(true); bar((S.done+1)+" / "+S.n, "⭐ "+S.sc, 1); }
   function popTile(){ if(S.pop>=12) return; const i=S.ord[S.pop++]; const el=COV.children[i]; if(el) el.classList.add("off"); try{ SFX.tone(300+S.pop*35,.08,"sine",.03); }catch(e){} if(S.pop===12 && !S.hint) addHint(); }
   function addHint(){ const w=W[S.cur][0]; const free=[...Array(w.length).keys()].filter(i=>!hintMap[i] && i>=typed.length); if(!free.length) return false; const i=S.hint===0?free[0]:free[Math.floor(Math.random()*free.length)]; hintMap[i]=w[i]; S.hint++; boxes(); return true; }
+  /* (v762) 사용자: 「그림 맞히기는 혼자 하기 하면 중간에 멈추고」 — 그림이 다 열리면(14초) 시간 막대가 0 인 채 아무 일도 안 일어나 멈춘 것처럼 보였음
+     → 자판을 쉬고 있으면 5초마다 글자를 하나씩 보여 주고, 다 보여 준 뒤에도 쉬면 답을 알려 주고 다음 문제로 (자판을 누르면 다시 기다림) */
+  function soloIdle(dt){ S.idle=(S.idle||0)+dt; const w=W[S.cur][0]; if(S.idle<(fast?.6:S.left?7:5)) return; S.idle=0; const n=Object.keys(hintMap).length;
+    if(n<Math.max(1,w.length-1) && addHint()){ fb("💡 글자를 하나 더 보여 줄게요 — 자판으로 써 봐요"); try{ SFX.tone(880,.1,"triangle",.04); }catch(e){} }
+    else if(!S.left){ S.left=1; fb("🤔 이제 거의 다 보여요! 써 볼까요?"); } else giveUp(); }
   function soloHint(){ if(!S || S.wait) return; if(S.hint>=Math.ceil(W[S.cur][0].length/2)){ fb("힌트는 여기까지! 🤔 모르겠어요를 눌러도 돼요"); return; } if(addHint()){ fb("💡 글자 하나 보여 줬어요 (−10점)"); try{ SFX.tone(880,.1,"triangle",.04); }catch(e){} } }
   function soloSubmit(){ if(!S || S.wait) return; const w=W[S.cur][0], v=norm(typed); if(!v){ fb("자판으로 영어를 써 봐요 ⌨️"); return; }
     if(okAns(S.cur, v)){ S.wait=true; kb(false); const pts=Math.max(10, 20+(12-S.pop)*6-S.hint*10-S.miss*3); S.streak=(S.hint||S.miss)?0:S.streak+1; const bon=S.streak>=2?10:0; S.sc+=pts+bon; S.ok++; S.done++; S.res.push([S.cur,1]);
@@ -689,7 +694,7 @@ function start(api){
   const kbNo=()=>/^co/.test(mode); let dkH=-1; function deskFit(){ if(mode==="menu" || !BD.offsetHeight) return; const land=R.classList.contains("dwLand"); R.classList.toggle("dwK", KB.style.display!=="none" && !kbNo()); const h=land ? (()=>{ const q=TL.style.display!=="none" ? TL.querySelector(".wd") : KB.style.display!=="none" ? KB : null; if(!q) return Math.round(R.clientHeight*.3); const y=q.getBoundingClientRect().top-R.getBoundingClientRect().top; return Math.max(60, Math.min(Math.round(R.clientHeight*.8), Math.round(R.clientHeight-y+12))); })() : Math.max(60, Math.round(R.clientHeight-BD.offsetTop-BD.offsetHeight-44)); if(h!==dkH){ dkH=h; R.style.setProperty("--desk", h+"px"); } }
   function tick(dt){ if(gone || paused) return; if(++fitN%12===1 || FIT.now){ FIT.now=0; try{ fitBd(); deskFit(); }catch(e){} } if(penT>0){ penT-=dt; if(penT<=0) PEN.classList.remove("on"); }
     for(let i=TM.length-1;i>=0;i--){ TM[i].t-=dt; if(TM[i].t<=0){ const f=TM[i].fn; TM.splice(i,1); try{ f(); }catch(e){ console.warn("DW", e); } } }
-    if(mode==="solo" && S && !S.wait){ S.t+=dt; const step=fast?.05:TILE_T; while(S.t>=step*(S.pop+1) && S.pop<12) popTile(); bar((S.done+1)+" / "+S.n, "⭐ "+S.sc, 1-S.pop/12); }
+    if(mode==="solo" && S && !S.wait){ S.t+=dt; const step=fast?.05:TILE_T; while(S.t>=step*(S.pop+1) && S.pop<12) popTile(); if(S.pop>=12) soloIdle(dt); bar((S.done+1)+" / "+S.n, "⭐ "+S.sc, 1-S.pop/12); }
     if(RM) coTick(dt); }
   function dispose(){ gone=true; TM.length=0; try{ avFree(PSc); }catch(e){} window.removeEventListener("keydown", onKey); try{ if(RM) RM.dispose(); }catch(e){} RM=null; try{ R.remove(); }catch(e){} }
   if(O.join) menuGo("co"); else if(O.go==="solo") startSolo(); else menuShow();   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */

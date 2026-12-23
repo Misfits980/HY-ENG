@@ -3778,7 +3778,7 @@ function useItem(p){ tEv("use"); const u=ITEMS[p.id].use;
   if(u==="warm"){ emote(hero,"🔥"); act("yay"); try{ say("warm"); SND.pop(); }catch(e){} toast("🔥 따뜻해요~ <b>warm</b>", 1500); return; }   /* (v570) */
   if(u==="heater"){ p.on=!p.on; setWin(p,p.on,0xff8a3d,0xff5a1a); toast(p.on?"♨️ heater on — 따뜻해!":"♨️ off"); if(p.on){ say("heater"); emote(hero,"♨️"); } return; }
   if(window.HLIFE && HLIFE.use(u, p)) return;
-  if(u==="study"){ if(visiting) return; ask("📚 <b>영어 공부</b> 하러 갈까요?<br><small>Daily 30 · 공부한 날이 <b>이어지면</b> 🏗 집을 넓힐 수 있어요</small>", ()=>{ location.href="../index.html"; }); return; } if(u==="fridge") openSto("fr"); else if(u==="chest") openSto("ch"); else if(u==="closet") openAv(); else if(u==="stove") openCraft("cook");
+  if(u==="study"){ if(visiting) return; ask("📚 <b>영어 공부</b> 하러 갈까요?<br><small>Daily 30 · 공부한 날이 <b>이어지면</b> 🏗 집을 넓힐 수 있어요</small>", ()=>{ (window.HYGO||(u=>{ location.href=u; }))("../index.html"); }); return; } if(u==="fridge") openSto("fr"); else if(u==="chest") openSto("ch"); else if(u==="closet") openAv(); else if(u==="stove") openCraft("cook");
   else if(u==="piano") playPiano(); else if(u==="clock") tellTime(); else if(u==="tv") toggleTv(p); else if(u==="bear"){ emote(hero,"❤️"); act("yay"); say("teddy bear"); }
   else if(u==="lamp"){ p.off=!p.off; p.obj.traverse(m=>{ if(m.userData.shade) m.material.emissiveIntensity=p.off?0:0.55; }); try{ INN.sync(); }catch(e){} dirty=true; toast(p.off?"💡 off":"💡 on"); }
   else if(u==="washer"){ if(!(p.run>0)){ p.run=4; toast("🧺 washing machine — 빙글빙글"); say("washing machine"); } }
@@ -4998,7 +4998,7 @@ async function openWho(force){ const W=$("who"); W.classList.add("on");
 PAD.ready=true;
 if(PAD.blocked){ const d=document.createElement("div"); d.id="padBlock"; d.innerHTML='<div class="pbIn"><div class="pbBig">🏡</div><b>My Town 은 <u>내 패드</u>에서 해요</b><p>👤 '+esc(PAD.blocked.n||"")+' — 지금은 수업 모드예요<br><small>수업에서 받은 💎 는 내 패드로 가요</small></p>'
     +'<button class="btn on" id="pbBack">🎮 게임으로</button><button class="btn" id="pbOwn">🧸 나는 '+esc(PAD.owner.n||"")+'</button></div>'; document.body.appendChild(d);
-  $("pbBack").onclick=()=>{ location.href="../index.html"; }; $("pbOwn").onclick=()=>{ try{ sessionStorage.setItem("hyeng_kid", JSON.stringify({id:PAD.owner.k, n:PAD.owner.n, t:PAD.owner.t||"all", pk:Date.now(), at:Date.now(), ok:1})); }catch(e){} location.reload(); }; }
+  $("pbBack").onclick=()=>{ (window.HYGO||(u=>{ location.href=u; }))("../index.html"); }; $("pbOwn").onclick=()=>{ try{ sessionStorage.setItem("hyeng_kid", JSON.stringify({id:PAD.owner.k, n:PAD.owner.n, t:PAD.owner.t||"all", pk:Date.now(), at:Date.now(), ok:1})); }catch(e){} location.reload(); }; }
 if(PAD.shared && !PAD.blocked){ const w=$("hWho"); w.hidden=false; w.querySelector("b").textContent=PAD.kid ? String(PAD.kid.n||"").slice(0,8) : "누구?"; w.onclick=async()=>{ if(PAD.kid) await padPush(); openWho(true); };
   /* (v734 #1) 받기 실패면 3·6·12…초 뒤 다시 (그동안 이 패드에서 바뀐 것은 패드에만 · 받은 뒤에 올림) */
   const pullTry=n=>padPull().catch(()=>-1).then(r=>{ if(r<0){ if(n===0) setTimeout(()=>{ try{ if(!PAD.pulled) toast("📡 내 기록을 아직 못 받았어요 — 와이파이가 되면 이어져요", 2600); }catch(e){} }, 1200); setTimeout(()=>pullTry(n+1), Math.min(30000, 3000*Math.pow(2,n))); return; }

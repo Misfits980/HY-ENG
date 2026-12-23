@@ -84,7 +84,7 @@ const ISLE=(()=>{
   const POM={}; const poMat=(col,u)=>{ const k=col+"|"+u; if(POM[k]) return POM[k]; const m=MC(col).clone(); delete m.userData.snow; delete m.userData.toon; if([PATH,STONE,PAD,PADE,ROAD,LANE,ASPH,0xe7dcc2,0xf1dca0].indexOf(col)>=0) m.userData.dust=col===ASPH?1:2;   /* (v757) 겨울 = 둥근 마당에도 눈 */ m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=u; return POM[k]=m; };
   function disc(x,z,r,col,lv){ lv=lv|0; const c=new THREE.Mesh(new THREE.CircleGeometry(r,40), poMat(col||STONE,-6-lv*4)); c.rotation.x=-Math.PI/2; c.position.set(x+OX,.013+lv*.006,z+OZ); c.receiveShadow=true; G.add(c);
     const e=new THREE.Mesh(new THREE.RingGeometry(r-.12,r,40), poMat(0xb9ac94,-8-lv*4)); e.rotation.x=-Math.PI/2; e.position.set(x+OX,.016+lv*.006,z+OZ); G.add(e); paved.push([x,z,r]); }
-  const onPave=(x,z,m)=>paved.some(p=>{ if(p.length===3) return Math.hypot(x-p[0],z-p[1])<p[2]+(m||0); const [ax,az,bx,bz,w]=p, dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });
+  const onPave=(x,z,m)=>paved.some(p=>{ if(p.length===3) return Math.hypot(x-p[0],z-p[1])<p[2]+(m||0); const ax=p[0], az=p[1], bx=p[2], bz=p[3], w=p[4], R=w+(m||0); if(x<(ax<bx?ax:bx)-R || x>(ax>bx?ax:bx)+R || z<(az<bz?az:bz)-R || z>(az>bz?az:bz)+R) return false; const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz||1, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)); return Math.hypot(x-ax-dx*t,z-az-dz*t)<w+(m||0); });
   const TR=["trees_A_large","trees_A_medium","trees_B_large","trees_B_medium","tree_single_A","tree_single_B","trees_A_small"];
   const busy=[];  // 나무를 심지 않을 자리 [x,z,r]
   function trees(I,n,chunk){ for(let k=0;k<n;k++){ const a=rnd()*6.2832, t=Math.sqrt(.25+rnd()*.75), r=rr(I,a)*t*.93, x=I.cx+Math.cos(a)*r, z=I.cz+Math.sin(a)*r;
@@ -971,7 +971,7 @@ const ISLE=(()=>{
     /* (v714) 옛 아이패드 메모리 — 큰 덩어리의 법선·UV·꼭짓점 색은 GPU 에 올린 뒤 JS 쪽 사본을 버림 (위치·순서는 가림 검사·누르기에 그대로 씀) · 그래픽이 끊겼다 돌아오면 다시 시작 카드 */
     if(OLDD) G.children.forEach(c=>{ if(!c.isMesh || c.isInstancedMesh || !c.geometry || !c.geometry.attributes.position || c.geometry.attributes.position.count<2000) return; ["normal","uv","color"].forEach(k=>{ const a=c.geometry.attributes[k]; if(a) a.onUpload(function(){ this.array=null; }); }); });
     setTimeout(syncMine, 600);
-    G.userData.at=Date.now(); onB.forEach(f=>{ try{ f(); }catch(e){ console.warn(e); } }); try{ TOON.scan(G); }catch(e){} try{ snowApply(); }catch(e){ console.warn("snow", e); } dirty=true; }
+    G.userData.at=Date.now(); G.userData.sig=bSig(); onB.forEach(f=>{ try{ f(); }catch(e){ console.warn(e); } }); try{ TOON.scan(G); }catch(e){} try{ snowApply(); }catch(e){ console.warn("snow", e); } dirty=true; }
   /* ═══ (v747b) ❄️ 겨울 섬 — 사용자: 「겨울 시즌이니까 맵도 조금 있으면 변해야 해 · 그거에 대비도 해 줘」
      겨울(12~2월 · 한국 시간 · hySeason) 이면 땅·나무·지붕·바위 윗면에 눈(TOON 셰이더 uSnow — 위를 보는 면만 · 빨강·노랑·파랑처럼 진한 색은 남김 · 길은 그대로)
      · 풀포기·들꽃 숨김 · 호수 가장자리 살얼음 · 눈송이(town-fac) · 처음 오면 「It's snowing!」 한 번 · 봄(3월)이 되면 저절로 돌아옴 · ?season=winter 로 미리 보기 */
@@ -1002,10 +1002,18 @@ const ISLE=(()=>{
     LAMPS.forEach(([x,z,h])=>{ const sp=new THREE.Sprite(mat); sp.scale.set(1.6,1.6,1); sp.position.set(x+OX,h*.93,z+OZ); sp.raycast=()=>{}; GLOW.add(sp);   /* 누르기·가림 검사에 안 걸리게 */ }); GLOW.userData.noFade=1; G.add(GLOW); }
   function night(on){ try{ if(window.VIL) VIL.night(on); }catch(e){} try{ if(TOON.glow) TOON.glow(on ? (tod()==="n"?1:.8) : 0); }catch(e){}   /* 밤 = 창문에 불 */ if(GLOW && GLOW.visible!==!!on){ GLOW.visible=!!on; try{ dirty=true; }catch(e){} } }
   function onBridge(x,z){ return bridges.some(([ax,az,bx,bz,w])=>{ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)), px=ax+dx*t, pz=az+dz*t; return Math.hypot(x-px,z-pz)<=w; }); }
-  function walkmap(){ W.fill(0); for(let gx=0;gx<N;gx++) for(let gz=0;gz<N;gz++){ const x=gx+.5, z=gz+.5, lx=x-OX, lz=z-OZ; let ok=ISL.some(I=>inIsle(I,lx,lz,.45)) && !water(lx,lz);
+  /* (v762) 🧊 사용자: 「나가기를 누르거나 막 누르다 보면 앱이 멈춘다」 — 집에서 나올 때마다(지은 지 20초 넘으면) 섬 전체를 다시 지어 PC 3초 · 옛 패드는 더 오래 화면이 굳었음
+     → 섬 모양을 정하는 것(땅 주인·집 모양·내 집·계절·날짜·다리)이 바뀌었을 때만 다시 지음 */
+  function bSig(){ const me=myKey(), day=Math.floor((Date.now()+9*3600e3)/864e5); let mine=[]; const t=f=>{ try{ return f(); }catch(e){ return null; } };
+    const L=Object.keys(SRV||{}).sort().map(id=>{ const q=SRV[id]||{}; if(q.k===me){ mine=[id, String(q.n||""), q.fd==null?"":String(q.fd), String(q.fc||"")]; return [id,"me"]; } return [id, q.k, q.n, q.h||"", q.f||"", q.t||"", q.fd==null?"":String(q.fd), q.fc||""]; });
+    return JSON.stringify([L, mine, me, !!srvOk, t(myLotId), t(myStyle), t(()=>HOMEX.floors()), t(()=>tierOf(studyDays())), t(isWinter), day, (MAP.broken||[]).length]); }
+  function walkmap(){ W.fill(0);
+    /* (v762) 막힌 동그라미는 둘레 칸만 표시 (전엔 칸 7만 8천 × 동그라미 1천 8백 = 1.8초) — 결과는 같음 */
+    const CB=new Uint8Array(N*N); cols.forEach(([cx,cz,r])=>{ const x0=Math.max(0,Math.floor(cx-r-.5)), x1=Math.min(N-1,Math.ceil(cx+r-.5)), z0=Math.max(0,Math.floor(cz-r-.5)), z1=Math.min(N-1,Math.ceil(cz+r-.5)); for(let a=x0;a<=x1;a++) for(let b=z0;b<=z1;b++) if(!CB[a*N+b] && Math.hypot(a+.5-cx,b+.5-cz)<r) CB[a*N+b]=1; });
+    for(let gx=0;gx<N;gx++) for(let gz=0;gz<N;gz++){ const x=gx+.5, z=gz+.5, lx=x-OX, lz=z-OZ; let ok=ISL.some(I=>inIsle(I,lx,lz,.45)) && !water(lx,lz);
       if(onBridge(x,z)) ok=true;
       if(ok && lots.some(L=>L.owner && Math.abs(lx-L.x)<.95 && Math.abs(lz-L.z)<.95)) ok=false;   // 집 자리
-      if(ok && cols.some(([cx,cz,r])=>Math.hypot(x-cx,z-cz)<r)) ok=false;
+      if(ok && CB[gx*N+gz]) ok=false;
       if(ok && rects.length && rects.some(r=>x>r[0] && x<r[2] && z>r[1] && z<r[3])) ok=false;
       W[gx*N+gz]=ok?1:0; }
     if(SPOT.homeIn){ const a=[Math.floor(SPOT.homeIn[0]),Math.floor(SPOT.homeIn[1])]; W[a[0]*N+a[1]]=1; SPOT.door=a; }
@@ -1095,7 +1103,7 @@ const ISLE=(()=>{
   /* 섬 그림은 처음 나갈 때 받음 (처음 열기를 가볍게) */
   function ready(){ return Promise.all([KK.load("isle"), KK.load("city"), KK.load("nature")].concat(MAP.city ? [KK.load(MAP.city.pack)] : [])); }
   function enter(o){ if(!ON) return false; if(!nameOk()){ gate(); return "gate"; }
-    const run=async ()=>{ await loadLots(); if(G.userData.built && Date.now()-(G.userData.at||0)>20000) rebuild(); build(); if(await autoClaim()) rebuild();
+    const run=async ()=>{ await loadLots(); if(G.userData.built && Date.now()-(G.userData.at||0)>20000){ if(bSig()!==G.userData.sig) rebuild(); else { lots.forEach(L=>{ L.rec=SRV[L.id]||null; }); G.userData.at=Date.now(); setTimeout(syncMine, 600); } } build(); if(await autoClaim()) rebuild();
       const d=doorCell(); go("isle", d, null, Object.assign({from:SPOT.homeIn||null}, o||{})); setTimeout(()=>faceOut(), 260); };
     if(!(KK.R.isle && KK.R.city && KK.R.nature && (!MAP.city || KK.R[MAP.city.pack]))) toast("🏝 우리 마을로 가는 중…", 1500); ready().then(run); return true; }
   /* 마당·시장·광산·타워에서 돌아오기 — 그곳으로 가는 다리·건물 앞에 */
@@ -1243,7 +1251,7 @@ const ISLE=(()=>{
     if(SPOT.sea) L.push({k:"sea", ic:"🌊", t:"바다 낚시", p:SPOT.sea, r:3, act:()=>fishSea()});
     if(SPOT.lake) L.push({k:"lake", ic:"🎣", t:"같이 낚시", p:SPOT.lake, r:3.2, act:()=>{ if(shoreHere()){ fishHere(); return; } const e=SPOT.dockEnd; if(e && !blocked(e[0],e[1])) walkTo(e[0], e[1], ()=>fishHere()); else { const L=lake(); fishTap(Math.floor(L.x), Math.floor(L.z), L.x, L.z); } }});   /* (v745) 물가에 있으면 그 자리에서 · 아니면 부두 끝으로 가서 */
     if(MAP.fields && SPOT.fields){ const fd=myFd(); SPOT.fields.forEach(f=>{ if(f.id===fd) L.push({k:"myfield", ic:"🌱", t:"내 밭", p:f.p, r:3.2, act:()=>goField()}); else if(f.n) L.push({k:"fd"+f.id, ic:"🌿", t:f.n+"의 밭", p:f.p, r:2.4, act:()=>toast("🌱 <b>"+esc(f.n)+"</b>의 밭이에요", 1400)}); else if(fd==null && myHouse) L.push({k:"fd"+f.id, ic:"🌱", t:"빈 밭", p:f.p, r:2.2, act:()=>claimField(MAP.fields.slots[f.id])}); }); }
-    if(SPOT.school) L.push({k:"school", ic:"🏫", t:"학교 · 공부하기", p:SPOT.school, r:3.4, act:()=>ask("🏫 공부하러 갈까요?<br><small>Daily 30 을 하면 🪱 미끼를 받아요</small>", ()=>{ location.href="../index.html"; })});
+    if(SPOT.school) L.push({k:"school", ic:"🏫", t:"학교 · 공부하기", p:SPOT.school, r:3.4, act:()=>ask("🏫 공부하러 갈까요?<br><small>Daily 30 을 하면 🪱 미끼를 받아요</small>", ()=>{ (window.HYGO||(u=>{ location.href=u; }))("../index.html"); })});
     if(SPOT.tower) L.push({k:"tower", ic:"🗼", t:"하늘 타워", p:SPOT.tower, r:3.6, act:()=>towerAsk()});
     if(SPOT.mine) L.push({k:"mine", ic:"⛏", t:"광산", p:SPOT.mine, r:3.4, act:()=>tripTo("mine")});
     if(SPOT.nu) L.push({k:"nu", ic:"🚧", t:(SPOT.nuName||"새 동네")+" (친구가 오면)", p:SPOT.nu, r:4, act:()=>toast("🚧 학원 친구가 늘면 <b>새 동네</b>가 여기에 생겨요!", 2600)});

@@ -254,15 +254,16 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
         PW.k=k; PW.s="m"; PW.r=""; PW.c=0; PW.x=0; pwSend(true);   /* (v754 4차 P3-mgfriend) 🎮 누가 하는지 */
         S.run=def.start(S.api); S.last=performance.now(); cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(frame);
         try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(true); }catch(e){}   /* (v753 P3-1) 게임 안 = 섬 친구 받기 멈춤 (내 칸엔 🎮 한 번) */
-      }catch(e){ console.warn("MG", e); S.on=false; document.body.classList.remove("mgOn"); }
+      }catch(e){ console.warn("MG", e); try{ window.GUARD && GUARD.report && GUARD.report("err", "MG "+k+" "+(e && e.message), {st:String(e && e.stack||"").slice(0,400)}); }catch(_){} leave(k); try{ toast("🎮 게임이 안 열렸어요 — 문 앞에서 한 번 더 눌러 봐요", 2400); }catch(_){} }
       S.busy=false; curtain(k, false); }, 300);
     return true; }
   /* (v684) QA: 게임에 들어갔다 나올 때마다(한 판 더 포함) 그 판의 도형이 GPU 에 남음 — 컬러팡 한 판 ≈ 20개, 아레나 ≈ 10개 (오래 하면 패드 탭이 다시 불러와짐)
      → 다 쓴 장면의 도형을 풀어 줌 (섬과 같이 쓰는 도형이어도 다음에 그릴 때 저절로 다시 올라가서 안전) */
   function freeScene(sc){ if(!sc || !sc.traverse) return; const seen=new Set(); try{ sc.traverse(o=>{ const g=o.geometry; if(g && !seen.has(g) && g.dispose){ seen.add(g); try{ g.dispose(); }catch(e){} } }); }catch(e){} }
   /* (v599) 같은 게임을 처음부터 (메뉴로 · 한 판 더) */
-  function restart(k, o){ const def=GM[k]; if(!S.on || !def) return; try{ window.MST && MST.hide(); }catch(e){} $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=def.start(S.api); }
+  function restart(k, o){ const def=GM[k]; if(!S.on || !def || S.out) return; try{ window.MST && MST.hide(); }catch(e){} $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+    keepProg(); const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=null;
+    try{ S.run=def.start(S.api); }catch(e){ console.warn("MG", e); try{ window.GUARD && GUARD.report && GUARD.report("err", "MG 다시 "+k+" "+(e && e.message), {st:String(e && e.stack||"").slice(0,400)}); }catch(_){} leave(k); } }
   function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); if(now-PW.chk>1000){ PW.chk=now; pwSend(false); } }
   function step(dt, show){ const R=S.run; if(!R) return; try{ R.tick(dt); }catch(e){ console.warn("MG tick", e); }
     I.jumpP=I.slideP=I.fireP=0;
@@ -272,13 +273,16 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
   function draw(sc, cm){ let T=null; try{ T=TOON; }catch(e){} if(T && T.edge && T.post){ try{ if(!T.rt) T.resize(); }catch(e){} }
     if(T && T.edge && T.rt && T.post){ const u=T.post.material.uniforms; u.n.value=cm.near; u.f.value=cm.far; renderer.setRenderTarget(T.rt); renderer.render(sc, cm); renderer.setRenderTarget(null); renderer.render(T.ps, T.pc); }
     else renderer.render(sc, cm); }
-  function exit(){ if(!S.on) return; const ck=S.k; curtain(ck, true); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); try{ window.MST && MST.drop(); }catch(e){} S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
-      $$("mgRes") && $$("mgRes").classList.remove("on"); if(ROOT){ ROOT.remove(); ROOT=null; } document.body.classList.remove("mgOn"); resetI();
-      try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); } }catch(e){}
-      try{ renderer.autoClear=true; if(renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
-      try{ dirty=true; last=performance.now(); }catch(e){} try{ drawLabels(); }catch(e){}
-      curtain(ck, false); }, 300); }
+  /* (v762) 🧊 게임이 끝날 때 재질을 버리면 그래픽 프로그램도 지워져, 들어갈 때마다 다시 만드느라 0.4초(PC) 굳었음 → 한 번 만든 것은 남겨 둠 (종류 수십 개 · 크기 작음) */
+  function keepProg(){ try{ (renderer.info.programs||[]).forEach(p=>{ if(!p._hyKeep){ p._hyKeep=1; p.usedTimes++; } }); }catch(e){} }
+  /* (v762) 🧹 정리는 한곳에서 — 전엔 게임이 열리다 실패하면 게임 화면만 남고 「나가기」도 안 들었음(앱이 멈춘 것처럼) · 나가기를 연타하면 정리가 두 번 돎 */
+  function leave(ck){ keepProg(); const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); try{ window.MST && MST.drop(); }catch(e){} S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
+      $$("mgRes") && $$("mgRes").classList.remove("on"); const u=ROOT||$$("mgUI"); if(u) u.remove(); ROOT=null; document.body.classList.remove("mgOn"); resetI();
+      try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); S.sun=null; } }catch(e){}
+      try{ renderer.setRenderTarget(null); renderer.autoClear=true; if(S.pr0 && renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
+      try{ dirty=true; last=performance.now(); }catch(e){} try{ drawLabels(); }catch(e){} S.out=0; }
+  function exit(){ if(!S.on){ if(ROOT && !S.busy) leave(S.k); return; } if(S.out) return; S.out=1; const ck=S.k; curtain(ck, true); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+    setTimeout(()=>{ try{ leave(ck); }finally{ S.out=0; S.on=false; curtain(ck, false); } }, 300); }
 
   /* ── 결과 창 ── r = {k, title, sub, rows:[[이름, 오른쪽 글, me]], coins, upd(best,tot)} ── */
   function result(k, r){ const def=GM[k]; if(!S.on) return; css(); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
