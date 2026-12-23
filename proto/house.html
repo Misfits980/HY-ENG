@@ -4323,6 +4323,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function boxC(c, r, y0, y1){ const L=[]; for(const x of [c.x-r,c.x+r]) for(const y of [y0,y1]) for(const z of [c.z-r,c.z+r]) L.push(new THREE.Vector3(x,y,z)); return L; }
 /* 무엇을 보여 줄지 — 집: 방 전체 · 마당: 나를 따라가며 7칸쯤 · 나 꾸미기: 나를 크게(화면 위쪽) */
 function focus(){ const N=place.N, p=hero ? hero.g.position : new THREE.Vector3(N/2,0,N/2);
+  if(avOpen && window.DRESS && DRESS.on){ const V=DRESS.view(), c=new THREE.Vector3(p.x,V.y+.72,p.z), C=boxC(c,0.55,0,V.h); C.forEach(q=>q.y+=V.y); return {c, C, b:V.b, pitch:V.pitch}; }   /* (v764) 👗 옷장 방 */
   if(avOpen){ const c=new THREE.Vector3(p.x,0.62,p.z); return {c, C:boxC(c,0.55,0,1.4), b:[0.7,0.06,0.97], pitch:0.32}; }
   if(talkN){ const q=talkN.g.position, c=new THREE.Vector3((p.x+q.x)/2,0.7,(p.z+q.z)/2), r=Math.max(0.8, Math.hypot(p.x-q.x,p.z-q.z)/2+0.42); return {c, C:boxC(c,r,0,1.75), b:[0.78,-0.12,0.95], pitch:0.3}; }   /* 대화 — 두 사람에게 다가감 */
   if(place===PL.yard && edit && yEC){ const c=new THREE.Vector3(yEC.x,0.3,yEC.z); return {c, C:boxC(c,2.8,0,0.8), b:[0.97,-0.18,0.82], pitch:0.95}; }   /* (v415) 마당 꾸미기 — 아래 서랍 위로 */
@@ -4341,7 +4342,7 @@ function updCam(dt){ const f=focus(), d=fitFor(f), rt=(PL.isle && place===PL.isl
   const cx=Math.sin(yaw), cz=Math.cos(yaw); walls.forEach(w=>{ const n=w.userData.normal; w.visible=(n[0]*cx+n[1]*cz)>0; });
   return moving; }
 function placeCamera(){ camSnap=true; updCam(0); dirty=true; }
-function viewOff(){ const w=innerWidth, h=VH(); camera.setViewOffset(w,h,0,h*(avOpen?0.26:talkN?0.15:coachOn?0.085:0.04),w,h); camera.updateProjectionMatrix(); }
+function viewOff(){ const w=innerWidth, h=VH(); if(avOpen && window.DRESS && DRESS.on){ const o=DRESS.off(); camera.setViewOffset(w,h,o[0],o[1],w,h); camera.updateProjectionMatrix(); return; } camera.setViewOffset(w,h,0,h*(avOpen?0.26:talkN?0.15:coachOn?0.085:0.04),w,h); camera.updateProjectionMatrix(); }
 function setShadow(){ const N=place.N, s=sun.shadow.camera; sun.position.set(N/2-N*0.9, N*1.4, N/2-N*0.45); sun.target.position.set(N/2,0,N/2); s.left=-N*0.85; s.right=N*0.85; s.top=N*0.85; s.bottom=-N*0.85; s.near=1; s.far=N*4; s.updateProjectionMatrix(); }
 function resize(){ fitAppH(); const w=innerWidth, h=VH(); renderer.setSize(w,h,false); camera.aspect=w/h; viewOff(); placeCamera(); try{ TOON.resize(); }catch(e){} }
 addEventListener("resize", resize);
@@ -4442,8 +4443,8 @@ $("avBody").addEventListener("click", e=>{ const t=e.target.closest("[data-avt]"
     const sv=Object.assign({}, avSnap, store("hyeng_proto_av")||{}); Object.keys(sv).forEach(q=>{ if(q!==k) av[q]=sv[q]; }); av[k]=v; avPend={k, v, p:avPrice(k,v)}; makeHero(); drawAv(); hero.act="yay"; hero.actT=0; return; }   /* 입어 보기 (아직 안 삼) */
   avPend=null; Object.assign(av, Object.assign({}, avSnap, store("hyeng_proto_av")||{}, {[k]:v})); avSnap=Object.assign({}, av); pubSoon(); tEv("avatar"); store("hyeng_proto_av", av); makeHero(); drawAv(); hero.act="yay"; hero.actT=0; setTimeout(()=>{ if(hero.act==="yay") hero.act="idle"; },700); });
 $("avBuy").onclick=()=>{ const P=avPend; if(!P) return; if(!payCO({g:P.p,c:0})) return; avOwn[P.k+":"+P.v]=1; store("hyeng_proto_avown", avOwn); avPend=null; store("hyeng_proto_av", av); avSnap=Object.assign({}, av); pubSoon(); tEv("avatar"); try{ tEv("buyav"); SND.big(); }catch(e){} emote(hero,"✨"); toast("🛍 샀어요! 내 옷장에 들어갔어요", 1800); makeHero(); drawAv(); };
-function openAv(mode){ if(F.st!=="idle") return; avMode=(mode==="clothes"||mode==="hair")?mode:"home"; avPend=null; avSnap=Object.assign({}, av); setEdit(false); drawAv(); $("avP").classList.add("on"); avOpen=true; try{ heroLoSync(true); }catch(e){} hero.path=[]; hero.moving=false; hero.face=yaw; viewOff(); }
-function closeAv(){ $("avP").classList.remove("on"); const was=avOpen; avOpen=false; if(avPend){ avPend=null; Object.assign(av, avSnap, store("hyeng_proto_av")||{}); makeHero(); } if(was) viewOff(); try{ heroLoSync(was); }catch(e){} }   /* (v753) 섬이면 다시 낮은 도형 */
+function openAv(mode){ if(F.st!=="idle") return; avMode=(mode==="clothes"||mode==="hair")?mode:"home"; avPend=null; avSnap=Object.assign({}, av); setEdit(false); drawAv(); $("avP").classList.add("on"); avOpen=true; try{ heroLoSync(true); }catch(e){} hero.path=[]; hero.moving=false; hero.face=yaw; try{ if(window.DRESS) DRESS.open(avMode); }catch(e){ console.warn("DRESS", e); } viewOff(); }
+function closeAv(){ $("avP").classList.remove("on"); const was=avOpen; avOpen=false; if(avPend){ avPend=null; Object.assign(av, avSnap, store("hyeng_proto_av")||{}); makeHero(); } if(was){ try{ if(window.DRESS) DRESS.close(); }catch(e){} viewOff(); } try{ heroLoSync(was); }catch(e){} }   /* (v753) 섬이면 다시 낮은 도형 */
 
 /* ═════════ 누르기 ═════════ */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0), 0);
@@ -4796,7 +4797,8 @@ const OCC=(()=>{ const CS=2, inv=new THREE.Matrix4(), A=new THREE.Vector3(), B=n
     return out; }
   return {seg, grid, hits}; })();
 window.OCC=OCC;
-function updOcclude(dt){ occT+=dt; occAge+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
+function updOcclude(dt){ if(avOpen && window.DRESS && DRESS.on){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v764) 옷장 방 = 나만 그림 */
+  occT+=dt; occAge+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
   if(LITE){ const mv=occMoved(g); if(!mv && occAge<0.5){ OCN.skip++; return HGHOST.chk(occHid); } }   /* (v753) 안 움직였으면 지난 결과 그대로 (곳·타워가 바뀐 것만 실루엣에 맞춤) */
   occAge=0; OCN.real++;
   const targets=[hero.g].concat(talkN?[talkN.g]:[]), hit=new Set(); let hid=false;
@@ -5022,7 +5024,7 @@ function envApply(force){ const out=place===PL.yard || place===PL.village || pla
   scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85;
   { let xn=false; try{ xn=ti==="n" && PL.isle && place===PL.isle && window.XMAS && XMAS.on(); }catch(e){} document.body.classList.toggle("xmN", !!xn); hemiL.color.setHex(xn?0x8ea6ff:0xfff4e0); hemiL.groundColor.setHex(xn?0x2e2f66:0x6a5a8a); if(xn){ hemiL.intensity=.24; sun.intensity=.2; } }   /* 🎄 크리스마스 밤 = 화면을 덮는 어두운 막 대신 진짜로 어둡게 → 불빛이 삶 */
   try{ if(!out && window.INN && place!==PL.tower && place!==PL.mine) INN.env(place.sky||0xf1e2c8, place===PL.shop); }catch(e){ console.warn("INN env", e); }   /* (v757) */
-  document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } try{ if(window.RAIN) RAIN.env(rn, place.key, force); }catch(e){} dirty=true; }
+  document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } try{ if(window.RAIN) RAIN.env(rn, place.key, force); }catch(e){} try{ if(avOpen && window.DRESS) DRESS.env(); }catch(e){} dirty=true; }
 const wetIc=()=>{ try{ return PL.isle && place===PL.isle && ISLE.snowOn() ? "❄️" : "🌧"; }catch(e){ return "🌧"; } };   /* (v754) 겨울 섬은 눈 */
 function updEnvPill(out, ti, rn, ru){ const p=$("hEnv"); if(!p) return; p.hidden=!out; if(!out) return; const r=rush(); p.querySelector("b").innerHTML=TOD[ti][0]+(rn?wetIc():"")+(r?' <u>✨ '+Raid_mmss(r.en-now())+'</u>':'')+' <small>'+TOD[ti][1]+'</small>'; p.classList.toggle("ru", !!r); }
 const Raid_mmss=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
@@ -5139,6 +5141,7 @@ function loopBody(now){
   let anim=updateHero(dt); try{ if(window.ISLE && ISLE.tick(dt, rdt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.VIL && VIL.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.DAYR && DAYR.tick(dt)) anim=true; }catch(e){} try{ if(window.GUEST && GUEST.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } try{ if(window.TPACK && TPACK.tick(dt)) anim=true; }catch(e){} try{ if(window.XMAS && XMAS.tick(dt)) anim=true; }catch(e){} try{ if(window.TGFX && TGFX.tick(dt)) anim=true; }catch(e){} try{ if(window.TFAC && TFAC.tick(dt)) anim=true; }catch(e){ try{ GUARD.report("tick", e && e.message, {st:String(e && e.stack||"").slice(0,400)}); }catch(_){ } } if(updDoors(dt)) anim=true; if(updateFish(dt)) anim=true; if(updWobble(dt)) anim=true; if(updateNpcs(dt)) anim=true; if(updEmotes(dt)) anim=true; if(updOcclude(dt)) anim=true; if(roomTick(dt)) anim=true; if(yTick(dt)) anim=true; if(yRide(dt)) anim=true; if(hostDoll && place===PL.visit && animChar(hostDoll, dt)) anim=true; if(yHost && place===PL.yvisit && animChar(yHost, dt)) anim=true;
   farmT+=dt; if(farmT>2){ farmT=0; if(place===PL.yard){ regen(); checkPlots(); } if(place===PL.mine){ regenMine(); drawOres(); } }
   if(Math.abs(yawTo-yaw)>0.001){ yaw+=(yawTo-yaw)*Math.min(1,dt*8); if(Math.abs(yawTo-yaw)<0.002) yaw=yawTo; if(sel) placeMenu(); anim=true; if(avOpen) hero.face=yaw; }
+  try{ if(avOpen && window.DRESS && DRESS.tick(dt)) anim=true; }catch(e){}   /* (v764) 👗 옷장 방 */
   if(TW.on){ twTick(dt); anim=true; } else if(updCam(rdt)) anim=true;
   if(VLN.on && vlTick(dt)) anim=true;   /* (v473) 💬 마을 친구 */
   hudT+=dt; if(hudT>0.4){ hudT=0; updHud(); updUI(); try{ yGuideUpd(); }catch(e){} envT+=0.4; if(envT>5){ envT=0; envApply(); } }
@@ -5185,6 +5188,7 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="town-rain.js"></script>   <!-- (v754) 🌧 3D 비 · 튀는 물방울 · 물결 · 겨울 섬은 ❄️ 눈 (옛 줄무늬 #rain 뺌) -->   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->
+<script src="dress.js"></script>   <!-- (v764) 👗 나 꾸미기 = 옷장 방 -->
 <script src="shop-in.js"></script>   <!-- (v572) 🏪 가게 안 -->
 </body>
 </html>

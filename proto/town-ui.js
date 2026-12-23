@@ -29,6 +29,18 @@ body.tui .hlP .tfGrid button i{font-size:34px} body.tui .hlP .tfGrid button i.fP
 body.tui #hqP{background:rgba(58,36,30,.46)} body.tui #hqP .b{border:2.5px solid var(--tl);background:#fff9ee;color:var(--tk);box-shadow:0 12px 34px rgba(60,30,20,.28)} body.tui #hqP .o button,body.tui #hqP .sb,body.tui #hqP .hqX{border:2.5px solid var(--tl);background:#fffefa;color:var(--tk);box-shadow:0 3px 0 var(--ts)} body.tui #hqP .o button.r{background:#d3f2c2;border-color:#86c46c} body.tui #hqP .o button.w{background:#ffd9d4;border-color:#e58a7e}
 body.tui #ihMap .mb{border:2.5px solid var(--tl);background:#fff9ee;color:var(--tk);box-shadow:0 12px 34px rgba(60,30,20,.28)}
 @media (min-width:700px) and (min-height:620px){ body.tui .hlP{align-items:center;padding:20px} body.tui .hlP .lb{width:min(640px,92vw);max-height:84vh;border-bottom:2.5px solid var(--tl);border-radius:26px;padding-bottom:20px;box-shadow:0 18px 50px rgba(60,30,20,.32)} body.tui .hlP h3{font-size:25px} }
+/* (v764) 긴 창(집 넓히기 · 내 집 꾸미기) 위쪽이 까맣게 비던 것 — 크롬이 「안 비치는 창 뒤」라고 잘못 알고 마을 화면을 안 그림 → 아주 조금 비치는 색으로 (열 때마다 4번씩 재서 확인) */
+body.tui #upP .lb,body.tui #lotP .lb,body.tui #hsP .lb{background:rgba(255,248,234,.996)}
+/* (v764) 📐 패드에서 창 글씨 크게 — 재 보니 32개 창 거의 다 글의 절반 넘게 13px 아래(휴대폰 크기 그대로)였음 → 세로 패드 1.25배 · 가로 패드 1.14배 (오락실 게임과 같은 화면 기준) */
+@media (min-width:700px) and (min-height:900px){ body.tui{--wz:1.25} } @media (min-width:1000px) and (min-height:700px) and (max-height:899px){ body.tui{--wz:1.14} }
+@media (min-width:700px) and (min-height:900px),(min-width:1000px) and (min-height:700px){
+  body.tui .hlP .lb{zoom:var(--wz,1);width:min(640px,calc(92vw / var(--wz,1)));max-height:calc(86vh / var(--wz,1))}
+  body.tui #upP .lb,body.tui #lotP .lb,body.tui #hsP .lb{zoom:var(--wz,1);width:min(560px,calc(100vw / var(--wz,1)));max-height:calc(92vh / var(--wz,1))}
+  body.tui #vlP,body.tui #gbP,body.tui #suP{zoom:var(--wz,1);width:min(720px,calc(98vw / var(--wz,1)));max-height:calc(80vh / var(--wz,1))}
+  body.tui #nbP,body.tui #pkP{zoom:var(--wz,1);width:min(600px,calc(98vw / var(--wz,1)));max-height:calc(84vh / var(--wz,1))}
+  body.tui .sheet,body.tui #drawer{zoom:var(--wz,1);max-height:calc(78vh / var(--wz,1))}
+  body.tui #avP.sheet{max-height:calc(50vh / var(--wz,1))}
+  body.tui #ask .box{zoom:var(--wz,1)} body.tui #ihMap .mt{font-size:16px} body.tui #ihMap .mh{font-size:1.15em} }
 /* 🛋 가구 가게 = 사진 카드 */
 i.fPic{background-image:url(../assets/town/furn.webp)!important;background-repeat:no-repeat!important;display:inline-block;font-style:normal;width:64px;height:64px}
 body.tui #furnBody .fGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}

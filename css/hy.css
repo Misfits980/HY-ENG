@@ -5814,3 +5814,9 @@ body.tabP .rdJoinIn,body.tabL .rdJoinIn{zoom:var(--stZ,1);max-height:calc((100vh
 @media (max-height:520px){ #monMt .mnB{border-width:8px;border-image:var(--frm) 30/14px/0 stretch;padding:2px 8px} .rdJoinIn,#lrPanel .lrP,#duelMt .duB,#rkSheet .rkSh{border-width:9px;border-image:var(--frm) 30/14px/0 stretch;padding:4px 8px} }
 .wb{background:linear-gradient(180deg,rgba(38,10,40,.55) 0%,rgba(24,10,40,.82) 46%,rgba(13,10,28,.96) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #160f2c}
 body.tabP .wbIn,body.tabL .wbIn{zoom:var(--stZ,1)}
+/* ── ⑩ 달리는 화면 — 패드에서 안내·Stage 글이 9~11px 로 너무 작던 것 ── */
+body.tabP #touchHint,body.tabL #touchHint{font-size:18px} @media (max-height:520px){ body.tabL #touchHint{font-size:13px} }
+body.tabP #plabel{font-size:19px} body.tabP #comboTag{font-size:19px}
+@media (min-height:600px){ body.tabP.hudC #hud .top,body.tabL.hudC #hud .top{height:76px} body.tabP.hudC #chipStage .stL,body.tabL.hudC #chipStage .stL{font-size:13px} body.tabP.hudC #chipStage b,body.tabL.hudC #chipStage b{font-size:35px} body.tabP.hudC #chipStage .stZ,body.tabL.hudC #chipStage .stZ{font-size:15px} body.tabP.hudC #uScore,body.tabL.hudC #uScore{font-size:28px} body.tabP.hudC #uScore .scS,body.tabL.hudC #uScore .scS{width:26px;height:26px} body.tabP.hudC.hud-ok .hearts .hico,body.tabL.hudC.hud-ok .hearts .hico{width:33px;height:33px} body.tabP.hudC #fsBtn,body.tabL.hudC #fsBtn{transform:none} }
+@media (orientation:landscape) and (min-height:900px){ body.tabL .rdJoinIn{zoom:1.28;max-height:calc((100vh - 40px) / 1.28)} }   /* TV·큰 모니터에서 미션 창이 넘쳐 단추가 밑으로 숨던 것 */
+@media (max-height:520px){ #monMt .mnHd{height:28px;min-height:0} #monMt .mnHd button{height:28px} #monMt .mnBt button,#monMt .mnBt .btn{height:34px;min-height:0;padding-top:0;padding-bottom:0} }

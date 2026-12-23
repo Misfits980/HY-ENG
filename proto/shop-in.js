@@ -58,8 +58,8 @@ const SHOPIN=(()=>{
     g.fillStyle="#3b2433"; g.beginPath(); g.moveTo(228,B-2); g.lineTo(256,316); g.lineTo(286,B-2); g.fill(); g.fillStyle="#fffdf7"; g.beginPath(); g.moveTo(238,B-14); g.lineTo(256,296); g.lineTo(276,B-14); g.fill();
     if(nm){ g.font='900 34px "Jua",sans-serif'; const w=Math.min(300, g.measureText(nm).width+44); g.fillStyle="#3b2433"; rr(g,28,4,w,56,26); g.fill(); g.fillStyle=bub_col; rr(g,33,9,w-10,46,22); g.fill();
       g.fillStyle="#fff"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(nm,28+w/2,33); }
-    g.fillStyle="#3b2433"; g.textAlign="center"; g.textBaseline="middle"; const ws=txt.split(" "), L=[""]; let fs=46; g.font='800 '+fs+'px "Jua",sans-serif'; ws.forEach(w=>{ const t=(L[L.length-1]+" "+w).trim(); if(g.measureText(t).width>440 && L[L.length-1]) L.push(w); else L[L.length-1]=t; });
-    while(fs>26 && L.some(l=>g.measureText(l).width>460)){ fs-=2; g.font='800 '+fs+'px "Jua",sans-serif'; }
+    g.fillStyle="#3b2433"; g.textAlign="center"; g.textBaseline="middle"; const ws=txt.split(" "), mxL=ko?2:3; let L=[""], fs=48;
+    do{ fs-=2; g.font='800 '+fs+'px "Jua",sans-serif'; L=[""]; ws.forEach(w=>{ const t=(L[L.length-1]+" "+w).trim(); if(g.measureText(t).width>440 && L[L.length-1]) L.push(w); else L[L.length-1]=t; }); }while(fs>24 && (L.length>mxL || L.some(l=>g.measureText(l).width>460)));   /* (v764) 두 줄을 넘는 문장은 뒤가 잘리던 것(가구점 「Look at our sofas and lamps.」) → 다 들어갈 때까지 글씨를 줄임 */
     const ln=L.slice(0,ko?2:3), mid=ko?T0+(B-T0)/2-18:T0+(B-T0)/2; ln.forEach((l,i,A)=>g.fillText(l,256,mid+(i-(A.length-1)/2)*(fs+6)));
     if(ko){ g.fillStyle="#8a6f7c"; let ks=28; g.font='700 '+ks+'px "Jua",sans-serif'; while(ks>18 && g.measureText(ko).width>440){ ks-=2; g.font='700 '+ks+'px "Jua",sans-serif'; } g.fillText(ko,256,mid+(ln.length-1)/2*(fs+6)+fs/2+24); }
     const t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false})); s.renderOrder=12; s.userData.noFade=1; s.position.set(3.5,2.62,.75); s.scale.set(.01,.01,1); G.add(s); bub={s, t:0}; dirty=true; }
@@ -293,8 +293,8 @@ const SHOPIN=(()=>{
     walkTo(c[0], c[1]); }
 
   /* ── 이름표 · 아래 단추 ── */
-  function labels(){ if(!cur) return []; const D=TH[cur.S.k];
-    return [{k:"door", ic:"🚪", t:"나가기", p:[.1,2.25,N-.5], act:exit}, {k:cur.S.k, ic:cur.S.ic, t:D.act, p:[3.5,.92,1.82], act:goCounter}]; }
+  function labels(){ if(!cur) return []; const D=TH[cur.S.k];   /* (v764) 단추가 여덟 가게 모두 주인 얼굴을 가리고 있었음 → 계산대 앞 아래로 */
+    return [{k:"door", ic:"🚪", t:"나가기", p:[.1,2.25,N-.5], act:exit}, {k:cur.S.k, ic:cur.S.ic, t:D.act, p:[3.5,.02,2.05], act:goCounter}]; }
   function ui(on){ let g=$("gShop"); if(!g){ g=document.createElement("div"); g.className="grp"; g.id="gShop";
       g.innerHTML='<button class="dk go" id="bSOut"><i>'+ic("door")+'</i><span>나가기</span></button><b class="sep"></b><button class="dk" id="bSBuy"><i>'+ic("shop")+'</i><span id="bSBuyT">가게</span></button><button class="dk" id="bSBag"><i>'+ic("bag")+'</i><span>가방</span></button>';
       const bar=document.querySelector(".bar.bot"); if(bar) bar.appendChild(g); $("bSOut").onclick=exit; $("bSBuy").onclick=goCounter; $("bSBag").onclick=()=>{ try{ openBag(); }catch(e){} }; }
