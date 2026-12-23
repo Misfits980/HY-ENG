@@ -2687,7 +2687,7 @@ function twNightAsk(){ info('<div class="iBig">🌙</div><b>타워는 문을 닫
 function twNightTick(){ if(!TW.on || TW.bot || (TWN8.auto && !TWN8.force) || twUnlocked()){ TWN8.warned=0; return; } const t=srvNow(), hm=kstHM(t);
   if(twNightAt(t)){ TWN8.warned=0; toast("🌙 <b>타워 문 닫는 시간</b> — 아침 6시에 다시 만나요!", 2600); twLeave(); return; }
   if(hm[0]===21 && hm[1]===59 && !TWN8.warned){ TWN8.warned=1; toast("⏰ <b>1분 뒤</b> 타워 문이 닫혀요!<br><small>밤 10시부터 아침 6시까지는 쉬어요</small>", 4000); } }
-twClock(); setInterval(twClock, 10*60e3); setInterval(twNightTick, 1000);
+setTimeout(twClock, 0); setInterval(twClock, 10*60e3); setInterval(twNightTick, 1000);   /* (v762) 바로 부르면 NET 이 아직 없어 켤 때마다 실패 → 15초 뒤에야 맞던 것 */
 function towerAsk(){ if(twNightOn()){ twNightAsk(); return; } const r=TW.rec[dayKey()]||{}, b=k=>r[k]&&r[k].best ? '🏆 '+twTime(r[k].best) : '';
   info('<div class="iBig">🗼</div><b>오늘의 하늘 타워</b><br><small>날마다 바뀌어요 · 꼭대기까지 올라가요!</small>'
     +'<button class="btn twNew" id="tw2Go">☁️ <b>새 하늘 타워</b> <u>NEW</u><small>한 주 같은 탑 · 4구역 40층 · 구름 쉼터 · 별 3개</small></button>'   /* (v754) ☁️ 새 하늘 타워 — 신규 모드 (예전 모드는 아래 그대로) */
@@ -4039,6 +4039,8 @@ const SND=(()=>{ let ac=null; const ctx=()=>{ if(!ac){ try{ ac=new (window.Audio
   function noise(d, vol, fr){ const a=ctx(); if(!a) return; try{ const n=Math.floor(a.sampleRate*d), b=a.createBuffer(1,n,a.sampleRate), c=b.getChannelData(0); for(let i=0;i<n;i++) c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
     const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type="bandpass"; f.frequency.value=fr||1200; f.Q.value=.7; const g=a.createGain(); g.gain.value=vol||.08; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }catch(e){} }
   return { cast(){ noise(.28,.05,2600); }, plop(){ tone(560,.13,"sine",.08,170); noise(.12,.04,900); }, nib(){ tone(820,.05,"triangle",.035,620); }, bite(){ noise(.35,.14,800); tone(260,.18,"sine",.07,110); },
+    /* (v762) 「뽁」 — 32곳에서 부르는데 없던 소리 · 그 뒤 할 일(간식 먹기 · 마트)이 안 세어지던 것 */
+    pop(){ tone(430,.085,"sine",.055,900); },
     click(){ tone(2100,.018,"square",.012); }, creak(){ tone(150,.14,"sawtooth",.025,120); }, splash(){ noise(.4,.12,650); }, snap(){ noise(.18,.16,3200); tone(1500,.14,"square",.035,260); },
     win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle",.05),i*85)); }, big(){ [392,523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.24,"triangle",.06),i*80)); }, sparkle(){ [1568,2093,2637,3136].forEach((f,i)=>setTimeout(()=>tone(f,.14,"sine",.03),i*55)); } }; })();
 

@@ -644,7 +644,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v762";
-const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"d0ec6507612d025d","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"d0ec6507612d025d","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -8125,7 +8125,8 @@ const Study = (function(){
       const pl=plOf(w); if(!pl || !w.emoji || G34_NOBE[w.en]) return null; const an=(/^[aeiou]/.test(w.en) && !/^(u[nr]i|use|usu|eu|one|once)/.test(w.en)) || /^(hour|honest|honor)/.test(w.en) ? "an" : "a", many=Math.random()<0.5;   // (v308) a uniform · an hour
       const S = many ? (Math.random()<0.5 ? ["They","are"] : ["These","are"]) : (Math.random()<0.5 ? ["It","is"] : ["This","is"]);
       return {t:"gram", w, so:1, ans:S[1], opts:shuffle(["am","is","are"]), st:{pre:S[0]+" ", post:" "+(many?pl:an+" "+w.en)+".", ko:"", cap:false}, x:{kind:"be", lbl:"🟡 빈칸에 알맞은 be동사는?", head, why: many ? "🟡 여럿 ("+pl+") → are" : "🟡 하나 ("+an+" "+w.en+") → is"}}; }
-    if(t==="s3"){ const s3=s3Of(w); if(!s3 || !G34_INTR[w.en]) return null;   // (v309) 목적어 없이 말이 되는 동사만 ('She brings every day' X) const b=w.en, wr0 = /ies$/.test(s3) ? b+"s" : s3===b+"es" ? b+"s" : /e$/.test(b) ? null : b+"es", wr = wr0 && !byEn[wr0] ? wr0 : null;
+    if(t==="s3"){ const s3=s3Of(w); if(!s3 || !G34_INTR[w.en]) return null;   /* (v309) 목적어 없이 말이 되는 동사만 ('She brings every day' X) · (v762) 설명 줄에 묻혀 이 유형이 통째로 안 나오던 것 */
+      const b=w.en, wr0 = /ies$/.test(s3) ? b+"s" : s3===b+"es" ? b+"s" : /e$/.test(b) ? null : b+"es", wr = wr0 && !byEn[wr0] ? wr0 : null;
       const S=["He","She","Tom","My dad","Amy"][Math.floor(Math.random()*5)];
       return {t:"gram", w, so:1, ans:s3, opts:shuffle([...new Set([s3, b, wr].filter(Boolean))]), st:{pre:S+" ", post:" every day.", ko:"", cap:false}, x:{kind:"s3", lbl:"🙋 한 사람이 할 때 — 동사 모양은?", head:'I <b>'+b+'</b> every day. → '+S+' ___', why:"🙋 he · she · 한 사람 + 동사 → "+(s3===b+"es"?"s · x · ch · sh · o 로 끝나면 -es":/ies$/.test(s3)?"자음 + y 는 y → ies":"-s")+" ("+b+" → "+s3+")", wr:Object.assign({[b]:"한 사람(he·she)이 하면 동사에 -s"}, wr ? {[wr]: s3===b+"s" ? "-es 는 s·x·ch·sh·o 로 끝날 때만" : /ies$/.test(s3) ? "자음 + y 는 y 를 i 로 → -ies" : "s·x·ch·sh·o 로 끝나서 -es"} : {})}}; }
     if(t==="pl"){ const pl=plOf(w); if(!pl) return null; const b=w.en, irr=pl!==b+"s" && pl!==b+"es" && !/ies$/.test(pl), wr0 = pl===b+"s" ? b+"es" : b+"s", wr = wr0 && !byEn[wr0] ? wr0 : null;
