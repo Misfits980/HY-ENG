@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=eb5e2e01" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=abd37dcb" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -312,10 +312,10 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     <div class="setBoard">
       <div class="tsec" data-step="0">
         <div class="cardCol" id="selRule">
-          <div class="tile card c-meadow sel" data-v="normal"><span class="mHero" id="ruleHero"></span><span class="mTag" id="ruleTag"></span><b>🗺️ Adventure</b><small>목숨 3개로 끝까지 달리기</small><span class="mStat" id="ruleStatN"></span></div>
-          <div class="tile card c-night" data-v="daily"><span class="mRing" id="ruleRing"></span><b>📚 Daily 30</b><small>달리기 전에 단어 공부 · 한 판 약 30문제</small><span class="mStat" id="ruleStatD"></span></div>
-          <div class="tRow2"><div class="tile card c-town" data-v="town"><b>🏡 My Town</b><small>옷 입히기 · 놀이공원 · 낚시</small></div>
-          <div class="tile card c-board" data-v="join"><span class="townTag">🔢 방 번호</span><b>🎮 수업 게임</b><small>배틀 · 레이드 · 보드</small></div></div>
+          <div class="tile card c-meadow sel" data-v="normal"><span class="mHero" id="ruleHero"></span><span class="mTag" id="ruleTag"></span><b><span class="ci ci-map"></span>Adventure</b><small>목숨 3개로 끝까지 달리기</small><span class="mStat" id="ruleStatN"></span></div>
+          <div class="tile card c-night" data-v="daily"><span class="mRing" id="ruleRing"></span><b><span class="ci ci-book"></span>Daily 30</b><small>달리기 전에 단어 공부 · 한 판 약 30문제</small><span class="mStat" id="ruleStatD"></span></div>
+          <div class="tRow2"><div class="tile card c-town" data-v="town"><b><span class="ci ci-home"></span>My Town</b><small>옷 입히기 · 놀이공원 · 낚시</small></div>
+          <div class="tile card c-board" data-v="join"><span class="townTag">🔢 방 번호</span><b><span class="ci ci-sw"></span>수업 게임</b><small>배틀 · 레이드 · 보드</small></div></div>
           <button class="hbBan hbWide" id="hbBan" hidden></button><!-- (v748) ⚔️ 이번 주 보스 — 첫 화면 왼쪽 위 배지(v327)에서 「게임 시작 → 무엇을 할까요?」 맨 아래 카드로 (사용자: 「주간 보스는 이제 게임하기 누르면 으로 바꾸기」) -->
         </div>
       </div>
@@ -4282,8 +4282,10 @@ const Attract = {
     } else {
       this.crew.forEach(c=>c.mesh.visible=true);
       const cx=Math.sin(this.t*0.22)*2.2;
-      camera.position.set(cx, VIEW.camY*0.66, VIEW.camZ*0.62);
-      camera.lookAt(cx*0.2, 1.6, -5);
+      const hy=VIEW.camY*0.66, hz=VIEW.camZ*0.62; camera.position.set(cx, hy, hz);
+      /* (v764) 캐릭터들이 단추 뒤에 가려 있었음 → 카메라를 살짝 들어 발이 화면 맨 아래쪽에 오게 (낮은 휴대폰 가로는 예전대로) */
+      if(gameH()>520){ const up=Math.atan((VIEW.portrait?0.93:0.84)*Math.tan(camera.fov*Math.PI/360))-Math.atan(hy/(hz+1.5)); camera.lookAt(cx*0.2, hy+10*Math.tan(up), hz-10); }
+      else camera.lookAt(cx*0.2, 1.6, -5);
     }
     if(keyLight){ keyLight.position.set(8,20,10); keyLight.target.position.set(0,0,-4);
                   keyLight.target.updateMatrixWorld(); }
@@ -4770,7 +4772,7 @@ function playLater(fn, ms){ let left=ms, last=performance.now();
   setInterval(()=>{ if(leaving) return; if(G.running && !document.hidden) arm(); else if(!G.running && armed && !document.hidden){ armed=false; skip=true; try{ history.back(); }catch(e){ skip=false; } setTimeout(()=>{ skip=false; }, 1500); } }, 800);
   addEventListener("popstate", ()=>{ if(skip){ skip=false; return; } armed=false; if(G.running){ if(!G.paused && !G.overFade && !G.finishing) togglePause(); arm(); } });
 }catch(e){} })();
-const StudyCover={ el:null, on(){ const S=this.el||(this.el=document.getElementById("scStudy")); return !!(S && S.classList.contains("on")); } };
+const StudyCover={ L:null, on(){ const L=this.L||(this.L=["scStudy","scSetup","scRank"].map(id=>document.getElementById(id)).filter(Boolean)); for(let i=0;i<L.length;i++) if(L[i].classList.contains("on")) return true; return false; } };   /* (v764) 고르기 · 랭킹도 바탕 그림이 꽉 막혀서 뒤 3D 를 안 그림 (패드 발열) */
 function loop(time){ G._ft=time; const a=Perf.on?performance.now():0; Perf.pre(a, time); try{ loopBody(); }catch(e){ showErr(e && e.message); } if(Perf.on) Perf.frame(a, performance.now(), time); }
 function loopBody(){
   if(!G.running && StudyCover.on()){ clock.getDelta(); return; }   /* (v561) Daily 30 화면(배경이 꽉 막힘)이 열려 있으면 뒤 3D 를 안 그림 — 아이패드에서 뒤 그림 + 스크롤이 겹쳐 위 막대가 「부르르」 떨리던 것 */
@@ -5495,6 +5497,7 @@ function drawSummary(){
 
 /* (v294) 1단계 카드 — 내 기록을 카드 위에 (고를 이유가 보이게) */
 function drawRuleCards(){
+  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215 || md<=103); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜(12/15~1/3)에는 크리스마스 마을 */
   const fmt=n=>Number(n||0).toLocaleString();
   const b=Best.get(G.diff||"normal"), nE=$("ruleStatN");
   if(nE) nE.innerHTML = b.stage ? '<span>🏆 최고 Stage '+b.stage+'</span><span>⭐ '+fmt(b.score)+'점</span><span>'+(DIFF[G.diff]?G.diff[0].toUpperCase()+G.diff.slice(1):"")+'</span>'
@@ -5594,9 +5597,9 @@ const TownGate={ NEED:3,
   card(){ const t=document.querySelector('#selRule .c-town'); if(!t || !TOWN_OPEN) return; if(!t.dataset.h0) t.dataset.h0=t.innerHTML;
     let g=false; try{ g=!!Kid.guest(); }catch(e){}
     let acl=false; try{ acl=!!(window.Acct && Acct.locked()); }catch(e){}   /* (v726) ①-c 게스트 잠금 = 로그인부터 */
-    if(acl){ t.classList.add("twLock"); const h='<span class="townTag">🔒 로그인</span><b>🏡 My Town</b><small>로그인하면 열려요</small>'; if(t.innerHTML!==h) t.innerHTML=h; return; }
+    if(acl){ t.classList.add("twLock"); const h='<span class="townTag">🔒 로그인</span><b><span class="ci ci-home"></span>My Town</b><small>로그인하면 열려요</small>'; if(t.innerHTML!==h) t.innerHTML=h; return; }
     const lock=!g && !this.ok(), n=Math.min(this.n(), this.NEED); t.classList.toggle("twLock", lock);
-    t.innerHTML = lock ? '<span class="townTag">🔒 '+n+' / '+this.NEED+'</span><b>🏡 My Town</b><small>Stage '+this.NEED+'개 하면 열려요</small>' : t.dataset.h0; },
+    t.innerHTML = lock ? '<span class="townTag">🔒 '+n+' / '+this.NEED+'</span><b><span class="ci ci-home"></span>My Town</b><small>Stage '+this.NEED+'개 하면 열려요</small>' : t.dataset.h0; },
   /* Stage 끝 화면 한 줄 — 방금 열렸으면 크게, 아직이면 몇 개 남았는지 (선생님·공용 패드 손님·점검 중이면 없음) */
   /* (v684) My Town QA: 이름이 없으면(빈칸·PLAYER) 마을에서 집 밖으로 못 나감 → 들어가기 전에 여기서 이름부터 (처음 정하는 건 무료 · NameCard 규칙 그대로)
      공용 패드는 마을 안 「나는 누구?」에서 고르므로 묻지 않음 · house.html 에서 「이름 정하기」를 누르면 #townname 으로 와서 이 창 */
@@ -5628,7 +5631,7 @@ function townClosed(){ if($("townMt")) return; const d=document.createElement("d
     +'<div><button class="no" data-x="1">닫기</button><button class="go" data-d="1">📚 Daily 30 하러 가기</button></div></div>';
   document.body.appendChild(d); try{ SFX.click(); }catch(e){}
   d.addEventListener("click", e=>{ const b=e.target.closest("button"); if(e.target===d || (b && b.dataset.x)){ d.remove(); return; } if(b && b.dataset.d){ d.remove(); try{ StudyUI.open(); }catch(_){} } }); }
-setTimeout(()=>{ try{ const t=document.querySelector('#selRule .c-town'); if(t && !TOWN_OPEN){ if(townOpen()) t.innerHTML='<span class="townTag">🧑‍🏫 선생님만</span><b>🏡 My Town</b><small>점검 중 · 선생님 기기</small>'; else t.classList.add("closed"); }
+setTimeout(()=>{ try{ const t=document.querySelector('#selRule .c-town'); if(t && !TOWN_OPEN){ if(townOpen()) t.innerHTML='<span class="townTag">🧑‍🏫 선생님만</span><b><span class="ci ci-home"></span>My Town</b><small>점검 중 · 선생님 기기</small>'; else t.classList.add("closed"); }
   if(location.hash==="#townclosed"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!townOpen()) townClosed(); }catch(e){} }, 800); }
   if(location.hash==="#townlock"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!TownGate.ok()) TownGate.show(); }catch(e){} }, 800); }   /* (v678) house.html 을 바로 열었는데 아직 안 열림 */
   if(location.hash==="#townname"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!TownGate.ok()) TownGate.show(); else if(!TownGate.named()) TownGate.askName(); }catch(e){} }, 800); }   /* (v684) 마을에서 「이름 정하기」 */
@@ -13096,7 +13099,7 @@ const Lab = {
   home(){ this.g=null; const d=$("labMt"), n=this.found(), T=this.D.r.length, nx=this.MS.find(m=>m>n);
     d.innerHTML='<div class="lbIn lbHome">'+this.top('🧪 단어 연구소', '📒 '+n+'/'+T)
       +'<div class="lbHero"><div class="lbEq"><span>use</span><i>+</i><span class="a">-less</span><i>=</i><span class="r">useless</span></div><p>뿌리 단어에 <b>붙는 말</b>을 붙이면 뜻이 바뀌어요.<br>주문받은 뜻의 단어를 만들어 보세요.</p></div>'
-      +'<ul class="lbHow"><li>🎯 한 판 = 주문 '+this.N+'개</li><li>💡 다른 진짜 단어가 나와도 노트에 모여요</li><li>✏️ 철자가 바뀌는 단어는 한 번 더 골라요</li>'+(nx?'<li>💎 발견 '+nx+'개가 되면 보석 5개</li>':'')+'</ul>'
+      +'<ul class="lbHow"><li>🎯 한 판 = 주문 '+this.N+'개</li><li>💡 다른 진짜 단어가 나와도 노트에 모여요</li><li>✏️ 철자가 바뀌는 단어는 한 번 더 골라요</li>'+(nx?'<li>💎 발견 '+nx+'개가 되면 보석 5개</li>':'')+'</ul><div class="lbArt" aria-hidden="true"></div>'
       +'<div class="lbBtns"><button class="lbBig go" data-lb="start">실험 시작</button><button class="lbBig" data-lb="book">📒 발견 노트</button></div></div>'; },
   start(){ this.g={L:this.orders(), i:0, ok:0, nw:[], tries:0}; this.next(0); },
   next(i){ const g=this.g; g.i=i; g.tries=0; g.b=null; g.a=null; g.ph="pick"; g.r=g.L[i]; g.c=this.cards(g.r); g.fx=null; g.msg=null; this.draw(); },
@@ -14708,7 +14711,7 @@ const Duel = {
       d.addEventListener("click", e=>{ const b=e.target.closest("button"); if(e.target===d || (b && b.dataset.x)){ d.remove(); return; }
         if(b && b.dataset.go){ const x=((this.box||{}).inbox||[]).find(y=>y.id===b.dataset.go); if(!x) return; d.remove(); try{ SFX.select(); }catch(_){} StudyUI.startDuel(Object.assign({mode:"recv"}, x)); }
         if(b && b.dataset.tab){ this.tab=b.dataset.tab; this.draw(); } }); }
-    try{ SFX.click(); }catch(e){} if(!this.tab) this.tab = ((this.box||{}).inbox||[]).length || !this.newRes() ? "in" : "res"; this.draw();
+    try{ SFX.click(); }catch(e){} this.tab = ((this.box||{}).inbox||[]).length || !this.newRes() ? "in" : "res"; this.draw();   /* (v764) 열 때마다 새로 고름 — 전엔 「결과」를 한 번 보면 「도전장이 왔어요!」를 눌러도 결과 칸이 열렸음 */
     try{ localStorage.setItem("hyeng_duel_seen", String(Date.now())); }catch(e){} this.paint(); this.poll(true).then(()=>{ if($("duelMt")) this.draw(); }); },
   res(x, mine){ const a = mine ? [x.fsc, x.fms] : [x.tsc, x.tms], b = mine ? [x.tsc, x.tms] : [x.fsc, x.fms]; return a[0]>b[0] || (a[0]===b[0] && a[1]<b[1]) ? 1 : (a[0]===b[0] && a[1]===b[1]) ? 0 : -1; },
   draw(){ const d=$("duelMt"); if(!d) return; const B=this.box||{inbox:[], sent:[], got:[]}, t=this.tab;
@@ -14766,7 +14769,7 @@ const LiveRank = {
     return '<div class="lrIt"><em class="c">'+C[0]+'<i class="lb"> '+C[1]+'</i></em><b class="r">'+(i+1)+'</b><span class="n">'+this.esc(r.nick)+'</span>'+(i===0 && r.st>=2 ? '<span class="lrFi">🔥'+r.st+'일</span>' : '')+'<span class="v">'+Number(r.score).toLocaleString()+(k==="words"?'단어':'점')+'</span>'+(k==="today"?'':this.mvH(r.mv))+'</div>'; },   /* (v618) 1위 = 🔥 며칠째 */
   draw(){ const bar=$("lrBar"), R=$("lrRoll"); if(!bar || !R) return;
     try{ const wk=this.who().key; if(this.B && this._wk!==undefined && wk!==this._wk){ this.it=this.build(); this.i=0; if(this.B.who!==undefined && wk!==this.B.who && this._askK!==wk && !this._busy && Date.now()-(this._ask||0)>5000){ this._askK=wk; this._ask=Date.now(); this._f=0; this.fetch(); } } }catch(e){}   /* 아이가 바뀜 → 「나」 줄을 빼고 그 아이로 다시 받기 (한 번) */
-    try{ bar.classList.toggle("nar", (bar.getBoundingClientRect().width||999)<400); }catch(e){}
+    try{ bar.classList.toggle("nar", (bar.offsetWidth||999)<400);   /* (v764) 패드 배율(zoom)이 걸려도 안쪽 폭으로 */ }catch(e){}
     if(!this.it.length){ if(this.st==="load"){ bar.hidden=false; R.classList.remove("go"); R.style.transform="translateY(0)"; R.innerHTML='<div class="lrIt wait"><span class="n">순위를 불러오는 중…</span></div>'; } else bar.hidden=true; return; } bar.hidden=false;
     const a=this.it[this.i%this.it.length], b=this.it[(this.i+1)%this.it.length]; R.classList.remove("go"); R.style.transform="translateY(0)"; R.innerHTML=this.rowH(a)+this.rowH(b);
     clearTimeout(this._t); this._t=setTimeout(()=>this.step(), 2600); },

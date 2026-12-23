@@ -5666,3 +5666,144 @@ body.ui-skin #scStart .menuDuo .mitem:hover{background:rgba(255,255,255,.12);fil
 #stkBook .stkC i{font-style:normal;font-size:34px;line-height:1.1;color:#cbbf9f;font-weight:900}
 #stkBook .stkC small{font-size:11px;color:#9b8f76;text-align:center;line-height:1.25}
 #stkBook .stkC.got{border:2.5px solid #ffc94d;background:#fff;box-shadow:0 3px 0 #f1d48a} #stkBook .stkC.got i{color:inherit;transform:rotate(-6deg)} #stkBook .stkC.got small{color:#6a4a10;font-weight:700}
+
+/* ═══════════ (v764) 🖼 게임 본체 새 단장 — 사용자: 「다른것들도 그래픽 업데이트하면서 버그 A-Z까지」
+   마을(v757) · 오락실(v760~761) 은 새 그림인데 첫 화면 · 고르기 · 랭킹 · 기록 창은 패드에서 휴대폰 크기 그대로(글씨 9~12px)에 바탕이 까맣게 비어 있었음
+   ① 창 = 로고와 같은 금색 테 + 보라 보석(--frm · 그림 파일 없이 SVG 한 장)  ② 바탕 = 게임에 있던 그림(성 · 들판)
+   ③ 패드(body.tabP 세로 · body.tabL 가로) = 다른 화면처럼 --stZ 배율  ④ 이모지 → 게임 그림(책 · 보석 · 깃발 · 칼)
+   규칙 · 단추 자리 · 이름은 그대로 (겉모습만) */
+:root{--frm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffeeb4'/%3E%3Cstop offset='.4' stop-color='%23f3b94a'/%3E%3Cstop offset='.72' stop-color='%23b8741f'/%3E%3Cstop offset='1' stop-color='%23ffd67a'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c4ff'/%3E%3Cstop offset='1' stop-color='%237a3ff0'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect x='5' y='5' width='86' height='86' rx='19' fill='none' stroke='%23120a2a' stroke-width='9'/%3E%3Crect x='5.5' y='5.5' width='85' height='85' rx='18.5' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Crect x='10.5' y='10.5' width='75' height='75' rx='14' fill='none' stroke='%23ffd98a' stroke-opacity='.38' stroke-width='1.2'/%3E%3Cg transform='translate(13 13)'%3E%3Cpath d='M-10 0L0-10 10 0 0 10z' fill='url(%23g)' stroke='%23120a2a' stroke-width='2'/%3E%3Cpath d='M-5.4 0L0-5.4 5.4 0 0 5.4z' fill='url(%23p)' stroke='%234a1f9e' stroke-width='1'/%3E%3Cpath d='M-3 0L0-3 1 -2 -2 1z' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Cg transform='translate(83 13)'%3E%3Cpath d='M-10 0L0-10 10 0 0 10z' fill='url(%23g)' stroke='%23120a2a' stroke-width='2'/%3E%3Cpath d='M-5.4 0L0-5.4 5.4 0 0 5.4z' fill='url(%23p)' stroke='%234a1f9e' stroke-width='1'/%3E%3Cpath d='M-3 0L0-3 1 -2 -2 1z' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Cg transform='translate(13 83)'%3E%3Cpath d='M-10 0L0-10 10 0 0 10z' fill='url(%23g)' stroke='%23120a2a' stroke-width='2'/%3E%3Cpath d='M-5.4 0L0-5.4 5.4 0 0 5.4z' fill='url(%23p)' stroke='%234a1f9e' stroke-width='1'/%3E%3Cpath d='M-3 0L0-3 1 -2 -2 1z' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3Cg transform='translate(83 83)'%3E%3Cpath d='M-10 0L0-10 10 0 0 10z' fill='url(%23g)' stroke='%23120a2a' stroke-width='2'/%3E%3Cpath d='M-5.4 0L0-5.4 5.4 0 0 5.4z' fill='url(%23p)' stroke='%234a1f9e' stroke-width='1'/%3E%3Cpath d='M-3 0L0-3 1 -2 -2 1z' fill='%23fff' opacity='.85'/%3E%3C/g%3E%3C/svg%3E");--pnl:linear-gradient(180deg,#2c1f63 0%,#1f1548 46%,#170f38 100%)}
+/* ── ① 창 테두리 ── */
+#lrPanel .lrP,#monMt .mnB,#duelMt .duB,#rkSheet .rkSh{border:16px solid transparent;border-image:var(--frm) 30/22px/0 stretch;border-radius:24px;background:var(--pnl);background-origin:border-box;box-shadow:0 18px 50px rgba(4,2,16,.65)}
+#lrPanel .lrP,#duelMt .duB{padding:8px 8px 6px} #monMt .mnB{padding:6px 8px 4px}
+#lrPanel,#monMt,#duelMt{background:radial-gradient(90% 70% at 50% 45%,rgba(70,38,150,.42),rgba(8,4,24,.82))}
+#lrPanel h3,#duelMt h3{color:#ffe0a0;text-shadow:0 2px 0 #2a1200} #duelMt h3{text-align:center;font-size:22px}
+@media (max-width:699px){ #rkSheet .rkSh{border-width:16px 0 0;border-image:none;border-top:3px solid #f0b64a;padding-top:20px} }
+body.tabP #lrPanel .lrP,body.tabL #lrPanel .lrP,body.tabP #monMt .mnB,body.tabL #monMt .mnB,body.tabP #duelMt .duB,body.tabL #duelMt .duB,body.tabP #rkSheet .rkSh,body.tabL #rkSheet .rkSh{zoom:var(--stZ,1);max-height:calc((100vh - 40px) / var(--stZ,1));max-height:calc((100dvh - 40px) / var(--stZ,1))}
+body.tabP #monMt .mnB{width:min(460px,100%)} body.tabP #monMt .mnMain{flex-direction:column;align-items:stretch} body.tabP #monMt .mnL{flex:none} body.tabP #monMt .mnR{flex:none}
+body.tabP #duelMt .duB,body.tabL #duelMt .duB{width:min(480px,100%)}
+/* 창(sheet) — 패드에서는 아래에 붙지 않고 가운데 · 금색 테 */
+body.tabP .sheet:not(#shAdmin).on,body.tabL .sheet:not(#shAdmin).on{place-items:center;background:radial-gradient(90% 70% at 50% 45%,rgba(70,38,150,.42),rgba(8,4,24,.84))}
+body.tabP .sheet:not(#shAdmin)>.sheetIn,body.tabL .sheet:not(#shAdmin):not(#shDex)>.sheetIn{border:14px solid transparent;border-image:var(--frm) 30/20px/0 stretch;border-radius:22px;background:var(--pnl);background-origin:border-box;box-shadow:0 18px 50px rgba(4,2,16,.65);padding-top:16px;padding-bottom:16px}
+body.tabP .sheet:not(#shAdmin)>.sheetIn .shopHead.stk,body.tabL .sheet:not(#shAdmin):not(#shDex)>.sheetIn .shopHead.stk{top:-16px;margin-top:-16px;background:#2a1d5f;border-radius:10px 10px 0 0}
+body.tabP .setSheet .shGrip,body.tabL .setSheet .shGrip{display:none}
+.sheetIn>h2,.setHead h2,.shopHead h2{color:#ffe0a0;text-shadow:0 2px 0 #2a1200}
+@media (max-width:699px){ .sheet:not(#shAdmin)>.sheetIn{border-top:3px solid #f0b64a;background:var(--pnl)} .sheetIn .shopHead.stk{background:#2a1d5f} }
+/* ── ② 바탕 ── */
+#scSetup{background:linear-gradient(180deg,rgba(16,8,44,.42) 0%,rgba(16,8,44,.52) 34%,rgba(12,7,32,.86) 78%,rgba(10,6,26,.94) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #120a2e}
+#scRank{background:linear-gradient(180deg,rgba(16,8,44,.45) 0,rgba(16,9,44,.72) 34vh,#120a30 60vh),url(../assets/raid/bg_castle.webp) 50% 0/auto 62vh repeat-x #120a30;-webkit-backdrop-filter:none;backdrop-filter:none}
+#scSetup{-webkit-backdrop-filter:none;backdrop-filter:none}
+.stepTitle{text-shadow:0 2px 0 #3a1c00,0 4px 14px rgba(0,0,0,.75)}
+/* ── ③ 첫 화면 ── */
+#scStart{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(16,11,44,.30) 0%,rgba(16,11,44,.04) 34%,rgba(16,11,44,.10) 62%,rgba(10,7,26,.5) 100%)}
+#scStart .duelPill{background:linear-gradient(180deg,rgba(120,58,190,.94),rgba(74,30,130,.94));box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.55),0 4px 0 #2a0f52}
+#scStart .menuDuo .mitem .eico{font-size:0;display:inline-block;width:30px;height:30px;margin-right:7px;vertical-align:middle;background:center/contain no-repeat}
+#scStart #btnDex .eico{background-image:url(../assets/books/book-kinder.webp)} #scStart #btnShop .eico{background-image:url(../assets/ui/ic-gem.webp)}
+body.ui-skin #scStart .menuDuo .mitem{background:linear-gradient(180deg,rgba(88,62,176,.86),rgba(44,28,104,.9));box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.55),inset 0 2px 0 rgba(255,255,255,.18),0 5px 0 #170d3c,0 10px 18px rgba(0,0,0,.35);color:#fff3d6;text-shadow:0 2px 0 rgba(20,8,50,.8)}
+body.ui-skin #scStart .menuDuo .mitem:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.55),0 1px 0 #170d3c}
+body.ui-skin #scStart .menu #btnGo{background:linear-gradient(180deg,#ffe791 0%,#ffcf57 44%,#f0a02c 100%);box-shadow:inset 0 0 0 2px rgba(255,248,214,.75),inset 0 -5px 0 rgba(170,88,10,.28),0 6px 0 #a9621a,0 14px 26px rgba(0,0,0,.45)}
+#scStart .tdBar{background:linear-gradient(180deg,rgba(24,84,62,.86),rgba(14,54,44,.9));box-shadow:inset 0 0 0 1.5px rgba(140,240,180,.4),0 4px 0 #0a2a22}
+#scStart .lrBar{background:rgba(14,8,36,.55);border-radius:99px;padding:0 14px}
+body.tabP #scStart .menu,body.tabL #scStart .menu{zoom:var(--stZ,1)}
+body.tabP #scStart .logoImg{width:min(76vw,50vh,640px)}
+/* ── ④ 무엇을 할까요 ── */
+#scSetup #selRule .tile.card[data-v=town],body.ui-skin #scSetup #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card.webp) !important;background-position:60% 46% !important}
+#scSetup.xmas #selRule .tile.card[data-v=town],body.ui-skin #scSetup.xmas #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card-x.webp) !important;background-position:78% 50% !important}
+#scSetup #selRule .tile.card,body.ui-skin #scSetup #selRule .tile.card{border:2px solid rgba(255,217,138,.5) !important;box-shadow:0 8px 22px rgba(4,2,16,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+#scSetup #selRule .tile.card.sel,body.ui-skin #scSetup #selRule .tile.card.sel{border-color:#ffd37a !important;box-shadow:0 0 0 3px #ffd37a,0 0 30px rgba(255,190,90,.5)}
+body.tabP #scSetup .setBoard,body.ui-skin.tabP #scSetup .setBoard{width:min(540px,100%)}
+body.tabP #scSetup .tsec[data-step="0"]>.cardCol .tile.card[data-v=normal],body.tabP #scSetup .tsec[data-step="0"]>.cardCol .tile.card[data-v=daily]{flex:1.7 1 170px !important;height:auto !important;min-height:170px}
+body.tabP #scSetup .tsec[data-step="0"]>.cardCol .tRow2{flex:1 1 124px} body.tabP #scSetup .tsec[data-step="0"]>.cardCol .tRow2>.tile.card[data-v]{height:auto !important;min-height:124px}
+body.tabP #scSetup #selRule .tile.card b{font-size:33px} body.tabP #scSetup #selRule .tile.card small{font-size:14px} body.tabP #scSetup .mStat span{font-size:13px;padding:5px 11px}
+body.tabP #scSetup #selRule .tRow2>.tile.card b{font-size:25px !important} body.tabP #scSetup #selRule .tRow2>.tile.card small{font-size:12.5px !important} body.tabP #scSetup #selRule .tRow2 .townTag{font-size:11.5px !important}
+body.tabP #scSetup .mHero{width:172px;height:206px;bottom:34px;right:10px}
+/* 카드 이름 앞 그림 (이모지 대신 게임 그림) */
+.ci{display:inline-block;width:1.25em;height:1.25em;margin-right:.24em;vertical-align:-.26em;background:center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.ci-map{background-image:url(../assets/d30/g12/maproll.webp)} .ci-book{background-image:url(../assets/books/book-all.webp)} .ci-home{background-image:url(../assets/ui/ic-home.webp)} .ci-sw{background-image:url(../assets/ui/ic-swords.webp)}
+/* ── ⑤ 학년 = 게임 속 마법책 그림 ── */
+#selSet .tile.grd,body.ui-skin #selSet .tile.grd{width:100%;height:auto;min-height:64px;padding:4px 14px 4px 8px;background:linear-gradient(100deg,rgba(74,50,158,.86),rgba(38,24,92,.86));border:1.5px solid rgba(255,217,138,.32);box-shadow:0 4px 0 rgba(10,5,28,.7)}
+#selSet .tile.grd i{font-size:0;width:52px;height:54px;background:center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#selSet .grd[data-v=kinder] i{background-image:url(../assets/books/book-kinder.webp)} #selSet .grd[data-v=basic] i{background-image:url(../assets/books/book-basic.webp)} #selSet .grd[data-v=elem] i{background-image:url(../assets/books/book-elem.webp)} #selSet .grd[data-v=g56] i{background-image:url(../assets/books/book-g56h.webp)} #selSet .grd[data-v=mid] i{background-image:url(../assets/books/book-mid.webp)}
+#selSet .tile.grd b{font-size:19px} #selSet .tile.grd .gS{font-size:12px;color:#d6ccf6} #selSet .tile.grd .rk{font-size:11px} #selSet .tile.grd .rk .rkName{font-size:11.5px}
+#selSet .tile.grd.sel,body.ui-skin #selSet .tile.grd.sel{border-color:#ffd37a;background:linear-gradient(100deg,rgba(146,96,38,.92),rgba(76,42,96,.9));box-shadow:0 0 0 2px #ffd37a,0 0 22px rgba(255,190,90,.45)}
+#selSet .gMore,body.ui-skin #selSet .gMore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+#selSet .gMore .tile,body.ui-skin #selSet .gMore .tile:not(.card):not(.gbtn){width:auto;min-width:0;border-radius:16px;border:1.5px solid rgba(255,217,138,.32);background:linear-gradient(180deg,rgba(74,50,158,.82),rgba(38,24,92,.86))}
+#selSet .gMore .tile.sel,body.ui-skin #selSet .gMore .tile.sel:not(.card):not(.gbtn){border-color:#ffd37a;box-shadow:0 0 0 2px #ffd37a}
+#selSet .gMore .tile i{font-size:0;width:44px;height:46px;margin:0 auto 2px;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+#selSet .gMore [data-v=phrase] i{background-image:url(../assets/books/book-sight.webp)} #selSet .gMore [data-v=wrong] i{background-image:url(../assets/books/book-abc.webp)} #selSet .gMore [data-v=all] i{background-image:url(../assets/books/book-all.webp)}
+#selSet .gNote{font-size:12px;color:#d6ccf6}
+body.tabP #selSet .tile.grd{min-height:80px} body.tabP #selSet .tile.grd i{width:62px;height:66px} body.tabP #selSet .tile.grd b{font-size:21px} body.tabP #selSet .gMore .tile i{width:56px;height:58px}
+body.tabP #scSetup .bkShelf{gap:22px 14px;padding-bottom:20px} body.tabP #scSetup .mb{height:178px} body.tabP #scSetup .mb b{font-size:15px} body.tabP #scSetup .mb small{font-size:11.5px} body.tabP #scSetup .bdTx{font-size:13.5px}
+body.tabP #scSetup .rdCard{height:clamp(320px,calc(var(--appH,100dvh) / var(--sz) - 300px),560px)} body.tabP #scSetup .rdScene .rhImg{width:160px;height:193px;margin-left:-80px;line-height:193px} body.tabP #scSetup .rdCard .cPic{width:150px;height:150px} body.tabP #scSetup .rl{height:62px} body.tabP #scSetup .rl b{font-size:15.5px} body.tabP #scSetup .rl small{font-size:10.5px}
+body.tabP #scSetup #selDiff .tile.gbtn,body.ui-skin.tabP #scSetup #selDiff .tile.gbtn{height:clamp(150px,calc((var(--appH,100dvh) / var(--sz) - 470px)/2),200px)} body.tabP #scSetup #selDiff .tile.gbtn b{font-size:26px} body.tabP #scSetup #selDiff .tile.gbtn small{font-size:12.5px}
+body.tabP #scSetup .modeRow .tile.mtile,body.ui-skin.tabP #scSetup .modeRow .tile.mtile{height:172px} body.tabP #scSetup .modeRow .tile.mtile .mIc{top:12px;width:98px;height:98px} body.tabP #scSetup .modeRow .tile.mtile b{font-size:17px;top:116px} body.tabP #scSetup .modeRow .tile.mtile small{font-size:12px;top:142px}
+#scSetup #selDiff .tile.gbtn,body.ui-skin #scSetup #selDiff .tile.gbtn{border:2px solid rgba(255,217,138,.4)}
+/* ── ⑥ 가로 패드 · PC — 고르기 화면도 같은 배율로 옆으로 펼침 ── */
+@media (min-height:600px){
+  body.tabL #scSetup{--sz:var(--stZ,1)} body.tabL #scSetup .setWrap{zoom:var(--stZ,1);padding-top:22px}
+  body.tabL #scSetup .stepHead{padding:0 120px}
+  body.tabL #scSetup .setBoard,body.ui-skin.tabL #scSetup .setBoard{width:min(860px,96%)!important}
+  body.tabL #scSetup .tsec.on{min-height:calc(var(--appH,100dvh) / var(--sz) - 128px)}
+  body.tabL #scSetup .tsec.on[data-step="0"]>.cardCol{flex-direction:row;align-items:stretch;flex:1;gap:14px;flex-wrap:wrap}
+  body.tabL #scSetup .tsec[data-step="0"]>.cardCol>.tile.card,body.ui-skin.tabL #scSetup .tsec[data-step="0"]>.cardCol>.tile.card{flex:1.25 1 0!important;width:auto;height:auto!important;min-height:340px;background-position:62% 60%!important}
+  body.tabL #scSetup .tsec[data-step="0"]>.cardCol>.tRow2{flex:1 1 0;width:auto;height:auto!important;flex-direction:column;gap:14px} body.tabL #scSetup .tsec[data-step="0"]>.cardCol>.tRow2>.tile.card[data-v]{width:100%!important;height:auto!important;flex:1 1 0!important}
+  body.tabL #scSetup .tsec[data-step="0"]>.cardCol>.hbWide{flex:1 0 100%}
+  body.tabL #scSetup .tsec.on[data-step="1"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"cards lab" "cards mode" "note next";grid-template-rows:auto 1fr auto;column-gap:26px;row-gap:10px;align-items:center}
+  body.tabL #scSetup .tsec.on[data-step="1"]{align-content:center;grid-template-rows:auto auto auto} body.tabL #scSetup .tsec.on[data-step="1"]>.cardCol{grid-area:cards;align-self:stretch;grid-auto-rows:1fr;gap:12px} body.tabL #scSetup .tsec.on[data-step="1"]>.stepNote{grid-area:note;margin:0} body.tabL #scSetup .tsec.on[data-step="1"]>.subLab{grid-area:lab} body.tabL #scSetup .tsec.on[data-step="1"]>.modeRow{grid-area:mode;margin:0;align-self:center} body.tabL #scSetup .tsec.on[data-step="1"]>.stepNext{grid-area:next;margin:0}
+  body.tabL #scSetup #selDiff .tile.gbtn,body.ui-skin.tabL #scSetup #selDiff .tile.gbtn{height:auto;min-height:168px} body.tabL #scSetup .modeRow .tile.mtile,body.ui-skin.tabL #scSetup .modeRow .tile.mtile{height:176px} body.tabL #scSetup .modeRow .tile.mtile .mIc{top:12px;width:98px;height:98px} body.tabL #scSetup .modeRow .tile.mtile b{font-size:17px;top:116px} body.tabL #scSetup .modeRow .tile.mtile small{font-size:12px;top:142px} body.tabL #scSetup .mHero{width:150px;height:180px;bottom:auto;top:44%;right:6px}
+  body.tabL #scSetup #selSet:not(.off){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:9px 22px;align-items:stretch;width:100%} body.tabL #selSet .tile.grd,body.ui-skin.tabL #selSet .tile.grd{grid-column:1;min-height:72px;height:auto}
+  body.tabL #scSetup #selSet .gMore{grid-column:2;grid-row:1/span 3} body.tabL #selSet .gMore .tile{display:flex;flex-direction:column;align-items:center;justify-content:center} body.tabL #selSet .gMore .tile i{width:64px;height:66px} body.tabL #scSetup #selSet .gNote{grid-column:2;grid-row:4/span 2;align-self:center}
+  body.tabL #scSetup .bkShelf{grid-template-columns:repeat(6,minmax(0,1fr))} body.tabL #scSetup .mb{height:128px}
+  body.tabL #scSetup .tsec[data-step="3"].on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 22px;align-content:stretch} body.tabL #scSetup .tsec[data-step="3"] .rdCard{grid-column:1;grid-row:1/span 3;height:auto;min-height:400px} body.tabL #scSetup .tsec[data-step="3"] .rdLoad{grid-column:2;grid-template-columns:1fr;margin:0} body.tabL #scSetup .tsec[data-step="3"] .rl{height:66px} body.tabL #scSetup .rl b{font-size:16px} body.tabL #scSetup .rl small{font-size:11px} body.tabL #scSetup .tsec[data-step="3"] .itemBox{grid-column:2;margin:0} body.tabL #scSetup .tsec[data-step="3"] .startBanner{grid-column:2;grid-row:3;align-self:end}
+  body.tabL #scSetup .rdCard .cPic{width:140px;height:140px} body.tabL #scSetup .rdScene .rhImg{width:140px;height:169px;margin-left:-70px;line-height:169px}
+}
+/* ── ⑦ 랭킹 ── */
+body.tabP #scRank:not(.tdyOn) .panel,body.tabL #scRank:not(.tdyOn) .panel{zoom:var(--stZ,1);width:min(540px,96%);min-height:calc(100vh / var(--stZ,1));min-height:calc(100dvh / var(--stZ,1));padding-top:18px}
+body.tabP #scRank.tdyOn .panel>h1,body.tabL #scRank.tdyOn .panel>h1,body.tabP #scRank.tdyOn .panel>.group:not(#rankList),body.tabL #scRank.tdyOn .panel>.group:not(#rankList),body.tabP #scRank.tdyOn .panel>.topBack,body.tabL #scRank.tdyOn .panel>.topBack{zoom:var(--stZ,1)}
+#scRank .panel>h1{color:#ffe0a0;text-shadow:0 2px 0 #3a1c00,0 4px 14px rgba(0,0,0,.6);text-align:center}
+#scRank .panel>h1::before{content:"";display:inline-block;width:1.3em;height:1.3em;margin-right:.25em;vertical-align:-.3em;background:url(../assets/ui/menu-icons.webp) 50% 0/700% 100% no-repeat}
+#scRank .rrow{background:linear-gradient(100deg,rgba(70,48,150,.66),rgba(36,23,88,.72));border:1px solid rgba(255,217,138,.16)}
+#scRank .rkPod{padding:26px 10px 0;margin:10px 0 10px;border-radius:20px;background:radial-gradient(70% 90% at 50% 20%,rgba(255,214,120,.22),rgba(90,60,190,.14) 60%,rgba(90,60,190,0))}
+#scRank .rkPl.p1 .rkBk{height:62px;background:linear-gradient(180deg,#ffd766,#c98722);color:#4a2600;box-shadow:inset 0 3px 0 rgba(255,255,255,.55)} #scRank .rkPl.p2 .rkBk{height:44px;background:linear-gradient(180deg,#e6ebfb,#8f98bd);color:#2b3050;box-shadow:inset 0 3px 0 rgba(255,255,255,.65)} #scRank .rkPl.p3 .rkBk{height:32px;background:linear-gradient(180deg,#eda56c,#9a5a2c);color:#3d1c08;box-shadow:inset 0 3px 0 rgba(255,255,255,.45)}
+#scRank .rkBk{font-size:19px;align-items:center;padding:0} #scRank .rkPl .rkPf{width:58px;height:58px} #scRank .rkPl.p1 .rkPf{width:74px;height:74px;box-shadow:0 0 22px rgba(255,201,77,.6)} #scRank .rkPl{flex:0 1 128px}
+@media (min-height:600px){ body.tabL #scRank:not(.tdyOn) .panel{display:grid;width:min(880px,96%);grid-template-columns:290px minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr auto;gap:0 26px;align-content:start} body.tabL #scRank:not(.tdyOn) .panel>*{grid-column:1} body.tabL #scRank:not(.tdyOn) #rankList{grid-column:2;grid-row:1/span 7} body.tabL #scRank:not(.tdyOn) .panel .opts:not(.rkSeg){display:grid;grid-template-columns:1fr 1fr;gap:8px} body.tabL #scRank:not(.tdyOn) .panel .topBack{justify-self:start} body.tabL #scRank:not(.tdyOn) .panel>.play{align-self:start;margin-top:14px} }
+#lrPanel .lrFoot{position:sticky;bottom:-6px;margin:10px -2px 0;padding:8px 2px 8px;background:linear-gradient(180deg,rgba(23,15,56,0),#170f38 30%)}
+/* ── ⑧ 단어 연구소 = 마법 실험실 (흰 바탕 → 선반 · 솥) ── */
+#labMt{background:#2a1a58 url(../assets/ui/lab-bg.webp) 50% 0/cover no-repeat;color:#2b1d4e}
+#labMt .lbTop b{color:#ffe0a0;text-shadow:0 2px 0 #2a1200;font-size:20px} #labMt .lbTop em{color:#2b1d4e;background:#ffe9b8;border-radius:99px;padding:5px 12px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#labMt .lbX{border:2px solid #f0b64a;background:#3a2470;color:#fff}
+#labMt .lbLoad{color:#ffe0a0}
+body.tabP #labMt .lbIn{zoom:var(--stZ,1);width:min(540px,100%);padding-top:14px;gap:11px}
+body.tabP #labMt .lbG button{min-height:72px} body.tabP #labMt .lbG button b{font-size:19px} body.tabP #labMt .lbG button small{font-size:12px} body.tabP #labMt .lbFl .s{font-size:17px;padding:8px 13px} body.tabP #labMt .lbOrd b{font-size:26px} body.tabP #labMt .lbAf{grid-template-columns:repeat(5,1fr)}
+@media (min-height:600px){ body.tabL #labMt .lbIn{zoom:var(--stZ,1);width:min(840px,96%)} body.tabL #labMt .lbPlay{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);column-gap:22px} body.tabL #labMt .lbPlay .lbTop{grid-column:1/-1} body.tabL #labMt .lbPlay .lbLc,body.tabL #labMt .lbPlay .lbRc{display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:center} body.tabL #labMt .lbPlay .lbMix,body.tabL #labMt .lbPlay .lbNx{margin-top:0} body.tabL #labMt .lbG button{min-height:76px} body.tabL #labMt .lbG button b{font-size:19px} body.tabL #labMt .lbG button small{font-size:12px}
+  body.tabL #labMt .lbHome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:26px} body.tabL #labMt .lbHome .lbTop{grid-column:1/-1} body.tabL #labMt .lbHome .lbHero{grid-column:2} body.tabL #labMt .lbHome .lbHow{grid-column:2} body.tabL #labMt .lbHome .lbBtns{grid-column:2;margin:0;align-self:end} body.tabL #labMt .lbHome .lbArt{display:block;grid-column:1;grid-row:2/5;max-height:none;height:100%} }
+#labMt .lbHero,#labMt .lbRes,#labMt .lbNw{background:linear-gradient(180deg,#fffaf0,#ffefd2);border:2.5px solid #e2b566;box-shadow:0 5px 0 #a8733a,0 12px 24px rgba(0,0,0,.35)}
+#labMt .lbEq span{background:#dff0ff;color:#1c4f8f} #labMt .lbEq span.a{background:#eadcff;color:#6b2fd0} #labMt .lbEq span.r{background:#d6f7d2;color:#1d7a37}
+#labMt .lbHero p{color:#4a3566} #labMt .lbHero p b{color:#6b2fd0}
+#labMt .lbHow li{background:rgba(255,246,226,.94);border:2px solid #e2b566;color:#3a2450}
+#labMt .lbArt{flex:1 1 0;min-height:0;max-height:330px;background:url(../assets/ui/lab-pot.webp) 50% 100%/contain no-repeat;animation:lbPot 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes lbPot{50%{transform:scale(1.02,.985)}}
+@media (max-height:640px){ #labMt .lbArt{display:none} }
+#labMt .lbBig{border:2px solid #e2b566;background:linear-gradient(180deg,#fff6df,#f6dcaa);color:#4a2a10;box-shadow:0 4px 0 #a8733a}
+#labMt .lbBig.go{border-color:#2c7a35;background:linear-gradient(180deg,#9df07a,#4cc94a);color:#0f3a12;box-shadow:0 5px 0 #23852b} #labMt .lbBig:active{transform:translateY(3px);box-shadow:0 1px 0 #a8733a} #labMt .lbBig:disabled{opacity:1;filter:grayscale(.75) brightness(.8)}
+#labMt .lbOrd{background:linear-gradient(180deg,#fff8e6,#ffe6b4);color:#3a2450;border:2.5px solid #e2b566;box-shadow:0 5px 0 #a8733a} #labMt .lbOrd small{color:#8a6230} #labMt .lbOrd em{background:#eadcff;color:#6b2fd0}
+#labMt .lbFl{background:rgba(20,10,48,.82);border:2px solid rgba(255,217,138,.35)} #labMt .lbFl i{color:#ffe0a0}
+#labMt .lbFl .s{border-color:rgba(255,255,255,.45);color:#d6ccf6} #labMt .lbFl .s.on{border-color:#59b7ff;background:linear-gradient(180deg,#e9f7ff,#b9e4ff);color:#134a86} #labMt .lbFl .s.a.on{border-color:#c17bff;background:linear-gradient(180deg,#f6ecff,#dcc0ff);color:#5a1fb8} #labMt .lbFl .s.r{border-color:#5fdc74;background:linear-gradient(180deg,#efffe6,#b9f3ab);color:#176a2c}
+#labMt .lbFl.bad{background:rgba(150,34,52,.72)} #labMt .lbFl.alt{background:rgba(140,96,18,.72)} #labMt .lbFl.ok{background:rgba(24,110,56,.66)}
+#labMt .lbIn>.lbMsg,#labMt .lbLc .lbMsg,#labMt .lbRc>.lbMsg,#labMt .lbPlay .lbMsg{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)} #labMt .lbPlay .lbMsg.bad{color:#ffc2c8} #labMt .lbPlay .lbMsg.alt{color:#ffe59a}
+#labMt .lbTr>small{color:#ffe0a0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#labMt .lbG button{border:2px solid #7fc4f2;background:linear-gradient(180deg,#f4fbff,#cfeaff);color:#134a86;box-shadow:0 4px 0 #3f86bd} #labMt .lbG button small{color:#3d5f80}
+#labMt .lbG button.af{border-color:#c79bf5;background:linear-gradient(180deg,#fbf5ff,#e5d1ff);box-shadow:0 4px 0 #8a57c9} #labMt .lbG button.af b{color:#5a1fb8} #labMt .lbG button.af small{color:#6a4a94}
+#labMt .lbG button.on{border-color:#ffc94d;background:linear-gradient(180deg,#fff3c4,#ffd766);box-shadow:0 0 0 2px #ffc94d,0 0 16px rgba(255,201,77,.6);transform:translateY(2px)} #labMt .lbG button.hint{border-color:#ffc94d;box-shadow:0 0 0 3px #ffc94d,0 0 18px rgba(255,201,77,.8)}
+#labMt .lbScore b{color:#ffe791;text-shadow:0 3px 0 #7a4410} #labMt .lbScore small,#labMt .lbScore span{color:#ffe9c4}
+#labMt .lbAf button,#labMt .lbWl span{border:2px solid #e2b566;background:linear-gradient(180deg,#fff8e8,#ffe9c0);color:#3a2450} #labMt .lbAf button b{color:#6b2fd0} #labMt .lbAf button.z{opacity:1;background:#cfc3e6;border-color:#8f7fb8;box-shadow:none} #labMt .lbAf button.z b{color:#5c4d86} #labMt .lbAf button.full{background:linear-gradient(180deg,#efffe6,#c4f3b6);border-color:#4cb862} #labMt .lbAfH{color:#fff} #labMt .lbAfH b{color:#ffe791} #labMt .lbAfH small{color:#d6ccf6} #labMt .lbWl .q{background:none;border:0;color:#ffe0a0}
+#labMt .lbSp button{border:2px solid #7fc4f2;background:linear-gradient(180deg,#f4fbff,#cfeaff);color:#134a86;box-shadow:0 4px 0 #3f86bd}
+/* ── ⑨ 잠깐 쉬기 · 결과 · 이번 주 보스 · 수업 게임 들어가기 ── */
+#scPause .pausePanel{min-height:0;margin:0 auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 18px 16px;border:16px solid transparent;border-image:var(--frm) 30/22px/0 stretch;border-radius:24px;background:var(--pnl);background-origin:border-box;box-shadow:0 18px 50px rgba(4,2,16,.65);width:min(400px,92vw)}
+body.tabP #scPause .pausePanel,body.tabL #scPause .pausePanel{zoom:var(--stZ,1)}
+#scPause h1{color:#ffe0a0;text-shadow:0 2px 0 #2a1200}
+#scOver{background:linear-gradient(180deg,rgba(16,8,44,.42) 0%,rgba(16,8,44,.66) 38%,rgba(12,7,32,.93) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #120a2e;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.tabP .rdJoinIn,body.tabL .rdJoinIn{zoom:var(--stZ,1);max-height:calc((100vh - 40px) / var(--stZ,1));max-height:calc((100dvh - 40px) / var(--stZ,1))}
+.rdJoinIn{border:16px solid transparent;border-image:var(--frm) 30/22px/0 stretch;border-radius:24px;background:var(--pnl);background-origin:border-box;padding:8px}
+.wb{background:linear-gradient(180deg,rgba(38,10,40,.55) 0%,rgba(24,10,40,.82) 46%,rgba(13,10,28,.96) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #160f2c}
+body.tabP .wbIn,body.tabL .wbIn{zoom:var(--stZ,1)}
