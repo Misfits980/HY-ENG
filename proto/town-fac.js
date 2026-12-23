@@ -252,7 +252,8 @@ const TFAC=(()=>{
     if(to && today.indexOf(to.c)>=0){ B.innerHTML='<p style="text-align:center">✉️ <b>'+esc(to.n)+'</b> 에게는 오늘 벌써 보냈어요 — 내일 답장해요!</p><div class="tfRow"><button data-back>📬 목록</button></div>'; B.onclick=e=>{ if(e.target.closest("[data-back]")) drawInbox(); }; return; }   /* (v734 #28) 답장으로는 같은 친구에게 또 보낼 수 있던 것 */
     if(!to){ B.innerHTML='<p>누구에게 보낼까요? <small>(오늘 '+(3-D.n)+'통 더)</small></p><div class="hlList" id="tfTo"><p>찾는 중…</p></div>'; const F=await friends();
       const NP=NPCM.map(x=>({c:"npc:"+x[0], n:x[0], npc:1})); const all=F.concat(NP);
-      $("tfTo").innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":f.fr?"👫":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
+      const TL=$("tfTo"); if(!TL) return;   /* (v763) 친구를 찾는 사이 창을 닫거나 다른 칸으로 감 */
+      TL.innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":f.fr?"👫":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
       $("tfTo").onclick=e=>{ const b=e.target.closest("[data-c]"); if(b && !b.disabled) writeTo({c:b.dataset.c, n:b.dataset.n}); }; return; }
     /* (v754 P4-G) ✏️ 내 말로 쓰기(100자 · 계정 있는 초등·중등 → 상대도 계정) · 🧩 영어 문장 만들기(지금 것) — 하루 3통 · 같은 친구 1통은 둘을 합쳐 셈 */
     if(!to.npc && !to.c.startsWith("npc:") && !to.way && window.HYCHAT && HYCHAT.acct && HYCHAT.acct() && HYCHAT.can()){

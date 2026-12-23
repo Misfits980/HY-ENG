@@ -4451,6 +4451,11 @@ function cellAt(e){ ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ra
 function itemAt(e){ ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ray.setFromCamera(ndc, camera); const h=ray.intersectObjects(placed.concat(wplaced).filter(p=>p.obj.visible && (!p.wall || walls[p.side].visible)).map(p=>p.obj), true); return h.length ? h[0].object.userData.p : null; }
 function hitHouse(e){ ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ray.setFromCamera(ndc, camera); return ray.intersectObject(scene.userData.houseObj, true).length>0; }
 const SHEETS=["qP","avP","dexP","shopP","craftP","seedP","bagP","mapP","stoP","furnP","scP","frP"];
+/* (v763) 아래에서 올라오는 창은 언제나 하나만 — 패드는 창 밖 위쪽 단추(친구 · 지도 · 도감 · 할 일)가 그대로 눌려서 창이 두 개 겹치거나, 새 창이 뒤에 숨어 「눌러도 안 열리는」 것처럼 보이던 것(33가지)
+   → 새로 켜진 창 말고 나머지는 닫음 (나중에 더해지는 창도 SHEETS.push 때 같이 봄 · 가운데 뜨는 창(은행 · 배부름 · 안내)은 class 가 sheet 가 아니라 그대로) */
+{ const seen={}; const watch=id=>{ const el=$(id); if(!el || seen[id] || !el.classList.contains("sheet") || !window.MutationObserver) return; seen[id]=1; let was=el.classList.contains("on");
+    new MutationObserver(()=>{ const on=el.classList.contains("on"); if(on && !was) SHEETS.forEach(o=>{ const e=o!==id && $(o); if(!e || !e.classList.contains("sheet") || !e.classList.contains("on")) return; if(o==="avP") try{ closeAv(); }catch(_){} e.classList.remove("on"); }); was=on; }).observe(el, {attributes:true, attributeFilter:["class"]}); };
+  SHEETS.push=function(...a){ const n=Array.prototype.push.apply(this, a); a.forEach(id=>{ try{ watch(id); }catch(_){} }); return n; }; SHEETS.slice().forEach(id=>{ try{ watch(id); }catch(_){} }); }
 function sheetOpen(){ return SHEETS.some(id=>$(id).classList.contains("on")) || $("ask").classList.contains("on"); }
 function hitObj(e, o){ ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ray.setFromCamera(ndc, camera); return ray.intersectObject(o, true).length>0; }
 function hitStall(e){ ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/VH())*2+1); ray.setFromCamera(ndc, camera); return ray.intersectObject(scene.userData.stallObj, true).length>0; }

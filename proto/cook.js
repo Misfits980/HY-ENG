@@ -123,6 +123,13 @@ const COOKX=(()=>{
 #ckX .ckDone.burnt .ckTitle,#rsX .ckDone.burnt .ckTitle{color:#d9483a} #ckX .ckDone.burnt .ckWow,#rsX .ckDone.burnt .ckWow{color:#d9483a}
 #ckX .ckBtns .toss,#rsX .ckBtns .toss{background:#f2e2c4} #ckX .ckBtns .again,#rsX .ckBtns .again{background:linear-gradient(180deg,#9ff08a,#3fae5a);color:#fff;text-shadow:0 1px 0 #2e7a2c}
 @media (min-width:600px) and (min-height:760px){ #ckX .ckC,#rsX .ckC{width:460px} #ckX .ckStage,#rsX .ckStage{height:300px} #ckX .ckVerb b,#rsX .ckVerb b{font-size:60px} #ckX .ckIng,#rsX .ckIng{font-size:66px} }
+/* (v763) 📱 가로로 눕힌 휴대폰(높이 320~600) — 창 아래(요리 단추 · 「여기서 요리하기」)가 화면 밖으로 잘리고 밀 수도 없던 것 → 창은 밀어 보기 · 요리할 때는 왼쪽 설명 + 오른쪽 요리판 */
+#ckX .ckC,#rsX .ckC{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#ckX .ckC.pl{overflow:hidden;touch-action:none}
+@media (max-height:600px) and (min-width:520px){ #ckX .ckC,#rsX .ckC{width:min(560px,94vw);max-height:96vh}
+ #ckX .ckC.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);grid-template-rows:auto auto auto auto 1fr;column-gap:12px;width:min(700px,96vw);padding:10px 12px}
+ #ckX .ckC.pl .ckStage{grid-column:2;grid-row:1 / span 5;height:min(250px,calc(96vh - 30px));align-self:center} #ckX .ckC.pl .ckVerb b{font-size:38px} #ckX .ckC.pl .ckVerb b.v-put{font-size:21px} #ckX .ckC.pl .ckDots{margin-top:6px;flex-wrap:wrap}
+ #ckX .ckC.pl .ckPills{margin:8px 0 2px} #ckX .ckC.pl .ckHint{margin:4px 0 0} }
 @media (prefers-reduced-motion: reduce){ #ckX .ckCheer,#rsX .ckCheer{animation:none} #ckX .ckSmoke,#rsX .ckSmoke{animation:none;opacity:.6} #ckX .ckIng.tg::after,#rsX .ckIng.tg::after,#ckX .pan.sz .fl,#rsX .pan.sz .fl,#ckX .ckDone .big,#rsX .ckDone .big,#ckX .ckStars span.on,#rsX .ckStars span.on,#ckX .ckOpts button.r,#rsX .ckOpts button.r,#ckX .ckOpts button.w,#rsX .ckOpts button.w{animation:none!important} #ckX .cake,#rsX .cake{transition:none} }`;
   document.head.appendChild(st);
   const box=document.createElement("div"); box.id="ckX"; box.innerHTML='<div class="ckC" id="ckC"></div>'; document.body.appendChild(box);
@@ -141,7 +148,7 @@ const COOKX=(()=>{
     sayS(w[0]); try{ if(!brn && k!=="low") SND.sparkle(); }catch(_){} return w; }
   function smoke(el, n){ for(let i=0;i<(n||3);i++){ const s=document.createElement("span"); s.className="ckSmoke"; s.textContent="💨"; s.style.left=(30+i*20)+"%"; s.style.top="30%"; s.style.animationDelay=(i*.35)+"s"; el.appendChild(s); } }
   /* ── 화면 틀 ── */
-  function frame(title, cls, hint, sayT){ const C=$("ckC"), e=MAT[R.id].e;
+  function frame(title, cls, hint, sayT){ const C=$("ckC"), e=MAT[R.id].e; C.classList.add("pl");
     C.innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(R.id)+'</span><button class="ckX" id="ckQ" aria-label="그만하기">✕</button></div>'
       +'<div class="ckPills">'+steps.map((s,i)=>'<span class="'+(i<si?'ok':i===si?'now':'')+'">'+(i+1)+' '+(s.k==="put"?"Put in":cap(s.k))+(i<si?' ✓':'')+'</span>').join("")+'</div>'
       +'<div class="ckVerb"><b class="v-'+cls+'">'+title+'</b><button class="ckSay" id="ckSay" aria-label="다시 듣기">🔊</button></div><div class="ckHint">'+hint+'</div><div class="ckStage" id="ckStage"></div><div class="ckDots" id="ckDots"></div>';
@@ -249,7 +256,7 @@ const COOKX=(()=>{
     let bonus=0; if(first){ bonus=10; try{ TECO.addCoin(bonus); }catch(_){} }
     const nDex=COOK.filter(x=>cd[x.id]).length, title=(sN===3?"Perfect ":sN===2?"Good ":"Nice ")+id+"!", mins=[10,10,15,20][sN], wow=[null,["Okay!","괜찮아!"],["Yummy!","냠냠 맛있겠다!"],["Wow!","우와!"]][sN];
     try{ emote(hero,"😋"); }catch(_){}
-    $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone"><div class="big" id="ckBig">'+e+'</div>'
+    $("ckC").classList.remove("pl"); $("ckC").scrollTop=0; $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone"><div class="big" id="ckBig">'+e+'</div>'
       +'<div class="ckWow">'+wow[0]+'<small>'+wow[1]+'</small></div><div class="ckStars">'+[1,2,3].map(i=>'<span class="'+(i<=sN?'on':'')+'" style="animation-delay:'+(.25+i*.18)+'s">★</span>').join("")+'</div><div class="ckTitle">'+esc(title)+'</div>'
       +'<div class="ckList">😋 먹으면 🍀 lucky <b>'+mins+'분</b><br>🪙 팔면 약 <b>'+matP(id)+'</b> (★ 많을수록 비싸요)'+(sN<3?'<br><small style="color:#8a6a4a">💡 빠르고 정확하게 하면 ★★★</small>':'')+'</div>'
       +(first?'<div class="ckNew">📖 새 요리! 요리 도감 <b>'+nDex+' / '+COOK.length+'</b> · 첫 요리 🪙 +'+bonus+'</div>':'')
@@ -264,7 +271,7 @@ const COOKX=(()=>{
     if(!ok){ close(false); return; }
     try{ emote(hero,"😵"); }catch(_){} try{ const cd=store("hyeng_proto_cookdex")||{}; cd._burnt=(cd._burnt|0)+1; store("hyeng_proto_cookdex", cd); }catch(_){}
     const again=canMake(R);
-    $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone burnt"><div class="big" id="ckBigB" style="position:relative"><span class="ckBurn">'+e+'</span></div>'
+    $("ckC").classList.remove("pl"); $("ckC").scrollTop=0; $("ckC").innerHTML='<div class="ckH"><span class="ckDish">'+e+' '+esc(id)+'</span><button class="ckX" id="ckQ" aria-label="닫기">✕</button></div><div class="ckDone burnt"><div class="big" id="ckBigB" style="position:relative"><span class="ckBurn">'+e+'</span></div>'
       +'<div class="ckWow">Oh no!<small>이런!</small></div><div class="ckTitle">Burnt '+esc(id)+'!</div>'
       +'<div class="ckList">🔥 너무 오래 익혀서 <b>탔어요</b> — 재료는 썼어요<br>'+icOf("burnt food")+' <b>burnt food</b> 가 나왔어요 (먹어도 🍀 없어요 · 팔면 🪙1)<br><small style="color:#8a6a4a">💡 Fry · Bake 는 빨간 칸을 피하고 · Flip 은 초록 칸에서 톡!</small></div>'
       +'<div class="ckBtns">'+(again?'<button class="again" id="ckAgain">🔁 다시</button>':'')+'<button class="toss" id="ckToss">🗑 버리기</button><button class="bag" id="ckBag">🎒 가방에</button></div></div>';
