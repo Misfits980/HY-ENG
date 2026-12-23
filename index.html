@@ -8559,7 +8559,7 @@ const StoryQ={ REW:2, N:4,
    둘이 합쳐 이번 주 Stage 15개(셋이면 22) → 둘 다 💎15 (한 주 한 번) · 정해진 응원 3개만 (하루 3번) · Daily 30 지도 위 🔥 옆 칩 → 창
    받아 둔 랭킹 답(LiveRank.B.me.pq)이 이번 주 것이고 지금 이 아이 것일 때만 · 옛 서버 = 칩 없음 */
 const PairQ={ MSG:["같이 하자! 💪","거의 다 왔어! 🔥","고마워! 😊"], REW:15,
-  q(){ try{ const B=LiveRank.B, m=B && B.me && B.me.pq; if(!m || !m.mem || !TodayRank.mine()) return null; if(!(m.ws>Date.now()-7*864e5)) return null; return m; }catch(e){ return null; } },
+  q(){ try{ const B=LiveRank.B, m=B && B.me && B.me.pq; if(!m || !m.mem || !TodayRank.mine()) return null; if(!(m.ws>HYT.now()-7*864e5)) return null; return m; }catch(e){ return null; } },
   esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); },
   chip(){ const m=this.q(); if(!m) return ''; const o=m.mem.filter(x=>!x.me).map(x=>x.n).join('·'), n=Math.min(m.sum, m.goal);
     return '<button class="stRaid stPq'+(m.sum>=m.goal?' full':'')+'" data-pq="1">🤝 '+this.esc(o)+' '+n+'/'+m.goal+(m.sum>=m.goal && !this.got(m)?' 🎁':'')+'</button>'; },
@@ -11861,7 +11861,7 @@ const HyBoss = {
   monday(ts){ const t=(ts==null?HYT.now():ts), d=new Date(t+this.KST), back=(d.getUTCDay()+6)%7; return this.dayOf(t-back*864e5); },
   kd(k){ const a=String(k).split("-"); return Date.UTC(+a[0], +a[1]-1, +a[2], 12)-this.KST; },
   weeks(a, b){ return Math.round((this.kd(b)-this.kd(a))/(7*864e5)); },
-  daysLeft(){ return 6-((new Date(Date.now()+this.KST).getUTCDay()+6)%7); },   // (v322) 오늘 빼고 남은 날 — 월 6 … 토 1 · 일 0 (예전엔 토요일에 D-2)
+  daysLeft(){ return 6-((new Date(HYT.now()+this.KST).getUTCDay()+6)%7); },   // (v322) 오늘 빼고 남은 날 — 월 6 … 토 1 · 일 0 (예전엔 토요일에 D-2)
   /* (v322) 남은 시간 한 줄 — '⏰ 1일 9시간' (보스 카드 · 관리 화면 같은 말) */
   leftTxt(B){ B=B||this.B; if(!B) return ""; const ms=this.kd(B.wk)-12*3600e3+7*864e5-Date.now(), h=Math.max(0, Math.floor(ms/3600e3)), d=Math.floor(h/24);
     return ms<=0 ? "곧 끝" : d>=1 ? d+"일 "+(h%24)+"시간" : h>=1 ? h+"시간" : Math.max(1, Math.ceil(ms/60e3))+"분"; },
@@ -13174,7 +13174,7 @@ const WeekGoal = {
     if(b.dataset.wg==="k"){ s.pk={k:b.dataset.k, lv:s.pk ? s.pk.lv : 1}; this.save(); return; }
     if(b.dataset.wg==="lv"){ s.pk=Object.assign({k:"les"}, s.pk||{}, {lv:+b.dataset.lv}); this.save(); return; }
     if(b.dataset.wg==="ok" && s.pk && !s.k){ s.k=s.pk.k; s.lv=s.pk.lv|0; s.n=0; s.pk=null; this.save(); try{ SFX.select(); }catch(e){} } },
-  left(){ const end=HyBoss.kd(this.wk())-12*3600e3+7*864e5-Date.now(), d=Math.max(0, Math.floor(end/864e5)); return d>0 ? d+"일 남음" : "오늘까지"; },
+  left(){ const end=HyBoss.kd(this.wk())-12*3600e3+7*864e5-HYT.now(), d=Math.max(0, Math.floor(end/864e5)); return d>0 ? d+"일 남음" : "오늘까지"; },
   html(){ const s=this.load(), E=x=>Raid.esc(x);
     if(!s.k){ const pk=s.pk||{k:null, lv:1};
       return '<div class="wgBox pick"><div class="wgHd"><b>🎯 이번 주 내 목표</b><small>내가 골라요 · '+this.left()+'</small></div>'
@@ -13192,7 +13192,7 @@ const DM = {
   pick(day){ const bossOk = !!(HyBoss.B && HyBoss.on()); let h=this.seed(day);
     const used=[]; return DM_POOL.map((L,i)=>{ const ok=L.filter(m=>(m.need!=="boss" || bossOk) && used.indexOf(m.k)<0); const m=ok[(h>>> (i*5))%ok.length]; used.push(m.k); return {id:m.id, n:0}; }); },   // 같은 종류(공부 2번) 겹치지 않게
   load(){ const d=this.day(), k=this.key(); if(this.s && this.s.day===d && this._k===k) return this.s; this._k=k; let s=null; try{ s=JSON.parse(localStorage.getItem(k)); }catch(e){}   // 같은 날·같은 아이면 들고 있는 것 그대로
-    if(!s || s.day!==d){ const y=HyBoss.dayOf(Date.now()-864e5), st = s && s.got && (s.day===y) ? (s.st|0) : 0;   // 어제 상자를 열었으면 연속
+    if(!s || s.day!==d){ const y=HyBoss.dayOf(HYT.now()-864e5), st = s && s.got && (s.day===y) ? (s.st|0) : 0;   // 어제 상자를 열었으면 연속
       s={day:d, m:this.pick(d), got:0, st, g:0}; this.s=s; this.save(); }
     this.s=s; return s; },
   save(){ try{ localStorage.setItem(this._k||this.key(), JSON.stringify(this.s)); }catch(e){} },
@@ -13216,7 +13216,7 @@ const DM = {
   view(){ let d=$("dmView"); if(!d){ d=document.createElement("div"); d.id="dmView"; d.className="rdJoin dmV"; document.body.appendChild(d); d.addEventListener("click", e=>this.click(e)); } this.draw(); try{ SFX.select(); }catch(e){} },
   close(){ const d=$("dmView"); if(d) d.remove(); },
   draw(){ const d=$("dmView"); if(!d) return; const L=this.list(), s=this.s, n=L.filter(m=>m.done).length, rd=!s.got && n>=3, E=x=>Raid.esc(x);
-    const left=(()=>{ const t=HyBoss.kd(this.day())+12*3600e3-Date.now(), h=Math.max(0, Math.floor(t/3600e3)); return h+"시간 "+Math.max(0, Math.floor(t%3600e3/60e3))+"분"; })();
+    const left=(()=>{ const t=HyBoss.kd(this.day())+12*3600e3-HYT.now(), h=Math.max(0, Math.floor(t/3600e3)); return h+"시간 "+Math.max(0, Math.floor(t%3600e3/60e3))+"분"; })();
     d.innerHTML='<div class="rdJoinIn dmIn"><div class="dmHead"><b>🎯 오늘의 미션</b><small>새 미션까지 '+left+(s.st>0?' · 🔥 '+s.st+'일 연속':'')+'</small></div>'
       +WeekGoal.html()
       +'<div class="dmList">'+L.map(m=>'<div class="dmRow'+(m.done?' ok':'')+'"><i>'+m.ic+'</i><span><b>'+E(m.t)+'</b><u class="dmBar"><s style="width:'+Math.round(m.n/m.goal*100)+'%"></s></u></span>'

@@ -95,7 +95,7 @@ async def main():
         await pg.screenshot(path=OUT + "win_ph.png")
         # 결과 탭
         await pg.evaluate("()=>{ Duel.poll(true); }"); await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{ Duel.tab='res'; Duel.open(); }"); await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{ Duel.open(); Duel.tab='res'; Duel.draw(); }"); await pg.wait_for_timeout(500)
         t = await pg.evaluate("()=>document.getElementById('duelMt').textContent")
         ok("🏆 이김" in t and "가온" in t, f"결과 탭 {t[:90]}")
         await pg.evaluate("()=>document.getElementById('duelMt').remove()")

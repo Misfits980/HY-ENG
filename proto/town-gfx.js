@@ -15,7 +15,7 @@ const TGFX=(()=>{
   const U={uT:{value:0}, uN:{value:0}, uW:{value:0}, uF:{value:new THREE.Vector2(60,110)}, uFc:{value:new THREE.Color(1,1,1)}, uPx:{value:900}};
   function softTex(kind){ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d");
     if(kind==="box"){ for(let i=0;i<22;i++){ const p=i*1.3, q=18; g.globalAlpha=.075; g.fillStyle="#fff"; g.beginPath(); const x=4+p, w=120-p*2, r=Math.max(2,q-i*.4); g.moveTo(x+r,x); g.arcTo(x+w,x,x+w,x+w,r); g.arcTo(x+w,x+w,x,x+w,r); g.arcTo(x,x+w,x,x,r); g.arcTo(x,x,x+w,x,r); g.fill(); } }
-    else { const a=g.createRadialGradient(64,64,2,64,64,63); if(kind==="pool"){ a.addColorStop(0,"rgba(255,255,255,1)"); a.addColorStop(.35,"rgba(255,255,255,.5)"); a.addColorStop(1,"rgba(255,255,255,0)"); } else { a.addColorStop(0,"rgba(255,255,255,1)"); a.addColorStop(.35,"rgba(255,255,255,.72)"); a.addColorStop(.7,"rgba(255,255,255,.22)"); a.addColorStop(1,"rgba(255,255,255,0)"); } g.fillStyle=a; g.fillRect(0,0,128,128); }
+    else { const a=g.createRadialGradient(64,64,2,64,64,63); if(kind==="pool"){ a.addColorStop(0,"rgba(255,255,255,1)"); a.addColorStop(.35,"rgba(255,255,255,.5)"); a.addColorStop(1,"rgba(255,255,255,0)"); } else { [[0,1],[.22,.9],[.42,.62],[.6,.32],[.78,.1],[.9,.025],[1,0]].forEach(q=>a.addColorStop(q[0],"rgba(255,255,255,"+q[1]+")")); } g.fillStyle=a; g.fillRect(0,0,128,128); }
     return new THREE.CanvasTexture(c); }
   /* 칸(48m)마다 나눠 담음 → 화면 밖은 안 그림 */
   function inst(G, geo, mat, L, set, o){ o=o||{}; const CS=o.cs||48, M={}, d=new THREE.Object3D(), out=[]; L.forEach(e=>{ const k=Math.floor(e[0]/CS)+"_"+Math.floor(e[1]/CS); (M[k]=M[k]||[]).push(e); });
@@ -35,9 +35,9 @@ const TGFX=(()=>{
     const p=new THREE.Mesh(new THREE.CircleGeometry(RR,64),mt); p.rotation.x=-Math.PI/2; p.position.set(ISLE.OX,.021,ISLE.OZ); p.receiveShadow=true; p.raycast=()=>{}; p.userData.noFade=1; G.add(p);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(RR,.09,5,72), new THREE.MeshStandardMaterial({color:LIN(0xa79c86),roughness:.9})); rim.rotation.x=Math.PI/2; rim.scale.z=.5; rim.position.set(ISLE.OX,.015,ISLE.OZ); rim.receiveShadow=true; rim.raycast=()=>{}; rim.userData.noFade=1; G.add(rim); }
 
-  /* ── 발밑 그림자 ── */
-  function contact(G, C){ const OX=ISLE.OX, OZ=ISLE.OZ, mk=(k,op)=>new THREE.MeshBasicMaterial({map:null, alphaMap:softTex(k), color:0x16264f, transparent:true, opacity:op, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-18});
-    const L=(C.cols||[]).filter(c=>c[2]>=.14 && c[2]<3.4).map(c=>[c[0]-OX,c[1]-OZ,c[2]]); inst(G, flat(), mk("dot",.42), L, (d,e)=>{ d.position.y=.03; const s=e[2]<.3?e[2]*4.2:e[2]*2.75; d.scale.set(s,1,s); }, {ro:1});
+  /* ── 발밑 그림자 ── */   /* (v764) 그림을 alphaMap(초록 칸을 읽음)에 넣어서 번짐이 하나도 안 먹고 딱딱한 검은 동그라미·네모로 보이던 것(v757부터) → map(투명도를 읽음) */
+  function contact(G, C){ const OX=ISLE.OX, OZ=ISLE.OZ, mk=(k,op)=>new THREE.MeshBasicMaterial({map:softTex(k), color:0x16264f, transparent:true, opacity:op, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-18});
+    const L=(C.cols||[]).filter(c=>c[2]>=.14 && c[2]<3.4).map(c=>[c[0]-OX,c[1]-OZ,c[2]]); inst(G, flat(), mk("dot",.5), L, (d,e)=>{ d.position.y=.03; const s=e[2]<.3?e[2]*4.2:e[2]*2.9; d.scale.set(s,1,s); }, {ro:1});
     const B=(ISLE.rects?ISLE.rects():[]).map(r=>[(r[0]+r[2])/2-OX,(r[1]+r[3])/2-OZ,r[2]-r[0]+1.3,r[3]-r[1]+1.3]); if(B.length) inst(G, flat(), mk("box",.4), B, (d,e)=>{ d.position.y=.034; d.scale.set(e[2],1,e[3]); }, {ro:1}); return L.length+B.length; }
 
   /* ── 물거품 · 잔물결 ── */

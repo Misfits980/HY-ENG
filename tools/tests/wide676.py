@@ -26,6 +26,7 @@ async def main():
             await E("()=>{ const a=document.getElementById('rkAnn'); if(a) a.remove(); Kid.confirm=(cb)=>cb(); document.getElementById('btnGo').click(); }"); await pg.wait_for_timeout(500)
             await E("()=>goStep(1)"); await pg.wait_for_timeout(500); r = await E(SETUP)
             if wide: ok(r["two"] and r["nextIn"], f"① {tag} 난이도 두 칸 · 「다음」 화면 안 {r}")
+            elif vp["width"]==1180: ok(r["two"] and r["nextIn"], f"③ {tag} (v764) 가로 패드도 두 칸 · 「다음」 화면 안 {r}")
             else: ok(not r["two"], f"③ {tag} 난이도 예전처럼 한 줄 {r}")
             await E("()=>show('scStart')")
             await E("()=>HyBoss.live()"); await E(ROSTER, {"t": {}, "k": {"k1": {"n": "민준"}, "k2": {"n": "서연"}}}); await pg.wait_for_timeout(300)

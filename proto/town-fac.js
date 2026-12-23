@@ -284,7 +284,7 @@ const TFAC=(()=>{
     const draw=()=>{ B.innerHTML='<p>🧩 낱말을 순서대로 눌러 문장을 만들어요 <small>('+esc(SENT[si][1])+')</small></p><div class="tfAns">'+words.slice(0,k).map(w=>'<span>'+esc(w)+'</span>').join("")+'</div><div class="tfRow">'+tiles.map((t,j)=>t.used?'':'<button data-t="'+j+'">'+esc(t.w)+'</button>').join("")+'</div><div class="tfRow"><button data-say style="font-size:15px">🔊 문장 듣기</button></div>'; };
     draw(); try{ say(SENT[si][0]); }catch(e){}
     B.onclick=e=>{ if(e.target.closest("[data-say]")){ try{ say(SENT[si][0]); }catch(_){} return; } const b=e.target.closest("[data-t]"); if(!b) return; const t=tiles[+b.dataset.t];
-      if(t.w===words[k]){ t.used=1; k++; try{ SND.pop(); }catch(_){} if(k>=words.length){ try{ say(SENT[si][0]); SND.win(); }catch(_){} setTimeout(()=>pickStk(to, si), 700); } draw(); }
+      if(t.w===words[k]){ t.used=1; k++; try{ SND.pop(); }catch(_){} if(k>=words.length){ try{ say(SENT[si][0]); SND.win(); }catch(_){} setTimeout(()=>{ if($("tfPoB")===B && $("tfPo") && $("tfPo").classList.contains("on")) pickStk(to, si); }, 700); }   /* (v764) 문장을 다 만든 바로 뒤 「받은 편지」로 가면 스티커 칸이 그 위를 덮던 것 */ draw(); }
       else { b.classList.add("w"); try{ SND.snap(); }catch(_){} setTimeout(()=>b.classList.remove("w"),400); } }; }
   function pickStk(to, si){ const B=$("tfPoB"); let stk=0, gift=null; const have=SNACK.filter(s=>(mats[s[0]]|0)>0);
     const draw=()=>{ B.innerHTML='<div class="tfCard"><div class="big">'+STK[stk]+'</div><div class="en">'+esc(SENT[si][0])+'</div><div class="ko">To. '+esc(to.n)+'</div></div><p style="margin:4px">스티커</p><div class="tfRow">'+STK.map((s,i)=>'<button data-st="'+i+'" class="'+(i===stk?"sel":"")+'" style="font-size:24px">'+s+'</button>').join("")+'</div>'
@@ -497,7 +497,8 @@ const TFAC=(()=>{
     const p=S[k]; return p?[p[0], p[2]]:null; }
   function warp(x,z){ const B=ISLE.blocked; let bx=Math.floor(x), bz=Math.floor(z), f=null; for(let r=0;r<8 && !f;r++) for(let dx=-r;dx<=r && !f;dx++) for(let dz=-r;dz<=r && !f;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!B(bx+dx,bz+dz)) f=[bx+dx,bz+dz]; }
     if(!f) return false; hero.path=[]; hero.moving=false; hero.slide=null; hero.cx=f[0]; hero.cz=f[1]; hero.g.position.set(f[0]+.5,0,f[1]+.5); if(petObj) petObj.position.copy(hero.g.position); camSnap=true; placeCamera(); return true; }
-  function openStation(){ const d=show("tfSt", hd("🚉 기차역", "🎫 표 🪙"+TECO.trainFee()+" · 안내 방송을 맞히면 다음 표 반값 · 걸어가면 무료")+'<div class="tfGrid">'+DEST.map(x=>'<button data-ds="'+x[0]+'"><i>'+x[1]+'</i><span>'+x[2]+'</span><b>'+x[3]+'</b></button>').join("")+'</div>');
+  function openStation(){   /* (v764) 갈 수 없는 곳(집을 아직 안 지은 아이의 「내 집」)은 안 보임 — 표값만 내고 제자리에 「도착!」 이 뜨던 것 */
+    const d=show("tfSt", hd("🚉 기차역", "🎫 표 🪙"+TECO.trainFee()+" · 안내 방송을 맞히면 다음 표 반값 · 걸어가면 무료")+'<div class="tfGrid">'+DEST.filter(x=>{ try{ return !!destAt(x[0]); }catch(e){ return true; } }).map(x=>'<button data-ds="'+x[0]+'"><i>'+x[1]+'</i><span>'+x[2]+'</span><b>'+x[3]+'</b></button>').join("")+'</div>');
     d.querySelector(".lb").onclick=e=>{ const b=e.target.closest("[data-ds]"); if(b) ride(DEST.find(x=>x[0]===b.dataset.ds)); }; }
   function ride(D, free){ if(!free && !TECO.payTrain()) return; close("tfSt");   /* (v687) free = 튜토리얼 첫 기차 (Mia 가 태워 줌) */   /* (v563) 🎫 기차표 = 이용료 (코인을 털어 냄) */ let R=$("tfRide"); if(!R){ R=document.createElement("div"); R.id="tfRide"; document.body.appendChild(R); ["pointerdown","pointerup","click"].forEach(ev=>R.addEventListener(ev, e=>e.stopPropagation())); }
     /* (v613) 사용자: 「기차 가는 동안 너무 이상해」(이모지 기차 + 하늘·초록 반반) → 기차 안에서 창밖 보기: 구름·산·나무가 지나감 · 안내 방송 = 전광판 · 고르기 = 기차표 */

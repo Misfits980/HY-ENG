@@ -611,14 +611,16 @@ const ISLE=(()=>{
     kk("isle","building_tower_B_blue",Sx.tower[0],Sx.tower[1],{s:3.3,chunk:"m",col:1.6,solo:1}); kk("isle","flag_blue",Sx.tower[0]-1.5,Sx.tower[1]+1.2,{s:1.6,chunk:"m"}); SPOT.tower=[Sx.tower[0]+OX,3.6,Sx.tower[1]+OZ]; busy.push([Sx.tower[0],Sx.tower[1],3.2]);
     // 🏫 학교 (언덕)
     { const [sx,sz]=Sx.school; prim(geo_("hill",()=>new THREE.CylinderGeometry(1,1.18,.34,28)), 0x7fc463, sx,.17,sz,{sx:4.2,sz:3.6}); /* (v575) 점검: 학교가 십자가 달린 교회 모델 → 꼭대기 십자가를 잘라 내고 금빛 종 */
-      const R_=KK.R.isle, ryS=Math.atan2((MAP.spots.campus||[-31,-29])[0]-sx,(MAP.spots.campus||[-31,-29])[1]-sz); let sk="building_church_blue";
+      const R_=KK.R.isle, ryS=Math.atan2((MAP.spots.campus||[-31,-29])[0]-sx,(MAP.spots.campus||[-31,-29])[1]-sz); let sk="building_church_blue", nsc=false;
+      if(window.BLD && !BLD.off() && BLD.SG.school) try{ const L=[], K=BLD.kit((g,c,m)=>L.push({g, col:c, m}), {seed:77}); if(BLD.fac("school", K, {w:4.2, d:2.5, h:1.86})){ const g=new THREE.Group(); g.position.set(sx+OX,.34,sz+OZ); g.rotation.y=ryS; g.userData.solo=1; g.add(BLD.ground(vcMerge(L))); const sm=BLD.signMesh(K.signs); if(sm) g.add(sm); G.add(g); try{ TOON.scan(g); }catch(e){} cols.push([sx+OX,sz+OZ,2.6]); nsc=true; } }catch(e){ console.warn("school bld", e); }   /* (v764) 다른 건물과 같은 부품으로 지은 학교 */
+      if(!nsc){
       try{ if(R_ && R_.G.building_church_blue){ if(!R_.G.school_nc){ const g0=R_.G.building_church_blue, g=new THREE.BufferGeometry(), P=g0.attributes.position, ix=g0.index, bb=g0.boundingBox, yc=bb.min.y+(bb.max.y-bb.min.y)*.74, keep=[];
           ["position","normal","uv"].forEach(k=>{ if(g0.attributes[k]) g.setAttribute(k,g0.attributes[k]); }); for(let i=0;i<ix.count;i+=3){ const A=ix.getX(i),B=ix.getX(i+1),Cc=ix.getX(i+2); if(Math.max(P.getY(A),P.getY(B),P.getY(Cc))>yc) continue; keep.push(A,B,Cc); }
           g.setIndex(keep); g.boundingBox=bb.clone(); g.boundingSphere=g0.boundingSphere.clone(); R_.G.school_nc=g; } sk="school_nc";
         const bb=R_.G.building_church_blue.boundingBox, sc=2.5*S, lz=(.315-(bb.min.z+bb.max.z)/2)*sc, ly=1.0*sc+.34, bx=sx+Math.sin(ryS)*lz, bz=sz+Math.cos(ryS)*lz;
         mesh(new THREE.CylinderGeometry(.05,.22,.34,12), 0xffd23f, bx,ly+.12,bz); mesh(new THREE.SphereGeometry(.09,10,8), 0xffd23f, bx,ly+.34,bz); mesh(new THREE.TorusGeometry(.22,.035,6,16), 0xe0a800, bx,ly-.04,bz).rotation.x=Math.PI/2; } }catch(e){ console.warn("school", e); }
-      kk("isle",sk,sx,sz,{s:2.5,y:.34,ry:ryS,chunk:"m",col:2.6,solo:1});
-      SPOT.school=[sx+OX,3.2,sz+OZ]; busy.push([sx,sz,4.4]); [[-1,1],[1,1]].forEach(([a])=>shrub(sx+a*3.2,sz+2.2,1.0,a)); }
+      kk("isle",sk,sx,sz,{s:2.5,y:.34,ry:ryS,chunk:"m",col:2.6,solo:1}); }
+      SPOT.school=[sx+OX,nsc?5.5:3.2,sz+OZ]; busy.push([sx,sz,4.4]); [-1,1].forEach(a=>{ if(!nsc){ shrub(sx+a*3.2,sz+2.2,1.0,a); return; } const c=Math.cos(ryS), q=Math.sin(ryS), lx=a*3.15, lz=.35; shrub(sx+lx*c+lz*q, sz-lx*q+lz*c, 1.0, a); }); }   /* (v764) 덤불 하나가 문 앞을 막고 있었음 → 양옆으로 */
     // 🎪 무대 · 🔥 모닥불
     /* (v575) 점검: 무대가 「짓는 중」 모델(목재·돌 더미) → 진짜 무대: 단 · 계단 · 뒷벽 · 빨간 막 · 조명 기둥 · 별 장식 */
     { const [tx,tz]=Sx.stage, ry=Math.atan2(-tx,-tz), g=new THREE.Group(); g.position.set(tx+OX,0,tz+OZ); g.rotation.y=ry; const P_=(geo,c,x,y,z,o)=>{ const m=new THREE.Mesh(geo, o&&o.basic?new THREE.MeshBasicMaterial({color:LIN(c)}):MC(c)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };

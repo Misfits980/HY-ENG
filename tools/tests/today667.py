@@ -122,7 +122,7 @@ async def main():
             f0 = await E(FIT); base = {"se": 20}.get(nm, 0)   # 작은 휴대폰 첫 화면은 예전에도 17px 넘침
             c = await E("""()=>{ const c=document.getElementById('lrBar'), r=c.getBoundingClientRect(), R=document.getElementById('lrRoll'), bad=[]; clearTimeout(LiveRank._t);
               LiveRank.it.filter(x=>x[0]==='today').forEach(x=>{ R.innerHTML=LiveRank.rowH(x); const it=R.firstChild, n=it.querySelector('.n'), q=it.getBoundingClientRect(); const rk=it.querySelector('.r'), w=it.parentNode.parentNode.getBoundingClientRect(), k=rk.getBoundingClientRect(); if(it.scrollWidth>it.clientWidth+1 || n.getBoundingClientRect().width<24 || q.right>r.right+1 || k.right>w.right+1 || n.scrollWidth>n.clientWidth+1 && x[1]<0) bad.push(it.textContent); });
-              LiveRank.draw(); return [Math.round(r.width), Math.round(r.height), r.left>=0 && r.right<=innerWidth+1, bad]; }""")
+              LiveRank.draw(); return [c.offsetWidth, c.offsetHeight, r.left>=0 && r.right<=innerWidth+1, bad]; }""")
             ok(f0[1] <= base and f0[2] <= 0 and c[2] and not c[3] and c[1] <= 48, f"{nm}: 첫 화면 실시간 줄 {c} · 스크롤 {f0}")
             await pg.screenshot(path=f"{OUT}{nm}_start.png")
             await E("()=>{ localStorage.setItem(TodayRank.KS(), JSON.stringify({k:TodayRank.dkey(), s:420, r:2})); LiveRank.i=LiveRank.it.findIndex(x=>x[0]==='today'); document.getElementById('lrBar').click(); }"); await pg.wait_for_timeout(350)

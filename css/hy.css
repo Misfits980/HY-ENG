@@ -5706,6 +5706,8 @@ body.ui-skin #scStart .menu #btnGo{background:linear-gradient(180deg,#ffe791 0%,
 #scStart .lrBar{background:rgba(14,8,36,.55);border-radius:99px;padding:0 14px}
 body.tabP #scStart .menu,body.tabL #scStart .menu{zoom:var(--stZ,1)}
 body.tabP #scStart .logoImg{width:min(76vw,50vh,640px)}
+@media (orientation:landscape) and (min-height:1001px) and (min-aspect-ratio:5/4){   /* 큰 패드 가로(1366×1024) · TV(1920×1080)도 로고 왼쪽 · 메뉴 오른쪽 (전엔 1000px 까지만) */
+  #scStart .titleWrap{flex-direction:row;gap:5vw;padding:16px 80px 16px 64px} #scStart .logoImg,body.tabL #scStart .logoImg{width:min(46vw,72vh,820px)} body.ui-skin #scStart .menu,#scStart .menu{margin-top:0} }
 /* ── ④ 무엇을 할까요 ── */
 #scSetup #selRule .tile.card[data-v=town],body.ui-skin #scSetup #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card.webp) !important;background-position:60% 46% !important}
 #scSetup.xmas #selRule .tile.card[data-v=town],body.ui-skin #scSetup.xmas #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card-x.webp) !important;background-position:78% 50% !important}
@@ -5759,7 +5761,7 @@ body.tabP #scSetup .modeRow .tile.mtile,body.ui-skin.tabP #scSetup .modeRow .til
 }
 /* ── ⑦ 랭킹 ── */
 body.tabP #scRank:not(.tdyOn) .panel,body.tabL #scRank:not(.tdyOn) .panel{zoom:var(--stZ,1);width:min(540px,96%);min-height:calc(100vh / var(--stZ,1));min-height:calc(100dvh / var(--stZ,1));padding-top:18px}
-body.tabP #scRank.tdyOn .panel>h1,body.tabL #scRank.tdyOn .panel>h1,body.tabP #scRank.tdyOn .panel>.group:not(#rankList),body.tabL #scRank.tdyOn .panel>.group:not(#rankList),body.tabP #scRank.tdyOn .panel>.topBack,body.tabL #scRank.tdyOn .panel>.topBack{zoom:var(--stZ,1)}
+body.tabP #scRank.tdyOn .panel>h1,body.tabP #scRank.tdyOn .panel>.group:not(#rankList),body.tabP #scRank.tdyOn .panel>.topBack{zoom:var(--stZ,1)}
 #scRank .panel>h1{color:#ffe0a0;text-shadow:0 2px 0 #3a1c00,0 4px 14px rgba(0,0,0,.6);text-align:center}
 #scRank .panel>h1::before{content:"";display:inline-block;width:1.3em;height:1.3em;margin-right:.25em;vertical-align:-.3em;background:url(../assets/ui/menu-icons.webp) 50% 0/700% 100% no-repeat}
 #scRank .rrow{background:linear-gradient(100deg,rgba(70,48,150,.66),rgba(36,23,88,.72));border:1px solid rgba(255,217,138,.16)}
@@ -5801,9 +5803,14 @@ body.tabP #labMt .lbG button{min-height:72px} body.tabP #labMt .lbG button b{fon
 /* ── ⑨ 잠깐 쉬기 · 결과 · 이번 주 보스 · 수업 게임 들어가기 ── */
 #scPause .pausePanel{min-height:0;margin:0 auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 18px 16px;border:16px solid transparent;border-image:var(--frm) 30/22px/0 stretch;border-radius:24px;background:var(--pnl);background-origin:border-box;box-shadow:0 18px 50px rgba(4,2,16,.65);width:min(400px,92vw)}
 body.tabP #scPause .pausePanel,body.tabL #scPause .pausePanel{zoom:var(--stZ,1)}
+@media (max-height:520px){ #scPause .pausePanel{border-width:9px;border-image:var(--frm) 30/14px/0 stretch;width:min(560px,92vw);padding:6px 14px;max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center} #scPause .pausePanel>.pauseIco,#scPause .pausePanel>h1,#scPause .pausePanel>.lede,#scPause .pausePanel>.pauseInfo{grid-column:1} #scPause .pausePanel>.play{grid-column:2;margin-top:8px} #scPause .pausePanel>#btnUnpause{grid-row:1/span 2} #scPause .pausePanel>#btnPauseSet{grid-row:3} #scPause .pausePanel>#btnGiveUp{grid-row:4} }
 #scPause h1{color:#ffe0a0;text-shadow:0 2px 0 #2a1200}
 #scOver{background:linear-gradient(180deg,rgba(16,8,44,.42) 0%,rgba(16,8,44,.66) 38%,rgba(12,7,32,.93) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #120a2e;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.tabL .newsIn #btnNewsOk{position:sticky;bottom:-4px;z-index:2;box-shadow:0 -8px 16px rgba(0,0,0,.3)}
 body.tabP .rdJoinIn,body.tabL .rdJoinIn{zoom:var(--stZ,1);max-height:calc((100vh - 40px) / var(--stZ,1));max-height:calc((100dvh - 40px) / var(--stZ,1))}
-.rdJoinIn{border:16px solid transparent;border-image:var(--frm) 30/22px/0 stretch;border-radius:24px;background:var(--pnl);background-origin:border-box;padding:8px}
+.rdJoinIn{border:12px solid transparent;border-image:var(--frm) 30/18px/0 stretch;border-radius:20px;background:var(--pnl);background-origin:border-box;padding:7px 8px}
+@media (min-height:600px){ body.tabL .rdJoin:not(#dmView) .rdJoinIn{zoom:calc(var(--stZ,1) * .8);max-height:calc((100vh - 24px) / var(--stZ,1) / .8);max-height:calc((100dvh - 24px) / var(--stZ,1) / .8)} }
+#dmView .dmIn{padding:4px 6px}
+@media (max-height:520px){ #monMt .mnB{border-width:8px;border-image:var(--frm) 30/14px/0 stretch;padding:2px 8px} .rdJoinIn,#lrPanel .lrP,#duelMt .duB,#rkSheet .rkSh{border-width:9px;border-image:var(--frm) 30/14px/0 stretch;padding:4px 8px} }
 .wb{background:linear-gradient(180deg,rgba(38,10,40,.55) 0%,rgba(24,10,40,.82) 46%,rgba(13,10,28,.96) 100%),url(../assets/raid/bg_castle.webp) 50% 0/cover no-repeat #160f2c}
 body.tabP .wbIn,body.tabL .wbIn{zoom:var(--stZ,1)}
