@@ -30,7 +30,7 @@ const HLIFE=(()=>{
 #hqP{position:fixed;inset:0;z-index:22;display:none;align-items:center;justify-content:center;background:rgba(30,18,40,.5)} #hqP.on{display:flex}
 #hqP .b{width:min(340px,90vw);background:#fff8ea;border:3px solid #3b2433;border-radius:24px;box-shadow:0 6px 0 #3b2433;padding:14px;text-align:center;font-family:var(--kr);color:#3b2433}
 #hqP .t{font-size:14px;color:#8a6a4a}#hqP .e{font-size:66px;line-height:1.1}#hqP .k{font-size:18px;margin:2px 0 10px}
-#hqP .o{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hqP .o button{height:52px;border-radius:16px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font:800 19px var(--en);color:#3b2433}
+#hqP .o{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hqP .o button{min-height:52px;padding:4px 8px;line-height:1.15;border-radius:16px;border:3px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font:800 19px var(--en);color:#3b2433}
 #hqP .o button.r{background:#bff0a8}#hqP .o button.w{background:#ffc4c4}
 #hqP .o.em button{font-size:34px;height:64px}
 #hqP .hqX{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;border:3px solid #3b2433;background:#fff;font-size:20px;box-shadow:0 3px 0 #3b2433}

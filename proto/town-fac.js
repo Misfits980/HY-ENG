@@ -33,6 +33,10 @@ const TFAC=(()=>{
 .tfGrid button{min-height:96px;border-radius:16px;border:2.5px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font:12px var(--kr);color:#3b2433;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .tfGrid button i{font-style:normal;font-size:30px}.tfGrid button b{font:800 13px var(--en)}.tfGrid button.no{opacity:.45;background:#efe6d6}.tfGrid button.can{background:#fff3c4;outline:3px dashed #e0a41a}
 .tfCard{border:3px solid #3b2433;border-radius:20px;background:#fffdf7;box-shadow:0 3px 0 #3b2433;padding:12px;margin:6px 0;text-align:center}
+.bkShelf{grid-template-columns:repeat(3,1fr)!important;gap:12px!important} .hlP .hlBooks.bkShelf button{position:relative;height:auto;min-height:118px;padding:0 0 7px;overflow:hidden;background:var(--bc);justify-content:flex-start;font-size:16px;line-height:1.15} .bkShelf .bkC{display:block;width:100%;height:auto;aspect-ratio:16/11;min-height:84px;margin-bottom:6px;border-bottom:3px solid rgba(255,255,255,.75)} .bkShelf button b{margin:auto 0 0;padding:0 6px;font-weight:800} .bkShelf button small{margin-bottom:auto} .bkShelf button:not(.lk) b{margin-bottom:auto} .bkShelf button::after{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,.05))} .bkShelf button u{position:absolute;right:6px;top:5px;font-size:22px;text-decoration:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))} .bkShelf .lk .bkC{filter:grayscale(.9) brightness(.82)} .bkShelf small{font-size:12.5px;opacity:.95}
+.bkPg{padding:10px!important;background:#fffdf7} .bkPic{border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 2.5px var(--bc,#e9c9a0),0 6px 14px rgba(90,60,30,.18);cursor:pointer;animation:bkIn .34s cubic-bezier(.2,.8,.3,1)} .bkPic svg{display:block;width:100%;height:auto} @keyframes bkIn{from{opacity:.2;transform:perspective(700px) rotateY(-24deg) translateX(18px)}to{opacity:1;transform:none}} @media (prefers-reduced-motion:reduce){.bkPic{animation:none}}
+.bkPg .en{font-size:25px!important;margin:13px 4px 3px!important} .bkPg .ko{font-size:16px!important} .bkDt{display:flex;justify-content:center;gap:7px;margin-top:9px} .bkDt i{width:9px;height:9px;border-radius:50%;background:#e8dcc8} .bkDt i.ok{background:var(--bc)} .bkDt i.on{width:24px;border-radius:6px;background:var(--bc)}
+#hqP .e .bkPic{width:min(300px,100%);margin:0 auto} @media (orientation:landscape) and (max-height:500px){ .bkPg{display:flex;gap:14px;align-items:center;text-align:left} .bkPg .bkPic{flex:0 0 46%} .bkPg .bkTx{flex:1} .bkDt{justify-content:flex-start} #hqP .e .bkPic{width:150px} }
 .tfCard .big{font-size:56px;line-height:1.1}.tfCard .en{font:800 21px var(--en);margin:6px 0 2px}.tfCard .ko{font-size:14px;color:#8a6a4a}
 .tfBar{height:20px;border-radius:999px;border:2.5px solid #3b2433;background:#efe6d6;overflow:hidden;margin:6px 0}.tfBar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7aa8)}
 .tfRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
@@ -476,11 +480,15 @@ const TFAC=(()=>{
     {id:"night", t:"Good Night", e:"🌙", c:"#9b72f0", p:[["🌙","The moon is up.","달이 떴어."],["⭐","The stars are shining.","별이 반짝여."],["🪥","I brush my teeth.","나는 이를 닦아."],["📖","I read a book.","나는 책을 읽어."],["🧸","I hug my teddy bear.","나는 곰 인형을 안아."],["😴","Good night!","잘 자!"]]},
   ];
   const libDone=()=>store("hyeng_proto_lib")||{};
-  function openLib(){ const D=libDone(), tot=(study().days||{}).tot|0;
-    const d=show("tfLb", hd("📚 도서관", "영어 그림책 · 공부한 날 2일마다 한 권씩 열려요")+'<div class="hlBooks" style="grid-template-columns:repeat(3,1fr)">'+BOOKS.map((b,i)=>{ const open=tot>=i*2; return '<button data-bk="'+i+'" style="height:110px;background:'+(open?b.c:"#c9bfae")+'"'+(open?'':' disabled')+'><span style="font-size:34px">'+(open?b.e:"🔒")+'</span>'+esc(b.t)+(D[b.id]?'<br>⭐':(open?'':'<br><small>공부 '+i*2+'일</small>'))+'</button>'; }).join("")+'</div>');
+  /* (v764) 🎨 그림책 그림 36장(books-art.js) — 도서관을 처음 열 때 받음 · 못 받으면 예전처럼 이모지 */
+  let artTry=0; const ART=()=>window.BOOKART; let artCb=null;
+  function needArt(cb){ if(ART()) return; artCb=cb; if(artTry && artTry!==-1) return; artTry=1; const el=document.createElement("script"); el.src="books-art.js"; el.onload=()=>{ const f=artCb; artCb=null; const q=$("tfLb"); if(ART() && f && q && q.classList.contains("on")) f(); }; el.onerror=()=>{ artTry=-1; el.remove(); }; document.head.appendChild(el); }
+  const bkPic=(bk,i,em)=>ART() && ART().has(bk.id,i) ? '<div class="bkPic" data-say>'+ART().page(bk.id,i)+'</div>' : '<div class="big" style="font-size:'+(em||84)+'px">'+bk.p[i][0]+'</div>';
+  function openLib(){ const D=libDone(), tot=(study().days||{}).tot|0; needArt(openLib);
+    const d=show("tfLb", hd("📚 도서관", "영어 그림책 · 공부한 날 2일마다 한 권씩 열려요")+'<div class="hlBooks bkShelf">'+BOOKS.map((b,i)=>{ const open=tot>=i*2, A=ART(); return '<button data-bk="'+i+'" class="'+(open?"":"lk")+(A?" ar":"")+'" style="--bc:'+(open?b.c:"#b8ad9d")+'"'+(open?'':' disabled')+'>'+(A?A.cover(b.id):'<span style="font-size:34px">'+(open?b.e:"🔒")+'</span>')+'<b>'+esc(b.t)+'</b>'+(D[b.id]?'<u>⭐</u>':open?'':'<u>🔒</u><small>공부 '+i*2+'일</small>')+'</button>'; }).join("")+'</div>');
     d.querySelector(".lb").onclick=e=>{ const b=e.target.closest("[data-bk]"); if(b && !b.disabled) readBook(BOOKS[+b.dataset.bk], 0); }; }
-  function readBook(bk, i){ const pg=bk.p[i], last=i===bk.p.length-1;
-    const d=show("tfLb", hd("📖 "+esc(bk.t), (i+1)+" / "+bk.p.length)+'<div class="tfCard" style="background:'+bk.c+'22"><div class="big" style="font-size:84px">'+pg[0]+'</div><div class="en" data-say style="cursor:pointer">'+esc(pg[1])+'</div><div class="ko" id="tfKo" style="visibility:hidden">'+esc(pg[2])+'</div></div>'
+  function readBook(bk, i){ const pg=bk.p[i], last=i===bk.p.length-1; needArt(()=>readBook(bk, i));
+    const d=show("tfLb", hd("📖 "+esc(bk.t), (i+1)+" / "+bk.p.length)+'<div class="tfCard bkPg" style="--bc:'+bk.c+'">'+bkPic(bk,i)+'<div class="bkTx"><div class="en" data-say style="cursor:pointer">'+esc(pg[1])+'</div><div class="ko" id="tfKo" style="visibility:hidden">'+esc(pg[2])+'</div><div class="bkDt">'+bk.p.map((_,k)=>'<i'+(k===i?' class="on"':k<i?' class="ok"':'')+'></i>').join("")+'</div></div></div>'
       +'<div class="tfRow"><button data-prev'+(i?'':' disabled')+'>◀</button><button data-say style="font-size:15px">🔊 읽어 주기</button><button data-ko style="font-size:15px">👀 뜻</button><button data-next>'+(last?'✅':'▶')+'</button></div>');
     try{ say(pg[1]); }catch(e){}
     d.querySelector(".lb").onclick=e=>{ if(e.target.closest("[data-say]")){ try{ say(pg[1]); }catch(_){} return; } if(e.target.closest("[data-ko]")){ $("tfKo").style.visibility="visible"; return; }
@@ -488,7 +496,7 @@ const TFAC=(()=>{
   function bookQuiz(bk){ close("tfLb"); const ix=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,2); let k=0, ok=0;
     const one=()=>{ if(k>=2){ if(!ok){ toast("📚 한 문제는 맞혀야 ⭐ 를 받아요 — 다시 읽어 봐요!", 2200); openLib(); return; }   /* (v561) QA: 다 틀려도 ⭐·💎3 받던 것 */
       const D=libDone(), first=!D[bk.id]; D[bk.id]=1; store("hyeng_proto_lib", D); try{ tEv("book"); emote(hero,"📖"); }catch(_){} if(first) pay(3, "📚 "+bk.t+" 다 읽었어요 ⭐"); else toast("📚 또 읽었어요! "+ok+" / 2", 1600); openLib(); return; }
-      const pg=bk.p[ix[k]]; pick1("📖 "+bk.t+" — 무슨 문장일까요? "+(k+1)+" / 2", pg[0], pg[1], bk.p.map(x=>x[1]), r=>{ if(r) ok++; k++; one(); }, {ask:"그림에 맞는 문장은?", n:3}); };
+      const pg=bk.p[ix[k]]; pick1("📖 "+bk.t+" — 무슨 문장일까요? "+(k+1)+" / 2", ART() ? bkPic(bk, ix[k]) : pg[0], pg[1], bk.p.map(x=>x[1]), r=>{ if(r) ok++; k++; one(); }, {ask:"그림에 맞는 문장은?", n:3}); };
     one(); }
 
   /* ═════════ 🚉 기차역 ═════════ */

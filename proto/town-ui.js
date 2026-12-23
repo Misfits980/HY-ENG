@@ -6,7 +6,7 @@
   document.body.classList.add("tui"); const s=document.createElement("style"); s.id="tuiCss"; s.textContent=`
 body.tui{--tl:#e2c49a;--tk:#4a3228;--ts:rgba(110,72,36,.16)}
 body.tui .hlP,body.tui #ihMap{background:rgba(58,36,30,.40)}
-body.tui .hlP .lb{--aw:#e8806a;background:#fff9ee;color:var(--tk);border:2.5px solid var(--tl);border-bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(60,30,20,.18);overscroll-behavior:contain}
+body.tui .hlP .lb{--aw:#e8806a;background:rgba(255,249,238,.996);color:var(--tk);border:2.5px solid var(--tl);border-bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(60,30,20,.18);overscroll-behavior:contain}
 body.tui #teBank .lb{--aw:#e2a735} body.tui #teUpg .lb,body.tui #teBld .lb,body.tui #teAmt .lb{--aw:#c98a4a} body.tui #tfPo .lb{--aw:#dd5a4c} body.tui #tfMu .lb{--aw:#5d9a94} body.tui #tfLb .lb,body.tui #hlBk .lb{--aw:#5b93d8} body.tui #tfSt .lb{--aw:#58a05e} body.tui #tfPt .lb{--aw:#e59a3c} body.tui #tfPh .lb,body.tui #tfAl .lb{--aw:#8d74cc} body.tui #tfGo .lb{--aw:#e57aa0} body.tui #tfMe .lb{--aw:#e59a3c}
 body.tui .hlP h3{position:sticky;top:0;z-index:3;margin:0 -16px 10px;padding:34px 16px 9px;font-size:22px;color:var(--tk);border-radius:23px 23px 0 0;
   background:linear-gradient(rgba(90,50,20,.16),rgba(90,50,20,0)) 0 20px/100% 7px no-repeat,radial-gradient(circle at 14px 0,var(--aw) 13.5px,transparent 14px) 0 16px/56px 14px repeat-x,radial-gradient(circle at 14px 0,#fffdf6 13.5px,transparent 14px) 28px 16px/56px 14px repeat-x,repeating-linear-gradient(90deg,var(--aw) 0 28px,#fffdf6 28px 56px) 0 0/100% 17px no-repeat,#fff9ee}
@@ -40,6 +40,8 @@ body.tui #upP .lb,body.tui #lotP .lb,body.tui #hsP .lb{background:rgba(255,248,2
   body.tui #nbP,body.tui #pkP{zoom:var(--wz,1);width:min(600px,calc(98vw / var(--wz,1)));max-height:calc(84vh / var(--wz,1))}
   body.tui .sheet,body.tui #drawer{zoom:var(--wz,1);max-height:calc(78vh / var(--wz,1))}
   body.tui #avP.sheet{max-height:calc(50vh / var(--wz,1))}
+  body.tui #hqP .b{zoom:calc(var(--wz,1) * 1.2);width:min(380px,calc(90vw / var(--wz,1) / 1.2));max-height:calc(94vh / var(--wz,1) / 1.2);overflow:auto} body.tui #hqP .hqX{width:60px;height:60px;font-size:25px}
+  body.tui #quiz .box,body.tui #info .box{zoom:calc(var(--wz,1) * 1.2)}
   body.tui #ask .box{zoom:var(--wz,1)} body.tui #ihMap .mt{font-size:16px} body.tui #ihMap .mh{font-size:1.15em} }
 /* 🛋 가구 가게 = 사진 카드 */
 i.fPic{background-image:url(../assets/town/furn.webp)!important;background-repeat:no-repeat!important;display:inline-block;font-style:normal;width:64px;height:64px}
