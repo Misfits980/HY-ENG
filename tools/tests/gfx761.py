@@ -22,7 +22,7 @@ CALLS = {"fruit": 5, "c4": 330, "card": 260, "bowl": 100, "dart": 60}
 BOX = {(390, 844): 350, (375, 667): 262, (360, 740): 316, (768, 954): 472, (820, 1180): 638, (1180, 820): 374, (844, 390): 228}
 async def enter(pg, g):
     k = "bowl" if g == "dart" else g
-    await pg.evaluate("()=>{ if(MG.on) MG.exit(); }"); await pg.wait_for_timeout(600); await pg.evaluate("(k)=>{ MG.enter(k,{}); }", k)
+    await pg.evaluate("()=>{ if(MG.on) MG.exit(); }"); await pg.wait_for_function("()=>!MG.on", timeout=20000); await pg.wait_for_timeout(300); await pg.evaluate("(k)=>{ MG.enter(k,{}); }", k)   # (v762) 다 나간 다음 들어감 (기기가 바쁘면 0.6초로 모자람)
     await pg.wait_for_function("(k)=>MG.on && MG.k===k && MG.run && MG.run.ready", arg=k, timeout=40000); await pg.wait_for_timeout(500)
 async def main():
     async with async_playwright() as p:
@@ -65,12 +65,12 @@ async def main():
             er = [e for e in errs if "MGX" not in e]; ok(r == list(GO) and not er, f"⑥ {nm} → 그래도 켜짐 {r} {er[:2]}"); await ctx.close()
         ctx, pg, errs = await boot(br, "포포", "GFX761", vp={"width": 390, "height": 844}, isle=False); m = {}
         for g in ("card", "c4", "bowl", "fruit"):
-            for rd in range(6):
-                await enter(pg, g); await pg.evaluate(GO[g]); await pg.evaluate("()=>MG.step(.02,true)"); await pg.evaluate("()=>MG.exit()"); await pg.wait_for_timeout(1200)
+            for rd in range(8):
+                await enter(pg, g); await pg.evaluate(GO[g]); await pg.evaluate("()=>MG.step(.02,true)"); await pg.evaluate("()=>MG.exit()"); await pg.wait_for_function("()=>!MG.on", timeout=20000); await pg.wait_for_timeout(1500)
                 m.setdefault(g, []).append(await pg.evaluate("()=>[renderer.info.memory.textures, renderer.info.memory.geometries]"))
         lo = lambda v, k: min(x[k] for x in v)   # 버리는 때가 조금씩 달라 오르내림 (v760 도 50~150) → 가장 낮은 값끼리 비교
-        d = {g: [lo(v[3:], 0) - lo(v[:3], 0), lo(v[3:], 1) - lo(v[:3], 1)] for g, v in m.items()}
-        ok(all(x[0] <= 4 and x[1] <= 12 for x in d.values()), f"⑦ 여섯 번 드나든 뒤 늘어난 [무늬, 도형] {d}"); await ctx.close()
+        d = {g: [lo(v[4:], 0) - lo(v[:4], 0), lo(v[4:], 1) - lo(v[:4], 1)] for g, v in m.items()}   # (v762) 컬러팡은 50 ↔ 125 를 오르내림(v760 도) → 네 번씩 · 쌓이면(판마다 20개쯤) 80 넘게 늘어 잡힘
+        ok(all(x[0] <= 4 and x[1] <= 40 for x in d.values()), f"⑦ 여덟 번 드나든 뒤 늘어난 [무늬, 도형] {d}"); await ctx.close()
         await br.close()
     print("실패", len(bad), bad)
     sys.exit(1 if bad else 0)
