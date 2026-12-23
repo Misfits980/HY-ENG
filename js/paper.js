@@ -138,7 +138,9 @@ var Paper = {
     /* 보기 — 범위 안 비슷한 단어 (게임의 strictOpts) · 모자라면 범위의 다른 단어 */
     /* (v679) 점검: 보기 뜻이 겹쳐 답이 둘 (problem 「문제」 ~ trouble 「곤란, 문제」 · 유치원 사이트 워드 보기 「보다」「보다」) → 뜻 조각이 하나라도 같으면 보기로 안 씀 (답과도 · 보기끼리도) */
     const sns=x=>String(x.ko||"").split(/[,·/;]/).map(t=>t.replace(/\(.*?\)|\[.*?\]/g,"").replace(/^~/,"").trim()).filter(Boolean), clash=(a,b)=>{ const A=sns(a); return a.ko===b.ko || sns(b).some(t=>A.indexOf(t)>=0); };
-    const others=(w, f)=>{ let L0=[]; try{ L0=Study._opts(w, c.set, ws.map(x=>x.en)).filter(en=>en!==w.en); }catch(e){} const byEn={}; ws.forEach(x=>byEn[x.en]=x);
+    /* (v762) 글자만 넘겨서 늘 오류 → 비슷한 단어 보기가 한 번도 안 나오고 아무 단어나 섞이던 것 · 비슷한 단어는 시험 범위까지 배운 것만 */
+    const learnt={}; try{ Study.lessons(c.set).slice(0, c.to+1).forEach(x=>(x.ws||[]).forEach(v=>{ if(v && v.en) learnt[v.en]=1; })); }catch(e){}
+    const others=(w, f)=>{ let L0=[]; try{ L0=Study._opts(w, c.set, ws).filter(en=>en!==w.en && learnt[en]); }catch(e){} const byEn={}; ws.forEach(x=>byEn[x.en]=x);
       let o=L0.map(en=>byEn[en] || Study.word(en)).filter(x=>x && x.en!==w.en && !clash(x, w) && f(x)); if(o.length<3) o=o.concat(this.sh(ws.filter(x=>x.en!==w.en && !clash(x, w) && f(x) && o.indexOf(x)<0), R));
       const u={}, pk=[]; o.forEach(x=>{ if(pk.length<3 && !u[x.en] && !pk.some(y=>clash(x, y))){ u[x.en]=1; pk.push(x); } }); return pk; };
     const vfc={}, mk=(k, w)=>{ if(k==="vform" && this.gr(c.set)==="mid"){ const b=vfc[irrW(w)?"i":"r"]=vfc[irrW(w)?"i":"r"]||{s:0, w:0}, q=this.LOC.vform.call(this, w, c, R, b.s<=b.w ? "s" : "w") || GQ[k+"|"+w.en]; if(q) b[q.sn ? "s" : "w"]++; return q; }   /* (v547) 중등: 예문 문제 · 단어 문제 반반 */
