@@ -373,16 +373,16 @@ function start(api){
   const ACT=[];
   function mkAct(o){ const a=Object.assign({p:new V3(), v:new V3(), yaw:0, pitch:0, onG:true, sl:false, slT:0, slCD:0, soak:0, alive:true, resp:0, prot:PROT, wi:0, kills:0, asst:0, lastHit:-9, by:null, dmgBy:new Map(), cd:0, hold:0, h:HH, jbuf:0, coy:0, padT:0, dead:0}, o); ACT.push(a); return a; }
   const me=mkAct({me:true, nm:api.nick});
-  const AVH=1.25, AVK=1.42;   /* 아바타 키 1.25 → ×1.42 ≈ 1.78 */
+  const AVH=1.25, AVK=1.42; let BLOCKY=true;   /* (v766) 사용자: 「B로 하고」 — 물총 아레나의 사람은 모두 블록 사람 */   /* 아바타 키 1.25 → ×1.42 ≈ 1.78 */
   const HB_AV={h:1.37,hr:.38,b:.76,br:.44,l:.26,lr:.32}, HB_BK={h:1.53,hr:.34,b:.98,br:.42,l:.36,lr:.3};   /* 맞는 자리(머리·몸·다리) — 블록 사람은 머리가 작고 높음 */
   /* (v760) 발밑 그늘 — 뛰면 땅에 남고 옅어짐 */
   const BLG=new THREE.PlaneGeometry(1.3,1.3), BLB=[]; disp.push(BLG); function blobOf(a){ const mt=new THREE.MeshBasicMaterial({map:GX.blob(), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}), m=new THREE.Mesh(BLG, mt); disp.push(mt); m.rotation.x=-Math.PI/2; m.renderOrder=2; a.G.add(m); BLB.push({a,m,y:0}); }
   function blobTick(){ for(const o of BLB){ const a=o.a; if(!a.G || !a.G.visible) continue; if(a.onG!==false || a.net) o.y=a.p.y; const dy=Math.max(0,a.p.y-o.y), k=Math.max(.35,1-dy*.28); o.m.position.y=.035-dy; o.m.scale.setScalar(k); o.m.material.opacity=k*.72; } }
   BOTS.forEach((b,i)=>{ const a=mkAct({bot:true, nm:b.nm, i});
-    let c=null; try{ c=buildAvatar(b.av); }catch(e){ c=null; }
+    let c=null; if(!BLOCKY){ try{ c=buildAvatar(b.av); }catch(e){ c=null; } }
     const G=new THREE.Group(); scene.add(G); a.G=G;
     if(c){ c.t=0; c.blinkT=2; c.act='idle'; c.g.scale.setScalar(AVK); G.add(c.g); a.c=c; c.g.traverse(m=>{ if(m.isMesh){ m.castShadow=!api.low; } }); }
-    else { const m=new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(.35,.35,1.7,10) : new THREE.CylinderGeometry(.35,.35,1.7,10), toon(new THREE.MeshStandardMaterial({color:0xff9a3d}))); m.position.y=.85; G.add(m); }
+    else { const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.7,10), toon(new THREE.MeshStandardMaterial({color:0xff9a3d}))); m.position.y=.85; G.add(m); a.ph=m; m.visible=!BLOCKY; }
     a.gun=new THREE.Group(); if(c && c.armR){ c.armR.add(a.gun); a.gun.position.set(.05,-.235,0); a.gun.scale.setScalar(.7); }
     a.tag=nameTag(b.nm); a.tag.position.y=2.15; G.add(a.tag); blobOf(a);
     const bub=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,12), new THREE.MeshBasicMaterial({color:0x9fe8ff, transparent:true, opacity:.25, depthWrite:false})); bub.position.y=.95; G.add(bub); a.bub=bub;
@@ -483,17 +483,32 @@ function start(api){
     try{ if(!(wi in ARMS)) ARMS[wi]=vmArms(wi); const A=ARMS[wi]; if(A){ VMG.add(A.main); if(A.twin && VMG.userData.twin) VMG.userData.twin.add(A.twin); hand.visible=false; VM.userData.arms=true; } }catch(e){ console.warn("arms", e); ARMS[wi]=null; }
     VMG.scale.setScalar(s0); VMG.position.copy(p0); VMG.rotation.copy(r0); vmPose(true); }
   /* (v592) 사용자: 「캐릭터 모델은 없을까」 → 「이건 아레나 지금 해 줘」 — Kenney Blocky Characters 2.0(CC0) 로블록스 같은 블록 사람 6종 · 부위(다리·몸·팔·머리)를 직접 움직임 */
-  const BKS=["b","d","e","n","o","g"];
-  function blockify(a, P, k){ if(!P) return; const tx=new THREE.TextureLoader().load("../assets/mg/blocky/skin-"+k+".webp"); tx.encoding=THREE.sRGBEncoding; tx.flipY=false; tx.wrapS=tx.wrapT=THREE.RepeatWrapping; tx.magFilter=tx.minFilter=THREE.NearestFilter; tx.generateMipmaps=false; disp.push(tx);
-    const mat=toon(new THREE.MeshStandardMaterial({map:tx, roughness:.9})); disp.push(mat);
-    const part=n=>{ const q=P[n], g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(q.p,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(q.n,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(q.u,2)); g.setIndex(q.i); g.computeBoundingSphere(); disp.push(g);
-      const m=new THREE.Mesh(g, mat); m.castShadow=!api.low; const o=new THREE.Group(); o.position.fromArray(q.t); const w=new THREE.Group(); w.scale.fromArray(q.s); w.add(m); o.add(w); return o; };
+  /* (v766) 사용자: 「B로 하고」 — 봇·친구 모두 블록 사람이 기본 · 자리(순서)마다 스킨이 정해져 모두의 화면에서 같은 모습 · 좀비(o)는 빼고 파란 로봇(h = 회색 로봇 색만 바꿈)
+     모양·그림은 스킨마다 한 번만 만들어 같이 씀 (전: 사람마다 새로) · 재질만 사람마다 따로 = 젖으면 색이 어두워짐 */
+  const BKS=["h","g","d","e","b","n"], BKSRC={h:"g"}, BKN=["leg-left","leg-right","torso","arm-left","arm-right","head"], BKC={}; let BKJ=null;
+  function bkRes(k){ if(BKC[k]) return BKC[k]; const P=BKJ && BKJ[BKSRC[k]||k]; if(!P) return null;
+    const tx=new THREE.TextureLoader().load("../assets/mg/blocky/skin-"+k+".webp"); tx.encoding=THREE.sRGBEncoding; tx.flipY=false; tx.wrapS=tx.wrapT=THREE.RepeatWrapping; tx.magFilter=tx.minFilter=THREE.NearestFilter; tx.generateMipmaps=false; disp.push(tx);
+    const geo={}; BKN.forEach(n=>{ const q=P[n], g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(q.p,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(q.n,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(q.u,2)); g.setIndex(q.i); g.computeBoundingSphere(); disp.push(g); geo[n]=g; });
+    return BKC[k]={P, tx, geo}; }
+  function blockify(a, k){ const R=bkRes(k); if(!R || !a.G) return false; if(a.bk && a.bk.k===k) return true;
+    const mat=toon(new THREE.MeshStandardMaterial({map:R.tx, roughness:.9})); disp.push(mat);
+    const part=n=>{ const q=R.P[n], m=new THREE.Mesh(R.geo[n], mat); m.castShadow=!api.low; const o=new THREE.Group(); o.position.fromArray(q.t); const w=new THREE.Group(); w.scale.fromArray(q.s); w.add(m); o.add(w); return o; };
     const root=new THREE.Group(), legL=part("leg-left"), legR=part("leg-right"), torso=part("torso"), armL=part("arm-left"), armR=part("arm-right"), head=part("head");
     root.add(legL, legR, torso); torso.add(armL, armR, head); root.scale.setScalar(.667);
-    if(a.c){ a.G.remove(a.c.g); a.c=null; } a.G.add(root); a.bk={g:root, legL, legR, torso, armL, armR, head, t:Math.random()*6};
-    armR.add(a.gun); a.gun.position.set(-.2,-1.02,-.24); a.gun.scale.setScalar(1.75);   /* (v593) 사용자: 「총이 손에 파묻혀」 → 손 아래·앞으로 · 더 크게 */ a.hb=HB_BK; }
+    if(a.bk){ a.G.remove(a.bk.g); try{ a.bk.mat.dispose(); }catch(e){} } if(a.c){ a.G.remove(a.c.g); a.c=null; } if(a.ph){ a.G.remove(a.ph); a.ph=null; }
+    a.G.add(root); a.bk={g:root, legL, legR, torso, armL, armR, head, t:Math.random()*6, k, mat, sq:0};
+    armR.add(a.gun); a.gun.position.set(-.2,-1.02,-.24); a.gun.scale.setScalar(1.75);   /* (v593) 사용자: 「총이 손에 파묻혀」 → 손 아래·앞으로 · 더 크게 */ a.hb=HB_BK; a.wk=undefined; return true; }
+  const bkSkin=a=>{ if(BLOCKY && BKJ && a && a.G) blockify(a, BKS[(a.seat|0)%BKS.length]); };
+  /* 맞으면 움찔 · 젖을수록 어두워지고 물이 뚝뚝 (옷 입은 캐릭터의 reactVis 와 같은 일) */
+  function bkReact(a, dt){ const B=a.bk; let sq=0; if(a.fl>0){ a.fl-=dt; sq=Math.sin(Math.max(0,a.fl/.24)*Math.PI); B.g.rotation.x-=.3*sq; } B.g.scale.set(.667*(1+.09*sq), .667*(1-.1*sq), .667*(1+.09*sq));
+    if(a.alive && a.soak>30 && !api.low){ if(Math.random()<dt*a.soak*.07) burst(new V3(a.p.x+(Math.random()-.5)*.4, a.p.y+1.1, a.p.z+(Math.random()-.5)*.4), 1, .22); if(a.soak>60 && a.onG && Math.random()<dt*.9) puddle({x:a.p.x, y:a.p.y, z:a.p.z}); }
+    const wk=Math.round(a.soak/12.5); if(wk!==a.wk && (a.wk!==undefined || wk>0)){ a.wk=wk; const f=Math.min(1, a.soak/100); B.mat.color.setRGB(1,1,1).multiplyScalar(1-.3*f).lerp(WETC, .16*f); } }
+  /* 블록 사람 파일을 못 받았을 때만 옷 입은 캐릭터로 (v660 과 반대) */
+  function avBody(a, av){ if(a.c || a.bk || !a.G) return; let c=null; try{ c=buildAvatar(av||{}); c.t=0; c.blinkT=2; c.act="idle"; }catch(e){ c=null; } if(!c){ if(a.ph) a.ph.visible=true; return; }
+    if(a.ph){ a.G.remove(a.ph); a.ph=null; } c.g.scale.setScalar(AVK); a.G.add(c.g); a.c=c; c.g.traverse(m=>{ if(m.isMesh) m.castShadow=!api.low; }); if(c.armR && a.gun){ c.armR.add(a.gun); a.gun.position.set(.05,-.235,0); a.gun.scale.setScalar(.7); } }
   let gone=false;
-  try{ fetch("../assets/mg/blocky/blocky.json").then(r=>r.json()).then(J=>{ if(gone) return; BOTL.forEach(a=>{ if(a.c) return; const k=BKS[a.i%BKS.length]; blockify(a, J[k], k); });   /* (v660) 사용자: 「3개 다 해줘봐」 → 상대도 옷 입은 새 캐릭터 (친구랑 할 때 친구 모습과 같은 무게) · 블록 사람은 캐릭터를 못 만들었을 때만 */ }).catch(e=>console.warn("blocky", e)); }catch(e){}
+  try{ fetch("../assets/mg/blocky/blocky.json").then(r=>r.json()).then(J=>{ if(gone) return; BKJ=J; BOTL.forEach(a=>{ if(a.seat===undefined) a.seat=a.i+1; bkSkin(a); }); Object.keys(PEER).forEach(k=>bkSkin(PEER[k])); })
+    .catch(e=>{ console.warn("blocky", e); if(gone) return; BLOCKY=false; BOTL.forEach(a=>avBody(a, BOTS[a.i].av)); Object.keys(PEER).forEach(k=>avBody(PEER[k], (((NETR&&NETR.d&&NETR.d.p)||{})[k]||{}).av)); }); }catch(e){}
   try{ KK.load("blaster").then(()=>{ if(gone) return; for(const k in ARMS) delete ARMS[k]; vmSet(me.wi); ACT.forEach(a=>{ if(a.bot || a.net) gunModel(a.gun, a.wi, true); }); }); }catch(e){}
   vmSet(0); VM.position.set(.24,-.22,-.5); const vmA={kick:0, sw:1, bob:0, swing:0, side:1};
 
@@ -762,7 +777,7 @@ function start(api){
     if(a.bk){ const B=a.bk, hs=Math.hypot(a.v.x,a.v.z), mv=hs>1.2 && a.onG && !a.sl; B.t+=dt*(mv?Math.min(14,5+hs*1.1):0); const sw=mv?Math.sin(B.t)*.8:0;
       B.legL.rotation.x=a.onG?sw:-.55; B.legR.rotation.x=a.onG?-sw:.35;
       B.g.rotation.set(a.sl?-.6:0, a.yaw+Math.PI, 0); B.g.position.y=a.sl?.25:(mv?Math.abs(Math.cos(B.t))*.05:0);
-      B.armR.rotation.set(-Math.PI/2-a.pitch*.8,0,0); B.armL.rotation.set(-Math.PI/2+.2-a.pitch*.6,-.5,0); B.head.rotation.set(-a.pitch*.5,0,0); }
+      B.armR.rotation.set(-Math.PI/2-a.pitch*.8,0,0); B.armL.rotation.set(-Math.PI/2+.2-a.pitch*.6,-.5,0); B.head.rotation.set(-a.pitch*.5,0,0); bkReact(a, dt); }
     a.bub.visible=a.prot>0; drawTag(a.tag, a.soak, a.wi); }
 
   /* ════ 👫 같이 하기 (최대 6명 · 모자라면 봇) ════ */
@@ -771,7 +786,7 @@ function start(api){
   const actorOf=id=>{ if(!id) return null; if(NETR && id===NETR.code) return me; if(id.charAt(0)==="b" && /^b\d$/.test(id)) return ACT.find(a=>a.bot && a.i===+id.slice(1))||null; return PEER[id]||null; };
   const hostCode=()=>{ const h=(NETR&&NETR.d&&NETR.d.h)||{}, L=NETR?NETR.live(true).map(p=>p.k):[]; return L.indexOf(h.c)>=0?h.c:L[0]; };
   function mkPeer(k, p){ const a=mkAct({net:true, code:k, nm:(p.n||"친구").slice(0,8), prot:0}); a.tp=new V3(p.x||0,p.y||0,p.z||0); a.p.copy(a.tp); a.lf=p.f|0; a.trk=MG.track ? MG.track() : null; a.st0=null;
-    let c=null; try{ c=buildAvatar(p.av||{}); c.t=0; c.blinkT=2; c.act="idle"; }catch(e){ c=null; } const G=new THREE.Group(); scene.add(G); a.G=G;
+    let c=null; if(!BLOCKY || !BKJ){ try{ c=buildAvatar(p.av||{}); c.t=0; c.blinkT=2; c.act="idle"; }catch(e){ c=null; } } const G=new THREE.Group(); scene.add(G); a.G=G;
     if(c){ c.g.scale.setScalar(AVK); G.add(c.g); a.c=c; c.g.traverse(m=>{ if(m.isMesh) m.castShadow=!api.low; }); }
     a.gun=new THREE.Group(); if(c && c.armR){ c.armR.add(a.gun); a.gun.position.set(.05,-.235,0); a.gun.scale.setScalar(.7); } gunModel(a.gun, p.wi|0, true); a.gw=p.wi|0;
     a.tag=nameTag("👫 "+a.nm); a.tag.position.y=2.15; G.add(a.tag); blobOf(a); const bub=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,12), new THREE.MeshBasicMaterial({color:0x9fe8ff, transparent:true, opacity:.25, depthWrite:false})); bub.position.y=.95; G.add(bub); a.bub=bub; bub.visible=false;
@@ -779,8 +794,8 @@ function start(api){
   function netStart(h, peers){ const ro=h.ro && h.ro.length ? h.ro : peers.map(p=>p.k);
     if(ro.indexOf(NETR.code)<0){ api.msg("🙈 시작할 때 자리에 못 들어갔어요<small>다음 판에 같이 해요</small>", 2200); try{ NETR.leave(true); }catch(e){} phase="room"; return; }
     if(h.map && h.map!==MAPK) setMap(h.map); D=DIFF[h.df]||DIFF.normal; const ks=ro.filter(k=>k!==NETR.code).slice(0,5);
-    ks.forEach(k=>{ const p=(NETR.d.p||{})[k]||{}; mkPeer(k, p); });
-    const nb=Math.max(0, 6-1-ks.length), f0=(h.seed>>>0)%64, rk=ro.slice(0,6); BOTL.slice(0,nb).forEach((a,j)=>{ ACT.push(a); a.G.visible=true; a.rb=!NETR.authority(); spawn(a, rk.length+j, f0); a.prot=0; });
+    ks.forEach(k=>{ const p=(NETR.d.p||{})[k]||{}; const a=mkPeer(k, p); a.seat=Math.max(0, ro.indexOf(k)); bkSkin(a); });
+    const nb=Math.max(0, 6-1-ks.length), f0=(h.seed>>>0)%64, rk=ro.slice(0,6); BOTL.slice(0,nb).forEach((a,j)=>{ a.seat=rk.length+j; bkSkin(a); ACT.push(a); a.G.visible=true; a.rb=!NETR.authority(); spawn(a, rk.length+j, f0); a.prot=0; }); me.seat=Math.max(0, rk.indexOf(NETR.code));
     spawn(me, Math.max(0, rk.indexOf(NETR.code)), f0); me.prot=0; time.st=h.st+INTRO*1000+3000; botTrkClear(); hostK=hostCode(); drawBoard(); intro(h.st); }
   function netNode(){ return {av:api.av||{}, x:+me.p.x.toFixed(2), y:+me.p.y.toFixed(2), z:+me.p.z.toFixed(2), yw:+me.yaw.toFixed(2), pt:+me.pitch.toFixed(2), wi:me.wi, al:me.alive?1:0, sl:me.sl?1:0, f:me.fc|0, kl:me.kills, sk:Math.round(me.soak)}; }
   function onEv(e){ if(time.over) return; const by=actorOf(e.by), from=new V3(e.fx||0,1.4,e.fz||0);
@@ -814,7 +829,7 @@ function start(api){
     if(!a.alive){ const k=Math.min(1.5, a.dead*6); if(a.bk){ a.bk.g.rotation.x=-k; } else if(a.c){ a.c.g.rotation.x=-Math.min(1.4,k); } if(a.dead>1.1) G.visible=false; return; }
     G.visible=true; if(a.c){ const c=a.c; c.face=a.yaw+Math.PI; c.moving=(mvS>=0 ? mvS>.6 : Math.hypot(a.tp.x-a.p.x, a.tp.z-a.p.z)>.03) && a.onG && !a.sl; try{ animChar(c, dt); }catch(e){} c.g.rotation.y=a.yaw+Math.PI; c.g.rotation.x=a.sl?-.55:0; c.g.position.y=a.sl?.15:0;
       if(c.armR){ c.armR.rotation.x=-Math.PI/2-a.pitch*.8; c.armR.rotation.z=0; } if(c.armL){ c.armL.rotation.x=-1.25-a.pitch*.6; c.armL.rotation.z=-.35; } reactVis(a, dt); }
-    if(a.bk){ const B=a.bk, mv=mvS>=0 ? mvS>.6 : Math.hypot(a.tp.x-a.p.x, a.tp.z-a.p.z)>.03; B.t+=dt*(mv?11:0); const sw=mv?Math.sin(B.t)*.8:0; B.legL.rotation.x=sw; B.legR.rotation.x=-sw; B.g.rotation.set(a.sl?-.6:0, a.yaw+Math.PI, 0); B.g.position.y=a.sl?.25:0; B.armR.rotation.set(-Math.PI/2-a.pitch*.8,0,0); B.armL.rotation.set(-Math.PI/2+.2-a.pitch*.6,-.5,0); } }
+    if(a.bk){ const B=a.bk, mv=mvS>=0 ? mvS>.6 : Math.hypot(a.tp.x-a.p.x, a.tp.z-a.p.z)>.03; B.t+=dt*(mv?11:0); const sw=mv?Math.sin(B.t)*.8:0; B.legL.rotation.x=sw; B.legR.rotation.x=-sw; B.g.rotation.set(a.sl?-.6:0, a.yaw+Math.PI, 0); B.g.position.y=a.sl?.25:0; B.armR.rotation.set(-Math.PI/2-a.pitch*.8,0,0); B.armL.rotation.set(-Math.PI/2+.2-a.pitch*.6,-.5,0); B.head.rotation.set(-a.pitch*.5,0,0); bkReact(a, dt); } }
   const mapTag=h=>{ const M=MAPS[h && h.map]||MAPS.pool; return M.ic+' '+M.nm; };
   function goCo(){ if(PR) pracEnd(); CO=true; phase="room"; menuUI("room");
     NETR=MG.room(api, {pre:"mga", title:"물총 같이 하기", ic:"💦", max:6, fill:1, keep:1, h:()=>({df:SET.diff, map:MAPK}), tag:mapTag, back:()=>{ const R0=NETR; NETR=null; try{ R0.dispose(); }catch(e){} CO=false; phase="menu"; setMap(SET.map); menuUI("main"); }});
@@ -822,7 +837,7 @@ function start(api){
     /* (v731) 시작할 때 자리표를 방장이 정해 모두 같은 것을 씀 (전: 기기마다 「10초 안에 소식 온 친구」 → 느린 와이파이면 어떤 화면엔 친구가 끝까지 안 보이고 봇 수도 달라 봇 번호가 어긋남 · 컬러팡 v729 와 같은 문제) */
     { const st0=NETR.start; NETR.start=async()=>{ const d=NETR.d||{}, t=NETR.now(); let ro=Object.keys(d.p||{}).filter(k=>k===NETR.code || (d.p[k] && t-(d.p[k].t||0)<20000)); if(ro.indexOf(NETR.code)<0) ro.push(NETR.code); ro=ro.sort().slice(0,6);
       try{ NET.patch(NETR.path+"/h", {ro}).catch(()=>{}); }catch(e){} if(NETR.d && NETR.d.h) NETR.d.h.ro=ro; return st0(); }; } }   /* 자리표는 기다리지 않고 같이 보냄 (시작 세기가 늦어지지 않게) */
-  function beginSolo(){ if(PR) pracEnd();   /* (v734) 연습장 중에 메뉴에서 바로 시작해도 연습 안내·숨긴 시계가 남지 않게 */ CO=false; D=DIFF[SET.diff]||DIFF.normal; BOTL.forEach(a=>{ if(!ACT.includes(a)) ACT.push(a); a.rb=false; a.G.visible=true; });
+  function beginSolo(){ if(PR) pracEnd();   /* (v734) 연습장 중에 메뉴에서 바로 시작해도 연습 안내·숨긴 시계가 남지 않게 */ CO=false; D=DIFF[SET.diff]||DIFF.normal; me.seat=0; BOTL.forEach(a=>{ a.seat=a.i+1; bkSkin(a); if(!ACT.includes(a)) ACT.push(a); a.rb=false; a.G.visible=true; });
     /* (v731) 새 판은 모두 처음부터 (전: 같은 화면에서 다시 시작하면 봇이 앞 판 단계 그대로 → 몇 초 만에 끝) */
     ACT.forEach(a=>{ a.wi=0; a.kills=0; a.asst=0; a.deaths=0; a.soak=0; a.spT=0; a.lastHit=-9; a.dmgBy.clear(); if(a.bot && a.gun) gunModel(a.gun, 0, true); });
     time.over=false; time.t=0; streak=0; FEED.length=0; drawFeed(); vmSet(0); fireIc(); drawLadder();
@@ -935,6 +950,60 @@ function start(api){
 #mgUI .aMe{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(8,24,66,.62);border-radius:14px;padding:6px 12px;text-align:right;pointer-events:none}
 #mgUI .aMe b{display:block;font-weight:400;font-size:17px} #mgUI .aMe small{font-size:12.5px;opacity:.9}
 #mgUI.aIntro .aSide,#mgUI.aIntro .aMe,#mgUI.aRoom .aSide{display:none}
+/* (v766) 사용자: 「중등도 하는거라 좀더 로블록같은느낌이면좋겠어」 → 「B로 하고」 — 물총 아레나 첫 화면: 진짜 맵(블록 사람 물싸움)이 뒤에 보이고, 굵은 로고 · 어두운 반투명 창 · 초록 시작 · 무기 8칸. 다른 오락실 게임은 그대로 */
+#mgUI .puM.rb{background:linear-gradient(180deg,rgba(6,12,34,.62),rgba(6,12,34,.2) 22%,rgba(6,12,34,0) 38%);font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:#fff}
+#mgUI .puM.rb .puBar .puBtn,#mgUI .puM.rb .puCoin{background:rgba(10,16,34,.7);border:1.5px solid rgba(255,255,255,.2);box-shadow:none;color:#fff;border-radius:14px;font-weight:700}
+#mgUI .puM.rb .puCoin b{font-family:inherit}
+#mgUI .puM.rb .puTtl{align-self:flex-start;text-align:left;padding:0 0 0 clamp(14px,4vw,36px);margin-top:clamp(20px,4.6vw,40px)}   /* 기울인 로고의 오른쪽 끝이 올라가도 「섬으로」 줄과 안 겹치게 */
+#mgUI .puM.rb .puTtl h2{display:block;min-width:0;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-weight:900;font-size:clamp(34px,min(14vw,15vh),112px);line-height:1;letter-spacing:-.03em;white-space:nowrap;transform:rotate(-3deg);transform-origin:0 100%;text-shadow:0.050em 0.000em 0 #0b1736,0.046em 0.019em 0 #0b1736,0.035em 0.035em 0 #0b1736,0.019em 0.046em 0 #0b1736,0.000em 0.050em 0 #0b1736,-0.019em 0.046em 0 #0b1736,-0.035em 0.035em 0 #0b1736,-0.046em 0.019em 0 #0b1736,-0.050em 0.000em 0 #0b1736,-0.046em -0.019em 0 #0b1736,-0.035em -0.035em 0 #0b1736,-0.019em -0.046em 0 #0b1736,-0.000em -0.050em 0 #0b1736,0.019em -0.046em 0 #0b1736,0.035em -0.035em 0 #0b1736,0.046em -0.019em 0 #0b1736,0 .1em 0 #0b1736,0 .16em .22em rgba(0,0,0,.45)}
+#mgUI .puM.rb .puTtl h2::before,#mgUI .puM.rb .puTtl h2::after{content:none}
+#mgUI .puM.rb .puTtl p{display:inline-block;margin:clamp(10px,2.4vw,20px) 0 0 4px;padding:.38em .8em .44em;background:#ffd21e;color:#0b1736;font-weight:900;font-size:clamp(13px,2.9vw,23px);transform:rotate(-3deg) skewX(-10deg);transform-origin:0 0;text-shadow:none;border-radius:0}
+#mgUI .puM.rb .puHero{flex:1 1 0;min-height:0}
+#mgUI .puM.rb .puChip{background:rgba(10,16,34,.7);border:1.5px solid rgba(255,255,255,.2);box-shadow:none;color:rgba(255,255,255,.86);font-weight:700}
+#mgUI .puM.rb .puChip b{color:#fff;font-family:inherit}
+#mgUI .puM.rb .puPanel{background:rgba(7,11,24,.86);border:0;border-radius:22px 22px 0 0;box-shadow:none}
+#mgUI .puM.rb .puPanel::before,#mgUI .puM.rb .puPanel::after{content:none}
+/* 세로 = 아래 전체가 어두운 판(위쪽은 맵이 비침) · 가로 = 둥근 판만 (옆으로 맵과 물싸움이 보임) */
+@media (orientation:portrait){
+#mgUI .puM.rb .puPanel{width:100%;max-width:none;align-items:center;background:linear-gradient(180deg,rgba(7,11,24,0),rgba(7,11,24,.9) 58px,#070b18 100px);border-radius:0;padding-top:26px;margin-bottom:0;box-shadow:0 60px 0 #070b18}
+#mgUI .puM.rb .puPanel>*{width:min(100%,640px);box-sizing:border-box}
+}
+@media (orientation:landscape){
+#mgUI .puM.rb .aHotC{display:none}
+#mgUI .puM.rb .aHot{margin-bottom:4px}
+#mgUI .puM.rb .puTtl{margin-top:26px}
+#mgUI .puM.rb .puTtl h2{font-size:clamp(34px,min(8vw,11vh),90px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+#mgUI .puM.rb .aHot,#mgUI .puM.rb .aHotC,#mgUI .puM.rb .puTtl p{display:none}
+#mgUI .puM.rb .puTtl{max-width:none;padding:0 12px;margin-top:10px}
+#mgUI .puM.rb .puTtl h2{font-size:clamp(28px,13vh,54px);transform:rotate(-2deg);transform-origin:50% 50%}
+}
+#mgUI .aHot{display:flex;gap:clamp(3px,1vw,8px);justify-content:center}
+#mgUI .aHot i{position:relative;flex:0 1 66px;min-width:0;aspect-ratio:1;border-radius:12px;background:rgba(10,16,34,.76) center/72% no-repeat;border:2px solid rgba(255,255,255,.2);font-style:normal}
+#mgUI .aHot i b{position:absolute;left:5px;top:1px;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
+#mgUI .aHot i.gd{border-color:#ffd21e;background-color:rgba(60,44,0,.74);box-shadow:0 0 14px rgba(255,210,30,.55)}
+#mgUI .aHot i::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #fff;opacity:0;animation:aHotS 4.8s steps(1) infinite}
+#mgUI .aHot i.gd::after{border-color:#ffd21e}
+#mgUI .aHot i:nth-child(2)::after{animation-delay:0.6s}#mgUI .aHot i:nth-child(3)::after{animation-delay:1.2s}#mgUI .aHot i:nth-child(4)::after{animation-delay:1.8s}#mgUI .aHot i:nth-child(5)::after{animation-delay:2.4s}#mgUI .aHot i:nth-child(6)::after{animation-delay:3.0s}#mgUI .aHot i:nth-child(7)::after{animation-delay:3.6s}#mgUI .aHot i:nth-child(8)::after{animation-delay:4.2s}
+@keyframes aHotS{0%{opacity:1}12.5%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#mgUI .aHot i::after{animation:none}}
+#mgUI .aHotC{margin:5px 0 3px;text-align:center;font-size:clamp(12px,2.2vw,17px);font-weight:700;color:rgba(255,255,255,.9)}
+#mgUI .aHotC b{color:#ffd21e;margin-right:8px}
+#mgUI .puM.rb .puTwo{grid-template-columns:1.55fr 1fr;gap:12px}
+#mgUI .puM.rb .puBtn.pk{background:linear-gradient(180deg,#22e487,#00b862);border:0;border-radius:16px;box-shadow:0 6px 0 #007a43;color:#fff;font-weight:900;text-shadow:0 2px 0 rgba(0,80,40,.5)}
+#mgUI .puM.rb .puBtn.pk.sec{background:linear-gradient(180deg,#4aa3ff,#1f6fe6);box-shadow:0 6px 0 #164fae;text-shadow:0 2px 0 rgba(10,40,110,.5)}
+#mgUI .puM.rb .puBtn.pk span,#mgUI .puM.rb .puBtn.pk b{font-weight:900}
+#mgUI .puM.rb .puBtn.pk small{color:rgba(255,255,255,.9);font-weight:700;text-shadow:none}
+#mgUI .puM.rb .puSeg{gap:10px}
+#mgUI .puM.rb .puSeg button{display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 6px 10px;min-height:62px;border:2px solid rgba(255,255,255,.22);border-radius:12px;background:#1a2748 center/cover no-repeat;color:#fff;font-weight:900;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)}
+#mgUI .puM.rb .puSeg button[data-sg=pool]{background-image:linear-gradient(rgba(4,8,22,0) 30%,rgba(4,8,22,.78)),url(../assets/mg/arena/m-pool.webp)}
+#mgUI .puM.rb .puSeg button[data-sg=sand]{background-image:linear-gradient(rgba(4,8,22,0) 30%,rgba(4,8,22,.78)),url(../assets/mg/arena/m-sand.webp)}
+#mgUI .puM.rb .puSeg button[data-sg=toy]{background-image:linear-gradient(rgba(4,8,22,0) 30%,rgba(4,8,22,.78)),url(../assets/mg/arena/m-toy.webp)}
+#mgUI .puM.rb .puSeg button.on{border:3px solid #00d977;box-shadow:0 0 0 3px rgba(0,217,119,.28)}
+#mgUI .puM.rb .puTile{flex-direction:row;gap:8px;min-height:54px!important;padding:6px 10px;border:1.5px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(10,16,34,.72);box-shadow:none;color:#fff}
+#mgUI .puM.rb .puTile .pic{width:38px!important;height:38px!important;margin:0;border-radius:10px;font-size:22px!important;background-color:rgba(255,255,255,.1)!important}
+#mgUI .puM.rb .puTile b{font-weight:700}
 /* (v765) 사용자 12-24 「같이 하기 할 때 스크롤로 내려야」 — 여기서 방 창을 왼쪽 가운데(top:50%)로 옮겼는데 기본 bottom:0 이 남아 창 높이가 화면 절반 → 가로로 든 휴대폰에서 「게임 시작」·「방 나가기」가 스크롤 아래(0% 보임) · 무대(MST)도 16px 틈에 찌그러짐 → 다른 게임과 같은 자리(가로 = 오른쪽 · 세로 = 아래)를 씀 */
 #mgUI .aVs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;text-align:center;pointer-events:none;width:min(560px,calc(100vw - 24px))}
 #mgUI.aIntro .aVs{display:block}
@@ -1124,9 +1193,19 @@ function start(api){
   function menuCam(){ const s=SHOW.position, asp=cam.aspect||1.5, f=50, d=asp>=1.05?5.6:7.4, A=camA(), hy=1.15;
     if(Math.abs(cam.fov-f)>.01){ cam.fov=f; cam.updateProjectionMatrix(); }
     cam.position.set(s.x+Math.sin(A)*d, s.y+hy+.85, s.z+Math.cos(A)*d);
-    const hh=Math.tan(f/2*D2R)*d, hw=hh*asp, rx=Math.cos(A), rz=-Math.sin(A), ox=asp>=1.05?-.42*hw:0, oy=asp>=1.05?0:-.4*hh;
+    const hh=Math.tan(f/2*D2R)*d, hw=hh*asp, rx=Math.cos(A), rz=-Math.sin(A), ls=asp>=1.05, sp=demoOn && ls && innerHeight<=520, ox=ls?(demoOn?(sp?.4*hw:0):-.42*hw):0, oy=ls?(demoOn && !sp?-.5*hh:0):-.4*hh;   /* (v766) 새 첫 화면: 가로 휴대폰 = 판이 오른쪽 → 물싸움은 왼쪽 · 가로 패드 = 판이 아래 가운데 → 물싸움은 위 가운데 */
     cam.lookAt(s.x+rx*ox, s.y+hy+oy, s.z+rz*ox); cam.updateMatrixWorld(); }
-  function menuTick(dt){ orbA+=dt*.16; api.I.lx=api.I.ly=0; menuCam(); VM.visible=false;
+  /* (v766) 사용자: 「모션 블럭 맘에들긴하네」 → 첫 화면 뒤 = 진짜 맵에서 블록 사람 셋이 물싸움 (보여 주기만 · 판·기록·소리와 무관 · 물줄기와 물보라는 게임 효과 그대로) */
+  let demoOn=false, demoT=0, demoN=0; const DMO=[[-1.3,-1.1,2],[1.35,-1.9,3],[.1,-4.1,0]];
+  function demoSet(on){ on=!!on; if(on===demoOn) return; demoOn=on; BOTL.forEach((a,i)=>{ if(a.tag) a.tag.visible=!on; if(i>=3) return; if(on){ a.alive=true; a.soak=0; a.fl=0; if(a.bub) a.bub.visible=false; try{ gunModel(a.gun, DMO[i][2], true); }catch(e){} } else { a.soak=0; a.fl=0; if(!ACT.includes(a)) a.G.visible=false; try{ gunModel(a.gun, a.wi|0, true); }catch(e){} } }); }
+  function demoTick(dt){ if(!demoOn) return; demoT+=dt; const s=MAPS[MAPK].show, L=BOTL.slice(0,3); if(!L.every(a=>a.bk)) return;
+    L.forEach((a,i)=>{ const o=DMO[i], B=a.bk, w=Math.sin(demoT*1.35+i*1.9), mv=i<2 && Math.abs(Math.cos(demoT*1.35+i*1.9))>.25, jy=i===2?Math.max(0, Math.sin(demoT*2.3))*.95:0;
+      a.p.set(s[0]+o[0], s[1]+jy, s[2]+o[1]+(i<2?w*.6:0)); a.onG=jy<=0; const t=L[i===0?1:0]; a.yaw=Math.atan2(-(t.p.x-a.p.x), -(t.p.z-a.p.z)); a.pitch=0; a.G.visible=true; a.G.position.set(a.p.x, a.p.y, a.p.z);
+      B.t+=dt*(mv?9:0); const sw=mv?Math.sin(B.t)*.8:0; B.legL.rotation.x=a.onG?sw:-.55; B.legR.rotation.x=a.onG?-sw:.35; B.g.rotation.set(0, a.yaw+Math.PI, 0); B.g.position.y=mv?Math.abs(Math.cos(B.t))*.05:0;
+      B.armR.rotation.set(-Math.PI/2,0,0); B.armL.rotation.set(-Math.PI/2+.2,-.5,0); B.head.rotation.set(0,0,0); bkReact(a, dt); });
+    demoN-=dt; if(demoN<=0){ demoN=.42+Math.random()*.3; const k=(Math.random()*3)|0, a=L[k], t=L[k===0?1:k===1?0:(Math.random()<.5?0:1)]; let mz=null; try{ mz=muzzle(a).clone(); }catch(e){} if(!mz) mz=new V3(a.p.x, a.p.y+1.1, a.p.z);
+      const end=new V3(t.p.x+(Math.random()-.5)*.3, t.p.y+.95+Math.random()*.35, t.p.z); stream(mz, end, 1, false, false); burst(end, 9, .7); t.fl=.24; t.soak=(t.soak||0)+24; if(t.soak>=100){ t.soak=0; burst(new V3(t.p.x, t.p.y+1, t.p.z), 24, 1.4); } } }
+  function menuTick(dt){ orbA+=dt*.16; api.I.lx=api.I.ly=0; menuCam(); VM.visible=false; demoTick(dt);
     if(showC){ const th=camA()-.35; showC.face=th; showC.moving=false; try{ animChar(showC, dt); }catch(e){} showC.g.rotation.y=th; if(showC.armR) showC.armR.rotation.x=-1.1; }
     padFx-=dt; if(padFx<=0 && PADS.length){ padFx=1.4; const p=PADS[(Math.random()*PADS.length)|0]; burst(new V3(p[0],.2,p[1]), 22, 1.3); } }
 
@@ -1136,10 +1215,10 @@ function start(api){
   const PZ=document.createElement("button"); PZ.className="aPzB"; PZ.textContent="☰ 메뉴"; api.ui.appendChild(PZ); PZ.addEventListener("pointerdown", e=>e.stopPropagation());
   PZ.onclick=()=>{ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} card("pz"); };
   function menuUI(m){ const U=api.ui; U.classList.toggle("aMenuOn", m!=="play"); U.classList.toggle("aIntro", m==="intro"); U.classList.toggle("aRoom", m==="room"); api.menu=m!=="play";
-    SHOW.visible=m==="room"; if(m==="main") drawSide(); else { try{ PUI.menuHide(MU); }catch(e){} } if(m!=="main" && cardK!=="pz") closeCard(); }
+    SHOW.visible=m==="room"; demoSet(m==="main"); if(m==="main") drawSide(); else { try{ PUI.menuHide(MU); }catch(e){} } if(m!=="main" && cardK!=="pz") closeCard(); }
   /* (v757) 첫 화면 = 다른 오락실 게임과 같은 틀(PUI.menu + mg-stage.js) — 전엔 여기만 남색 판이라 다른 게임 같았고, 흰 기둥이 캐릭터 옆을 반쯤 가림 */
   function drawSide(){ const r=MG.rec(), b=r.b.arena||{}, t=r.t.arena||{};
-    PUI.menu(MU, {g:"arena", title:"물총 아레나", sub:"한 명 적실 때마다 다음 물총으로!", av:api.av, stats:[["trophy",t.win|0,"우승"],["💦",t.kills|0,"적신 수"]],
+    PUI.menu(MU, {g:"arena", cls:"rb", st:false, title:"물총 아레나", sub:"한 명 적실 때마다 다음 물총으로!", av:false, more:'<div class="aHot">'+WP.map((w,i)=>'<i class="'+(i===LAST?"gd":"")+'" style="background-image:url(../assets/mg/arena/w-'+w.k+'.webp)"><b>'+(i+1)+'</b></i>').join("")+'</div><p class="aHotC"><b>무기 '+WP.length+'단계</b>마지막 뿅망치로 맞히면 우승</p>', stats:[["trophy",t.win|0,"우승"],["💦",t.kills|0,"적신 수"]],
       primary:{k:"solo", label:"혼자 하기", sub:"봇 5명 · "+DFN[SET.diff], ic:"play", fs:20}, second:{k:"co", label:"친구랑 같이", sub:"최대 6명", pic:PUI.ic3("duo"), fs:20}, primaryTop:true,
       seg:{items:MAPL.map(k=>[k, MAPS[k].ic+" "+MAPS[k].nm.replace("거인 ","")]), on:MAPK, pick:k=>{ SET.map=k; saveSet(); setMap(SET.map); drawSide(); }},
       tiles:[{k:"wp", pic:"../assets/mg/arena/w-shot.webp", bg:"#dff2ff", nm:"무기"},{k:"rec", pic:PUI.ic3("rec"), bg:"#fff0c4", nm:"기록"},{k:"set", pic:PUI.ic3("set"), bg:"#f1e6fb", nm:"설정"}], n:3,
@@ -1267,7 +1346,7 @@ function start(api){
   function render(rn){ MG.draw(scene, cam); const va=cam.aspect||1.5, vf=va>=1.3?58:Math.min(92, 58+(1.3-va)*52); if(vmC.aspect!==va || vmC.fov!==vf){ vmC.aspect=va; vmC.fov=vf; vmC.updateProjectionMatrix(); } rn.autoClear=false; rn.clearDepth(); rn.render(vmS, vmC); rn.autoClear=true; }
   function dispose(){ gone=true; try{ api.sfx.vol=1; }catch(e){} if(NETR){ try{ NETR.dispose(); }catch(e){} } if(MAPG) MAPG.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); disp.forEach(x=>{ try{ x.dispose(); }catch(e){} }); GX.dispose(); Object.values(GM).forEach(m=>{ try{ m.dispose(); }catch(e){} }); BAL.forEach(b=>scene.remove(b.m)); }
   return {get STRN(){ return STR.length; }, get DROPN(){ return DROP.count; }, PKS, pkSpawn, pkTake, reactVis, scene, cam, tick, render, dispose, pause:(v)=>{ paused=!!v; }, vmSet, VM, me, ACT, PEER, get NETR(){ return NETR; }, WP, time, BOX, fire, hurt, spawn, PADS, SPAWN, moveAct, up, win, path, sees, get D(){ return D; }, vmA, get zoom(){ return zoom; },
-    get phase(){ return phase; }, get camK(){ return camK; }, get shk(){ return shk; }, get zoomK(){ return zoom; }, vmFl, beginSolo, goCo, setMap, get MAPK(){ return MAPK; }, MAPS, MAPL, SET, applySet, menuUI, card, HT, BL, NC, pracStart, get PR(){ return PR; }, groundY, muzzle, vmC, vmTip, fireIc, drawLadder, drawBoard, drawFeed, feedAdd}; }
+    get phase(){ return phase; }, get camK(){ return camK; }, get shk(){ return shk; }, get zoomK(){ return zoom; }, vmFl, beginSolo, get demo(){ return {on:demoOn, vis:BOTL.filter(a=>a.G.visible).length, bk:BOTL.filter(a=>a.bk).length, tags:BOTL.filter(a=>a.tag && a.tag.visible).length, p:BOTL.slice(0,3).map(a=>[+a.p.x.toFixed(2), +a.p.y.toFixed(2), +a.p.z.toFixed(2)])}; }, goCo, setMap, get MAPK(){ return MAPK; }, MAPS, MAPL, SET, applySet, menuUI, card, HT, BL, NC, pracStart, get PR(){ return PR; }, groundY, muzzle, vmC, vmTip, fireIc, drawLadder, drawBoard, drawFeed, feedAdd}; }
 
 MG.reg("arena", {ic:"💦", nm:"물총 아레나", tag:"1인칭 · 아레나 무브 · 무기 8단계", bg:"linear-gradient(135deg,#7fd3ff,#2f7fff)", big:"🔫💦",
   how:[["🎯","한 명을 흠뻑 적실 때마다 <b>다음 무기</b>로 (8단계)"],["🔨","마지막 <b>뿅망치</b>로 맞히면 우승! · 5분이 지나면 가장 멀리 간 사람"],["🛝","달리다 <b>슬라이드</b> → 빨라짐 · 슬라이드 중 점프 = 속도 그대로"],["🐇","땅에 닿는 순간 점프(점프 꾹) = 속도 유지 · 💧 분수 발판 = 높이 점프"],["👐","왼손 = 움직이기 · 오른손 = 끌어서 둘러보기 · 💦 누른 채 끌면 조준"]],

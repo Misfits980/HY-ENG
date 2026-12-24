@@ -1,5 +1,5 @@
 """(v757) 🎪 오락실 첫 화면 — 사용자: 「오락실게임들은 개선이 생각보다 덜된거같구나 초기화면부터 다른오류들까지」
-   ① 일곱 게임 × 화면 6가지: 무대(MST)가 켜짐 · 간판·판·단추가 화면 안 · 간판과 판이 안 겹침 · 휴대폰·패드에서 줄인 모양(.puTight)으로 굳지 않음(올라오는 움직임 때 재서 늘 작게 굳던 버그)
+   ① 일곱 게임 × 화면 6가지: 무대(MST)가 켜짐 (v766: 물총 아레나만 무대 대신 진짜 맵) · 간판·판·단추가 화면 안 · 간판과 판이 안 겹침 · 휴대폰·패드에서 줄인 모양(.puTight)으로 굳지 않음(올라오는 움직임 때 재서 늘 작게 굳던 버그)
    ② 뒤에 게임 화면(점수 줄·상자)이 안 비침 · 단추 그림(3D)이 다 나옴 · ◀ 섬으로 = 나감 → 무대 비움
    ③ 4줄 팡 봇 이름 = 토리·모모·별이 (컬러팡을 안 열어도 — v753 부터 「봇·봇·봇」이던 버그)
    ④ 발판 → 물총 → 발판: 점프 단추가 발판 것 그대로
@@ -36,7 +36,7 @@ async def main():
             await lob(pg,g)
             for n,(w,h) in SZ.items():
                 await pg.set_viewport_size({"width":w,"height":h}); await pg.wait_for_timeout(650); r=await E(LOOK); small=h<700
-                ok(not r.get("no") and not r["bad"] and r["st"] and r["pics"]==0 and not r["thru"] and not r["scroll"] and (small or not r["tight"]) and r["hero"]>=(60 if small else 120), "① %s · %s 무대 %s · 자리 %spx %s"%(g,n,r.get("st"),r.get("hero"),{k:v for k,v in r.items() if k in("bad","tight","scroll","thru","pics") and v}))
+                ok(not r.get("no") and not r["bad"] and (r["st"] if g!="arena" else not r["st"]) and r["pics"]==0 and not r["thru"] and not r["scroll"] and (small or not r["tight"]) and r["hero"]>=(60 if small else 120), "① %s · %s 무대 %s · 자리 %spx %s"%(g,n,r.get("st"),r.get("hero"),{k:v for k,v in r.items() if k in("bad","tight","scroll","thru","pics") and v}))
                 if n in("폰 390×743","패드 820×1180","가로 844×390"): await pg.screenshot(path=f"{OUTD}/{g}_{w}.png")
             await pg.set_viewport_size({"width":390,"height":743})
         await E("()=>[...document.querySelectorAll('#mgUI .puM .out')].find(b=>b.offsetWidth>0).click()"); await pg.wait_for_timeout(900)
@@ -50,7 +50,7 @@ async def main():
             if g=="bowl": await E("()=>document.querySelector('#mgUI .puM [data-sg=co]').click()"); await pg.wait_for_timeout(200)
             await E("(g)=>document.querySelector('#mgUI .puM [data-m='+(g==='bowl'?'bowl':'co')+']').click()",g); await pg.wait_for_timeout(700)
             r=await E("()=>{ const P=document.querySelector('#mgUI .mgRoomP'), r=P.getBoundingClientRect(); return [P.offsetWidth>0, MST.on, r.left>=-1 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 && r.top>innerHeight*.25, !!P.querySelector('[data-mk]'), getComputedStyle(P).backgroundColor]; }"); ok(r[:4]==[True]*4, "⑤ %s 친구 방 = 무대 + 종이 판 %s"%(g,r))
-            await pg.screenshot(path=f"{OUTD}/room_{g}.png"); await E("()=>document.querySelector('#mgUI .mgRoomP [data-bk]').click()"); await pg.wait_for_timeout(700); r=await E(LOOK); ok(not r.get("no") and r["st"], "⑤ %s 뒤로 → 첫 화면 %s"%(g,r.get("bad")))
+            await pg.screenshot(path=f"{OUTD}/room_{g}.png"); await E("()=>document.querySelector('#mgUI .mgRoomP [data-bk]').click()"); await pg.wait_for_timeout(700); r=await E(LOOK); ok(not r.get("no") and (r["st"] if g!="arena" else not r["st"]), "⑤ %s 뒤로 → 첫 화면 %s"%(g,r.get("bad")))
         await E("()=>MG.exit()"); await pg.wait_for_timeout(900); r=await E("async()=>{ const o=[]; MG.lobby('bowl'); const c=()=>document.getElementById('mgCur'); o.push(c().classList.contains('on'), getComputedStyle(c()).getPropertyValue('--aw').trim(), /볼링/.test(c().textContent)); for(let i=0;i<60;i++){ await new Promise(r=>setTimeout(r,100)); if(!c().classList.contains('on')) break; } o.push(!c().classList.contains('on'), MG.on); return o; }"); ok(r[0] and r[2] and r[3] and r[4], "⑥ 줄무늬 막 닫힘 → 열림 %s"%r)
         ok(not errs, "페이지 오류 없음 %s"%errs[:3]); await br.close()
     print("\nFAIL" if bad else "\nPASS", len(bad)); sys.exit(1 if bad else 0)

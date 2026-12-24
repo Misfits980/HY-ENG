@@ -190,7 +190,7 @@ const onRe=()=>{ if(!FITON){ FITON=1; addEventListener("resize", ()=>setTimeout(
 /* 무대가 보일 자리 = 간판 아래 ~ 종이 판 위 */
 function stBox(el){ const h=el.querySelector(".puHero"); if(!h || !window.MST || !MST.cur) return; const r=h.getBoundingClientRect(), s=el.querySelector(".stats"), q=s&&s.offsetHeight?s.offsetHeight:0; MST.cur.setBox({x:r.left, y:r.top-6, w:Math.max(60,r.width), h:Math.max(60,r.height+q*.6)}); }
 function menu(host, o){ css(); const ui=document.getElementById("mgUI"), g=o.g||(window.MG&&MG.k)||"bowl"; let el=host.querySelector(".puM"); if(!el){ el=document.createElement("div"); el.className="puM puIn"; host.appendChild(el); setTimeout(()=>el.classList.remove("puIn"), 1300); } el.classList.add("g-"+g); if(o.cls) el.classList.add(o.cls);
-  const S=window.MST ? MST.show(g, Object.assign({av:o.av, low:!!(typeof LOW!=="undefined"&&LOW)}, o.st||{})) : null; el.classList.toggle("noSt", !S); if(ui) ui.classList.add("puOn");
+  const S=(window.MST && o.st!==false) ? MST.show(g, Object.assign({av:o.av, low:!!(typeof LOW!=="undefined"&&LOW)}, o.st||{})) : null; if(window.MST && o.st===false){ try{ MST.hide(); }catch(e){} }   /* (v766) st:false = 작은 무대 없이 게임이 그린 화면을 그대로 뒤에 (물총 아레나) */ el.classList.toggle("noSt", !S); if(ui) ui.classList.add("puOn");
   const st=(o.stats||[]).map(([i,n,l])=>'<span class="puChip">'+(ic(i,24)||'<span style="font-size:17px">'+i+'</span>')+'<b>'+esc(n)+'</b>'+esc(l)+'</span>').join("");
   const url=S||o.av===false?"":av(o.av||{}, "wave");
   el.innerHTML='<div class="puBar"><button class="puBtn out" aria-label="섬으로 나가기">'+BACK+'섬으로</button>'+payTx(o.pay)+'</div><div class="puTtl"><h2>'+esc(o.title)+'</h2><p>'+esc(o.sub||"")+'</p></div>'+
