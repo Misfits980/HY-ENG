@@ -1507,7 +1507,7 @@ body.ui-skin .menu .menuDuo .mitem.duo{width:auto;flex:1 1 0}
 .dOpenAll{display:block;width:100%;margin:4px 0 8px;padding:11px;border:0;border-radius:14px;background:linear-gradient(160deg,#ffcf78,#c78bff);color:#2a1440;font:900 14px var(--font);cursor:pointer}
 .dAlb .nb.sn{background:linear-gradient(160deg,#ffcf78,#c78bff);color:#2a1440}
 .dRow.seal{border-color:rgba(255,211,122,.6)!important;background:rgba(255,211,122,.08)!important}
-.mBadge{margin-left:6px;padding:1px 7px;border-radius:99px;background:linear-gradient(160deg,#ffcf78,#c78bff);color:#2a1440;font-size:11px;font-weight:900;vertical-align:middle}
+.mBadge{margin-left:6px;padding:1px 7px;border-radius:99px;background:linear-gradient(160deg,#ffcf78,#c78bff);color:#2a1440;font-size:11px;font-weight:900;vertical-align:middle;text-shadow:none}   /* (v765) 사용자 12-24 사진: 첫 화면 「단어 도감 ✨245」 숫자가 두 겹 — v764 에서 단추에 준 글자 그림자를 어두운 글씨 배지가 물려받음 */
 #actNote{position:fixed;inset:0;z-index:45;display:none;background:rgba(8,5,18,.7);padding:16px}
 #actNote.on{display:grid;place-items:center}
 #actNote .anIn{width:min(340px,100%);padding:20px 18px 16px;border-radius:22px;background:#241a48;border:2px solid #ffd37a;text-align:center}

@@ -199,6 +199,16 @@ const DWSKIN=()=>`
 #mgUI .dwSp{position:relative;z-index:1;width:min(100%,560px);background:${DWPROP} 50% 62%/contain no-repeat;pointer-events:none} #mgUI .dwR.dwLand .dwSp{background:none}
 @media (orientation:landscape) and (min-height:700px){ #mgUI .dwR.dwLand.dwK{background:linear-gradient(180deg,#c98f58 0 16px,#a86f3f 16px 21px,rgba(0,0,0,0) 21px),${DWDECO} 100% 116px/900px auto no-repeat,repeating-linear-gradient(90deg,#e4f6ec 0 34px,#ddf2e6 34px 68px)} }
 @media (max-height:740px) and (orientation:portrait){ #mgUI .dwTl{gap:3px} #mgUI .dwTl div.r.cl{padding:2px 8px 3px;gap:1px 5px} #mgUI .dwTl div.r.cl button.c{width:31px;height:24px;margin-top:9px} #mgUI .dwTl div.r.cl button.c::before{top:-9px;height:10px} #mgUI .dwTl div.r.cl button.c::after{top:6px;bottom:5px} #mgUI .dwTl button.m{height:43px} #mgUI .dwTl button.m svg,#mgUI .dwTl button[data-t] svg{width:21px;height:21px} #mgUI .dwTl button[data-t=undo],#mgUI .dwTl button[data-t=clr],#mgUI .dwTl button.go{height:44px} #mgUI .dwTl label.c.cu{width:34px;height:34px} }
+/* (v765) 좁은 휴대폰 세로(갤럭시 360 · 384 · 412) — 도구가 336px 이라 그림판이 150px 이던 것 → 크레용 한 줄 10개(2줄) · 도구 8개 한 줄 · 굵기+되돌리기+지우기 한 줄 (≈ 230px) */
+@media (max-width:430px) and (orientation:portrait){
+  #mgUI .dwFb{font-size:14.5px;letter-spacing:-.02em} #mgUI .dwBx:empty{min-height:16px} #mgUI .dwR.dwTight{gap:6px}
+  #mgUI .dwTl{gap:5px} #mgUI .dwTl .wd{font-size:14.5px;line-height:1.2} #mgUI .dwTl .wd b{font-size:19px}
+  #mgUI .dwTl div.r.cl{width:100%;box-sizing:border-box;justify-content:flex-start;gap:1px 2px;padding:3px 8px 4px} #mgUI .dwTl div.r.cl button.c{flex:0 0 calc((100% - (var(--n,10) - 1) * 2px - 0.5px) / var(--n,10));width:auto;min-width:0} #mgUI .dwTl label.c.cu{flex:0 0 auto;width:28px;height:28px;margin:5px 0 0}
+  #mgUI .dwTl div.r.dwTr.nr{flex-wrap:nowrap;gap:3px} #mgUI .dwTl div.r.dwTr.nr button.m{flex:1 1 0;min-width:0;padding:0 1px;height:46px} #mgUI .dwTl div.r.dwTr.nr button.m small{font-size:10px;letter-spacing:-.08em;white-space:nowrap}
+  #mgUI .dwTl div.r.dwTr.n9{gap:2px} #mgUI .dwTl div.r.dwTr.n9 button.m{padding:0} #mgUI .dwTl div.r.dwTr.n9 button.m small{font-size:9.5px;letter-spacing:-.12em}
+  #mgUI .dwTl div.r.dwSz{gap:7px} }
+#mgUI .dwTl div.r.dwSz{align-items:center} #mgUI .dwTl div.r.dwSz button[data-t=undo]{margin-left:8px}
+#mgUI .dwR.dwTight .dwLine{display:none} #mgUI .dwR.dwTight .dwBd .ez i.a,#mgUI .dwR.dwTight .dwBd .ez i.b{top:-8px;height:34px}   /* 빨랫줄이 없으면 이젤 못이 위 이름표를 덮음 → 못을 짧게 */
 @media (orientation:landscape) and (max-height:620px){ #mgUI .dwTl div.r.cl{padding:4px 8px 3px;gap:3px 4px} #mgUI .dwTl div.r.cl button.c{width:26px;height:22px;margin-top:8px} #mgUI .dwTl div.r.cl button.c::before{top:-8px;height:9px} #mgUI .dwTl div.r.cl button.c::after{top:5px;bottom:4px} #mgUI .dwTl label.c.cu{width:28px;height:28px} #mgUI .dwTl button.m svg,#mgUI .dwTl button[data-t] svg{width:22px;height:22px} #mgUI .dwTl button[data-t=undo],#mgUI .dwTl button[data-t=clr],#mgUI .dwTl button.s{width:38px;height:38px} #mgUI .dwTl button.go{height:38px;font-size:15px} #mgUI .dwKb button{border-width:1.5px;box-shadow:0 3px 0 #a86f3f} }
 @media (prefers-reduced-motion:reduce){ #mgUI .dwTl div.r.cl button.c{transition:none} }
 `;
@@ -218,7 +228,7 @@ function css(){ if(document.getElementById("dwCss")) return; const s=document.cr
 #mgUI .dwLine figure{margin:10px 0 0;width:58px;height:44px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transform:rotate(var(--r,0deg));position:relative;display:flex;align-items:center;justify-content:center;font-size:24px}
 #mgUI .dwLine figure img{width:100%;height:100%;object-fit:cover}
 #mgUI .dwLine figure::before{content:"";position:absolute;left:50%;top:-8px;width:8px;height:16px;margin-left:-4px;background:var(--pc,#ff8466);border-radius:2px}
-@media (max-height:760px){ #mgUI .dwLine{display:none} }
+@media (max-height:760px){ #mgUI .dwLine{display:none} #mgUI .dwBd .ez i.a,#mgUI .dwBd .ez i.b{top:-8px;height:34px} }   /* (v765) 못이 이름표·「그려 보기」를 덮던 것 */
 #mgUI .dwCfL{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}   /* (v740) 색종이가 화면 밑으로 나가며 판이 한순간 길어지던 것(89~104px) → 잘리는 층 안에서만 */
 #mgUI .dwCf{position:absolute;top:-20px;width:10px;height:14px;pointer-events:none;animation:dwFall 1.6s ease-in forwards;z-index:9}
 @keyframes dwFall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -331,7 +341,7 @@ function css(){ if(document.getElementById("dwCss")) return; const s=document.cr
   #mgUI .dwR{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"bd bar" "bd pl" "bd bx" "bd fb" "bd kb";column-gap:14px;row-gap:5px;align-items:start;justify-items:center;padding-top:calc(52px + env(safe-area-inset-top))}
   #mgUI .dwBd,#mgUI .dwBd.dwT{grid-area:bd;width:auto;height:calc(100vh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-width:58vw}
   #mgUI .dwBar{grid-area:bar} #mgUI .dwPl{grid-area:pl} #mgUI .dwBx{grid-area:bx} #mgUI .dwFb{grid-area:fb} #mgUI .dwKb,#mgUI .dwTl{grid-area:kb;align-self:end}
-  #mgUI .dwKb button{min-height:36px;font-size:17px} #mgUI .dwBx i{height:38px;font-size:20px} #mgUI .dwMe{width:34px;height:34px;border-width:2px} #mgUI .dwBd,#mgUI .dwBd.dwT{margin-bottom:0} #mgUI .dwKb{gap:4px}
+  #mgUI .dwKb button{min-height:36px;font-size:17px} #mgUI .dwBx i{height:38px;font-size:20px} #mgUI .dwBx{min-height:40px} #mgUI .dwMe{width:34px;height:34px;border-width:2px} #mgUI .dwBd,#mgUI .dwBd.dwT{margin-bottom:0} #mgUI .dwKb{gap:4px}
   #mgUI .dwMenu .g{grid-template-columns:repeat(4,1fr);width:min(100%,760px)} #mgUI .dwMenu .g button.big{grid-column:auto}
   #mgUI .dwTl button{width:38px;height:38px;font-size:18px} #mgUI .dwTl div.r.cl{gap:4px} #mgUI .dwTl div.r.cl button.c,#mgUI .dwTl label.c.cu{width:30px;height:30px} #mgUI .dwTl label.c.cu::before{inset:6px} #mgUI .dwTl button.m,#mgUI .dwTl div.r.dwTr button.m{height:38px;min-width:36px;padding:0 4px} #mgUI .dwTl button.m small{display:none} #mgUI .dwTl{gap:4px} #mgUI .dwTl div.r{gap:4px}
   #mgUI .dwTl .wd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;max-width:100%} #mgUI .dwTl .wd b{font-size:17px} #mgUI .dwTl button.tx{font-size:14px;padding:0 10px}
@@ -340,6 +350,11 @@ function css(){ if(document.getElementById("dwCss")) return; const s=document.cr
    → 가로면 늘 칠판 왼쪽 · 도구 오른쪽 · 칠판 크기는 fitBd 가 남은 자리에 맞춰 4:3 그대로 (가로 · 세로 모두 정해 줌) */
 #mgUI .dwR.dwLand{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"bd bar" "bd pl" "bd bx" "bd fb" "bd kb";column-gap:14px;row-gap:5px;align-items:start;justify-items:center;padding-top:calc(52px + env(safe-area-inset-top))}
 #mgUI .dwR.dwLand .dwBd{grid-area:bd;margin:0;max-width:none} #mgUI .dwR.dwLand .dwBar{grid-area:bar} #mgUI .dwR.dwLand .dwPl{grid-area:pl} #mgUI .dwR.dwLand .dwBx{grid-area:bx} #mgUI .dwR.dwLand .dwFb{grid-area:fb} #mgUI .dwR.dwLand .dwKb,#mgUI .dwR.dwLand .dwTl{grid-area:kb;align-self:end}
+/* (v765) 가로로 든 휴대폰(높이 400 아래 · 크롬 주소창이 있으면 320쯤) — 「✔ 확인」·굵기 줄이 화면 아래로 나가 누를 수 없었음(740×320 에서 37px)
+   까닭: 「✕ 나가기」를 피하려고 화면 전체를 52px 내렸는데 나가기는 왼쪽(칠판 쪽)에만 있음 → 칠판만 내리고 오른쪽 줄은 맨 위부터 · 아주 낮으면 칸·자판을 조금 납작하게 */
+@media (orientation:landscape) and (max-height:400px){ #mgUI .dwR,#mgUI .dwR.dwLand{padding-top:calc(6px + env(safe-area-inset-top))} #mgUI .dwBd,#mgUI .dwBd.dwT,#mgUI .dwR.dwLand .dwBd{margin-top:46px} }
+@media (orientation:landscape) and (max-height:345px){ #mgUI .dwR,#mgUI .dwR.dwLand{row-gap:3px} #mgUI .dwFb{min-height:18px;font-size:13.5px} #mgUI .dwBx{min-height:34px} #mgUI .dwBx i{height:32px;font-size:18px} #mgUI .dwKb button{min-height:32px;font-size:16px} #mgUI .dwKb{gap:3px}
+  #mgUI .dwTl button,#mgUI .dwTl button.m,#mgUI .dwTl div.r.dwTr button.m{width:34px;height:34px;min-width:34px} #mgUI .dwTl div.r.cl button.c{height:19px} #mgUI .dwTl{gap:3px} }
 #mgUI .dwR.dwLand .dwLine{display:none}
 /* (v741) 낮은 가로 휴대폰(667×375): 빈 글자 칸(46px)·빈 안내 줄(24px)이 자리를 먹어 「✔ 다 그렸어요」·굵기 줄이 화면 밖 → 비었으면 접음 */
 #mgUI .dwR.dwLand .dwBx:empty,#mgUI .dwR.dwLand .dwFb:empty{display:none}
@@ -491,16 +506,19 @@ function start(api){
   function toolsBuild(word, extra, stamps){ stampOK=!!stamps; if(TOOL.m==="stamp" && !stampOK) TOOL.m="pen"; if(TOOL.c===8) TOOL.c=0; toolsDraw(word, extra); }
   const SIZED={pen:1, spray:1, line:1, rect:1, oval:1, erase:1};
   function toolsDraw(word, extra){ if(word!=null){ TL._w=word; TL._x=extra||""; } TL.innerHTML=toolsHtml(TL._w, TL._x); toolsBind(); FIT.now=1; }
-  function toolsHtml(w, x){ const M=TOOL.m, dim=(M==="stamp"||M==="erase"||M==="pick")?" off":"";
+  const NAR=()=>innerWidth<=430 && innerHeight>innerWidth;   /* (v765) 좁은 휴대폰 세로 */
+  const LANP=()=>innerWidth>innerHeight && innerHeight<=620;   /* 가로로 든 휴대폰 — 휴지통만 혼자 다음 줄로 넘어가 한 줄 더 먹던 것 → 되돌리기·지우기를 굵기 줄로 */
+  function toolsHtml(w, x){ const nar=NAR(), mv=nar||LANP(), UD='<button data-t="undo" aria-label="되돌리기">'+DWI.undo+'</button><button data-t="clr" aria-label="다 지우기">'+DWI.clr+'</button>'; const M=TOOL.m, dim=(M==="stamp"||M==="erase"||M==="pick")?" off":"";
     const mb=(k,ic,t)=>'<button class="m'+(M===k?" on":"")+'" data-m="'+k+'" aria-label="'+t+'">'+ic+'<small>'+t+'</small></button>';
     const cOn=i=>TOOL.c===i && M!=="erase" && M!=="pick";
-    return '<div class="wd">'+w+'</div><div class="r cl">'+PAL.map(i=>'<button class="c'+(cOn(i)?" on":"")+dim+'" data-c="'+i+'" style="background:'+COLS[i]+'" aria-label="색"></button>').join("")
+    const nIt=PAL.length+2+myCols().filter(x=>x!==TOOL.x).slice(0,3).length;   /* 크레용 + 🌈 + 내 색(3개까지) + 색 고르기 — 좁은 휴대폰은 늘 두 줄 */
+    return '<div class="wd">'+w+'</div><div class="r cl"'+(nar?' style="--n:'+Math.ceil(nIt/2)+'"':'')+'>'+PAL.map(i=>'<button class="c'+(cOn(i)?" on":"")+dim+'" data-c="'+i+'" style="background:'+COLS[i]+'" aria-label="색"></button>').join("")
       +'<button class="c rb'+(cOn(RB)?" on":"")+dim+'" data-c="'+RB+'" aria-label="무지개"></button>'
       +myCols().filter(x=>x!==TOOL.x).slice(0,3).map(x=>'<button class="c my'+dim+'" data-cx="'+x+'" style="background:'+x+'" aria-label="내 색"></button>').join("")
       +'<label class="c cu'+(cOn(CU)?" on":"")+dim+'" style="--cu:'+TOOL.x+'" aria-label="색 고르기 (RGB)"><input type="color" value="'+TOOL.x+'"><b>🎨</b></label></div>'
-      +'<div class="r dwTr">'+mb("pen",DWI.pen,"그리기")+mb("spray",DWI.spray,"뿌리기")+mb("line",DWI.line,"직선")+mb("rect",DWI.rect,"네모")+mb("oval",DWI.oval,"동그라미")+mb("fill",DWI.fill,"채우기")+mb("pick",DWI.pick,"색 집기")+mb("erase",DWI.erase,"지우개")+(stampOK?mb("stamp",DWI.stamp,"도장"):"")
-      +'<button data-t="undo" aria-label="되돌리기">'+DWI.undo+'</button><button data-t="clr" aria-label="다 지우기">'+DWI.clr+'</button></div>'
-      +'<div class="r">'+(M==="stamp" ? STAMPS.map((e,i)=>'<button class="st'+(TOOL.e===i?" on":"")+'" data-e="'+i+'">'+e+'</button>').join("") : "")+(SIZED[M]||M==="stamp" ? SIZES.map((z,i)=>'<button class="s'+(TOOL.s===i?" on":"")+'" data-s="'+i+'"><i style="width:'+(5+i*6)+'px;height:'+(5+i*6)+'px"></i></button>').join("") : (M==="pick" ? '<span class="hint">그림에서 색을 톡 — 그 색으로 그려요</span>' : ""))+(x||"")+'</div>'; }
+      +'<div class="r dwTr'+(nar?" nr"+(stampOK?" n9":""):"")+'">'+mb("pen",DWI.pen,"그리기")+mb("spray",DWI.spray,"뿌리기")+mb("line",DWI.line,"직선")+mb("rect",DWI.rect,"네모")+mb("oval",DWI.oval,"동그라미")+mb("fill",DWI.fill,"채우기")+mb("pick",DWI.pick,"색 집기")+mb("erase",DWI.erase,"지우개")+(stampOK?mb("stamp",DWI.stamp,"도장"):"")
+      +(mv?"":UD)+'</div>'
+      +'<div class="r'+(mv?" dwSz":"")+'">'+(M==="stamp" ? STAMPS.map((e,i)=>'<button class="st'+(TOOL.e===i?" on":"")+'" data-e="'+i+'">'+e+'</button>').join("") : "")+(SIZED[M]||M==="stamp" ? SIZES.map((z,i)=>'<button class="s'+(TOOL.s===i?" on":"")+'" data-s="'+i+'"><i style="width:'+(5+i*6)+'px;height:'+(5+i*6)+'px"></i></button>').join("") : (M==="pick" ? '<span class="hint">그림에서 색을 톡 — 그 색으로 그려요</span>' : ""))+(mv?UD:"")+(x||"")+'</div>'; }
   function toolsBind(){ const ci=TL.querySelector(".cu input"); if(ci){ ci.addEventListener("input", ()=>{ TOOL.x=ci.value; TOOL.c=CU; if(TOOL.m==="erase"||TOOL.m==="stamp"||TOOL.m==="pick") TOOL.m="pen"; const L=ci.parentNode; L.style.setProperty("--cu", TOOL.x); TL.querySelectorAll(".c.on").forEach(x=>x.classList.remove("on")); L.classList.add("on"); });
       ci.addEventListener("change", ()=>{ TOOL.x=ci.value; TOOL.c=CU; keepCol(TOOL.x); if(TOOL.m==="erase"||TOOL.m==="stamp"||TOOL.m==="pick") TOOL.m="pen"; setTimeout(()=>toolsDraw(), 30); }); } }
   TL.addEventListener("pointerdown", e=>{ if(e.target.closest(".cu")){ if(TOOL.c!==CU || TOOL.m==="erase"||TOOL.m==="pick"||TOOL.m==="stamp"){ TOOL.c=CU; if(TOOL.m==="erase"||TOOL.m==="stamp"||TOOL.m==="pick") TOOL.m="pen"; const L=e.target.closest(".cu"); TL.querySelectorAll(".c.on").forEach(x=>x.classList.remove("on")); L.classList.add("on"); TL.querySelectorAll(".c.off").forEach(x=>x.classList.remove("off")); } return; }   /* 🎨 = 기기 색 고르기 창이 열려야 해서 preventDefault 안 함 */
@@ -678,21 +696,27 @@ function start(api){
      → 넘치면 칠판을 그만큼 줄임 (화면·모드·줄 높이가 바뀔 때만 잼 · 그림 좌표는 PW×PH 비율이라 그대로) */
   /* (v736) 칠판 = 남은 자리에 꽉 차게 · 늘 4:3 (가로·세로를 둘 다 정함 — 예전엔 낮은 가로에서 max-width 에 걸려 4:3 이 깨지고, 큰 화면에선 640px 에 묶여 작았음) */
   /* (v740) 같이 하기 아래 칸 = 자판·도구 중 큰 높이 (숨은 판으로 미리 잼 · 화면 크기마다 한 번) — 내가 그릴 차례 ↔ 맞힐 차례 ↔ 고르기에도 칠판이 그대로 */
-  const PRK=R.querySelector(".dwKb.dwPr"), PRT=R.querySelector(".dwTl.dwPr"), SP=R.querySelector(".dwSp"); let resK="", resH=0;
+  const PRK=R.querySelector(".dwKb.dwPr"), PRT=R.querySelector(".dwTl.dwPr"), SP=R.querySelector(".dwSp"); let resK="", resH=0, resKb=0, resTl=0, resRole="k";
   function coRes(land){ const co=/^co/.test(mode), sk=mode==="sketch"; if(!(co||sk) || land){ KB.style.minHeight=TL.style.minHeight=""; SP.style.display="none"; return 0; }
     const k=innerWidth+"x"+innerHeight+"|"+mode+"|"+stampOK; if(k!==resK){ resK=k; const cs=getComputedStyle(R), cw=R.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), m0=TOOL.m, w0='그릴 단어: 🐘 <b>elephant</b> 코끼리 · 하는 모습을 그려요';
-      const bigP=innerWidth>=700 && innerHeight>=900 && innerHeight>innerWidth; PRK.style.width=Math.min(cw, bigP?780:640)+"px"; PRT.style.width=Math.min(cw, bigP?780:720)+"px"; let h=0;
-      if(co){ PRK.innerHTML=kbHtml(); h=PRK.offsetHeight; }
-      ["pen"].forEach(m=>{ TOOL.m=m; PRT.innerHTML=toolsHtml(w0, sk?'<button class="tx go">✔ 다 그렸어요</button>':""); h=Math.max(h, PRT.offsetHeight); }); TOOL.m=m0;
-      resH=Math.ceil(h); PRK.innerHTML=PRT.innerHTML=""; }   /* 도구는 ✏️ 그리기(굵기 줄) 때가 가장 높음 → 도구를 바꿔도 칠판 그대로 (⭐ 도장 줄은 그려 보기에서만 · 휴대폰에서 한 줄 더라 그때만 칠판이 조금 작아짐 — 늘 비워 두면 칠판이 너무 작아서) */
-    KB.style.minHeight=TL.style.minHeight=resH+"px"; const none=KB.style.display==="none" && TL.style.display==="none"; SP.style.display=none?"block":"none"; SP.style.height=resH+"px"; return resH; }
+      const bigP=innerWidth>=700 && innerHeight>=900 && innerHeight>innerWidth; PRK.style.width=Math.min(cw, bigP?780:640)+"px"; PRT.style.width=Math.min(cw, bigP?780:720)+"px"; resKb=resTl=0;
+      if(co){ PRK.innerHTML=kbHtml(); resKb=Math.ceil(PRK.offsetHeight); }
+      ["pen"].forEach(m=>{ TOOL.m=m; PRT.innerHTML=toolsHtml(w0, sk?'<button class="tx go">✔ 다 그렸어요</button>':""); resTl=Math.max(resTl, Math.ceil(PRT.offsetHeight)); }); TOOL.m=m0;
+      PRK.innerHTML=PRT.innerHTML=""; }   /* 도구는 ✏️ 그리기(굵기 줄) 때가 가장 높음 → 도구를 바꿔도 칠판 그대로 (⭐ 도장 줄은 그려 보기에서만 · 휴대폰에서 한 줄 더라 그때만 칠판이 조금 작아짐 — 늘 비워 두면 칠판이 너무 작아서) */
+    /* (v765) 사용자 12-24 사진 「말도 안 되게 작은데」 — 친구랑 할 때 갤럭시(360×800)에서 그림판이 화면 너비의 42~49% (그리는 아이는 150px)
+       까닭: 맞히는 아이도 「도구(336px)」 높이만큼 비워 둠 + 빈 글자 칸 + 빨랫줄 그림 → 맞히는 아이 = 자판 높이만 · 그리는 아이 = 도구 높이만 (도구는 좁은 휴대폰에서 줄 수를 줄임 · 아래 NAR) */
+    if(TL.style.display!=="none") resRole="t"; else if(KB.style.display!=="none") resRole="k";
+    resH=(sk || resRole==="t" || !resKb) ? resTl : resKb;
+    KB.style.minHeight=(resKb||resH)+"px"; TL.style.minHeight=resTl+"px"; const none=KB.style.display==="none" && TL.style.display==="none"; SP.style.display=none?"block":"none"; SP.style.height=resH+"px"; return resH; }
   let fitSig="", fitN=0; function fitBd(){ const W=BD && BD.parentNode; if(!W || !W.clientHeight) return; let mq=false; try{ mq=matchMedia("(orientation:landscape) and (max-height:620px)").matches; }catch(e){} const land=innerWidth>innerHeight*1.15 || mq;
     const sig=innerWidth+"x"+innerHeight+"|"+mode+"|"+BD.className+"|"+(KB.style.display)+(TL.style.display)+"|"+(PL.offsetHeight|0)+"|"+(BX.offsetHeight|0)+"|"+land+"|"+((/^co/.test(mode) || mode==="sketch") ? resH+"|"+stampOK+"|"+Math.max(0,(TL.offsetHeight|0)-resH-2)+"|"+Math.max(0,(KB.offsetHeight|0)-resH-2) : (KB.offsetHeight|0)+"|"+(TL.offsetHeight|0)); if(sig===fitSig) return; fitSig=sig;
     coRes(land);
     W.classList.toggle("dwLand", land); const cs=getComputedStyle(W), pw=W.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), ph=W.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     const set=w=>{ w=Math.max(150, Math.floor(w)); BD.style.width=w+"px"; BD.style.height=Math.floor(w*3/4)+"px"; return w; };
-    if(land){ const side=(KB.style.display!=="none" || /^co/.test(mode)) ? Math.max(280, pw*.42) : Math.max(innerHeight<=620?290:230, pw*.3); set(Math.min(pw-Math.min(side, 440)-14, (ph-4)*4/3)); return; }
-    let w=set(Math.min(pw, 960)); const over=W.scrollHeight-W.clientHeight; if(over>1) set((w*3/4-over-6)*4/3); }
+    W.classList.remove("dwTight"); if(land){ const side=(KB.style.display!=="none" || /^co/.test(mode)) ? Math.max(280, pw*.42) : Math.max(innerHeight<=620?290:230, pw*.3); const mt=parseFloat(getComputedStyle(BD).marginTop)||0; set(Math.min(pw-Math.min(side, 440)-14, (ph-mt-4)*4/3)); return; }   /* (v765) mt = 낮은 가로 화면에서 칠판만 「✕ 나가기」 아래로 내린 만큼 */
+    let w=set(Math.min(pw, 960)), over=W.scrollHeight-W.clientHeight;
+    if(over>1 && (w*3/4-over-6)*4/3 < w*0.86){ const ln=W.querySelector(".dwLine"); if(ln && ln.offsetHeight){ W.classList.add("dwTight"); over=W.scrollHeight-W.clientHeight; } }   /* (v765) 그림판이 너비의 86% 아래로 줄어야 할 때만 빨랫줄 그림을 먼저 치움 (전: 그림판만 줄임 · 패드처럼 조금만 줄면 빨랫줄 그대로) */
+    if(over>1) set((w*3/4-over-6)*4/3); }
   const kbNo=()=>/^co/.test(mode); let dkH=-1; function deskFit(){ if(mode==="menu" || !BD.offsetHeight) return; const land=R.classList.contains("dwLand"); R.classList.toggle("dwK", KB.style.display!=="none" && !kbNo()); const h=land ? (()=>{ const q=TL.style.display!=="none" ? TL.querySelector(".wd") : KB.style.display!=="none" ? KB : null; if(!q) return Math.round(R.clientHeight*.3); const y=q.getBoundingClientRect().top-R.getBoundingClientRect().top; return Math.max(60, Math.min(Math.round(R.clientHeight*.8), Math.round(R.clientHeight-y+12))); })() : Math.max(60, Math.round(R.clientHeight-BD.offsetTop-BD.offsetHeight-44)); if(h!==dkH){ dkH=h; R.style.setProperty("--desk", h+"px"); } }
   function tick(dt){ if(gone || paused) return; if(++fitN%12===1 || FIT.now){ FIT.now=0; try{ fitBd(); deskFit(); }catch(e){} } if(penT>0){ penT-=dt; if(penT<=0) PEN.classList.remove("on"); }
     for(let i=TM.length-1;i>=0;i--){ TM[i].t-=dt; if(TM[i].t<=0){ const f=TM[i].fn; TM.splice(i,1); try{ f(); }catch(e){ console.warn("DW", e); } } }

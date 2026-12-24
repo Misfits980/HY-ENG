@@ -216,8 +216,11 @@ ST.fork = {len:z=>0.8+2*(Math.min(GAP[z]+0.25, JMAX*0.95)+0.6)+0.9, make(W){ con
   const sg=W.F.P(v0+1.4, 0.2); signTxt(sg[0], y+1.5, sg[1], "⬅ 짧고 어려움 · 길고 쉬움 ➡", "#ff8fb6"); }};
 /* 🚩 바람 읽기 — 깃발이 날리는 쪽으로 세게 미는 돌풍 · 틈 위에서 반대로 꺾기 (위로 갈수록 셈)
    (v755) 사용자 12-18 「옆으로 점프하라했던건 그냥 지나가지게 되어버렸어」 → 발판을 바람 반대쪽 0.35 → 0.7m · 폭 1.1 → 1.0m · 돌풍 1.3 → 2.0초(2.2초마다) · 1.15배 */
-ST.windR = {len:z=>(z?3:2)*(GL(z)*0.78+1.2)+1.0, make(W){ const y=W.y, v0=W.v, dir=W.R()<0.5?1:-1, pw=[1.4,1.9,2.4,2.8][W.z]*1.15;
-  walk(W, v0, v0+1.0, y, 0.8); let v=v0+1.0; const g=gz(W)*0.78; const zone={min:null, max:null, push:[W.F.n[0]*dir*pw, W.F.n[1]*dir*pw], per:2.2, on:2.0, ph:W.R()*2};
+/* (v765) 사용자 12-24 「새하늘타워 28층 도전 바람이 너무 쌔서 애들이 못깨는데?」 — 3구역 돌풍 2.76m/초(달리기 4.4)가 2.2초 중 2.0초 → 바람을 1/4만 버티는 아이는 8번에 4번 넘게 떨어짐(재 봄)
+   → 위 구역만 약하게 [1.61, 2.19, 2.76, 3.22] → [1.61, 2.0, 2.2, 2.4] · 2.6초 중 1.8초(쉬는 틈 0.8초) · 쉴 때 깃발이 처짐. 발판은 그대로 바람 반대쪽 0.7m 라 안 꺾으면 여전히 못 건넘 */
+const GUST=[1.61,2.0,2.2,2.4], GUSTT=[2.6,1.8]; T2.GUST=GUST; T2.GUSTT=GUSTT;   /* 돌풍 세기(구역마다 m/초) · [주기, 부는 시간] */
+ST.windR = {len:z=>(z?3:2)*(GL(z)*0.78+1.2)+1.0, make(W){ const y=W.y, v0=W.v, dir=W.R()<0.5?1:-1, pw=GUST[W.z];
+  walk(W, v0, v0+1.0, y, 0.8); let v=v0+1.0; const g=gz(W)*0.78; const zone={min:null, max:null, push:[W.F.n[0]*dir*pw, W.F.n[1]*dir*pw], per:GUSTT[0], on:GUSTT[1], ph:W.R()*2};
   for(let k=0;k<(W.z?3:2);k++){ v+=g; walk(W, v, v+1.2, y, 0.5, {c:-dir*0.7}); v+=1.2; }
   const a=W.F.P(v0+1.0,-2.0), b=W.F.P(v, 2.0); zone.min=[Math.min(a[0],b[0]), y-2, Math.min(a[1],b[1])]; zone.max=[Math.max(a[0],b[0]), y+4, Math.max(a[1],b[1])];
   zone.flags=[]; for(let k=0;k<2;k++){ const q=W.F.P(v0+1.2+k*(v-v0-1.6), -1.4), f=flag(q, y, dir, W.F.n); zone.flags.push(f); }
@@ -275,7 +278,7 @@ XS.petal = {len:z=>(z?3:2)*(GL(z)*0.55+1.0), make(W){ let y=W.y; const g=gz(W)*0
 
 /* 깃발 · 글 팻말 */
 function flag(q, y, dir, n){ const G=new THREE.Group(); G.position.set(q[0], y, q[1]); addG(G); const pole=new THREE.Mesh(cyl(0.04,0.04,2.2,6), M(0xffffff)); pole.position.y=1.1; G.add(pole);
-  const cl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5), new THREE.MeshBasicMaterial({color:0xff4f6d, side:THREE.DoubleSide})); cl.position.set(0.45,1.9,0); G.add(cl); G.rotation.y=Math.atan2(-n[1]*dir, n[0]*dir); return {G, cl}; }
+  const pv=new THREE.Group(); pv.position.set(0,2.15,0); G.add(pv); const cl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5), new THREE.MeshBasicMaterial({color:0xff4f6d, side:THREE.DoubleSide})); cl.position.set(0.45,-0.25,0); pv.add(cl); G.rotation.y=Math.atan2(-n[1]*dir, n[0]*dir); return {G, cl, pv}; }
 function signTxt(x, y, z, txt, col){ const t=canvasTex(512,96,(g,Wd,H)=>{ g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,Wd-8,H-12,30); else g.rect(4,6,Wd-8,H-12); g.fill(); g.lineWidth=6; g.strokeStyle=col||"#7b6bd6"; g.stroke(); g.fillStyle="#2a2440"; g.font="bold 34px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,Wd/2,H/2+2,Wd-30); });
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false})); s.scale.set(3.0,0.56,1); s.position.set(x,y,z); s.renderOrder=3; addG(s); return s; }
 
@@ -470,6 +473,7 @@ function colorSet(G){ ["r","b"].forEach(k=>G[k].forEach(s=>{ const on=G.on===k; 
 /* 한 걸음 (1/90초) — 바람 · 직접 움직이는 것 · 떨어짐 */
 T2.step = function(dt, Tc, p, v){ const T=TW.t2; if(!T) return false; const z=zoneOf(TW.cp), on=TW.onG;
   let px=0, pz=0; if(T.wind.k==="side" && !TW.climb){ const k=[0.35,0.5,0.65,0.8][z]*(on?0.45:1); px+=T.wdir[0]*k; pz+=T.wdir[1]*k; }   /* 사다리에서는 바람 없음 */
+  for(const gu of T.gusts){ if(!gu.flags || gu.fl<T.cz0 || gu.fl>T.cz1) continue; const blow=((Tc+gu.ph)%gu.per)<gu.on, to=blow?Math.sin(Tc*11)*0.1:-1.25; gu.flags.forEach(f=>{ if(f.pv) f.pv.rotation.z+=(to-f.pv.rotation.z)*Math.min(1,dt*9); }); }   /* (v765) 바람이 쉬면 깃발이 처짐 */
   if(!TW.climb) for(const gu of T.gusts){ if(gu.fl<T.cz0 || gu.fl>T.cz1) continue; if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && ((Tc+gu.ph)%gu.per)<gu.on){ const k=on?0.5:1; px+=gu.push[0]*k; pz+=gu.push[1]*k; } }
   if(px||pz){ p.x+=px*dt; p.z+=pz*dt; }
   if(T.wind.k==="feather" && !on && !TW.climb) v.y+=TG*0.12*dt;

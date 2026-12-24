@@ -73,6 +73,7 @@ window.T2BOT = function(opt){
       if(Q.wind.k === "side"){ const kz=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(T.onG?0.45:1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
       for(const gu of Q.gusts){ if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && (((T.clk||0)+gu.ph)%gu.per)<gu.on){ const kk=T.onG?0.5:1; px += gu.push[0]*kk; pz += gu.push[1]*kk; } }
       if(opt.noSide){ px = pz = 0; }
+      if(KID && KID.wc != null){ px *= KID.wc; pz *= KID.wc; }   /* (v765) 바람을 이만큼만 버티는 아이 (1 = 딱 맞게 · 0.5 = 절반만) */
       if((px || pz) && (dx || dz)){ dx = dx*4.4-px; dz = dz*4.4-pz; const q = Math.hypot(dx,dz)||1; dx /= q; dz /= q; }
       /* 🛫 뛰는 자리 — 지금 판에서 다음 판과 가장 가까운 곳까지 걸어가서 뛰기 (비스듬히 멀리 뛰지 않게) */
       if(T.onG && cur && cur !== tg && !contig && !cur.rot && !cur.ss && !cur.mv2 && !cur.pl && !cur.beat && !cur.hw && !cur.push && nx.act !== "climb" && nx.act !== "wall" && !(R[k] && R[k].act === "disc")){

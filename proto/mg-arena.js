@@ -935,8 +935,7 @@ function start(api){
 #mgUI .aMe{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(8,24,66,.62);border-radius:14px;padding:6px 12px;text-align:right;pointer-events:none}
 #mgUI .aMe b{display:block;font-weight:400;font-size:17px} #mgUI .aMe small{font-size:12.5px;opacity:.9}
 #mgUI.aIntro .aSide,#mgUI.aIntro .aMe,#mgUI.aRoom .aSide{display:none}
-#mgUI.aRoom .mgRoomP{left:max(16px,calc(env(safe-area-inset-left) + 8px));top:50%;transform:translateY(-50%);width:min(400px,calc(50vw - 16px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box}
-@media (orientation:portrait){ #mgUI.aRoom .mgRoomP{left:50%;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 24px))} }
+/* (v765) 사용자 12-24 「같이 하기 할 때 스크롤로 내려야」 — 여기서 방 창을 왼쪽 가운데(top:50%)로 옮겼는데 기본 bottom:0 이 남아 창 높이가 화면 절반 → 가로로 든 휴대폰에서 「게임 시작」·「방 나가기」가 스크롤 아래(0% 보임) · 무대(MST)도 16px 틈에 찌그러짐 → 다른 게임과 같은 자리(가로 = 오른쪽 · 세로 = 아래)를 씀 */
 #mgUI .aVs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;text-align:center;pointer-events:none;width:min(560px,calc(100vw - 24px))}
 #mgUI.aIntro .aVs{display:block}
 #mgUI .aVs h2{font-weight:900;font-size:44px;margin:0;text-shadow:0 4px 0 #2f6fff,0 7px 0 rgba(0,0,0,.25);animation:aPop .45s cubic-bezier(.2,1.6,.4,1) both}
