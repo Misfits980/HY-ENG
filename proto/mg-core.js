@@ -527,7 +527,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     R.leave=(toList)=>{ liveStop(); if(R.path && OK){ const last=!!(R.d && R.d.h && R.d.h.st) && !live(false).length;   /* (v736) 시작한 방에서 마지막으로 나가는 아이 = 방을 지움 (끝난 방이 쌓이지 않게) */
         if(last || (R.host && R.phase==="wait")) NET.del(R.path).catch(()=>{}); else NET.del(R.path+"/p/"+code).catch(()=>{}); } R.id=R.path=null; R.d=null; R.host=false; playSet({s:"m", r:"", c:0}); if(toList){ R.phase="room"; R.list(); ui(); } };
     R.live=live; R.now=now;
-    R.authority=()=>{ const h=(R.d&&R.d.h)||{}, L=live(true).map(p=>p.k); return L.indexOf(h.c)>=0 ? h.c===code : L[0]===code; };
+    R.authority=()=>{ if(R.lost() && !(R.lost(20000) && !ST.wk)) return false;   /* (v764) 소식을 못 받는 동안은 방장 아님 (20초 넘게 혼자면 예전처럼 혼자 이어서) */ const h=(R.d&&R.d.h)||{}, L=live(true).map(p=>p.k); return L.indexOf(h.c)>=0 ? h.c===code : L[0]===code; };
     R.ev=(to, o)=>{ if(!R.path || !OK) return; const id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); NET.put(R.path+"/e/"+to+"/"+id, Object.assign({at:now()}, o)).catch(()=>{}); };
     R.feed=(o)=>{ if(!R.path || !OK) return; const id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); R.seenF[id]=1; NET.put(R.path+"/fd/"+id, o).catch(()=>{}); };
     /* (v718) 컬러팡 끝이 안 오던 것 — 방장이 일마다 g 를 PUT(겹쳐 보냄) → 늦게 도착한 옛 g 가 「끝」 g 를 덮고 방장이 바로 나가면 그대로 남음 → 같은 칸은 하나씩 · 밀리면 가장 새것만 */
@@ -537,7 +537,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
       const go=y=>{ let o; try{ o=JSON.parse(y); }catch(e){ q.busy=0; return; } NET.put(path, o).catch(()=>{}).then(()=>{ if(q.nx!=null){ const z=q.nx; q.nx=null; go(z); } else q.busy=0; }); }; go(j); };
     /* (v714) 🔌 친구끼리 끊김 — 예전: 0.25초마다 방 전체를 GET(겹쳐 보내기 막음 없음 → 늦은 답이 새 답을 덮어 친구가 뒤로 튐) + 0.1초마다 내 칸 PUT(앞 PUT 이 안 끝나도 또 보냄)
        → 방을 「계속 받기」(Firebase 스트리밍 · 바뀐 칸만 · 순서 그대로)로 · 안 되면(막힌 망·옛 기기) 예전처럼 받되 하나 끝나야 다음 · 보내기도 하나씩(가장 새것만) */
-    const ST={es:null, ok:false, dead:false, t0:0, last:0, echo:0, sent:0, dirty:false, polling:false, putting:false, pend:null, seq:0};
+    const ST={es:null, ok:false, dead:false, t0:0, last:0, echo:0, sent:0, dirty:false, polling:false, putting:false, pend:null, seq:0, at:Date.now(), wk:false, tk:0, put:0, was:false, rt:0};
     function setAt(path, data, patch){ setAt0(path, data, patch); avFill(); }
     function avFill(){ const d=R.d; if(!d || !d.p || !d.a) return; for(const k in d.p){ const p=d.p[k]; if(p && typeof p==="object" && !p.av && d.a[k]) p.av=d.a[k]; } }   /* (v736) 옷 정보 = a/<아이> */
     function setAt0(path, data, patch){ const ks=String(path||"/").split("/").filter(Boolean);
@@ -547,40 +547,49 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
       else if(data===null || data===undefined) delete o[k]; else o[k]=data; }
     function liveStop(){ if(ST.es){ try{ ST.es.close(); }catch(e){} } ST.es=null; ST.ok=false; ST.seq++; }
     async function live0(){ liveStop(); if(!OK || !R.path || ST.dead || !NET.stream) return; const seq=ST.seq, path=R.path; ST.t0=performance.now(); ST.echo=ST.t0;
-      try{ const es=await NET.stream(path, (k, m)=>{ if(seq!==ST.seq || !R.path || !m) return; ST.last=performance.now();
-          const pth=m.path||"/"; setAt(pth, m.data, k==="patch"); if(pth==="/" && !ST.ok){ ST.ok=true; ST.echo=ST.last; }
-          if(pth.indexOf("/p/"+code)===0) ST.echo=ST.last;   /* 내가 보낸 것이 돌아옴 = 받기가 살아 있음 */
+      try{ const es=await NET.stream(path, (k, m)=>{ if(seq!==ST.seq || !R.path || !m) return; ST.last=performance.now(); ST.at=Date.now();
+          const pth=m.path||"/"; setAt(pth, m.data, k==="patch"); if(pth==="/"){ ST.wk=false; if(!ST.ok){ ST.ok=true; ST.echo=ST.last; } }
+          if(pth.indexOf("/p/"+code)===0){ ST.echo=ST.last; ST.was=true; }   /* 내가 보낸 것이 돌아옴 = 받기가 살아 있음 */
           ST.dirty=true; });
         if(seq!==ST.seq){ try{ es.close(); }catch(e){} return; } ST.es=es;
-        es.onerror=()=>{ if(seq!==ST.seq) return; if(es.readyState===2){ ST.ok=false; ST.es=null; if(performance.now()-ST.t0<4000) ST.dead=true; else setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 1500); } };
+        es.onerror=()=>{ if(seq!==ST.seq) return; if(es.readyState===2){ ST.ok=false; ST.es=null; if(performance.now()-ST.t0<4000 && !again()) ST.dead=true; else setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 1500); } };
         ["auth_revoked","cancel"].forEach(k=>es.addEventListener(k, ()=>{ if(seq!==ST.seq) return; try{ es.close(); }catch(e){} ST.es=null; ST.ok=false; setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 800); }));
-      }catch(e){ ST.dead=true; } }
+      }catch(e){ if(again()) setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 3000); else ST.dead=true; } }
+    const again=()=>ST.was && ST.rt++<4;   /* (v764) 이 방에서 잘 되던 받기 = 와이파이가 잠깐 끊긴 것 → 몇 번 다시 이음 (전: 한 번 끊기면 판이 끝날 때까지 느린 받기) */
     R.net=()=>({stream:ST.ok, dead:ST.dead, echo:Math.round(performance.now()-ST.echo)});
     /* (v734 #40) 내 쪽 받기가 살아 있나 — 마지막으로 서버에서 받은 뒤 몇 ms (계속 받기 = 내 칸이 돌아옴 · 예전 받기 = GET 성공) */
     R.fresh=()=>{ if(!ST.last) return R.path ? performance.now()-(ST.t0||performance.now()) : 0; return performance.now()-ST.last; };
+    /* (v764) 🔋 패드가 꺼졌다 켜지거나 와이파이가 끊긴 동안 = 방 소식을 못 받는 중 → 그동안 방장 노릇을 멈춤
+       (전: 방장 패드가 잠깐 잠겼다 켜지면 옛 판을 그대로 보내서 · 그림 맞히기가 1판으로 되돌아가고 점수가 사라짐 · 물총 아레나 봇이 옛 자리·옛 단계로) */
+    R.lost=(ms)=>!!R.path && (ST.wk || Date.now()-ST.at>(ms||6000));
+    function wake(){ const n=Date.now(), g=ST.tk?n-ST.tk:0; ST.tk=n; if(g>4000 && R.path){ ST.wk=true; ST.echo=performance.now(); ST.put=0; if(!ST.dead) live0(); R.pollT=0; } }   /* 켜지면 방을 처음부터 다시 받음 (전: 잠든 동안 답이 없던 것을 「막힌 망」으로 알고 끝까지 느린 받기로) */
+    /* 방장이 사라지면 이어받은 아이를 방에 적음 → 옛 방장이 돌아와도 방장은 그대로 (컬러팡 v734 #41 과 같은 생각) */
+    function keepHost(dt){ const h=R.d && R.d.h; if(!cfg.keep || R.phase!=="play" || !h || !h.c || h.c===code || R.lost()){ R.goT=0; return; } const L=live(true).map(p=>p.k); if(L.indexOf(h.c)>=0 || L[0]!==code){ R.goT=0; return; }
+      R.goT=(R.goT||0)+dt; if(R.goT>1.5){ R.goT=0; h.c=code; h.n=nm; NET.patch(R.path+"/h", {c:code, n:nm}).catch(()=>{}); } }
     function process(){ const d=R.d;
       if(!d || !d.h){ if(R.phase==="wait"){ api.msg("방이 닫혔어요", 1400); R.leave(true); } return; }
       const my=(d.e||{})[code]||{}; Object.keys(my).forEach(id=>{ if(R.seenE[id]) return; R.seenE[id]=1; NET.del(R.path+"/e/"+code+"/"+id).catch(()=>{}); try{ R.onEv && R.onEv(my[id]); }catch(e){ console.warn(e); } });
       Object.keys(d.fd||{}).forEach(id=>{ if(R.seenF[id]) return; R.seenF[id]=1; try{ R.onFeed && R.onFeed(d.fd[id]); }catch(e){} });
-      if(R.phase==="wait"){ if(d.h.st) R.phase="count";
+      if(R.phase==="wait"){ if(R.host && d.h.c && d.h.c!==code) R.host=false;   /* (v764) 자는 동안 다른 아이가 방장이 됨 → 「게임 시작」은 한 명만 */ if(d.h.st) R.phase="count";
         else if(!R.host && d.h.c && d.h.c!==code && now()-(d.h.hb||0)>12000){ const L=live(true).map(p=>p.k); if(L.indexOf(d.h.c)<0 && L[0]===code){   /* (v734 #10) 예전: 방장이 끊기면 남은 아이는 「게임 시작」이 없어 계속 기다림 */
             R.host=true; d.h.c=code; d.h.n=nm; d.h.hb=now(); NET.patch(R.path+"/h", {c:code, n:nm, hb:d.h.hb}).catch(()=>{}); api.msg("방장이 나가서 내가 👑 방장이 됐어요", 1800); } }
         ui(); playSet({c:live(true).length}); } }
     async function poll(){ if(!R.path || R.busy || ST.polling) return; ST.polling=true; const path=R.path; let d=null;
-      try{ d=await NET.get(path); }catch(e){ ST.polling=false; return; } ST.polling=false; ST.last=performance.now(); if(!R.path || R.path!==path || ST.ok) return;   /* 그사이 계속 받기가 붙었으면 이 (더 옛) 답은 버림 */
+      try{ d=await NET.get(path); }catch(e){ ST.polling=false; return; } ST.polling=false; ST.last=performance.now(); ST.at=Date.now(); ST.wk=false; if(!R.path || R.path!==path || ST.ok) return;   /* 그사이 계속 받기가 붙었으면 이 (더 옛) 답은 버림 */
       R.d=d; avFill(); process(); }
     /* 내 칸 보내기 — 앞 것이 아직 가는 중이면 가장 새것만 남겨 두었다가 끝나면 바로 */
     /* 셋까지 동시에 (받는 쪽은 보낸 시각으로 옛것을 버림) · 더 밀리면 가장 새것만 남겨 두었다가 */
     function putMe(m){ if((ST.putting|0)>=3){ ST.pend=m; return; } ST.putting=(ST.putting|0)+1; ST.sent=performance.now(); const path=R.path;
-      NET.put(path+"/p/"+code, m).catch(()=>{}).then(()=>{ ST.putting=Math.max(0,(ST.putting|0)-1); const n=ST.pend; ST.pend=null; if(n && R.path===path) putMe(n); }); }
+      NET.put(path+"/p/"+code, m).then(()=>{ ST.put=performance.now(); }).catch(()=>{}).then(()=>{ ST.putting=Math.max(0,(ST.putting|0)-1); const n=ST.pend; ST.pend=null; if(n && R.path===path) putMe(n); }); }
     R.tick=(dt)=>{ if(!OK) return;
       if(R.phase==="room"){ R.listT-=dt; if(R.listT<=0){ R.listT=1.5; R.list(); } return; }
-      if(!R.path) return;
+      if(!R.path){ ST.tk=0; return; }
+      wake(); keepHost(dt);
       R.sendT-=dt; if(R.sendT<=0){ R.sendT=cfg.send||.1; const m=Object.assign({n:nm, t:now()}, R.node?R.node():{});
         /* (v736) 사용자: 「한 시간 하면 얼마나?」 → 옷 정보(av)가 0.1초마다 같이 가서 보내는 글의 절반이었음 → 옷은 a/<나> 에 바뀔 때만 한 번 · 자리 글에서는 뺌 (받는 쪽은 avFill 로 p.av 를 채워 게임 코드는 그대로) */
         if("av" in m){ const aj=JSON.stringify(m.av||null); const tn=Date.now(); if((aj!==R._avS || R._avP!==R.path || tn-(R._avT||0)>15000) && R.path){ R._avS=aj; R._avP=R.path; R._avT=tn; R.put("a/"+code, m.av||null); }   /* (v736 점검) 처음 한 번이 인터넷 끊김으로 안 가면 친구 화면에 끝까지 기본 옷 → 15초마다 한 번 더 (작은 글) */ delete m.av; } const s0=R.last; if(!s0 || JSON.stringify(Object.assign({},s0,{t:0}))!==JSON.stringify(Object.assign({},m,{t:0})) || m.t-s0.t>1500){ R.last=m; putMe(m); } }
       /* 받기 살아 있나: 내가 보낸 것이 4초 넘게 안 돌아오면(막힌 망 · 몰아서 오는 망) 예전 받기로 */
-      if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ liveStop(); ST.dead=true; }
+      if(ST.ok && ST.put-ST.echo>3000 && performance.now()-ST.echo>4000 && performance.now()-ST.put<3000){ if(again()) live0(); else { liveStop(); ST.dead=true; } }   /* (v764) 보낸 것이 「잘 갔는데」 안 돌아올 때만 (전: 와이파이가 끊겨 못 보낸 것도 막힌 망으로 봄) */
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; process(); } }
       else { R.pollT-=dt; if(R.pollT<=0){ R.pollT=cfg.poll||.25; poll(); } }
       if(R.host && R.phase==="wait"){ R.hbT-=dt; if(R.hbT<=0){ R.hbT=3; NET.put(R.path+"/h/hb", now()).catch(()=>{}); } }

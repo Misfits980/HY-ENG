@@ -550,14 +550,14 @@ function start(api){
     OV.querySelector('[data-a="again"]').onclick=()=>startSketch(); OV.querySelector('[data-a="menu"]').onclick=()=>{ OV.classList.remove("on"); show(TL,0); BD.classList.remove("dwT"); menuShow(); }; }
 
   /* ══ 👫 같이: 그리고 맞히기 (MG.room · 2~6명 · 방장이 판을 돌림) ══ */
-  const LOC={}, ART={}; let RM=null, G={}, hostC="", hostMiss=0, lastSq=-1, strokeSig="", seenOk={}, myRd=0, lowT=0, drGone=0, alone=0;
+  const LOC={}, ART={}; let RM=null, G={}, hostC="", hostMiss=0, lastSq=-1, strokeSig="", seenOk={}, myRd=0, lowT=0, drGone=0, alone=0, lostT=0;
   const T=()=>fast?{pick:2500, draw:9000, show:1500, vote:30000, award:1500}:{pick:12000, draw:60000, show:5000, vote:25000, award:6500};
   const live=()=>RM?RM.live(true).map(p=>p.k):[];
   const hostCode=()=>{ if(!RM || !RM.d) return hostC; const L=live(), h=RM.d.h||{}; return L.indexOf(h.c)>=0?h.c:(L[0]||h.c); };
   const amHost=()=>!!RM && hostC===RM.code;
   const nmOf=c=>(G.nm&&G.nm[c])||"친구";
   function startCo(){ mode="co"; Object.keys(ART).forEach(k=>delete ART[k]); myVote=null; vtKey=""; awFx=false; VT.classList.remove("on"); lineGal(); KB.innerHTML=""; show(KB,0); show(TL,0); show(PL,0); COV.style.display="none"; clearBoard(); wordLen=0; boxes(); fb(""); OV.classList.remove("on"); bar("👫","",1);
-    RM=MG.room(api, {pre:"mgd", title:"그림 맞히기 같이", ic:"🎨", max:6, fill:false, wait:6000, send:.5, poll:.3, h:()=>({lv:SET.lv}), tag:h=>{ const L=LV[h && h.lv]||LV[2]; return L.ic+" "+L.nm+" · "+L.gr; }, back:()=>{ try{ RM.dispose(); }catch(e){} RM=null; menuShow(); }}); RM.node=()=>({av:api.av||null});
+    RM=MG.room(api, {pre:"mgd", title:"그림 맞히기 같이", ic:"🎨", max:6, fill:false, keep:1, wait:6000, send:.5, poll:.3, h:()=>({lv:SET.lv}), tag:h=>{ const L=LV[h && h.lv]||LV[2]; return L.ic+" "+L.nm+" · "+L.gr; }, back:()=>{ try{ RM.dispose(); }catch(e){} RM=null; menuShow(); }}); RM.node=()=>({av:api.av||null});
     { const st0=RM.start; RM.start=async()=>{ const L=live(); if(L.length<2){ api.msg("친구가 1명 더 들어오면 시작할 수 있어요 👫", 1600); return; } const ro=L.slice(0,6); try{ await NET.patch(RM.path+"/h", {ro}); }catch(e){} if(RM.d && RM.d.h) RM.d.h.ro=ro; return st0(); }; }
     RM.onEv=e=>{ if(e && amHost()) hostEv(e.s, e); };
     RM.onFeed=f=>{ if(f && (f.t==="x"||f.t==="nr") && f.s!==RM.code){ chipPop(f.s, f.t==="x"?"❌":"🔥"); react(f.s, "wow", 1); } };
@@ -654,7 +654,9 @@ function start(api){
   function remoteStrokes(){ if(!RM || !RM.d || G.dr===RM.code || (G.ph!=="draw" && G.ph!=="show")) return; const s=(RM.d.s||{})[G.rd]||{}; const ks=Object.keys(s).filter(k=>typeof s[k]==="string").sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
     const kk=ks.map(k=>k+":"+s[k].length), sig=kk.join(","); if(sig===strokeSig) return; strokeSig=sig; const L=[], K=[]; ks.forEach((k,i)=>{ const S=dec(s[k]); if(S){ L.push(S); K.push(kk[i]); } }); redraw(L, K); if(G.ph==="draw" && L.length){ const S=L[L.length-1], q=S.p; if(q && q.length>1) penAt(q[q.length-2], q[q.length-1], S); } }
   function coTick(dt){ if(!RM) return; try{ RM.tick(dt); }catch(e){} if(mode!=="co-play") return;
-    const hc=hostCode(); hostMiss=(hc!==hostC)?hostMiss+dt:0; if(hc!==hostC && hostMiss>7){ hostC=hc; if(amHost() && RM.d && RM.d.g) G=Object.assign({}, RM.d.g); }
+    if(RM.lost()){ lostT+=dt; if(lostT>.8 && G.ph!=="end"){ lostT=-2.6; api.msg("📶 다시 잇는 중…", 1600); } hostMiss=0; return; } lostT=0;   /* (v764) 패드가 꺼졌다 켜짐 · 와이파이 끊김 = 새 소식을 받을 때까지 판을 안 건드림 */
+    const hc=hostCode(), wr=!!(RM.d && RM.d.h && RM.d.h.c===hc);   /* wr = 방에 적힌 방장이 살아 있음 → 바로 따름 (둘이 같이 판을 돌리지 않게) */
+    hostMiss=(hc!==hostC)?hostMiss+dt:0; if(hc!==hostC && (wr || hostMiss>7)){ hostC=hc; hostMiss=0; drGone=alone=0; if(amHost()){ if(RM.d && RM.d.g) G=Object.assign({}, RM.d.g); if(G.ph!=="end") api.msg("👑 내가 이어서 진행해요", 1500); } }
     if(amHost()){ if(G.ph && G.ph!=="end" && G.ph!=="wait"){ hostTick(dt); lowT+=dt; if(lowT>1.5){ lowT=0; RM.put("g", G); } } }
     else { const gg=RM.d && RM.d.g; if(gg && gg.sq!==lastSq && gg.ph){ lastSq=gg.sq; G=Object.assign({}, gg); render(); } }
     remoteStrokes(); liveUpload(dt);
