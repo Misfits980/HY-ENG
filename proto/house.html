@@ -4745,8 +4745,12 @@ $("bMap").onclick=()=>{ if(F.st!=="idle") return; drawMap(); $("mapP").classList
 $("mapDone").onclick=()=>$("mapP").classList.remove("on");
 /* 가리는 것 흐리게 — (L0-7) 대화 장면이 집에 가려 안 보였다 → 카메라와 나(·대화 상대) 사이에 있는 집·나무 등을 반투명으로 (게임에서 흔한 방식) */
 const faded=new Map();
-function setFade(obj,on){ if(on){ if(faded.has(obj)) return; const L=[]; obj.traverse(m=>{ if((m.isMesh||m.isSprite) && m.material && !m.material.isLineBasicMaterial){ L.push([m,m.material]); const fc=x=>{ const c=x.clone(); c.transparent=true; c.opacity=0.25; c.depthWrite=false; return c; }; m.material=Array.isArray(m.material)?m.material.map(fc):fc(m.material); } }); faded.set(obj,L); }   /* (v472) 여러 재질 모델도 */
-  else { const L=faded.get(obj); if(!L) return; L.forEach(([m,mat])=>{ [].concat(m.material).forEach(x=>x.dispose&&x.dispose()); m.material=mat; }); faded.delete(obj); } }
+/* (v767) 사용자 12-25 「그래픽깨지는거 … 찾아서 해줘 마이타운」 — 나를 가린 건물이 흐려질 때 안쪽 벽·기둥·지붕이 겹겹이 비쳐 깨진 유리처럼 보였음(학교·생선 가게·시내 건물)
+   → 깊이만 먼저 한 번 그리고(색 없음) 그 위에 흐린 색을 한 겹만 — 겉면만 깔끔하게 비침 · 한 겹이라 0.25 → 0.36 */
+function setFade(obj,on){ if(on){ if(faded.has(obj)) return; const L=[]; obj.traverse(m=>{ if(m.userData.fadeTwin) return; if((m.isMesh||m.isSprite) && m.material && !m.material.isLineBasicMaterial){ const m0=m.material; L.push([m,m0]); const fc=x=>{ const c=x.clone(); c.transparent=true; c.opacity=0.36; c.depthWrite=false; return c; }; m.material=Array.isArray(m0)?m0.map(fc):fc(m0);
+      if(m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && m.geometry){ const dc=x=>{ const d=x.clone(); d.transparent=true; d.opacity=1; d.colorWrite=false; d.depthWrite=true; return d; }, tw=new THREE.Mesh(m.geometry, Array.isArray(m0)?m0.map(dc):dc(m0));
+        tw.userData.fadeTwin=1; tw.raycast=()=>{}; tw.frustumCulled=m.frustumCulled; tw.renderOrder=(m.renderOrder||0)+4; m.userData.ro0=m.renderOrder||0; m.renderOrder=m.userData.ro0+5; m.add(tw); m.userData.fadeTw=tw; } } }); faded.set(obj,L); }   /* (v472) 여러 재질 모델도 */
+  else { const L=faded.get(obj); if(!L) return; L.forEach(([m,mat])=>{ [].concat(m.material).forEach(x=>x.dispose&&x.dispose()); m.material=mat; const tw=m.userData.fadeTw; if(tw){ m.remove(tw); [].concat(tw.material).forEach(x=>x.dispose&&x.dispose()); m.userData.fadeTw=null; m.renderOrder=m.userData.ro0||0; } }); faded.delete(obj); } }
 function clearFade(){ [...faded.keys()].forEach(o=>setFade(o,false)); }
 const occRc=new THREE.Raycaster(); occRc.camera=camera; let occT=0;   // 그림판(이름표)을 맞출 때 카메라가 필요
 /* (v753) 0-4 ③ 🐢 가림 검사·이름표 = 아무것도 안 움직이면 건너뜀 (LITE · ?lite=0 이면 예전처럼 늘 함)
