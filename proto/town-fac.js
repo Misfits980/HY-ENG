@@ -503,6 +503,21 @@ const TFAC=(()=>{
   const DEST=[["plaza","⛲","광장","the plaza"],["market","🏪","상점가","the market"],["lake","🎣","호수","the lake"],["school","🎓","배움 언덕","the school"],["tower","🗼","하늘 타워","the tower"],["mine","⛏","광산","the mine"],["park","🎡","놀이 공원","the park"],["farm","🌾","농장","the farm"],["vil","🍄","버섯 마을","the mushroom village"],["home","⭐","내 집","my house"]];
   function destAt(k){ const S=ISLE.SPOT; if(k==="home"){ const d=ISLE.doorCell(); return d?[d[0]+.5,d[1]+.5]:null; } if(k==="plaza") return [ISLE.OX+2.6, ISLE.OZ+2.6]; if(k==="park") return S.oxC?[S.oxC[0]+3.6,S.oxC[1]-3.6]:null; if(k==="market") return S.shops&&S.shops[0]?S.shops[0].door:null; if(k==="vil"){ const v=(ISLE_MAP.spots||{}).vil; return v?[v[0]+ISLE.OX, v[1]+ISLE.OZ+7]:null; }
     const p=S[k]; return p?[p[0], p[2]]:null; }
+  /* (v768) 사용자: 「기차를 갈때 기차역 앞에 가는게 아니라 그냥 머리 박고있더라」 — 건물 「가운데에서 가장 가까운 빈칸」(뒤·옆일 때가 많음)에 세우던 곳들
+     → 「앞」 = 광장에서 걸어오면 처음 닿는 칸 (단추가 켜지는 거리 r 안) · 도착하면 건물을 보고 카메라는 내 뒤 */
+  function frontOf(x, z, r){ try{ const N=ISLE.N, B=ISLE.blocked, pc=ISLE.plazaCell(); if(!pc || B(pc[0],pc[1])) return null; const D=new Int32Array(N*N).fill(-1), Q=new Int32Array(N*N); let h=0, t=0; D[pc[0]*N+pc[1]]=0; Q[t++]=pc[0]*N+pc[1];
+      while(h<t){ const i=Q[h++], cx=(i/N)|0, cz=i%N; for(let k=0;k<4;k++){ const nx=cx+(k===0?1:k===1?-1:0), nz=cz+(k===2?1:k===3?-1:0); if(B(nx,nz)) continue; const j=nx*N+nz; if(D[j]>=0) continue; D[j]=D[i]+1; Q[t++]=j; } }
+      const R=[r, r+1.5, r+3, r+5]; for(let q=0;q<R.length;q++){ const rr=R[q]; let best=null, bd=1e9; for(let cx=Math.floor(x-rr); cx<=Math.ceil(x+rr); cx++) for(let cz=Math.floor(z-rr); cz<=Math.ceil(z+rr); cz++){ if(B(cx,cz)) continue; const d=D[cx*N+cz]; if(d<0) continue; const dx=cx+.5-x, dz=cz+.5-z; if(dx*dx+dz*dz>rr*rr) continue; if(d<bd){ bd=d; best=[cx,cz]; } }
+        if(best) return best; } }catch(e){} return null; }
+  function lookAt(x, z){ try{ const p=hero.g.position, dx=x-p.x, dz=z-p.z; if(Math.hypot(dx,dz)<.3) return; hero.face=Math.atan2(dx,dz); hero.g.rotation.y=hero.face; yaw=yawTo=Math.atan2(-dx,-dz); camSnap=true; placeCamera(); dirty=true; }catch(e){} }
+  /* 넓은 빈 땅 — 둘레 8칸이 다 빈 칸 (울타리 모서리에 끼어 서지 않게) */
+  function openCell(x, z){ const B=ISLE.blocked, bx=Math.floor(x), bz=Math.floor(z); for(let r=0;r<9;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; const cx=bx+dx, cz=bz+dz; let ok=true; for(let a=-1;a<=1 && ok;a++) for(let b=-1;b<=1 && ok;b++) if(B(cx+a,cz+b)) ok=false; if(ok) return [cx,cz]; } return null; }
+  /* 기차가 내려 주는 자리 — [x, z, 볼 곳 x, 볼 곳 z] */
+  function arrive(k){ const S=ISLE.SPOT, FR={school:3.1, tower:3.3, mine:3.1}   /* 이름표 반경(3.4 · 3.6 · 3.4)보다 조금 안쪽 = 단추가 켜지는 자리 */; try{
+      if(FR[k] && S[k]){ const c=frontOf(S[k][0], S[k][2], FR[k]); if(c) return [c[0]+.5, c[1]+.5, S[k][0], S[k][2]]; }
+      if(k==="home"){ const d=ISLE.doorCell(), m=ISLE.myHouse&&ISLE.myHouse(); if(d && m && isFinite(m.face)) return [d[0]+.5, d[1]+.5, d[0]+.5-Math.sin(m.face)*3, d[1]+.5-Math.cos(m.face)*3]; }
+      if(k==="vil" || k==="farm"){ const p=destAt(k), c=p && openCell(p[0], p[1]); if(c) return [c[0]+.5, c[1]+.5]; } }catch(e){}
+    return destAt(k); }
   function warp(x,z){ const B=ISLE.blocked; let bx=Math.floor(x), bz=Math.floor(z), f=null; for(let r=0;r<8 && !f;r++) for(let dx=-r;dx<=r && !f;dx++) for(let dz=-r;dz<=r && !f;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!B(bx+dx,bz+dz)) f=[bx+dx,bz+dz]; }
     if(!f) return false; hero.path=[]; hero.moving=false; hero.slide=null; hero.cx=f[0]; hero.cz=f[1]; hero.g.position.set(f[0]+.5,0,f[1]+.5); if(petObj) petObj.position.copy(hero.g.position); camSnap=true; placeCamera(); return true; }
   function openStation(){   /* (v764) 갈 수 없는 곳(집을 아직 안 지은 아이의 「내 집」)은 안 보임 — 표값만 내고 제자리에 「도착!」 이 뜨던 것 */
@@ -514,7 +529,7 @@ const TFAC=(()=>{
     setTimeout(()=>{ const opts=[D]; while(opts.length<3){ const x=DEST[Math.floor(Math.random()*DEST.length)]; if(opts.indexOf(x)<0) opts.push(x); } opts.sort(()=>Math.random()-.5);
       R.querySelector(".qq").innerHTML='🎫 어디에서 내릴까요?<div class="tfRow">'+opts.map(o=>'<button data-a="'+o[0]+'" style="font-size:16px;height:58px">'+o[1]+' '+o[2]+'</button>').join("")+'</div>';
       R.onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b || R.dataset.lock) return; R.dataset.lock=1; const r=b.dataset.a===D[0]; b.classList.add(r?"r":"w"); R.classList.add("stop"); try{ (r?SND.win:SND.snap)(); }catch(_){}
-        setTimeout(()=>{ delete R.dataset.lock; R.classList.remove("on"); R.onclick=null; const p=destAt(D[0]); if(p) warp(p[0],p[1]); try{ tEv("train"); }catch(_){}
+        setTimeout(()=>{ delete R.dataset.lock; R.classList.remove("on"); R.onclick=null; const p=arrive(D[0]); if(p){ warp(p[0],p[1]); if(p.length>3) lookAt(p[2],p[3]); } try{ tEv("train"); }catch(_){}
           if(r){ TECO.trainRight(); toast("🚉 "+D[2]+" 도착! · 🎫 다음 기차표 반값", 1800); } else toast("🚉 "+D[2]+" ("+D[3]+") 에 왔어요!", 1800); }, 800); }; }, 2600); }
 
   /* ═════════ 틱 — 펫 · 날리는 것 · 불꽃놀이 · 편지 알림 ═════════ */
@@ -536,6 +551,6 @@ const TFAC=(()=>{
       ["pointerdown","pointerup"].forEach(ev=>b.addEventListener(ev, e=>e.stopPropagation())); b.addEventListener("click", e=>{ e.stopPropagation(); openMe(); }); p.appendChild(b); };
     mk("hud","hFull","pill tap full"); mk("ihRes","ihFull",""); }
   function petPub(){ const P=PET(); return P?{t:P.t, n:P.n}:null; }
-  return {build, labels, tick, spd, full, eat, openGoal, openPost, openSnack, openPet, openMuseum, openPhoto, openLib, openStation, openMe, loadGoal, loadMail, loadMus, myPts, petPub, shoot, warp, ride, stage, season, SP, GOAL, MAIL, FAC, BOOKS, SENT, SNACK, PETS, TRICK, DEST, petObj:()=>petObj, PET, petMesh};
+  return {build, labels, tick, spd, full, eat, openGoal, openPost, openSnack, openPet, openMuseum, openPhoto, openLib, openStation, openMe, loadGoal, loadMail, loadMus, myPts, petPub, shoot, warp, frontOf, lookAt, arrive, ride, stage, season, SP, GOAL, MAIL, FAC, BOOKS, SENT, SNACK, PETS, TRICK, DEST, petObj:()=>petObj, PET, petMesh};
 })();
 window.TFAC=TFAC;

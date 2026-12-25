@@ -340,16 +340,17 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   function goZone(k){ const fee=(()=>{ try{ return TECO.FEE.warp; }catch(_){ return 5; } })();
     if(k==="myfield"){ pick2("🌱 <b>내 밭</b> (텃밭 섬)", [["🚶 걸어가기 (무료)", ()=>{ toast("🌱 내 밭 — 걸어가요", 1400); ISLE.goField(); }]]); return; }
     if(k==="myhome"){ const d=ISLE.doorCell(); if(!d) return; pick2("⭐ <b>내 집</b>", [["🚶 걸어가기", ()=>{ toast("⭐ 내 집 — 걸어가요", 1400); walkTo(d[0],d[1],()=>ISLE.enterHome()); }], ["🚀 바로 집으로 (무료)", homeNow]]); return; }
-    if(k==="mine"){ const s=ISLE.SPOT.mine; if(!s) return; const c=near(s[0], s[2]);
-      pick2("⛏ <b>광산</b>", [["🚶 걸어가기 (무료)", ()=>{ toast("⛏ 광산 — 걸어가요", 1400); if(c) walkTo(c[0],c[1]); }], ["🚀 바로 광산으로 🪙"+fee, ()=>{ if(!TECO.pay2({g:0,c:fee})) return; try{ ISLE.tripTo("mine"); }catch(_){} }]]); return; }
+    if(k==="mine"){ const s=ISLE.SPOT.mine; if(!s) return; const c=(()=>{ try{ return TFAC.frontOf(s[0], s[2], 3.1); }catch(_){ return null; } })() || near(s[0], s[2]);   /* (v768) 바위 뒤가 아니라 걸어오는 쪽(앞) */
+      pick2("⛏ <b>광산</b>", [["🚶 걸어가기 (무료)", ()=>{ toast("⛏ 광산 — 걸어가요", 1400); if(c) walkTo(c[0],c[1], ()=>{ try{ TFAC.lookAt(s[0], s[2]); }catch(_){} }); }], ["🚀 바로 광산으로 🪙"+fee, ()=>{ if(!TECO.pay2({g:0,c:fee})) return; try{ ISLE.tripTo("mine"); }catch(_){} }]]); return; }
     const Z=(ISLE_MAP.zones||[]).find(z=>z.k===k); if(!Z) return;
     const t=Z.gate || (()=>{ let x=0,z=0; Z.poly.forEach(q=>{ x+=q[0]; z+=q[1]; }); return [x/Z.poly.length, z/Z.poly.length]; })();
     const c=near(t[0]+ISLE.OX, t[1]+ISLE.OZ); if(!c) return;
     const walk=()=>{ toast("🗺 "+Z.nm+" — 걸어가요", 1400); try{ walkTo(c[0], c[1]); }catch(_){} };
-    const st=ISLE_MAP.spots.station, sc=st ? near(st[0]+ISLE.OX, st[1]+ISLE.OZ) : null, here=hero.g.position, far=Math.hypot(here.x-c[0], here.z-c[1])>28;
+    /* (v768) 사용자: 「기차를 갈때 기차역 앞에 가는게 아니라 그냥 머리 박고있더라」 — 역 가운데에서 가장 가까운 빈칸(옆·뒤 벽)으로 걸어갔음 → 역 문 앞으로 · 도착하면 역을 보고 표 창이 열림 */
+    const st=ISLE_MAP.spots.station, stS=(()=>{ try{ return TFAC.SP.station||null; }catch(_){ return null; } })(), sc=stS ? near(stS.door[0], stS.door[1]) : st ? near(st[0]+ISLE.OX, st[1]+ISLE.OZ) : null, here=hero.g.position, far=Math.hypot(here.x-c[0], here.z-c[1])>28;
     const tf=(()=>{ try{ return TECO.trainFee(); }catch(_){ return 10; } })();
     if(!sc || !far){ walk(); return; }
-    pick2("🗺 <b>"+Z.nm+"</b><br><small>멀어요! 빨리 가려면 🚉 기차 (🎫 🪙"+tf+" · 안내 방송을 맞히면 다음 표 반값)</small>", [["🚶 걸어가기 (무료)", walk], ["🚉 기차역으로", ()=>{ toast("🚉 기차역으로 걸어가요", 1400); try{ walkTo(sc[0], sc[1]); }catch(_){} }]]); }
+    pick2("🗺 <b>"+Z.nm+"</b><br><small>멀어요! 빨리 가려면 🚉 기차 (🎫 🪙"+tf+" · 안내 방송을 맞히면 다음 표 반값)</small>", [["🚶 걸어가기 (무료)", walk], ["🚉 기차역으로", ()=>{ toast("🚉 기차역으로 걸어가요", 1400); try{ walkTo(sc[0], sc[1], ()=>{ try{ if(stS){ TFAC.lookAt(stS.at[0], stS.at[1]); TFAC.openStation(); } }catch(_){} }); }catch(_){} }]]); }
   /* ── 바닥 빛 고리 (가장 가까운 할 수 있는 일) ── */
   let ring=null, ringT=0;
   function mkRing(){ const g=new THREE.RingGeometry(.62,.8,40); g.rotateX(-Math.PI/2); ring=new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x7dff7a, transparent:true, opacity:.75, depthWrite:false})); ring.position.y=.03; ring.renderOrder=3; ring.visible=false; ISLE.G.add(ring); }
@@ -370,7 +371,9 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
         b.onclick=e=>{ e.stopPropagation(); try{ if(F.st!=="idle" || trip.busy) return; }catch(_){} try{ L.d.act(); }catch(_){} }; } b.classList.toggle("on", !!L); } }
   function tick(dt){ if(!inIsle()){ if(d.classList.contains("fan")) fan(false); if(walkOn){ walkOn=false; document.body.classList.remove("ihWalk"); } if(pk && pk.classList.contains("on")) pk.classList.remove("on"); return false; } let anim=false;
     if(!ring || !ring.parent) mkRing();
-    let best=null, bd=1e9; try{ LBL.forEach(L=>{ if(!L.near || !L.d.p || L.el.style.display==="none") return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(dd<bd){ bd=dd; best=L; } }); }catch(e){}
+    let best=null, bd=1e9; try{ /* (v768) 높은 건물(타워·광산·학교)에 바로 앞에서 다가가면 이름표가 화면 위로 나가 숨고, 숨은 이름표는 단추도 안 켜졌음(카메라를 돌려야 켜짐)
+         → 보이는 이름표가 하나도 없을 때만, 「위로 나가서」 안 보이는 가까운 것의 단추를 켬 (보이는 것이 있으면 예전 그대로 그것) */
+      let tb=null, td=1e9; LBL.forEach(L=>{ if(!L.near || !L.d.p) return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(L.el.style.display==="none"){ if(L.offTop && dd<td){ td=dd; tb=L; } return; } if(dd<bd){ bd=dd; best=L; } }); if(!best && tb){ best=tb; bd=td; } }catch(e){}
     /* (v745) 사용자: 「낚시할 때 한곳으로 무조건 이동해야 함 — 호수 근처에 가면 낚시할 수 있게」 — 물가에 서면(할 일 이름표가 가깝지 않을 때) 🎣 낚시 단추 = 지금 자리에서 던짐 */
     let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.seaHere && ISLE.seaHere()) shore={near:true, d:{k:"sea", ic:"🌊", t:"바다 낚시", act:()=>ISLE.fishSea()}}; else if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }   /* (v747) 🌊 바다 부두 끝 */
     act(shore || best);

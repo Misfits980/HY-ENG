@@ -245,14 +245,20 @@ function start(api){
       lastSq=-1; coStart=now(); const mi=Math.max(0,coRo.indexOf(RM.code)), oc=coRo[1-mi]; newGame({mode:"co-play", opp:"co", first:(h.seed|0)&1, me:mi, names:nm, av:(PD[oc]&&PD[oc].av)||{}}); }; }
   /* (v734 #39) 첫 차례 = seed 의 마지막 비트 (예전 (seed|0)%2 → seed 가 2^31 이상이면 -1 · 약 4판에 1판 시작부터 멈춤)
      (v734 #40) 친구가 안 보여도 「내 쪽 받기」가 살아 있을 때만 이김 — 예전: 두 패드 다 서버가 끊기면 둘 다 「친구가 나갔어요 — 이겼어요!」 + 보상 */
-  let meStale=0;
-  function coTick(dt){ if(!RM) return; try{ RM.tick(dt); }catch(e){} if(mode!=="co-play" || over) return;
+  /* (v768) 내 패드가 꺼졌다 켜진 직후(틱이 6초 넘게 멈췄다 돌아옴)에는 친구 소식이 옛것이라 「친구가 나갔어요 — 이겼어요!」가 잘못 뜨거나(친구는 그대로 있는데),
+     친구가 먼저 이긴 뒤 나도 이겨서 둘 다 이기던 것 → 켜진 뒤 1분 동안은 25초를 기다리고, 그래도 안 보이면 이기는 대신 기록하지 않고 메뉴로 */
+  let meStale=0, napAt=0, tickAt=0;
+  function coTick(dt){ if(!RM) return; try{ RM.tick(dt); }catch(e){} if(mode!=="co-play" || over){ tickAt=0; return; }
+    { const n=Date.now(); if(tickAt && n-tickAt>6000){ napAt=n; oppGone=0; } tickAt=n; }
     const g=RM.d && RM.d.g; if(g && g.mv && g.sq!==lastSq && g.sq>mv.length){ lastSq=g.sq; for(let i=mv.length;i<g.mv.length && !over;i++) put(g.mv[i], turn(), true); }
     const fresh=!RM.fresh || RM.fresh()<3500; meStale=fresh?0:meStale+dt;
     if(!fresh){ oppGone=0; say(meStale>20?"":"📶 연결을 확인하는 중…"); if(meStale>20){ over=true; say("📶 연결이 끊겼어요 — 이 판은 기록하지 않아요"); later(2.2, ()=>{ if(gone) return; try{ if(RM){ RM.dispose(); RM=null; } }catch(e){} menuShow(); }); } return; }
     if(meStale===0 && SAY.textContent==="📶 연결을 확인하는 중…") say(turn()===me?"칸을 콕! 알 넣기 👆":"친구 차례예요");
     const live=RM.live(true).map(p=>p.k), oc=coRo[1-me]; oppGone=(oc && live.indexOf(oc)<0)?oppGone+dt:0;
-    if(oppGone>8){ over=true; win={p:me}; say("친구가 나갔어요 — 이겼어요!"); later(.5, finish); } }
+    const nap=napAt>0 && Date.now()-napAt<60000;
+    if(nap && oppGone>3) say("😴 친구를 다시 찾는 중…"); else if(oppGone===0 && SAY.textContent==="😴 친구를 다시 찾는 중…") say(turn()===me?"칸을 콕! 알 넣기 👆":"친구 차례예요");
+    if(oppGone>(nap?25:8)){ over=true; if(nap){ say("😴 자리를 비운 사이 친구가 나갔어요 — 이 판은 기록하지 않아요"); later(2.4, ()=>{ if(gone) return; try{ if(RM){ RM.dispose(); RM=null; } }catch(e){} menuShow(); }); return; }
+      win={p:me}; say("친구가 나갔어요 — 이겼어요!"); later(.5, finish); } }
   const coFresh=()=>!RM || !RM.fresh || RM.fresh()<3500;
   /* ══ 틀 ══ */
   function tick(dt){ if(gone || paused) return;
