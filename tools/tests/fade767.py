@@ -25,6 +25,7 @@ async def main():
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         ctx = await br.new_context(viewport={"width": 960, "height": 720}, service_workers="block"); pg = await ctx.new_page(); pg.set_default_timeout(150000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        miss = []; pg.on("response", lambda r: miss.append(r.url.split("/")[-1]) if r.status >= 400 and "/assets/town/tex/" in r.url else None)
         await pg.route("**/*", fake); await pg.goto(ORIGIN + "proto/house.html?isle=1&v5=1&perf=off"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FADE7')); localStorage.setItem('hyeng_nick','몽글'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }")
         await pg.reload(); await pg.wait_for_timeout(3000)
@@ -51,6 +52,13 @@ async def main():
             except Exception: pass
             await pg.wait_for_timeout(400); c = await E(COUNT)
             ok(c["faded"] == 0 and c["tw"] == 0, f"② 광장으로({rnd+1}번째): 흐려진 건물 0 · 남은 짝 0 (쌓이지 않음) {c}")
+        # ④ 오락실 집 = 집마다 따로 (가리면 그 집만 흐려짐) · ⑤ 가게 산타 모자는 그 가게에 붙음 · ⑥ 겨울 가로수 = 서리 낀 옅은 색 · ⑦ 없는 그림을 안 찾음
+        r = await E("""()=>{ const G=ISLE.G, gs=G.children.filter(o=>/^mgGate_/.test(o.name||'')); let hats=0, hatOk=0; G.traverse(o=>{ if(o.userData && o.userData.xhat){ hats++; if(o.userData.xhatOn && o.parent!==G && o.parent.userData.solo) hatOk++; } });
+          let win=false; try{ win=hySeason()==='winter'; }catch(e){}
+          return {gates:gs.map(o=>[o.name, !!o.userData.solo, !!o.userData.noFade]), old:!!G.getObjectByName('mgGates'), hats, hatOk, win, xmas:!!(window.XMAS||window.TXM) }; }""")
+        ok(len(r["gates"]) >= 6 and all(g[1] and not g[2] for g in r["gates"]) and r["old"], f"④ 오락실 집 {len(r['gates'])}채가 따로 (가리면 그 집만 흐려짐) · 옛 이름 mgGates 도 남음")
+        ok(r["hats"] == 0 or r["hatOk"] == r["hats"], f"⑤ 가게 산타 모자 {r['hats']}개가 모두 제 가게에 붙음 ({r['hatOk']}) — 크리스마스 때만")
+        ok(not miss, f"⑦ 없는 마을 그림을 찾지 않음 (전: 8번 헛걸음) {miss[:4]}")
         e = real_errs(errs); ok(not e, f"③ 페이지 오류 없음 {e[:2]}")
         await br.close()
     print("전체 통과 (깔끔하게 흐려짐 v767)" if not bad else f"BAD: {len(bad)}")

@@ -873,7 +873,8 @@ const KK={ P:{}, R:{},
 };
 KK.load("nature"); KK.load("furniture"); KK.load("rest"); KK.load("hw").then(()=>{ try{ drawPlots(); }catch(e){} });   /* (v456) town · city 는 마을에서 · (v457) hw = 할로윈 비트(호박·등불) */
 /* ② 질감 그림 자리 — assets/town/tex/<이름>.webp 가 있으면 그 그림, 없으면 지금 그림(캔버스) 그대로 (GPT 그림: claude/hy-eng-art-order-town.md) */
-function texFile(t, name){ if(!t || !t.image) return t; const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; try{ dirty=true; }catch(e){} }; im.src="../assets/town/tex/"+name+".webp"; return t; }
+const TEXHAVE=new Set([]);
+function texFile(t, name){ if(!t || !t.image) return t; const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; try{ dirty=true; }catch(e){} }; /* (v767) 그림 파일이 아직 하나도 없어 들어올 때마다 8번 헛걸음(404) → 있는 이름만 찾음. 그림을 넣으면 TEXHAVE 에 이름을 적기 */ if(TEXHAVE.has(name)) im.src="../assets/town/tex/"+name+".webp"; return t; }
 
 /* ═════════ 장소 1: 🏠 집 (6×6) ═════════ */
 let RN = 6;   // (L0-10) 집 늘리기 6 → 8 → 10
@@ -901,7 +902,7 @@ let floorIx=0, wallIx=0;
 /* (v434) ② 그림 바닥·벽지 — assets/town/tex/<이름>.webp (GPT 질감, claude/hy-eng-art-order-town.md) · 그림이 오기 전엔 코드 그림 */
 const TEXI=(nm, file, fb)=>{ const e={nm, file, draw(g,w,h){ if(e.im && e.im.complete && e.im.naturalWidth) g.drawImage(e.im,0,0,w,h); else fb(g,w,h); }}; const im=new Image();
   im.onload=()=>{ e.im=im; try{ if(typeof floorIx!=="undefined" && FLOORS[floorIx]===e) setFloor(floorIx); if(typeof wallIx!=="undefined" && WALLS[wallIx]===e) setWall(wallIx); swCache && Object.keys(swCache).forEach(k=>delete swCache[k]); }catch(er){} };
-  im.src="../assets/town/tex/"+file+".webp"; return e; };
+  if(TEXHAVE.has(file)) im.src="../assets/town/tex/"+file+".webp"; return e; };
 FLOORS.push(
   TEXI("oak planks", "floor_oak", (g,w,h)=>{ const ph=h/6; for(let i=0;i<6;i++){ g.fillStyle=["#e2b583","#d9a874","#e8bf8f"][i%3]; g.fillRect(0,i*ph,w,ph); g.fillStyle="rgba(120,70,30,.28)"; g.fillRect(0,i*ph,w,2); g.fillRect((i*83+40)%w,i*ph,2,ph);
     g.strokeStyle="rgba(150,95,45,.18)"; g.lineWidth=1.5; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(0,i*ph+8+k*9); g.bezierCurveTo(w*0.3,i*ph+4+k*9,w*0.6,i*ph+14+k*9,w,i*ph+8+k*9); g.stroke(); } } }),

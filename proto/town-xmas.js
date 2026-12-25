@@ -95,10 +95,11 @@ const XMAS=(()=>{
     /* 🎏 광장 깃발 줄에 불빛 (town-fac 과 같은 줄) */
     { const PR=C.MAP.plaza.r; for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86; for(let i=1;i<16;i++){ const t=i/16; bulb(ex*t,3.8-.5*t-Math.sin(t*Math.PI)*.35+.02,ez*t,i%5,.1); } } }
     /* 🏪 가게마다: 차양 끝 불빛 + 고드름 · 상징물에 산타 모자 */
-    const hat=(par,x,y,z,s,rz)=>{ const o=(q)=>Object.assign({par},q); const H=par.clone().multiply(M4(x,y,z,{s,rz:rz||0})); const h=(g,c,px,py,pz,q)=>B.L.push({g,col:c,m:H.clone().multiply(M4(px,py,pz,q))}); h(CYL(16),0xffffff,0,.1,0,{sx:.56,sy:.2,sz:.56}); h(CON(16),0xe02f45,0,.62,0,{sx:.5,sy:.95,sz:.5}); h(CON(12),0xe02f45,.2,1.05,0,{sx:.2,sy:.5,sz:.2,rz:-.9}); h(SPH(10,8),0xffffff,.42,1.16,0,{s:.17}); };
+    let HT=B.L; const XH=[];   /* (v767) 모자는 가게마다 따로 만들어 그 가게에 붙임 — 가게가 흐려질 때 모자만 둥둥 떠 보이던 것 */
+    const hat=(par,x,y,z,s,rz)=>{ const o=(q)=>Object.assign({par},q); const H=par.clone().multiply(M4(x,y,z,{s,rz:rz||0})); const h=(g,c,px,py,pz,q)=>HT.push({g,col:c,m:H.clone().multiply(M4(px,py,pz,q))}); h(CYL(16),0xffffff,0,.1,0,{sx:.56,sy:.2,sz:.56}); h(CON(16),0xe02f45,0,.62,0,{sx:.5,sy:.95,sz:.5}); h(CON(12),0xe02f45,.2,1.05,0,{sx:.2,sy:.5,sz:.2,rz:-.9}); h(SPH(10,8),0xffffff,.42,1.16,0,{s:.17}); };
     const HAT={mart:[.0,2.86,0,1.0,-.12], fish:[.35,3.5,0,.85,-.15], hair:[0,2.95,0,.95,0], photo:[-.7,2.36,0,.8,.1], pet:[0,2.72,.2,.85,0], furn:[0,3.7,-.3,.8,0], clothes:[0,3.4,0,.8,0]};
     C.MAP.shopLots().forEach(L=>{ const k=L.sh[0], par=M4(L.x+OX,0,L.z+OZ,{ry:Math.atan2(-L.nx,-L.nz)}), at=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).applyMatrix4(par); return [v.x-OX,v.y,v.z-OZ]; };
-      const h=HAT[k]; if(h) hat(par,h[0],h[1],h[2],h[3],h[4]);
+      const h=HAT[k]; if(h){ const HL=[]; HT=HL; hat(par,h[0],h[1],h[2],h[3],h[4]); HT=B.L; try{ const b=Bag(); HL.forEach(e=>b.L.push(e)); const hm=b.mesh(); hm.userData.noSnow=1; hm.userData.xhat=[L.x+OX, L.z+OZ]; XH.push(hm); }catch(e){ HL.forEach(e=>B.L.push(e)); } }
       for(let i=0;i<=9;i++){ const p=at(-1.26+i*.28,1.56,2.06); bulb(p[0],p[1],p[2],i%5,.1); }
       for(let i=0;i<8;i++){ const p=[-1.15+i*.33+(i%3)*.05,1.5,1.98], l=.16+((i*7)%5)*.05; B.L.push({g:CON(5),col:0xdff2ff,m:par.clone().multiply(M4(p[0],p[1]-l/2,p[2],{rx:Math.PI,sx:.045,sy:l,sz:.045}))}); } });
     /* 🏮 크리스마스 가로등 — 아이 키만 한 옛 가로등 자리에 등불 + 리본 (같은 모양 여러 개 · 그리기 1번) */
@@ -136,6 +137,10 @@ const XMAS=(()=>{
     /* 🧊 바다 얼음 조각 (길가 눈 둑은 town-gfx) */
     floes(G,low);
     const k1=kkMerge(kL); if(k1){ k1.userData.solo=1; k1.userData.noSnow=1; G.add(k1); }
+    try{ G.updateMatrixWorld(true); const cv=new THREE.Vector3();   /* 가게 찾기 = 건물마다 둥근 범위 한 번만 (그릴 때도 쓰는 값이라 덤으로 드는 일이 없음 · 전: 모자마다 건물 57채의 상자를 다시 재서 마을이 늦게 열림) */
+      const cand=[]; G.children.forEach(o=>{ if(!o.userData.solo || o.userData.noSnow || o.userData.npc) return; let m=null; o.traverse(q=>{ if(!m && q.isMesh && q.geometry) m=q; }); if(!m) return; if(!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const bs=m.geometry.boundingSphere; cv.copy(bs.center).applyMatrix4(m.matrixWorld); cand.push([o, cv.x, cv.z, bs.radius*Math.max(m.matrixWorld.getMaxScaleOnAxis(),1e-6)]); });
+      XH.forEach(hm=>{ const p=hm.userData.xhat; let best=null, bd=1e9; cand.forEach(([o,x,z,r])=>{ const d=Math.hypot(x-p[0], z-p[1]); if(d<=Math.min(r,6) && d<bd){ bd=d; best=o; } });
+        G.add(hm); if(best){ hm.updateMatrixWorld(true); best.attach(hm); hm.userData.xhatOn=1; } else hm.userData.solo=1; }); }catch(e){ console.warn("xhat", e); }
     { const e4=e=>e.m.elements; cells(B.L, e=>e4(e)[12]-OX, e=>e4(e)[14]-OZ, 40).forEach(c=>{ const b=Bag(); c.L.forEach(e=>b.L.push(e)); const b1=b.mesh(); b1.userData.solo=1; b1.userData.noSnow=1; G.add(b1); }); }
     X.bulbs=bulbMesh(BL); X.bulbs.position.set(OX,0,OZ); G.add(X.bulbs);
     if(WR.length){ const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(WR,3)); const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x4a3a44})); ln.position.set(OX,0,OZ); ln.raycast=()=>{}; ln.userData.noFade=1; G.add(ln); }

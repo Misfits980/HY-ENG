@@ -347,7 +347,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); if(o.f) q.premultiply(QY.setFromAxisAngle(UPV, o.f));   /* (v757) 건물 방향은 바깥에서 돌림 — 전엔 rx·ry 가 섞여 카드 카페 문 위 둥근 판·차양이 비스듬히 튀어나와 있었음 */ m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
     const SGN=[];
     const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CY=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||20), SP=(r)=>new THREE.SphereGeometry(r,18,12);
-    GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.f=f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
+    const SEG=[]; GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const i0=L.length; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.f=f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
       busy.push([gx,gz,4.2]); cols.push([X,Z,2.3]);
       ctx.disc && ctx.disc(gx,gz,3.3,g.k==="arena"?0xbfe6ff:g.k==="draw"?0xffe2c4:g.k==="fruit"?0xd8f5c8:g.k==="c4"?0xcfdcff:g.k==="bowl"?0xe3d6ff:0xd6d0ff,1);
       /* (v757) 🏠 마을 건물과 같은 부품으로 지은 몸 (town-bld.js) */
@@ -425,8 +425,11 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
       }
       /* (v749) 🚪 문 빛 — 가까이 가면 그 게임 집 문이 빛나며 「띠링」 (MG.glow · isle-hud 가 매 프레임 가장 가까운 것을 알려 줌) · 평소엔 안 그림 */
       { const v=DOOR_V[g.k]||1.9, u=DOOR_U[g.k]||0, gm=new THREE.Mesh(DOOR_G(), new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:0, depthWrite:false, toneMapped:false}));
-        gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } });
-    const m=vcMerge(L); m.name="mgGates"; try{ if(window.BLD && !BLD.off()){ BLD.ground(m); const sm=BLD.signMesh(SGN); if(sm) G.add(sm); } }catch(e){} G.add(m);
+        gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } SEG.push([g.k, i0, L.length]); });
+    /* (v767) 사용자 「모순적인 부분들도 찾아서」 — 오락실 집은 한 덩어리라 못 흐려지고 나만 보라색 그림자로 보였음(가게·학교는 건물이 흐려짐) → 집마다 따로 두어 가리면 그 집만 흐려짐 */
+    const BG=window.BLD && !BLD.off(), used=new Set(); SEG.forEach(([k,i0,i1])=>{ if(i1<=i0) return; const gm=vcMerge(L.slice(i0,i1)); gm.name="mgGate_"+k; gm.userData.solo=1; for(let i=i0;i<i1;i++) used.add(i); try{ if(BG) BLD.ground(gm); }catch(e){} G.add(gm); });
+    { const rest=L.filter((q,i)=>!used.has(i)), r=new THREE.Group(); r.name="mgGates"; if(rest.length){ const rm=vcMerge(rest); try{ if(BG) BLD.ground(rm); }catch(e){} r.add(rm); } G.add(r); }
+    try{ if(BG){ const sm=BLD.signMesh(SGN); if(sm) G.add(sm); } }catch(e){}
     if(GL.length){ const gm=vcMerge(GL, new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false})); gm.castShadow=false; gm.receiveShadow=false; G.add(gm); } }
   function walkNear(p, then){ try{ const x=Math.floor(p[0]), z=Math.floor(p[2]); let best=null; for(let r=2;r<6 && !best;r++) for(let dx=-r;dx<=r && !best;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!ISLE.blocked(x+dx,z+dz)){ best=[x+dx,z+dz]; break; } }
       const hp=hero.g.position; if(Math.hypot(hp.x-p[0],hp.z-p[2])<4.2 || !best){ then(); return; } walkTo(best[0],best[1],then); }catch(e){ then(); } }

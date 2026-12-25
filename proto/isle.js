@@ -317,16 +317,18 @@ const ISLE=(()=>{
     return A; }
   /* 동네 나무 — 길마다 색 (🌸 벚꽃 · 🌻 해바라기 · 🌊 야자 · 🍀 클로버 · 🍁 단풍 · ⭐ 별빛) · 땅 뒤 마당 쪽 */
   function laneTrees(h){ const C=MAP.curve(h.p), end=C.L[C.L.length-1];
+    /* (v767) 사용자 「모순적인 부분들도 찾아서」 — 눈이 쌓였는데 벚꽃·단풍·해바라기·야자가 한창 색이던 것 → 겨울에만 서리 낀 옅은 색 (동네마다 색은 남김) */
+    const WN=isWinter(), FRO=new THREE.Color(0xf3f7ff), wc=c=>WN?new THREE.Color(c).lerp(FRO,.55).getHex():c;
     const ok=(x,z,r)=>MAP.inside(x,z,1.2) && !onPave(x,z,.7) && !water(x,z) && !busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br+(r||0)-.9) && !lots.some(L=>Math.abs(L.x-x)<1.5 && Math.abs(L.z-z)<1.5);
     if(h.tree==="sun"){ for(let s=h.s0-1; s<end; s+=1.35){ const A=MAP.at(C.Q,C.L,s); [-1,1].forEach(sd=>{ const x=A.x-A.tz*sd*4.15, z=A.z+A.tx*sd*4.15; if(!ok(x,z)) return;
-        prim(geo_("snS",()=>new THREE.CylinderGeometry(.04,.05,1.1,5)), 0x4fa34a, x,.55,z); prim(geo_("snF",()=>new THREE.CylinderGeometry(.24,.24,.06,10)), 0xffc21a, x,1.12,z,{rx:1.2, ry:Math.atan2(A.tx,A.tz)}); prim(geo_("snC",()=>new THREE.CylinderGeometry(.11,.11,.08,8)), 0x8a5a34, x,1.13,z,{rx:1.2, ry:Math.atan2(A.tx,A.tz)}); }); } return; }
+        prim(geo_("snS",()=>new THREE.CylinderGeometry(.04,.05,1.1,5)), 0x4fa34a, x,.55,z); prim(geo_("snF",()=>new THREE.CylinderGeometry(.24,.24,.06,10)), wc(0xffc21a), x,1.12,z,{rx:1.2, ry:Math.atan2(A.tx,A.tz)}); prim(geo_("snC",()=>new THREE.CylinderGeometry(.11,.11,.08,8)), 0x8a5a34, x,1.13,z,{rx:1.2, ry:Math.atan2(A.tx,A.tz)}); }); } return; }
     /* (v536) 가로수 — 땅 사이 틈 길가 (집 뒤에 두면 집에서 나올 때 카메라를 가림) · 등과 번갈아 */
     const SP=[]; for(let k=-1;k<MAP.PER;k++){ if(k>=0 && k%2===0 && k<MAP.PER-1) continue; SP.push([h.s0+(k+.5)*MAP.GAP, (k+1)%4<2?1:-1]); SP.push([h.s0+(k+.5)*MAP.GAP, (k+1)%4<2?-1:1]); }
     SP.forEach(([s,sd])=>{ if(s<.8 || s>end) return; const A=MAP.at(C.Q,C.L,s); { const x=A.x-A.tz*sd*1.6, z=A.z+A.tx*sd*1.6; if(!MAP.inside(x,z,1) || water(x,z)) return; cols.push([x+OX,z+OZ,.3]);
         if(h.tree==="palm"){ const lean=.25; prim(geo_("pmT",()=>new THREE.CylinderGeometry(.1,.16,2.6,7)), 0xb08050, x,1.3,z,{rz:lean}); const tx=x-Math.sin(lean)*1.3, ty=2.55;
-          for(let k=0;k<6;k++) prim(geo_("pmL",()=>{ const g=new THREE.ConeGeometry(.22,1.5,4); g.translate(0,.75,0); return g; }), k%2?0x3fae4a:0x5cc46a, tx,ty,z,{ry:k*1.05, rz:1.9}); return; }
-        if(h.tree==="clover"){ [[0,0],[.5,.3],[-.4,.35]].forEach(([a,b],k)=>prim(geo_("clv",()=>new THREE.IcosahedronGeometry(.42,1)), k?0x7be39a:0x5cc46a, x+a,.32,z+b,{sy:.55})); return; }
-        const col={blossom:[0xffb7d0,0xff8fb8,0xfff0f5], maple:[0xff8a4a,0xe8572a,0xffc061], star:[0xc7a6ff,0x8f63ef,0xfff3a8]}[h.tree]||[0x5cc46a,0x3f9a4a,0x7be39a];
+          for(let k=0;k<6;k++) prim(geo_("pmL",()=>{ const g=new THREE.ConeGeometry(.22,1.5,4); g.translate(0,.75,0); return g; }), wc(k%2?0x3fae4a:0x5cc46a), tx,ty,z,{ry:k*1.05, rz:1.9}); return; }
+        if(h.tree==="clover"){ [[0,0],[.5,.3],[-.4,.35]].forEach(([a,b],k)=>prim(geo_("clv",()=>new THREE.IcosahedronGeometry(.42,1)), wc(k?0x7be39a:0x5cc46a), x+a,.32,z+b,{sy:.55})); return; }
+        const col=({blossom:[0xffb7d0,0xff8fb8,0xfff0f5], maple:[0xff8a4a,0xe8572a,0xffc061], star:[0xc7a6ff,0x8f63ef,0xfff3a8]}[h.tree]||[0x5cc46a,0x3f9a4a,0x7be39a]).map(wc);
         prim(geo_("ttr",()=>new THREE.CylinderGeometry(.12,.17,1.2,7)), 0x8a5a34, x,.6,z);
         [[0,1.55,0,.85],[.45,1.35,.2,.6],[-.4,1.4,-.25,.62],[.05,2.0,-.1,.55]].forEach(([a,y,b,r],k)=>prim(geo_("tb"+k,()=>new THREE.IcosahedronGeometry(r,1)), col[k%col.length===2&&k===3?2:k%2], x+a,y,z+b));
         if(h.tree==="star") prim(geo_("tst",()=>new THREE.OctahedronGeometry(.22)), 0xffe27a, x,2.75,z); } }); }
