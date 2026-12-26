@@ -264,7 +264,8 @@ XS.lid = {len:z=>GL(z)*0.8+2.2, make(W){ const g=gz(W)*0.8, y=W.y+0.1, e=W.z>=3?
   const lid=BX(W, v+e, v+L-e, -0.8, 0.8, y-0.35, y, "solid", COL.walk); tDecal(lid,"grass",1.0); lid.t2lid=1; [v+e, v+L-e].forEach(u=>{ const q=BX(W, u-0.01, u+0.01, -0.8, 0.8, y-0.02, y+0.005, "solid", "#3d9a4e", {noWalk:1}); q.on=false; });
   net(W, W.v, v+L, y, "lane", "lid"); W.v=v+L; W.y=y; }};
 /* 🧱 숨은 머리 블록 — 꾹 점프면 머리가 닿아 떨어짐 · 톡 짧게 뛰면 밑으로 */
-XS.head = {len:()=>1.2+2.5+1.2, make(W){ const y=W.y; walk(W, W.v, W.v+1.2, y, 0.8); const v=W.v+1.2, g=2.5;
+XS.head = {len:()=>1.2+2.5+1.2, make(W){ const y=W.y, ex=TW.t2 && TW.t2.wind.k==="side" ? 0.5 : 0; walk(W, W.v, W.v+1.2+ex, y, 0.8); const v=W.v+1.2+ex, g=2.5-ex;   /* (v769) 옆바람 날 = 맞바람이면 톡 점프로 2.5m 를 못 건너 아예 못 깨던 것 → 틈 2.0m */
+ 
   const blk=BX(W, v+0.3, v+g-0.4, -0.9, 0.9, y+2.3, y+2.8, "solid", "#fff07a", {noWalk:1}); blk.mesh.visible=false; blk.on=false; blk.t2head={v0:v-1.4, v1:v, F:W.F, y};
   walk(W, v+g, v+g+1.2, y, 0.8, {act:"tap"}); net(W, v, v+g, y, "lane", "head"); W.v=v+g+1.2; }};
 /* 💨 도망가는 발판 — 내려앉기 직전 옆으로 스르륵 (늘 같은 쪽) · 미리 꺾어 뛰면 잡힘 */
@@ -494,7 +495,7 @@ function showTick(Tc){ const T=TW.t2; for(const L of T.lamps){ if(L.fl<T.cz0 || 
   for(const s of T.spk){ if(s.fl<T.cz0 || s.fl>T.cz1) continue; const u=(tcOf(Tc)+s.spk.ph)%s.spk.per; const k1=u<0.6 ? Math.sin(u/0.6*Math.PI) : 0; if(k1>0 && !(s.spk.k>0) && !TW.bot && Math.abs(s.max.y-TW.p.y)<2 && Math.hypot(s.mesh.position.x-TW.p.x,s.mesh.position.z-TW.p.z)<4) tone(1320,.12,.035,"sine"); s.spk.k=k1; if(!s.art){ if(!s.own){ s.own=1; s.mesh.material=s.mesh.material.clone(); } s.mesh.material.emissiveIntensity=0.05+s.spk.k*0.9; } } }
 /* 한 걸음 (1/90초) — 바람 · 직접 움직이는 것 · 떨어짐 */
 T2.step = function(dt, Tc, p, v){ const T=TW.t2; if(!T) return false; const z=zoneOf(TW.cp), on=TW.onG;
-  let px=0, pz=0; if(T.wind.k==="side" && !TW.climb){ const k=[0.35,0.5,0.65,0.8][z]*(on?0.45:1); px+=T.wdir[0]*k; pz+=T.wdir[1]*k; }   /* 사다리에서는 바람 없음 */
+  let px=0, pz=0; if(T.wind.k==="side" && !TW.climb){ const k=[0.35,0.5,0.65,0.8][z]*(on?0.45*Math.min(1,Math.hypot(v.x,v.z)/1.5):1); px+=T.wdir[0]*k; pz+=T.wdir[1]*k; }   /* 사다리에서는 바람 없음 · (v769) 가만히 서 있으면 안 밀림 — 함정을 보고 기다리는 동안 슬금슬금 밀려 떨어지던 것 */
   for(const gu of T.gusts){ if(!gu.flags || gu.fl<T.cz0 || gu.fl>T.cz1) continue; const blow=((Tc+gu.ph)%gu.per)<gu.on, to=blow?Math.sin(Tc*11)*0.1:-1.25; gu.flags.forEach(f=>{ if(f.pv) f.pv.rotation.z+=(to-f.pv.rotation.z)*Math.min(1,dt*9); }); }   /* (v765) 바람이 쉬면 깃발이 처짐 */
   if(!TW.climb) for(const gu of T.gusts){ if(gu.fl<T.cz0 || gu.fl>T.cz1) continue; if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && ((Tc+gu.ph)%gu.per)<gu.on){ const k=on?0.5:1; px+=gu.push[0]*k; pz+=gu.push[1]*k; } }
   if(px||pz){ p.x+=px*dt; p.z+=pz*dt; }

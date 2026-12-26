@@ -91,7 +91,7 @@ window.T2BOT = function(opt){
     /* 함정마다 요령 (똑똑한 선수만) */
     if(!opt.dumb){
       /* 미는 길 · 바람 버티기 */ let px = 0, pz = 0; if(cur && cur.push){ px += cur.push[0]; pz += cur.push[1]; }
-      if(Q.wind.k === "side"){ const kz=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(T.onG?0.45:1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
+      if(Q.wind.k === "side"){ const kz=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(T.onG?0.45*Math.min(1,Math.hypot(v.x,v.z)/1.5):1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
       for(const gu of Q.gusts){ if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && (((T.clk||0)+gu.ph)%gu.per)<gu.on){ const kk=T.onG?0.5:1; px += gu.push[0]*kk; pz += gu.push[1]*kk; } }
       if(opt.noSide){ px = pz = 0; }
       if(KID && KID.wc != null){ px *= KID.wc; pz *= KID.wc; }   /* (v765) 바람을 이만큼만 버티는 아이 (1 = 딱 맞게 · 0.5 = 절반만) */
@@ -99,9 +99,9 @@ window.T2BOT = function(opt){
       /* 🛫 뛰는 자리 — 지금 판에서 다음 판과 가장 가까운 곳까지 걸어가서 뛰기 (비스듬히 멀리 뛰지 않게) */
       if(T.onG && cur && cur !== tg && !contig && !cur.rot && !cur.ss && !cur.mv2 && !cur.pl && !cur.beat && !cur.hw && !cur.push && nx.act !== "climb" && nx.act !== "wall" && !(R[k] && R[k].act === "disc")){
         const bp = near(cur, aim[0], aim[1]), dB = Math.hypot(aim[0]-bp[0], aim[1]-bp[1]), dN = Math.hypot(aim[0]-p.x, aim[1]-p.z), bq = Math.hypot(bp[0]-p.x, bp[1]-p.z);
-        if(dN > dB+0.6 && bq > 0.25){ dx = (bp[0]-p.x)/bq; dz = (bp[1]-p.z)/bq; jump = false; wait = false; } }
+        if(dN > dB+0.6 && bq > 0.25 && !(leaving && !onTop(cur, p.x+(bp[0]-p.x)/bq*lead, p.z+(bp[1]-p.z)/bq*lead))){ dx = (bp[0]-p.x)/bq; dz = (bp[1]-p.z)/bq; jump = false; wait = false; } }
       /* 🚪 번갈아 열리는 문 — 가장 먼저 열릴 문 앞에 가서 기다림 */
-      if(cur && R[k] && R[k].act === "door"){ const F=TW2.FR(cur.fl), vw=(x,z)=>[(x-F.cx)*F.d[0]+(z-F.cz)*F.d[1], (x-F.cx)*F.n[0]+(z-F.cz)*F.n[1]], [vp,wp]=vw(p.x,p.z), T0=T.clk||0; const D=TW.S.filter(s=>s.kind==="door" && s.dr && s.fl===cur.fl && Math.abs(s.min.y-top(cur))<0.3).map(s=>({s, u:vw(...ctr(s))[0], w:vw(...ctr(s))[1]})).filter(d=>d.u>vp-0.42).sort((a,b)=>a.u-b.u);
+      if(cur && R[k] && R[k].act === "door"){ const F=TW2.FR(cur.fl), vw=(x,z)=>[(x-F.cx)*F.d[0]+(z-F.cz)*F.d[1], (x-F.cx)*F.n[0]+(z-F.cz)*F.n[1]], [vp,wp]=vw(p.x,p.z), T0=T.clk||0; const D=TW.S.filter(s=>s.kind==="door" && s.dr && s.fl===cur.fl && Math.abs(s.min.y-top(cur))<0.3).map(s=>({s, u:vw(...ctr(s))[0], w:vw(...ctr(s))[1]})).filter(d=>d.u>vp-0.42 && ctr(d.s)[0]>cur.min.x-0.2 && ctr(d.s)[0]<cur.max.x+0.2 && ctr(d.s)[1]>cur.min.z-0.2 && ctr(d.s)[1]<cur.max.z+0.2).sort((a,b)=>a.u-b.u);
         if(D.length){ const u0=D[0].u, row=D.filter(d=>Math.abs(d.u-u0)<0.3); let b=null, bs=1e9; row.forEach(d=>{ const walk=Math.hypot(d.w-wp,Math.max(0,u0-vp))/4.4, l=TW2.cyLeft(d.s,T0+walk), sc=l>0.32 ? 0 : l>0 ? 3.6 : -l; if(sc<bs){ bs=sc; b=d; } }); if(NW) b=row.sort((x,y)=>Math.abs(x.w-wp)-Math.abs(y.w-wp))[0];
           const lat=b.w-wp, inD=vp>u0-0.3, l=TW2.cyLeft(b.s,T0); let av, aw; if(NW || inD || (Math.abs(lat)<0.16 && l>(u0+0.42-vp)/4.4+0.05)){ av=1; aw=lat*2; } else { const dv=u0-0.8-vp; av=Math.abs(dv)<0.1?0:Math.max(-1,Math.min(1,dv*4)); aw=Math.abs(lat)<0.06?0:Math.max(-1,Math.min(1,lat*5)); }
           const q=Math.max(1,Math.hypot(av,aw)); dx=(F.d[0]*av+F.n[0]*aw)/q; dz=(F.d[1]*av+F.n[1]*aw)/q; jump=false; } }
@@ -116,7 +116,7 @@ window.T2BOT = function(opt){
         else { st.sawGo = false; if(cur.k < N-1){ const e=ctr(sw.segs[N-1]), ex=e[0]-p.x, ez=e[1]-p.z, q=Math.hypot(ex,ez)||1; dx=ex/q; dz=ez/q; jump=false; } else jump = true; } }
       /* 🥁 박자 — 내려앉을 때 켜져 있을 판으로 */
       if(tg.beat && T.onG && cur && cur !== tg){ const sl=Q.slow?0.6:1, per=tg.beat.per, on=(s,t)=>!s.beat || (((t*sl)%per)<per/2?0:1)===s.beat.grp, onFor=(s,t)=>{ let q=0; while(q<1.2 && on(s,t+q)) q+=0.02; return q; };
-        const ed = (()=>{ let d=0; while(d<3 && onTop(cur, p.x+dx*d, p.z+dz*d)) d+=0.05; return d; })(), Tn=T.clk||0, tj=Tn+ed/4.4, tl=tj+0.68;
+        const ed = (()=>{ let d=0; while(d<3 && onTop(cur, p.x+dx*d, p.z+dz*d)) d+=0.05; return d; })(), Tn=T.clk||0, tj=Tn+ed/4.4+Math.max(0,4.4-Math.max(0,v.x*dx+v.z*dz))/4.4*0.06, tl=tj+0.68;
         const good = onFor(cur, Tn) > ed/4.4+0.02 && on(tg, tl) && onFor(tg, tl) > 0.36;
         if(!good && !NW){ if(onFor(cur, Tn) > 0.25){ dx=dz=0; jump=false; wait=false; } else if(ed < 0.6){ jump=true; } } }   /* 🥁 걸어가 뛰면 내려앉을 때 켜져 있고 다시 뛸 틈이 있을 때만 · 아니면 서서 기다림 (지금 판이 꺼지기 직전이면 뜀) */
       /* 🧱 구멍 벽 — 벽이 오면 낮은 구멍 앞에 서서 기다림 */
@@ -161,7 +161,7 @@ window.T2BOT = function(opt){
             const sim = (tj, mode, ux, uz, noHaz) => { let x=p.x, y=p.y, z=p.z, vx=v.x, vz=v.z, vy=0, g=true; const n=Math.round((mode==="stay"?1.2:H)*90), ij = tj==null ? -1 : Math.round(tj*90);
               let gs = cur; for(let i=0; i<n; i++){ const Tq=T0+(i+1)/90, ic = g && gs && gs.kind==="ice", acc=Math.min(1,(ic ? (gs.slip||2.2) : g?16:10)/90), sm = ic ? 4.4*1.15 : 4.4, tgx = mode==="stay" ? 0 : ux*sm, tgz = mode==="stay" ? 0 : uz*sm; vx+=(tgx-vx)*acc; vz+=(tgz-vz)*acc;
                 if(i===ij && g){ vy=9.3; g=false; } if(!g){ vy-=26/90; if(Q.wind.k==="feather") vy+=26*0.12/90; }
-                let wx=0, wz=0; if(Q.wind.k==="side"){ const kw=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(g?0.45:1); wx+=Q.wdir[0]*kw; wz+=Q.wdir[1]*kw; }   /* 바람도 게임처럼 */
+                let wx=0, wz=0; if(Q.wind.k==="side"){ const kw=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(g?0.45*Math.min(1,Math.hypot(vx,vz)/1.5):1); wx+=Q.wdir[0]*kw; wz+=Q.wdir[1]*kw; }   /* 바람도 게임처럼 */
                 for(const gu of Q.gusts){ if(x>gu.min[0] && x<gu.max[0] && y>gu.min[1] && y<gu.max[1] && z>gu.min[2] && z<gu.max[2] && ((Tq+gu.ph)%gu.per)<gu.on){ const kk=g?0.5:1; wx+=gu.push[0]*kk; wz+=gu.push[1]*kk; } }
                 x+=(vx+wx)/90; z+=(vz+wz)/90; y+=vy/90; if(y<=y0){ y=y0; vy=0; g=true; } if(g){ gs = GS.find(s=>onTop(s, x, z)); if(!gs) return false; }   /* 발밑이 없으면 안 됨 · 얼음이면 미끄러움 */
                 if(!noHaz && spHit(x, y, z, Tq)) return false; if(mode!=="stay" && g && (x-p.x)*ux+(z-p.z)*uz >= far) return (i+1)/90; } return mode==="stay"; };
