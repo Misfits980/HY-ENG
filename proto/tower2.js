@@ -697,6 +697,7 @@ T2.win = function(){ if(TW.fin) return; const T=TW.t2; const t=elapsed(); TW.fin
   if(ns===3) r.foot=1; recSave(r);
   const d=dayKey(), R0=TW.rec[d]||(TW.rec[d]={}), m=R0[T.mode]||(R0[T.mode]={}), dfirst=!m.best; m.best=dfirst?t:Math.min(m.best,t); m.n=(m.n|0)+1; m.fl=T.n;
   let coin=0; if(!R0.pay){ R0.pay=1; coin=T.mode==="t2c"?75:30; try{ TECO.addCoin(coin); }catch(e){} try{ saveBag(); }catch(e){} } store("hyeng_proto_tower", TW.rec);
+  /* (v769) 끝나면 카메라가 앞으로 돌아 얼굴이 보이게 */ if(!TW.fp){ TW.yawTo=hero.face; TW.snap=1; TW.pit=0.24; }
   try{ SND.big(); }catch(e){} try{ act("yay"); emote(hero,"🏆"); say("I did it!"); twConfetti(); }catch(e){} try{ twEmote("🎉"); }catch(e){}
   if(dfirst || better){ try{ twSocT=0; publish().catch(()=>{}); }catch(e){} }
   setTimeout(()=>result({t, st, prev, first, better, coin, ns}), 1100); T2.hud(); };

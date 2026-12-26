@@ -2708,8 +2708,8 @@ function towerAsk(){ if(twNightOn()){ twNightAsk(); return; } const r=TW.rec[day
     +'<div class="twBd" id="twBd">'+twBoard()+'</div><div class="twTip"><span>🏝<small>떨어지면<br>넓은 땅부터</small></span><span>🔥<small>빨강은<br>닿으면 떨어져요</small></span><span>👥<small>지금 있는<br>친구가 보여요</small></span></div>', "나중에", null); twBoardLoad();
   setTimeout(()=>{ const s=$("twS"), k=$("twK"), n2=$("tw2Go"); if(n2) n2.onclick=()=>{ $("info").classList.remove("on"); TW2need().then(()=>TW2.ask(), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); }; if(s) s.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("sky"); }; if(k) k.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("kid"); }; }, 0); }
 function towerGo(){ if(F.st!=="idle" || trip.busy) return; walkTo(TW_DOOR[0], TW_DOOR[1], ()=>{ hero.face=Math.PI; towerAsk(); }); }
-/* (v769) 카메라 바로 앞을 지나가는 이름판이 화면을 크게 가리던 것 → 가까우면(5.6m 안) 옅어지고 3.4m 안은 안 보임 */
-function twSignFade(){ const L=TW.signs, c=camera.position; if(!L) return; for(const s of L){ const p=s.position, d=Math.hypot(p.x-c.x, p.y-c.y, p.z-c.z), o=Math.max(0, Math.min(1, (d-3.4)/2.2)); if(Math.abs(s.material.opacity-o)>.03 || (o===0 && s.visible) || (o>0 && !s.visible)){ s.material.opacity=o; s.visible=o>0.02; } } }
+/* (v769) 카메라 바로 앞을 지나가는 이름판이 화면을 크게 가리던 것 → 캐릭터보다 카메라에 가까워지면(지나친 이름판) 옅어지다 사라짐 */
+function twSignFade(){ const L=TW.signs, c=camera.position; if(!L) return; const D=Math.max(4, TW.camD||7); for(const s of L){ const p=s.position, d=Math.hypot(p.x-c.x, p.y-c.y, p.z-c.z), o=Math.max(0, Math.min(1, (d-D+1.9)/1.7)); if(Math.abs(s.material.opacity-o)>.03 || (o===0 && s.visible) || (o>0 && !s.visible)){ s.material.opacity=o; s.visible=o>0.02; } } }
 /* 🎨 탑 그림 (모든 탑이 같이 씀 · 못 받아도 4초 뒤에는 예전 모습으로 들어감) */
 let twArtP=null; function twArtNeed(){ if(window.T2ART) return Promise.resolve(); if(twArtP) return twArtP; twArtP=new Promise(ok=>{ const a=document.createElement("script"); a.src="tower2-art.js?v="+TW2_V; a.onload=()=>ok(); a.onerror=()=>{ twArtP=null; ok(); }; setTimeout(ok, 4000); document.head.appendChild(a); }); return twArtP; }
 function twEnterGo(mode, art){ if(!/^t2/.test(mode) && !art && !window.T2ART){ twArtNeed().then(()=>twEnterGo(mode, 1)); return; }
@@ -2845,8 +2845,8 @@ function twWin(){ if(TW.t2 && window.TW2){ TW2.win(); return; } if(TW.fin) retur
   if(first || rec){ twSocT=0; try{ publish().catch(()=>{}); }catch(e){} }
   twHud(); }
 let TWCF=null;   /* (v734 #45) */
-function twConfetti(){ const c=TW.top.mesh.position; if(!TWCF) TWCF={g:new THREE.PlaneGeometry(0.12,0.08), m:TCOL.slice(0,10).map(x=>new THREE.MeshBasicMaterial({color:new THREE.Color(x), side:THREE.DoubleSide}))};
-  for(let k=0;k<40;k++){ const m=new THREE.Mesh(TWCF.g, TWCF.m[k%TWCF.m.length]); m.position.set(c.x+rnd(-0.5,0.5), TW.top.max.y+0.5, c.z+rnd(-0.5,0.5)); m.userData.v=new THREE.Vector3(rnd(-2.5,2.5), rnd(4,8), rnd(-2.5,2.5)); m.userData.shard=1; towerG.add(m); } }
+function twConfetti(){ const c=TW.p.clone();   /* (v769) 색종이가 꼭대기 기둥 속(가운데 높이)에서 터져서 안 보이던 것 → 내 머리 위에서 */ c.y+=0.4; if(!TWCF) TWCF={g:new THREE.PlaneGeometry(0.12,0.08), m:TCOL.slice(0,10).map(x=>new THREE.MeshBasicMaterial({color:new THREE.Color(x), side:THREE.DoubleSide}))};
+  for(let k=0;k<40;k++){ const m=new THREE.Mesh(TWCF.g, TWCF.m[k%TWCF.m.length]); m.position.set(c.x+rnd(-0.5,0.5), c.y+1.2, c.z+rnd(-0.5,0.5)); m.userData.v=new THREE.Vector3(rnd(-2.5,2.5), rnd(4,8), rnd(-2.5,2.5)); m.userData.shard=1; towerG.add(m); } }
 const twTime=s=>{ const t10=Math.round(Math.max(0,+s||0)*10), m=Math.floor(t10/600), r=t10-m*600; return m+":"+(r<100?"0":"")+(r/10).toFixed(1); };   /* (v734 #46) 0.1초로 먼저 반올림 (예전: 59.98초 = 「0:60.0」 · 9.97초 = 「0:010.0」) */
 function twFloorAt(){ const ys=TW.ys||[]; let f=0; for(let i=0;i<ys.length-1;i++) if(TW.p.y>=ys[i]-0.35) f=i; return f; }   /* (v453) 지금 몸 높이의 층 (0부터) */
 function twHud(){ if(TW.t2 && window.TW2){ try{ TW2.hud(); }catch(e){} return; } const n=TW.cps.length-1, f=TW.bot ? TW.cp : twFloorAt(); $("twFloor").textContent=Math.min(f+(TW.fin?0:1), n)+" / "+n+"층"; $("twSec").textContent=TW.fin?"🏆 꼭대기!":(TW_NM[TW.secs[f]]||"")+(TW.secsB&&TW.secsB[f]?" + "+(TW_NM[TW.secsB[f]]||"").split(" ")[0]:"")+((TW.starN|0)?"  ⭐"+TW.starN:""); { const pe=$("twPeers"); if(pe){ const k=twNetCount(); pe.textContent="👥 "+k; pe.classList.toggle("on", k>0); } } $("twBar").style.height=Math.round(Math.max(0,Math.min(1,(TW.p.y)/(TW.hy||1)))*100)+"%"; }
@@ -4821,7 +4821,8 @@ const OCC=(()=>{ const CS=2, inv=new THREE.Matrix4(), A=new THREE.Vector3(), B=n
     return out; }
   return {seg, grid, hits}; })();
 window.OCC=OCC;
-function updOcclude(dt){ if(avOpen && window.DRESS && DRESS.on){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v764) 옷장 방 = 나만 그림 */
+function updOcclude(dt){ if(TW.on && TW.t2){ if(faded.size) clearFade(); occHid=false; return HGHOST.chk(false); }   /* (v769) 새 하늘 타워는 자기 것(TW2 fadeTick · 판 하나씩)이 있는데 마을 것도 같이 돌아서 한 층이 통째로 반투명해졌다 돌아왔다 깜빡이던 것 (탑 전체를 0.1초마다 광선으로 훑는 일도 없어짐) */
+  if(avOpen && window.DRESS && DRESS.on){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v764) 옷장 방 = 나만 그림 */
   occT+=dt; occAge+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
   if(LITE){ const mv=occMoved(g); if(!mv && occAge<0.5){ OCN.skip++; return HGHOST.chk(occHid); } }   /* (v753) 안 움직였으면 지난 결과 그대로 (곳·타워가 바뀐 것만 실루엣에 맞춤) */
   occAge=0; OCN.real++;

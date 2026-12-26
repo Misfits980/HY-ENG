@@ -46,6 +46,7 @@ async def main():
           T.dragAt=0; const y0=T.yaw; go(1); await new Promise(r=>setTimeout(r,2200)); const a=[T.cp, +d(T.yaw,y0).toFixed(2)]; T.dragAt=performance.now()+3000; const y1=T.yaw; go(2); await new Promise(r=>setTimeout(r,1500)); return a.concat([T.cp, +d(T.yaw,y1).toFixed(2)]); }""")
         ok(r[0] == 1 and abs(r[1]-1.57) < .15, f"④ 새 면에 올라서면 카메라가 90도 돎 {r[:2]}"); ok(r[2] == 2 and r[3] < .05, f"④ 손으로 돌리는 중이면 그대로 {r[2:]}")
         await E(BOTJS)
+        r = await E("""async()=>{ const T=HOUSE.TW; let mx=0; for(const f of [0,1,6,12]){ TW2.padSpawn(f,true); for(let i=0;i<8;i++){ await new Promise(r=>setTimeout(r,150)); mx=Math.max(mx, faded.size); } } return mx; }"""); ok(r == 0, f"④ 한 층이 통째로 반투명해지지 않음 (마을 가림 처리 {r})")
         # ② 그리기 · ⑦ 쌓임
         mx = [0, 0]
         for f in (0, 5, 12, 22, 31, 38):
