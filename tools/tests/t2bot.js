@@ -35,7 +35,7 @@ window.T2BOT = function(opt){
   /* 지금 가면 되는가 → {go, aim, tl} */
   const hopPlan = (cur, tg, p, vf, contig, T0) => { let tl=T0+0.7, tj=T0, a=null, ok=true; const cb0=boxAt(cur,T0);
     for(let i=0;i<4;i++){ const b=boxAt(tg,tl); a=nearB(b,p.x,p.z); let ex=a[0]-p.x, ez=a[1]-p.z; const q=Math.hypot(ex,ez)||1; ex/=q; ez/=q; let ed=0; while(ed<4 && p.x+ex*ed+X>cb0.x0 && p.x+ex*ed-X<cb0.x1 && p.z+ez*ed+X>cb0.z0 && p.z+ez*ed-X<cb0.z1) ed+=0.05;
-      const te=ed/4.4+Math.max(0,4.4-vf)/4.4*0.06; tj=T0+te; const b2=boxAt(tg,tl), c2=boxAt(cur,tj);
+      const te=ed/4.4+Math.max(0,4.4-vf)/4.4*(cur.kind==="ice" ? Math.min(0.8/(cur.slip||2.2), ed*0.5) : 0.06); tj=T0+te; const b2=boxAt(tg,tl), c2=boxAt(cur,tj);
       if(contig){ tl=tj; ok=true; a=nearB(b2,p.x,p.z); continue; }
       const rise=b2.y-c2.y, dsc=86.49-52*Math.max(-3,rise); if(rise>1.35 || dsc<0){ ok=false; tl=tj+0.5; continue; } const fl=(9.3+Math.sqrt(dsc))/26; tl=tj+fl;
       const lx=p.x+ex*ed+(cur.mv2?boxAt(cur,tj).x0-cb0.x0:0), lz=p.z+ez*ed+(cur.mv2?boxAt(cur,tj).z0-cb0.z0:0), g=gapB(boxAt(tg,tl),lx,lz); ok = g < 4.4*fl-0.45; }
@@ -131,15 +131,19 @@ window.T2BOT = function(opt){
         else { const P=hopPlan(cur, tg, p, vf, con2, T0); let go=P.go; if((tg.spk || tg.t2inv) && !(seen.has(tg) && (!KID || T0-seen.get(tg)<7))) go=false;
           if(KID){ if(go && st.goK!==k){ st.goK=k; st.goAt=T0+(st.held?kr()*0.22:0); } go = st.goK===k && T0>=st.goAt; }
           if(!go && cur.cy && cur.cy.ty!=="hot" && okLeft(cur,T0)<0.12){ go=true; }   /* 발밑이 곧 없어짐 = 뜀 */
-          if(go){ st.held=0; st.hop={k, tl:P.tl}; const ex=P.aim[0]-p.x, ez=P.aim[1]-p.z, q=Math.hypot(ex,ez)||1; if(!px && !pz){ dx=ex/q; dz=ez/q; } jump = !con2 && !onTop(cur, p.x+dx*lead, p.z+dz*lead); wait=false; }
+          if(go){ st.held=0; st.hop={k, tl:P.tl}; const ex=P.aim[0]-p.x, ez=P.aim[1]-p.z, q=Math.hypot(ex,ez)||1; if(!px && !pz){ dx=ex/q; dz=ez/q; } if(tg.spk && !cur.spk){ const F=TW2.FR(tg.fl), lat=ex*F.n[0]+ez*F.n[1]; if(Math.abs(lat)>0.1 && gapTo(tg,p.x,p.z)>0.02){ const u=Math.sign(lat)*Math.min(1,Math.abs(lat)*4+0.2); dx=F.n[0]*u; dz=F.n[1]*u; } }   /* 진짜 젤리 앞으로 먼저 옆걸음 (가짜를 스치지 않게) */ jump = !con2 && !onTop(cur, p.x+dx*lead, p.z+dz*lead); wait=false; }
           else { st.held=1; const cb=boxAt(cur,T0), bp=cur.mv2 ? nearB(cb,P.aim[0],P.aim[1]) : nearB(cb,P.aim[0],P.aim[1]), ex=bp[0]-p.x, ez=bp[1]-p.z, q=Math.hypot(ex,ez); if(q>0.1){ const m=Math.min(1,q*3.5); dx=ex/q*m; dz=ez/q*m; } else dx=dz=0; jump=false; wait=false; } } }
       /* 🔴 빛 커튼 — 꺼진 동안 지나갈 수 있을 때만 */
       if(!NW && T.onG && cur){ const F=TW2.FR(cur.fl!=null?cur.fl:T.cp), vp=(p.x-F.cx)*F.d[0]+(p.z-F.cz)*F.d[1], T0=T.clk||0; let c=null; for(const s of TW.S) if(s.kind==="t2curt" && s.fl===cur.fl && Math.abs(s.y-p.y)<1.5 && s.u>vp-0.4 && (!c || s.u<c.u)) c=s;
         if(c && c.u-vp<1.6){ const t1=Math.max(0,(c.u-0.42-vp)/4.4), t2=(c.u+0.42-vp)/4.4+0.06, l=TW2.cyLeft(c,T0+t1), inn=vp>c.u-0.38; if(!inn && !(l>t2-t1+0.03+(KID?kr()*0.1:0))){ const dv=c.u-0.72-vp, m=Math.abs(dv)<0.08?0:Math.max(-1,Math.min(1,dv*4)); dx=F.d[0]*m; dz=F.d[1]*m; jump=false; } } }
+      /* 🍬 사탕 공 — 이번 공을 다 지날 때까지 안 맞을 때만 · 아니면 공 사이 멈춤 자리에서 기다림 */
+      let pnd=false; if(!NW && T.onG && cur && cur.t2pat==="warn"){ const F=TW2.FR(cur.fl), T0=T.clk||0, vf=Math.max(0,v.x*F.d[0]+v.z*F.d[1]); let b=null, ba=9; for(const s of TW.S) if(s.kind==="pend" && s.fl===cur.fl && Math.abs(s.fy-p.y)<0.3){ const al=(s.G.position.x-p.x)*F.d[0]+(s.G.position.z-p.z)*F.d[1]; if(al>-0.15 && al<ba){ ba=al; b=s; } }
+        if(b && ba<2.6){ pnd=true; const D0=KID?0.04:0; let hit=false; for(let q=0;q<1.2;q+=1/45){ const d=4.4*q-(4.4-vf)*(1-Math.exp(-16*q))/16; if(d>ba+1.0) break; if(hazAt([b], p.x+F.d[0]*d, p.y, p.z+F.d[1]*d, T0+q+D0)){ hit=true; break; } }
+          const c=ctr(cur), lw=(c[0]-p.x)*F.n[0]+(c[1]-p.z)*F.n[1], m=hit?Math.max(-1,Math.min(1,(ba-1.12)*4)):1, w=Math.max(-.4,Math.min(.4,lw*2)); dx=F.d[0]*m+F.n[0]*w; dz=F.d[1]*m+F.n[1]*w; const q=Math.max(1,Math.hypot(dx,dz)); dx/=q; dz/=q; jump=false; } }
       if(T.onG && T.gnd && T.gnd.hw){ const F=T.gnd.hw.wl.F; dx=F.d[0]; dz=F.d[1]; jump=false; }   /* 벽 구멍 턱에 올라탔으면 앞으로 내려감 */
       /* 🔴🕐🌀🔨 움직이는 위험 — 달리기 0.35초 → 안 되면 점프 → 기다리기 → 물러서기 */
       const runNode = (R[k] && R[k].act === "run" && cur === R[k].s);   /* 💥 쿵 천장 길 = 멈추지 않음 */
-      if(T.onG && (dx || dz) && !runNode){ const HL = NW ? [] : TW.S.filter(s => (s.kind==="spin"||s.kind==="sweep"||s.kind==="laser"||s.kind==="pend"||(s.kind==="kill" && s.noJump)) && (s.roll ? Math.hypot(s.F.P(s.u,0)[0]-p.x, s.F.P(s.u,0)[1]-p.z) < 7 : s.c ? Math.hypot(s.c[0]-p.x, s.c[1]-p.z) < 5.5 : s.G ? Math.hypot(s.G.position.x-p.x, s.G.position.z-p.z) < 5 : s.min ? Math.hypot((s.min.x+s.max.x)/2-p.x, (s.min.z+s.max.z)/2-p.z) < 5 : false) && Math.abs((s.y0!=null ? s.y0 : s.py!=null ? s.py-3.4 : s.min.y)-p.y) < 2.2);
+      if(T.onG && (dx || dz) && !runNode && !pnd){ const HL = NW ? [] : TW.S.filter(s => (s.kind==="spin"||s.kind==="sweep"||s.kind==="laser"||s.kind==="pend"||(s.kind==="kill" && s.noJump)) && (s.roll ? Math.hypot(s.F.P(s.u,0)[0]-p.x, s.F.P(s.u,0)[1]-p.z) < 7 : s.c ? Math.hypot(s.c[0]-p.x, s.c[1]-p.z) < 5.5 : s.G ? Math.hypot(s.G.position.x-p.x, s.G.position.z-p.z) < 5 : s.min ? Math.hypot((s.min.x+s.max.x)/2-p.x, (s.min.z+s.max.z)/2-p.z) < 5 : false) && Math.abs((s.y0!=null ? s.y0 : s.py!=null ? s.py-3.4 : s.min.y)-p.y) < 2.2);
         if(HL.length){ const T0 = T.clk||0, vf = v.x*dx+v.z*dz, y0 = p.y, ice = cur && cur.kind === "ice", noJ = HL.some(s => s.kind==="kill" && s.noJump);
           /* 계획하는 위험 = 빙글 막대 · 레이저 (중심 hc · 길 방향 반경 hr) */
           const hc = s => s.kind==="spin" ? s.c : s.F.P(s.u, 0), hr = s => s.kind==="spin" ? s.len : s.amp+0.07;
@@ -148,7 +152,8 @@ window.T2BOT = function(opt){
             const alOf = s => (hc(s)[0]-p.x)*dx+(hc(s)[1]-p.z)*dz, a0 = Math.min(...SP.map(alOf));   /* 가장 가까운 판을 지날 때까지 계획 · 부딪힘은 근처 것 모두 */
             let far = 0; SP.forEach(s => { if(alOf(s) < a0+0.5) far = Math.max(far, alOf(s)+hr(s)+0.33+0.15); }); const H = 2.6;
             /* 게임 걸음(1/90초)을 그대로 따라 해 보기: 땅 가속 16 · 공중 10 · 점프 9.3 · 중력 26 */
-            const spHit = (x, y, z, Tq) => { for(const s of SP){ if(!(y+1.15 > s.y0-0.03 && y < s.y1+0.03)) continue;
+            const CU = TW.S.filter(s=>s.kind==="t2curt" && Math.abs(s.y-p.y)<1.5 && Math.hypot((s.min.x+s.max.x)/2-p.x,(s.min.z+s.max.z)/2-p.z)<9);   /* 빛 커튼도 같이 봄 */
+            const spHit = (x, y, z, Tq) => { for(const s of CU){ const F=s.F, vp=(x-F.cx)*F.d[0]+(z-F.cz)*F.d[1]; if(Math.abs(vp-s.u)<0.42 && TW2.cySt(s,Tq)===2) return true; } for(const s of SP){ if(!(y+1.15 > s.y0-0.03 && y < s.y1+0.03)) continue;
                 if(s.kind==="laser"){ const F=s.F, u=TW2.lasU(s,Tq), vp=(x-F.cx)*F.d[0]+(z-F.cz)*F.d[1], wp=(x-F.cx)*F.n[0]+(z-F.cz)*F.n[1]; if(Math.abs(vp-u) < 0.07+X-0.05+0.06 && Math.abs(wp) < 1.15+X) return true; continue; }
                 const a=-(Tq*s.sp+(s.ph||0)), ex=Math.cos(a), ez=Math.sin(a), rx=x-s.c[0], rz=z-s.c[1]; let tt=Math.max(-s.len, Math.min(s.len, rx*ex+rz*ez)); if(s.r0 && Math.abs(tt)<s.r0) tt=(tt<0?-s.r0:s.r0); if(Math.hypot(rx-ex*tt, rz-ez*tt) < 0.09+X+0.05) return true; } return false; };
             /* 돌려줌: 안 부딪히고 판 끝(far)을 지나 땅에 선 시각(초) · 부딪히면 false */

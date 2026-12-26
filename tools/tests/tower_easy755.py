@@ -27,7 +27,7 @@ RUN = """([wk, L, nd, ns, nk, kid])=>{ const one=(o)=>{ const r=T2BOT(Object.ass
   const d=[], s=[]; for(let i=1;i<=nd;i++) d.push(one({max:150, dumb:true, rnd:i, clk:i*3.7}));
   for(let i=1;i<=ns;i++) s.push(one({max:300, rnd:i, clk:i*5.1}));
   const k=[]; for(let i=1;i<=nk;i++) k.push(one({max:300, rnd:i+20, clk:i*2.3, kid:JSON.parse(kid)}));
-  const ns2=[]; for(let i=1;i<=2;i++) ns2.push(one({max:300, rnd:i+40, clk:i*4.4, noSide:true}));
+  const ns2=[]; for(let i=1;i<=4;i++) ns2.push(one({max:300, rnd:i+40, clk:i*4.4, noWait:true}));
   return {d, s, k, ns:ns2}; }"""
 
 async def main():
@@ -52,7 +52,7 @@ async def main():
                 fails = {}
                 for x in r["k"]:
                     if not x["ok"] and x["ev"]: fails[x["ev"][0]] = fails.get(x["ev"][0], 0) + 1
-                print(f"  {wk} 구역{L['z']+1} {L['k']:8s} {L['f0']:2d}~{L['f1']:2d}층 함정 {len(L['items'])} 작전 {L['strat'] or '-':6s} 깜짝 {','.join(L['sur']) or '-':16s} | 점프만 {rate(r['d']):4.0%} · 보통아이 {rate(r['k']):4.0%} · 똑똑 {rate(r['s']):4.0%} · 옆꺾기없이 {rate(r['ns']):4.0%} · {r['s'][0]['t']}s · 보통아이 실패 {fails}", flush=True)
+                print(f"  {wk} 구역{L['z']+1} {L['k']:8s} {L['f0']:2d}~{L['f1']:2d}층 함정 {len(L['items'])} 작전 {L['strat'] or '-':6s} 깜짝 {','.join(L['sur']) or '-':16s} | 점프만 {rate(r['d']):4.0%} · 보통아이 {rate(r['k']):4.0%} · 똑똑 {rate(r['s']):4.0%} · 안기다림 {rate(r['ns']):4.0%} · {r['s'][0]['t']}s · 보통아이 실패 {fails}", flush=True)
             res["weeks"].append(d)
         await ctx.close(); await br.close()
     res["sec"] = round(time.time() - t0)
