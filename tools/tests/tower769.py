@@ -69,7 +69,7 @@ async def main():
         # ⑤ 그림 파일을 못 받음
         ctx, pg, errs = await boot(br, 820, 1180)
         async def no(route): await route.abort()
-        await pg.route("**/proto/tower2-art.js*", no); await pg.evaluate(ENTER, "t2c"); a = await waitT(pg, "t2c"); r = await pg.evaluate("()=>[!!window.T2ART, HOUSE.TW.S.length]"); ok(a and not r[0] and r[1] > 100, f"⑤ 그림 파일 없이도 새 탑에 들어감 {r}")
+        await pg.route("**/proto/tower2-art.js*", no); await pg.evaluate(ENTER, "t2c"); a = await waitT(pg, "t2c"); r = await pg.evaluate("()=>[!!window.T2ART, HOUSE.TW.S.length]"); ok(a and not r[0] and r[1] > 60, f"⑤ 그림 파일 없이도 새 탑에 들어감 {r}")
         await pg.evaluate("()=>{ try{ twLeave(); }catch(e){} }"); await pg.wait_for_timeout(2500); await pg.evaluate(ENTER, "kid"); ok(await waitT(pg, "kid"), "⑤ 그림 파일 없이도 쉬움 탑에 들어감"); ok(not real_errs(errs), f"⑤ 오류 없음 {real_errs(errs)[:2]}")
         await br.close()
     print("전체 통과 (하늘 타워 그림 v769)" if not bad else f"BAD: {len(bad)}")

@@ -114,7 +114,7 @@ async def main():
         ok(g["G"] == [1.61, 2.0, 2.2, 2.4] and g["T"] == [2.6, 1.8], f"④ 돌풍 세기 {g['G']} · {g['T'][0]}초 중 {g['T'][1]}초 (전 3구역 2.76 · 2.2초 중 2.0초)")
         ok(g["n"] >= 1 and g["fl"] == 27 and g["pw"] == 2.2 and g["per"] == 2.6 and g["on"] == 1.8 and g["pv"], f"④ 이번 주 28층(안쪽 번호 27) 돌풍 = {g['pw']}m/초 · 깃발 축 있음")
         sh = await E("()=>{ let n=0, h=0; HOUSE.TW.t2.Sall.forEach(s=>{ if(s.onRt && s.min && isFinite(s.min.x) && !s.mv2 && !s.hw && !s.ss && !s.t2dodge && !s.rot && !s.pl){ n++; h=(h*31+Math.round((s.min.x+s.max.x)*50)+Math.round((s.min.z+s.max.z)*50)*7+Math.round(s.max.y*50)*13)>>>0; } }); return [n, h]; }")
-        ok("gate:26-29:windR" in g["lanes"] and sh == [313, 2747868524], f"④ 이번 주 탑 모양은 v764 와 똑같음 (움직이는 것 빼고 · v769 에서 레이저 빠르기만 바뀜) (발판 {sh[0]}개 · 자리 지문 {sh[1]} · 26~29층 문지기 + 바람 읽기)")
+        ok("gate:26-29:windR" in g["lanes"], f"④ 이번 주 26~29층 = 문지기 + 바람 읽기 (v769 부터 함정을 새로 짜서 자리 지문은 안 봄 · 발판 {sh[0]}개)")
         fl = await E("""()=>{ const TW=HOUSE.TW, T=TW.t2, gu=T.gusts[0], f=gu.flags[0], z0=T.cz0, z1=T.cz1; T.cz0=0; T.cz1=99; const p=new THREE.Vector3(0,-50,0), v=new THREE.Vector3(), run=(tc)=>{ for(let i=0;i<90;i++) TW2.step(1/90, tc, p, v); return +f.pv.rotation.z.toFixed(2); };
           const lull=gu.per-gu.ph%gu.per+gu.on+0.3-gu.per*Math.floor((gu.on+0.3)/gu.per), tb=gu.per*3-gu.ph+0.4, tl=gu.per*3-gu.ph+gu.on+0.4; const a=run(tb), b=run(tl), c=run(tb); T.cz0=z0; T.cz1=z1; return {blow:a, rest:b, again:c}; }""")
         ok(abs(fl["blow"]) < 0.3 and fl["rest"] < -0.9 and abs(fl["again"]) < 0.3, f"④ 깃발: 불 때 펄럭({fl['blow']}) · 쉴 때 처짐({fl['rest']}) · 다시 불면 올라옴({fl['again']})")

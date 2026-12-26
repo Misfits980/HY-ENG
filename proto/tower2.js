@@ -254,8 +254,8 @@ function holeWall(W, n){ const y=W.y, v0=W.v, L=9.0, wd=0.8; walk(W, v0, v0+L, y
     const mk=(w0,w1,y0,y1)=>{ if(w1-w0<0.02 || y1-y0<0.02) return; const s=twBox([0,0,0],[0.3,0.3,0.3],"solid","#ffffff",{noWalk:1}); tagS(s); s.mesh.material=mc("#ff9a3d"); s.hw={wl, w0, w1, y0, y1}; s.dx=s.dz=0; wl.boxes.push(s); };
     let w=-wd; cut.sort((a,b)=>a.w0-b.w0).forEach(h=>{ mk(w, h.w0, 0, 3.0); mk(h.w0, h.w1, 0, h.y0); mk(h.w0, h.w1, h.y1, 3.0); w=h.w1; }); mk(w, wd, 0, 3.0); wl.F=W.F; wl.y=y; });
   (B.walls=B.walls||[]).push(...walls.map(w=>Object.assign(w,{fl:B.f}))); W.v=v0+L; }
-ST.hole = {len:()=>9.0, make(W){ holeWall(W, 1); }};
-ST.hole2 = {len:()=>9.0, make(W){ holeWall(W, 2); }};
+ST.hole = {len:()=>9.9, make(W){ holeWall(W, 1); walk(W, W.v, W.v+0.9, W.y, 0.8); W.v+=0.9; }};   /* (v769) 끝에 쉬는 판 — 다음 함정을 보고 기다릴 자리 (벽 길에서 기다리면 벽에 밀림) */
+ST.hole2 = {len:()=>9.9, make(W){ holeWall(W, 2); walk(W, W.v, W.v+0.9, W.y, 0.8); W.v+=0.9; }};
 
 /* ══════ 깜짝 함정 7가지 ══════ */
 const XS = {};

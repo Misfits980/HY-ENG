@@ -1,0 +1,60 @@
+"""(v769) 🎮 하늘 타워 기믹 — 사용자 12-26 「봇도 그냥 기다리는 텀 없이 점프만 하면 될 정도로 하잖아」 · 「유령 발판은 그림이 있고 그냥 넘어가지고 · 투명 발판은 투명이 아니고 · 기믹이라는 게 존재하지 않고 · 그래픽은 그거에 안 맞는 것 같아」
+  ① 함정 하나씩: 안 기다리고 뛰는 봇은 거의 못 깸 · 보고 기다리는 봇은 깸 (밀기·벽 점프·문은 「점프만」 봇이 못 깸)
+  ② 그림 = 규칙: 👻 눈 뜨면 못 밟고 거의 안 보임 · 🏮 번쩍할 때만 보임 · 🔥 뜨거우면 불꽃 · 🔴 켜지면 막힘 · 🚪 닫히면 막힘
+  ③ 예전 탑: 투명 발판이 진짜로 안 보이다가 번쩍 · 사라지는 발판 = 자던 유령이 깸
+  ④ 올라가며 발판에 걸려도 밑으로 안 빠짐 · 부서지는 조각이 검은색 아님"""
+import asyncio, sys, os
+os.environ["HY_REAL3D"] = "1"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from harness import *
+from tower2_754 import boot, BOTJS
+from playwright.async_api import async_playwright
+BAD = 0
+def ok(c, m):
+    global BAD
+    print(("OK  " if c else "BAD ") + m, flush=True)
+    if not c: BAD += 1
+RATE = """([z,k])=>{ TW2.force=k==='gate'?null:{z,k}; const seed='2026-12-26'; T2BOT({mode:'t2c',seed,from:0,to:0,max:.01}); const L=HOUSE.TW.t2.lanes.filter(l=>l.z===z)[k==='gate'?2:0];
+  const one=o=>{ const r=T2BOT(Object.assign({mode:'t2c',keep:true,seed,from:L.f0,to:L.f1+1,stopFall:true,max:150},o)); return r.ok && !r.ev.length ? 1 : 0; }; let a=0,b=0,c=0; for(let i=1;i<=6;i++) a+=one({noWait:true,rnd:i,clk:i*2.9}); for(let i=1;i<=6;i++) b+=one({rnd:i,clk:i*5.1}); for(let i=1;i<=6;i++) c+=one({dumb:true,rnd:i,clk:i*3.7}); TW2.force=null; return [a,b,c,L.items.length]; }"""
+TIMING = [(0,"gaps"),(0,"mover"),(0,"bounce"),(0,"beam"),(0,"steps"),(0,"gate"),(1,"spinner"),(1,"pend"),(1,"crumble"),(1,"tiptoe"),(1,"gate"),(2,"ice"),(2,"laser"),(2,"brick"),(2,"gate"),(3,"ghost"),(3,"mix"),(3,"gate")]
+SKILL = [(1,"conveyor"),(2,"wall"),(3,"door")]
+STATE = """()=>{ const T=HOUSE.TW, out={}; const see=(z,k,ty)=>{ TW2.force={z,k}; T2BOT({mode:'t2c',seed:'2026-12-26',wind:'calm',from:z*10,max:.02,keepBot:true}); const Q=T.t2; for(let i=0;i<4;i++) TW2.tick(1/60); return Q; };
+  const pads=(Q,ty)=>Q.Sall.filter(s=>s.cy && s.cy.ty===ty && s.art && s.fl>=TW2.force.z*10 && s.fl<=Q.lanes.find(l=>l.z===TW2.force.z).f1);
+  for(const [z,k,ty] of [[3,'fade','ghost'],[0,'gaps','bud'],[2,'brick','hot'],[2,'laser','curt'],[3,'door','door'],[1,'crumble','cookie']]){ const Q=see(z,k,ty); const o=out[ty]={n:0,bad:0,seen:[0,0,0],vis:[[],[],[]]}; let P=null; T.clk=1; for(let i=0;i<620;i++){ HOUSE.twStep(1/90); if(i%3===0) TW2.tick(1/30); if(!P){ P=pads(Q,ty).slice(0,2); o.n=P.length; } if(i<60) continue; P.forEach(s=>{ const st=TW2.cySt(s,T.clk); o.seen[st]++; const want=ty==='door' ? st===2 : ty==='hot'||ty==='curt' ? true : st!==2; if(!!s.on!==want) o.bad++; if(TW2.cySt(s,T.clk-0.45)===st){ const m=s.mesh; o.vis[st].push(ty==='ghost' ? m.material.opacity : ty==='curt' ? (m.visible?1:0) : ty==='door' ? m.scale.y : ty==='hot' ? (m.children[0].visible?m.children[0].scale.y:0) : ty==='bud' ? (m.children[0].visible?m.children[0].scale.x:0) : (m.children[0].visible?1:0)); } }); } o.vis=o.vis.map(v=>v.length?[+Math.min(...v).toFixed(2),+Math.max(...v).toFixed(2)]:null); }
+  { const Q=see(3,'ghost'); T.clk=1; let hid=0, fl=0, bad=0, n=0; for(let i=0;i<700;i++){ HOUSE.twStep(1/90); const L=Q.lamps[0], s=L.L[1], op=s.mesh.visible?s.mesh.material.opacity:0; n++; if((L.k||0)<=0){ if(op<0.02) hid++; else bad++; } else if(L.k>.9 && op>.8) fl++; } out.lamp={n,hid,fl,bad}; } TW2.force=null; return out; }"""
+async def main():
+    async with async_playwright() as p:
+        br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"], proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"})
+        ctx, pg, errs = await boot(br, 480, 720); E = pg.evaluate
+        await E("()=>{ localStorage.setItem('hyeng_proto_tw2', JSON.stringify({rules:1,w:{},dex:{},ti:{}})); HOUSE.setWx(false); HOUSE.TW.seed='2026-12-26'; HOUSE.twEnterGo('t2c'); }")
+        for _ in range(100):
+            if await E("()=>HOUSE.place()==='tower' && HOUSE.TW.on && !!HOUSE.TW.t2"): break
+            await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(600); await E(BOTJS)
+        if os.environ.get("ONLY"): TIMING.clear(); SKILL.clear()
+        for z, k in TIMING:
+            a, b, c, n = await E(RATE, [z, k]); ok(a <= 2 and b >= 4 and c <= 2, f"① {z+1}구역 {k}: 안 기다림 {a}/6 · 보고 기다림 {b}/6 · 점프만 {c}/6 (함정 {n})")
+        for z, k in SKILL:
+            a, b, c, n = await E(RATE, [z, k]); ok(b >= 5 and c <= 2, f"① {z+1}구역 {k}(요령): 점프만 {c}/6 · 보고 {b}/6")
+        s = await E(STATE)
+        for ty, nm in [("ghost","👻 유령"),("bud","🌼 꽃"),("cookie","🍪 쿠키"),("door","🚪 문"),("hot","🔥 바닥"),("curt","🔴 커튼")]:
+            o = s[ty]; ok(o["n"] > 0 and o["bad"] == 0 and o["seen"][0] > 0 and o["seen"][2] > 0, f"② {nm}: 밟힘/막힘 = 상태 그대로 {o['n']}개 어긋남 {o['bad']}")
+            v = o["vis"]; good = {"ghost": v[0][0] > 0.8 and v[2][1] < 0.3, "bud": v[0][0] > 0.8 and v[2][1] < 0.3, "cookie": v[0][0] == 1 and v[2][1] == 0, "door": v[0][1] < 0.3 and v[2][0] > 0.7, "hot": v[0][1] < 0.2 and v[2][0] > 0.5, "curt": v[0][1] == 0 and v[2][0] == 1}[ty]; ok(good, f"② {nm}: 그림도 상태를 보여 줌 {v}")
+        o = s["lamp"]; ok(o["bad"] == 0 and o["hid"] > 300 and o["fl"] > 60, f"② 🏮 등불 길: 평소 안 보임 {o['hid']} · 번쩍할 때 보임 {o['fl']} · 어긋남 {o['bad']}")
+        # ④ 올라가며 걸침 · 조각 색
+        r = await E("""()=>{ const T=HOUSE.TW; HOUSE.twBuild('t2c'); T.on=true; const s=T.t2.Sall.filter(s=>s.fl===1&&s.kind==='solid'&&s.onRt&&!s.mv2&&!s.cy)[0]||T.cps[1]; TW2.padSpawn(1,true); const c=T.cps[1]; T.p.set((c.min.x+c.max.x)/2, c.max.y-0.06, (c.min.z+c.max.z)/2); T.v.set(0,3,0); HOUSE.twStep(1/90); const y=T.p.y-c.max.y;
+          const n0=towerG.children.length; const j=T.t2.Sall.find(q=>q.mesh&&q.mesh.material&&q.mesh.material.vertexColors&&q.mesh.geometry.attributes.color); twShatter(j); const sh=towerG.children.slice(n0).filter(m=>m.userData.shard); const k=sh[0]&&sh[0].material; const res=[+y.toFixed(2), sh.length, !!(k&&k.vertexColors), k&&k.color?k.color.r+k.color.g+k.color.b:0]; sh.forEach(m=>towerG.remove(m)); j.mesh.visible=true; return res; }""")
+        ok(-0.2 < r[0] < 0.6, f"④ 윗면 바로 아래에서 올라가는 중 = 올라섬 (판 밑으로 안 빠짐) {r[0]}m"); ok(r[1] == 8 and not r[2] and r[3] > 0.3, f"④ 부서진 조각 색 {r[1:]}")
+        await E("()=>{ try{ twLeave(); }catch(e){} }"); await pg.wait_for_timeout(2500)
+        # ③ 예전 탑
+        await E("()=>{ HOUSE.TW.bot=false; HOUSE.TW.seed=null; HOUSE.twEnterGo('sky'); }")
+        for _ in range(80):
+            if await E("()=>HOUSE.place()==='tower' && HOUSE.TW.on && HOUSE.TW.mode==='sky'"): break
+            await pg.wait_for_timeout(250)
+        r = await E("""()=>{ const T=HOUSE.TW; T.bot=true; T.seed='2026-12-26'; HOUSE.twBuild('sky'); T.on=true; const I=T.S.filter(s=>s.inv)[0], F=T.S.filter(s=>s.kind==='fade'&&!s.crumble)[0]; let hid=0, vis=0; for(let i=0;i<640;i++){ HOUSE.twStep(1/90); if(I){ if(!I.mesh.visible) hid++; else if(I.mesh.material.opacity>.8) vis++; } } const o=[!!I, hid, vis, !!F]; if(F){ const f=()=>{ T.cz=0; T.p.y=F.max.y+1; for(let i=0;i<20;i++){ T2ART.tickOld(1/60); } return F.mesh.children.map(c=>c.visible?1:0).join('')+':'+F.mesh.material.opacity.toFixed(2); }; o.push(f()); F.ft=.5; o.push(f()); F.ft=0; F.on=false; F.gone=2; o.push(f()); } o.push(T2ART.err); return o; }""")
+        ok(r[0] and r[1] > 300 and r[2] > 60, f"③ 예전 탑 투명 발판: 안 보임 {r[1]} · 번쩍 {r[2]}")
+        ok(r[3] and r[4] != r[5] and r[5] != r[6] and float(r[6].split(":")[1]) < 0.3, f"③ 예전 탑 유령: 잠 {r[4]} → 깸 {r[5]} → 사라짐 {r[6]}"); ok(r[7] == 0, f"③ 그림 오류 {r[7]}")
+        e2 = [e for e in errs if "ERR_" not in str(e) and "Failed to load" not in str(e)]; ok(not e2, f"오류 없음 {e2[:2]}")
+        await ctx.close(); await br.close()
+    print("BAD:", BAD); sys.exit(1 if BAD else 0)
+asyncio.run(main())

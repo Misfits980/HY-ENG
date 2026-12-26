@@ -125,7 +125,7 @@ window.T2BOT = function(opt){
           if(vv > vp-0.6 && vv < vp+6.0){ const lo = wl.holes.find(h=>h[0]==="low"), w0 = lo[1], wp=(p.x-F.cx)*F.n[0]+(p.z-F.cz)*F.n[1], close = vv-vp < 1.7; const lat=(w0-wp);
             if(Math.abs(lat) > 0.05){ const ax=F.n[0]*lat+(close?0:F.d[0]*0.6), az=F.n[1]*lat+(close?0:F.d[1]*0.6), q=Math.hypot(ax,az)||1; dx=ax/q; dz=az/q; } else if(close){ dx=dz=0; } else { dx=F.d[0]; dz=F.d[1]; } jump=false; } } }
       /* ⏳ (v769) 보고 기다리기 — 다음 판(피고 지는 꽃 · 자는 유령 · 배 · 버섯 · 달아오르는 바닥)이 내려앉을 때 괜찮으면 가고, 아니면 가장자리에서 기다림 */
-      if(!NW && T.onG && cur && cur !== tg && (isSch(tg) || isSch(cur)) && nx.act !== "climb"){ const T0=T.clk||0, vf=Math.max(0,v.x*dx+v.z*dz), cA=boxAt(cur,T0), tA=boxAt(tg,T0), con2=contig || (!cur.mv2 && !tg.mv2 && Math.abs(rise)<0.075 && Math.max(tA.x0-cA.x1,cA.x0-tA.x1,tA.z0-cA.z1,cA.z0-tA.z1)<0.1);
+      if(!NW && T.onG && cur && cur !== tg && (isSch(tg) || isSch(cur)) && nx.act !== "climb" && !(R[k] && R[k].act === "hole")){ const T0=T.clk||0, vf=Math.max(0,v.x*dx+v.z*dz), cA=boxAt(cur,T0), tA=boxAt(tg,T0), con2=contig || (!cur.mv2 && !tg.mv2 && Math.abs(rise)<0.075 && Math.max(tA.x0-cA.x1,cA.x0-tA.x1,tA.z0-cA.z1,cA.z0-tA.z1)<0.1);
         if(cur.pop){ const c=ctr(cur), ex=c[0]-p.x, ez=c[1]-p.z, q=Math.hypot(ex,ez); if(q>0.12){ dx=ex/q*Math.min(1,q*3); dz=ez/q*Math.min(1,q*3); } else dx=dz=0; jump=false; }
         else if(tg.pop && con2){ jump=false; }
         else { const P=hopPlan(cur, tg, p, vf, con2, T0); let go=P.go; if((tg.spk || tg.t2inv) && !(seen.has(tg) && (!KID || T0-seen.get(tg)<7))) go=false;

@@ -57,7 +57,7 @@ async def main():
             return out; }""", WEEKS)
         ok(r["n"].get("t2c") == 40 and r["n"].get("t2p") == 20, f"① 도전 40층 · 연습 20층 {r['n']}")
         ok(abs(r["R"][0] - 5) < 0.01 and r["R"][-1] > 16.5 and all(a < b for a, b in zip(r["R"], r["R"][1:])), f"① 역피라미드 반지름 (1층 10m → 꼭대기 ~34m) {r['R']}")
-        ok(min(r["lanes"]) >= 2 and sum(1 for x in r["lanes"] if x >= 3) >= 0.9 * len(r["lanes"]), f"① 칸마다 함정 2개 이상 · 90% 이상은 3개 이상 (min {min(r['lanes'])} · {len(r['lanes'])}칸)")
+        ok(min(r["lanes"]) >= 2 and sum(1 for x in r["lanes"] if x >= 3) >= 0.8 * len(r["lanes"]), f"① 칸마다 함정 2개 이상 · 80% 이상은 3개 이상 (v769 기믹이 길어짐) (min {min(r['lanes'])} · {len(r['lanes'])}칸)")
         ok(not r["over"] and not r["lenBad"], f"① 면 끝 1.6m 비움 {r['over'][:4]} · len()=make() {r['lenBad'][:4]}")
         ok(not r["ov"] and not r["star"], f"① 길 발판끼리 겹침 {r['ov'][:4]} · 별 받침 겹침 {r['star'][:4]}")
         ok(min(r["shel"]) >= 2.95, f"① 쉼터 구름판 밑 머리 높이 ≥ 2.95 (점프 머리 2.81) {sorted(set(r['shel']))}")
