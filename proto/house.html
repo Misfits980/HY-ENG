@@ -2755,7 +2755,7 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
   TW.S.forEach(s=>{ if(s.move){ const m=s.move, w=Math.sin(T*m.sp+m.ph)*m.amp, a=m.F.P(m.u-0.8,w-0.8), b=m.F.P(m.u+0.8,w+0.8), ox=s.min.x, oz=s.min.z;
       s.min.set(Math.min(a[0],b[0]), m.y0, Math.min(a[1],b[1])); s.max.set(Math.max(a[0],b[0]), m.y1, Math.max(a[1],b[1])); s.mesh.position.set((s.min.x+s.max.x)/2,(m.y0+m.y1)/2,(s.min.z+s.max.z)/2); s.dx=s.min.x-ox; s.dz=s.min.z-oz; }
     if(s.kind==="spin" || s.kind==="sweep") s.mesh.rotation.y=T*s.sp+(s.ph||0); if(s.kind==="sweep") s.hitT=Math.max(0,s.hitT-dt);
-    if(s.kind==="laser") twLaserPos(s, T);
+    if(s.kind==="laser"){ if(s.roll){ const u=TW2.lasU(s,T), g=s.mesh; g.visible=u!=null; if(u==null){ s.min.set(0,-99,0); s.max.set(0,-99,0); } else { const a=s.F.P(u-0.2,-s.hw), b=s.F.P(u+0.2,s.hw), c=s.F.P(u,0); s.min.set(Math.min(a[0],b[0]),s.y0,Math.min(a[1],b[1])); s.max.set(Math.max(a[0],b[0]),s.y1,Math.max(a[1],b[1])); g.position.set(c[0],s.y0+0.24,c[1]); g.children[0].rotation.y=-u*4; } } else twLaserPos(s, T); }
     if(s.kind==="pend"){ const th=s.amp*Math.sin(T*s.sp+s.ph), n=s.F.n; s.th=th; s.vth=s.amp*s.sp*Math.cos(T*s.sp+s.ph); s.arm.rotation.set(0,0,0); s.arm.rotateOnWorldAxis(new THREE.Vector3(s.F.d[0],0,s.F.d[1]), th*(n[0]*s.F.d[1]-n[1]*s.F.d[0]>0?1:-1));
       s.bx=s.G.position.x+n[0]*Math.sin(th)*s.L; s.bz=s.G.position.z+n[1]*Math.sin(th)*s.L; s.by=s.py-Math.cos(th)*s.L; s.hitT=Math.max(0,s.hitT-dt); }
     if(s.kind==="fade" && s.crumble){ const c0=s.c0||(s.c0=s.mesh.position.clone());   /* (v455) 🍂 흔들리다 뚝 */
@@ -2797,7 +2797,7 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
   if(TW.wallT>0.1 && v.y<-2.6) v.y=-2.6;   /* 벽에 붙으면 천천히 미끄러짐 */
   if(TW.wallT>0.1 && !TW.wallTold && !TW.bot){ TW.wallTold=1; toast("🧗 벽에 붙었어요 — 지금 <b>JUMP</b>! 반대쪽 벽으로 튀어 올라요", 2200); }
   TW.onG=false; TW.gnd=null;
-  p.y+=v.y*dt; for(const s of sol){ if(twOverlap(s,p.x,p.y,p.z)){ if(v.y<=0 && p.y-v.y*dt>=s.max.y-0.12){ p.y=s.max.y; v.y=0; TW.onG=true; TW.gnd=s; } else if(v.y>0 && !TW.climb){ p.y=s.min.y-THY-0.001; v.y=0; } } }
+  p.y+=v.y*dt; for(const s of sol){ if(twOverlap(s,p.x,p.y,p.z)){ if(v.y<=0 && p.y-v.y*dt>=s.max.y-0.12){ p.y=s.max.y; v.y=0; TW.onG=true; TW.gnd=s; } else if(v.y>0 && p.y>=s.max.y-0.14){ p.y=s.max.y+0.001; } else if(v.y>0 && !TW.climb){ p.y=s.min.y-THY-0.001; v.y=0; } } }   /* (v769) 발이 윗면 바로 아래(8cm)인데 아직 올라가는 중 = 올라선 것 (예전에는 판 밑으로 쑥 내려갔음) */
   if(!TW.onG){ for(const s of sol){ if(Math.abs(p.y-s.max.y)<0.03 && twOnTop(s,p.x,p.z) && v.y<=0){ TW.onG=true; TW.gnd=s; break; } } }
   if(TW.climb && !TW.onG && v.y>0) v.y=Math.min(v.y, TCLIMB);
   if(TW.onG && TW.gnd && TW.gnd.seg && TW.gnd.seg.noJ && !TW.njTold && !TW.bot){ TW.njTold=1; toast("⛔ 머리 위 <b>빨간 막대</b> — 점프하면 닿아요!<br><small>걸어서 지나가요</small>", 2000); }   /* (v472) */
@@ -2818,7 +2818,7 @@ function twStep(dt){ const T=(TW.clk=(TW.clk||0)+dt), p=TW.p, v=TW.v;
   }
   // 위험
   for(const s of TW.S){ if(s.kind==="kill" && twOverlap(s,p.x,p.y,p.z,0.06)){ twDie("🔥 용암!"); return; }
-    /* (v769) 새 탑 = 살짝 스친 것은 봐줌 (몸 9cm · 발 8cm) — 보통 아이 봇이 레이저 칸을 17~42% 만 넘던 것 */ if(s.kind==="laser" && twOverlap(s,p.x,p.y+(TW.t2?0.08:0),p.z,TW.t2?0.14:0.05)){ twDie("🔴 레이저!"); return; }
+    /* (v769) 새 탑 = 살짝 스친 것은 봐줌 (몸 9cm · 발 8cm) — 보통 아이 봇이 레이저 칸을 17~42% 만 넘던 것 */ if(s.kind==="laser" && twOverlap(s,p.x,p.y+(TW.t2?0.08:0),p.z,TW.t2?0.14:0.05)){ if(s.roll){ const d=s.F.d; v.x=-d[0]*4.2; v.z=-d[1]*4.2; v.y=3.6; TW.onG=false; TW.kick=0.4; try{ SND.plop(); }catch(e){} continue; } twDie("🔴 레이저!"); return; }
     if(s.kind==="sweep" && !s.hitT && p.y+THY>s.y0 && p.y<s.y1){ const a=-s.mesh.rotation.y, ex=Math.cos(a), ez=Math.sin(a), dx=p.x-s.c[0], dz=p.z-s.c[1], tt=Math.max(-s.len2, Math.min(s.len, dx*ex+dz*ez)), qx=dx-ex*tt, qz=dz-ez*tt;   /* (v464) 🕐 퉁 */
       if(Math.abs(tt)>0.3 && Math.hypot(qx,qz)<(s.th||0.1)+THX){ const sg=Math.sign(s.sp*(tt||1))||1, rl=Math.hypot(dx,dz)||1, sf=!!(TW.t2 && s.len<2), pw=sf?3.8:Math.abs(s.sp)>1.8?5.6:4.4, ro=sf?0.6:1.2;   /* (v769) 새 탑의 작은 시계(세 바늘 등) = 살짝 밀기 — 맞으면 무조건 판 밖으로 날아가 떨어지던 것 */ v.x=(ez*sg)*pw+dx/rl*ro; v.z=(-ex*sg)*pw+dz/rl*ro; v.y=Math.max(v.y,sf?3.6:4.0); TW.onG=false; TW.kick=sf?0.33:0.4; s.hitT=0.45; try{ SND.plop(); }catch(e){} } }
     if(s.kind==="pend" && s.bx!=null && !s.hitT){ const qx=Math.max(p.x-THX,Math.min(p.x+THX,s.bx)), qy=Math.max(p.y,Math.min(p.y+THY,s.by)), qz=Math.max(p.z-THX,Math.min(p.z+THX,s.bz));   /* (v463) 🔨 퉁! */
