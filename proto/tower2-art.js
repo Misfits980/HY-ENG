@@ -195,7 +195,7 @@ function motes(){ const n=LQ?0:90; if(!n) return null; const p=new Float32Array(
 const MOTE=[["#ff9fc4",-.55,.5],["#ffffff",-.35,.4],["#ffffff",-1.3,.35],["#ffd873",.6,.35]];
 
 /* ══════ 쉼터 꾸미기 ══════ */
-function shelterArt(T, G, f, z){ const y=G.y, F=TW2.FR(f), Fp=TW2.FR(f-1), Ro=F.R+1.6, C=TWC, b=new Bag(); seed=4000+f; const bad=(x,zz,r)=>{ const q=P=>{ const dx=x-P.cx, dz=zz-P.cz, v=dx*P.d[0]+dz*P.d[1], w=dx*P.n[0]+dz*P.n[1]; return v>-1.6-r && v<P.L+1.6+r && w>-2.6-r && w<2.8+r; }; return q(F) || q(Fp) || Math.max(Math.abs(x-C),Math.abs(zz-C))<TCORE+r+.5; };
+function shelterArt(T, G, f, z){ const y=G.y, F=TW2.FR(f), Fp=TW2.FR(f-1), Ro=F.R+1.6, C=TWC, b=new Bag(); seed=4000+f; const bad=(x,zz,r)=>{ const q=P=>{ const dx=x-P.cx, dz=zz-P.cz, v=dx*P.d[0]+dz*P.d[1], w=dx*P.n[0]+dz*P.n[1]; return v>-1.6-r && v<P.L+1.6+r && w>-2.6-r && w<2.8+r; }; return q(F) || q(Fp) || (f+1<T.n && q(TW2.FR(f+1))) || Math.max(Math.abs(x-C),Math.abs(zz-C))<TCORE+r+.5; };
   const place=(fn,r,n,tries)=>{ let k=0; for(let i=0;i<(tries||60) && k<n;i++){ const x=C+(R()-.5)*(Ro-r-.6)*2, zz=C+(R()-.5)*(Ro-r-.6)*2; if(bad(x,zz,r) || used.some(u=>Math.hypot(u[0]-x,u[1]-zz)<u[2]+r)) continue; used.push([x,zz,r]); fn(x,zz); k++; } }, used=[];
   /* 모닥불 + 통나무 의자 */ place((x,zz)=>{ for(let i=0;i<7;i++){ const a=i*.9; b.add("ico_0",x+Math.cos(a)*.42,y+.07,zz+Math.sin(a)*.42,.13,.1,.13,"#b9b0a4"); } [0,1.05,2.1].forEach(a=>b.add("cyl_6",x,y+.12,zz,.06,.7,.06,"#7a4c2a",{rz:Math.PI/2,ry:a})); b.add("cone_6",x,y+.42,zz,.2,.6,.2,"#ff8a2e"); b.add("cone_6",x+.04,y+.34,zz,.12,.4,.12,"#ffe04a"); [.5,2.6,4.6].forEach(a=>b.add("cyl_8",x+Math.cos(a)*1.25,y+.19,zz+Math.sin(a)*1.25,.19,1.0,.19,"#a86f42",{rz:Math.PI/2,ry:-a+Math.PI/2})); },1.8,1);
   const P=ZPROP[z]; place((x,zz)=>PROP.house(b,x,y,zz,1.25,["#e8604c","#ff7fb5","#4f8fe0","#8a4fb0"][z]),1.5,1); place((x,zz)=>PROP[P[Math.floor(R()*P.length)]](b,x,y,zz,.9+R()*.4,z===2),1.0,LQ?3:7,140);
@@ -268,7 +268,7 @@ const MV = {
   floe(b,sx,sy,sz,o){ const t=sy/2; b.slab(sx,sz,.34,[[-t-.5,.55,"#3b8bd8"],[-t-.15,.2,"#6fb6ee"],[-t+.05,.02,"#a9daf8"],[t-.07,.0,"#d9f1ff"],[t,.06,"#ffffff"]]); b.quad(-sx/2+.28,-sz/2+.28,sx/2-.28,sz/2-.28,t+.004,"#bfe6ff"); [[.3,.2,.5],[-.25,-.28,.36]].forEach(([x,z,l])=>b.add("box",x*sx*.7,t+.008,z*sz*.7,l,.01,.05,"#ffffff",{ry:.7})); }
 };
 /* 카메라와 아이 사이를 가리는 문·커튼 = 비쳐 보이게 (지나온 문이 아이를 다 가렸음) */
-let SEE=null; const seeM=()=>SEE||(SEE=vcOwn({transparent:true, opacity:.16, depthWrite:false})); const _a=new THREE.Vector3(), _b=new THREE.Vector3();
+let SEE=null; const seeM2=()=>SEE2||(SEE2=new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.14, depthWrite:false})); let SEE2=null; const seeM=()=>SEE||(SEE=vcOwn({transparent:true, opacity:.16, depthWrite:false})); const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _c=new THREE.Vector3();
 const blocks = o => { const p=TW.p; _a.set(p.x,p.y+.7,p.z).sub(camera.position); const L=_a.length(); _a.divideScalar(L||1); _b.copy(o).sub(camera.position); const t=_b.dot(_a); return t>-1.5 && t<L-.4 && _b.addScaledVector(_a,-t).length()<2.6; };
 function cyArt(s,sx,sy,sz){ const f=CY[s.cy.ty]; if(!f) return false; const fn=f(s,sx,sy,sz); s.art={fn}; return true; }
 /* 🚀 뿅 스프링 — 불 세 개가 차례로 켜지면 튀어 오름 */
@@ -285,7 +285,7 @@ function spkArt(s,sx,sy,sz){ const m=s.mesh, t=sy/2, b=new Bag(), c=lin("#ffffff
 let SHM=null; function pendSh(T,s){ if(s.fy==null) return; const g=new THREE.Mesh(new THREE.CircleGeometry(1,18).rotateX(-Math.PI/2), SHM||(SHM=new THREE.MeshBasicMaterial({color:0x2a1030, transparent:true, opacity:.34, depthWrite:false}))); g.raycast=()=>{}; A.G.push(g.geometry); inFl(T,s.fl,g); s.shM=g; }
 /* 매 장면: 보이는 층의 기믹만 */
 function gimTick(T, dt){ const t=TW.clk||0, a=T.cz0==null?0:T.cz0, e=T.cz1==null?999:T.cz1, tc=t*(T.slow?.6:1); for(const s of T.artC||[]){ if(s.fl<a || s.fl>e || !s.art) continue; const A0=s.art; if(A0.fn) A0.fn(TW2.cySt(s,t),TW2.cyLeft(s,t),dt); else if(A0.fn2) A0.fn2(); else if(A0.fn3) A0.fn3(); else if(A0.fd){ s.mesh.visible=true; A0.fd(!s.on?2:s.ft>0?1:0,1,dt); } }
-  for(const L of T.lamps||[]) if(L.art && L.fl>=a && L.fl<=e) L.art.fn(((tc+L.ph)%L.per+L.per)%L.per); for(const s of T.artP||[]) if(s.shM && s.fl>=a && s.fl<=e && s.bx!=null){ const wd=1.05, n=s.F.n, w=(s.bx-s.G.position.x)*n[0]+(s.bz-s.G.position.z)*n[1], k=Math.max(0,Math.min(1,(s.by-s.fy)/2.4)); s.shM.visible=Math.abs(w)<(s.fw||wd); s.shM.position.set(s.bx,s.fy+.02,s.bz); s.shM.scale.setScalar(s.rad*(1.05-.4*k)); } }
+  for(const L of T.lamps||[]) if(L.art && L.fl>=a && L.fl<=e) L.art.fn(((tc+L.ph)%L.per+L.per)%L.per); for(const s of T.artP||[]) if(s.shM && s.fl>=a && s.fl<=e && s.bx!=null){ const wd=1.05, n=s.F.n, w=(s.bx-s.G.position.x)*n[0]+(s.bz-s.G.position.z)*n[1], k=Math.max(0,Math.min(1,(s.by-s.fy)/2.4)); s.shM.visible=Math.abs(w)<(s.fw||wd); s.shM.position.set(s.bx,s.fy+.02,s.bz); s.shM.scale.setScalar(s.rad*(1.05-.4*k)); const am=s.arm && s.arm.children[0]; if(am){ _c.set(s.bx,s.by+.5,s.bz); am.material=blocks(_c)?seeM():vc(); } if(s.bm){ const q=s.bm; if(!q.userData.m0) q.userData.m0=q.material; const h=blocks(q.position); q.material=h?seeM2():q.userData.m0; } } }
 function skinAll(SZ){ const lava=lavaMat(); let nB=0;
   SZ.forEach((s,i)=>{ const m=s.mesh; if(!m || !s.min || s.t2sh!=null || m.userData.art) return; if(!m.visible && s.t2head) return; const z=Math.max(0,Math.min(3,s.zn==null?zoneF(s.fl):s.zn)), sx=s.max.x-s.min.x, sy=s.max.y-s.min.y, sz=s.max.z-s.min.z, pat=s.t2pat, o={z, pat, ci:(s.ln|0)+Math.floor(i/3), lane:!s.pad};
     try{
@@ -315,6 +315,7 @@ function skinAll(SZ){ const lava=lavaMat(); let nB=0;
       else if(SP[pat] && pat!=="ice" && pat!=="crack" && pat!=="dash"){ dropDecal(s); SP[pat](b,sx,sy,sz,o); }
       else if(sy>.2){ dropDecal(s); BLOCK[z](b,sx,sy,sz,o); }
       else return;
+      if(pat==="quest" && s.decal) s.decal.rotation.z=dRy(s);   /* 물음표가 가는 쪽에서 똑바로 보이게 */
       put(s,b); if(s.spk) spkArt(s,sx,sy,sz); nB++;
     }catch(e){ if(!A.err) console.warn("t2art", s.kind, pat, e); A.err=(A.err||0)+1; } });
   return nB; }
