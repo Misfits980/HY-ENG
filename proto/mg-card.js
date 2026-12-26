@@ -421,20 +421,23 @@ function start(api){
   const COACH={}; let coachOn=false, coachEl=null, fingEl=null;
   function coachClear(){ try{ coachEl && coachEl.remove(); fingEl && fingEl.remove(); }catch(e){} coachEl=fingEl=null; }
   function coachDone(k){ if(COACH[k]===1){ COACH[k]=2; coachClear(); } }
-  function coach(k, html, target, up){ if(!coachOn || COACH[k]) return; COACH[k]=1; coachClear(); const W=$(".cpCoachW");
-    coachEl=document.createElement("div"); coachEl.className="cpCoach"; coachEl.innerHTML=html+'<small>👆 눌러서 닫기</small>'; W.appendChild(coachEl); coachEl.onclick=()=>{ COACH[k]=2; coachClear(); };
-    const r=target?target.getBoundingClientRect():null, cw=Math.min(300, innerWidth*.8); coachEl.style.width=cw+"px";
-    if(r){ fingEl=document.createElement("div"); fingEl.className="cpFinger"; fingEl.textContent="👇"; W.appendChild(fingEl); fingEl.style.left=(r.left+r.width/2)+"px"; fingEl.style.top=(r.top-46)+"px";
-      coachEl.style.left=Math.max(8, Math.min(innerWidth-cw-8, r.left+r.width/2-cw/2))+"px"; coachEl.style.top=Math.max(60, r.top-46-coachEl.offsetHeight-8)+"px"; }
-    else { coachEl.style.left=(innerWidth-cw)/2+"px"; coachEl.style.top="42%"; } }
+  /* (v770) 사용자 「설명때문에 화면이 안보이는경우도많아」 — 두 줄 말풍선이 꼭 봐야 할 가운데 카드를 가렸음 → 한 줄 · 손가락 옆(카드 바로 위) · 7초 뒤 저절로 닫힘 */
+  let coachT=0;
+  function coach(k, html, target){ if(!coachOn || COACH[k]) return; COACH[k]=1; coachClear(); const W=$(".cpCoachW"); clearTimeout(coachT); const shut=()=>{ if(COACH[k]===1){ COACH[k]=2; coachClear(); } }; coachT=setTimeout(shut, 7000);
+    coachEl=document.createElement("div"); coachEl.className="cpCoach"; coachEl.innerHTML=html; W.appendChild(coachEl); coachEl.onclick=shut;
+    const r=target?target.getBoundingClientRect():null, cw=coachEl.offsetWidth, ch=coachEl.offsetHeight;
+    if(r){ const fx=r.left+r.width/2, ft=r.top-46; fingEl=document.createElement("div"); fingEl.className="cpFinger"; fingEl.textContent="👇"; W.appendChild(fingEl); fingEl.style.left=fx+"px"; fingEl.style.top=ft+"px";
+      const side=fx<innerWidth/2 ? fx+24 : fx-24-cw, l=Math.max(6, Math.min(innerWidth-cw-6, side)), hit=l<fx+20 && l+cw>fx-20;
+      coachEl.style.left=l+"px"; coachEl.style.top=Math.max(60, hit ? ft-ch-4 : ft+(42-ch)/2)+"px"; }
+    else { coachEl.style.left=(innerWidth-cw)/2+"px"; coachEl.style.top="24%"; } }
   function coachCheck(){ if(!coachOn || phase!=="play" || G.over || coachEl) return; const me=meP(); if(!me) return;
     if(isMyTurn()){
-      if(G.pend>0) return coach("pend", '📚 <b>+'+G.pend+'</b> 이 쌓였어요! 같은 +카드를 내면 다음 친구에게 넘어가고, 없으면 <b>받기</b>', $(".cpCmd [data-c=draw]"));
-      if(me.h.length===2 && canAny(ME) && !me.called) return coach("one", '카드가 <b>2장</b>! 내기 전에 <b>☝️ 한 장!</b> 을 눌러요<br>안 누르면 2장 더 받아요', $(".cpCmd [data-c=one]"));
+      if(G.pend>0) return coach("pend", '📚 +'+G.pend+'! 같은 + 카드 내기 · 없으면 <b>받기</b>', $(".cpCmd [data-c=draw]"));
+      if(me.h.length===2 && canAny(ME) && !me.called) return coach("one", '카드 2장! 먼저 <b>☝️ 한 장!</b>', $(".cpCmd [data-c=one]"));
       const ok=HAND.querySelector(".cpC.ok"); const w=[...HAND.querySelectorAll(".cpC.ok")].find(el=>isW(CARD(+el.dataset.id)));
-      if(ok && !COACH.card) return coach("card", '가운데 카드와 <b>같은 색</b>이나 <b>같은 숫자</b>를 낼 수 있어요<br>노랗게 <b>빛나는 카드</b>를 눌러요!', ok);
-      if(w && !COACH.wild) return coach("wild", '🌈 <b>무지개 카드</b>는 아무 때나 낼 수 있어요<br>내고 나서 <b>색을 골라요</b>', w);
-      if(!ok && !G.drew) return coach("draw", '낼 카드가 없어요 → <b>🃏 뽑기</b>를 눌러요', $(".cpCmd [data-c=draw]"));
+      if(ok && !COACH.card) return coach("card", '같은 <b>색</b>이나 <b>숫자</b>를 내요', ok);
+      if(w && !COACH.wild) return coach("wild", '🌈 아무 때나 내고 <b>색</b> 고르기', w);
+      if(!ok && !G.drew) return coach("draw", '낼 카드가 없어요 → <b>뽑기</b>', $(".cpCmd [data-c=draw]"));
     } }
 
   /* ══ 메뉴 ══ */

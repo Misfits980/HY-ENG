@@ -69,7 +69,7 @@ async def main():
             await E("()=>{ const T=HOUSE.TW; T.pit=0.42; T.yaw=T.yawTo+0.6; }"); await pg.wait_for_timeout(600)
             await pg.screenshot(path=OUT + f"tower435_{tag}_turn.png")
             r = await E("()=>document.querySelector('#twUI .twHelp').textContent")
-            ok("화면 끌기" in r, f"[{tag}] 도움말 {r!r}")
+            ok("끌면 둘러보기" in r, f"[{tag}] 도움말 {r!r}")
             await ctx.close()
         await br.close()
     real = real_errs(errs)

@@ -494,7 +494,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 #twJump{font-size:40px}#twJump span{display:block;font-size:16px;font-weight:800;letter-spacing:1px}
 #twJump.glow{animation:twGlow .35s ease-in-out infinite alternate}@keyframes twGlow{from{box-shadow:0 0 0 0 rgba(255,210,63,.9)}to{box-shadow:0 0 0 18px rgba(255,210,63,0);transform:scale(1.08)}}
 #twJump:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(150,90,0,.45)}
-.twHelp{position:fixed;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top));z-index:6;color:#fff;font-size:13px;background:rgba(40,30,90,.7);padding:6px 12px;border-radius:12px;max-width:calc(100vw - 40px);pointer-events:none;text-align:center;display:none}
+.twHelp{position:fixed;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top));z-index:6;color:#fff;font-size:13px;background:rgba(40,30,90,.7);padding:5px 12px;border-radius:999px;width:max-content;max-width:calc(100vw - 16px);white-space:nowrap;pointer-events:none;text-align:center;display:none}
 #twUI.help .twHelp{display:block}
 .twInfo small{display:block;font-size:12px;color:#7a5bd8;font-weight:700}
 #twEmo{position:fixed;right:44px;bottom:calc(172px + env(safe-area-inset-bottom));z-index:7;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.92);font-size:32px;line-height:1;padding:0;box-shadow:0 4px 0 rgba(60,30,120,.3)}
@@ -610,7 +610,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 <div id="twUI"><div id="twTouch"></div><div id="twJoy"><i id="twKnob"></i></div>
   <div class="twTop"><button id="twBack" aria-label="타워에서 나가기">🏳️</button><button id="twView" aria-label="1인칭 3인칭 바꾸기">🎥<small>3인칭</small></button><div class="twInfo"><b id="twFloor">1 / 6층</b><small id="twSec"></small><span id="twTime">0:00.0</span></div><span id="twPeers" aria-label="같이 있는 친구">👥 0</span><button id="twRe" aria-label="처음으로" hidden>🚩</button></div>
   <div id="twMeter"><i id="twBar"></i></div><button id="twJump" aria-label="점프"><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" style="display:block;margin:0 auto 1px"><path d="M24 5 41 23.5H32V41a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V23.5H7Z" fill="#fff" stroke="#a35a00" stroke-width="3.4" stroke-linejoin="round"/></svg><span>JUMP</span></button><button id="twEmo" aria-label="감정 표현">😀</button><div id="twEmoBar"></div>
-  <div class="twHelp">왼쪽 아래 동그라미 = 움직이기 · JUMP = 점프<br>화면 끌기 = 둘러보기 (좌우·위아래) · 🪜 기둥은 밀면 올라가요<br><span id="twHelpCp">🚫 체크포인트 없음 — 떨어지면 거기서 다시 · 🔥 용암은 아래 🏝 땅으로!</span></div></div>
+  <div class="twHelp">🕹 움직이기 · ⬆️ 점프 · 👆 끌면 둘러보기<span id="twHelpCp" hidden></span></div></div>
 <div id="vcBub"></div><div id="vcFeed" aria-live="polite"></div>
 <div id="toast"></div>
 <div id="fps"></div>
@@ -2473,7 +2473,7 @@ function twSkin(k, L){ const sol=L.filter(s=>s.mesh && s.min && (!s.noWalk || s.
 function twBoardBg(g, Wd, H, col){ const rr=(x,yy,w,h,r)=>{ g.beginPath(); if(g.roundRect) g.roundRect(x,yy,w,h,r); else g.rect(x,yy,w,h); }; g.fillStyle="#8a5630"; rr(3,5,Wd-6,H-10,26); g.fill(); g.fillStyle="#c98d52"; rr(3,3,Wd-6,H-16,26); g.fill(); g.fillStyle="#fff3d8"; rr(13,13,Wd-26,H-36,18); g.fill(); g.strokeStyle="rgba(201,141,82,.35)"; g.lineWidth=2.5; for(let k=1;k<3;k++){ g.beginPath(); g.moveTo(22,13+k*(H-36)/3); g.lineTo(Wd-22,13+k*(H-36)/3+(k%2?2:-2)); g.stroke(); } g.fillStyle=col; [[22,H/2-4],[Wd-22,H/2-4]].forEach(p=>{ g.beginPath(); g.arc(p[0]-(p[0]>99?-9:9),p[1],4.5,0,7); g.fill(); }); }
 function twFloorSign(F, y, k){ const nm=TW_NM[k]||""; if(!nm || k==="ground") return; const sp=nm.indexOf(" "), em=sp>0?nm.slice(0,sp):"", tx=sp>0?nm.slice(sp+1):nm;
   const lab=canvasTex(420,128,(g,W,H)=>{ const col=F.col||"#7b6bd6"; twBoardBg(g,W,H,col); g.beginPath(); g.arc(66,H/2-3,38,0,7); g.fillStyle=col; g.fill(); g.lineWidth=5; g.strokeStyle="#fff"; g.stroke(); g.font="44px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#2a2440"; g.fillText(em,66,H/2+1); const s1=tx.split("—")[0].trim(); let fs=44; const ft=()=>{ g.font=fs+'px "Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; }; ft(); while(fs>22 && g.measureText(s1).width>W-150){ fs-=2; ft(); } g.textAlign="left"; g.fillStyle="#4a2f1b"; g.fillText(s1,120,H/2); });
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); s.scale.set(2.1,0.64,1); const c=F.P(1.6,-1.25); s.position.set(c[0], y+1.75, c[1]); s.renderOrder=3; towerG.add(s); (TW.signs=TW.signs||[]).push(s); }
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); s.scale.set(1.75,0.53,1); const c=F.P(1.2,-1.7); s.position.set(c[0], y+1.35, c[1]); s.renderOrder=3; s.userData.lane=1; towerG.add(s); (TW.signs=TW.signs||[]).push(s); }   /* (v770) 작게 · 길 왼쪽 아래로 · 가까이 가면 2.2초 보이고 사라짐 */
 /* 장애물 구간들 — 각 함수는 (F, y, R, hard) → 마지막 발판 높이 (그다음 🪜 사다리 기둥) */
 const TW_SECS={
   steps(F,y,R,h){ const n=5, w=h?1.0:1.25; let yy=y; for(let k=1;k<=n;k++){ yy=y+k*0.62; const u=k*1.5-0.1, ww=(k%2?0.5:-0.5)*(h?1:0.6); twLocalBox(F,u-w/2,u+w/2, ww-w/2,ww+w/2, yy-0.35,yy, "solid", F.col); } return yy; },
@@ -2653,7 +2653,7 @@ function twBuild(mode){ TW.t2=null; TW.artT=null; TW.signs=[]; twFree(); if(wind
   /* (v535) 10층마다 테마 표지 (구름 위 큰 팻말) */
   for(let i=0;i<ys.length-1;i+=10){ const T=TW_THEME[Math.floor(i/10)%TW_THEME.length], F=twFrame(TW.fr[i]||0), c=F.P(0,3.4);
     const tx=canvasTex(512,150,(g,W,H)=>{ twBoardBg(g,W,H,T.c[0]); g.fillStyle="#4a2f1b"; g.font='66px "Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; g.textAlign="center"; g.textBaseline="middle"; g.fillText(T.nm,W/2,H/2-2); });
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx, depthWrite:false})); sp.scale.set(3.4,1.06,1); sp.position.set(c[0], ys[i]+3.6, c[1]); sp.renderOrder=3; towerG.add(sp); TW.signs.push(sp); }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx, depthWrite:false})); sp.scale.set(3.4,1.06,1); sp.position.set(c[0], ys[i]+3.6, c[1]); sp.renderOrder=3; sp.userData.goal=i; towerG.add(sp); TW.signs.push(sp); }
   // 그림자 원 (발 밑)
   TW.blob=twBlob(); TW.blob.rotation.x=-Math.PI/2; TW.blob.renderOrder=3; towerG.add(TW.blob);
   towerG.traverse(m=>{ if(m.isMesh) m.castShadow=false; });
@@ -2709,21 +2709,21 @@ function towerAsk(){ if(twNightOn()){ twNightAsk(); return; } const r=TW.rec[day
   setTimeout(()=>{ const s=$("twS"), k=$("twK"), n2=$("tw2Go"); if(n2) n2.onclick=()=>{ $("info").classList.remove("on"); TW2need().then(()=>TW2.ask(), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); }; if(s) s.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("sky"); }; if(k) k.onclick=()=>{ $("info").classList.remove("on"); twEnterGo("kid"); }; }, 0); }
 function towerGo(){ if(F.st!=="idle" || trip.busy) return; walkTo(TW_DOOR[0], TW_DOOR[1], ()=>{ hero.face=Math.PI; towerAsk(); }); }
 /* (v769) 카메라 바로 앞을 지나가는 이름판이 화면을 크게 가리던 것 → 캐릭터보다 카메라에 가까워지면(지나친 이름판) 옅어지다 사라짐 */
-function twSignFade(){ const L=TW.signs, c=camera.position; if(!L) return; const D=Math.max(4, TW.camD||7); for(const s of L){ const p=s.position, d=Math.hypot(p.x-c.x, p.y-c.y, p.z-c.z), o=Math.max(0, Math.min(1, (d-D+1.9)/1.7)); if(Math.abs(s.material.opacity-o)>.03 || (o===0 && s.visible) || (o>0 && !s.visible)){ s.material.opacity=o; s.visible=o>0.02; } } }
+function twSignFade(){ const L=TW.signs, c=camera.position; if(!L) return; const D=Math.max(4, TW.camD||7), now=performance.now(), P=TW.p; for(const s of L){ const p=s.position, u=s.userData, d=Math.hypot(p.x-c.x, p.y-c.y, p.z-c.z); let o=Math.max(0, Math.min(1, (d-D+1.9)/1.7)); if(u.goal!=null) o = TW.cp>=u.goal ? 0 : Math.min(o, Math.max(0, Math.min(1, (d-9)/3))); else if(u.lane){ const e=Math.hypot(p.x-P.x, (p.y-P.y)*1.5, p.z-P.z); if(e<5 && !u.t0) u.t0=now; else if(e>13) u.t0=0; if(u.t0) o=Math.min(o, Math.max(0, Math.min(1, 2.8-(now-u.t0)/1000))); }   /* (v770) 글 팻말은 알려 주고 비켜남 */ if(Math.abs(s.material.opacity-o)>.03 || (o===0 && s.visible) || (o>0 && !s.visible)){ s.material.opacity=o; s.visible=o>0.02; } } }
 /* 🎨 탑 그림 (모든 탑이 같이 씀 · 못 받아도 4초 뒤에는 예전 모습으로 들어감) */
 let twArtP=null; function twArtNeed(){ if(window.T2ART) return Promise.resolve(); if(twArtP) return twArtP; twArtP=new Promise(ok=>{ const a=document.createElement("script"); a.src="tower2-art.js?v="+TW2_V; a.onload=()=>ok(); a.onerror=()=>{ twArtP=null; ok(); }; setTimeout(ok, 4000); document.head.appendChild(a); }); return twArtP; }
 function twEnterGo(mode, art){ if(!/^t2/.test(mode) && !art && !window.T2ART){ twArtNeed().then(()=>twEnterGo(mode, 1)); return; }
   if(/^t2/.test(mode) && !window.TW2){ TW2need().then(()=>twEnterGo(mode), ()=>toast("☁️ 새 하늘 타워를 못 받았어요 — 인터넷을 보고 다시 눌러 주세요", 2600)); return; } TW.mode=mode; go("tower", [6,6], ()=>{ twBuild(mode); }); }
 /* (v754) ☁️ 새 하늘 타워 파일 — 처음 들어갈 때 받음 (섬 켤 때 무겁지 않게) */
 let TW2P=null;
-const TW2_V="769";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
+const TW2_V="770";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
 function TW2need(){ if(window.TW2) return Promise.resolve(); if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>{ if(!window.TW2){ no(new Error("TW2")); return; } twArtNeed().then(ok); }; s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
 function twEnter(){ TW.on=true; TW.fin=false; TW.cp=0; TW.best=0; TW.wallTold=0; TW.kick=0; TW.wallT=0; TW.starN=0; TW.maxY=0; try{ twHiLine(); }catch(e){} TW.lastGY=null; TW.t0=performance.now(); TW.tEnd=0; TW.dead=0; TW.fall=0; if(!TW.bot) TW.clk=(Date.now()%864e5)/1000; TW.inp.x=TW.inp.y=0; TW.key={}; TW.ladTold=0;
   twRespawn(true); TW.yaw=TW.yawTo; TW.camY=TW.p.y; TW.pit=0.42; TW.camD=null; TW.snap=0; twViewSet(store("hyeng_proto_twfp")===1); $("twUI").classList.add("on"); document.body.classList.add("twOn"); twJoyHome(); twHud(); camera.fov=50; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){}
   if(TW.t2){ try{ TW2.enter(); }catch(e){ console.warn(e); } TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} return; }   /* (v754) ☁️ 새 하늘 타워 */
   { const hc=$("twHelpCp"); if(hc) hc.textContent = TW.mode==="kid" ? "🚩 1~9층 깃발 = 체크포인트 (떨어지면 깃발에서) · 10층부터 🏝 땅" : "🚫 체크포인트 없음 — 떨어지면 거기서 다시 · 🔥 용암은 아래 🏝 땅으로!"; }
-  $("twUI").classList.add("help"); clearTimeout(twEnter._h); twEnter._h=setTimeout(()=>$("twUI").classList.remove("help"), 7000);
-  toast("🗼 <b>오늘의 하늘 타워</b> — "+(TW.mode==="sky"?TW_N.sky+"층 · 11층부터 한 층 = 한 바퀴 (함정 2개) · 🏝 20층 작은 땅":TW.mode==="kid"?"🟢 쉬움 "+TW_N.kid+"층 · 1~10층은 🚩 연습 (깃발 = 체크포인트)":TW.mode==="hard"?"🔴 어려움 "+TW_N.hard+"층":"🟢 쉬움 "+TW_N.easy+"층")+"<br><small>"+(TW.mode==="kid"?"🚩 깃발에 닿으면 체크포인트 · 떨어지면 깃발에서 다시":"🚫 체크포인트 없음 · 떨어지면 거기서 다시!")+"</small>", 2600); TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} }
+  $("twUI").classList.toggle("help", (()=>{ const n=(store("hyeng_proto_twh")|0)+1; store("hyeng_proto_twh", n); return n<=2; })()); clearTimeout(twEnter._h);   /* (v770) 처음 두 번만 · 한 줄 · 4초 */  twEnter._h=setTimeout(()=>$("twUI").classList.remove("help"), 4000);
+  toast("🗼 <b>"+(TW.mode==="sky"?TW_N.sky:TW.mode==="kid"?TW_N.kid:TW.mode==="hard"?TW_N.hard:TW_N.easy)+"층 하늘 타워</b>", 1500);   /* (v770) 세 줄 → 한 줄 (규칙은 고르는 창에 있음) */ TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} }
 function twExit(){ try{ if(TW.t2 && window.TW2) TW2.exit(); }catch(e){ console.warn(e); } try{ if(window.T2ART && TW.artT) T2ART.hide(TW.artT); twFree(); }catch(e){} try{ twHiSave(); }catch(e){} try{ twNetStop(); }catch(e){} $("twEmoBar").classList.remove("on"); TW.on=false; hero.g.visible=true; camera.fov=30; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){} $("twUI").classList.remove("on"); document.body.classList.remove("twOn"); TW.joy=null; TW.cam=null; hero.act="idle"; }
 function twLeave(){ if(!TW.on) return; if(window.ISLE && ISLE.ON) return ISLE.back("tower"); go("village", [TW_DOOR[0], TW_DOOR[1]]); }
 /* ── 몸 ── */
@@ -2865,7 +2865,7 @@ function twCam(dt){ TW.camY += (TW.p.y-TW.camY)*Math.min(1, dt*(Math.abs(TW.p.y-
   const c=new THREE.Vector3(TW.p.x, TW.camY+1.05, TW.p.z), dir=new THREE.Vector3(Math.sin(TW.yaw)*Math.cos(pit), Math.sin(pit), Math.cos(TW.yaw)*Math.cos(pit));
   let d=want; twRay.set(c, dir); twRay.far=want; const L=(TW.hitL||[]).filter(m=>m.visible); const h=L.length ? twRay.intersectObjects(L, false)[0] : null; if(h) d=Math.max(1.6, h.distance-0.35);
   TW.camD = TW.camD==null ? d : (d<TW.camD ? d : TW.camD+(d-TW.camD)*Math.min(1, dt*3));
-  camera.position.copy(c).addScaledVector(dir, TW.camD); camera.lookAt(c.x, c.y+0.25, c.z); camera.updateMatrixWorld();
+  camera.position.copy(c).addScaledVector(dir, TW.camD); camera.lookAt(c.x, c.y+(TW.t2 && !TW.fin ? 0.7 : 0.25), c.z); camera.updateMatrixWorld();   /* (v770) 새 탑 = 아이를 조금 아래에 두고 앞길을 더 보여 줌 */
 }
 let twAcc=0;
 function twTick(dt){ if(!TW.on) return false; try{ twNetTick(dt); }catch(e){} if(TW.t2){ try{ TW2.tick(dt); }catch(e){ console.warn(e); } } else if(TW.artT && window.T2ART){ try{ T2ART.tickOld(dt); }catch(e){} } try{ twStarTick(dt); twHiTick(); }catch(e){} twAcc+=Math.min(0.1, dt); let n=0; while(twAcc>=1/90 && n<9){ if(!TW.fin && !TW.bot) twStep(1/90); twAcc-=1/90; n++; } twShards(dt); twCam(dt); twSignFade(); TW.hT=(TW.hT||0)+dt; if(TW.hT>0.1){ TW.hT=0; twHud(); if(!TW.fin) $("twTime").textContent=twTime((performance.now()-TW.t0)/1000); }
@@ -2953,7 +2953,7 @@ function twNetTick(dt){ if(!TWN.on) return false; twNetSend(dt); const now=perfo
   return anim; }
 /* (v455) 😀 타워 안 감정 표현 — 머리 위 말풍선 (내 것 = emote(hero) · 친구에게 = /e:[이모지, 시각]) · 떨어지면 😱 · 꼭대기 🎉 저절로 */
 const TW_EMO=["👋","👍","💪","😆","😮","💖"];   /* (v754 P4-E) 스티커 한 세트(chat.js HY_STK) 안에서 고름 (😱→😮 · ❤️→💖) */
-function twEmote(e){ if(!TW.on) return; const now=Date.now(); if(now-(TW.emoT||0)<700) return; TW.emoT=now; emote(hero, e); dirty=true; if(TWN.on && !TW.bot) NET.put(TWN.path+"/"+myCode+"/e", [e, now]).catch(()=>{}); }
+function twEmote(e, quiet){ if(!TW.on) return; const now=Date.now(); if(now-(TW.emoT||0)<700) return; TW.emoT=now; if(!quiet){ emote(hero, e); dirty=true; }   /* (v770) quiet = 떨어질 때 저절로 나오는 얼굴은 친구 화면에만 (내 머리 위에서 다음 발판을 가렸음) */  if(TWN.on && !TW.bot) NET.put(TWN.path+"/"+myCode+"/e", [e, now]).catch(()=>{}); }
 $("twEmoBar").innerHTML=TW_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join("");
 $("twEmo").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); $("twEmoBar").classList.toggle("on"); });
 $("twEmoBar").addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); const b=e.target.closest("[data-e]"); if(!b) return; twEmote(b.dataset.e); $("twEmoBar").classList.remove("on"); });

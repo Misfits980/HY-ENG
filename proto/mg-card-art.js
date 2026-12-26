@@ -273,7 +273,7 @@ function css(){ if(document.getElementById("cpCss")) return; const st=document.c
 #cpHud.land .cpMenu .bb{grid-template-columns:repeat(3,1fr);gap:6px}#cpHud.land .cpMenu .bb .big{font-size:20px;padding:6px}#cpHud.land .cpMenu .bb button{padding:6px;font-size:15px}#cpHud.land .cpMenu .bb [data-m=rule]{grid-column:auto!important}#cpHud.land .cpMenu .df{margin:2px 0}#cpHud.land .cpMenu .df button{padding:3px 12px}#cpHud.land .cpMenu .bt2{margin-top:6px}#cpHud.land .cpMenu .bt2 button{padding:5px}#cpHud.land .cpMenu .bg2{grid-template-columns:repeat(5,1fr)}
 #cpHud.inMenu .cpCon,#cpHud.inMenu .cpHand,#cpHud.inMenu .cpFeed,#cpHud.inMenu .cpPlates{display:none}
 .cpRule{display:inline-flex;gap:4px;font-size:12px;opacity:.85}
-.cpCoach{position:absolute;max-width:min(300px,80vw);background:#fff8ea;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:8px 12px;font-size:16px;line-height:1.35;pointer-events:auto;z-index:8;animation:cpUp .3s}
+.cpCoach{position:absolute;max-width:calc(100vw - 12px);white-space:nowrap;background:#fff8ea;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:6px 11px;font-size:15px;line-height:1.3;pointer-events:auto;z-index:8;animation:cpUp .3s}
 .cpCoach b{color:#c2410c;font-weight:400}.cpCoach small{display:block;font-size:12px;color:#7a6a5e;margin-top:3px}
 .cpFinger{position:absolute;font-size:40px;pointer-events:none;z-index:9;filter:drop-shadow(0 3px 0 #3b2433);animation:cpFing .8s infinite;transform:translate(-50%,0)}
 @keyframes cpFing{50%{margin-top:10px}}

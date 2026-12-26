@@ -74,13 +74,11 @@ const post2=(k,m,z,h)=>{ (B.artPosts=B.artPosts||[]).push({k:k==="pend0"?"beam":
 function addG(o){ towerG.add(o); o.userData.fl=B.f; return o; }
 /* 나무 팻말 바탕 = house.html twBoardBg (옛 탑과 같이 씀) */
 const boardBg=(g,W,H,c)=>twBoardBg(g,W,H,c);
-/* 칸 시작 이름 판 */
+/* 칸 시작 팻말 — (v770) 사용자 「설명때문에 화면이 안보이는경우도많아」 → 글씨 판(가로 2.5m)이 다음에 밟을 꽃·유령을 가렸음 → 그림만 있는 작은 팻말을 길 왼쪽 옆 낮은 곳에 (글은 위쪽 한 줄 안내에만) */
 function laneSign(W, v, y, k, zc){ const N=NM[k]||["",k,""];
-  /* (v769) 하얀 알약 → 나무 팻말 (구역 색 동그라미 + 이모지) · 글씨 = 앱 글꼴 */
-  const lab=canvasTex(420,128,(g,Wd,H)=>{ boardBg(g,Wd,H,zc||"#7b6bd6"); g.beginPath(); g.arc(66,H/2,40,0,7); g.fillStyle=zc||"#7b6bd6"; g.fill(); g.lineWidth=5; g.strokeStyle="#fff"; g.stroke(); g.font="44px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#2a2440"; g.fillText(N[0],66,H/2+4);
-    let fs=46; const ft=()=>{ g.font=fs+'px "Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; }; ft(); while(fs>24 && g.measureText(N[1]).width>Wd-150){ fs-=2; ft(); } g.textAlign="left"; g.fillStyle="#4a2f1b"; g.fillText(N[1],120,H/2+3); });
-  const c=W.F.P(v,-1.25), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(2.5,0.76,1); sp.position.set(c[0], y+1.9, c[1]); sp.renderOrder=3; addG(sp);
-  const post=new THREE.Mesh(cyl(0.05,0.05,1.6,6), M(0xffffff)); post.position.set(c[0], y+0.8, c[1]); post.castShadow=false; addG(post); post2("sign", post, W.z, 0); TW.signs.push(sp); return sp; }
+  const lab=canvasTex(128,128,(g,Wd,H)=>{ g.beginPath(); g.arc(64,66,58,0,7); g.fillStyle="#8a5630"; g.fill(); g.beginPath(); g.arc(64,62,56,0,7); g.fillStyle="#fff3d8"; g.fill(); g.lineWidth=9; g.strokeStyle=zc||"#7b6bd6"; g.stroke(); g.font="62px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#2a2440"; g.fillText(N[0],64,66); });
+  const c=W.F.P(Math.min(v,0.9),-1.75), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(0.62,0.62,1); sp.position.set(c[0], y+0.95, c[1]); sp.renderOrder=3; addG(sp);
+  const post=new THREE.Mesh(cyl(0.05,0.05,0.8,6), M(0xffffff)); post.position.set(c[0], y+0.35, c[1]); post.castShadow=false; addG(post); post2("sign", post, W.z, 0); TW.signs.push(sp); return sp; }
 /* 그물 (깜짝 함정·작전 연습 밑) — 닿으면 정한 자리에서 다시 */
 /* (v755) 사용자 12-18 「바닥에 유리 같은 게 있는데 어색해」 = 반투명 분홍 그물 → 하얀 구름 그물 (안 비침) · 깜짝 함정 그물은 그 함정을 처음 만날 때만 (B.noNet) */
 let netMat=null, netTop=null;
@@ -288,7 +286,7 @@ XS.petal = {len:z=>(z?3:2)*(GL(z)*0.55+1.0), make(W){ let y=W.y; const g=gz(W)*0
 function flag(q, y, dir, n){ const G=new THREE.Group(); G.position.set(q[0], y, q[1]); addG(G); const pole=new THREE.Mesh(cyl(0.04,0.04,2.2,6), M(0xffffff)); pole.position.y=1.1; G.add(pole);
   const pv=new THREE.Group(); pv.position.set(0,2.15,0); G.add(pv); const cl=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5), new THREE.MeshBasicMaterial({color:0xff4f6d, side:THREE.DoubleSide})); cl.position.set(0.45,-0.25,0); pv.add(cl); G.rotation.y=Math.atan2(-n[1]*dir, n[0]*dir); return {G, cl, pv}; }
 function signTxt(x, y, z, txt, col){ const t=canvasTex(560,112,(g,Wd,H)=>{ boardBg(g,Wd,H,col||"#7b6bd6"); g.fillStyle="#4a2f1b"; g.font='38px "Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,Wd/2,H/2-3,Wd-50); });
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false})); s.scale.set(3.2,0.64,1); s.position.set(x,y,z); s.renderOrder=3; addG(s); TW.signs.push(s); return s; }
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false})); s.scale.set(2.4,0.48,1); s.position.set(x,y,z); s.renderOrder=3; addG(s); TW.signs.push(s); return s; }
 
 T2.E = E; T2.ST = ST; T2.XS = XS;
 
@@ -317,7 +315,7 @@ function shelter(f, y, z){ const F=FR(f), Fp=FR(f-1), Ro=F.R+1.6, C=TWC, y0=y-0.
   for(let k=0;k<16;k++){ const sd=TDIR[k%4], t=((k>>2)-1.5)/1.5*(Ro-1.2), x=C+sd[0]*(Ro+0.3)+(sd[1]?t:0), zz=C+sd[1]*(Ro+0.3)+(sd[0]?t:0), sp=new THREE.Sprite(cm.clone()); sp.scale.set(3.2,1.6,1); sp.position.set(x, y-0.2, zz); D.add(sp); (B.clouds=B.clouds||[]).push(sp); }
   [[C-Ro,C+Ro,C-Ro,C-Ro+0.18],[C-Ro,C+Ro,C+Ro-0.18,C+Ro],[C-Ro,C-Ro+0.18,C-Ro,C+Ro],[C+Ro-0.18,C+Ro,C-Ro,C+Ro]].forEach(([x0,x1,z0,z1])=>{ const s=tagS(twBox([x0,y,z0],[x1,y+0.3,z1],"solid",null,{noWalk:1})); s.mesh.material=rim; });
   const lab=canvasTex(360,88,(g,W,H)=>{ g.fillStyle="rgba(90,180,240,.96)"; g.beginPath(); if(g.roundRect) g.roundRect(4,6,W-8,H-12,30); else g.rect(4,6,W-8,H-12); g.fill(); g.lineWidth=5; g.strokeStyle="#fff"; g.stroke(); g.fillStyle="#fff"; g.font='40px "Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif'; g.textAlign="center"; g.textBaseline="middle"; g.fillText("☁️ "+f+"층 구름 쉼터",W/2,H/2+2); });
-  const c0=F.P(3.6,1.9), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(2.7,0.66,1); sp.position.set(c0[0], y+3.0, c0[1]);   /* (v755) 21층 「시계 막대」 이름판과 겹침 → 1.2m 위 · 1m 안쪽 */ D.add(sp); TW.signs.push(sp);
+  const c0=F.P(3.6,1.9), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lab, depthWrite:false})); sp.scale.set(2.1,0.51,1); sp.position.set(c0[0], y+3.0, c0[1]); sp.userData.goal=f;   /* (v770) 아래에서 올려다볼 때만 보임 · 쉼터에 닿으면 사라짐 (house.html twSignFade) */   /* (v755) 21층 「시계 막대」 이름판과 겹침 → 1.2m 위 · 1m 안쪽 */ D.add(sp); TW.signs.push(sp);
   (TW.grounds=TW.grounds||[]).push({gi:f, y, mat, rim, D, hide:1}); return L; }   /* (v755) hide = 밑에서는 비치지 않고 숨김 (house.html twStep) */
 /* 🔔 종 (문지기 칸 끝) */
 function bell(W, v, y, z){ const q=W.F.P(v, -1.15), G=new THREE.Group(); G.position.set(q[0], y, q[1]); addG(G); const post=new THREE.Mesh(cyl(0.06,0.06,2.0,6), M(0x8a5a34)); post.position.y=1.0; G.add(post);
@@ -450,11 +448,11 @@ T2.die = function(msg){ const T=TW.t2; if(!T || TW.fin) return; const L=laneNow(
   else if(T.bub[z]){ T.bub[z]=false; padSpawn(L.f0); card("fall", "구름 방울이 받아 줬어요!", why||((L.k==="gate"?"문지기":(NM[L.k]||[,""])[1])+" 칸 처음부터 다시")); try{ tone(660,.18,.1); tone(990,.25,.08); }catch(e){} }
   else { const sf=z*10; padSpawn(sf); card("fall", (sf ? sf+"층 구름 쉼터부터" : "맨 아래부터")+" 다시!", why||((msg?msg+" · ":"")+"방울은 다음 쉼터에서 다시 차요")); }
   if(T.fallLane[L.id]>=4 && !T.slow && !T.slowAsk[L.id]){ T.slowAsk[L.id]=1; setTimeout(slowOffer, 1600); }
-  try{ twEmote("😱"); }catch(e){} T2.hud(); };
+  try{ twEmote("😱", true); }catch(e){} T2.hud(); };
 /* 깜짝 함정 · 작전 연습 그물 — 방울 안 씀 · 떨어짐으로 안 셈 */
 function caught(nt){ const T=TW.t2, L=laneNow(); T.ev=(T.ev||[]).slice(-30); T.ev.push(["net", nt.kind, TW.cp, +elapsed().toFixed(1)]); if(nt.to==="lane") padSpawn(L.f0, TW.bot); else spawnAt(nt.to.x, nt.to.y, nt.to.z, nt.to.f, TW.bot);
   if(TW.bot) return; const k=nt.kind;
-  if(SUR[k]){ const r=rec(), first=!r.dex[k]; r.dex[k]=(r.dex[k]|0)+1; recSave(r); T.caught[k]=1; card("sur", "헉! "+SUR[k][1], first ? "함정 도감에 새로 모았어요 · "+SUR[k][2] : SUR[k][2]); try{ twEmote("😮"); }catch(e){} }
+  if(SUR[k]){ const r=rec(), first=!r.dex[k]; r.dex[k]=(r.dex[k]|0)+1; recSave(r); T.caught[k]=1; card("sur", "헉! "+SUR[k][1], first ? "함정 도감에 새로 모았어요 · "+SUR[k][2] : SUR[k][2]); try{ twEmote("😮", true); }catch(e){} }
   else card("fall", "연습 칸 — 바로 옆에서 다시!", (NM[k]||[,""])[1]+" · "+((NM[k]||[,,""])[2])); }
 T2.caught = caught;
 /* 층 발판 도착 */
@@ -554,11 +552,11 @@ T2.reset = function(){ const T=TW.t2; if(!T) return;
   for(let k=0;k<4;k++) T.bub[k]=true; T.t0=TW.t0;
   { const a=hashf("t2wdir|"+T.dk)*Math.PI*2; T.wdir=[Math.cos(a), Math.sin(a)]; }
   T.colors.forEach(G=>{ G.on="r"; colorSet(G); }); T.saws.forEach(sw=>{ sw.a=sw.tilt; }); T.bells.forEach(b=>{ b.rung=false; }); };
-T2.enter = function(){ const T=TW.t2; if(!T) return; T2.reset(); T.foot=!!rec().foot;
+T2.enter = function(){ const T=TW.t2; if(!T) return; TW.pit=0.58; /* (v770) 조금 더 위에서 — 바로 앞 꽃·유령이 내 머리에 가려 안 보였음 */ T2.reset(); T.foot=!!rec().foot;
   ui(); document.body.classList.add("tw2"); jumpTxt(true); T2.cull(0); padSpawn(0, true); TW.yaw=TW.yawTo; T2.hud();
   if(T.wind.k==="night"){ try{ skyPaint(0x0b1534, 0x26386a); scene.background=new THREE.Color(0x26386a).convertSRGBToLinear(); }catch(e){} }
-  const r=rec(); if(!r.rules && !TW.bot){ rules(true); } else tag(T.lanes[0].k, 0, T.lanes[0]);
-  toast("☁️ <b>"+MODES[T.mode].nm+" "+T.n+"층</b> · 오늘의 바람: "+T.wind.ic+" "+T.wind.nm+"<br><small>떨어지면 "+(T.mode==="t2p"?"그 칸 처음부터":"구역 쉼터부터 · 구름 방울이 한 번 받아 줘요")+"</small>", 2600); };
+  const r=rec(); if(!r.rules && !TW.bot){ rules(true); } else { const L0=T.lanes[0]; if(T.wind.k!=="calm" && !TW.bot){ hint("wind", T.wind.ic, T.wind.tip, 1900); setTimeout(()=>{ if(TW.on && TW.t2===T && TW.cp===L0.f0) tag(L0.k, 0, L0); }, 2100); } else tag(L0.k, 0, L0); }
+  { const h=el("t2Hint"); if(h){ const r=rec(); r.hj=(r.hj|0)+1; recSave(r); h.style.display = r.hj>3 ? "none" : ""; } } };   /* (v770) 들어갈 때 뜨던 두 줄 안내는 뺌 — 고르는 창에 이미 있고, 칸 안내와 겹쳐 길을 가렸음 */
 T2.exit = function(){ document.body.classList.remove("tw2"); const T=TW.t2; if(T){ T2.nightOn(false); fadeReset(); if(T.sea) T.sea.visible=false; if(window.T2ART) T2ART.hide(T); } try{ envApply(true); }catch(e){} jumpTxt(false); ["t2Sel","t2Res","t2Rule","t2Dex"].forEach(i=>{ const e=el(i); if(e) e.classList.remove("on"); }); };
 /* 구역만 그리기 · 움직이기 — 지금 구역(+앞 1층) 그림 + 다음 구역 그림 · 움직임은 지금 구역 + 다음 3층 */
 /* (v755) 구역 하늘색 (ZN.sky 는 있었는데 안 쓰였음) + 발밑 구름 바다 (높이감) — 밤바람 날은 밤하늘 그대로 */
@@ -585,7 +583,7 @@ T2.tick = function(dt){ const T=TW.t2; if(!T || !TW.on) return; const p=TW.p; if
   /* 작전 칸 이름표 (지나갈 때) · 배우기/해 보기/꼬기 점 */
   const f=TW.cp, F=FR(Math.min(f, T.n-1)), vp=(p.x-F.cx)*F.d[0]+(p.z-F.cz)*F.d[1];
   if(Math.abs(p.y-(T.flY[f]||0))<4){ T.tags.forEach(t=>{ if(t.f===f && t.v!=null && !t.shown && vp>t.v-0.6 && vp<t.v+2){ t.shown=1; tag(t.k, -1); } });
-    let ph=null; T.encs.forEach(e=>{ if(e.f===f && vp>=e.v-0.4) ph=e.ph; }); if(ph!=null && ph!==T.phNow){ T.phNow=ph; beatsSet(ph); } }
+    let ph=null; T.encs.forEach(e=>{ if(e.f===f && vp>=e.v-0.4) ph=e.ph; }); if(ph!=null && ph!==T.phNow){ T.phNow=ph; } }
   T.fadeT+=dt; if(T.fadeT>0.15){ T.fadeT=0; if(!TW.fp) fadeTick(); else fadeReset();
     /* 카메라 바로 앞 쉼터 구름은 옅게 (길을 가리지 않게) */ const cp=camera.position; for(const c of T.clouds){ if(!c.parent || !c.parent.parent || !c.parent.parent.visible) continue; const d=c.position.distanceTo(cp), o=Math.max(0.15, Math.min(1, (d-3)/6)); if(Math.abs(c.material.opacity-o)>0.02) c.material.opacity=o; } }
   /* 친구 종 알림 */
@@ -633,15 +631,12 @@ body.tw2 .twInfo,body.tw2 #twPeers,body.tw2 #twRe,body.tw2 #twMeter,body.tw2 .tw
 .t2map>i{position:absolute;left:-5px;right:-5px;height:3px;background:#fff;border-radius:2px}
 .t2map .mk{position:absolute;left:50%;transform:translate(-50%,50%);width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;font-size:11px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:bottom .25s}
 .t2map .mk.me{width:32px;height:32px;background:#ff5f9e;font-size:12px;z-index:3}.t2map .mk.gh{background:rgba(150,160,200,.75);border-style:dashed}.t2map .mk.fr{width:22px;height:22px;font-size:10px}
-.t2card{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);z-index:7;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.97);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 16px rgba(40,60,120,.25);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:calc(100vw - 90px);width:max-content;max-width:min(88vw,460px);box-sizing:border-box}
+.t2card{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);z-index:7;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.94);border-radius:999px;padding:5px 14px 5px 7px;box-shadow:0 4px 12px rgba(40,60,120,.2);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:min(80vw,440px);box-sizing:border-box}
 .t2card.on{opacity:1;transform:translateX(-50%)}
-.t2card .ib{width:50px;height:50px;border-radius:14px;background:#fff5e8;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
-.t2card .nm{font-size:18px;font-weight:900;line-height:1.15}.t2card .tp{font-size:13px;font-weight:700;color:#5b6488;margin-top:2px}
-.t2card .beats{display:flex;gap:4px;margin-top:5px}.t2card .beats span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef1f8;color:#8a93b8}.t2card .beats span.on{background:#ffd23f;color:#5a3a00}
-.t2card.fall{background:linear-gradient(#7fe3ff,#3fb2ee);color:#fff}.t2card.fall .tp{color:#eafaff}.t2card.fall .ib{background:rgba(255,255,255,.3)}
-.t2card.save{background:linear-gradient(#7ee08a,#3fb85a);color:#fff}.t2card.save .tp{color:#eaffef}.t2card.save .ib{background:rgba(255,255,255,.3)}
-.t2card.sur{background:linear-gradient(#ffb3d1,#ff6fae);color:#fff}.t2card.sur .tp{color:#fff0f6}.t2card.sur .ib{background:rgba(255,255,255,.3)}
-.t2card.bell{background:linear-gradient(#ffe27a,#ffb800);color:#5a3a00}.t2card.bell .tp{color:#7a5200}.t2card.bell .ib{background:rgba(255,255,255,.4)}
+.t2card i{font-style:normal;font-size:20px;line-height:1;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none}.t2card i svg{width:24px;height:24px}
+.t2card b{font-size:14.5px;font-weight:900;line-height:1.2;color:#2a3358}
+.t2card.fall{background:rgba(63,178,238,.95)}.t2card.save{background:rgba(63,184,90,.95)}.t2card.sur{background:rgba(255,111,174,.95)}.t2card.bell{background:rgba(255,200,40,.96)}.t2card.wind{background:rgba(90,168,255,.95)}
+.t2card.fall b,.t2card.save b,.t2card.sur b,.t2card.wind b{color:#fff}.t2card.bell b{color:#5a3a00}
 .t2ring{position:fixed;right:10px;bottom:calc(20px + env(safe-area-inset-bottom));width:148px;height:148px;z-index:8;pointer-events:none}
 .t2hint{position:fixed;right:30px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:7;font-size:12px;font-weight:900;color:#fff;background:rgba(40,50,90,.55);padding:3px 9px;border-radius:999px;pointer-events:none}
 body.tw2 #twEmo{bottom:calc(196px + env(safe-area-inset-bottom))}
@@ -693,15 +688,15 @@ function ui(){ if(uiOn) return; uiOn=true; const st=document.createElement("styl
   const H=document.createElement("div"); H.id="t2H"; H.innerHTML=`<div class="t2pill"><div class="zc" id="t2Zc">${IC.cloud("#fff",24)}</div><div><small id="t2Zn"></small><b id="t2Fl"></b></div><div class="tm">${IC.clock("#30365a",17)}<span id="t2Tm">0:00</span></div></div>
     <div class="t2bub" id="t2Bub"></div><div class="t2map" id="t2Map"></div><div class="t2card" id="t2Card"></div>
     <svg class="t2ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6"/><circle id="t2RingC" cx="50" cy="50" r="46" fill="none" stroke="#3fd07a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 300" transform="rotate(-90 50 50)"/></svg>
-    <div class="t2hint">꾹 = 높이</div><div class="t2slow" id="t2Slow"></div>`;
+    <div class="t2hint" id="t2Hint">꾹 = 높이</div><div class="t2slow" id="t2Slow"></div>`;
   (el("twUI")||document.body).appendChild(H); }
 let cardT=0;
-function card(kind, nm, tp, ic, beats){ const c=el("t2Card"); if(!c) return; const I={fall:IC.bub(34), save:IC.cloud("#fff",34), sur:"😮", bell:"🔔", tag:ic||"🗼"}[kind]||ic||"";
-  c.className="t2card on "+kind; c.innerHTML='<div class="ib">'+I+'</div><div><div class="nm">'+nm+'</div><div class="tp">'+(tp||"")+'</div>'+(beats!=null && beats>=0 ? '<div class="beats" id="t2Beats"><span'+(beats===0?' class="on"':'')+'>배우기</span><span'+(beats===1?' class="on"':'')+'>해 보기</span><span'+(beats===2?' class="on"':'')+'>꼬기</span></div>' : '')+'</div>';
-  clearTimeout(cardT); cardT=setTimeout(()=>c.classList.remove("on"), kind==="tag" ? 2200 : 2600); }
+/* (v770) 안내 = 위쪽 한 줄 (이름 · 설명 · 단계 세 줄이던 카드가 화면을 가렸음). tag = 함정 규칙 한 줄 · 이미 세 번 본 함정은 안 보여 줌 */
+function hint(kind, ic, tx, ms){ const c=el("t2Card"); if(!c || !tx) return; c.className="t2card on "+kind; c.innerHTML='<i>'+ic+'</i><b>'+tx+'</b>'; clearTimeout(cardT); cardT=setTimeout(()=>c.classList.remove("on"), ms||2000); }
+T2.hint = hint;
+function card(kind, nm, tp, ic){ const I={fall:IC.bub(24), save:IC.cloud("#fff",24), sur:"😮", bell:"🔔", tag:ic||"🗼"}[kind]||ic||""; const t=kind==="tag"||kind==="fall"||kind==="sur" ? (tp||nm) : nm; const m=(kind==="fall"||kind==="sur") && t.match(/^(\S{1,3}) (.+)$/), em=m && !/[가-힣0-9a-z]/i.test(m[1]); hint(kind, em ? m[1] : I, em ? m[2] : t, kind==="tag" ? 2000 : 2200); }
 T2.card = card;
-function tag(k, ph, L){ const N=k==="gate" && L ? ["🔔","문지기 칸 · "+ZN[L.z].gnm, "구역 끝 · 종을 쳐요"] : NM[k]; if(!N) return; TW.t2.phNow=ph; card("tag", N[1], N[2], N[0], ph); }
-function beatsSet(ph){ const b=el("t2Beats"); if(!b) return; [...b.children].forEach((s,i)=>s.classList.toggle("on", i===ph)); }
+function tag(k, ph, L){ const gate=k==="gate" && L, N=gate ? ["🔔","","문지기 · "+ZN[L.z].gnm] : NM[k]; if(!N) return; TW.t2.phNow=ph; if(!TW.bot){ const r=rec(); r.hn=r.hn||{}; const kk=gate?"g"+L.z:k; if((r.hn[kk]|0)>=3) return; r.hn[kk]=(r.hn[kk]|0)+1; recSave(r); } card("tag", N[1], N[2], N[0], ph); }
 T2.hud = function(){ const T=TW.t2; if(!T || !el("t2Fl")) return; const z=Math.min(T.zNow!=null?T.zNow:zoneOf(TW.cp), Math.ceil(T.n/10)-1), Z=ZN[z], fl=Math.min(T.n, twFloorAt()+1), sh=TW.cp>0 && TW.cp%10===0 && TW.cp<T.n && Math.abs(TW.p.y-T.flY[TW.cp])<1.2;
   el("t2Zn").textContent=sh ? "구름 쉼터" : (z+1)+"구역 "+Z.nm; el("t2Fl").innerHTML=(TW.fin?T.n:fl)+"층 <em>/ "+T.n+"</em>"; el("t2Zc").style.background=sh?"#7cc0ef":Z.c;
   const t=elapsed(), m=Math.floor(t/60), s=Math.floor(t%60); el("t2Tm").textContent=m+":"+(s<10?"0":"")+s;
