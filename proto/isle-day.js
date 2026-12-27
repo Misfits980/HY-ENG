@@ -84,7 +84,7 @@ const DAYR=(()=>{
   let nt=0, lastN=null, lastD="";
   /* (v700) 🌙 밤에 섬에 들어오면 한 번만(밤마다) 알림 줄 — 창이 아니라 잠깐 뜨는 글 (사용자 원칙: 날마다 뜨는 창 없음) */
   function gnCheck(){ try{ if(!night() || place!==PL.isle) return; const k=String(Math.floor((Date.now()+9*3600e3-HOURS.open*3600e3)/864e5)); if(store("hyeng_proto_gn")===k) return; store("hyeng_proto_gn", k);   /* 밤 12시를 넘겨도 같은 밤 = 한 번 */
-      toast("🌙 <b>Good night!</b> 가게는 밤 "+(HOURS.close>12?HOURS.close-12:HOURS.close)+"시 ~ 아침 "+HOURS.open+"시에 닫아요<br><small>오늘은 여기까지 하고, 내일 또 와요 · 산책·낚시·내 집은 그대로</small>", 4200); }catch(e){} }
+      toast("🌙 <b>Good night!</b><br><small>가게는 밤 "+(HOURS.close>12?HOURS.close-12:HOURS.close)+"시 ~ 아침 "+HOURS.open+"시에 쉬어요</small>", 3000); }catch(e){} }
   function tick(dt){ if(!built) return false; nt+=dt; let a=false; const t=performance.now()/1000;
     if(B){ const sp=B.g.children.find(o=>o.userData.spark); if(sp){ sp.rotation.y=t*2; sp.scale.setScalar(.8+Math.sin(t*5)*.25); a=true; } }
     DG.forEach(x=>{ const sp=x.g.children.find(o=>o.userData.spark); if(sp){ sp.rotation.y=t*2+x.i; sp.scale.setScalar(.7+Math.sin(t*4+x.i)*.3); a=true; } });

@@ -105,7 +105,7 @@ const HOMEX=(()=>{
     if(SETS[id] && r.items) r.items.forEach(([it,n])=>{ if(ITEMS[it]) for(let i=0;i<n;i++) addStock(it); });
     if(id==="f2") addStock("stairs");
     try{ saveRoom(); }catch(e){} try{ tEv("roomup"); }catch(e){} try{ SND.big(); act("yay"); emote(hero,"🎉"); }catch(e){}
-    toast(SETS[id] && r.fac ? "🎉 <b>"+r.ic+" "+r.nm.replace(" 열기","")+"</b>이 열렸어요!<br><small>🛋 가구 가게에서 "+r.need+" 를 🪙 로 사서 놓아요</small>"
+    toast(SETS[id] && r.fac ? "🎉 <b>"+r.ic+" "+r.nm.replace(" 열기","")+"</b>이 열렸어요!<br><small>🛋 가구 가게에서 "+r.need+" 사기</small>"
       : SETS[id] ? "🎉 <b>"+r.ic+" "+r.nm+"</b> → 🏠 창고<br><small>🛋️ 가구 단추로 <b>원하는 곳</b>에 놓아요</small>"
       : "🎉 <b>"+r.ic+" "+r.nm+"</b> 이 생겼어요!<br><small>"+(id==="f2"?"🪜 계단이 창고에 들어갔어요 — 원하는 곳에 놓고 눌러요":"🪜 아래층 계단을 눌러 올라가요")+" · 바깥 집도 "+floors()+"층</small>", 3400);
     try{ if(window.ISLE) ISLE.syncMine(); }catch(e){} drawUp(); return true; }

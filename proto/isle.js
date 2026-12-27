@@ -1216,7 +1216,7 @@ const ISLE=(()=>{
     const fi=G.userData.fire; if(fi){ const t=performance.now()*.012; fi.forEach((f,i)=>{ const k=1+i*.37; f.scale.set(1+Math.sin(t*k*.7+i)*.06,1+Math.sin(t*k+i*2)*.14,1+Math.cos(t*k*.8)*.06); f.rotation.y=t*.15*(i%2?-1:1); }); }   /* (v576) 불꽃 3겹이 따로 일렁임 */
     /* (v746) 🦆 오리 · 🐟 튀어 오르는 물고기 — 호수 섬 가까이 · 가벼운 모드(PLV 2+) 아닐 때만 · 그림은 1초에 10번(튀는 순간만 매 프레임) */
     const LL=G.userData.lakeLife; if(LL){ const dI=Math.hypot(p.x-LL.cx,p.z-LL.cz);
-      if(!LL.seen && dI<17){ LL.seen=1; let was=null; try{ was=localStorage.getItem("hyeng_proto_fishisle"); }catch(e){} if(!was){ try{ localStorage.setItem("hyeng_proto_fishisle","1"); }catch(e){} try{ toast("🎣 <b>호수 섬 낚시터</b>에 왔어요!<br><small>물가 어디서나 🎣 낚시 · 🧔 Finn 에게 낚시 팁 · 🐟 도감 오두막</small>", 3600); }catch(e){} } }
+      if(!LL.seen && dI<17){ LL.seen=1; let was=null; try{ was=localStorage.getItem("hyeng_proto_fishisle"); }catch(e){} if(!was){ try{ localStorage.setItem("hyeng_proto_fishisle","1"); }catch(e){} try{ toast("🎣 <b>호수 섬 낚시터</b>에 왔어요!<br><small>물가 어디서나 🎣 낚시</small>", 2600); }catch(e){} } }
       if(dI<30 && PLV()<2){ const t=performance.now()/1000;
         LL.ducks.forEach(d=>{ d.a+=d.sp*dt*.5; const x=LL.lx+Math.cos(d.a)*LL.rx*d.k, z=LL.lz+Math.sin(d.a)*LL.rz*d.k, sg=Math.sign(d.sp)||1, tx=-Math.sin(d.a)*LL.rx*sg, tz=Math.cos(d.a)*LL.rz*sg;
           d.g.position.set(x, -.19+Math.sin(t*2.2+d.ph)*.012, z); d.g.rotation.y=Math.atan2(-tz,tx); });

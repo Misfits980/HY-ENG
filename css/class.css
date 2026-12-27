@@ -904,7 +904,7 @@ body.blOn #rdIn{padding-bottom:200px}
 #bpCtl.bl .blB.sh .blIc{width:48px;height:48px;position:relative;z-index:1}
 #bpCtl.bl .blAct.noAtk .blB.sh .blIc{width:62px;height:62px}
 #bpCtl.bl .blCd{position:absolute;inset:7px;border-radius:50%;background:conic-gradient(rgba(10,6,24,.72) var(--cd,0deg), transparent 0);pointer-events:none;z-index:2}
-#bpCtl.bl .bpHint{position:absolute;left:12px;top:-6px;max-width:calc(100% - 110px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;transition:opacity .6s}
+#bpCtl.bl .bpHint{position:fixed;left:50%;top:27%;transform:translateX(-50%);max-width:92vw;white-space:nowrap;font-size:13px;transition:opacity .6s;pointer-events:none}   /* (v770) 규칙 줄이 휴대폰에서 골라야 할 단어 카드를 덮었음 → 하늘 쪽으로 */
 #bpCtl.bl .bpHint.fade{opacity:0}
 #bpCtl.bl .bpRes{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font-size:26px;-webkit-text-stroke:1px #3a2205;background:none}
 #bpCtl.bl .blEnd{position:absolute;right:12px;top:-8px;pointer-events:auto;width:auto;height:30px;flex:none;padding:0 12px;border-radius:999px;font:900 13px var(--font);background:rgba(30,10,40,.88);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);border:1.5px solid rgba(255,231,168,.45)}

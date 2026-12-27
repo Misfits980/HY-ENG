@@ -603,6 +603,7 @@ body.hud-ok #btnPauseSet .hico.gear{display:inline-block}
 #zoneTag{position:fixed;left:50%;top:28%;transform:translate(-50%,0) scale(.9);z-index:6;
   pointer-events:none;opacity:0;text-align:center;transition:opacity .4s,transform .4s}
 #zoneTag.on{opacity:1;transform:translate(-50%,0) scale(1)}
+body.zbOn #comboTag{opacity:0!important}   /* (v770) 지역 이름과 겹침 */
 #zoneTag b{display:block;font-size:clamp(30px,8vw,54px);font-weight:900;letter-spacing:-.03em;
   color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 34px rgba(255,196,107,.85)}
 #zoneTag span{display:block;margin-top:6px;font-size:11px;letter-spacing:.4em;font-weight:800;color:#ffd37a}

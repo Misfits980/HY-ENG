@@ -1147,7 +1147,7 @@ function start(api){
 #mgUI .aHint.ic svg{width:44px;height:44px;filter:drop-shadow(0 2px 0 rgba(13,27,54,.6))}
 #mgUI .aHint.ic .h1{left:calc(40px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom))} #mgUI .aHint.ic .h2{left:58%;top:40%} #mgUI .aHint.ic .h3{right:calc(136px + env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom))}
 #mgUI .aHint.ic .h4{left:50%;top:calc(50% + 70px);transform:translateX(-50%);font-size:15px}
-@media (orientation:portrait){ #mgUI .aHint.ic .h3{bottom:calc(300px + env(safe-area-inset-bottom));right:calc(30px + env(safe-area-inset-right))} #mgUI .aHint.ic .h2{left:50%;top:34%;transform:translateX(-50%)} #mgUI .aSoak{left:calc(150px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom))} }
+@media (orientation:portrait){ #mgUI .aHint.ic .h3{bottom:calc(300px + env(safe-area-inset-bottom));right:calc(30px + env(safe-area-inset-right))} #mgUI .aHint.ic .h2{left:50%;top:24%;transform:translateX(-50%)} #mgUI .aSoak{left:calc(150px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom))} }
 @media (orientation:portrait) and (max-width:440px){ #mgUI .aLad{--sz:22px;--gp:3px;--cs:34px;--pl:15px;padding-right:6px;height:34px} #mgUI .aLad b.c{margin-top:-7px} #mgUI .aClock,#mgUI .aClock.low{width:50px;height:50px;font-size:12.5px} }
 @media (prefers-reduced-motion:reduce){ #mgUI .aLad b.c.up{animation:none} #mgUI .aLad i.wt{transition:none} }
 </style>

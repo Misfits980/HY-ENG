@@ -110,7 +110,7 @@ async def main():
         ok("×2" in r["g"], f"FEVER 정답은 「+N ×2」 {r['g']}")
 
         # ⑦ COMBO
-        r = await pg.evaluate("""()=>{ const out={}; for(const n of [0,1,6,10,20,30]){ G.combo=n; updateHUD(); const el=document.getElementById('comboTag'), cs=getComputedStyle(el);
+        r = await pg.evaluate("""()=>{ const out={}; zoneBannerOff(); /* (v770) 지역 이름이 뜬 동안은 콤보를 숨김 */ document.getElementById('comboTag').style.transition='none'; for(const n of [0,1,6,10,20,30]){ G.combo=n; updateHUD(); const el=document.getElementById('comboTag'), cs=getComputedStyle(el);
               out[n]={t:el.textContent, op:cs.opacity, col:cs.color, cls:el.className, vis:cs.display}; } return out; }""")
         print("COMBO", json.dumps(r, ensure_ascii=False))
         ok(r["0"]["t"] == "0 COMBO" and float(r["0"]["op"]) < 0.5 and r["0"]["vis"] != "none", "0 COMBO 는 흐리게 자리 지킴")

@@ -35,7 +35,7 @@ const TECO=(()=>{
   function can(o){ return gems>=(o.g|0) && coin>=(o.c|0); }
   function lack(o){ const a=[]; if(gems<(o.g|0)) a.push("💎 "+((o.g|0)-gems)); if(coin<(o.c|0)) a.push("🪙 "+((o.c|0)-coin)); return a.join(" · "); }
   /* 💎+🪙 함께 쓰기 — 모자라면 「🏦 은행」 안내 */
-  function pay2(o){ reCoin(); if(!can(o)){ toast(lack(o)+" 더 있어야 해요<br><small>"+(gems<(o.g|0)?"💎 는 공부해서 벌어요 · ":"🪙 는 물고기·작물을 팔아요 · ")+"🏦 마을 은행에서 바꿀 수도 있어요</small>", 2600); return false; }
+  function pay2(o){ reCoin(); if(!can(o)){ toast(lack(o)+" 더 있어야 해요<br><small>"+(gems<(o.g|0)?"📚 공부하거나 🏦 은행에서 바꿔요":"🎣 물고기를 팔거나 🏦 은행에서 바꿔요")+"</small>", 2600); return false; }
     if(o.g){ gems-=o.g; saveBag(); } if(o.c) setCoin(coin-o.c); return true; }
   /* HUD 🪙 칸 */
   function hud(){ try{ const a=$("hCoin"); if(a) a.querySelector("b").textContent=fmt(coin); const b=$("ihCoin"); if(b) b.textContent=fmt(coin); }catch(e){} }
@@ -47,7 +47,7 @@ const TECO=(()=>{
   function inbox(){ try{ const K2=kk("hyeng_town_inbox"), o=JSON.parse(localStorage.getItem(K2)||"null"); if(!o) return; localStorage.removeItem(K2);
       /* (v753 P1-C) 🪙 선생님이 보낸 코인 — 게임(Acts 「코인」 · 이 기기 하루 200 까지)이 편지함에 넣어 둔 것 · 미끼보다 먼저 넣음(미끼 쪽이 실패해도 코인은 안 사라짐) · 토스트는 미끼 토스트 뒤에 한 번 */
       const c=Math.floor(Number(o.coin)||0); if(c>0){ try{ addCoin(c); const t=()=>toast("🧑‍🏫 선생님이 🪙 "+fmt(c)+" 보냈어요", 2200); if((o.bait|0)>0) setTimeout(t, 2700); else t(); }catch(e){} }
-      const b=o.bait|0; if(b>0){ const before=bait; setBait(bait+b); const got=bait-before; toast(got>0 ? "📚 공부 선물! 🪱 미끼 +"+got+(got<b?"<br><small>미끼는 "+BAIT_MAX+"개까지 가질 수 있어요</small>":"") : "📚 공부 선물 🪱 — 미끼가 벌써 가득이에요 ("+BAIT_MAX+"개)<br><small>낚시로 미끼를 쓰고 나서 또 공부해요</small>", 2600); } }catch(e){} }
+      const b=o.bait|0; if(b>0){ const before=bait; setBait(bait+b); const got=bait-before; toast(got>0 ? "📚 공부 선물! 🪱 미끼 +"+got+(got<b?"<br><small>"+BAIT_MAX+"개까지 가질 수 있어요</small>":"") : "📚 공부 선물 🪱 — 미끼가 벌써 가득이에요 ("+BAIT_MAX+"개)", 2600); } }catch(e){} }
 
   /* ═════════ 🏦 마을 은행 — 환전 ═════════ */
   const rate=h=>{ try{ return Math.max(7, Math.min(14, Math.round(K*mkt("💎rate", h)))); }catch(e){ return K; } };   /* 💎1 = 🪙 몇 개 (시간마다) */
@@ -60,7 +60,7 @@ const TECO=(()=>{
   const limit=()=>Math.min(LIM_MAX, 10+Math.floor(studyToday()/2));
   function ex(){ let o=store("hyeng_proto_exch")||{}; if(o.d!==day()) o={d:day(), n:0}; return o; }
   const left=()=>Math.max(0, limit()-ex().n);
-  const noSrv=()=>{ const e=String((TWN8||{}).err||""), au=/^(401|403)$/.test(e); toast(au ? "🔐 마을 서버가 은행 기록을 막고 있어요<br><small>선생님께 「서버 규칙(hy/day)」을 알려 주세요 · 오류 "+e+"</small>" : "📡 마을 서버에 연결이 안 돼요<br><small>인터넷을 확인하고 잠깐 뒤 다시 눌러요"+(e?" · 오류 "+e:"")+"</small>", 3000); };
+  const noSrv=()=>{ const e=String((TWN8||{}).err||""), au=/^(401|403)$/.test(e); toast(au ? "🔐 마을 서버가 은행 기록을 막고 있어요<br><small>선생님께 알려 주세요 · 오류 "+e+"</small>" : "📡 마을 서버에 연결이 안 돼요<br><small>인터넷을 확인하고 잠깐 뒤 다시 눌러요"+(e?" · 오류 "+e:"")+"</small>", 3000); };
   /* (v586) 사용자: 「은행에서 바꾸려는데 왜 안 돼?」 — 서버 시계가 아직이면 그 자리에서 다시 맞춰 보고 되면 바로 이어서 (예전: 10분마다만 다시 → 그동안 막힘) */
   function needSrv(fn){ if(srvOK()) return fn(); toast("📡 마을 서버 시계 맞추는 중…", 1200); let p=null; try{ p=twClock(); }catch(e){} Promise.resolve(p).then(ok=>{ if(ok || srvOK()){ fn(); try{ if($("teBank") && $("teBank").classList.contains("on")) openBank(); }catch(_){} } else noSrv(); }); return 0; }
   function buyGem(n){ if(!srvOK()) return needSrv(()=>buyGem(n)); n=Math.min(n|0, left()); if(n<=0){ toast("🏦 오늘은 더 못 바꿔요<br><small>📚 공부하면 한도가 늘어나요 (최대 💎"+LIM_MAX+")</small>", 2400); return 0; } const c=n*rate(); if(coin<c){ toast("🪙 "+(c-coin)+" 더 있어야 해요", 1800); return 0; }
@@ -74,7 +74,7 @@ const TECO=(()=>{
   const bsave=()=>{ store("hyeng_proto_bank", BK); sum(); };
   /* (v734 #3) 적금을 넣고 빼기 = 은행 기록이 패드에 저장된 것을 확인한 뒤에만 돈을 옮김 (예전: 저장 공간이 꽉 차면 🪙 는 빠지고 적금은 안 남음) */
   const bsaveOK=()=>{ const j=JSON.stringify(BK); try{ store("hyeng_proto_bank", BK); }catch(e){} let back=null; try{ back=JSON.stringify(store("hyeng_proto_bank")); }catch(e){} sum(); return back===j; };
-  const bfail=()=>toast("📦 패드 저장 공간이 꽉 차서 은행 기록을 못 남겼어요<br><small>돈은 그대로예요 · 선생님께 알려 주세요</small>", 3200);
+  const bfail=()=>toast("📦 패드 저장 공간이 꽉 찼어요<br><small>선생님께 알려 주세요</small>", 4000, "keep");
   try{ addEventListener("storage", e=>{ try{ if(e.key===skey("hyeng_proto_coin")){ reCoin(); hud(); }
       else if(e.key===skey("hyeng_proto_bank")){ const b=store("hyeng_proto_bank"); if(b && typeof b==="object"){ BK=b; BK.lk=BK.lk||[]; BK.gm=BK.gm||[]; } } }catch(er){} }); }catch(e){}
   const months=t0=>Math.max(0, Math.floor((T()-t0)/MON));
@@ -290,7 +290,7 @@ const TECO=(()=>{
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   /* Mia 「공부 먼저!」 — 오늘 공부를 안 하고 마을에 오면 하루 한 번 (막지는 않음 · 사용자: 에너지 같은 강제는 빼자) */
   function nudge(){ try{ if(store("hyeng_proto_nudge")===day()) return; if(studyToday()>0) return; if(tut.s<TUT.length-1) return; if(!(window.ISLE && place===ISLE.PLC)) return;
-      store("hyeng_proto_nudge", day()); toast("👩‍🌾 <b>Mia</b>: 오늘 📚 <b>Daily 30</b> 한 판 하면<br>🪱 미끼 5개 + 🏦 은행에서 💎 더 바꿀 수 있어요!", 5200, "tip"); }catch(e){} }   /* (v754 4차) 섬 = 왼쪽 위 작은 한 줄 */
+      store("hyeng_proto_nudge", day()); toast("👩‍🌾 <b>Mia</b>: 📚 <b>Daily 30</b> 한 판 = 🪱 미끼 5개!", 3000, "tip"); }catch(e){} }   /* (v754 4차) 섬 = 왼쪽 위 작은 한 줄 */
   /* (v751) 사용자(12-07) 「마이타운 다이아랑 워드게이트 다이아를 통합으로 · 시트에선 다이아가 두 개로 보여 · 마을 코인은 나두고」
      → 🏦 💎 보석 적금(은행 보석)을 없앰 · 넣어 둔 💎 는 이자까지 지갑으로 한 번 돌려줌 (은행 기록이 저장된 것을 확인한 뒤에만) · 🪙 저금·적금은 그대로 */
   function gmBack(){ if(!BK.gm.length) return 0; const B0=JSON.stringify(BK), n=BK.gm.reduce((s,x)=>s+val(x, PRODUCT.gm.r), 0); BK.gm=[];

@@ -180,7 +180,7 @@ const VIL=(()=>{
     C.G.userData.vil=G; }
   /* 걸어 다니기 — 광장 안 (반지름 5) */
   function tick(dt){ if(!C || !W.length || !C.G.visible) return false; let a=false; const s=SP, OX=C.OX, OZ=C.OZ;
-    { const S0=st(), hp=hero.g.position; if(!S0.seen && place===PL.isle && Math.hypot(hp.x-s[0]-OX, hp.z-s[1]-OZ)<12){ S0.seen=1; sv(); toast("🍄 <b>버섯 마을</b>에 왔어요!<br><small>📌 의뢰판에서 의뢰를 골라요 — 하면 🪙 20·30 · 마을 사람 ❤️</small>", 3200); try{ say("Welcome to the Mushroom Village!"); }catch(e){} } }
+    { const S0=st(), hp=hero.g.position; if(!S0.seen && place===PL.isle && Math.hypot(hp.x-s[0]-OX, hp.z-s[1]-OZ)<12){ S0.seen=1; sv(); toast("🍄 <b>버섯 마을</b>에 왔어요!<br><small>📌 의뢰판을 봐요</small>", 2600); try{ say("Welcome to the Mushroom Village!"); }catch(e){} } }
     { const hp=hero.g.position, d=Math.hypot(hp.x-s[0]-OX, hp.z-s[1]-OZ), G=C.G.userData.vil; const near=d<46; if(G && G.visible!==(d<70)){ G.visible=d<70; a=true; } const sl=asleep(); W.forEach(w=>{ const v=near && !sl; if(w.c.g.visible!==v){ w.c.g.visible=v; a=true; } }); if(!near || sl) return a; }   /* 멀면 마을 사람은 안 그림 (그리는 횟수) */
     W.forEach(w=>{ const p=w.c.g.position;
       if(w.talk>0){ w.talk-=dt; w.c.moving=false; const hp=hero.g.position; w.c.face=Math.atan2(hp.x-p.x, hp.z-p.z); }

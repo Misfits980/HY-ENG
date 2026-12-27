@@ -336,7 +336,7 @@ button{font-family:inherit}
 body.isleOn #toast{top:calc(160px + env(safe-area-inset-top))}   /* (v563) 섬: 알림이 오른쪽 위 💎·🪱·🪙 칸(두 줄)을 가리지 않게 그 아래로 */
 #toast{width:max-content}   /* (v753 P1 고침) left:50% 라 폭이 화면 반(390 → 195)까지라 「🧑‍🏫 선생님이 🪙 20 보냈어요」가 두 줄 → 글 길이만큼 (88vw 까지) */
 body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563) 사용자: 「Mia 말 때문에 조이스틱이랑 점프가 안 보이는 사고」 → 섬에선 조이스틱·점프 위로 */
-@media (max-width:560px) and (min-height:521px){ body.isleOn #coach{left:calc(94px + env(safe-area-inset-left));width:calc(100vw - 104px - env(safe-area-inset-left));transform:translate(0,12px)} body.isleOn #coach.on{transform:none} }   /* (v684) QA: 휴대폰 세로에서 Mia 말풍선이 💬 말하기 단추를 덮음(「말하기」 글자만 삐져나옴) → 말하기 단추 옆으로 */
+@media (max-width:560px) and (min-height:521px){ body.isleOn #coach{left:calc(94px + env(safe-area-inset-left));max-width:calc(100vw - 104px - env(safe-area-inset-left));transform:translate(0,12px)} body.isleOn #coach.on{transform:none} }   /* (v684) QA: 휴대폰 세로에서 Mia 말풍선이 💬 말하기 단추를 덮음(「말하기」 글자만 삐져나옴) → 말하기 단추 옆으로 */
 #coach{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:4;width:min(360px,calc(100vw - 24px));display:flex;gap:9px;align-items:flex-start;padding:8px 12px 9px 8px;border-radius:22px;background:var(--paper);border:3px solid var(--line2);box-shadow:0 5px 0 rgba(90,60,30,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #coach.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #coach .cMas{flex:none;width:40px;height:40px;border-radius:50%;background:#dff3d8;border:2px solid #a8dca0;font-size:24px;display:flex;align-items:center;justify-content:center}
@@ -344,7 +344,14 @@ body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563)
 #coach .cNm{font:900 13px var(--en);color:var(--leafD);display:flex;align-items:center} #coach .cNm small{font:12px var(--kr);color:var(--sub);margin-left:6px}
 #coachT{margin:1px 0 0;font-size:15px;line-height:1.42} #coachT b{color:var(--coralD);font-weight:400} #coachT small{color:var(--sub);font-size:12.5px}
 #coach .cB{display:flex;gap:6px;align-items:center;margin-top:6px} #coach .cB:has(#coachNext[hidden]){display:none}
-#coachSkip{border:0;background:none;color:var(--sub);font:13px var(--kr);padding:10px 6px 10px 14px;margin-top:-8px;margin-bottom:-8px;cursor:pointer;margin-left:auto;text-decoration:underline}
+/* (v770) 한 줄: [Mia 1/10] 할 일 [단추] ✕ */
+#coachSkip{border:0;background:none;color:var(--sub);font:900 15px var(--kr);width:34px;height:40px;flex:none;padding:0;cursor:pointer;order:4}
+#coach{align-items:center;width:auto;max-width:min(440px,calc(100vw - 24px));padding:3px 2px 3px 5px;gap:7px;border-width:2px;border-radius:999px;box-shadow:0 3px 0 rgba(90,60,30,.22)}
+#coach .cMas{width:32px;height:32px;font-size:19px;margin-bottom:6px} #coach .cTx{display:flex;align-items:center;gap:7px;flex:0 1 auto}
+#coach .cNm{display:contents;font-size:0} #coach .cNm small{position:absolute;left:4px;bottom:1px;width:34px;margin:0;text-align:center;font:900 10px var(--en);color:var(--leafD)}
+#coach #coachT{margin:0;font-size:14.5px;line-height:1.3;order:2;white-space:nowrap} #coach .cB{margin:0;order:3} #coach #coachNext{padding:7px 11px;min-height:36px;font-size:13.5px;white-space:nowrap}
+#coach.open{border-radius:20px} #coach.open #coachT{white-space:normal;padding:5px 0}
+@media (max-width:560px){ #coach{gap:4px} #coach .cTx{gap:5px;min-width:0} #coach #coachT{font-size:14px} #coach #coachNext{padding:7px 9px;font-size:13px} #coachSkip{width:30px} }
 #fc{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(330px,calc(100vw - 24px));padding:10px 14px 12px;border-radius:22px;background:var(--paper);border:3px solid var(--line2);box-shadow:0 5px 0 rgba(90,60,30,.25);text-align:center;display:none;pointer-events:none;overflow:hidden}
 #fc.on{display:block}
 #fc ol{list-style:none;display:flex;justify-content:center;gap:4px;margin:0 0 6px;padding:0;font-size:13px;color:var(--sub)}
@@ -601,7 +608,7 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 <div id="jumpFx"></div><div id="tint"></div>
 <button id="bEmo" aria-label="감정 표현">😀</button><div id="emoBar"></div>
 <div id="tls"></div>
-<div id="coach"><span class="cMas">👩‍🌾</span><div class="cTx"><div class="cNm">Mia<small id="coachN"></small><button id="coachSkip">안내 그만</button></div><p id="coachT"></p><div class="cB"><button class="btn on sm2" id="coachNext">다음 ▶</button></div></div></div>
+<div id="coach"><span class="cMas">👩‍🌾</span><div class="cTx"><div class="cNm">Mia<small id="coachN"></small><button id="coachSkip" aria-label="안내 그만">✕</button></div><p id="coachT"></p><div class="cB"><button class="btn on sm2" id="coachNext">다음 ▶</button></div></div></div>
 <div id="fc"></div><div id="bobL">찌</div>
 <div id="info"><div class="box"><div id="infoT"></div><button class="btn on" id="infoOk">알겠어요</button></div></div>
 <div class="sheet" id="qP"><div class="hd"><b><i class="hdI" data-ic="list"></i>할 일</b><button class="x" id="qDone" aria-label="닫기">✕</button></div><div id="qBody"></div></div>
@@ -697,7 +704,8 @@ document.querySelectorAll("[data-ic]").forEach(e=>{ e.innerHTML=ic(e.dataset.ic)
 const LOW = (navigator.hardwareConcurrency||4) <= 4;
 const WALL_H = 2.7;
 let dirty = true;
-function toast(t, ms, kind){ const el=$("toast"); el.innerHTML=t; el.classList.toggle("tip", kind==="tip"); el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"), ms||1800); }
+/* (v770) 사용자 「설명때문에 화면이 안보이는경우도많아」 → 알림은 두 줄까지 · 3초까지 (kind "keep" = 꼭 읽어야 하는 오류만 길게) */
+function toast(t, ms, kind){ if(kind!=="keep") ms=Math.min(ms||1800, 3000); const el=$("toast"); el.innerHTML=t; el.classList.toggle("tip", kind==="tip"); el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"), ms||1800); }
 /* (v411) 사용자: 공용 패드에서 My Town 집·가방·보석이 아이들끼리 섞임 → 공용 패드(이름 한양…/…패드)는 「나는 누구?」(반 명단)로 들어와
    그 아이 칸(hyeng_proto_@<아이>_…)에 저장 · 서버 /hy/life/sv/<아이> 에 통째로(4초 뒤) → 다른 공용 패드에서도 이어서 · 내 기기(공용 아님)는 예전 그대로 */
 const PAD=(()=>{ const DK=HY_DEVK(), nick=DK.nick, shared=DK.shared; let kid=null;
@@ -734,7 +742,7 @@ async function padPull(){ if(!PAD.kid) return 0; let v=null; try{ v=await NET.ge
   const del=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(pre)===0 && k.charAt(pre.length)!=="_" && !(k.slice(pre.length) in o)) del.push(k); } del.forEach(k=>localStorage.removeItem(k));
   let fail=0; Object.keys(o).forEach(k=>{ try{ localStorage.setItem(pre+k, o[k]); }catch(e){ fail++; } });
   if(fail){ PAD.bad=true; try{ localStorage.removeItem(pre+"_mt"); }catch(e){} try{ window.GUARD && GUARD.report && GUARD.report("pad", "pull fail "+fail); }catch(e){}   /* (v734 #8) 덜 받았는데 「최신」으로 적던 것 → 최신 표시 안 함 · 서버에 안 올림 · 다음에 다시 받음 */
-    setTimeout(()=>{ try{ toast("📦 패드 저장 공간이 꽉 차서 내 기록을 다 못 받았어요<br><small>선생님께 알려 주세요 — 기록은 서버에 그대로 있어요</small>", 6000); }catch(e){} }, 1500); return 0; }
+    setTimeout(()=>{ try{ toast("📦 패드 저장 공간이 꽉 찼어요<br><small>선생님께 알려 주세요</small>", 5000, "keep"); }catch(e){} }, 1500); return 0; }
   localStorage.setItem(pre+"_mt", String(v.at));
   const g="hyeng_pad_pulled_"+PAD.id+"_"+v.at; if(!sessionStorage.getItem(g)){ sessionStorage.setItem(g, "1"); location.reload(); } return 1; }
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1688,7 +1696,7 @@ function yWellDraw(){ let G=scene.userData.wsG; const w=yWS(); if(!w){ if(G) G.v
     G.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); }
   G.position.set(w[0]+0.5,0,w[1]+0.5); G.visible=place===PL.yard; YG.wsp[0]=w[0]+0.5; YG.wsp[2]=w[1]+0.5; dirty=true; }
 function yWellAsk(){ const w=yWS(); if(!w) return; const n=Object.keys(yd.db).length;
-  if(!yd.gc && n){ toast("🧹 먼저 <b>마당을 치워요</b>! (잡초·돌·그루터기 "+n+"개 남았어요)<br><small>치우면 🪨 돌 · 🪵 나뭇가지가 나와요 — 우물 짓는 데 써요</small>", 2600); return; }
+  if(!yd.gc && n){ toast("🧹 먼저 <b>마당을 치워요</b>! <small>"+n+"개 남았어요</small>", 2200); return; }
   const N=YG.need, hs=mats.stone|0, hb=mats.branch|0, can=hs>=N.stone && hb>=N.branch;
   ask('<div class="iBig">🪣</div><b>우물 짓기</b><br><small>밭에 물을 한 번에 줄 수 있어요 (하루 한 번)</small><br><br>🪨 stone <b>'+hs+'/'+N.stone+'</b> · 🪵 branch <b>'+hb+'/'+N.branch+'</b>'+(can?'':'<br><small>🌳 나무를 흔들거나 🪨 바위를 두드려서 모아요</small>'), can ? ()=>yWellBuild() : null); }
 function yWellBuild(){ const w=yWS(); if(!w) return false; const N=YG.need; if((mats.stone|0)<N.stone || (mats.branch|0)<N.branch) return false;
@@ -3807,7 +3815,7 @@ function useItem(p){ tEv("use"); const u=ITEMS[p.id].use;
   else if(u==="computer"){ p.on=!p.on; setWin(p,p.on,0x9fffb0,0x2a9a4a); toast(p.on?"💻 computer on":"💻 off"); if(p.on){ say("computer"); emote(hero,"💻"); } }
   else if(u==="radio"){ p.on=!p.on; radioMusic(p.on); toast(p.on?"📻 radio — 🎵":"📻 off"); if(p.on) emote(hero,"🎵"); }
   else if(u==="toaster"){ if(!(p.run>0)){ p.run=1.6; setTimeout(()=>{ ding(1760); emote(hero,"🍞"); }, 1000); say("toast"); } }
-  else if(u==="tank"){ const n=(p.fishE||[]).length; toast(n?"🐠 fish tank — "+p.fishE.join(" ")+(visiting?"":"<br><small>내가 잡은 물고기가 헤엄쳐요</small>"):"🐠 아직 비었어요 — 🎣 낚시로 물고기를 잡으면 들어와요", 2400); }
+  else if(u==="tank"){ const n=(p.fishE||[]).length; toast(n?"🐠 fish tank — "+p.fishE.join(" ")+(visiting?"":"<br><small>내가 잡은 물고기가 헤엄쳐요</small>"):"🐠 아직 비었어요 — 🎣 낚시하면 들어와요", 2400); }
   else if(u==="robot") robotGo(p);
   else if(u==="mirror"){ emote(hero,"😊"); act("yay"); toast("🪞 Looking good!"); say("mirror"); } }
 function frontCell(p){ return [[p.s,0],[RN-1,p.s],[p.s,RN-1],[0,p.s]][p.side]; }
@@ -4102,7 +4110,7 @@ function pondCtx(k, sub){ let L=null; try{ if(k==="isle" && window.ISLE) L=(sub=
   if(was!==PG || wk!==PKIND) PS.slice().forEach(o=>{ was.remove(o.g); o.mat.dispose(); PS.splice(PS.indexOf(o),1); }); }   /* (v747) 호수 ↔ 바다 = 같은 무리(G)라도 그림자 새로 */
 /* (v747) 🌊 바다 낚시 — 부두 끝에서 바다로 던짐 (isle.js fishSea) · 미끼 확인은 호수와 같음 */
 function castAt(ax, az){ if(F.st!=="idle") return; if(!store("hyeng_proto_baitok") && bait>0){ store("hyeng_proto_baitok", 1); baitCard(()=>castAt(ax, az)); return; }
-  if(bait<=0){ toast("🪱 미끼가 없어요<br><small>위 🪱 미끼 칸을 누르면 하루 한 번 받아요<br>게임에서는 공부하면 생겨요 · Daily 30 한 판 = 🪱 5개</small>", 3200); return; }
+  if(bait<=0){ toast("🪱 미끼가 없어요<br><small>공부하면 🪱 5개 생겨요</small>", 2400); return; }
   const c=clampPond(ax, az, 0.12); cast(c[0], c[1]); }
 const shGeo=(()=>{ const s=new THREE.Shape(); s.moveTo(0.62,0); s.quadraticCurveTo(0.56,0.33,0,0.35); s.quadraticCurveTo(-0.46,0.32,-0.62,0.07); s.lineTo(-0.98,0.32); s.lineTo(-0.86,0); s.lineTo(-0.98,-0.32); s.lineTo(-0.62,-0.07); s.quadraticCurveTo(-0.46,-0.32,0,-0.35); s.quadraticCurveTo(0.56,-0.33,0.62,0); return new THREE.ShapeGeometry(s, 8); })();
 const junkGeo=new THREE.CircleGeometry(0.5, 7);
@@ -4139,7 +4147,7 @@ function nearShadow(x,z,r){ let b=null, bd=r||1e9; PS.forEach(o=>{ if(o.st!=="sw
 /* ── 던지기 ── */
 function tryFish(wx, wz, ax, az){   // 물 칸(wx,wz) · 누른 점(ax,az)
   if(F.st!=="idle") return;
-  if(bait<=0){ toast("🪱 미끼가 없어요<br><small>위 🪱 미끼 칸을 누르면 하루 한 번 받아요<br>게임에서는 공부하면 생겨요 · Daily 30 한 판 = 🪱 5개</small>", 3200); return; }
+  if(bait<=0){ toast("🪱 미끼가 없어요<br><small>공부하면 🪱 5개 생겨요</small>", 2400); return; }
   if(ax==null){ ax=wx+0.5; az=wz+0.5; } const c=clampPond(ax, az, 0.12); ax=c[0]; az=c[1];
   const tgt=nearShadow(ax, az, 0.5); if(tgt){ const p=tgt.g.position; const k=clampPond(p.x+Math.cos(tgt.a)*tgt.rad*1.2, p.z+Math.sin(tgt.a)*tgt.rad*1.2, 0.12); ax=k[0]; az=k[1]; }   // 그림자를 누르면 그 앞에
   const cx=Math.floor(ax), cz=Math.floor(az);
@@ -4363,7 +4371,7 @@ function updCam(dt){ const f=focus(), d=fitFor(f), rt=(PL.isle && place===PL.isl
   const cx=Math.sin(yaw), cz=Math.cos(yaw); walls.forEach(w=>{ const n=w.userData.normal; w.visible=(n[0]*cx+n[1]*cz)>0; });
   return moving; }
 function placeCamera(){ camSnap=true; updCam(0); dirty=true; }
-function viewOff(){ const w=innerWidth, h=VH(); if(avOpen && window.DRESS && DRESS.on){ const o=DRESS.off(); camera.setViewOffset(w,h,o[0],o[1],w,h); camera.updateProjectionMatrix(); return; } camera.setViewOffset(w,h,0,h*(avOpen?0.26:talkN?0.15:coachOn?0.085:0.04),w,h); camera.updateProjectionMatrix(); }
+function viewOff(){ const w=innerWidth, h=VH(); if(avOpen && window.DRESS && DRESS.on){ const o=DRESS.off(); camera.setViewOffset(w,h,o[0],o[1],w,h); camera.updateProjectionMatrix(); return; } camera.setViewOffset(w,h,0,h*(avOpen?0.26:talkN?0.15:0.04),w,h); camera.updateProjectionMatrix(); }
 function setShadow(){ const N=place.N, s=sun.shadow.camera; sun.position.set(N/2-N*0.9, N*1.4, N/2-N*0.45); sun.target.position.set(N/2,0,N/2); s.left=-N*0.85; s.right=N*0.85; s.top=N*0.85; s.bottom=-N*0.85; s.near=1; s.far=N*4; s.updateProjectionMatrix(); }
 function resize(){ fitAppH(); const w=innerWidth, h=VH(); renderer.setSize(w,h,false); camera.aspect=w/h; viewOff(); placeCamera(); try{ TOON.resize(); }catch(e){} }
 addEventListener("resize", resize);
@@ -4584,7 +4592,7 @@ $("bOut").onclick=exitRoom; $("bIn").onclick=enterHouse;
 $("bAv1").onclick=openAv; $("bAv2").onclick=openAv; $("avDone").onclick=closeAv;
 $("bDex").onclick=()=>{ if(F.st!=="idle") return; drawDex(); $("dexP").classList.add("on"); }; $("dexDone").onclick=()=>$("dexP").classList.remove("on");
 $("bShop").onclick=openBag;
-function baitGift(){ if(store("hyeng_proto_baitg")===dayKey()) return; store("hyeng_proto_baitg", dayKey()); setBait(bait+3); toast("🪱 미끼 +3 (오늘의 선물)<br><small>미끼는 공부하면 생겨요 · Daily 30 한 판 = 🪱 5개 · 달리기 15단계 = 🪱 3개</small>", 2600); }   /* (v561) QA: 누를 때마다 +5 생기던 것 → 하루 한 번 */
+function baitGift(){ if(store("hyeng_proto_baitg")===dayKey()) return; store("hyeng_proto_baitg", dayKey()); setBait(bait+3); toast("🪱 미끼 +3 (오늘의 선물)<br><small>공부하면 더 생겨요</small>", 2200); }   /* (v561) QA: 누를 때마다 +5 생기던 것 → 하루 한 번 */
 $("hBait").onclick=()=>baitCard(null);
 $("bStop").onclick=()=>{ if(F.st==="wait"||F.st==="cast") endFish("그만했어요 — 미끼는 돌려받았어요", true); else if(F.st==="bite") endFish(null,false); };
 
@@ -4628,7 +4636,7 @@ function giveGift(g){ const [n,k]=g;
   if(n==="bag"){ bagCap=Math.max(bagCap,30+bagB()); store("hyeng_proto_cap", bagCap); updBagBtn(); return "👜 big bag (30칸)"; }
   if(ITEMS[n]){ addStock(n,k); return ITEMS[n].ic+" "+n+" → 🏠"; }
   addMat(n,k); return matE(n)+" "+n+" ×"+k; }
-function showBoard(){ toast("📋 오늘의 부탁<br>"+NPCS.map(n=>{ const r=todayReq(n), d=nst(n.id).done===dayKey(); return n.e+" "+n.nm+": "+(d?"✅":(FISH_BY[r[0]]?FISH_BY[r[0]].e:matE(r[0]))+" "+r[0]+" ×"+r[1]); }).join("<br>")+"<br><small>마을 사람을 눌러 건네줘요</small>", 3800); }
+function showBoard(){ toast("📋 오늘의 부탁 "+NPCS.map(n=>{ const r=todayReq(n), d=nst(n.id).done===dayKey(); return n.e+" "+n.nm+": "+(d?"✅":(FISH_BY[r[0]]?FISH_BY[r[0]].e:matE(r[0]))+" "+r[0]+" ×"+r[1]); }).join(" · ")+"<br><small>마을 사람을 눌러 건네줘요</small>", 3000); }
 function giveReq(n){ const st=nst(n.id), r=todayReq(n); if(st.done===dayKey() || haveReq(r)<r[1]) return false; tEv("give");
   if(FISH_BY[r[0]]){ for(let i=0;i<r[1];i++){ const L=bag.map((b,j)=>({b,j})).filter(x=>x.b.en===r[0]).sort((a,b)=>fresh(a.b)-fresh(b.b)); bag.splice(L[0].j,1); } }
   else addMat(r[0], -r[1]);
@@ -4931,16 +4939,16 @@ function updUI(){ const b=uiBusy(), tl=$("tls"); if(tl.classList.contains("off")
 
 /* 🧑‍🌾 Mia 의 처음 안내 — 한 번에 한 가지 · 해 보면 저절로 다음 · 순서를 건너뛰어도(먼저 마을에 가도) 따라감 */
 const TUT=[   /* (v539) 사용자: "애들이 켜면 튜토리얼이 무엇을 따라가서 집이 생기고 침대·책상이 생기는 거야?" → 마을 광장에서 시작 → 📋 땅 고르기 → 집이 생김 → 🎁 입주 선물 */
-  {pl:"isle", t:"🏝 <b>우리 마을</b>에 온 걸 환영해요! 나는 Mia 예요<br>먼저 <b>📋 게시판</b>에서 <b>내 땅</b>을 골라요", hot:"board", until:"lot"},
-  {pl:"isle", t:"🏡 <b>내 집이 생겼어요!</b><br><b>⭐ 내 집</b>을 눌러 들어가 봐요", hot:"home", until:"room"},
-  {pl:"room", t:"텅 빈 집이죠? 🎁 <b>Mia 의 입주 선물</b> — 🛏 침대 · 📚 책상!<br>바닥을 <b>톡</b> 누르면 걸어가요", until:"walk"},
-  {pl:"room", t:"<b>🛋️ 가구</b> 단추를 누르고<br><b>🛏 침대</b>를 골라 방에 놓아 봐요", until:"put_bed", hotB:"bEdit"},
-  {pl:"room", t:"<b>📚 책상</b>도 놓아요!<br><small>책상을 누르면 영어 공부(Daily 30)를 하러 가요</small>", until:"put_desk", hotB:"bEdit"},
-  {pl:"room", t:"📚 <b>책상</b>을 누르면 영어 공부(Daily 30)! 공부해서 번 💎 로 집을 꾸며요<br><small>🏗 <b>넓히기</b> — 내가 고른 쪽으로 넓히고 · 🧱 칸막이 · 🍳🛏🛁 세트 · 🚪 옆방 · 🪜 2층 (공부한 날이 이어지면 열려요)</small>", until:"roomup", next:true, hotB:"bUp"},
-  {pl:"room", t:"이제 밖으로 나가 볼까요?<br><b>🚪 문</b>이나 아래 <b>나가기</b>를 눌러요", hot:"door", until:"out", hotB:"bOut"},
-  {pl:"*", t:"<b>🎣 호수</b>에서 낚시해 봐요<br><small>잡은 물고기는 🎒 가방에 들어가요 · 멀면 🚂 첫 기차는 공짜!</small>", hot:"lake|pond", until:"catch", ride:"lake"},   /* (v687) QA 의견: 1동에서 호수까지 걸어서 40초 → 첫 기차 한 번은 Mia 가 태워 줌 (기차 타는 법도 배움) */
-  {pl:"*", t:"시장 거리 <b>🐟 생선 가게</b>에서 팔면 🪙 코인!<br><small>🪙 로 씨앗·간식·가구를 사고 · 🏦 마을 은행에서 💎 로 바꿔요 · 💎 는 공부해서 벌어요</small>", hot:"fish|shop", until:"sell", next:true},
-  {pl:"*", t:"이제 마음껏 놀아요! 🎉<br><small>📋 <b>할 일</b> 을 누르면 해 볼 것과 🪙 선물이 있어요</small>", next:"좋아요!"}
+  {pl:"isle", t:"🏝 <b>우리 마을</b>에 온 걸 환영해요! 나는 Mia 예요<br>먼저 <b>📋 게시판</b>에서 <b>내 땅</b>을 골라요", hot:"board", until:"lot", s:"📋 <b>게시판</b>에서 내 땅 고르기"},
+  {pl:"isle", t:"🏡 <b>내 집이 생겼어요!</b><br><b>⭐ 내 집</b>을 눌러 들어가 봐요", hot:"home", until:"room", s:"⭐ <b>내 집</b>으로 들어가기"},
+  {pl:"room", t:"텅 빈 집이죠? 🎁 <b>Mia 의 입주 선물</b> — 🛏 침대 · 📚 책상!<br>바닥을 <b>톡</b> 누르면 걸어가요", until:"walk", s:"바닥을 <b>톡</b> 눌러 걷기"},
+  {pl:"room", t:"<b>🛋️ 가구</b> 단추를 누르고<br><b>🛏 침대</b>를 골라 방에 놓아 봐요", until:"put_bed", hotB:"bEdit", s:"🛋️ 가구 → 🛏 <b>침대</b> 놓기"},
+  {pl:"room", t:"<b>📚 책상</b>도 놓아요!<br><small>책상을 누르면 영어 공부(Daily 30)를 하러 가요</small>", until:"put_desk", hotB:"bEdit", s:"🛋️ 가구 → 📚 <b>책상</b> 놓기"},
+  {pl:"room", t:"📚 <b>책상</b>을 누르면 영어 공부(Daily 30)! 공부해서 번 💎 로 집을 꾸며요<br><small>🏗 <b>넓히기</b> — 내가 고른 쪽으로 넓히고 · 🧱 칸막이 · 🍳🛏🛁 세트 · 🚪 옆방 · 🪜 2층 (공부한 날이 이어지면 열려요)</small>", until:"roomup", next:true, hotB:"bUp", s:"📚 <b>책상</b> = 영어 공부"},
+  {pl:"room", t:"이제 밖으로 나가 볼까요?<br><b>🚪 문</b>이나 아래 <b>나가기</b>를 눌러요", hot:"door", until:"out", hotB:"bOut", s:"🚪 <b>나가기</b>로 밖에 가기"},
+  {pl:"*", t:"<b>🎣 호수</b>에서 낚시해 봐요<br><small>잡은 물고기는 🎒 가방에 들어가요 · 멀면 🚂 첫 기차는 공짜!</small>", hot:"lake|pond", until:"catch", ride:"lake", s:"🎣 <b>호수</b>에서 낚시"},   /* (v687) QA 의견: 1동에서 호수까지 걸어서 40초 → 첫 기차 한 번은 Mia 가 태워 줌 (기차 타는 법도 배움) */
+  {pl:"*", t:"시장 거리 <b>🐟 생선 가게</b>에서 팔면 🪙 코인!<br><small>🪙 로 씨앗·간식·가구를 사고 · 🏦 마을 은행에서 💎 로 바꿔요 · 💎 는 공부해서 벌어요</small>", hot:"fish|shop", until:"sell", next:true, s:"🐟 <b>생선 가게</b>에서 팔기"},
+  {pl:"*", t:"이제 마음껏 놀아요! 🎉<br><small>📋 <b>할 일</b> 을 누르면 해 볼 것과 🪙 선물이 있어요</small>", next:"좋아요!", s:"이제 마음껏 놀아요! 🎉"}
 ];
 let tut=store("hyeng_proto_tut"); if(!tut || typeof tut.s!=="number") tut={s:0};
 function tutSave(){ store("hyeng_proto_tut", tut); }
@@ -4949,11 +4957,14 @@ function drawCoach(busy){ const c=$("coach"), S=tut.s<TUT.length?TUT[tut.s]:null
   if(here!==coachOn){ coachOn=here; viewOff(); dirty=true; }   // 안내가 있는 동안 장면을 조금 위로 (아래 말풍선에 가리지 않게)
   if(c.classList.contains("on")!==show){ c.classList.toggle("on", show); lblBump++; } document.querySelectorAll(".dk.hot").forEach(e=>{ if(!(here && S.hotB===e.id)) e.classList.remove("hot"); }); if(here && S.hotB && $(S.hotB)) $(S.hotB).classList.add("hot");   /* (v561) QA: 안내하는 아래 단추도 반짝 (문이 카메라에 가려도 나가기로) */
   document.querySelectorAll("#tls .tl").forEach(e=>{ const h=show && !!S.hot && S.hot.split("|").indexOf(e.dataset.k)>=0; if(e.classList.contains("hot")!==h){ e.classList.toggle("hot", h); lblBump++; } });   /* (v753) 안내가 바뀌면 이름표 바로 다시 (건너뛰기 중에도) */
-  if(show && c.dataset.s!==String(tut.s)){ c.dataset.s=String(tut.s); $("coachT").innerHTML=S.t; if(tut.b==null || tut.s<tut.b){ tut.b = (tut.b==null && tut.s>2) ? 0 : tut.s; tutSave(); }   /* 이미 하던 아이(3단계 넘음)는 예전 번호 그대로 */ $("coachN").textContent=(tut.s-tut.b+1)+" / "+(TUT.length-tut.b);   /* (v687) QA: 앞 단계(땅·방)가 저절로 넘어가 「3 / 10」부터 보였음 → 처음 본 단계 = 1 */ }
-  if(show){ const rd=tutRide(S); $("coachNext").hidden=!S.next && !rd; $("coachNext").textContent=rd ? "🚂 기차 타고 호수로 (공짜)" : typeof S.next==="string"?S.next:"다음 ▶"; } }
+  if(show && c.dataset.s!==String(tut.s)){ c.dataset.s=String(tut.s); $("coachT").innerHTML=S.s||S.t; c.classList.remove("open"); if(tut.b==null || tut.s<tut.b){ tut.b = (tut.b==null && tut.s>2) ? 0 : tut.s; tutSave(); }   /* 이미 하던 아이(3단계 넘음)는 예전 번호 그대로 */ $("coachN").textContent=(tut.s-tut.b+1)+" / "+(TUT.length-tut.b);   /* (v687) QA: 앞 단계(땅·방)가 저절로 넘어가 「3 / 10」부터 보였음 → 처음 본 단계 = 1 */ }
+  if(show){ const rd=tutRide(S); $("coachNext").hidden=!S.next && !rd; $("coachNext").textContent=rd ? "🚂 기차 타기" : typeof S.next==="string"?S.next:"다음 ▶"; } }
 /* (v687) 🚂 튜토리얼 첫 기차 — 섬에 있고 · 한 번도 안 탔고 · 호수에서 먼 곳(18칸 넘게)일 때만 단추 */
 function tutRide(S){ try{ if(!S || !S.ride || place.key!=="isle" || store("hyeng_proto_tride") || !window.TFAC || !window.ISLE) return false; const L=ISLE.SPOT.lake; return !L || Math.hypot(hero.g.position.x-L[0], hero.g.position.z-L[2])>18; }catch(e){ return false; } }
 $("coachNext").onclick=()=>{ const S=tut.s<TUT.length?TUT[tut.s]:null; if(tutRide(S)){ const D=TFAC.DEST.find(d=>d[0]===S.ride); if(D){ store("hyeng_proto_tride", 1); TFAC.ride(D, true); drawCoach(uiBusy()); } return; } tutAdv(); }; $("coachSkip").onclick=()=>tutAdv(99);
+/* (v770) Mia 안내 = 늘 한 줄 (전: 휴대폰 화면의 8~17% 를 그 일을 할 때까지 계속 가렸음) — 누르면 자세한 글이 6초만 펼쳐짐 */
+{ let ct=0; const fold=()=>{ clearTimeout(ct); const c=$("coach"), S=TUT[tut.s]; if(!c.classList.contains("open")) return; c.classList.remove("open"); if(S) $("coachT").innerHTML=S.s||S.t; };
+  $("coach").addEventListener("click", e=>{ if(e.target.closest("button")) return; const c=$("coach"), S=TUT[tut.s]; if(!S) return; if(c.classList.contains("open")) return fold(); c.classList.add("open"); $("coachT").innerHTML=S.t; clearTimeout(ct); ct=setTimeout(fold, 6000); }); }
 
 /* 📋 할 일 — 🌱 처음 해 볼 것 8개(💎2) + ☀️ 오늘 할 일 3개(💎3, 날마다 바뀜 · 모든 기기 같음) · 해 보면 저절로 체크 → 눌러서 받기 */
 /* (v586) 섬 모드: 예전 마을 사람(이야기·부탁) 할 일 → ✉️ 편지 · 🎠 마당 가구 · 🧹 잡초 */
@@ -5046,7 +5057,7 @@ if(PAD.shared && !PAD.blocked){ const w=$("hWho"); w.hidden=false; w.querySelect
 const ENV={a:{sky:0xffd6b4, h:0.72, s:0xffc890, si:0.8}, d:{sky:0, h:0.75, s:0xffe2b8, si:0.85}, e:{sky:0xffa77a, h:0.62, s:0xff9a5c, si:0.72}, n:{sky:0x1e2b52, h:0.45, s:0x9fb4ff, si:0.38}};
 let envK="", envT=0, envRu=false, envRuWas=null;
 function envApply(force){ const out=place===PL.yard || place===PL.village || place===PL.yvisit || (PL.isle && place===PL.isle), ti=tod(), rn=rainy() && out, ru=!!rush(); envRu = ru && place===PL.yard;
-  if(envRuWas!=null && ru && !envRuWas && place===PL.yard){ toast("✨ <b>황금 물고기 떼</b>가 왔어요!<br><small>5분 동안 반짝이 물고기가 잔뜩 — 인어도 나올지 몰라요</small>", 3600); try{ SND.sparkle(); }catch(e){} }
+  if(envRuWas!=null && ru && !envRuWas && place===PL.yard){ toast("✨ <b>황금 물고기 떼</b>가 왔어요!<br><small>5분 동안 반짝이 물고기가 잔뜩!</small>", 3600); try{ SND.sparkle(); }catch(e){} }
   envRuWas=ru; updEnvPill(out, ti, rn, ru); try{ if(yNightOn!==(ti==="n"||ti==="e")) yNight(ti==="n"||ti==="e"); }catch(e){} try{ if(window.ISLE && ISLE.night) ISLE.night(ti==="n"||ti==="e"); }catch(e){}   /* (v575) 섬 가로등 */ const k=place.key+ti+rn+ru; if(k===envK && !force) return; envK=k;
   const E=out ? ENV[ti] : ENV.d; let sky=out ? (E.sky||place.sky||0x8fd3f0) : (place.sky||0xf1e2c8); if(rn) sky=new THREE.Color(sky).lerp(new THREE.Color(0x8796aa), 0.45).getHex();
   scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85;

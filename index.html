@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=3fe41c39" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=e94c8c4a" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -644,7 +644,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v770";
-const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"cac404755dee2713","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"cac404755dee2713","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -2434,8 +2434,11 @@ function zoneBanner(z){
   else el.innerHTML = '<b>'+z.name+'</b><span>'+z.sub+'</span>';
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   SFX.tone(420,.5,"triangle",.05,880);
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  /* (v770) 지역 이름 · 콤보 · 함정 안내가 같은 자리에 겹쳐 셋 다 안 읽혔음 → 이름이 뜬 동안 콤보는 쉬고, 함정 안내가 뜨면 이름은 비킴 */
+  document.body.classList.add("zbOn"); try{ if(TrapTip.el) TrapTip.el.style.opacity="0"; }catch(e){}
+  clearTimeout(zoneBanner.t); zoneBanner.t=setTimeout(zoneBannerOff, 2600);
 }
+function zoneBannerOff(){ clearTimeout(zoneBanner.t); const el=document.getElementById("zoneTag"); if(el) el.classList.remove("on"); document.body.classList.remove("zbOn"); }
 
 /* 트랙 양옆 장식 — 지대마다 다른 물체가 흘러간다 */
 const Props = {
@@ -3297,6 +3300,7 @@ function updateGates(dt){
     if(!s.judged){
       updateGateMotion(s, dt); updateWordFade(s, dt);
       if(s.cloud){                                  // 구름이 좌우로 흘러간다
+        { const left=(P.z-s.group.position.z)/Math.max(1,G.spawnDist), o=.93*Math.max(.12, Math.min(1,(left-.3)/.25)); if(s._cO!==o){ s._cO=o; s.cloud.traverse(m=>{ if(m.material){ m.material.transparent=true; m.material.opacity=o; } }); } }   // (v770) 문이 가까워지면(남은 길 55% → 30%) 구름이 걷힘 — 끝까지 답을 덮어 못 읽는 일이 없게
         const lim = CFG.LANE_W*s.gates.length/2;
         s.cloud.position.x += s.cloudDir*CLOUD.SPEED*dt;
         if(s.cloud.position.x > lim || s.cloud.position.x < -lim) s.cloudDir *= -1;
@@ -4517,7 +4521,7 @@ var Loot = (function(){
       const pts=Math.round(r*CFG.RUSH_BONUS*DIFF[G.diff].scoreMul*(S.fever>0?2:1)), show=r>0.18 && pts>0;
       if(show!==!!S.rOn){ S.rOn=show; tg.classList.toggle("on", show); }
       if(show && pts!==S.rPts){ S.rPts=pts; tg.textContent="⚡ RUSH +"+pts; }
-      if(on && G.stage>=3 && G.solved>=2 && r<0.05 && !S.told.rush) tip("rush", "⬆️ 조이스틱을 위로 밀면 앞으로! 문을 빨리 지나면 ⚡ RUSH 점수");
+      if(on && G.stage>=3 && G.solved>=2 && r<0.05 && !S.told.rush) tip("rush", "⬆️ 위로 밀면 빨리 달려요 · ⚡ RUSH 점수");
     },
     aura(dt){
       let tier = S.fever>0 ? 4 : G.combo>=15 ? 3 : G.combo>=10 ? 2 : G.combo>=5 ? 1 : 0;
@@ -6049,7 +6053,7 @@ const TrapTip = {
         "color:#fff8e6;background:rgba(30,20,60,.72);border:1px solid rgba(255,226,138,.6)";
       document.body.appendChild(el); this.el=el;
     }
-    this.el.textContent=text; this.el.style.opacity="1";
+    zoneBannerOff(); this.el.textContent=text; this.el.style.opacity="1";
     clearTimeout(this.timer); this.timer=setTimeout(()=>{ if(this.el) this.el.style.opacity="0"; }, 2600);
   }
 };

@@ -60,7 +60,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
       const rec=()=>{ ftQAdd(s); S.ft.best=cm; NET.put("/hy/isle/ft/"+s.id+"/"+me(), {n:K, s:cm, e:f.e, en:f.en, at:Date.now(), fee:1}).catch(()=>{}); setTimeout(()=>ftLoad(s.id), 600); toast("🏆 대회 기록 <b>"+cm+"cm</b>!", 1800); };
       if(st==="in") rec(); else if(st!=="no"){ try{ localStorage.setItem(ek,"no"); }catch(e){}   /* (v563 QA) 「아니요」면 이번 대회엔 다시 안 물음 */ try{ ask("🏆 <b>낚시 대회</b> 참가할까요?<br>참가비 <b>🪙 "+TECO.FEE.contest+"</b><br><small>모인 참가비를 1·2·3등이 나눠 가져요 (50% · 30% · 20%)</small>", ()=>{ if(!TECO.pay2({g:0,c:TECO.FEE.contest})) return; try{ localStorage.setItem(ek,"in"); }catch(e){} rec(); }); }catch(e){} } } }
   function ftTick(){ const now=T(), s=ftSlot(now);
-    if(s){ if(S.ft.id!==s.id){ S.ft.id=s.id; S.ft.best=0; S.ft.board=null; ftLoad(s.id); toast("🏆 <b>낚시 대회</b> 시작! 10분 동안 가장 큰 물고기를 잡아요<br><small>🎣 호수 부두로!</small>", 3400); }
+    if(s){ if(S.ft.id!==s.id){ S.ft.id=s.id; S.ft.best=0; S.ft.board=null; ftLoad(s.id); toast("🏆 <b>낚시 대회</b> 시작!<br><small>10분 동안 가장 큰 물고기 잡기</small>", 3000); }
       if(Date.now()-S.ft.bAt>8000){ S.ft.bAt=Date.now(); ftLoad(s.id); }
       const L=S.ft.board||[], top=L[0], mi=L.findIndex(x=>x.k===me());
       return ['<i>🏆</i>낚시 대회 <b>'+fmtT(s.en-now)+'</b> <small>'+(top?'1등 '+esc(top.n)+' '+top.s+'cm':'아직 기록 없음')+(mi>=0?' · 나 '+(mi+1)+'등':'')+'</small>', "hot"]; }
@@ -172,7 +172,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
   const baseLbl=LBL_DEF.isle;
   LBL_DEF.isle=()=>{ const L=baseLbl(), Sp=ISLE.SPOT;
     if(Sp.ox) L.push({k:"ox", ic:"⭕", t:"OX 단어 마당", p:Sp.ox, r:5, act:()=>{ const c=Sp.oxC; walkTo(Math.floor(c[0]), Math.floor(c[1]-2.6)); }});
-    if(Sp.pg) L.push({k:"pg", ic:"🧊", t:"얼음땡 놀이터", p:Sp.pg, r:5, act:()=>{ const c=Sp.pgC; walkTo(Math.floor(c[0]), Math.floor(c[1])); toast("🧊 <b>얼음땡</b> — 놀이터 안에 2명 이상 있으면 시작! 술래(🔴 모자)를 피해요<br><small>얼음이 된 친구에게 가면 단어를 맞혀 풀어 줄 수 있어요</small>", 3600); }});
+    if(Sp.pg) L.push({k:"pg", ic:"🧊", t:"얼음땡 놀이터", p:Sp.pg, r:5, act:()=>{ const c=Sp.pgC; walkTo(Math.floor(c[0]), Math.floor(c[1])); toast("🧊 <b>얼음땡</b> — 🔴 모자 술래를 피해요!<br><small>2명이 모이면 시작</small>", 3000); }});
     if(Sp.chest) L.push({k:"chest", ic:"🎁", t:"보물 상자", p:Sp.chest, r:3.6, act:chestTap});
     return L; };
   ISLE.onBuild(()=>{ trBuild(); });
