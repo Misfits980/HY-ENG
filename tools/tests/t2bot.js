@@ -76,7 +76,7 @@ window.T2BOT = function(opt){
     if(nx.act === "dodge" && tg.t2dodge && !tg.t2dodge.go && !opt.noSide){ const c = ctr(tg); aim = [c[0]+tg.t2dodge.dir[0], c[1]+tg.t2dodge.dir[1]]; }
     for(const L of Q.lamps) if(L.k>0.4) L.L.forEach(s=>seen.set(s, T.clk||0)); for(const s of Q.spk) if(s.spk.k>0.5) seen.set(s, T.clk||0);
     if(tg.mv2 && !T.onG && st.hop && st.hop.k===k) aim = nearB(boxAt(tg, Math.max(T.clk||0, st.hop.tl)), p.x, p.z);
-    if((NW || opt.dumb) && (tg.spk || tg.t2inv)){ const F=TW2.FR(tg.fl), c=ctr(tg), w=(c[0]-F.cx)*F.n[0]+(c[1]-F.cz)*F.n[1]; if(st.pickK!==k){ st.pickK=k; st.pick=tg.spk ? [-0.8,0,0.8][Math.floor(rnd()*3)] : 0; } aim=[c[0]+F.n[0]*(st.pick-w), c[1]+F.n[1]*(st.pick-w)]; }
+    if((NW || opt.dumb) && (tg.spk || tg.t2inv)){ const F=TW2.FR(tg.fl), c=ctr(tg), w=(c[0]-F.cx)*F.n[0]+(c[1]-F.cz)*F.n[1]; if(st.pickK!==k){ st.pickK=k; st.pick=tg.spk ? [-0.92,0,0.92][Math.floor(rnd()*3)] : 0; } aim=[c[0]+F.n[0]*(st.pick-w), c[1]+F.n[1]*(st.pick-w)]; }
     let dx = aim[0]-p.x, dz = aim[1]-p.z; const dl = Math.hypot(dx, dz); if(dl > 0.05){ dx /= dl; dz /= dl; st.ld = [dx, dz]; } else if(st.ld){ dx = st.ld[0]; dz = st.ld[1]; } else { dx = dz = 0; }   /* 겨냥점에 닿아도 멈추지 않음 (막대 앞에서 서 있지 않게) */
     let jump = false, tap = nx.act === "tap", wait = false;
     const rise = top(tg) - (cur ? top(cur) : p.y), gp = gapTo(tg, p.x, p.z), contig = gp < 0.1 && rise < 0.075 && rise > -0.9;

@@ -27,7 +27,7 @@ const R0 = 5, DR = 0.3;   /* 1구역 반 너비 5m · 층마다 0.3m 바깥 */
 /* 이름표 — 칸에 들어설 때 2초 (이름 + 한 줄) */
 const NM = {gaps:["🌼","꽃봉오리 다리","활짝 폈을 때 밟아요 · 오므라들면 쏙!"], mover:["🎈","열기구","내려오면 타고 · 다 올라가면 내려요"], bounce:["🚀","뿅 스프링","올라서서 불 세 개… 뿅!"], beam:["🐝","통나무와 벌","통나무는 폴짝 · 벌은 뛰지 말기!"],
   steps:["🍄","버섯 승강기","내려왔을 때 올라타요"], spinner:["🌀","빙글 막대","낮은 막대는 톡! 높은 막대는 그냥"], pend:["🍬","사탕 공 셋","사이에서 기다렸다 하나씩"], crumble:["🍪","갓 구운 쿠키","첫 쿠키가 나오면 멈추지 말고!"],
-  conveyor:["➡️","왔다 갔다 벨트","화살표 반대로 버텨요"], tiptoe:["✨","반짝 찾기","반짝! 한 젤리만 진짜예요"], ice:["🧊","떠다니는 얼음","가까이 올 때 뛰어요"], laser:["🔴","빛 커튼","빨간불이면 멈춰요"],
+  conveyor:["➡️","왔다 갔다 벨트","화살표 반대로 버텨요"], tiptoe:["✨","반짝 찾기","반짝 젤리만 진짜 · 자리가 바뀌어요"], ice:["🧊","떠다니는 얼음","가까이 올 때 뛰어요"], laser:["🔴","빛 커튼","빨간불이면 멈춰요"],
   sweep:["🕐","시계 막대","바늘 바로 앞에서 톡!"], brick:["🔥","달아오르는 바닥","파랄 때 한 줄씩 · 주황이면 곧!"], wall:["🧗","벽 점프","벽에 붙으면 점프!"], ghost:["🏮","등불 길","번쩍할 때 자리를 외워요"],
   sweep3:["🕐","세 바늘","얇은 바늘 판으로 건너요"], door:["🚪","번갈아 열리는 문","초록 등이 켜진 문으로"], mix:["🎲","두 함정 섞기","둘 다 조심!"], fade:["👻","잠꾸러기 유령","잘 때만 밟아요 · 눈 뜨면 사라져요"],
   turn:["🎠","빙글 원판","널빤지가 출구를 볼 때 뛰어요"], fork:["🔀","갈림길","짧고 어려운 길? 길고 쉬운 길?"], windR:["🚩","바람 읽기","깃발 반대쪽으로 꺾어 뛰어요"], color:["🔴","색 바꾸기 스위치","스위치를 밟으면 색이 바뀌어요"],
@@ -137,10 +137,15 @@ E.conveyor = {len:()=>3.9, make(W, ph){ const y=W.y, v0=W.v, L=3.6, s=rt(BX(W, v
   for(let k=0;k<2;k++){ const a=new THREE.Mesh(ag, am), c=W.F.P(v0+0.9+k*1.8,0); a.rotation.x=-Math.PI/2; a.rotation.z=Math.atan2(-W.F.n[0]*Math.sign(pw),-W.F.n[1]*Math.sign(pw)); a.position.set(c[0], y+0.012, c[1]); addG(a); s.arrows=(s.arrows||[]).concat(a); }
   if(ph===2){ [0.9,2.7].forEach(u=>{ const b=BX(W, v0+u-0.08, v0+u+0.08, -0.95, 0.95, y+1.28, y+1.5, "kill"); b.noJump=1; }); s.t2noJ=1; }
   W.v=v0+L; walk(W, W.v, W.v+0.3, y, 0.7); W.v+=0.3; }};
-/* ✨ 반짝 찾기 — 세 젤리 중 진짜 하나 · 2.6초마다 진짜만 반짝! → 기다렸다 보고 밟기 (가짜 = 쏙 → 그물) */
-E.tiptoe = {len:(z,ph)=>[1.0+0.06,2*(1.0+0.9),3*(1.0+0.9)][ph]+0.15+0.8, make(W, ph){ const y=W.y, rows=ph+1, tm=mc("#bfe9ff",{emissiveIntensity:.15}), v0=W.v; let v=W.v;
-  for(let r=0;r<rows;r++){ const ok=Math.floor(W.R()*3), g=ph?0.9:0.06; v+=g; for(let k=0;k<3;k++){ const w0=-1.2+k*0.8, s=BX(W, v, v+1.0, w0+0.04, w0+0.76, y-0.3, y, "solid", "#bfe9ff", k===ok?null:{fake:1, noWalk:1}); s.mesh.material=tm; tDecal(s,"quest",1.0); if(k===ok){ rt(s, "go"); s.spk={per:2.6, ph:0.55*r}; (B.spk=B.spk||[]).push(s); } } v+=1.0; }
-  net(W, v0, v, y, "lane", "tiptoe"); W.v=v; land(W,0.15,1.2); }};
+/* ✨ 반짝 찾기 — 세 젤리 중 진짜 하나 · 2.6초마다 진짜만 반짝! → 기다렸다 보고 밟기 (가짜 = 쏙 → 그물)
+   (v770) 사용자 「11층 그냥 점프하면 되는 거구나」 = 맞는 말: ① 첫 칸은 젤리 줄(1.2m)을 통째로 뛰어넘어졌고 ② 떨어져도 진짜 자리가 그대로 · 깨진 가짜는 없어진 채라 아무거나 찍으면 됐음
+     → ① 줄 앞뒤 틈 1.4m (한 줄 = 3.8m · 점프는 3.6m) ② 다시 서면 젤리가 다 돌아오고 진짜 자리가 바뀜 (jelMix) ③ 가짜는 가장자리를 밟아도 쏙 */
+const JG=1.4, JD=1.0, JW=0.92;
+E.tiptoe = {len:(z,ph)=>(ph+1)*(JG+JD)+JG+0.8, make(W, ph){ const y=W.y, rows=ph+1, tm=mc("#bfe9ff",{emissiveIntensity:.15}), v0=W.v; let v=W.v;
+  for(let r=0;r<rows;r++){ const ok=Math.floor(W.R()*3); v+=JG; const J={c:[], ok, per:2.6, ph:2.6-0.7*r, /* 앞줄 → 뒷줄 차례로 반짝 */ f:B.f, y, v0:v, v1:v+JD, F:W.F}; for(let k=0;k<3;k++){ const w=(k-1)*JW, s=BX(W, v, v+JD, w-JW/2+0.04, w+JW/2-0.04, y-0.3, y, "solid", "#bfe9ff", k===ok?null:{fake:1, noWalk:1}); s.mesh.material=tm; tDecal(s,"quest",1.0); s.spk={J, k:0}; J.c.push(s); (B.spk=B.spk||[]).push(s); if(k===ok) J.n=(rt(s,"go"), B.route && B.route[B.route.length-1]); } (B.jel=B.jel||[]).push(J); v+=JD; }
+  net(W, v0, v, y, "lane", "tiptoe"); W.v=v; land(W,JG,0.8); }};
+/* 젤리 다시 채우고 진짜 자리 바꾸기 — 전부 다시 섰을 때(떨어짐 · 그물)만. 서 있는 동안에는 안 바뀜 */
+function jelMix(T){ (T.jel||[]).forEach(J=>{ J.ok=(J.ok+1+(!TW.bot && Math.random()<.5 ? 1 : 0))%3; J.c.forEach((s,k)=>{ const r=k===J.ok; s.fake=r?0:1; s.noWalk=r?0:1; s.on=true; s.mesh.visible=true; s.spk.k=0; if(r && J.n){ if(J.n.s){ s.rti=J.n.s.rti; J.n.s.rti=null; J.n.s.onRt=0; } J.n.s=s; s.onRt=1; } }); }); }
 /* 🧊 떠다니는 얼음 — 용암 위 얼음배가 옆으로 떠다님(미끄러움) · 가까이 올 때 뛰어 타고, 가운데로 오면 내림 */
 E.ice = {len:(z,ph)=>(ph?2:1)*(1.95+1.8)+1.95+0.8, make(W, ph){ const n=ph?2:1, g=1.95, y=W.y, amp=[1.9,2.2,2.5][ph], p0=W.R()*6.28; BX(W, W.v+0.05, W.v+(n*(g+1.8)+g)-0.05, -amp-1.0, amp+1.0, y-1.0, y-0.75, "kill");
   for(let k=0;k<n;k++){ const s=mv(W, W.v+g+0.9, 0, y, 0.9, 1.0, "w", amp, [0.8,0.85,1.0][ph], p0+k*1.3, COL.ice); s.kind="ice"; s.slip=[6,5,4.2][ph]; s.t2pat="floe"; W.v+=g+1.8; } land(W,g); }};
@@ -151,7 +156,8 @@ E.laser = {len:(z,ph)=>[4.8,4.4,6.2][ph], make(W, ph){ const y=W.y, v0=W.v, L=[4
 E.sweep = {len:(z,ph)=>ph===2?6.8:5.0, make(W, ph){ const big=ph===2, r=big?2.6:1.6, y=W.y, v0=W.v, c=W.F.P(v0+0.8+r, 0);
   walk(W, v0, v0+0.8, y, 0.8); clock(c, y, r, (W.R()<0.5?1:-1)*(big?1.7:ph?1.9:1.3)*sz(W), big); W.v=v0+0.8+2*r; walk(W, W.v, W.v+0.8, y, 0.8); W.v+=0.8; }};   /* 바늘 끝 밖 = 기다리는 자리 */
 /* 🔥 달아오르는 바닥 — 줄마다 파랑(시원) → 주황(곧!) → 빨강(뜨거워) 물결 · 앞줄이 식으면 한 줄씩 */
-E.brick = {len:(z,ph)=>[3,4,5][ph]*1.05+0.8, make(W, ph){ const y=W.y, n=[3,4,5][ph], S=W.R()*3.2; for(let i=0;i<n;i++){ const s=rt(BX(W, W.v+i*1.05+0.02, W.v+(i+1)*1.05-0.02, -1.1, 1.1, y-0.35, y, "solid", "#8fd0fb"), "hot"); tDecal(s,"hot",1); cyc(s,"hot",3.2,[2.0,1.85,1.75][ph],0.45,-(S+i*0.62)); } W.v+=n*1.05; walk(W, W.v, W.v+0.8, y, 0.8); W.v+=0.8; }};
+/* (v770) 첫 칸 3장(3.15m)은 통째로 뛰어넘어졌음 → 4장(4.2m) */
+E.brick = {len:(z,ph)=>[4,4,5][ph]*1.05+0.8, make(W, ph){ const y=W.y, n=[4,4,5][ph], S=W.R()*3.2; for(let i=0;i<n;i++){ const s=rt(BX(W, W.v+i*1.05+0.02, W.v+(i+1)*1.05-0.02, -1.1, 1.1, y-0.35, y, "solid", "#8fd0fb"), "hot"); tDecal(s,"hot",1); cyc(s,"hot",3.2,[2.0,1.85,1.75][ph],0.45,-(S+i*0.62)); } W.v+=n*1.05; walk(W, W.v, W.v+0.8, y, 0.8); W.v+=0.8; }};
 /* 🧗 벽 점프 — 마주 보는 두 벽 */
 E.wall = {len:()=>3.6, make(W, ph){ const y=W.y, v0=W.v, top=[2.25,2.6,3.0][ph]; walk(W, v0, v0+2.6, y, 0.9);
   const A=BX(W, v0+1.15, v0+1.42, -1.0, 1.0, y+1.35, y+top+0.7, "wall", "#e8e4ff", {noWalk:1}); const Bw=BX(W, v0+2.6, v0+3.6, -1.0, 1.0, y-0.35, y+top, "wall", COL.walk, {wallTop:1}); tDecal(A,"holds",1.0); rt(Bw, "wall", {A});
@@ -393,7 +399,7 @@ T2.build = function(mode){
         else { TW.cps[nf]=pad(nf, yq, W.y-0.4, "cp"); if(shN){ T.shelters[nf]=shelter(nf, yq, B.z); } }
         cut(c0, s0, nf); y=yq; }); }); });
   T.flY[n]=y; ys[n]=y; TW.top=TW.cps[n]; TW.hy=y; TW.ys=ys; TW.secs=[]; for(let f=0;f<n;f++){ const L=T.lanes[T.laneOf[f]]; TW.secs[f]=L ? L.k : "gaps"; }
-  ["gusts","colors","saws","beats","walls","bells","route","clouds","lamps","spk"].forEach(k=>{ T[k]=B[k]||[]; }); T.route.forEach((n,i)=>{ if(n.s) n.s.rti=i; });
+  ["gusts","colors","saws","beats","walls","bells","route","clouds","lamps","spk","jel"].forEach(k=>{ T[k]=B[k]||[]; }); T.route.forEach((n,i)=>{ if(n.s) n.s.rti=i; });
   /* 가운데 곧은 기둥 */
   c0=towerG.children.length; twBox([TWC-TCORE,-0.5,TWC-TCORE],[TWC+TCORE,y+3,TWC+TCORE],"solid",null).mesh.visible=false;
   for(let i=0;i<n;i++){ const h=ys[i+1]-ys[i], m=new THREE.Mesh(new THREE.BoxGeometry(TCORE*2, h, TCORE*2), mc("#"+new THREE.Color(twCol(i)).lerp(new THREE.Color(0xffffff), 0.45).getHexString(),{emissiveIntensity:.15, roughness:.8})); m.position.set(TWC, ys[i]+h/2, TWC); m.userData.fl=i; m.userData.core=1; towerG.add(m); TW.hitL.push(m); }
@@ -433,7 +439,7 @@ function elapsed(){ return ((TW.fin ? TW.tEnd*1000 : performance.now()-TW.t0))/1
 function spawnAt(x, y, z, f, quiet){ const p=TW.p; p.set(x, y+0.001, z); TW.v.set(0,0,0); TW.onG=true; TW.gnd=null; TW.coy=0; TW.buf=0; TW.climb=false; TW.kick=0; TW.jcut=false;
   hero.g.position.copy(p); const d=TDIR[f%4]; hero.face=Math.atan2(d[0],d[1]); hero.g.rotation.y=hero.face; TW.side=FR(f).n.slice(); TW.yawTo=Math.atan2(-d[0],-d[1]); if(!TW.bot){ TW.snap=1; } TW.cp=f; TW.t2.lastY=y;
   if(!quiet){ TW.dead++; TW.flash=0.5; try{ SND.plop(); }catch(e){} } TW.lastGY=null; T2.cull(zoneOf(f));
-  const T=TW.t2; T.swLast=null; T.colors.forEach(G=>{ if(G.on!=="r"){ G.on="r"; colorSet(G); } }); T.saws.forEach(sw=>{ sw.a=sw.tilt; }); }   /* 다시 서면 색 스위치·시소도 처음대로 */
+  const T=TW.t2; T.swLast=null; T.colors.forEach(G=>{ if(G.on!=="r"){ G.on="r"; colorSet(G); } }); T.saws.forEach(sw=>{ sw.a=sw.tilt; }); jelMix(T); }   /* 다시 서면 색 스위치·시소도 처음대로 */
 function padSpawn(f, quiet){ const c=TW.cps[f]; spawnAt((c.min.x+c.max.x)/2, c.max.y, (c.min.z+c.max.z)/2, f, quiet); }
 T2.padSpawn = padSpawn;
 function laneNow(){ const T=TW.t2; return T.lanes[T.laneOf[Math.min(TW.cp, T.n-1)]]; }
@@ -453,7 +459,7 @@ T2.die = function(msg){ const T=TW.t2; if(!T || TW.fin) return; const L=laneNow(
 function caught(nt){ const T=TW.t2, L=laneNow(); T.ev=(T.ev||[]).slice(-30); T.ev.push(["net", nt.kind, TW.cp, +elapsed().toFixed(1)]); if(nt.to==="lane") padSpawn(L.f0, TW.bot); else spawnAt(nt.to.x, nt.to.y, nt.to.z, nt.to.f, TW.bot);
   if(TW.bot) return; const k=nt.kind;
   if(SUR[k]){ const r=rec(), first=!r.dex[k]; r.dex[k]=(r.dex[k]|0)+1; recSave(r); T.caught[k]=1; card("sur", "헉! "+SUR[k][1], first ? "함정 도감에 새로 모았어요 · "+SUR[k][2] : SUR[k][2]); try{ twEmote("😮", true); }catch(e){} }
-  else card("fall", "연습 칸 — 바로 옆에서 다시!", (NM[k]||[,""])[1]+" · "+((NM[k]||[,,""])[2])); }
+  else card("fall", "연습 칸 — 바로 옆에서 다시!", (NM[k]||[,,""])[2]); }
 T2.caught = caught;
 /* 층 발판 도착 */
 function reach(g){ const T=TW.t2, f=g.i; if(f==null || f<=TW.cp) return; TW.cp=f; TW.best=Math.max(TW.best|0, f);
@@ -490,7 +496,9 @@ function colorSet(G){ ["r","b"].forEach(k=>G[k].forEach(s=>{ const on=G.on===k; 
 function cyPlain(s, st){ const m=s.mesh.material; if(!m || Array.isArray(m)) return; if(s.cy.ty==="door"){ s.mesh.visible=st===2; return; } if(!m.userData.own){ s.mesh.material=m.clone(); s.mesh.material.userData.own=1; s.mesh.material.transparent=true; } const q=s.mesh.material; if(s.cy.ty==="hot"){ q.color.set(["#7fd0ff","#ffb040","#ff3b20"][st]); return; } q.opacity=s.cy.ty==="curt" ? [0.05,0.25,0.75][st] : [0.96,0.6,0.12][st]; }
 /* 등불 · 반짝 젤리 (보이는 것만) */
 function showTick(Tc){ const T=TW.t2; for(const L of T.lamps){ if(L.fl<T.cz0 || L.fl>T.cz1) continue; const u=(tcOf(Tc)+L.ph)%L.per, k=u<L.on ? Math.min(1,u/0.12,(L.on-u)/0.3) : 0; if(k>0 && !(L.k>0) && !TW.bot && Math.abs(L.y-TW.p.y)<3 && Math.hypot(L.x-TW.p.x,L.z-TW.p.z)<9) tone(880,.22,.05,"triangle");   /* 🏮 번쩍 = 딩 (고개를 돌리고 있어도 때를 앎) */ L.k=k; L.L.forEach(s=>{ const me=TW.onG && TW.gnd===s; s.lit=me ? 1 : Math.max(0,(s.lit||0)-0.03); const o=Math.max(k*0.95, s.lit*0.95), m=s.mesh.material; if(Math.abs(m.opacity-o)>0.01){ m.opacity=o; s.mesh.visible=o>0.02; } }); }
-  for(const s of T.spk){ if(s.fl<T.cz0 || s.fl>T.cz1) continue; const u=(tcOf(Tc)+s.spk.ph)%s.spk.per; const k1=u<0.6 ? Math.sin(u/0.6*Math.PI) : 0; if(k1>0 && !(s.spk.k>0) && !TW.bot && Math.abs(s.max.y-TW.p.y)<2 && Math.hypot(s.mesh.position.x-TW.p.x,s.mesh.position.z-TW.p.z)<4) tone(1320,.12,.035,"sine"); s.spk.k=k1; if(!s.art){ if(!s.own){ s.own=1; s.mesh.material=s.mesh.material.clone(); } s.mesh.material.emissiveIntensity=0.05+s.spk.k*0.9; } } }
+  /* (v770) 가짜 젤리 가장자리(몸이 0.24m 걸친 곳 · 젤리 사이 틈)에 서면 안 깨져서 그냥 건널 수 있었음 → 진짜를 안 밟고 가짜에만 걸치면 쏙 */
+  if(TW.onG) for(const J of T.jel){ const p=TW.p; if(Math.abs(p.y-J.y)>0.05) continue; const X=0.2, on=s=>s.on && p.x+X>s.min.x && p.x-X<s.max.x && p.z+X>s.min.z && p.z-X<s.max.z; const hit=J.c.filter(on); if(hit.length && !hit.some(s=>!s.fake)){ hit.forEach(s=>{ s.on=false; twShatter(s); }); TW.onG=false; try{ SND.snap(); }catch(e){} } }
+  for(const s of T.spk){ if(s.fl<T.cz0 || s.fl>T.cz1) continue; const J=s.spk.J, u=(tcOf(Tc)+J.ph)%J.per; const k1=!s.fake && u<0.8 ? Math.sin(u/0.8*Math.PI) : 0; if(k1>0 && !(s.spk.k>0) && !TW.bot && Math.abs(s.max.y-TW.p.y)<2 && Math.hypot(s.mesh.position.x-TW.p.x,s.mesh.position.z-TW.p.z)<4) tone(1320,.12,.035,"sine"); s.spk.k=k1; if(!s.art){ if(!s.own){ s.own=1; s.mesh.material=s.mesh.material.clone(); } s.mesh.material.emissiveIntensity=0.05+s.spk.k*0.9; } } }
 /* 한 걸음 (1/90초) — 바람 · 직접 움직이는 것 · 떨어짐 */
 T2.step = function(dt, Tc, p, v){ const T=TW.t2; if(!T) return false; const z=zoneOf(TW.cp), on=TW.onG;
   let px=0, pz=0; if(T.wind.k==="side" && !TW.climb){ const k=[0.35,0.5,0.65,0.8][z]*(on?0.45*Math.min(1,Math.hypot(v.x,v.z)/1.5):1); px+=T.wdir[0]*k; pz+=T.wdir[1]*k; }   /* 사다리에서는 바람 없음 · (v769) 가만히 서 있으면 안 밀림 — 함정을 보고 기다리는 동안 슬금슬금 밀려 떨어지던 것 */
