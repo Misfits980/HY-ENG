@@ -1,6 +1,6 @@
 """(v770) 👀 안내가 화면을 안 가림 — 사용자 12-27 「설명때문에 화면이 안보이는경우도많아」
   ① 새 하늘 타워: 화면 가운데(가로 18~82% · 세로 20~72%)를 가리는 글 2% 이하 · 팻말 4% 이하 (전 8.7%) · 안내는 한 줄(높이 44px 이하) · 폭은 화면 안
-  ② 이미 세 번 본 함정 규칙은 다시 안 보여 줌 · 쉼터 이름판은 닿으면 사라짐 · 떨어질 때 내 머리 위 얼굴 말풍선 없음
+  ② 이미 세 번 본 함정 규칙은 다시 안 보여 줌 · 쉼터 이름판 없음(v773) · 떨어질 때 내 머리 위 얼굴 말풍선 없음
   ③ 바로 앞 발판이 내 머리에 안 가림 (카메라 0.58)
   ④ 예전 탑: 이름판이 3초 안에 사라짐 · 들어갈 때 안내 한 줄
   ⑤ 컬러팡: 배우기 말풍선이 가운데 카드를 안 가리고 한 줄"""
@@ -39,7 +39,7 @@ async def main():
                 c = await E(CARD); lines.append(c[1]); wide.append(min(c[2], c[3])); m = await E(MEAS); tx.append(sum(a[1] for a in m[0])); sg.append(sum(a[0] for a in m[1]))
             ok(max(tx) <= .02 and max(sg) <= .04, f"① {nm} 가운데 가림: 글 {max(tx)*100:.1f}% · 팻말 {max(sg)*100:.1f}% (전 8.7~12%)"); ok(max(lines) <= 44 and min(wide) >= 4, f"① {nm} 안내 한 줄 높이 {lines} · 화면 안 여백 {wide}")
             r = await E("""async()=>{ const T=HOUSE.TW, w=ms=>new Promise(r=>setTimeout(r,ms)), c=document.getElementById('t2Card'); const q=TW2.rec(); q.hn={}; localStorage.setItem('hyeng_proto_tw2',JSON.stringify(q)); const o=[]; HOUSE.twBuild('t2c'); TW2.reset(); for(let i=0;i<4;i++){ c.classList.remove('on'); TW2.enter(); await w(60); o.push(c.classList.contains('on')?1:0); await w(200); } const g=(T.signs||[]).filter(s=>s.userData.goal===10)[0]; TW2.padSpawn(10,true); await w(900); return [o, !!g, g&&g.visible, +T.pit.toFixed(2)]; }""")
-            ok(r[0] == [1, 1, 1, 0], f"② {nm} 같은 함정 안내는 세 번까지만 {r[0]}"); ok(r[1] and not r[2], f"② {nm} 쉼터 이름판은 닿으면 사라짐"); ok(r[3] >= .55, f"③ {nm} 카메라가 조금 위에서 {r[3]}")
+            ok(r[0] == [1, 1, 1, 0], f"② {nm} 같은 함정 안내는 세 번까지만 {r[0]}"); ok(not r[1] and not r[2], f"② {nm} 쉼터 이름판이 없음 (v773 — 이름은 위쪽 알약에만)"); ok(r[3] >= .55, f"③ {nm} 카메라가 조금 위에서 {r[3]}")
             await E("()=>twLeave()"); await pg.wait_for_timeout(2600)
             await E("()=>{ HOUSE.TW.seed=null; HOUSE.TW.bot=false; HOUSE.twEnterGo('sky'); }")
             for _ in range(80):

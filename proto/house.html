@@ -752,7 +752,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const renderer = (()=>{ try{ return new THREE.WebGLRenderer({canvas:$("cv"), antialias:true, powerPreference:"high-performance"}); }
   catch(e){ try{ window.GUARD && GUARD.report && GUARD.report("gl", "nogl town: "+(e && e.message)); }catch(_){} try{ window.stop(); }catch(_){} location.replace("../index.html#nogl"); throw e; } })();
 /* (v623) 🐢 렉 단계(GUARD.lv): 0 그대로 · 1 화소 1.5 + 테두리 끔 · 2 화소 1 + 그림자 끔 + 새 섬 안개 가깝게 · 3 화소 0.8 */
-const PERF_PR=l=>[Math.min(2, window.devicePixelRatio||1), Math.min(1.5, window.devicePixelRatio||1), 1, .8][l||0];
+const PERF_PR=l=>[Math.min(2, window.devicePixelRatio||1), Math.min(1.5, window.devicePixelRatio||1), 1, window.__twSharp?1:.8][l||0];   /* (v773) 새 하늘 타워 안에서는 1 아래로 안 내림 — 올라갈수록 화면이 흐리고 계단처럼 깨져 보였음 (대신 구름·알갱이를 줄임) */
 const PLV=()=>(window.GUARD && GUARD.lv)||0;
 /* (v753) 🐢 ?lite 스위치 — 가볍게 기본 켬 · ?lite=0 = 끔(이 기기에 기억 · hyeng_lite) · ?lite=1 = 다시 켬(기억 지움)
    보이는 가볍게(친구·나 낮은 도형 · 먼 친구 테두리 빼기)는 옛 기기(가볍게 2단계 이상)에서만 = LO() */
@@ -2873,7 +2873,7 @@ function twCam(dt){ TW.camY += (TW.p.y-TW.camY)*Math.min(1, dt*(Math.abs(TW.p.y-
   const c=new THREE.Vector3(TW.p.x, TW.camY+1.05, TW.p.z), dir=new THREE.Vector3(Math.sin(TW.yaw)*Math.cos(pit), Math.sin(pit), Math.cos(TW.yaw)*Math.cos(pit));
   let d=want; twRay.set(c, dir); twRay.far=want; const L=(TW.hitL||[]).filter(m=>m.visible); const h=L.length ? twRay.intersectObjects(L, false)[0] : null; if(h) d=Math.max(1.6, h.distance-0.35);
   TW.camD = TW.camD==null ? d : (d<TW.camD ? d : TW.camD+(d-TW.camD)*Math.min(1, dt*3));
-  camera.position.copy(c).addScaledVector(dir, TW.camD); camera.lookAt(c.x, c.y+(TW.t2 && !TW.fin ? 0.7 : 0.25), c.z); camera.updateMatrixWorld();   /* (v770) 새 탑 = 아이를 조금 아래에 두고 앞길을 더 보여 줌 */
+  camera.position.copy(c).addScaledVector(dir, TW.camD); if(cK && cK.s>0){ const q=performance.now()*.05; camera.position.x+=Math.sin(q*1.7)*.07*cK.s; camera.position.y+=Math.sin(q*2.3)*.06*cK.s; } camera.lookAt(c.x, c.y+(TW.t2 && !TW.fin ? 0.7 : 0.25), c.z); camera.updateMatrixWorld();   /* (v770) 새 탑 = 아이를 조금 아래에 두고 앞길을 더 보여 줌 */
 }
 let twAcc=0;
 function twTick(dt){ if(!TW.on) return false; try{ twNetTick(dt); }catch(e){} if(TW.t2){ try{ TW2.tick(dt); }catch(e){ console.warn(e); } } else if(TW.artT && window.T2ART){ try{ T2ART.tickOld(dt); }catch(e){} } try{ twStarTick(dt); twHiTick(); }catch(e){} twAcc+=Math.min(0.1, dt); let n=0; while(twAcc>=1/90 && n<9){ if(!TW.fin && !TW.bot) twStep(1/90); twAcc-=1/90; n++; } twShards(dt); twCam(dt); twSignFade(); TW.hT=(TW.hT||0)+dt; if(TW.hT>0.1){ TW.hT=0; twHud(); if(!TW.fin) $("twTime").textContent=twTime((performance.now()-TW.t0)/1000); }

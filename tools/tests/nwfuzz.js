@@ -1,0 +1,14 @@
+/* (v773) 기믹 버그 사냥 — 사용자 12-28 「기믹마다 버그가 있을 확률이 무조건 있단말이지」
+   NWZ(it,{rnd,mess,wind,slow}) = 아이처럼 마구 누르다가(mess 초) → 규칙대로 하는 선수가 이어받아 끝까지 갈 수 있는가
+   찾는 것: 오류 · 이상한 숫자(NaN) · 순간 이동(그물 없이 1.5m 넘게) · 하늘로 솟음(9m) · 바닥 밑으로 계속 떨어짐 · 갇힘(이어받아도 못 끝냄) */
+window.NWZ = function(it, o){ const T=HOUSE.TW, Q=T.t2, F=TW2.FR(it.f), dt=1/90, bad=[]; let sd=(o.rnd||1)*48271%2147483647; const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  TW2.reset(); T.fin=false; T.on=true; T.cp=it.f; T.best=it.f; T.clk=rnd()*40; Q.slow=!!o.slow; TW2.padSpawn(it.f,true); TW2.cull(TW2.zoneOf(it.f)); { const q=F.P(it.v-(it.v>1.4?.4:.2),0); T.p.set(q[0],it.y+.002,q[1]); T.v.set(0,0,0); T.onG=true; } Q.ev=[]; T.jh=0; T.buf=0;
+  const err=console.warn; let werr=null; console.warn=(...a)=>{ werr=a.map(x=>x&&x.message||String(x)).join(' ').slice(0,160); };
+  let t=0, nx=0, dir=[1,0], hold=0, lx=T.p.x, ly=T.p.y, lz=T.p.z, ne=0, hi=-99, lo=99, holdT=0;
+  try{ while(t<(o.mess||0)){ if(t>=nx){ nx=t+.08+rnd()*rnd()*1.6; const m=rnd(); dir = m<.42?[1,(rnd()-.5)*.8] : m<.58?[0,0] : m<.72?[-1,(rnd()-.5)] : [(rnd()-.3)*1.4,(rnd()-.5)*2]; if(rnd()<.62){ T.buf=.16; T.jh=1; hold=t+.04+rnd()*.7; } }
+      if(t>hold) T.jh=0; const m=Math.max(1,Math.hypot(...dir)); const av=dir[0]/m, aw=dir[1]/m; T.inp.x=F.d[0]*av+F.n[0]*aw; T.inp.y=-(F.d[1]*av+F.n[1]*aw); T.yaw=0; HOUSE.twStep(dt); t+=dt;
+      const p=T.p; if(!isFinite(p.x+p.y+p.z)){ bad.push('NaN'); break; } const mv=Math.hypot(p.x-lx,p.y-ly,p.z-lz), ev=(Q.ev||[]).length; if(mv>1.5 && ev===ne) bad.push('순간이동 '+mv.toFixed(1)+'m t'+t.toFixed(1)); ne=ev; lx=p.x; ly=p.y; lz=p.z; hi=Math.max(hi,p.y-it.y); lo=Math.min(lo,p.y-it.y); if(p.y-it.y>9 && T.cp===it.f){ bad.push('하늘로 '+(p.y-it.y).toFixed(1)); break; } if(p.y-it.y<-14){ bad.push('계속 떨어짐'); break; }
+      if((o.draw||0) && ((t*90)|0)%o.draw===0){ const dd=o.dd||.05; for(const g of Q.nw) if(g.fl===it.f && g.draw) g.draw(dd,T.clk); } if(T.cp!==it.f) break; } }catch(e){ bad.push('오류 '+(e&&e.message)+' '+String(e&&e.stack).split('\n')[1]); }
+  T.jh=0; T.inp.x=T.inp.y=0; let fin=null; if(!bad.length && T.cp===it.f && !o.noFin){ try{ window.__evAll=[]; const y0=it.y, a0=(T.p.x-F.cx)*F.d[0]+(T.p.z-F.cz)*F.d[1]; if(a0<it.end-.3){ /* 이어받기 — 앞 칸까지 떨어졌으면 그 칸 앞으로 걸어온 것으로 침 */ if(a0<it.v-1.4){ TW2.padSpawn(it.f,true); const q=F.P(it.v-(it.v>1.4?.4:.2),0); T.p.set(q[0],it.y+.002,q[1]); } fin=NWPs(it,{how:'smart',cont:1,max:o.max||75,rnd:o.rnd}); let n=0; while(!fin.ok && fin.back && n++<3){ TW2.padSpawn(it.f,true); const q=F.P(it.v-(it.v>1.4?.4:.2),0); T.p.set(q[0],it.y+.002,q[1]); fin=NWPs(it,{how:'smart',cont:1,max:o.max||75,rnd:o.rnd+n}); } if(!fin.ok) bad.push('못 끝냄 a'+fin.a+' w'+fin.w+' y'+fin.y+' 걸림'+fin.falls); } }catch(e){ bad.push('오류(이어받기) '+(e&&e.message)+' '+String(e&&e.stack).split('\n')[1]); } }
+  console.warn=err; if(werr) bad.push('경고 '+werr); Q.slow=false; return {bad, hi:+hi.toFixed(1), lo:+lo.toFixed(1)}; };
+window.NWZ_ok = 1;
