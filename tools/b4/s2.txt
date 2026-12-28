@@ -22,36 +22,36 @@ south|Many birds fly south in winter.|많은 새가 겨울에 남쪽으로 날�
 east|The sun comes up in the east.|해는 동쪽에서 떠요.|Our town is east of the river.|우리 마을은 강의 동쪽에 있어요.|Where does the sun come up?|It comes up in the east.|해는 어디서 떠? / 동쪽에서 떠.|과학 시간에
 west|The sun goes down in the west.|해는 서쪽으로 져요.|The beach is in the west.|바닷가는 서쪽에 있어요.|Where does the sun go down?|It goes down in the west.|해는 어디로 져? / 서쪽으로 져.|해가 질 때
 foreign|I want to visit a foreign country.|나는 외국에 가 보고 싶어요.|He can speak two foreign languages.|그는 외국의 말을 두 가지 할 수 있어요.|Is this money from Korea?|No, it is foreign money.|이거 한국 돈이야? / 아니, 외국의 돈이야.|동전을 볼 때
-compass|A compass shows us the north.|나침반은 우리에게 북쪽을 알려 줘요.|I used a compass in the forest.|나는 숲에서 나침반을 썼어요.|Which way is north?|Look at your compass.|어느 쪽이 북쪽이야? / 나침반을 봐.|등산을 할 때
+compass|A compass always points north.|나침반은 늘 북쪽을 가리켜요.|I used a compass in the forest.|나는 숲에서 나침반을 썼어요.|Which way is north?|Look at your compass.|어느 쪽이 북쪽이야? / 나침반을 봐.|등산을 할 때
 depart|The train will depart at nine.|기차는 아홉 시에 출발해요.|Our bus did not depart on time.|우리 버스는 제시간에 출발하지 않았어요.|When does the train leave?|It will depart in ten minutes.|기차가 언제 떠나요? / 십 분 뒤에 출발해요.|기차역에서
 landmark|This tower is a famous landmark.|이 탑은 유명한 명소예요.|We took a picture of the landmark.|우리는 그 명소의 사진을 찍었어요.|What is that tall old tower?|It is the city's landmark.|저 높고 오래된 탑은 뭐야? / 이 도시의 명소야.|여행지에서
 storm|The storm broke our big tree.|폭풍이 우리 큰 나무를 부러뜨렸어요.
-thunder|The thunder was so loud.|천둥소리가 정말 컸어요.|My dog is afraid of thunder.|우리 개는 천둥을 무서워해요.|Boom! What was that sound?|It was only thunder.|쾅! 저게 무슨 소리야? / 그냥 천둥이야.|비 오는 밤에
+thunder|The thunder was so loud.|천둥소리가 정말 컸어요.|My dog is afraid of thunder.|우리 개는 천둥을 무서워해요.|Boom! What was that sound?|It was only thunder.|쾅! 저게 무슨 소리였어? / 그냥 천둥이었어.|비 오는 밤에
 lightning|Lightning hit the old tree.|번개가 오래된 나무에 쳤어요.|I saw lightning in the dark sky.|나는 어두운 하늘에서 번개를 봤어요.
-fog|We could not see in the fog.|우리는 안개 속에서 앞이 안 보였어요.|The fog was thick this morning.|오늘 아침에는 안개가 짙었어요.|Why do we drive so slowly?|There is too much fog.|왜 이렇게 천천히 가요? / 안개가 너무 많이 꼈어.|안개 낀 아침에
+fog|We could not see in the fog.|우리는 안개 속에서 앞이 안 보였어요.|The fog was thick this morning.|오늘 아침에는 안개가 짙었어요.|Why are we driving so slowly?|There is too much fog.|왜 이렇게 천천히 가요? / 안개가 너무 많이 꼈어.|안개 낀 아침에
 breeze|A cool breeze came from the sea.|바다에서 시원한 산들바람이 불었어요.|The breeze feels good on my face.|산들바람이 얼굴에 닿아 기분이 좋아요.|It is not so hot now.|Yes, there is a nice breeze.|이제 별로 안 덥네. / 응, 기분 좋은 산들바람이 불어.|여름 저녁에
 snowflake|A snowflake fell on my nose.|눈송이가 내 코에 떨어졌어요.|I made a paper snowflake.|나는 종이로 눈송이를 만들었어요.|What is this small white star?|It is a snowflake!|이 작고 하얀 별은 뭐야? / 눈송이야!|눈 오는 날에
 icicle|A long icicle hangs from the roof.|긴 고드름이 지붕에 달려 있어요.|The icicle melted in the sun.|고드름이 햇볕에 녹았어요.|What is that long ice on the roof?|It is an icicle.|지붕에 달린 저 긴 얼음은 뭐야? / 고드름이야.|추운 겨울에
 earthquake|The earthquake shook our house.|지진이 우리 집을 흔들었어요.|Hide under the desk in an earthquake.|지진이 나면 책상 밑에 숨으세요.|The ground is shaking!|It is an earthquake! Get down!|땅이 흔들려! / 지진이야! 엎드려!|지진 대피 연습 때
 volcano|The volcano is very hot inside.|화산은 안이 아주 뜨거워요.|Smoke came out of the volcano.|화산에서 연기가 나왔어요.|Why is there fire on the mountain?|It is a volcano.|산에 왜 불이 있어? / 화산이야.|지구 책을 볼 때
-temperature|The temperature is high today.|오늘은 온도가 높아요.|||How hot is it today?|The temperature is thirty.|오늘 얼마나 더워? / 온도가 30도야.|더운 날에
+temperature|The temperature is high today.|오늘은 온도가 높아요.|The temperature in the room is too high.|방 안 온도가 너무 높아요.|How hot is it today?|The temperature is thirty degrees.|오늘 얼마나 더워? / 온도가 30도야.|더운 날에
 freeze|The lake will freeze this winter.|이번 겨울에 호수가 얼 거예요.
-melt|Ice cream will melt in the sun.|아이스크림은 햇볕에 녹을 거예요.
-sunrise|We watched the sunrise at the beach.|우리는 바닷가에서 해돋이를 봤어요.
-sunset|The sky is red at sunset.|해 질 녘에는 하늘이 빨개요.
+melt|The snow will melt in spring.|봄에는 눈이 녹을 거예요.|Ice cream will melt fast in the hot sun.|뜨거운 햇볕에서는 아이스크림이 빨리 녹아요.|Hurry! Eat your ice cream now!|Oh no, it's starting to melt!|빨리! 아이스크림 지금 먹어! / 이런, 녹기 시작했어!|아이스크림을 들고 있을 때
+sunrise|I got up early to see the sunrise.|나는 해돋이를 보려고 일찍 일어났어요.|We watched the sunrise from the mountain top.|우리는 산꼭대기에서 해돋이를 봤어요.|Why did we wake up so early?|To watch the first sunrise of the year!|우리 왜 이렇게 일찍 일어났어? / 새해 첫 해돋이를 보려고!|새해 첫날 아침에
+sunset|We walked on the beach at sunset.|우리는 해 질 녘에 바닷가를 걸었어요.|The sky turns orange and pink at sunset.|해 질 녘에는 하늘이 주황색과 분홍색으로 바뀌어요.|Why is the sky so red now?|It's the sunset. The sun is going down.|지금 하늘이 왜 이렇게 빨개? / 해 질 녘이야. 해가 지고 있어.|바닷가의 저녁
 sunlight|Plants need water and sunlight.|식물은 물과 햇빛이 필요해요.|The sunlight woke me up.|햇빛이 나를 깨웠어요.|Why is my plant dying?|It needs more sunlight.|내 식물이 왜 죽어 가? / 햇빛이 더 필요해.|화분을 볼 때
 shadow|My shadow is taller than me.|내 그림자는 나보다 키가 커요.
 sea|The sea is blue and deep.|바다는 파랗고 깊어요.|We swam in the sea all day.|우리는 하루 종일 바다에서 수영했어요.|Where do whales live?|They live in the sea.|고래는 어디에 살아? / 바다에 살아.|동물 책을 볼 때
 stream|We caught small fish in the stream.|우리는 시냇물에서 작은 물고기를 잡았어요.|The stream runs down the mountain.|시냇물이 산 아래로 흘러요.|Is this a big river?|No, it is just a small stream.|이거 큰 강이야? / 아니, 그냥 작은 시냇물이야.|산에 갔을 때
 valley|There is a village in the valley.|계곡에 마을이 하나 있어요.|We walked down into the valley.|우리는 계곡으로 걸어 내려갔어요.|What is between these two mountains?|There is a green valley.|이 두 산 사이에 뭐가 있어? / 초록색 계곡이 있어.|산 위에서
 cliff|Don't stand near the cliff.|절벽 가까이에 서지 마세요.|The goat climbed up the cliff.|염소가 절벽을 올라갔어요.|Can I look down from here?|No, the cliff is dangerous.|여기서 내려다봐도 돼요? / 아니, 절벽은 위험해.|바닷가 절벽에서
-cave|Bats sleep in the dark cave.|박쥐는 어두운 동굴에서 자요.
+cave|We walked into the cave with a light.|우리는 불빛을 들고 동굴로 걸어 들어갔어요.|Bats sleep in a dark cave during the day.|박쥐는 낮에 어두운 동굴에서 자요.|It's raining hard on the mountain!|Let's go into that cave over there.|산에 비가 많이 와! / 저기 저 동굴로 들어가자.|산에서 비를 피할 때
 forest|Many animals live in the forest.|많은 동물이 숲에 살아요.
-jungle|Monkeys and snakes live in the jungle.|원숭이와 뱀은 정글에 살아요.
+jungle|It is hot and wet in the jungle.|정글은 덥고 축축해요.|Tigers and monkeys live in the jungle.|호랑이와 원숭이가 정글에 살아요.|Where do these monkeys live?|They live deep in the jungle.|이 원숭이들은 어디 살아? / 정글 깊은 곳에 살아.|동물 다큐멘터리
 puddle|I jumped in the puddle.|나는 물웅덩이에 뛰어들었어요.|There is a big puddle after the rain.|비가 온 뒤에 큰 물웅덩이가 생겼어요.|Why are your shoes so wet?|I stepped in a puddle.|신발이 왜 그렇게 젖었어? / 물웅덩이를 밟았어.|비 온 뒤에
 flower|I gave Mom a yellow flower.|나는 엄마에게 노란 꽃을 드렸어요.|This flower smells so sweet.|이 꽃은 향기가 아주 달콤해요.
-root|The root of the tree is very long.|그 나무의 뿌리는 아주 길어요.
-branch|The bird sat on a branch.|새가 나뭇가지에 앉았어요.|||Where is the bird's nest?|It is on that branch.|새 둥지는 어디 있어? / 저 나뭇가지 위에 있어.|나무 아래에서
+root|The root of the tree is very long.|그 나무의 뿌리는 아주 길어요.|We pulled a long root out of the soil.|우리는 흙에서 긴 뿌리를 뽑아냈어요.|What is this long white thing under the plant?|That's the root. It drinks water.|식물 아래 이 길고 하얀 건 뭐야? / 뿌리야. 물을 빨아들여.|화분을 옮길 때
+branch|The strong wind broke a branch.|센 바람에 나뭇가지가 부러졌어요.|A bird is sitting on the branch.|새 한 마리가 나뭇가지에 앉아 있어요.|Where is the bird's nest?|It is on that branch.|새 둥지는 어디 있어? / 저 나뭇가지 위에 있어.|나무 아래에서
 stem|The stem of this flower is long.|이 꽃의 줄기는 길어요.|I cut the stem with scissors.|나는 가위로 줄기를 잘랐어요.|What is under the flower?|The green stem is.|꽃 아래에 있는 건 뭐야? / 초록색 줄기야.|식물을 배울 때
 petal|A pink petal fell on my book.|분홍 꽃잎이 내 책 위에 떨어졌어요.|Each petal is soft and thin.|꽃잎은 하나하나 부드럽고 얇아요.|Did the flower break?|No, only one petal fell.|꽃이 부러졌어? / 아니, 꽃잎이 하나만 떨어졌어.|꽃을 볼 때
 rose|Dad gave Mom a red rose.|아빠가 엄마에게 빨간 장미를 줬어요.|Be careful! The rose can hurt you.|조심해! 장미에 찔릴 수 있어.|Which red flower do you like?|I like the rose.|어떤 빨간 꽃을 좋아해? / 나는 장미를 좋아해.|꽃집에서
@@ -70,10 +70,10 @@ universe|The universe is very, very big.|우주는 아주아주 커요.|The eart
 recycle|We recycle paper and bottles.|우리는 종이와 병을 재활용해요.
 reuse|You can reuse this glass bottle.|이 유리병은 재사용할 수 있어요.|I reuse my old paper bags.|나는 오래된 종이봉투를 재사용해요.|Should I throw this bag away?|No, we can reuse it.|이 봉투를 버릴까? / 아니, 재사용할 수 있어.|환경을 지킬 때
 plastic|||||Is this cup made of glass?|No, it is plastic.|이 컵은 유리로 만들었어? / 아니, 플라스틱이야.|컵을 떨어뜨렸을 때
-energy|I have no energy today.|나는 오늘 에너지가 없어요.
-electricity|The robot needs electricity to move.|로봇은 움직이려면 전기가 필요해요.|The storm stopped the electricity.|폭풍 때문에 전기가 끊겼어요.|Why are all the lights off?|There is no electricity now.|왜 불이 다 꺼졌어? / 지금 전기가 안 들어와.|불이 꺼졌을 때
+energy|I have no energy today.|나는 오늘 에너지가 없어요.|We saved energy by turning off the lights.|우리는 불을 꺼서 에너지를 아꼈어요.|Why are you turning off the lights?|To save energy for the earth.|왜 불을 꺼? / 지구를 위해 에너지를 아끼려고.|불을 끄는 이유
+electricity|The robot needs electricity to move.|로봇은 움직이려면 전기가 필요해요.|The electricity went out in the storm.|폭풍 때문에 전기가 나갔어요.|Why are all the lights off?|There is no electricity now.|왜 불이 다 꺼졌어? / 지금 전기가 안 들어와.|불이 꺼졌을 때
 pollution|Pollution makes the fish sick.|오염은 물고기를 아프게 해요.|There was a lot of air pollution today.|오늘은 공기 오염이 심했어요.|Why is the river so dirty?|It is because of pollution.|강이 왜 이렇게 더러워요? / 오염 때문이야.|환경을 배울 때
-protect|We must protect the earth.|우리는 지구를 보호해야 해요.|A helmet will protect your head.|헬멧은 머리를 보호해 줄 거예요.|Why do I wear a helmet?|It will protect your head.|왜 헬멧을 써요? / 머리를 보호해 주거든.|자전거를 탈 때
+protect|We must protect the earth.|우리는 지구를 보호해야 해요.|A helmet will protect your head.|헬멧은 머리를 보호해 줄 거예요.|Why should I wear a helmet?|It will protect your head.|왜 헬멧을 써야 해요? / 머리를 보호해 주거든.|자전거를 탈 때
 waste|Don't waste your food.|음식을 낭비하지 마세요.
 smoke|Black smoke came from the house.|집에서 검은 연기가 나왔어요.|I can smell smoke in the kitchen.|부엌에서 연기 냄새가 나요.|Something is burning!|Yes, I see the smoke.|뭔가 타고 있어! / 응, 연기가 보여.|불이 났을 때
 fire|The fire in the forest was big.|숲에 난 불이 컸어요.
@@ -93,7 +93,7 @@ washing machine|Put your socks in the washing machine.|양말을 세탁기에 �
 vacuum cleaner|Our vacuum cleaner is a small robot.|우리 진공청소기는 작은 로봇이에요.|The cat is afraid of the vacuum cleaner.|고양이는 진공청소기를 무서워해요.|How do I clean this floor?|Use the vacuum cleaner.|이 바닥을 어떻게 청소해요? / 진공청소기를 써.|방을 청소할 때
 remote control|Where is the remote control?|리모컨이 어디 있어요?|I found the remote control under the bed.|나는 침대 밑에서 리모컨을 찾았어요.|I want to turn on the TV.|Here is the remote control.|텔레비전을 켜고 싶어. / 여기 리모컨이 있어.|텔레비전을 볼 때
 hair dryer|I use a hair dryer after a bath.|나는 목욕한 뒤에 드라이어를 써요.|This hair dryer is too hot.|이 드라이어는 너무 뜨거워요.|My hair is all wet.|Dry it with the hair dryer.|머리가 다 젖었어요. / 드라이어로 말려.|머리를 감은 뒤에
-iron|Be careful with the hot iron.|뜨거운 다리미를 조심하세요.|Mom used an iron on my shirt.|엄마가 다리미로 내 셔츠를 다렸어요.|My shirt is not flat.|Use the iron on it.|내 셔츠가 안 펴졌어요. / 다리미를 써 봐.|옷을 입을 때
+iron|Be careful with the hot iron.|뜨거운 다리미를 조심하세요.|Mom used an iron on my shirt.|엄마가 다리미로 내 셔츠를 다렸어요.|How can I make my shirt flat?|Use the hot iron on it.|셔츠를 어떻게 펴요? / 뜨거운 다리미로 다려 봐.|옷을 입을 때
 sponge|I washed the cup with a sponge.|나는 스펀지로 컵을 닦았어요.|The wet sponge is in the sink.|젖은 스펀지가 싱크대에 있어요.|How do I clean this dish?|Use soap and a sponge.|이 접시를 어떻게 닦아요? / 비누랑 스펀지를 써.|설거지를 할 때
 trash can|Throw it in the trash can.|쓰레기통에 버리세요.|The trash can is full again.|쓰레기통이 또 꽉 찼어요.|Where do I put this banana peel?|Put it in the trash can.|이 바나나 껍질을 어디에 버려요? / 쓰레기통에 넣어.|간식을 먹은 뒤에
 hammer|Dad hit the nail with a hammer.|아빠가 망치로 못을 쳤어요.
@@ -108,7 +108,7 @@ garage|Dad's car is in the garage.|아빠 차는 차고에 있어요.|I keep my 
 basement|The basement is dark and cold.|지하실은 어둡고 추워요.|We keep old toys in the basement.|우리는 오래된 장난감을 지하실에 둬요.|What is under your house?|There is a big basement.|너희 집 아래에 뭐가 있어? / 큰 지하실이 있어.|집을 소개할 때
 balcony|Mom has many plants on the balcony.|엄마는 발코니에 식물이 많아요.|I saw the moon from our balcony.|나는 우리 발코니에서 달을 봤어요.
 furniture|We bought new furniture for my room.|우리는 내 방에 놓을 새 가구를 샀어요.
-recipe|This recipe needs two eggs.|이 요리법에는 달걀 두 개가 필요해요.
+recipe|Grandma gave me her cookie recipe.|할머니가 나에게 쿠키 요리법을 알려 주셨어요.|This recipe needs two eggs and some milk.|이 요리법에는 달걀 두 개와 우유가 조금 필요해요.|How much sugar do we need?|Let's check the recipe in the book.|설탕이 얼마나 필요해? / 책에 있는 요리법을 확인하자.|케이크를 만들 때
 salt|Put a little salt in the soup.|수프에 소금을 조금 넣으세요.|I put salt in my milk by mistake!|나는 실수로 우유에 소금을 넣었어요!|The soup has no taste.|Put some salt in it.|수프가 아무 맛이 안 나요. / 소금을 좀 넣어.|요리할 때
 sauce|I like spaghetti with red sauce.|나는 빨간 소스를 넣은 스파게티를 좋아해요.
 ketchup|I put ketchup on my hot dog.|나는 핫도그에 케첩을 뿌려요.|||What do you want with your fries?|I want some ketchup.|감자튀김에 뭘 줄까? / 케첩을 주세요.|햄버거 가게에서
@@ -122,13 +122,13 @@ spaghetti|I ate spaghetti with a fork.|나는 포크로 스파게티를 먹었�
 omelet|I made an omelet with three eggs.|나는 달걀 세 개로 오믈렛을 만들었어요.|There is cheese in this omelet.|이 오믈렛 안에 치즈가 있어요.|What can I make with these eggs?|You can make an omelet.|이 달걀로 뭘 만들 수 있어요? / 오믈렛을 만들 수 있지.|아침을 만들 때
 coffee|Mom drinks coffee every morning.|엄마는 아침마다 커피를 마셔요.|Coffee is not for kids.|커피는 어린이가 마시는 게 아니에요.|Can I drink this, Dad?|No, that is hot coffee.|이거 마셔도 돼요, 아빠? / 아니, 그건 뜨거운 커피야.|아빠 컵을 봤을 때
 nut|The squirrel hid a nut in the tree.|다람쥐가 견과를 나무에 숨겼어요.|This nut has a hard shell.|이 견과는 껍데기가 단단해요.|What is the squirrel eating?|It is eating a nut.|다람쥐가 뭘 먹고 있어? / 견과를 먹고 있어.|공원에서
-almond|There is an almond on the cookie.|쿠키 위에 아몬드가 있어요.|||What is this brown nut?|It is an almond.|이 갈색 견과는 뭐야? / 아몬드야.|간식을 먹을 때
+almond|There is an almond on the cookie.|쿠키 위에 아몬드가 있어요.|I put an almond in my yogurt.|나는 요구르트에 아몬드를 넣었어요.|What is this brown nut?|It is an almond.|이 갈색 견과는 뭐야? / 아몬드야.|간식을 먹을 때
 fry|Let's fry some chicken.|닭고기를 튀기자.|Fry the rice in the pan.|팬에 밥을 볶으세요.|How do you cook the potatoes?|I fry them in oil.|감자를 어떻게 요리해요? / 기름에 튀겨.|요리할 때
-boil|Boil the water first.|먼저 물을 끓이세요.|I boil eggs for ten minutes.|나는 달걀을 10분 동안 끓여요.|How do I cook the noodles?|First, boil some water.|국수를 어떻게 요리해요? / 먼저 물을 끓여.|국수를 만들 때
+boil|Boil the water first.|먼저 물을 끓이세요.|I boil eggs for ten minutes.|나는 달걀을 10분 동안 삶아요.|How do I cook the noodles?|First, boil some water.|국수를 어떻게 요리해요? / 먼저 물을 끓여.|국수를 만들 때
 slice|Slice the cucumber, please.|오이를 얇게 썰어 주세요.|I can slice a tomato very thin.|나는 토마토를 아주 얇게 썰 수 있어요.|This bread is too big to eat.|I will slice it for you.|이 빵은 먹기에 너무 커요. / 내가 얇게 썰어 줄게.|빵을 먹을 때
 chop|Chop the onion, please.|양파를 잘게 썰어 주세요.|I helped Dad chop the carrots.|나는 아빠가 당근을 잘게 써는 것을 도왔어요.|What do I do with this carrot?|Chop it for the soup.|이 당근은 어떻게 해요? / 수프에 넣게 잘게 썰어.|요리할 때
 stir|Stir the soup with a spoon.|숟가락으로 수프를 저으세요.|I stir sugar into my tea.|나는 차에 설탕을 넣고 저어요.|The sugar is still on the bottom.|You should stir it more.|설탕이 아직 바닥에 있어. / 더 저어야 해.|코코아를 탈 때
 bitter|This medicine is very bitter.|이 약은 아주 써요.|Dark chocolate tastes bitter.|다크 초콜릿은 쓴맛이 나요.|How is the tea?|It is too bitter for me.|차 맛이 어때? / 나한테는 너무 써.|차를 마실 때
-taste|Taste this soup, please.|이 수프를 맛보세요.|||Is the soup salty?|I don't know. Taste it!|수프가 짜? / 모르겠어. 맛봐!|요리할 때
-order|Let's order some chicken.|치킨을 주문하자.
+taste|Can I taste your ice cream?|네 아이스크림 맛봐도 돼?|Taste the soup and tell me if it's good.|국을 맛보고 맛있는지 말해 줘.|Is the soup salty?|I don't know. Taste it!|수프가 짜? / 모르겠어. 맛봐!|요리할 때
+order|Let's order some chicken.|치킨을 주문하자.|Let's order two pizzas for the class party.|학급 파티에서 먹을 피자 두 판을 주문하자.|What would you like to order today?|I'll have the chicken soup, please.|오늘은 무엇을 주문하시겠어요? / 치킨 수프로 주세요.|식당에서 메뉴를 볼 때
 dessert|We had cake for dessert.|우리는 후식으로 케이크를 먹었어요.|What do you want for dessert?|후식으로 무엇을 먹을래요?

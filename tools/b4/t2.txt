@@ -5,20 +5,20 @@ worried|You look sad. Are you okay?|I am worried about my dog.|슬퍼 보여. �
 embarrassed|Why is your face so red?|I fell down. I am embarrassed.|얼굴이 왜 그렇게 빨개? / 넘어졌어. 창피해.|넘어졌을 때
 chapter|How long is this book?|It has only one chapter left.|이 책은 얼마나 길어? / 이제 한 장만 남았어.|책을 읽을 때
 bowling|Did you win at bowling?|No, Mom had the best score.|볼링에서 이겼어? / 아니, 엄마 점수가 가장 좋았어.|볼링을 친 뒤에
-taekwondo|Why do you wear white clothes?|I have a taekwondo class.|왜 하얀 옷을 입었어? / 태권도 수업이 있어.|방과 후에
+taekwondo|Why are you wearing white clothes?|I have a taekwondo class.|왜 하얀 옷을 입었어? / 태권도 수업이 있어.|방과 후에
 gymnastics|Is dance your favorite sport?|No, I like gymnastics more.|춤이 네가 가장 좋아하는 운동이야? / 아니, 나는 체조를 더 좋아해.|운동 이야기를 할 때
-yoga|My back hurts a little.|Try some yoga with me.|등이 조금 아파. / 나랑 요가를 해 봐.|몸이 뻐근할 때
+yoga|My back hurts a little.|Try some yoga with me.|허리가 조금 아파. / 나랑 요가를 해 봐.|몸이 뻐근할 때
 surfing|Can you swim well?|Yes, and I am learning surfing now.|수영 잘해? / 응, 지금은 파도타기를 배우고 있어.|여름 방학 이야기를 할 때
 fishing|Why is it so quiet here?|People are fishing at the lake.|여기는 왜 이렇게 조용해? / 사람들이 호수에서 낚시하고 있어.|호숫가에서
 camping|Where did you sleep last night?|In a tent! We went camping.|어젯밤에 어디서 잤어? / 텐트에서! 우리 캠핑 갔어.|주말 이야기를 할 때
 cycling|How do you stay so strong?|I go cycling every morning.|어떻게 그렇게 튼튼해? / 아침마다 자전거를 타러 가.|운동 이야기를 할 때
-winner|Who got the first prize?|Yuna is the winner!|누가 1등 상을 받았어? / 유나가 이긴 사람이야!|대회가 끝났을 때
+winner|Who got first prize?|Yuna is the winner!|누가 1등 상을 받았어? / 유나가 이긴 사람이야!|대회가 끝났을 때
 knitting|What is Grandma making?|She is knitting a hat for you.|할머니는 뭘 만드세요? / 네 모자를 뜨개질하고 계셔.|할머니 댁에서
 souvenir|What did you buy on your trip?|I bought this small souvenir.|여행에서 뭘 샀어? / 이 작은 기념품을 샀어.|여행을 다녀왔을 때
 ferry|Can cars go on this boat?|Yes, this is a big ferry.|이 배에 차도 탈 수 있어요? / 응, 이건 큰 여객선이야.|바닷가에서
 cable car|How did you get to the top?|We took the cable car.|꼭대기에 어떻게 올라갔어? / 케이블카를 탔어.|산에 다녀왔을 때
-gas station|Why are we stopping here, Dad?|The gas station is cheap here.|왜 여기서 멈춰요, 아빠? / 여기 주유소가 싸거든.|차를 타고 갈 때
-compass|What is this round thing?|It is a compass. It shows the north.|이 둥근 건 뭐야? / 나침반이야. 북쪽을 알려 줘.|캠핑을 갔을 때
+gas station|Why are we stopping here, Dad?|Gas is cheap at this gas station.|왜 여기서 멈춰요, 아빠? / 이 주유소는 기름값이 싸거든.|차를 타고 갈 때
+compass|What is this round thing?|It is a compass. It points north.|이 둥근 건 뭐야? / 나침반이야. 북쪽을 가리켜.|캠핑을 갔을 때
 landmark|What should we see in Paris?|See the tall tower. It is a landmark.|파리에서 뭘 봐야 해? / 높은 탑을 봐. 명소야.|여행 계획을 세울 때
 breeze|Is it windy outside?|No, only a light breeze.|밖에 바람이 많이 불어? / 아니, 산들바람만 조금 불어.|밖에 나갈 때
 snowflake|Look! It is starting to snow!|I got a snowflake on my hand.|봐! 눈이 오기 시작했어! / 내 손에 눈송이가 앉았어.|첫눈이 올 때
@@ -44,12 +44,12 @@ hanger|My shirt fell on the floor.|The hanger is broken.|셔츠가 바닥에 떨
 omelet|What did you have for breakfast?|Dad made me an omelet.|아침으로 뭘 먹었어? / 아빠가 오믈렛을 만들어 주셨어.|아침 이야기를 할 때
 slippers|Can I wear my shoes inside?|No, wear these slippers.|안에서 신발을 신어도 돼요? / 아니, 이 실내화를 신어.|친구 집에서
 sandals|Are you wearing socks today?|No, I am wearing sandals.|오늘 양말 신었어? / 아니, 샌들을 신었어.|더운 날에
-hoodie|I like your gray hoodie!|Thanks. It is my brother's.|네 회색 모자 달린 옷 예쁘다! / 고마워. 우리 형 거야.|옷 이야기를 할 때
+hoodie|I like your gray hoodie!|Thanks. It is my brother's.|네 회색 후드 티 예쁘다! / 고마워. 우리 형 거야.|옷 이야기를 할 때
 earring|Mom, one ear looks different.|Oh no! I lost an earring!|엄마, 한쪽 귀가 달라 보여요. / 이런! 귀걸이를 잃어버렸어!|외출할 때
 amusement park|What was the best day of summer?|The day at the amusement park!|여름에 가장 좋았던 날은? / 놀이공원에 간 날!|방학 이야기를 할 때
 harbor|Where can we take the ferry?|Go to the harbor.|여객선을 어디서 타요? / 항구로 가세요.|길을 물을 때
 escalator|How do we get to the third floor?|Let's use the escalator.|3층에 어떻게 가? / 에스컬레이터를 타자.|백화점에서
-korea|What country has the city of Seoul?|Korea does.|서울이 있는 나라는 어디야? / 한국이야.|나라 퀴즈를 할 때
+korea|Which country is Seoul in?|It is in Korea.|서울은 어느 나라에 있어? / 한국에 있어.|나라 퀴즈를 할 때
 japan|Is Tokyo in China?|No, it is in Japan.|도쿄는 중국에 있어? / 아니, 일본에 있어.|나라 퀴즈를 할 때
 england|Which country is London in?|It is in England.|런던은 어느 나라에 있어? / 영국에 있어.|나라 퀴즈를 할 때
 france|Is this bread from Italy?|No, it is from France.|이 빵은 이탈리아 빵이야? / 아니, 프랑스 빵이야.|빵집에서
@@ -82,4 +82,4 @@ should|It is raining a lot today.|You should take an umbrella.|오늘 비가 많
 might|Will Amy come today?|She might, but I am not sure.|에이미가 오늘 올까? / 올지도 몰라, 그런데 잘 모르겠어.|친구를 기다릴 때
 which|There are two doors.|Which door should we open?|문이 두 개야. / 어느 문을 열어야 할까?|게임을 할 때
 whose|I found a pencil on the floor.|Whose is it?|바닥에서 연필을 주웠어. / 누구의 것일까?|잃어버린 물건을 찾았을 때
-closed|Let's go to the bakery!|It is closed now. It is too late.|빵집에 가자! / 지금은 닫힌 시간이야. 너무 늦었어.|저녁에
+closed|Let's go to the bakery!|It is closed now. It is too late.|빵집에 가자! / 지금은 닫혔어. 너무 늦었어.|저녁에

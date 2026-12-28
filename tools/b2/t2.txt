@@ -3,20 +3,20 @@ january|Is it December now?|No, it is January.|지금 12월이야? / 아니, 1�
 february|What month has 28 days?|I think it is February.|28일까지 있는 달은 뭐야? / 2월인 것 같아.|달 퀴즈를 할 때
 March|When is your first day of school?|It is in March.|학교 첫날이 언제야? / 3월이야.|새 학년을 기다릴 때
 May|When is Children's Day?|It is in May.|어린이날은 언제야? / 5월에 있어.|어린이날을 기다릴 때
-july|What month is after June?|It is July.|6월 다음은 몇 월이야? / 7월이야.|달 이름을 배울 때
+july|What month comes after June?|It is July.|6월 다음은 몇 월이야? / 7월이야.|달 이름을 배울 때
 august|It is so hot this month!|Yes, August is very hot.|이번 달은 정말 덥다! / 응, 8월은 아주 더워.|한여름에
 september|When do you see the big moon?|I see it in September.|큰 달은 언제 봐? / 9월에 봐.|추석 이야기를 할 때
-october|What month is after September?|It is October.|9월 다음은 몇 월이야? / 10월이야.|달 이름을 배울 때
-november|What month is before December?|It is November.|12월 앞은 몇 월이야? / 11월이야.|달 이름을 배울 때
+october|What month comes after September?|It is October.|9월 다음은 몇 월이야? / 10월이야.|달 이름을 배울 때
+november|What month comes before December?|It is November.|12월 앞은 몇 월이야? / 11월이야.|달 이름을 배울 때
 december|What is the last month?|It is December.|마지막 달은 뭐야? / 12월이야.|달 퀴즈를 할 때
 sixteen|What is eight and eight?|It is sixteen.|8 더하기 8은 뭐야? / 16이야.|덧셈을 할 때
-seventeen|What is before eighteen?|It is seventeen.|18 앞은 뭐야? / 17이야.|숫자를 셀 때
-eighteen|What is after seventeen?|It is eighteen.|17 다음은 뭐야? / 18이야.|숫자를 셀 때
-nineteen|What is after eighteen?|It is nineteen.|18 다음은 뭐야? / 19야.|숫자를 셀 때
+seventeen|What comes before eighteen?|It is seventeen.|18 앞은 뭐야? / 17이야.|숫자를 셀 때
+eighteen|What comes after seventeen?|It is eighteen.|17 다음은 뭐야? / 18이야.|숫자를 셀 때
+nineteen|What comes after eighteen?|It is nineteen.|18 다음은 뭐야? / 19야.|숫자를 셀 때
 sixty|What is thirty and thirty?|It is sixty.|30 더하기 30은 뭐야? / 60이야.|덧셈을 할 때
 seventy|How old is your grandmother?|She is seventy.|할머니는 몇 살이셔? / 일흔 살이셔.|나이를 물어볼 때
 eighty|What is forty and forty?|It is eighty.|40 더하기 40은 뭐야? / 80이야.|덧셈을 할 때
-ninety|What is ten before one hundred?|It is ninety.|100에서 10 앞은 뭐야? / 90이야.|숫자를 셀 때
+ninety|What is fifty and forty?|It is ninety.|50 더하기 40은 뭐야? / 90이야.|덧셈을 할 때
 swan|What bird has a long white neck?|A swan does.|목이 길고 하얀 새는 뭐야? / 백조야.|새 퀴즈를 할 때
 caterpillar|What comes before a butterfly?|A caterpillar does.|나비가 되기 전에는 뭐야? / 애벌레야.|곤충 책을 볼 때
 starfish|What sea animal has five arms?|A starfish does.|팔이 다섯 개인 바다 동물은 뭐야? / 불가사리야.|바다 동물 퀴즈를 할 때

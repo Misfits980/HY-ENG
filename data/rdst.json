@@ -7136,7 +7136,7 @@
       "우리는 실수를 하나 하지만 괜찮아요."
      ],
      [
-      "Our group gets the first prize!",
+      "Our group wins first prize!",
       "우리 모둠이 1등 상을 받아요!"
      ]
     ],
@@ -7524,8 +7524,8 @@
       4
      ],
      [
-      "Today is a holiday trip.",
-      "오늘은 여행 가는 날이에요.",
+      "The family goes on a trip today.",
+      "오늘 가족이 여행을 가요.",
       false,
       1
      ]
@@ -7942,8 +7942,8 @@
       "벤은 지하실에서 이상한 상자를 찾아요."
      ],
      [
-      "It is old, thick, and hard to open.",
-      "상자는 오래되고 두껍고 열기 어려워요."
+      "The wood is thick, so it is hard to open.",
+      "나무가 두꺼워서 열기 어려워요."
      ],
      [
       "Suddenly, the box opens!",
@@ -7951,7 +7951,7 @@
      ],
      [
       "There is a wonderful map in the box.",
-      "상자 안에 훌륭한 지도가 있어요."
+      "상자 안에 멋진 지도가 있어요."
      ]
     ],
     "bl": [

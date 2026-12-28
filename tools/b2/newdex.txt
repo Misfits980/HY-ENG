@@ -23,7 +23,7 @@ starfish|불가사리|⭐|animal|별 모양으로 생긴 바다 동물이에요.
 seahorse|해마|🌊|animal|머리가 말처럼 생긴 작은 바다 동물이에요.|/ˈsiːhɔːrs/|시호스|a small seahorse (작은 해마)|||sea (바다) + horse (말)|starfish, jellyfish|해마는 서서 헤엄쳐요.|seahorses
 clam|조개|🐚|animal|단단한 껍데기 두 장 안에 사는 바다 동물이에요.|/klæm/|클램|clam soup (조개 수프)||||crab, shrimp|조개껍데기는 shell이라고 해요.|clams
 tadpole|올챙이|🐸|animal|자라서 개구리가 되는 아기 개구리예요.|/ˈtædpoʊl/|태드폴|a black tadpole (까만 올챙이)||||frog, fish|올챙이는 자라서 frog(개구리)가 돼요.|tadpoles
-mango|망고|🥭|food|더운 나라에서 나는 노랗고 달콤한 과일이에요.|/ˈmæŋɡoʊ/|망고우|mango juice (망고 주스)||||kiwi, pineapple|여러 개는 mangoes 또는 mangos예요.|mangoes
+mango|망고|🥭|food|더운 나라에서 나는 노랗고 달콤한 과일이에요.|/ˈmæŋɡoʊ/|맹고우|mango juice (망고 주스)||||kiwi, pineapple|여러 개는 mangoes 또는 mangos예요.|mangoes
 kiwi|키위|🥝|food|겉은 갈색 털, 속은 초록색인 새콤달콤한 과일이에요.|/ˈkiːwi/|키위|green kiwi (초록 키위)||||mango, melon|뉴질랜드에는 kiwi라는 새도 있어요.|kiwis
 ice cream|아이스크림|🍦|food|우유를 얼려 만든 차갑고 달콤한 간식이에요.|/ˈaɪs kriːm/|아이스 크림|chocolate ice cream (초콜릿 아이스크림)|||ice (얼음) + cream (크림)|cake, jelly|두 낱말을 띄어 써요.|ice creams
 jelly|젤리|🍮|food|말랑말랑하고 달콤한 간식이에요.|/ˈdʒeli/|젤리|red jelly (빨간 젤리)||||jam, candy|해파리는 젤리처럼 말랑해서 jellyfish예요.|jellies

@@ -2,7 +2,7 @@
 barber|이발사||people|머리를 잘라 주는 사람이에요.|/ˈbɑːrbər/|바버|a barber shop (이발소)||||clerk, waiter|미용실에서 머리를 해 주는 사람은 hairdresser라고도 해요.|barbers|명사
 programmer|프로그래머|👩‍💻|people|컴퓨터 프로그램이나 앱을 만드는 사람이에요.|/ˈproʊɡræmər/|프로그래머|a game programmer (게임 프로그래머)|||program (프로그램)|designer, mechanic||programmers|명사
 worried|걱정하는|😟|feel1|나쁜 일이 생길까 봐 마음이 불안한 거예요.|/ˈwɜːrid/|워리드|worried about (~을 걱정하는)|calm (침착한)|nervous (긴장한)|worry (걱정하다)|scared, upset||more worried · most worried|형용사
-embarrassed|창피한|😳|feel1|부끄러워서 얼굴이 빨개지는 마음이에요.|/ɪmˈbærəst/|임배러스트|feel embarrassed (창피하다)|proud (자랑스러운)|shy (수줍은)||nervous, upset|r이 두 개, s도 두 개예요: embarrassed|more embarrassed · most embarrassed|형용사
+embarrassed|창피한|😳|feel1|부끄러워서 얼굴이 빨개지는 마음이에요.|/ɪmˈbærəst/|임배러스트|feel embarrassed (창피하다)||||nervous, upset|r이 두 개, s도 두 개예요: embarrassed|more embarrassed · most embarrassed|형용사
 chapter|(책의) 장||school|책을 나눈 큰 부분 하나예요.|/ˈtʃæptər/|챕터|the first chapter (첫 장)||||title, page, story|1장은 Chapter 1이라고 써요.|chapters|명사
 bowling|볼링|🎳|play|무거운 공을 굴려 핀을 쓰러뜨리는 운동이에요.|/ˈboʊlɪŋ/|볼링|go bowling (볼링 치러 가다)||||archery, hockey|「볼링 치러 가다」는 go bowling이에요.|bowling|명사
 taekwondo|태권도|🥋|play|발차기를 많이 하는 우리나라 무술이에요.|/ˈtaɪkwɑːndoʊ/|타이콴도|do taekwondo (태권도를 하다)||||archery, yoga|한국말이 그대로 영어가 되었어요.|taekwondo|명사
@@ -20,7 +20,7 @@ cable car|케이블카|🚠|place|줄에 매달려 산을 오르내리는 차예
 gas station|주유소|⛽|place|차에 기름을 넣는 곳이에요.|/ˈɡæs steɪʃn/|개스 스테이션|stop at a gas station (주유소에 들르다)||||parking lot, highway|미국에서는 자동차 기름을 gas라고 해요.|gas stations|명사
 compass|나침반|🧭|place|동서남북을 알려 주는 도구예요.|/ˈkʌmpəs/|컴퍼스|use a compass (나침반을 쓰다)||||map, direction|동그라미를 그리는 컴퍼스도 compass라고 해요.|compasses|명사
 landmark|유명한 건물, 명소||place|그 도시 하면 딱 떠오르는 유명한 곳이에요.|/ˈlændmɑːrk/|랜드마크|a famous landmark (유명한 명소)||||palace, tower||landmarks|명사
-breeze|산들바람||nature|시원하고 약하게 부는 바람이에요.|/briːz/|브리즈|a cool breeze (시원한 산들바람)|storm (폭풍)|wind (바람)||fog, cloud||breezes|명사
+breeze|산들바람||nature|시원하고 약하게 부는 바람이에요.|/briːz/|브리즈|a cool breeze (시원한 산들바람)||wind (바람)||fog, cloud||breezes|명사
 snowflake|눈송이|❄️|nature|하늘에서 떨어지는 눈 한 조각이에요.|/ˈsnoʊfleɪk/|스노우플레이크|a paper snowflake (종이 눈송이)|||snow (눈)|icicle, snowman|snow(눈) + flake(조각)|snowflakes|명사
 icicle|고드름||nature|물이 흘러내리다 길게 언 얼음이에요.|/ˈaɪsɪkl/|아이시클|a long icicle (긴 고드름)|||ice (얼음)|snowflake, freeze||icicles|명사
 stem|줄기||nature|꽃이나 잎을 받쳐 주는 긴 부분이에요.|/stem/|스템|a green stem (초록색 줄기)||||root, petal||stems|명사
@@ -35,7 +35,7 @@ doorbell|초인종||home|문 앞에서 누르면 소리가 나는 종이에요.|
 toaster|토스터||home|식빵을 바삭하게 굽는 기계예요.|/ˈtoʊstər/|토스터|put bread in the toaster (토스터에 빵을 넣다)|||toast (토스트)|oven, microwave||toasters|명사
 air conditioner|에어컨||home|방을 시원하게 해 주는 기계예요.|/ˈer kəndɪʃənər/|에어 컨디셔너|turn on the air conditioner (에어컨을 켜다)|heater (난방기)|||fan, heater|「에어컨」은 우리가 줄여서 부르는 말이에요. 영어로는 끝까지 말해요.|air conditioners|명사
 washing machine|세탁기||home|옷을 빨아 주는 기계예요.|/ˈwɑːʃɪŋ məʃiːn/|워싱 머신|in the washing machine (세탁기 안에)|||wash (씻다)|laundry, iron||washing machines|명사
-vacuum cleaner|진공청소기||home|먼지를 빨아들이는 청소 기계예요.|/ˈvækjuːm kliːnər/|배큐엄 클리너|use a vacuum cleaner (진공청소기를 쓰다)|||clean (청소하다)|dust, sponge|u가 두 개예요: vacuum|vacuum cleaners|명사
+vacuum cleaner|진공청소기||home|먼지를 빨아들이는 청소 기계예요.|/ˈvækjuːm kliːnər/|배큠 클리너|use a vacuum cleaner (진공청소기를 쓰다)|||clean (청소하다)|dust, sponge|u가 두 개예요: vacuum|vacuum cleaners|명사
 remote control|리모컨||home|멀리서 텔레비전을 켜고 끄는 물건이에요.|/rɪˌmoʊt kənˈtroʊl/|리모트 컨트롤|a TV remote control (텔레비전 리모컨)||||television, battery|짧게 remote라고도 해요. 「리모컨」은 우리만 쓰는 말이에요.|remote controls|명사
 hair dryer|드라이어||home|젖은 머리를 말리는 기계예요.|/ˈher draɪər/|헤어 드라이어|use a hair dryer (드라이어를 쓰다)|||hair (머리카락), dry (말리다)|towel, brush||hair dryers|명사
 trash can|쓰레기통|🗑️|home|쓰레기를 버리는 통이에요.|/ˈtræʃ kæn/|트래시 캔|in the trash can (쓰레기통에)|||trash (쓰레기)|dust, waste||trash cans|명사
@@ -43,8 +43,8 @@ flashlight|손전등|🔦|home|어두울 때 손에 들고 비추는 전등이�
 hanger|옷걸이||home|옷을 걸어 두는 물건이에요.|/ˈhæŋər/|행어|on a hanger (옷걸이에)|||hang (걸다)|closet, shelf||hangers|명사
 omelet|오믈렛||food|달걀을 풀어 부친 다음 접은 음식이에요.|/ˈɑːmlət/|아믈릿|make an omelet (오믈렛을 만들다)||||egg, curry|앞에 a가 아니라 an을 써요: an omelet|omelets|명사
 slippers|실내화||home|집이나 교실 안에서 신는 편한 신발이에요.|/ˈslɪpərz/|슬리퍼즈|a pair of slippers (실내화 한 켤레)||||sandals, socks|두 짝이라서 보통 s를 붙여요.|slippers|명사
-sandals|샌들|👡|home|발가락이 보이는 시원한 여름 신발이에요.|/ˈsændlz/|샌들즈|wear sandals (샌들을 신다)|boots (부츠)|||slippers, sneakers|두 짝이라서 보통 s를 붙여요.|sandals|명사
-hoodie|모자 달린 옷||home|뒤에 모자가 달린 편한 윗옷이에요.|/ˈhʊdi/|후디|a gray hoodie (회색 후드 옷)||||jacket, sweater|「후드티」는 영어로 hoodie예요.|hoodies|명사
+sandals|샌들|👡|home|발가락이 보이는 시원한 여름 신발이에요.|/ˈsændlz/|샌들즈|wear sandals (샌들을 신다)||||slippers, sneakers|두 짝이라서 보통 s를 붙여요.|sandals|명사
+hoodie|후드 티, 모자 달린 옷||home|뒤에 모자가 달린 편한 윗옷이에요.|/ˈhʊdi/|후디|a gray hoodie (회색 후드 티)||||jacket, sweater|뒤에 달린 모자 부분은 hood라고 해요.|hoodies|명사
 earring|귀걸이||home|귀에 다는 장식이에요.|/ˈɪrɪŋ/|이어링|a gold earring (금 귀걸이)|||ear (귀), ring (고리, 반지)|bracelet, necklace|ear(귀) + ring(고리). r이 두 개예요.|earrings|명사
 amusement park|놀이공원|🎡|place|신나는 놀이 기구를 타는 곳이에요.|/əˈmjuːzmənt pɑːrk/|어뮤즈먼트 파크|go to an amusement park (놀이공원에 가다)|||park (공원)|aquarium, zoo||amusement parks|명사
 harbor|항구|⚓|place|배가 들어와 쉬는 곳이에요.|/ˈhɑːrbər/|하버|in the harbor (항구에)||||ferry, ship||harbors|명사
@@ -63,7 +63,7 @@ thailand|태국|🇹🇭|society|코끼리와 바닷가로 유명한 더운 나�
 russia|러시아|🇷🇺|society|세계에서 가장 넓고 추운 나라예요.|/ˈrʌʃə/|러셔|in Russia (러시아에서)||||china, germany|나라 이름은 항상 대문자로 시작해요: Russia|Russia|명사
 egypt|이집트|🇪🇬|society|피라미드와 낙타로 유명한 더운 나라예요.|/ˈiːdʒɪpt/|이집트|in Egypt (이집트에서)||||africa, india|나라 이름은 항상 대문자로 시작해요: Egypt|Egypt|명사
 korean|한국어, 한국 사람||society|한국 사람이나 한국 사람이 쓰는 말이에요.|/kəˈriːən/|커리언|speak Korean (한국어를 하다)|||korea (한국)|french, american|나라말도 대문자로 시작해요: Korean|Koreans|명사
-american|미국 사람||society|미국 사람, 또는 미국에서 온 것이에요.|/əˈmerɪkən/|어메리컨|an American movie (미국 영화)|||america (미국)|korean, french|나라 사람을 말할 때도 대문자로 시작해요: American|Americans|명사
+american|미국 사람, 미국의||society|미국 사람, 또는 미국에서 온 것이에요.|/əˈmerɪkən/|어메리컨|an American movie (미국 영화)|||america (미국)|korean, french|나라 사람을 말할 때도 대문자로 시작해요: American|Americans|명사
 venus|금성||nature|지구 가까이에 있는 아주 밝은 행성이에요.|/ˈviːnəs/|비너스|Venus at night (밤의 금성)||||mars, jupiter|행성 이름은 대문자로 시작해요: Venus|Venus|명사
 jupiter|목성||nature|태양계에서 가장 큰 행성이에요.|/ˈdʒuːpɪtər/|주피터|the biggest planet, Jupiter (가장 큰 행성 목성)||||mars, venus|행성 이름은 대문자로 시작해요: Jupiter|Jupiter|명사
 seventh|일곱 번째||time|여섯 번째 다음에 오는 차례예요.|/ˈsevnθ/|세븐스|the seventh day (일곱 번째 날)|||seven (7)|sixth, eighth|seven + th = seventh|seventh|서수
