@@ -446,7 +446,7 @@ function laneNow(){ const T=TW.t2; return T.lanes[T.laneOf[Math.min(TW.cp, T.n-1
 /* 떨어짐 · 빨간 것 — 도전: 구름 방울(구역마다 한 번 → 그 칸 처음) · 없으면 구역 쉼터 / 연습: 늘 그 칸 처음 */
 /* (v769) 떨어진 까닭 — 지금 자리의 함정 규칙 한 줄 (「앗! 떨어졌어요」 만으로는 무엇을 봐야 하는지 몰랐음) */
 function whyFall(){ const T=TW.t2, f=Math.min(TW.cp, T.n-1), F=FR(f), v=(TW.p.x-F.cx)*F.d[0]+(TW.p.z-F.cz)*F.d[1]; let b=null; T.encs.concat(T.tags.filter(t=>t.v!=null)).forEach(e=>{ if(e.f===f && e.v-1<=v && (!b || e.v>b.v)) b=e; }); const N=b && NM[b.k]; return N ? N[0]+" "+N[2] : ""; }
-T2.whyFall=whyFall;
+T2.whyFall=whyFall; T2.fadeTick=()=>fadeTick();
 T2.die = function(msg){ const T=TW.t2; if(!T || TW.fin) return; const L=laneNow(), z=zoneOf(TW.cp), why=TW.bot?"":whyFall(); T.ev=(T.ev||[]).slice(-30); T.ev.push(["die", msg, TW.cp, +TW.p.x.toFixed(1), +TW.p.y.toFixed(1), +TW.p.z.toFixed(1)]);
   T.falls++; T.fallLane[L.id]=(T.fallLane[L.id]|0)+1; T.zf[z]=(T.zf[z]|0)+1; TW.fall++;
   if(TW.bot){ padSpawn(L.f0, true); return; }
@@ -580,10 +580,18 @@ T2.cull = function(z){ const T=TW.t2; if(!T || T.cullZ===z) return; T.cullZ=z; T
 /* 카메라가 윗길 판에 가리면 그 판만 반투명 */
 const rcF=new THREE.Raycaster();
 function fadeReset(){ const T=TW.t2; if(!T) return; T.fade.forEach(m=>{ if(m.userData.m0){ m.material=m.userData.m0; m.userData.m0=null; } }); T.fade=[]; }
-function fadeTick(){ const T=TW.t2, f=TW.cp, L=[]; for(let g=f+1; g<=f+5 && g<T.flG.length; g++) T.flG[g].traverse(o=>{ if(o.isMesh && o.visible) L.push(o); });
-  const tgt=new THREE.Vector3(TW.p.x, TW.p.y+0.8, TW.p.z), c=camera.position, d=tgt.clone().sub(c), dist=d.length(); rcF.set(c, d.normalize()); rcF.near=0.05; rcF.far=Math.max(0.1, dist-0.3);
-  const hit=new Set(rcF.intersectObjects(L, false).map(h=>h.object)); T.fade.forEach(m=>{ if(!hit.has(m) && m.userData.m0){ m.material=m.userData.m0; m.userData.m0=null; } }); T.fade=T.fade.filter(m=>m.userData.m0);
-  hit.forEach(m=>{ if(m.userData.m0) return; const o=Array.isArray(m.material) ? m.material[0] : m.material; if(!o || !o.clone) return; m.userData.m0=m.material; const cm=o.clone(); cm.transparent=true; cm.opacity=0.16; cm.depthWrite=false; m.material=cm; T.fade.push(m); }); }
+/* (v770) 사용자 「확실하게 아이들이 시야를 방해하는 요소 … 없어?」 — 전: 카메라 → 내 몸 한 줄만 봐서, 20층·30층(윗층 쉼터 테두리)과 뛸 때 윗길 밑바닥이 앞길을 통째로 덮었음
+   → 카메라에서 내 몸 · 앞길(10m) · 길 양옆 · 앞쪽 위(함정 높이)까지 15줄을 보고, 걸리는 윗층 물건은 다 비침. 상자로 재서 가벼움 (아주 큰 묶음 그림만 진짜 모양으로) */
+const fBox=new THREE.Box3(), fRay=new THREE.Ray(), fV=new THREE.Vector3(), fMat=new Map();
+function fadeM(o){ let c=fMat.get(o); if(!c){ c=o.clone(); c.transparent=true; c.opacity=0.12; c.depthWrite=false; if(fMat.size>160) fMat.clear(); fMat.set(o,c); } return c; }
+function fBB(m){ const e=m.matrixWorld.elements, k=e[12]+e[13]*7.13+e[14]*3.71+e[0]*.37, u=m.userData; if(!u.fb || u.fbk!==k){ if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); u.fb=(u.fb||new THREE.Box3()).copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); u.fbk=k; } return u.fb; }
+function fadeTick(){ const T=TW.t2, f=Math.min(TW.cp,T.n-1), F=FR(f), p=TW.p, c=camera.position, L=[], y=T.flY[f]!=null?Math.max(p.y,T.flY[f]):p.y; for(let g=f+1; g<=f+6 && g<T.flG.length; g++) if(T.flG[g].visible) T.flG[g].traverse(o=>{ if(o.isMesh && o.visible && o.geometry) L.push(o); });
+  const [v,w]=[(p.x-F.cx)*F.d[0]+(p.z-F.cz)*F.d[1], (p.x-F.cx)*F.n[0]+(p.z-F.cz)*F.n[1]], end=Math.max(0, F.L-1.8-v), pts=[[0,0,.8],[0,-1.4,.4],[0,1.4,.4],[-1.4,0,.1],[-2.4,0,.1]]; [1.5,3.5,6,9].forEach(a=>{ if(a<end) pts.push([a,0,.3]); }); [3.5,7].forEach(a=>{ if(a<end){ pts.push([a,-1.4,.3],[a,1.4,.3]); } }); [5,8].forEach(a=>{ if(a<end) pts.push([a,0,2.4]); }); if(6<end) pts.push([6,3.2,2.0],[6,-3.2,2.0],[3,2.6,2.6]);
+  const hit=new Set(); for(const q of pts){ const P=F.P(v+q[0], (q[0]?0:w)+q[1]); fV.set(P[0], y+q[2], P[1]).sub(c); const dist=fV.length()-.4; fRay.origin.copy(c); fRay.direction.copy(fV).normalize();
+    for(const m of L){ if(hit.has(m)) continue; const b=fBB(m); if(b.min.y>c.y+.2 && b.min.y>y+3) continue; const h=b.containsPoint(c) ? c : fRay.intersectBox(b, fBox.min); if(!h || h.distanceTo(c)>dist) continue;
+      if(b.max.x-b.min.x>9 && b.max.z-b.min.z>9){ rcF.set(c, fRay.direction); rcF.near=0.02; rcF.far=dist; if(!rcF.intersectObject(m,false).length) continue; } hit.add(m); } }
+  T.fade.forEach(m=>{ if(!hit.has(m) && m.userData.m0){ m.material=m.userData.m0; m.userData.m0=null; } }); T.fade=T.fade.filter(m=>m.userData.m0);
+  hit.forEach(m=>{ if(m.userData.m0) return; const o=Array.isArray(m.material) ? m.material[0] : m.material; if(!o || !o.clone) return; m.userData.m0=m.material; m.material=fadeM(o); T.fade.push(m); }); }
 T2.tick = function(dt){ const T=TW.t2; if(!T || !TW.on) return; const p=TW.p; if(window.T2ART) T2ART.tick(dt);
   T.zNow=zoneOf(TW.cp); if(T.cullZ!==T.zNow) T2.cull(T.zNow);
   if(!TW.fin && !TW.bot){ T.gAcc+=dt; if(T.gAcc>=2){ T.gAcc-=2; if(T.gh.length<600) T.gh+=String.fromCharCode(48+Math.min(70, twFloorAt())); } }
