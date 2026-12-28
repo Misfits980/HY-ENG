@@ -5085,7 +5085,7 @@ function skyPaint(top, hor){ const k=top+"|"+hor; if(k===skyKey) return; skyKey=
 function townEnv(out, ti, rn){ const tw=place===PL.tower;
   if(!out && !tw){ skyDome.visible=false; scene.fog=null; return; }
   let [top, hor]=SKY[tw ? "d" : ti]||SKY.d; if(rn){ top=new THREE.Color(top).lerp(new THREE.Color(0x8796aa), 0.5).getHex(); hor=new THREE.Color(hor).lerp(new THREE.Color(0xa9b4c2), 0.55).getHex(); }
-  skyPaint(top, hor); skyDome.visible=true; scene.background=new THREE.Color(hor).convertSRGBToLinear(); scene.fog = tw ? null : FOG; FOG.color.setHex(hor).convertSRGBToLinear();
+  skyPaint(top, hor); skyDome.visible=true; scene.background=new THREE.Color(hor).convertSRGBToLinear(); scene.fog = tw ? null : FOG; FOG.color.setHex(hor).convertSRGBToLinear(); if(tw) try{ if(window.TW2 && TW2.skyAgain) TW2.skyAgain(); }catch(e){}   /* (v773) 탑 위에서 저녁·비로 바뀌면 우주 하늘이 낮 하늘로 되돌아갔음 */
   cloudMat.color.setHex(ti==="n" && !tw ? 0x55608a : ti==="e" && !tw ? 0xffd2c0 : 0xffffff); cloudMat.emissiveIntensity = ti==="n" && !tw ? 0.08 : 0.45; dirty=true; }
 /* 섬 둘레 — 들판 + 숲 + 산 + 구름 (씨앗 = 늘 같은 자리) */
 function farLand(G, N, seed){ const F=new THREE.Group(); F.name="farLand"; G.add(F); const c=N/2; let r=seed; const R=()=>{ r=(r*9301+49297)%233280; return r/233280; };

@@ -2,6 +2,7 @@
   ① 마구 누르기: 아이처럼 아무렇게나 → 이어받은 선수가 끝까지 (오류 · NaN · 순간 이동 · 하늘로 솟음 · 갇힘 0)
   ② 일부러 고장: 기믹 하나가 부서져도 (오류 · 이상한 숫자) 노란 다리가 놓이고 지나갈 수 있음
   ③ 한가운데에서 나가기: 1인칭 ↔ 3인칭 · 마을로 → 몸짓·글자·몸에 붙은 것이 안 남음
+  ④ (v773) 보이는 자리 = 맞는 자리: 펭귄 빛 크기 · 밖에 나가면 불꽃·서리·글이 켜지고 돌아오면 꺼짐 · 달 걷기 빨간 칸 = 반쪽 전체 · 저녁·비로 바뀌어도 우주 하늘 그대로 · 위층은 안 비침
   넓게: P_N=24 P_W=calm,side,feather,fast python3 bug773.py"""
 import asyncio, sys, os, collections
 os.environ["HY_REAL3D"] = "1"
@@ -46,6 +47,11 @@ async def main():
         for k in LIFE:
             z=Z[k]; await E("([z,k])=>{ window.TW=HOUSE.TW; TW2.force={z,k}; TW.seed='2026-12-26'; TW.t2wind='calm'; HOUSE.twEnterGo('t2c'); }",[z,k]); await pg.wait_for_function("()=>HOUSE.place()==='tower' && TW.on && !!TW.t2",timeout=90000); await E("()=>{ TW2.force=null; }"); await pg.wait_for_timeout(300)
             r=await E(LIF,[z,k]); ck(not any("BAD" in x for x in r),f"③ 나가기 {k} {r}")
+        await E("()=>{ TW2.force={z:5,k:'penguin'}; TW.seed='2026-12-26'; HOUSE.twEnterGo('t2c'); }"); await pg.wait_for_function("()=>HOUSE.place()==='tower' && TW.on && !!TW.t2",timeout=90000); await E("()=>{ TW2.force=null; }"); await pg.wait_for_timeout(300)
+        r=await E("""async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), T=TW.t2, g=T.nw.find(x=>x.k==='penguin'&&T.lanes.some(l=>l.z===5&&x.fl>=l.f0&&x.fl<=l.f1)), F=TW2.FR(g.fl), y=T.flY[g.fl]; TW2.cull(5); TW.cp=g.fl; TW2.padSpawn(g.fl,true); const at=v=>{ const q=F.P(v,0); TW.p.set(q[0],y+.01,q[1]); TW.v.set(0,0,0); }; at(g.v0+1.4); await w(500); const fr=document.getElementById('t2Fr'), st=document.getElementById('t2Strip'); let fl=null, ff=[]; T.nwRoot; scene.traverse(o=>{ if(o.isSprite&&o.renderOrder===9) ff.push(o); }); const see=()=>[ff.some(o=>o.visible), +fr.style.opacity||0, st.className.includes('on')?st.textContent:'']; const a=see(); g.wt=99; at(g.pv+g.r+.5); let b=null; for(let i=0;i<40;i++){ await w(25); if(g.cold>.45&&g.cold<.95){ at(g.pv+g.r+.5); b=see(); break; } } at(g.pv); await w(900); const c=see(); let sm=null; scene.traverse(o=>{ if(o.material&&o.material.uniforms&&o.material.uniforms.uR&&Math.abs(o.material.uniforms.uC.value.x-F.P(g.pv,0)[0])<.02&&Math.abs(o.material.uniforms.uC.value.y-F.P(g.pv,0)[1])<.02) sm=o.material.uniforms.uR.value; }); return {a,b,c,uR:sm,r:g.r}; }""")
+        ck(not r["a"][0] and r["a"][1]==0 and bool(r["b"]) and r["b"][0] and r["b"][1]>.1 and "등불" in r["b"][2] and not r["c"][0] and r["c"][1]==0 and r["c"][2]=="" and r["uR"]==r["r"],f"④ 펭귄 판정이 보임 {r}")
+        r=await E("""()=>{ const sky=()=>scene.background.getHexString(), o=[]; for(const z of [4,7]){ TW2.cull(z); const a=sky(); envApply(true); const b=sky(); if(typeof townEnv==='function'){ townEnv(true,'n',true); } o.push([a,b,sky()]); } return o; }"""); ck(all(len(set(x))==1 for x in r) and r[0][0]!=r[1][0],f"④ 저녁·비로 바뀌어도 하늘 그대로 {r}")
+        await E("()=>twLeave()"); await pg.wait_for_function("()=>HOUSE.place()!=='tower' && !TW.on",timeout=30000)
         ck(not real(e),f"오류 {real(e)[:2]}"); await br.close()
     print("BAD:",bad); sys.exit(1 if bad else 0)
 asyncio.run(main())
