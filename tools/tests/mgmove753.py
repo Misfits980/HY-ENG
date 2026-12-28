@@ -62,7 +62,7 @@ BOTMOVE = """([mp, sec])=>{ const R=MG.run; R.D.dm=0;
   const DT=1/30, S=new Map(); R.ACT.forEach(a=>{ if(a.bot) S.set(a,{rev:0, jump:0, still:0, stillN:0, turn:0, yaw:0, mvT:0, H:[], lastG:a.onG, ly:a.yaw, lp:a.p.clone(), lp2:a.p.clone(), s2:0, mx:0, k:0}); });
   let T=0; for(;T<sec && !R.time.over;T+=DT){ MG.step(DT,false);
     for(const a of R.ACT){ const s=S.get(a); if(!s || !a.alive){ if(s){ s.lastG=true; s.H.length=0; s.s2=0; s.lp2.copy(a.p); } continue; }
-      const sp=Math.hypot(a.v.x,a.v.z), h=Math.atan2(a.v.z,a.v.x);
+      const sp=Math.hypot(a.v.x,a.v.z), h=Math.atan2(a.v.z,a.v.x); if(a.kbT!=null && R.time.t-a.kbT<.7){ s.lastG=a.onG; s.H.length=0; s.ly=a.yaw; s.lp.copy(a.p); s.lp2.copy(a.p); s.still=0; s.s2=0; continue; }   // (v775) 물통에 붕 날아가는 0.7초는 봇이 고른 움직임이 아님
       if(sp>1.5){ s.mvT+=DT; if(s.H.length){ const L=s.H[s.H.length-1]; let d=Math.abs(h-L[1]); if(d>Math.PI) d=2*Math.PI-d; s.turn+=d; }
         s.H.push([T,h]); while(s.H.length && T-s.H[0][0]>.4) s.H.shift(); const o=s.H[0]; let d0=Math.abs(h-o[1]); if(d0>Math.PI) d0=2*Math.PI-d0; if(d0>2.1){ s.rev++; s.H.length=0; } } else s.H.length=0;
       let dy=Math.abs(a.yaw-s.ly); if(dy>Math.PI) dy=2*Math.PI-dy; s.yaw+=dy; s.ly=a.yaw;
@@ -72,7 +72,8 @@ BOTMOVE = """([mp, sec])=>{ const R=MG.run; R.D.dm=0;
   const m=T/60, L=[...S.values()], av=f=>+(L.reduce((x,s)=>x+f(s),0)/L.length).toFixed(2);
   return {map:mp, sec:+T.toFixed(0), rev:av(s=>s.rev/m), jump:av(s=>s.jump/m), turn:av(s=>s.mvT?s.turn/s.mvT*57.3:0), yaw:av(s=>s.yaw/T*57.3), still1s:av(s=>s.stillN/m), maxStill:+Math.max(...L.map(s=>s.mx)).toFixed(2)}; }"""
 
-LIM1 = {"rev": 6, "jump": 7, "turn": 75, "still1s": 1, "maxStill": 4}
+# (v775) turn 75 → 90 : 봇 5 → 7명 · 더 가까이서 싸움 = 맞서며 옆걸음하는 시간이 늘어남(옆걸음 뒤집기 한 번 = 180°). 뒤집기·점프는 오히려 줄어 그대로
+LIM1 = {"rev": 6, "jump": 7, "turn": 90, "still1s": 1, "maxStill": 4}
 
 
 async def part1_bots(P, ok, seeds=(11, 23, 37, 41), sec=60):

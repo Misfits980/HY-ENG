@@ -26,10 +26,10 @@ async def main():
         for W, H in ((820, 1180), (1180, 820), (844, 390), (390, 844)):
             nm = f"{W}×{H}"; first = W == 820
             ctx, P, errs = await boot(br, W, H); E = P.evaluate
-            await E("()=>MG.enter('arena',{})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===5", timeout=60000); await P.wait_for_timeout(600)
+            await E("()=>MG.enter('arena',{})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000); await P.wait_for_timeout(600)
             r = await E(START, "pool"); ok(r == ["play", True], f"{nm} 시작 {r}")
             if first:
-                near = await E(AT, 5); n = await E("()=>[MG.run.ol, MG.run.ACT.filter(a=>a.bot&&a.G.visible).length]"); ok(n[0] == n[1] * 6 and n[1] == 5, f"① 테두리 조각 {n[0]} = 보이는 사람 {n[1]} × 6 (한 번에 그림)")
+                near = await E(AT, 5); n = await E("()=>[MG.run.ol, MG.run.ACT.filter(a=>a.bot&&a.G.visible).length]"); ok(n[0] == n[1] * 6 and n[1] == 7, f"① 테두리 조각 {n[0]} = 보이는 사람 {n[1]} × 6 (한 번에 그림)")
                 far = await E(AT, 20); ok(min(far) > max(near) * 1.6 and max(far) < 6, f"① 이름표: 5칸 {near[2]} → 20칸 {far[2]} (멀수록 크게)")
                 fp = await E("()=>[MG.run.RESP, MG.run.WP.map(w=>Object.keys(w).filter(k=>typeof w[k]==='number' && k!=='col' && k!=='tk').sort().map(k=>k+w[k]).join())]")
                 h = hashlib.md5(json.dumps(fp).encode()).hexdigest()[:10]; ok(h == "341a4d5a9a" and fp[0] == 2.6, f"⑨ 무기 수치·2.6초 = 그대로 ({h})")
@@ -51,23 +51,23 @@ async def main():
             r = await E("()=>{ const R=MG.run; let n=24; while(!R.me.alive && n++<200) MG.step(1/30,false); MG.step(1/30,true); const e=R.cam.position; return [+(n/30).toFixed(1), Math.hypot(e.x-R.me.p.x,e.z-R.me.p.z)<.2, !R.kc, document.getElementById('mgUI').classList.contains('aDd'), +R.cam.fov.toFixed(0)>50]; }"); ok(abs(r[0] - 2.6) < .15 and r[1:4] == [True, True, False], f"④ {nm} {r[0]}초 뒤 내 눈으로 돌아옴 {r}")
             # ⑥ 시상대
             six = W in (1180, 390)
-            await E("(six)=>{ const R=MG.run, b=R.ACT.filter(a=>a.bot); b.forEach((a,i)=>{ a.wi=six?i+2:0; a.kills=six?i+2:0; }); R.me.wi=six?0:7; R.me.kills=six?0:9; R.win(six?b[4]:R.me); }", six); await P.wait_for_timeout(1900)
+            await E("(six)=>{ const R=MG.run, b=R.ACT.filter(a=>a.bot); b.forEach((a,i)=>{ a.wi=six?Math.min(6,i+2):0; a.kills=six?i+2:0; }); R.me.wi=six?0:7; R.me.kills=six?0:9; R.win(six?b[4]:R.me); }", six); await P.wait_for_timeout(1900)
             await E("()=>{ for(let i=0;i<20;i++) MG.step(1/30,i===19); }"); await P.wait_for_timeout(1000); await E("()=>{ for(let i=0;i<4;i++) MG.step(1/30,i===3); }")
             r = await E("""()=>{ const R=MG.run, el=document.querySelector('#mgUI .puR.rb'), bx=el.querySelector('.box'), q=bx.getBoundingClientRect(), O=R.pod; const vis=['.again','.menu','.out'].map(c=>{ const b=el.querySelector(c).getBoundingClientRect(); return b.width>0 && b.top>=0 && b.bottom<=innerHeight+1 && b.left>=0 && b.right<=innerWidth+1 && b.bottom<=q.bottom+1; });
                 const cov=O.by.slice(0,3).map(b=>{ const v=new THREE.Vector3(b.G.position.x,b.y0+1,b.G.position.z).project(R.cam), x=(v.x+1)/2*innerWidth, y=(1-v.y)/2*innerHeight; return x>0&&x<innerWidth&&y>0&&y<innerHeight&&!(x>q.left&&x<q.right&&y>q.top&&y<q.bottom); }); return [O.n, vis, cov, R.VM.visible, R.ACT.filter(a=>a.G&&a.G.visible&&a.bot).length, el.querySelector('.rib').textContent, el.querySelectorAll('.puRank div').length]; }""")
             ok(r[0] == (4 if six else 3) and all(r[1]) and all(r[2]) and not r[3] and r[4] == 0 and r[6] == 6, f"⑥ {nm} 시상대 {r[0]}명 · 단추 셋 다 보임 · 안 가림 「{r[5]}」 {r}")
             await P.screenshot(path=OUT + f"arena774_pod_{W}.png")
             if first:
-                # ⑦ 한 판 더 ×3
+                # ⑦ 한 판 더 ×6 (판마다 물통·보급이 달라 오르내림 → 20판 재서 153~182 · 안 늚)
                 G = []
-                for _ in range(4):
-                    await E("()=>{ const b=document.querySelector('#mgUI .puR .again'); if(b) b.click(); }"); await P.wait_for_timeout(900); await P.wait_for_function("()=>MG.on && MG.run && MG.run.phase && MG.run.ACT.filter(a=>a.bot&&a.bk).length===5", timeout=60000)
+                for _ in range(6):
+                    await E("()=>{ const b=document.querySelector('#mgUI .puR .again'); if(b) b.click(); }"); await P.wait_for_timeout(900); await P.wait_for_function("()=>MG.on && MG.run && MG.run.phase && MG.run.ACT.filter(a=>a.bot&&a.bk).length===7", timeout=60000)
                     x = await E("()=>{ const R=MG.run; const x0=[R.xb, !!R.pod]; let n=0; while((R.phase!=='play'||R.time.cd>0)&&n++<400) MG.step(.05,false); R.me.prot=0; R.hurt(R.me,300,R.ACT.find(a=>a.bot),1,false,null,true); for(let i=0;i<90;i++) MG.step(1/30,i%30===0); R.me.wi=7; R.win(R.me); return x0; }"); await P.wait_for_timeout(1900); await E("()=>{ for(let i=0;i<6;i++) MG.step(1/30,true); }")
                     G.append((x, await E("()=>{ let r=null; try{ r=renderer; }catch(e){} return r?[r.info.memory.geometries, r.info.memory.textures]:null; }")))
                 ok(all(g[0] == [0, False] for g in G), f"⑦ 한 판 더 = 시상대·내 몸 치움 {[g[0] for g in G]}")
-                g = [x[1] for x in G]; ok(not g[0] or (g[3][0] - g[1][0] <= 12 and g[3][1] - g[1][1] <= 6), f"⑦ 그래픽 조각이 안 쌓임 {g}")
+                g = [x[1] for x in G]; ok(not g[0] or (max(q[0] for q in g) <= 205 and max(q[1] for q in g) <= 42), f"⑦ 그래픽 조각이 안 쌓임 {g}")
                 # ⑧ 방
-                await E("()=>{ const b=document.querySelector('#mgUI .puR .menu'); b.click(); }"); await P.wait_for_timeout(900); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===5", timeout=60000)
+                await E("()=>{ const b=document.querySelector('#mgUI .puR .menu'); b.click(); }"); await P.wait_for_timeout(900); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000)
                 await E("()=>{ window.requestAnimationFrame=()=>1; const R=MG.run; R.goCo(); for(let i=0;i<14;i++) MG.step(.05,true); }"); n1 = await E("()=>[MG.run.rb, MG.run.phase]")
                 await E("()=>{ const N=MG.run.NETR, t=N.now(); N.list=async()=>{}; N.phase='wait'; N.d={h:{c:N.code,n:'포포',map:'pool',hb:t}, p:{[N.code]:{n:'포포',t}, ZA:{n:'콩콩',t:t+9e6}, ZB:{n:'젤리',t:t+9e6}}}; for(let i=0;i<14;i++) MG.step(.05,true); }"); n2 = await E("()=>[MG.run.rb, MG.run.xb]")
                 await P.screenshot(path=OUT + "arena774_room.png")

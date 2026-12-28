@@ -23,10 +23,10 @@ async def solo(br, ok):
     ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
     await E("async()=>{ await MG.need('arena'); MG.enter('arena',{}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000); await P.wait_for_timeout(1500)
     ph = await E(PLAY, "easy")
-    await P.wait_for_function("()=>MG.run.ACT.filter(a=>a.bot).length===5 && MG.run.ACT.filter(a=>a.bot).every(a=>a.bk)", timeout=20000)
+    await P.wait_for_function("()=>MG.run.ACT.filter(a=>a.bot).length===7 && MG.run.ACT.filter(a=>a.bot).every(a=>a.bk)", timeout=20000)
     L = await E(LOOK); ks = [b["k"] for b in L]
-    ok(ph == "play" and len(L) == 5 and all(b["bk"] and not b["c"] and not b["ph"] and b["vis"] for b in L), f"① 혼자 하기 봇 5명 모두 블록 사람 · 옷 입은 캐릭터·임시 기둥 없음 {[(b['i'], b['k']) for b in L]}")
-    ok(len(set(ks)) == 5 and "o" not in ks and ks == ["g", "d", "e", "b", "n"], f"① 스킨 5가지 서로 다름 · 좀비 없음 · 자리 순서대로 {ks}")
+    ok(ph == "play" and len(L) == 7 and all(b["bk"] and not b["c"] and not b["ph"] and b["vis"] for b in L), f"① 혼자 하기 봇 7명 모두 블록 사람 · 옷 입은 캐릭터·임시 기둥 없음 {[(b['i'], b['k']) for b in L]}")
+    ok(len(set(ks)) == 7 and "o" not in ks and ks == ["g", "d", "e", "b", "n", "b2", "e2"], f"① 스킨 7가지 서로 다름 · 좀비 없음 · 자리 순서대로 {ks}")
     ok(all(b["gun"] and abs((b["hb"] or 0) - 1.53) < .01 for b in L), f"① 총은 블록 팔에 · 맞는 자리 = 블록 사람용(머리 높이 1.53) {[b['hb'] for b in L]}")
     ok(all(b["meshes"] == 6 for b in L), f"④ 한 사람 = 그리는 조각 6개 (총 빼고) {[b['meshes'] for b in L]}")
     # ② 맞음 → 움찔 · 젖음 색 · 흠뻑 → 다시 나옴
@@ -88,7 +88,7 @@ async def fallback(br, ok):
     await pg.evaluate("()=>{ renderer.render=()=>{}; }")
     ph = await pg.evaluate(PLAY, "easy"); L = await pg.evaluate(LOOK)
     r = await pg.evaluate("()=>{ const R=MG.run; for(let i=0;i<100;i++) MG.step(.05,false); return R.ACT.filter(a=>a.bot && a.alive!==undefined).length; }")
-    ok(ph == "play" and len(L) == 5 and all(b["c"] and not b["bk"] and not b["ph"] for b in L) and r == 5, f"⑥ 블록 파일을 못 받으면 옷 입은 캐릭터 5명으로 · 판은 그대로 됨 {[(b['c'], b['bk']) for b in L]}")
+    ok(ph == "play" and len(L) == 7 and all(b["c"] and not b["bk"] and not b["ph"] for b in L) and r == 7, f"⑥ 블록 파일을 못 받으면 옷 입은 캐릭터 5명으로 · 판은 그대로 됨 {[(b['c'], b['bk']) for b in L]}")
     e = [x for x in real_errs(errs) if "blocky" not in x]; ok(not e, f"⑥ 페이지 오류 없음 {e[:2]}")
     await ctx.close()
 
@@ -102,7 +102,7 @@ async def menu(br, ok):
     for w, h in ((820, 1180), (390, 844), (844, 390), (740, 320), (1180, 820)):
         ctx, P, errs = await boot(br, w, h); E = P.evaluate
         await E("async()=>{ await MG.need('arena'); MG.enter('arena',{}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000)
-        await P.wait_for_function("()=>MG.run.demo.on && MG.run.demo.bk===5", timeout=20000); await P.wait_for_timeout(1200)
+        await P.wait_for_function("()=>MG.run.demo.on && MG.run.demo.bk===7", timeout=20000); await P.wait_for_timeout(1200)
         r = await E(MENU); p0 = r["demo"]["p"]; await P.wait_for_timeout(900); p1 = (await E("()=>MG.run.demo"))["p"]
         mv = sum(1 for a, b in zip(p0, p1) if abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > .02)
         ok(" rb" in r["cls"] and not r["mst"] and r["hero"] == 0 and r["h2"] and r["h2c"] == "rgb(255, 255, 255)", f"⑦ {w}×{h} 새 첫 화면: 작은 무대·옷 입은 캐릭터 그림 없이 진짜 맵이 뒤에 · 흰 굵은 로고가 화면 안 {r['h2r']}")
@@ -112,7 +112,7 @@ async def menu(br, ok):
         ok(r["demo"]["on"] and r["demo"]["vis"] == 3 and r["demo"]["tags"] == 0 and mv >= 2, f"⑦ {w}×{h} 메뉴 뒤 블록 사람 3명이 물싸움(이름표 없음) · 0.9초 사이 움직인 사람 {mv}명")
         if (w, h) == (820, 1180):
             await E(PLAY, "easy"); d = await E("()=>{ const R=MG.run, B=R.ACT.filter(a=>a.bot); return {on:R.demo.on, tags:R.demo.tags, vis:R.demo.vis, wi:B.map(a=>a.wi), soak:B.map(a=>a.soak), n:R.ACT.length, near:B.filter(a=>B.some(o=>o!==a && Math.hypot(a.p.x-o.p.x, a.p.z-o.p.z)<1.2)).length}; }")
-            ok(not d["on"] and d["tags"] == 5 and d["vis"] == 5 and d["n"] == 6 and d["wi"] == [0] * 5 and d["soak"] == [0] * 5 and d["near"] == 0, f"⑦ 「혼자 하기」를 시작하면 보여 주기는 끝 · 봇 5명 이름표 다시 · 1단계·안 젖음 · 제 자리에서 시작 {d}")
+            ok(not d["on"] and d["tags"] == 7 and d["vis"] == 7 and d["n"] == 8 and d["wi"] == [0] * 7 and d["soak"] == [0] * 7 and d["near"] == 0, f"⑦ 「혼자 하기」를 시작하면 보여 주기는 끝 · 봇 5명 이름표 다시 · 1단계·안 젖음 · 제 자리에서 시작 {d}")
         e = real_errs(errs); ok(not e, f"⑦ {w}×{h} 페이지 오류 없음 {e[:2]}")
         await ctx.close()
 

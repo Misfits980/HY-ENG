@@ -61,6 +61,7 @@ async def main():
         r=[await x.evaluate("()=>{ const R=MG.run; return [R.NETR.phase, R.ACT.length, R.ACT.filter(a=>a.net).length, R.ACT.filter(a=>a.bot).length, R.ACT.filter(a=>a.bot && a.rb).length, Math.round(R.time.left)]; }") for x in P3]
         ok(all(q[0]=="play" and q[1]==6 and q[2]==2 and q[3]==3 for q in r) and r[0][4]==0 and r[1][4]==3, f"② 사람 3 + 봇 3 = 6 · 봇은 방장이 움직임 {r}")
         await A.evaluate("()=>{ MG.run.D.dm=0; }")   # 시험: 봇이 사람을 적시지 않게 (방장 봇)
+        for x in P3: await x.evaluate("()=>{ const F=MG.run.FUN; F.BAR.length=0; F.BALLS.length=0; MG.run.ACT.forEach(a=>{ a.bct=1e9; a.wantS=false; }); }")   # (v775) 터지는 물통·던지는 물풍선이 자리를 밀지 않게 (그것은 arena775 에서)
         await B.evaluate("()=>{ MG.run.me.soak=0; }")
         await B.evaluate("()=>{ const m=MG.run.me; m.p.set(0.5,0,13); m.yaw=1.2; }")
         await steps(P3, 12)

@@ -72,7 +72,7 @@ async def main():
                 await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-go=solo]').click()"); await pg.wait_for_timeout(300)
                 await pg.evaluate("()=>{ for(let i=0;i<52;i++) MG.step(.05,false); }")
                 r=await pg.evaluate("()=>[MG.on, MG.k, document.body.classList.contains('mgOn'), getComputedStyle(document.querySelector('.bar.top')).visibility, MG.run.ACT.length, MG.run.D===undefined?0:1]")
-                ok(r[0] and r[1]=="arena" and r[2] and r[3]=="hidden" and r[4]==6, f"② 들어가면 아레나 · 섬 화면은 숨김 · 나+봇 5 {r}")
+                ok(r[0] and r[1]=="arena" and r[2] and r[3]=="hidden" and r[4]==8, f"② 들어가면 아레나 · 섬 화면은 숨김 · 나+봇 7 {r}")
                 r=await pg.evaluate("()=>{ const R=MG.run, me=R.me; R.ACT.forEach(a=>{ if(a.bot) a.prot=0; }); me.cd=0; MG.I.fire=1; MG.step(.05,false); const shot0=me.cd>0; MG.I.fire=0; return [R.time.cd>2, shot0]; }")
                 ok(r==[True,False], f"② 3초 세기 동안은 못 쏨 {r}")
                 await pg.evaluate("()=>{ for(let i=0;i<70;i++) MG.step(.05,false); }")
@@ -94,7 +94,7 @@ async def main():
                 r=await pg.evaluate("""()=>{ const R=MG.run; R.ACT.forEach(a=>{ if(a.bot){ R.spawn(a); a.prot=0; a.brain.think=0; } }); R.me.alive=false; R.me.resp=999; const p0=R.ACT.map(a=>a.p.clone()); const k0=R.ACT.reduce((s,a)=>s+a.kills,0);
                     let mv=new Set(); for(let i=0;i<500;i++){ MG.step(.05,false); R.ACT.forEach((a,j)=>{ if(a.bot && a.p.distanceTo(p0[j])>3) mv.add(j); }); }
                     const k=R.ACT.reduce((s,a)=>s+a.kills,0)-k0; R.me.resp=0; MG.step(.05,false); return [mv.size, k, R.ACT.filter(a=>a.bot && a.wi>0).length]; }""")
-                ok(r[0]==5 and r[1]>=2, f"② 봇 5명 모두 길 찾아 다니며 서로 싸움 (25초: 움직인 봇 {r[0]} · 흠뻑 {r[1]}) {r}")
+                ok(r[0]==7 and r[1]>=2, f"② 봇 7명 모두 길 찾아 다니며 서로 싸움 (25초: 움직인 봇 {r[0]} · 흠뻑 {r[1]}) {r}")
                 await pg.evaluate("()=>{ const R=MG.run, me=R.me; R.ACT.forEach(a=>{ if(a.bot){ a.alive=true; a.prot=0; a.p.set(-6+a.i*3,0,10); a.brain.think=99; a.yaw=0; } }); me.alive=true; me.soak=0; me.p.set(0,0,18); me.yaw=0; me.pitch=-.05; me.wi=2; R.vmSet(2); }")
                 await pg.wait_for_timeout(1500); await pg.screenshot(path=OUT+"mg590_arena_pad.png")
                 # 🔨 뿅망치로 우승

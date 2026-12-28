@@ -22,13 +22,13 @@ const MG=(()=>{
      · 미리 받기 = 섬이 뜨고 15초 뒤 한 파일씩 fetch 만 (실행 안 함 → 서비스 워커·HTTP 캐시만 채움) · 데이터 절약·게임 중이면 안 함
        (사파리 15 에는 requestIdleCallback 이 없어서 setTimeout)
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
-  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
+  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena-fun","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
     card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
     fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-sport"]}};
   /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
-  const FILES=["mg-ui","mg-stage","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
+  const FILES=["mg-ui","mg-stage","mg-arena-fun","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
   /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
-  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
+  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA, "mg-arena-fun":()=>!!window.AFUN}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
   const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
     if(!lite || /[?&]mglazy=0/.test(q)) return false; if(navigator.webdriver && !/[?&]mglazy=1/.test(q)) return false; return true; })();
   const LD={};
@@ -185,7 +185,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
   /* ── 입력: 조이스틱(왼쪽 아무 곳) · 화면 끌기(오른쪽) · 버튼 · 키보드 · 마우스(잠금) ── */
   const I={mx:0,my:0, lx:0,ly:0, fire:0, jump:0, slide:0, jumpP:0, slideP:0, fireP:0, touch:false, mouse:false, lock:false, k:{}};
   const PT=new Map(); let ROOT=null, joyEl=null, joyR=48, cfg=null;
-  function resetI(){ I.mx=I.my=I.lx=I.ly=0; I.fire=I.jump=I.slide=0; I.jumpP=I.slideP=I.fireP=0; I.k={}; PT.clear(); }
+  function resetI(){ I.mx=I.my=I.lx=I.ly=0; I.fire=I.jump=I.slide=I.bal=0; I.jumpP=I.slideP=I.fireP=I.balP=0; I.k={}; PT.clear(); }
   function btnSet(b, v){ if(v && !I[b]) I[b+"P"]=1; I[b]=v?1:0; const el=ROOT && ROOT.querySelector('[data-b="'+b+'"]'); if(el) el.classList.toggle("dn", !!v); }
   function onDown(e){ if(!S.on || !ROOT) return; const bt=e.target.closest && e.target.closest("[data-b]"), x=e.clientX, y=e.clientY;
     if(e.target.closest && e.target.closest(".mgX,.mgConf")) return;
@@ -213,6 +213,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     if(e.code==="Space"){ btnSet("jump", dn); e.preventDefault(); return; }
     if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyC"||e.code==="ControlLeft"){ btnSet("slide", dn); e.preventDefault(); return; }
     if(e.code==="KeyF"||e.code==="Enter"){ btnSet("fire", dn); e.preventDefault(); return; }
+    if((e.code==="KeyE"||e.code==="KeyQ"||e.code==="KeyG") && cfg && (cfg.btns||[]).some(b=>b.b==="bal")){ btnSet("bal", dn); e.preventDefault(); return; }   /* (v775) 물총 아레나 = 물풍선 던지기 */
     if(dn && e.code==="Escape" && !I.lock){ confirmExit(); } }
   addEventListener("pointermove", onMove, {passive:false}); addEventListener("pointerup", onUp); addEventListener("pointercancel", onUp);
   addEventListener("keydown", e=>onKey(e,1)); addEventListener("keyup", e=>onKey(e,0));
@@ -266,7 +267,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     try{ S.run=def.start(S.api); }catch(e){ console.warn("MG", e); try{ window.GUARD && GUARD.report && GUARD.report("err", "MG 다시 "+k+" "+(e && e.message), {st:String(e && e.stack||"").slice(0,400)}); }catch(_){} leave(k); } }
   function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); if(now-PW.chk>1000){ PW.chk=now; pwSend(false); } }
   function step(dt, show){ const R=S.run; if(!R) return; try{ R.tick(dt); }catch(e){ console.warn("MG tick", e); }
-    I.jumpP=I.slideP=I.fireP=0;
+    I.jumpP=I.slideP=I.fireP=I.balP=0;
     if(show){ const cv=renderer.domElement, w=cv.clientWidth||innerWidth, h=cv.clientHeight||innerHeight; if(R.cam && Math.abs(R.cam.aspect-w/h)>1e-3){ R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); }
       try{ const T=window.MST; if(T && T.on){ T.tick(dt); draw(T.scene, T.cam); }   /* (v757) 첫 화면 = 게임마다 자기 방 */ else if(R.render) R.render(renderer); else draw(R.scene, R.cam); }catch(e){ console.warn("MG draw", e); } } }
   /* 섬과 같은 툰 테두리 (TOON 의 깊이 테두리 후처리를 게임 장면에도) — 느린 기기는 테두리 없이 */

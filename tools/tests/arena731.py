@@ -44,7 +44,7 @@ async def main():
         await E("()=>{ const R=MG.run; R.ACT.forEach(a=>{ a.wi=6; a.kills=9; }); R.time.over=true; }")
         await E(PLAY, "normal")
         r = await E("()=>{ const R=MG.run; return [R.ACT.map(a=>a.wi).join(','), R.ACT.map(a=>a.kills).join(','), R.time.over, Math.round(R.time.left)]; }")
-        ok(r[0] == "0,0,0,0,0,0" and r[1] == "0,0,0,0,0,0" and r[2] is False and r[3] == 300, f"② 다시 시작 = 모두 1단계 · 0명 · 5분 {r}")
+        ok(r[0] == ",".join("0"*8) and r[1] == ",".join("0"*8) and r[2] is False and r[3] == 300, f"② 다시 시작 = 모두 1단계 · 0명 · 5분 {r}")
         # ③ 봇 멈춤 없음 (맵 3 × 120초 · 나는 안 젖음)
         STILL = """([mp])=>{ const R=MG.run; R.setMap(mp); R.SET.diff='easy'; R.beginSolo(); for(let i=0;i<200 && R.phase!=='play';i++) MG.step(.05,false); for(let i=0;i<90 && R.time.cd>0;i++) MG.step(.05,false); R.D.dm=0;
             const st=new Map(R.ACT.map(a=>[a,{lp:a.p.clone(), s:0, mx:0}])); for(let t=0;t<120 && !R.time.over;t+=.05){ MG.step(.05,false); for(const a of R.ACT){ if(!a.bot || !a.alive) continue; const s=st.get(a); if(a.p.distanceTo(s.lp)<.02){ s.s+=.05; s.mx=Math.max(s.mx,s.s); } else s.s=0; s.lp.copy(a.p); } }
@@ -87,7 +87,7 @@ async def main():
         await P.screenshot(path=OUT + "arena731_prac_done.png")
         await E("()=>document.querySelector('#mgUI .aCard [data-go=solo2]').click()")
         r = await E("()=>{ const R=MG.run; for(let i=0;i<200 && R.phase!=='play';i++) MG.step(.05,false); return [R.phase, R.ACT.length, !!R.PR, document.getElementById('mgUI').classList.contains('aPrac')]; }")
-        ok(r == ["play", 6, False, False], f"⑤ 「혼자 대결 시작」 → 봇 5명 판 {r}")
+        ok(r == ["play", 8, False, False], f"⑤ 「혼자 대결 시작」 → 봇 7명 판 {r}")
         await E("()=>MG.run.card('solo')"); await P.wait_for_timeout(100)
         r = await E("()=>[...document.querySelectorAll('#mgUI .aCard [data-go]')].map(b=>b.dataset.go).join(',')")
         ok(r.startswith("solo,prac"), f"⑤ 다음부터는 바로 시작이 먼저 · 연습장은 다시 하기 {r}")

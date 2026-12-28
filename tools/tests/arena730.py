@@ -51,7 +51,7 @@ async def main():
         r = await E("""()=>{ const R=MG.run, I=MG.I, out=[]; for(let k=0;k<3;k++){ R.me.wi=4; R.vmSet(4); R.me.cd=0; I.fire=1; for(let i=0;i<30;i++) MG.step(.016,false); const e=document.querySelector('#mgUI .aScope'), b=e.querySelector('b'); out.push(+e.style.opacity>.9 && getComputedStyle(b).display!=='none'); I.fire=0; for(let i=0;i<40;i++) MG.step(.016,false); } return out; }""")
         ok(r[0] and r[1] and r[2] is False, f"① 「떼면 쏴요!」 는 처음 세 번만 (2·3번째 보임 · 4번째 숨김 {r})")
         # ③ 흠뻑 = 흔들림
-        await E(WI, 4); await E("()=>{ const R=MG.run; R.me.wi=0; R.vmSet(0); }")
+        await E(WI, 4); await E("()=>{ const R=MG.run; R.me.wi=0; R.vmSet(0); MG.I.fire=0; for(let i=0;i<90;i++) MG.step(.016,false); }")   # (v775) 물 채우는 중이면 못 쏨 → 다 찰 때까지
         r = await E("""()=>{ const R=MG.run, b=R.ACT[1]; b.alive=true; b.G.visible=true; b.soak=95; b.prot=0; b.p.set(0,0,10); const me=R.me, dx=b.p.x-me.p.x, dz=b.p.z-me.p.z; me.yaw=Math.atan2(-dx,-dz); me.pitch=Math.atan2(1-1.48, Math.hypot(dx,dz)); me.cd=0;
             MG.I.fire=1; MG.step(.016,false); MG.I.fire=0; const s1=R.shk, al=b.alive; for(let i=0;i<20;i++) MG.step(.016,false); return [al, +s1.toFixed(2), +R.shk.toFixed(2)]; }""")
         ok(r[0] is False and r[1] > .5 and r[2] == 0, f"③ 흠뻑 적시면 잠깐 흔들림 → 멈춤 {r}")
