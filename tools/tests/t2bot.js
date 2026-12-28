@@ -91,7 +91,7 @@ window.T2BOT = function(opt){
     /* 함정마다 요령 (똑똑한 선수만) */
     if(!opt.dumb){
       /* 미는 길 · 바람 버티기 */ let px = 0, pz = 0; if(cur && cur.push){ px += cur.push[0]; pz += cur.push[1]; }
-      if(Q.wind.k === "side"){ const kz=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(T.onG?0.45*Math.min(1,Math.hypot(v.x,v.z)/1.5):1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
+      if(Q.wind.k === "side"){ const kz=TW2.SIDE[TW2.zoneOf(T.cp)]*(T.onG?0.45*Math.min(1,Math.hypot(v.x,v.z)/1.5):1); px += Q.wdir[0]*kz; pz += Q.wdir[1]*kz; }
       for(const gu of Q.gusts){ if(p.x>gu.min[0] && p.x<gu.max[0] && p.y>gu.min[1] && p.y<gu.max[1] && p.z>gu.min[2] && p.z<gu.max[2] && (((T.clk||0)+gu.ph)%gu.per)<gu.on){ const kk=T.onG?0.5:1; px += gu.push[0]*kk; pz += gu.push[1]*kk; } }
       if(opt.noSide){ px = pz = 0; }
       if(KID && KID.wc != null){ px *= KID.wc; pz *= KID.wc; }   /* (v765) 바람을 이만큼만 버티는 아이 (1 = 딱 맞게 · 0.5 = 절반만) */
@@ -161,7 +161,7 @@ window.T2BOT = function(opt){
             const sim = (tj, mode, ux, uz, noHaz) => { let x=p.x, y=p.y, z=p.z, vx=v.x, vz=v.z, vy=0, g=true; const n=Math.round((mode==="stay"?1.2:H)*90), ij = tj==null ? -1 : Math.round(tj*90);
               let gs = cur; for(let i=0; i<n; i++){ const Tq=T0+(i+1)/90, ic = g && gs && gs.kind==="ice", acc=Math.min(1,(ic ? (gs.slip||2.2) : g?16:10)/90), sm = ic ? 4.4*1.15 : 4.4, tgx = mode==="stay" ? 0 : ux*sm, tgz = mode==="stay" ? 0 : uz*sm; vx+=(tgx-vx)*acc; vz+=(tgz-vz)*acc;
                 if(i===ij && g){ vy=9.3; g=false; } if(!g){ vy-=26/90; if(Q.wind.k==="feather") vy+=26*0.12/90; }
-                let wx=0, wz=0; if(Q.wind.k==="side"){ const kw=[0.35,0.5,0.65,0.8][TW2.zoneOf(T.cp)]*(g?0.45*Math.min(1,Math.hypot(vx,vz)/1.5):1); wx+=Q.wdir[0]*kw; wz+=Q.wdir[1]*kw; }   /* 바람도 게임처럼 */
+                let wx=0, wz=0; if(Q.wind.k==="side"){ const kw=TW2.SIDE[TW2.zoneOf(T.cp)]*(g?0.45*Math.min(1,Math.hypot(vx,vz)/1.5):1); wx+=Q.wdir[0]*kw; wz+=Q.wdir[1]*kw; }   /* 바람도 게임처럼 */
                 for(const gu of Q.gusts){ if(x>gu.min[0] && x<gu.max[0] && y>gu.min[1] && y<gu.max[1] && z>gu.min[2] && z<gu.max[2] && ((Tq+gu.ph)%gu.per)<gu.on){ const kk=g?0.5:1; wx+=gu.push[0]*kk; wz+=gu.push[1]*kk; } }
                 x+=(vx+wx)/90; z+=(vz+wz)/90; y+=vy/90; if(y<=y0){ y=y0; vy=0; g=true; } if(g){ gs = GS.find(s=>onTop(s, x, z)); if(!gs) return false; }   /* 발밑이 없으면 안 됨 · 얼음이면 미끄러움 */
                 if(!noHaz && spHit(x, y, z, Tq)) return false; if(mode!=="stay" && g && (x-p.x)*ux+(z-p.z)*uz >= far) return (i+1)/90; } return mode==="stay"; };
