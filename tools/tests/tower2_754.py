@@ -17,7 +17,8 @@ from harness import *
 from fakefb import fake
 from playwright.async_api import async_playwright
 
-BOTJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "t2bot.js")).read()
+_D = os.path.dirname(os.path.abspath(__file__))
+BOTJS = open(os.path.join(_D, "nwplay.js"), encoding="utf-8").read() + "\n" + open(os.path.join(_D, "t2bot.js"), encoding="utf-8").read()   # (v773) 41층부터는 새 기믹 선수가 같이
 WEEKS = ["2026-12-17", "2027-01-07", "2027-02-04", "2027-03-11"]
 
 async def boot(br, W, H):
@@ -55,7 +56,7 @@ async def main():
               Object.keys(Q.shelters).forEach(f=>{ f=+f; const pl=Q.Sall.filter(s=>s.t2sh && s.fl===f-1 || s.t2sh && s.fl===f); const bot=Math.min(...Q.Sall.filter(s=>s.t2sh).filter(s=>Math.abs(s.max.y-T.cps[f].max.y)<0.01).map(s=>s.min.y)); let hi=-99; Q.Sall.forEach(s=>{ if(s.onRt && s.kind!=='cp' && s.fl>=f-4 && s.fl<f) hi=Math.max(hi, s.max.y); }); out.shel.push(+(bot-hi).toFixed(2)); }); }
             for(const [nm,obj] of [['E',EE],['ST',ST],['XS',XS]]) for(const k of Object.keys(obj)) for(let z=0;z<4;z++) for(let ph=0;ph<(nm==='E'?3:1);ph++){ let mx=-1; for(let t=0;t<6;t++){ const f=z*10+5, W={F:FR(f), v:5, y:300+t*0.01, z, R:Rn, f, wf:1}; obj[k].make(W, ph); mx=Math.max(mx, W.v-5); } const L=obj[k].len(z,ph); if(mx>L+0.01) out.lenBad.push([nm,k,z,ph,+L.toFixed(2),+mx.toFixed(2)]); }
             return out; }""", WEEKS)
-        ok(r["n"].get("t2c") == 40 and r["n"].get("t2p") == 20, f"① 도전 40층 · 연습 20층 {r['n']}")
+        ok(r["n"].get("t2c") == 80 and r["n"].get("t2p") == 20, f"① 도전 80층 · 연습 20층 {r['n']}")
         ok(abs(r["R"][0] - 5) < 0.01 and r["R"][-1] > 16.5 and all(a < b for a, b in zip(r["R"], r["R"][1:])), f"① 역피라미드 반지름 (1층 10m → 꼭대기 ~34m) {r['R']}")
         ok(min(r["lanes"]) >= 2 and sum(1 for x in r["lanes"] if x >= 3) >= 0.8 * len(r["lanes"]), f"① 칸마다 함정 2개 이상 · 80% 이상은 3개 이상 (v769 기믹이 길어짐) (min {min(r['lanes'])} · {len(r['lanes'])}칸)")
         ok(not r["over"] and not r["lenBad"], f"① 면 끝 1.6m 비움 {r['over'][:4]} · len()=make() {r['lenBad'][:4]}")
@@ -80,7 +81,7 @@ async def main():
         # ④ 똑똑한 선수
         r = await E("""()=>{ const a=T2BOT({mode:'t2c', seed:'2027-02-04', max:1500}), b=T2BOT({mode:'t2p', seed:'2027-01-14', max:800}), c=T2BOT({mode:'t2c', seed:'2027-03-11', wind:'side', from:20, to:30, max:400});
             const f=x=>[x.fin||x.ok, x.t, x.falls, x.stuck.length]; return [f(a), f(b), f(c)]; }""")
-        ok(r[0][0] and r[0][3] == 0 and r[0][2] <= 3 and r[0][1] < 600, f"④ 도전 40층 완주 (시간 {r[0][1]}초 · 떨어짐 {r[0][2]} · 막힘 {r[0][3]})")
+        ok(r[0][0] and r[0][3] == 0 and r[0][2] <= 3 and r[0][1] < 1200, f"④ 도전 80층 완주 (시간 {r[0][1]}초 · 떨어짐 {r[0][2]} · 막힘 {r[0][3]})")
         ok(r[1][0] and r[1][3] == 0 and r[1][2] <= 2, f"④ 연습 20층 완주 {r[1]}")
         ok(r[2][0] and r[2][3] == 0 and r[2][2] <= 3, f"④ 옆바람 3구역(21~30층) {r[2]}")
 
