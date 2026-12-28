@@ -2866,7 +2866,7 @@ function twHud(){ if(TW.t2 && window.TW2){ try{ TW2.hud(); }catch(e){} return; }
 const twRay=new THREE.Raycaster();
 function twCam(dt){ TW.camY += (TW.p.y-TW.camY)*Math.min(1, dt*(Math.abs(TW.p.y-TW.camY)>2.5?7:4.5));
   if(TW.yawTo!=null && TW.snap){ let d=((TW.yawTo-TW.yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI; TW.yaw+=d*Math.min(1,dt*9); if(Math.abs(d)<0.01) TW.snap=0; }
-  const asp=innerWidth/Math.max(1,VH()), want=asp<0.8 ? 8.6 : asp<1.2 ? 7.4 : 6.6, pit=TW.pit==null?0.42:TW.pit;
+  const cK=TW.t2 && TW.t2.camK, asp=innerWidth/Math.max(1,VH()), want=(asp<0.8 ? 8.6 : asp<1.2 ? 7.4 : 6.6)+(cK?cK.d:0), pit=Math.max(0.05,(TW.pit==null?0.42:TW.pit)+(cK?cK.p:0));   /* (v773) camK = 새 기믹이 잠깐 카메라를 뒤로·위로 (눈덩이가 보이게 · 제트팩은 높낮이가 보이게) */
   /* (v472) 사용자: "아이들이 1인칭 3인칭 전환을 요구" → 👁 1인칭 = 눈 높이에서 보는 쪽 그대로 (화면 끌기 위아래 = 고개) · 내 캐릭터는 숨김 */
   if(TW.fp){ if(hero.g.visible) hero.g.visible=false; const fy=TW.p.y+0.98, lk=pit*1.1-0.12; camera.position.set(TW.p.x, fy, TW.p.z); camera.lookAt(TW.p.x-Math.sin(TW.yaw)*Math.cos(lk), fy-Math.sin(lk), TW.p.z-Math.cos(TW.yaw)*Math.cos(lk)); camera.updateMatrixWorld(); return; }
   if(!hero.g.visible) hero.g.visible=true;

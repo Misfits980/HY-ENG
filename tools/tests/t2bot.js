@@ -55,6 +55,8 @@ window.T2BOT = function(opt){
   Q.ev = []; let nHit = 0;
   while(st.t < opt.max && !T.fin && T.cp < to){
     if(opt.stopFall && Q.ev.length){ nHit = Q.ev.length; break; }   /* 한 번에 깨기 시험 — 떨어지거나 그물에 걸리면 끝 */
+    /* (v773) 41층부터 = 새 기믹 — 그 칸 앞에 서면 nwplay.js 의 요령으로 넘고, 다시 여기로 */
+    if(window.NWPs && T.onG && !opt.dumb){ const F=TW2.FR(Math.min(T.cp,Q.n-1)), a=(T.p.x-F.cx)*F.d[0]+(T.p.z-F.cz)*F.d[1], w=(T.p.x-F.cx)*F.n[0]+(T.p.z-F.cz)*F.n[1], e=Q.encs.find(q=>q.f===T.cp && NWK[q.k] && a>q.v-0.45 && a<q.v+({ufo:2.0,snow:1.3,moon:1.0,jet:1.0}[q.k]||0.8)); if(e && Math.abs(w)<2 && T.gnd && T.gnd.fl===T.cp){ const y=T.gnd.max.y, r=NWPs({f:e.f, v:e.v, ph:e.ph, k:e.k, y, end:e.v+TW2.E[e.k].len(TW2.zoneOf(e.f), e.ph)}, {how:"smart", cont:1, max:90, rnd:opt.rnd}); st.t+=r.t; (st.nw=st.nw||[]).push([e.f,e.k,e.ph,r.ok,r.t,r.falls]); if(!r.ok && !r.back){ st.stuck.push({nw:[e.f,e.k,e.ph], r}); break; } st.pp=null; st.spP=null; st.hop=null; st.lastKT=st.t; T.jh=0; if(r.ok){ const en=e.v+TW2.E[e.k].len(TW2.zoneOf(e.f), e.ph); for(let i=0;i<R.length;i++){ const s=R[i].s; if(!s || !s.min || R[i].f!==e.f || s.fl!==e.f) continue; const c=ctr(s), cv=(c[0]-F.cx)*F.d[0]+(c[1]-F.cz)*F.d[1]; if(cv<en && cv>e.v) k=Math.max(k,i); } st.lastK=k; } else if(T.gnd && idxOf(T.gnd)>=0) k=idxOf(T.gnd); continue; } }
     st.t += dt; const p = T.p, v = T.v;
     /* 다시 섰으면 (떨어짐 · 그물) — 선 자리의 길 차례로 */
     if(st.pp && Math.hypot(p.x-st.pp[0], p.y-st.pp[1], p.z-st.pp[2]) > 2.5){ let best = idxOf(T.cps[T.cp]); for(let i=0;i<R.length;i++){ const s=R[i].s; if(s && s.on && onTop(s, p.x, p.z) && Math.abs(top(s)-p.y) < 0.1 && Math.abs(i-st.lastK) < 80) best = i; } if(best >= 0) k = best; st.lastK = Math.min(st.lastK, k); }
@@ -189,5 +191,5 @@ window.T2BOT = function(opt){
     if(opt.trace){ st.tr.push([st.spP ? [+(st.spP.tj==null?-1:st.spP.tj-(T.clk||0)).toFixed(2), +(st.spP.until-(T.clk||0)).toFixed(2), st.spP.done?1:0] : null, +st.t.toFixed(2), k, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +v.y.toFixed(1), T.onG?1:0, T.gnd?(T.gnd.rti!=null?T.gnd.rti:T.gnd.kind):null, jump?1:0, +dx.toFixed(2), +dz.toFixed(2)]); if(st.tr.length>opt.trace) st.tr.shift(); }
   }
   if(lane >= 0) st.laneT[lane] = +(st.t-laneT0).toFixed(1);
-  const r = {ev:(Q.ev||[]).slice(-12), tr:st.tr, ok: T.fin || T.cp >= to, fin:T.fin, t:+st.t.toFixed(1), falls:Q.falls, dead:T.dead, k, n:R.length, cp:T.cp, stuck:st.stuck, laneT:st.laneT};
+  const r = {ev:(Q.ev||[]).slice(-12), tr:st.tr, ok: T.fin || T.cp >= to, fin:T.fin, t:+st.t.toFixed(1), falls:Q.falls, dead:T.dead, k, n:R.length, cp:T.cp, nw:st.nw, stuck:st.stuck, laneT:st.laneT};
   T.inp.x = T.inp.y = 0; T.jh = 0; if(!opt.keepBot) T.bot = false; return r; };
