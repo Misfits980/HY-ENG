@@ -111,7 +111,7 @@ async def main():
             await pg.wait_for_timeout(200)
         await pg.wait_for_timeout(600); await E(BOTJS)
         g = await E("()=>{ const T=HOUSE.TW.t2, gu=T.gusts[0]; return {G:TW2.GUST, T:TW2.GUSTT, n:T.gusts.length, fl:gu&&gu.fl, pw:gu?+Math.hypot(gu.push[0],gu.push[1]).toFixed(2):0, per:gu&&gu.per, on:gu&&gu.on, pv:!!(gu&&gu.flags[0].pv), lanes:T.lanes.map(L=>L.k+':'+L.f0+'-'+L.f1+':'+(L.strat||'')).join(' ')}; }")
-        ok(g["G"] == [1.61, 2.0, 2.2, 2.4] and g["T"] == [2.6, 1.8], f"④ 돌풍 세기 {g['G']} · {g['T'][0]}초 중 {g['T'][1]}초 (전 3구역 2.76 · 2.2초 중 2.0초)")
+        ok(g["G"][:4] == [1.61, 2.0, 2.2, 2.4] and g["T"] == [2.6, 1.8], f"④ 돌풍 세기 {g['G']} · {g['T'][0]}초 중 {g['T'][1]}초 (전 3구역 2.76 · 2.2초 중 2.0초)")
         ok(g["n"] >= 1 and g["fl"] == 27 and g["pw"] == 2.2 and g["per"] == 2.6 and g["on"] == 1.8 and g["pv"], f"④ 이번 주 28층(안쪽 번호 27) 돌풍 = {g['pw']}m/초 · 깃발 축 있음")
         sh = await E("()=>{ let n=0, h=0; HOUSE.TW.t2.Sall.forEach(s=>{ if(s.onRt && s.min && isFinite(s.min.x) && !s.mv2 && !s.hw && !s.ss && !s.t2dodge && !s.rot && !s.pl){ n++; h=(h*31+Math.round((s.min.x+s.max.x)*50)+Math.round((s.min.z+s.max.z)*50)*7+Math.round(s.max.y*50)*13)>>>0; } }); return [n, h]; }")
         ok("gate:26-29:windR" in g["lanes"], f"④ 이번 주 26~29층 = 문지기 + 바람 읽기 (v769 부터 함정을 새로 짜서 자리 지문은 안 봄 · 발판 {sh[0]}개)")

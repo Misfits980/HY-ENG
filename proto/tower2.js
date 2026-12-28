@@ -399,11 +399,11 @@ E.snow = {len:(z,ph)=>1.6+2.2+SNN[ph]*SNG+1.7, make(W, ph){ const y=W.y, v0=W.v,
       let nx=[0,1,2].filter(k=>k!==o); if(o!==1) nx=[1,2-o,2-o]; o=nx[Math.floor(W.R()*nx.length)]; }
   const ball=new THREE.Group(); addG(ball); const snow=mc("#f4fbff",{roughness:.9}), sh=mc("#b9d4ee",{roughness:.95}), BM=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.92, transparent:true}); nwM(new THREE.IcosahedronGeometry(SNR,2), snow, 0,0,0, ball); for(let k=0;k<16;k++){ const u=k*2.39996, h=1-2*(k+.5)/16, r=Math.sqrt(1-h*h); const m=nwM(sph(0.36), k%3?sh:snow, Math.cos(u)*r*SNR*.86, h*SNR*.86, Math.sin(u)*r*SNR*.86, ball); m.scale.setScalar(.7+(k%4)*.12); } [["#8a5a34",.95],["#ff8a3a",-.9],["#e8384f",.2]].forEach(([c,q],k)=>{ const m=nwM(cyl(0.06,0.06,0.8,6), mc(c), Math.cos(k*2+1)*SNR*.95,q*.8,Math.sin(k*2+1)*SNR*.95, ball); m.rotation.set(k+.6,0,k*1.3+.5); }); fuse(ball, null, BM);
   const shd=nwM(new THREE.CircleGeometry(1.15,24), lampC(0x1a3f70,{transparent:true, opacity:0, depthWrite:false}), 0,-90,0); shd.rotation.x=-Math.PI/2; shd.renderOrder=2;
-  G.reset=()=>{ G.st=0; G.bv=v0-0.4; G.by=y+6; G.t=0; G.fz=0; G.W.forEach(q=>{ q.on=true; q.bs.forEach(s=>{ s.on=true; s.mesh.visible=true; }); }); }; G.reset();
+  G.reset=()=>{ G.st=0; G.bv=v0-0.4; G.by=y+3.2; G.t=0; G.fz=0; G.W.forEach(q=>{ q.on=true; q.bs.forEach(s=>{ s.on=true; s.mesh.visible=true; }); }); }; G.reset();
   G.tick=(dt,Tc,p,v,on)=>{ if(G.fz>0){ G.fz-=dt; v.set(0,0,0); const [a]=uvOf(F,p), c=F.P(G.bv+SNR*.75,0); G.bv+=dt*2.2; holdAt(c[0], y+0.5, c[1], "yay"); if(G.fz<=0){ caught({to:G.sp, kind:"snow"}); } return "hold"; }
     const [a,w]=uvOf(F,p), near=Math.abs(p.y-y)<3 && Math.abs(w)<2.6 && a>v0-1.5; if(!near && !G.st) return; const sl=TW.t2&&TW.t2.slow?.75:1;
-    if(!G.st){ if(near && a>G.vl && a<vE){ G.st=1; G.t=0; G.by=y+6; if(nwSnd()) tone(90,.5,.25,"sawtooth"); } return; }
-    G.t+=dt; if(G.st===1){ const k=Math.min(1,G.t/0.42); G.by=y+6-(6-SNR)*k*k; G.bv=v0-0.2; if(k>=1){ G.st=2; G.t=0; if(nwSnd()){ tone(60,.4,.35,"square"); const c=F.P(G.bv,0); fx(c[0],y+.3,c[1],0xffffff,12,3); } } return; }
+    if(!G.st){ if(near && a>G.vl && a<vE){ G.st=1; G.t=0; G.by=y+3.2; if(nwSnd()) tone(90,.5,.25,"sawtooth"); } return; }
+    G.t+=dt; if(G.st===1){ const k=Math.min(1,G.t/0.42); G.by=y+3.2-(3.2-SNR)*k*k; G.bv=v0-0.2; if(k>=1){ G.st=2; G.t=0; if(nwSnd()){ tone(60,.4,.35,"square"); const c=F.P(G.bv,0); fx(c[0],y+.3,c[1],0xffffff,12,3); } } return; }
     if(G.st===2){ G.by=y+SNR; G.bv+=SNS[ph]*sl*dt*Math.min(1,.35+G.t*1.2); G.W.forEach(q=>{ if(q.on && G.bv>q.v-SNR*.8){ q.on=false; q.bs.forEach(s=>{ s.on=false; s.mesh.visible=false; }); if(nwSnd()){ tone(700,.12,.1,"square"); const c=F.P(q.v,0); fx(c[0],y+1,c[1],0x9fe4ff,12,3.4); } } });
       if(near && a<vE && a<G.bv+SNR*.78 && a>G.bv-SNR && p.y<y+2*SNR){ G.fz=0.7; if(nwSnd()){ tone(150,.35,.2,"sawtooth"); } return; }
       if(G.bv>vE-SNR*.6){ G.st=3; G.t=0; if(nwSnd()){ const c=F.P(G.bv,0); fx(c[0],y+1,c[1],0xffffff,22,4.5); tone(80,.4,.25,"square"); } } return; }
@@ -1040,7 +1040,7 @@ T2.hint = hint;
 function card(kind, nm, tp, ic){ const I={fall:IC.bub(24), save:IC.cloud("#fff",24), sur:"😮", bell:"🔔", tag:ic||"🗼"}[kind]||ic||""; const t=kind==="tag"||kind==="fall"||kind==="sur" ? (tp||nm) : nm; const m=(kind==="fall"||kind==="sur") && t.match(/^(\S{1,3}) (.+)$/), em=m && !/[가-힣0-9a-z]/i.test(m[1]); hint(kind, em ? m[1] : I, em ? m[2] : t, kind==="tag" ? 2000 : 2200); }
 T2.card = card;
 function tag(k, ph, L){ const gate=k==="gate" && L, N=gate ? ["🔔","","문지기 · "+ZN[L.z].gnm] : NM[k]; if(!N) return; TW.t2.phNow=ph; if(!TW.bot){ const r=rec(); r.hn=r.hn||{}; const kk=gate?"g"+L.z:k; if((r.hn[kk]|0)>=3) return; r.hn[kk]=(r.hn[kk]|0)+1; recSave(r); } card("tag", N[1], N[2], N[0], ph); }
-T2.hud = function(){ const T=TW.t2; if(!T || !el("t2Fl")) return; const z=Math.min(T.zNow!=null?T.zNow:zoneOf(TW.cp), Math.ceil(T.n/10)-1), Z=ZN[z], fl=Math.min(T.n, twFloorAt()+1), sh=TW.cp>0 && TW.cp%10===0 && TW.cp<T.n && Math.abs(TW.p.y-T.flY[TW.cp])<1.2;
+T2.hud = function(){ const T=TW.t2; if(!T || !el("t2Fl")) return; const z=Math.min(T.zNow!=null?T.zNow:zoneOf(TW.cp), Math.ceil(T.n/10)-1), Z=ZN[z], fl=Math.min(T.n, Math.min(twFloorAt(), TW.cp)+1), sh=TW.cp>0 && TW.cp%10===0 && TW.cp<T.n && Math.abs(TW.p.y-T.flY[TW.cp])<1.2;
   el("t2Zn").textContent=sh ? "구름 쉼터" : (z+1)+"구역 "+Z.nm; el("t2Fl").innerHTML=(TW.fin?T.n:fl)+"층 <em>/ "+T.n+"</em>"; el("t2Zc").style.background=sh?"#7cc0ef":Z.c;
   const t=elapsed(), m=Math.floor(t/60), s=Math.floor(t%60); el("t2Tm").textContent=m+":"+(s<10?"0":"")+s;
   const bb=el("t2Bub"); if(T.mode==="t2p"){ bb.classList.add("no"); } else { bb.classList.remove("no"); const has=T.bub[z]; bb.innerHTML=IC.bub(24, !has)+'<b>'+(has?1:0)+'</b>'; }
