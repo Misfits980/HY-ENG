@@ -1,6 +1,6 @@
 /* HY ENG 서비스워커 — 게임 파일을 캐시해 두 번째부터는 오프라인에서도 실행됩니다.
    게임을 수정한 뒤에는 아래 VERSION 숫자를 꼭 올리세요. 그래야 새 버전이 반영됩니다. */
-const VERSION = "hyeng-v759";
+const VERSION = "hyeng-v771";
 /* (v322) 그림(assets/)은 버전마다 다시 받지 않게 이름이 고정된 캐시에 따로 둔다 — 업데이트마다 그림 130개(약 22MB)를 다시 받았다.
    그림 파일을 '같은 이름으로' 새로 바꿨을 때만 아래 숫자를 올리세요 (새 이름의 그림은 그냥 올리면 됨). */
 const ART = "hyeng-art-v1";
@@ -80,7 +80,8 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/world/sign-meadow.webp", "./assets/world/sign-night.webp", "./assets/world/sign-plaza.webp", "./assets/world/sign-rampart.webp",
   "./assets/world/sign-volcano.webp",
   /* (v322) v298 뒤에 들어온 그림 — 첫 화면 카드·교재 표지·보스 공격 그림·달리기 캐릭터. (걷기 그림 walk/·이모지 emoji/ 는 쓸 때 받아 그림 캐시에 둔다) */
-  "./assets/world/world-desert.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/world-town.webp",
+  "./assets/world/world-desert.webp", "./assets/world/world-meadow.webp", "./assets/world/world-night.webp", "./assets/world/town-card.webp", "./assets/world/town-card-x.webp", "./assets/raid/bg_castle.webp", "./assets/ui/ic-home.webp", "./assets/ui/lab-bg.webp", "./assets/ui/lab-pot.webp",   // (v764) 고르기 화면 바탕 · My Town 카드 · 집 그림 · 단어 연구소
+ 
   "./assets/world/world-volcano.webp", "./assets/books/book-abc.webp", "./assets/books/book-all.webp", "./assets/books/book-basic.webp",
   "./assets/books/book-digr.webp", "./assets/books/book-elem.webp", "./assets/books/book-g56h.webp", "./assets/books/book-g56v.webp",
   "./assets/books/book-jl.webp", "./assets/books/book-kinder.webp", "./assets/books/book-long.webp", "./assets/books/book-mid.webp",
@@ -97,7 +98,15 @@ const OPTIONAL = [                    // 없으면 그냥 건너뜀 — 그림�
   "./assets/boss/hb5-b.webp", "./assets/boss/hb5-c.webp", "./assets/boss/hbS-a.webp", "./assets/boss/hbS-b.webp",
   "./assets/boss/hbS-c.webp", "./assets/boss/hbS.webp",
   "./js/gramui.js", "./css/gramui.css",   // (v753) 📒 문법·생활영어 화면 (index.html 에서 나눔 · 아이 기기도 설치 때 미리 받음)
-  "./js/class.js", "./css/class.css"      // (v753) ⚔️ 수업 게임(레이드 · 배틀 · 파티 보드 · TV) — 아이 기기도 설치 때 미리 받음(수업 중 들어갈 때 바로)
+  "./js/class.js", "./css/class.css",     // (v753) ⚔️ 수업 게임(레이드 · 배틀 · 파티 보드 · TV) — 아이 기기도 설치 때 미리 받음(수업 중 들어갈 때 바로)
+  /* (v762) 🏡 My Town · 오락실 — 전엔 처음 들어갈 때 받아서(3MB · gzip 0.9MB) 새 버전 뒤 첫 마을이 오래 걸리고, 느리면 엉뚱한 화면이 떴음 → 설치 때 뒤에서 미리 (안 바뀐 파일은 same() 이 그대로 옮김) */
+  "./proto/house.html", "./proto/town-thumb.js", "./proto/town-in.js", "./proto/town-ui.js", "./proto/shop-ui.js", "./proto/home-rooms.js",
+  "./proto/isle-map5.js", "./proto/isle-map.js", "./proto/isle-words.js", "./proto/town-bld.js", "./proto/isle.js", "./proto/isle-play.js",
+  "./proto/isle-hud.js", "./proto/home-life.js", "./proto/cook.js", "./proto/town-fac.js", "./proto/town-eco.js", "./proto/isle-vil.js",
+  "./proto/isle-ani.js", "./proto/isle-guest.js", "./proto/isle-pack.js", "./proto/isle-day.js", "./proto/town-gfx.js", "./proto/town-xmas.js",
+  "./proto/town-rain.js", "./proto/mg-core.js", "./proto/shop-in.js", "./proto/dress.js", "./proto/books-art.js", "./proto/mg-ui.js", "./proto/mg-stage.js", "./proto/mg-arena.js",
+  "./proto/mg-grid.js", "./proto/mg-card-art.js", "./proto/mg-card.js", "./proto/mg-draw.js", "./proto/mg-fruit.js", "./proto/mg-c4.js",
+  "./proto/mg-sport.js"
 ];
 /* (v753) 설치 때는 받지 않고 지문(HASH)만 적어 두는 파일 — 쓸 때 처음 받을 때도 미러(jsDelivr)를 쓸 수 있게 (나눠 둔 관리·시험지 파일도 여기에) */
 const LAZY = [
@@ -125,12 +134,14 @@ const fresh = (u, signal) => {
 const MIRROR = "https://cdn.jsdelivr.net/gh/Misfits980/HY-ENG@";   // 이 한 줄은 시험(가짜 미러)이 바꿔 씀 · "" 이면 미러 안 씀
 const HQWAIT = 12000;   // (v753 0-9) ?h= 지문이 이 서비스 워커보다 새것인데 깃허브 답이 이만큼(ms) 없으면 저장본(옛것)으로라도 켬 (시험 sw360 이 바꿔 씀)
 /* HASH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HASH_FOR = "hyeng-v759";
-const TAG = "v759";
-const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"ff9f1afdedcf92db","audio/list.json":"89e652280269095b","chat-kit.js":"5206ab1eadfcaa53","chat.js":"20152ba870d77947","css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/hy.css":"1337cfb509f6a01b","css/paper.css":"33875ef6ea7920b5","data/b2.json":"8bbc96d0a98346b2","data/b4.json":"e87c4027dceed017","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"3deb1ca6b5f211fa","data/dex2.json":"35b58d323792e46f","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"5a8874bb16c00583","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"5997788e150c5a8f","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"f2dd80df03d9a1c6","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"847a406183266779","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"f86d6dc50f521fa7","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"44d81f80c0bad990","js/run.js":"6b8d3ae60b29200a","js/words.js":"402a33139c228d7d","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","now.js":"15db2dfc938ceaa9","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
+const HASH_FOR = "hyeng-v771";
+const TAG = "v771";
+const HASH = {"acct-sync.js":"2a4054c546bbd014","acct.js":"ff9f1afdedcf92db","audio/list.json":"89e652280269095b","chat-kit.js":"5206ab1eadfcaa53","chat.js":"fe9092ff92464003","css/admin.css":"82f30f3c42f45e12","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/hy.css":"6c5767e76c464bf5","css/paper.css":"33875ef6ea7920b5","data/b2.json":"8bbc96d0a98346b2","data/b4.json":"49d81140bb9771c5","data/bex.json":"ac86fe8bd51608c6","data/dex1.json":"3deb1ca6b5f211fa","data/dex2.json":"107601c318638bfe","data/dex3.json":"6cc1f0b8ee00aeef","data/easy.json":"5a8874bb16c00583","data/gcard.json":"b5bf9fd3d9890244","data/gram.json":"db784a793382693f","data/hsq.json":"8041a6140fc5d318","data/lab.json":"3a756845f590032f","data/life.json":"090ca0fe3ac72b6c","data/mid.json":"520c325b67b18cb7","data/ppx.json":"72202e57c9653d6a","data/rdst.json":"5997788e150c5a8f","data/sva.json":"65e0a28ad9bbe7b6","data/talk.json":"8c73df6f4bbd54ef","data/xtra.json":"e9a5098c538d8665","emoji-dom.js":"35b7d73e46738845","guard.js":"58d9b4815be2db90","icon-192.png":"faed892286b761a3","icon-512.png":"3370ef5c039ab1db","icon-maskable-512.png":"d7e11342e0f9fa84","index.html":"5c5b432816078f9e","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a","js/words.js":"402a33139c228d7d","lib/CopyShader.js":"6b5da4fe3b410286","lib/EffectComposer.js":"4fc320fa31858477","lib/LuminosityHighPassShader.js":"00ed0682e61ca207","lib/MaskPass.js":"32a23fb5a0786e14","lib/RenderPass.js":"57a549b2d6a947cd","lib/ShaderPass.js":"2e64890b8e4c4daf","lib/UnrealBloomPass.js":"1ed342b273e9b077","lib/html2canvas.min.js":"c9c85e441f835376","manifest.webmanifest":"d842e35f9ce17420","now.js":"15db2dfc938ceaa9","proto/books-art.js":"4ed21de8444d43c1","proto/cook.js":"697b0cfaebfa934a","proto/dress.js":"edcd61db86643429","proto/home-life.js":"4585d11c41f5591d","proto/home-rooms.js":"799d7c4d13e70283","proto/house.html":"4777faec98e22459","proto/isle-ani.js":"d76aa35a7a9c597c","proto/isle-day.js":"b80a84c2208c2eea","proto/isle-guest.js":"b2dae032c30f6fd6","proto/isle-hud.js":"c79deec1e5da2b08","proto/isle-map.js":"afa309733fb9d3f6","proto/isle-map5.js":"3c25711ce77cf93d","proto/isle-pack.js":"a077bcbcb58bac82","proto/isle-play.js":"99b0deebc45fb300","proto/isle-vil.js":"c305ec3c32f5463e","proto/isle-words.js":"23fdf6d587779edd","proto/isle.js":"22394533a2ca2ac0","proto/mg-arena.js":"273c7f8ac9fcbb26","proto/mg-c4.js":"404555739e324025","proto/mg-card-art.js":"3cc530995d515409","proto/mg-card.js":"61b59b808f204a05","proto/mg-core.js":"79c49ac2dd6681c4","proto/mg-draw.js":"df7ce45be71d8e8a","proto/mg-fruit.js":"c6f7c9e52ccb6d37","proto/mg-grid.js":"948486073ab2ea04","proto/mg-sport.js":"23399c135d7ed2d3","proto/mg-stage.js":"1849448e4fe9abf7","proto/mg-ui.js":"98dc0e88f47e3f25","proto/shop-in.js":"c2db603f2f2d5a32","proto/shop-ui.js":"b4b455141f5b506a","proto/town-bld.js":"faa2463120d591b2","proto/town-eco.js":"6c9b39abf233fbbe","proto/town-fac.js":"4f0f64287fc23c97","proto/town-gfx.js":"3800e06fd0194c72","proto/town-in.js":"947e9ca9d544c8fa","proto/town-rain.js":"9384dbbebdf11302","proto/town-thumb.js":"3f223a1bce229172","proto/town-ui.js":"ae99f365db9d2ffd","proto/town-xmas.js":"192eb9df44b1fcd9","three.min.js":"9274bbcec8d96168","versus.html":"f4d4c13dc21262f9"};
 const HQ = ["acct-sync.js","acct.js","chat.js","css/hy.css","emoji-dom.js","guard.js","js/words.js","now.js"];
 /* HASH:end */
 const rel = u => { const p = new URL(u, self.location.href).pathname, b = new URL("./", self.location.href).pathname; return (p.indexOf(b) === 0 ? p.slice(b.length) : p) || "index.html"; };
+const inApp = rq => { try { const f = rq.referrer ? new URL(rq.referrer) : null; return !!f && f.origin === self.location.origin && f.href.indexOf(new URL("./", self.location.href).href) === 0 && rq.cache !== "reload" && rq.cache !== "no-cache"; } catch (err) { return false; } };   // (v762) 우리 화면에서 넘어온 것 (새로 고침은 아님)
+const offPage = () => new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HY ENG</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(#bfe6ff,#eaf7ff);font-family:Jua,Pretendard,sans-serif;color:#3b2433"><div style="background:#fff8ea;border:3px solid #3b2433;border-radius:22px;box-shadow:0 5px 0 #3b2433;padding:22px 20px;margin:16px;max-width:320px;text-align:center"><div style="font-size:44px">📡</div><b style="font-size:20px">인터넷이 끊겼어요</b><p style="margin:8px 0 16px;font-size:15px">와이파이를 보고 다시 눌러 봐요</p><button onclick="location.reload()" style="font:inherit;font-size:18px;padding:12px 24px;border-radius:14px;border:3px solid #3b2433;background:#7bd389;box-shadow:0 3px 0 #3b2433">다시 해 보기</button><p style="margin:14px 0 0"><a href="'+new URL("./index.html", self.location.href).href+'" style="color:#3b2433">게임으로</a></p></div>', {status: 200, headers: {"Content-Type": "text/html; charset=utf-8"}});
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
 const sha16 = async buf => hex(await crypto.subtle.digest("SHA-256", buf)).slice(0, 16);   // (v753) 내용 지문 = SHA-256 앞 16자리 (swhash.py 와 같음)
 async function same(u) {
@@ -255,8 +266,13 @@ self.addEventListener("fetch", e => {
       };
       let got = mir ? null : start();
       try {
-        const hit = isPage ? await own(e.request, "./index.html") : await own(e.request);
+        /* (v762) ⚠ 큰 버그: 마을(proto/house.html) 저장본이 없을 때(새 버전 뒤 첫 마을) 3초가 지나면 「첫 화면」 저장본을 마을 주소로 줬음 → 파일 길이 다 어긋나 「모험 준비 중」에서 영영 멈춤 (다시 켜야 풀림)
+           → 첫 화면 저장본은 첫 화면 주소에만. 다른 화면은 저장본이 없으면 끝까지 받음 */
+        const hit = isPage ? await own(e.request, nm === "index.html" ? "./index.html" : undefined) : await own(e.request);
         if (hit) {
+          /* (v762) 🧊 사용자: 「나가기를 누르거나 막 누르다 보면 앱이 멈춘다」 — 마을 ↔ 게임을 오갈 때마다 저장본이 있는데도 새로 받기를 3초까지 기다려(느린 와이파이) 그동안 아무 반응이 없었음
+             → 앱 안에서 넘어갈 때(보낸 쪽 = 우리 화면 · 주소에 ?… 없음)는 이 버전의 저장본을 바로 줌. 새 버전은 예전처럼 sw.js 가 바뀌면 따로 받고, 밖에서 새로 켤 때는 새것부터 */
+          if (isPage && nm && !url.search && inApp(e.request) && ((HASH_FOR === VERSION && HASH[nm]) || await caches.open(VERSION).then(c => c.match(bare(e.request.url))))) return hit;
           const slow = new Promise(r => setTimeout(() => r(null), isPage ? 3000 : 6000));   /* (v677) 6초 → 3초 · (v752) 「다 받을 때까지」 3초 · 자료 6초 */
           /* (v753 0-1c) 🐢 저장본이 있을 때 「새로 받기」도 받기 경주(pull) — 예전엔 깃허브만 끝까지 기다려, 느린 와이파이에서 3초 뒤 저장본을 보여 준 다음에도
              뒤에서 index 를 몇 분씩 받았다. 그동안(e.waitUntil) 크롬은 미러로 다 받아 둔 새 서비스 워커를 켜지 않고 기다렸다(0-1b 에서 찾음: 설치 7초 · 켜짐 32초).
@@ -281,7 +297,8 @@ self.addEventListener("fetch", e => {
       } catch (err) {
         const hit = await own(e.request);
         if (hit) return hit;
-        return isPage ? (await caches.match("./index.html")) : Response.error();
+        if (!isPage) return Response.error();
+        return nm === "index.html" ? (await caches.match("./index.html")) : offPage();   // (v762) 다른 화면 = 「다시 해 보기」 카드 (전엔 첫 화면이 엉뚱한 주소에 떠서 멈춤)
       }
     })());
     return;

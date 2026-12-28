@@ -38,7 +38,7 @@ const SHOPUI=(()=>{
 #suP .suC .pk{position:relative;width:44px;height:50px;border-radius:6px 6px 10px 10px;background:linear-gradient(#f7e2b5,#e9c88a);border:2px solid #b9884f;display:grid;place-items:center;font-size:26px;margin-bottom:-2px}
 #suP .suC .pk::before{content:"";position:absolute;top:-2px;left:6px;right:6px;height:8px;background:repeating-linear-gradient(90deg,#b9884f 0 3px,transparent 3px 6px);border-radius:2px}
 #suP .suC .pk::after{content:"🌱";position:absolute;right:-8px;bottom:-6px;font-size:16px}
-#suP .suC .nm{font:800 14px/1.2 var(--en);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#suP .suC .nm{font:800 14px/1.15 var(--en);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere}   /* (v757) 「watermelon see…」 처럼 잘리던 긴 이름 = 두 줄까지 다 보임 */
 #suP .suC .sb{font-size:11px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #suP .suC .pr{margin-top:3px;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:999px;background:#fff1c9;color:#8a5a00;font:800 13px var(--en)}
 #suP .suC .hv{position:absolute;left:6px;top:6px;padding:0 6px;height:20px;border-radius:10px;background:#f2ead8;color:#6b5a4e;font:800 11px/20px var(--en)}

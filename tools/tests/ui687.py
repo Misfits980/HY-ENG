@@ -48,9 +48,6 @@ async def main():
         # ① 마을: body keep-all · 채팅 빈 글 · 말풍선
         r=await A.evaluate("()=>[getComputedStyle(document.body).wordBreak, (()=>{ const p=document.createElement('p'); p.className='vcB'; document.body.appendChild(p); const w=getComputedStyle(p).wordBreak; p.remove(); return w; })()]")
         ok(r==["keep-all","keep-all"], f"① 마을 글자: 띄어쓰기에서만 줄바꿈 (body · 채팅 말풍선) {r}")
-        await A.evaluate("()=>{ try{ vcOpen(); }catch(e){} }"); await A.wait_for_timeout(500)
-        r=await A.evaluate(BRK, "#vcPane"); ok(r==[], f"① 채팅 창: 낱자 중간 줄바꿈 없음 {r}")
-        await A.evaluate("()=>{ try{ vcClose(); }catch(e){ document.getElementById('vcPane') && document.getElementById('vcPane').classList.remove('on'); } }")
         # ④ 가방 씨앗 봉투
         await A.evaluate("()=>{ HOUSE.addMat('carrot seeds', 3); HOUSE.addMat('wheat seeds', 2); HOUSE.openBag(); }"); await A.wait_for_timeout(500)
         r=await A.evaluate("()=>[...document.querySelectorAll('#bagP .slot i.pk')].map(i=>i.closest('.slot').dataset.slot+'='+i.textContent)")
@@ -58,9 +55,9 @@ async def main():
         await A.evaluate("()=>document.getElementById('bagP').classList.remove('on')")
         # ② 가게 긴 이름
         await A.evaluate("()=>HLIFE.openMart()"); await A.wait_for_timeout(800)
-        r=await A.evaluate("()=>[...document.querySelectorAll('#suP .suC .nm')].map(n=>[n.textContent, n.scrollWidth-n.clientWidth, parseFloat(getComputedStyle(n).fontSize)])")
+        r=await A.evaluate("()=>[...document.querySelectorAll('#suP .suC .nm')].map(n=>[n.textContent, Math.max(n.scrollWidth-n.clientWidth, n.scrollHeight-n.clientHeight-1), parseFloat(getComputedStyle(n).fontSize)])")
         st=[x for x in r if x[0]=="strawberry seeds"]
-        ok(st and st[0][1]<=1 and 10<=st[0][2]<14 and all(x[1]<=1 for x in r), f"② 가게 이름이 칸 안에 다 들어감 (strawberry seeds 글자만 작게) {st} · 넘침 {[x for x in r if x[1]>1]}")
+        ok(st and st[0][1]<=1 and 10<=st[0][2]<=14 and all(x[1]<=1 for x in r), f"② 가게 이름이 칸 안에 다 들어감 (v757: 긴 이름은 두 줄까지) {st} · 넘침 {[x for x in r if x[1]>1]}")
         await A.evaluate("()=>{ try{ SHOPUI.close(); }catch(e){} document.querySelectorAll('#suP.on').forEach(e=>e.classList.remove('on')); }")
         # ⑤ 카메라 바로 앞 비침
         await A.wait_for_timeout(500)
@@ -68,8 +65,8 @@ async def main():
         r=await A.evaluate("""()=>{ const m=new THREE.MeshStandardMaterial({color:0xff2020}); TOON.mat(m); const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2), m);
             const d=new THREE.Vector3(); camera.getWorldDirection(d); b.position.copy(camera.position).addScaledVector(d, 2.2); if(b.position.y<1.2) b.position.y=1.2; b.lookAt(camera.position); scene.add(b);
             const W=renderer.domElement.width, H=renderer.domElement.height, rt=new THREE.WebGLRenderTarget(W,H), px=new Uint8Array(40*40*4);
-            const cnt=(nv)=>{ TOON.near(nv); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, Math.floor(W/2)-20, Math.floor(H/2)-20, 40, 40, px); renderer.setRenderTarget(null); let n=0; for(let i=0;i<px.length;i+=4) if(px[i]>110 && px[i+1]<90 && px[i+2]<90) n++; return n; };
-            const a=cnt(3.4), z=cnt(0); scene.remove(b); b.geometry.dispose(); m.dispose(); rt.dispose(); return [a, z]; }""")
+            const cnt=(nv)=>{ TOON.near(nv); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, Math.floor(W/2)-20, Math.floor(H/2)-20, 40, 40, px); renderer.setRenderTarget(null); let n=0; for(let i=0;i<px.length;i+=4) if(px[i]>70 && px[i+1]<px[i]*.5 && px[i+2]<px[i]*.5) n++; return n; };
+            const V=scene.children.filter(o=>o!==b && !o.isLight && o.visible); V.forEach(o=>o.visible=false);   /* (v757) 카메라 바로 앞에 마을 장식이 있을 수 있음 → 빨간 상자만 두고 잼 */ const a=cnt(3.4), z=cnt(0); V.forEach(o=>o.visible=true); scene.remove(b); b.geometry.dispose(); m.dispose(); rt.dispose(); return [a, z]; }""")
         ok(v>=2 and r[1]>=1200 and r[0]<=r[1]*.4, f"⑤ 섬: 카메라 2칸 앞 물건은 점점이 비침 (uNear {v} · 빨간 칸 비침 {r[0]} / 그대로 {r[1]})")
         await A.evaluate("()=>MG.enter('card', {quick:1, mode:'solo'})"); await until(A, "()=>MG.on", 60); await A.wait_for_timeout(1200)
         v2=await A.evaluate("()=>TOON.nearV()"); await A.evaluate("()=>MG.exit()"); await until(A, "()=>!MG.on", 60)

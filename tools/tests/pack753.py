@@ -51,7 +51,9 @@ async def main():
         row = fakefb.db_get("/hy/isle/pack/nw/by/PKAAA")
         ok(row and row.get("n") == "토토" and row["i"].get("apple") == 16 and row["i"].get("carp") == 10 and row["i"].get("iron") == 5, f"② 서버 줄 {row}")
         # ③ 별사탕 — 합계 · 넘치게 못 넣음
-        await B.evaluate("()=>TPACK.open('nw')"); await B.wait_for_timeout(1200)
+        await B.evaluate("()=>TPACK.open('nw')")
+        try: await B.wait_for_function("()=>/사과 *16/.test(document.getElementById('pkP').innerText.replace(/\\s+/g,' '))", timeout=20000)   # (v762) 느린 시험 기기 — 서버 답을 기다림
+        except Exception: pass
         t = await B.evaluate("()=>document.getElementById('pkP').innerText.replace(/\\s+/g,' ')")
         ok("사과 16 / 30" in t and "잉어 10 / 20" in t and "철 5 / 10" in t, f"③ 별사탕 창 = 토토 것 합계 {t[:120]}")
         hb0 = await B.evaluate(HAVE)

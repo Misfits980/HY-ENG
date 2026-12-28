@@ -173,7 +173,7 @@ def files_part():
     ok(M.get("gramui", {}).get("js") == "js/gramui.js" and M.get("paper", {}).get("js") == "js/paper.js" and M.get("admin", {}).get("js") == "js/admin.js"
        and "paper" in M.get("admin", {}).get("deps", []) and all(M.get(k, {}).get("css") == "css/%s.css" % k for k in ("gramui", "paper", "admin")),
        "① HY_MODS: gramui · paper · admin(deps %s) · css 3개" % M.get("admin", {}).get("deps"))
-    for k, names in (("gramui", ["GramUI", "LifeUI"]), ("paper", ["Paper"]), ("admin", ["Admin", "RosterMiss", "HyVc", "HyChatT", "StgPick"])):
+    for k, names in (("gramui", ["GramUI", "LifeUI"]), ("paper", ["Paper"]), ("admin", ["Admin", "RosterMiss", "HyChatT", "StgPick"])):
         t = open(os.path.join(ROOT, "js", k + ".js"), encoding="utf-8").read()
         ok(t.startswith('"use strict";') and t.rstrip().endswith('try{ HYMOD.ran("%s"); }catch(e){}' % k) and all(re.search(r"(?m)^(var|const) %s = " % n, t) for n in names),
            "① js/%s.js: use strict · 끝 HYMOD.ran · %s · %.0fKB" % (k, " ".join(names), len(t.encode()) / 1024))

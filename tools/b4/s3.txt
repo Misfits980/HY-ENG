@@ -3,20 +3,20 @@ cash|I have no cash in my pocket.|내 주머니에는 현금이 없어요.|Dad p
 price|The price of this toy is too high.|이 장난감은 가격이 너무 비싸요.
 pay|I will pay for the ice cream.|아이스크림값은 내가 낼게요.|You must pay before you eat.|먹기 전에 돈을 지불해야 해요.|Who will buy the snacks?|I will pay today!|간식은 누가 살 거야? / 오늘은 내가 돈을 낼게!|간식을 살 때
 sale|The shoes are on sale today.|오늘은 신발이 세일 중이에요.|We went to a big toy sale.|우리는 큰 장난감 세일에 갔어요.|Why is this bag so cheap?|There is a big sale today.|이 가방은 왜 이렇게 싸요? / 오늘 크게 세일하거든.|가게에서
-receipt|Keep the receipt, please.|영수증을 가지고 계세요.|The receipt is in the shopping bag.|영수증은 쇼핑백 안에 있어요.|How much was the milk?|Look at the receipt.|우유가 얼마였지? / 영수증을 봐.|장을 본 뒤에
-purse|Mom's purse is on the sofa.|엄마의 핸드백은 소파 위에 있어요.|She took a coin out of her purse.|그녀는 핸드백에서 동전을 꺼냈어요.|Mom, where is your phone?|It is in my purse.|엄마, 전화기 어디 있어요? / 내 핸드백 안에 있어.|외출할 때
-pocket|I have two candies in my pocket.|내 주머니에 사탕이 두 개 있어요.|There was a hole in my pocket.|내 주머니에 구멍이 있었어요.|Where did you put the key?|It is in my pocket.|열쇠를 어디에 뒀어? / 내 주머니에 있어.|집 앞에서
+receipt|Check the price on the receipt.|영수증에서 가격을 확인하세요.|The cashier gave me the receipt.|계산원이 나에게 영수증을 줬어요.|How much was the milk?|Look at the receipt.|우유가 얼마였지? / 영수증을 봐.|장을 본 뒤에
+purse|Mom put her phone in her purse.|엄마는 전화기를 핸드백에 넣었어요.|She took a coin out of her purse.|그녀는 핸드백에서 동전을 꺼냈어요.|Mom, where is your phone?|It is in my purse.|엄마, 전화기 어디 있어요? / 내 핸드백 안에 있어.|외출할 때
+pocket|My pants have a small pocket on the side.|내 바지에는 옆에 작은 주머니가 있어요.|This coat has a big pocket inside.|이 코트는 안에 큰 주머니가 있어요.|Where did you put the key?|It is in my pocket.|열쇠를 어디에 뒀어? / 내 주머니에 있어.|집 앞에서
 zipper|The zipper on my bag is broken.|내 가방 지퍼가 고장 났어요.|Please pull up your zipper.|지퍼를 올리세요.|I can't close my jacket.|Is the zipper broken?|재킷을 못 닫겠어. / 지퍼가 고장 났어?|옷을 입을 때
-sleeve|My sleeve got wet in the sink.|싱크대에서 내 소매가 젖었어요.|I have ketchup on my sleeve.|내 소매에 케첩이 묻었어요.|There is paint on your arm!|Oh no, it is on my sleeve.|네 팔에 물감이 묻었어! / 이런, 소매에 묻었네.|미술 시간에
+sleeve|My sleeve got wet in the sink.|싱크대에서 내 소매가 젖었어요.|The left sleeve of my shirt is too long.|내 셔츠의 왼쪽 소매가 너무 길어요.|There is paint on your arm!|Oh no, it is on my sleeve.|네 팔에 물감이 묻었어! / 이런, 소매에 묻었네.|미술 시간에
 boots|I wear boots in the snow.|나는 눈이 오면 부츠를 신어요.|My yellow boots are for rainy days.|내 노란 장화는 비 오는 날에 신어요.|It snowed a lot last night!|Then wear your boots.|어젯밤에 눈이 많이 왔어! / 그럼 부츠를 신어.|눈 온 아침에
 sneakers|My new sneakers are very light.|내 새 운동화는 아주 가벼워요.|I ran fast in my sneakers.|나는 운동화를 신고 빨리 뛰었어요.|We have P.E. class today.|Did you bring your sneakers?|오늘 체육 수업이 있어. / 운동화 가져왔어?|학교 가는 아침에
 slippers|I wear slippers in the classroom.|나는 교실에서 실내화를 신어요.|The dog took one of my slippers.|개가 내 실내화 한 짝을 가져갔어요.|The floor is so cold!|Put on your slippers.|바닥이 너무 차가워! / 실내화를 신어.|추운 아침에
 sandals|I wear sandals at the beach.|나는 바닷가에서 샌들을 신어요.|Sand got into my sandals.|모래가 내 샌들에 들어갔어요.|My feet are so hot in these shoes.|Why don't you wear sandals?|이 신발은 발이 너무 더워. / 샌들을 신지 그래?|여름에
 hoodie|I wore my gray hoodie yesterday.|나는 어제 회색 후드 티를 입었어요.|This hoodie has a big pocket.|이 후드 티는 주머니가 커요.|I am cold, and I have no coat.|You can wear my hoodie.|추운데 코트가 없어. / 내 후드 티를 입어도 돼.|추운 날에
-raincoat|I wore a yellow raincoat.|나는 노란 비옷을 입었어요.|My raincoat keeps me dry.|비옷을 입으면 안 젖어요.|It is raining and I have no umbrella.|You can wear your raincoat.|비가 오는데 우산이 없어. / 비옷을 입으면 돼.|비 오는 날에
+raincoat|Put on your raincoat. It is raining hard.|비옷을 입어. 비가 많이 와.|My raincoat keeps me dry.|비옷을 입으면 안 젖어요.|It is raining and I have no umbrella.|You can wear your raincoat.|비가 오는데 우산이 없어. / 비옷을 입으면 돼.|비 오는 날에
 pajamas|I put on my pajamas at nine.|나는 아홉 시에 잠옷을 입어요.|Tom went out in his pajamas!|톰은 잠옷을 입고 밖에 나갔어요!|I am ready for bed!|But you are not in your pajamas.|잘 준비 다 했어요! / 그런데 잠옷을 안 입었네.|잠잘 시간에
 jeans|I like to wear blue jeans on the weekend.|나는 주말에 파란 청바지 입는 걸 좋아해요.|Mom washed my jeans yesterday.|엄마가 어제 내 청바지를 빨아 주셨어요.|What do you want to wear today?|I want my blue jeans.|오늘 뭐 입을래? / 파란 청바지요.|옷을 고를 때
-swimsuit|I need a new swimsuit this summer.|나는 이번 여름에 새 수영복이 필요해요.|My swimsuit is still wet.|내 수영복은 아직 젖어 있어요.|We are going to the pool!|Wait, I need my swimsuit.|우리 수영장에 가! / 잠깐, 수영복이 필요해.|수영장에 갈 때
+swimsuit|I can't swim without my swimsuit.|나는 수영복이 없으면 수영할 수 없어요.|I wear my swimsuit at the pool.|나는 수영장에서 수영복을 입어요.|We are going to the pool!|Wait, I need my swimsuit.|우리 수영장에 가! / 잠깐, 수영복이 필요해.|수영장에 갈 때
 earring|Mom lost one gold earring.|엄마는 금 귀걸이 한 짝을 잃어버렸어요.|This earring looks like a star.|이 귀걸이는 별처럼 생겼어요.|What is that on your ear?|It is my new earring.|귀에 그거 뭐야? / 새 귀걸이야.|귀걸이를 자랑할 때
 bracelet|I made a bracelet for my friend.|나는 친구에게 줄 팔찌를 만들었어요.|||What is on your wrist?|It is a bracelet from Amy.|손목에 그거 뭐야? / 에이미가 준 팔찌야.|팔찌를 자랑할 때
 stripe|I drew a black stripe on the horse.|나는 말에 검은 줄무늬를 그렸어요.|There is a red stripe on my shirt.|내 셔츠에 빨간 줄무늬가 있어요.|Is your shirt all white?|No, it has one blue stripe.|네 셔츠는 다 하얘? / 아니, 파란 줄무늬가 하나 있어.|옷을 설명할 때
@@ -37,25 +37,25 @@ download|I want to download this game.|나는 이 게임을 내려받고 싶어�
 click|Click the red button.|빨간 버튼을 클릭하세요.|I click the picture to make it big.|나는 사진을 클릭해서 크게 봐요.|How do I start the game?|Click this button here.|게임을 어떻게 시작해요? / 여기 이 버튼을 클릭해.|컴퓨터를 쓸 때
 type|Type your name here, please.|여기에 이름을 타자로 치세요.|I can type very fast.|나는 타자를 아주 빨리 칠 수 있어요.|Do I write my name with a pen?|No, type it on the keyboard.|펜으로 이름을 써요? / 아니, 키보드로 타자를 쳐.|컴퓨터 시간에
 search|Let's search for the answer online.|온라인에서 답을 검색하자.|You can search for any word here.|여기서 어떤 단어든 검색할 수 있어요.|I don't know this animal's name.|Search for it on the internet.|이 동물 이름을 모르겠어. / 인터넷에서 검색해 봐.|궁금한 게 있을 때
-printer|The printer has no paper.|프린터에 종이가 없어요.|Our new printer is very fast.|우리 새 프린터는 아주 빨라요.
-speaker|The speaker is too loud.|스피커 소리가 너무 커요.|Music came out of the small speaker.|작은 스피커에서 음악이 나왔어요.|I can't hear the music.|Turn on the speaker.|음악이 안 들려. / 스피커를 켜.|음악을 들을 때
+printer|Put more paper in the printer, please.|프린터에 종이를 더 넣어 주세요.|We need a printer to print this photo.|이 사진을 인쇄하려면 프린터가 필요해요.|Why are the pictures coming out so pale?|The printer is almost out of ink.|사진이 왜 이렇게 흐리게 나와? / 프린터 잉크가 거의 다 떨어졌어.|사진을 뽑을 때
+speaker|We put a big speaker on the stage.|우리는 무대에 큰 스피커를 놓았어요.|Music came out of the small speaker.|작은 스피커에서 음악이 나왔어요.|I can't hear the music.|Turn on the speaker.|음악이 안 들려. / 스피커를 켜.|음악을 들을 때
 headphone|My left headphone is broken.|내 헤드폰 왼쪽이 고장 났어요.|Each headphone has a small speaker in it.|헤드폰은 한쪽마다 작은 스피커가 들어 있어요.|I can't hear the music on this side.|Is the right headphone broken?|이쪽은 음악이 안 들려. / 오른쪽 헤드폰이 고장 났어?|음악을 들을 때
-laptop|I do my homework on a laptop.|나는 노트북 컴퓨터로 숙제를 해요.|Dad takes his laptop to work.|아빠는 회사에 노트북 컴퓨터를 가져가요.|Can you carry your computer?|Yes, it is a light laptop.|네 컴퓨터를 들고 다닐 수 있어? / 응, 가벼운 노트북 컴퓨터야.|컴퓨터 이야기를 할 때
-smartphone|I take pictures with my smartphone.|나는 스마트폰으로 사진을 찍어요.|Grandpa bought his first smartphone.|할아버지가 첫 스마트폰을 사셨어요.|How did you take this video?|I used my smartphone.|이 동영상 어떻게 찍었어? / 내 스마트폰을 썼어.|동영상을 볼 때
+laptop|I do my homework on a laptop.|나는 노트북 컴퓨터로 숙제를 해요.|My laptop is a small computer.|내 노트북 컴퓨터는 작은 컴퓨터예요.|Can you carry your computer?|Yes, it is a light laptop.|네 컴퓨터를 들고 다닐 수 있어? / 응, 가벼운 노트북 컴퓨터야.|컴퓨터 이야기를 할 때
+smartphone|I take pictures with my smartphone.|나는 스마트폰으로 사진을 찍어요.|My smartphone rang in the library.|도서관에서 내 스마트폰이 울렸어요.|How did you take this video?|I used my smartphone.|이 동영상 어떻게 찍었어? / 내 스마트폰을 썼어.|동영상을 볼 때
 video|I watched a funny cat video.|나는 웃긴 고양이 동영상을 봤어요.|||Why are you laughing?|This video is so funny!|왜 웃어? / 이 동영상 정말 웃겨!|동영상을 볼 때
 news|Dad watches the news at nine.|아빠는 아홉 시에 뉴스를 봐요.|I heard some good news today.|나는 오늘 좋은 소식을 들었어요.|What is Dad watching right now?|The evening news about the storm.|아빠는 지금 뭘 보셔? / 폭풍에 관한 저녁 뉴스.|아빠가 화면을 보실 때
 newspaper|Grandpa reads the newspaper every morning.|할아버지는 아침마다 신문을 읽으세요.
 magazine|I read a magazine about cars.|나는 자동차 잡지를 읽었어요.|There is a new magazine every month.|매달 새 잡지가 나와요.|Is this a book?|No, it is a science magazine.|이거 책이야? / 아니, 과학 잡지야.|도서관에서
 mail|The mail comes at ten.|우편물은 열 시에 와요.|There was no mail today.|오늘은 우편물이 없었어요.|What is in the mailbox?|There is some mail for you.|우편함에 뭐가 있어요? / 너한테 온 우편물이 있어.|우편함을 볼 때
-stamp|This stamp has a bird on it.|이 우표에는 새가 그려져 있어요.|||My letter is ready to go!|Did you put a stamp on it?|편지를 보낼 준비가 됐어! / 우표를 붙였어?|편지를 보낼 때
+stamp|Put a stamp on the letter and send it.|편지에 우표를 붙여서 보내세요.|You need a stamp to send this letter.|이 편지를 보내려면 우표가 필요해요.|My letter is ready to go!|Did you put a stamp on it?|편지를 보낼 준비가 됐어! / 우표를 붙였어?|편지를 보낼 때
 chat|I chat with my friends after school.|나는 방과 후에 친구들과 채팅해요.|We can chat on the computer.|우리는 컴퓨터로 채팅할 수 있어요.|Can we talk tonight?|Yes, let's chat at eight.|오늘 밤에 이야기할 수 있어? / 응, 여덟 시에 채팅하자.|약속을 잡을 때
 reply|Please reply to my message.|내 메시지에 답장해 주세요.|He did not reply to my email.|그는 내 이메일에 답장하지 않았어요.|I sent you a message yesterday!|Sorry, I forgot to reply.|어제 너한테 메시지를 보냈어! / 미안, 답장하는 걸 잊었어.|답장이 안 왔을 때
 comment|I left a nice comment on her video.|나는 그녀의 동영상에 좋은 댓글을 남겼어요.|Don't write a rude comment.|무례한 댓글을 쓰지 마세요.
 theater|We saw a play at the theater.|우리는 극장에서 연극을 봤어요.
-cinema|We watched a movie at the cinema.|우리는 영화관에서 영화를 봤어요.|The cinema is on the fifth floor.|영화관은 5층에 있어요.
+cinema|We watched a movie at the cinema.|우리는 영화관에서 영화를 봤어요.|The cinema shows three movies today.|오늘 그 영화관에서는 영화를 세 편 보여 줘요.|Where do you want to watch the movie?|Let's go to the new cinema near school.|영화 어디서 볼래? / 학교 근처 새 영화관에 가자.|주말 약속을 정할 때
 gallery|There are many paintings in the gallery.|미술관에는 그림이 많이 있어요.|Our class visited an art gallery.|우리 반은 미술관에 갔어요.|Where can we see great paintings?|Let's go to the gallery.|훌륭한 그림을 어디서 볼 수 있어? / 미술관에 가자.|주말 계획을 세울 때
 pharmacy|I bought medicine at the pharmacy.|나는 약국에서 약을 샀어요.|The pharmacy is next to the clinic.|약국은 작은 병원 옆에 있어요.|Where can I get some medicine?|Go to the pharmacy.|약을 어디서 살 수 있어요? / 약국에 가.|감기에 걸렸을 때
-clinic|The clinic opens at nine.|그 작은 병원은 아홉 시에 열어요.|Mom took me to the clinic.|엄마가 나를 작은 병원에 데려갔어요.|I have a bad cough.|Let's go to the clinic.|기침이 심해요. / 작은 병원에 가자.|아플 때
+clinic|The clinic opens at nine.|그 작은 병원은 아홉 시에 열어요.|The doctor at the clinic is kind.|그 작은 병원의 의사 선생님은 친절해요.|I have a bad cough.|Let's go to the clinic.|기침이 심해요. / 작은 병원에 가자.|아플 때
 palace|This palace has a hundred rooms.|이 궁전에는 방이 백 개 있어요.
 temple|The old temple is on the mountain.|오래된 절이 산에 있어요.|We were quiet in the temple.|우리는 절에서 조용히 했어요.
 amusement park|We rode a train at the amusement park.|우리는 놀이공원에서 기차를 탔어요.|I want to go to an amusement park.|나는 놀이공원에 가고 싶어요.|I want to ride a roller coaster!|Let's go to the amusement park.|롤러코스터를 타고 싶어! / 놀이공원에 가자.|신나는 주말에
@@ -65,7 +65,7 @@ city hall|City hall is a tall building.|시청은 높은 건물이에요.|We met
 harbor|Many ships are in the harbor.|항구에 배가 많이 있어요.|The ferry came into the harbor.|여객선이 항구로 들어왔어요.|Where do the big ships stop?|They stop at the harbor.|큰 배들은 어디에 멈춰? / 항구에 멈춰.|바닷가 도시에서
 elevator|The elevator stopped on the third floor.|엘리베이터가 3층에 멈췄어요.|Don't use the elevator in a fire.|불이 나면 엘리베이터를 타지 마세요.
 escalator|Hold my hand on the escalator.|에스컬레이터에서는 내 손을 잡아.|The escalator goes up to the shops.|에스컬레이터는 가게들이 있는 위층으로 올라가요.|I don't want to walk up the stairs.|Take the escalator, then.|계단으로 걸어 올라가기 싫어요. / 그럼 에스컬레이터를 타.|쇼핑몰에서
-exit|The exit is on your left.|출구는 왼쪽에 있어요.
+exit|Please leave by the back exit.|뒤쪽 출구로 나가 주세요.|We went out through the exit.|우리는 출구로 나갔어요.|How do we get out of here?|The exit is next to the screen.|여기서 어떻게 나가? / 출구는 스크린 옆에 있어.|영화가 끝난 뒤
 sign|The sign says "Stop."|표지판에 "멈춤"이라고 쓰여 있어요.
 crowd|There was a big crowd at the game.|경기장에 사람들이 아주 많았어요.|I lost my mom in the crowd.|나는 많은 사람들 속에서 엄마를 잃어버렸어요.|Why are there so many people?|The crowd is waiting for the singer.|왜 이렇게 사람이 많아? / 많은 사람들이 가수를 기다리고 있어.|공연장 앞에서
 crowded|The bus is crowded in the morning.|아침에는 버스가 붐벼요.|The beach was very crowded yesterday.|어제 바닷가는 아주 붐볐어요.|I can't find a seat on this train.|It is too crowded today.|이 기차에는 자리가 없어. / 오늘은 너무 붐비네.|지하철에서
@@ -73,8 +73,8 @@ above|The bird flew above the trees.|새가 나무 위로 날았어요.|There is
 below|The fish swim below the boat.|물고기가 배 아래에서 헤엄쳐요.|Write your name below the picture.|그림 아래에 이름을 쓰세요.|Where should I write my name?|Write it below the title.|이름을 어디에 써요? / 제목 아래에 써.|숙제를 할 때
 upstairs|My room is upstairs.|내 방은 위층에 있어요.|I ran upstairs to get my bag.|나는 가방을 가지러 위층으로 뛰어갔어요.|Where is your sister?|She is upstairs in her room.|네 누나는 어디 있어? / 위층 자기 방에 있어.|집에서 찾을 때
 downstairs|The kitchen is downstairs.|부엌은 아래층에 있어요.|Come downstairs! Dinner is ready.|아래층으로 내려와! 저녁 다 됐어.|Mom, where are you?|I am downstairs in the kitchen.|엄마, 어디 계세요? / 아래층 부엌에 있어.|엄마를 찾을 때
-nearby|There is a big park nearby.|근처에 큰 공원이 있어요.|We ate at a nearby restaurant.|우리는 근처의 식당에서 먹었어요.|Is the bank far from here?|No, there is one nearby.|은행이 여기서 멀어요? / 아니, 근처에 하나 있어.|길을 물을 때
-apartment|Our apartment is on the tenth floor.|우리 아파트는 10층에 있어요.|We moved to a new apartment two years ago.|우리는 2년 전에 새 아파트로 이사했어요.|Do you live in a house?|No, I live in an apartment.|너는 주택에 살아? / 아니, 아파트에 살아.|집 이야기를 할 때
+nearby|We live nearby, so we walk to school.|우리는 근처에 살아서 학교에 걸어가요.|We ate at a nearby restaurant.|우리는 근처의 식당에서 먹었어요.|Is the bank far from here?|No, there is one nearby.|은행이 여기서 멀어요? / 아니, 근처에 하나 있어.|길을 물을 때
+apartment|My family lives in a big apartment.|우리 가족은 큰 아파트에 살아요.|There are ten floors in my apartment building.|우리 아파트 건물은 10층까지 있어요.|Do you live in a house?|No, I live in an apartment.|너는 주택에 살아? / 아니, 아파트에 살아.|집 이야기를 할 때
 capital|Seoul is the capital of Korea.|서울은 한국의 수도예요.
 countryside|My grandparents live in the countryside.|우리 할아버지, 할머니는 시골에 사세요.|The countryside is quiet at night.|시골은 밤에 조용해요.|Is there a farm near your grandma's house?|Yes, she lives in the countryside.|너희 할머니 집 근처에 농장이 있어? / 응, 시골에 사시거든.|할머니 집 이야기를 할 때
 send|I will send you a picture.|내가 너에게 사진을 보낼게.
@@ -83,7 +83,7 @@ become|I want to become a singer.|나는 가수가 되고 싶어요.|A tadpole w
 believe|I believe your story.|나는 네 이야기를 믿어.
 explain|Can you explain this problem?|이 문제를 설명해 줄 수 있어요?|I can explain the game to you.|내가 너에게 게임을 설명해 줄 수 있어.|I don't know this rule.|I will explain it to you.|이 규칙을 모르겠어. / 내가 설명해 줄게.|게임을 배울 때
 decide|I can't decide what to eat.|뭘 먹을지 결정을 못 하겠어요.|You should decide before Friday.|금요일 전에 결정해야 해요.|Do you want pizza or chicken?|I can't decide!|피자 먹을래, 치킨 먹을래? / 결정을 못 하겠어!|메뉴를 고를 때
-guess|Guess what is in the box!|상자에 뭐가 있는지 추측해 봐!|I could not guess the answer.|나는 답을 추측할 수 없었어요.|What is in your hand?|Guess! It is small and round.|손에 뭐가 있어? / 추측해 봐! 작고 둥글어.|퀴즈를 낼 때
+guess|I don't know the answer, so I will guess.|답을 몰라서 나는 추측할 거예요.|Can you guess how old I am?|내가 몇 살인지 추측해 볼래?|What is in your hand?|Guess! It is small and round.|손에 뭐가 있어? / 추측해 봐! 작고 둥글어.|퀴즈를 낼 때
 remember|I can't remember his name.|나는 그의 이름이 기억나지 않아요.
 follow|Follow me to the library.|나를 따라 도서관으로 와.
 lead|The guide will lead us to the cave.|안내자가 우리를 동굴로 이끌 거예요.|You lead and I will follow.|네가 이끌면 내가 따라갈게.|I don't know the way.|I will lead you there.|나는 길을 몰라. / 내가 거기까지 이끌어 줄게.|길을 찾을 때
@@ -91,7 +91,7 @@ lift|This box is too heavy to lift.|이 상자는 너무 무거워서 들어 올
 drag|Don't drag your chair on the floor.|의자를 바닥에 끌지 마세요.|I had to drag my heavy bag home.|나는 무거운 가방을 집까지 끌고 가야 했어요.
 float|The leaf can float on the water.|나뭇잎은 물에 뜰 수 있어요.|A rock does not float.|돌은 물에 뜨지 않아요.|Will this stone float?|No, it will go down.|이 돌은 물에 뜰까? / 아니, 가라앉을 거야.|과학 시간에
 escape|The mouse tried to escape.|쥐가 달아나려고 했어요.|||The door of the cage is open!|Did the bird escape?|새장 문이 열려 있어! / 새가 달아났어?|새장을 볼 때
-rescue|The man will rescue the cat.|그 남자가 고양이를 구조할 거예요.|They tried to rescue the whale.|그들은 고래를 구조하려고 했어요.|The boy fell in the river!|The lifeguard will rescue him.|소년이 강에 빠졌어! / 인명 구조원이 구조할 거야.|위험한 일이 생겼을 때
+rescue|The firefighter will rescue the boy from the fire.|소방관이 불 속에서 소년을 구조할 거예요.|They tried to rescue the whale.|그들은 고래를 구조하려고 했어요.|The boy fell in the river!|The lifeguard will rescue him.|소년이 강에 빠졌어! / 인명 구조원이 구조할 거야.|위험한 일이 생겼을 때
 chase|My dog likes to chase cats.|우리 개는 고양이 뒤쫓는 것을 좋아해요.|Don't chase the birds!|새들을 뒤쫓지 마!|Why is the mouse running?|The cats chase it every day.|쥐가 왜 뛰어가? / 고양이들이 날마다 뒤쫓거든.|만화를 볼 때
 gather|We gather shells at the beach.|우리는 바닷가에서 조개껍데기를 모아요.|Squirrels gather nuts in autumn.|다람쥐는 가을에 견과를 모아요.|What do squirrels do in autumn?|They gather nuts for winter.|다람쥐는 가을에 뭐 해? / 겨울에 먹을 견과를 모아.|동물 책을 볼 때
 trade|Let's trade our lunches.|우리 도시락을 서로 바꾸자.|I want to trade my red card.|나는 내 빨간 카드를 바꾸고 싶어요.|I like your blue sticker.|Do you want to trade?|네 파란 스티커가 마음에 들어. / 서로 바꿀래?|스티커를 바꿀 때
@@ -100,11 +100,11 @@ promise|I promise to come home early.|집에 일찍 온다고 약속할게요.|P
 agree|I agree with you.|나는 네 말에 동의해.|My parents did not agree with me.|부모님은 내 말에 동의하지 않으셨어요.|This book is so boring.|I don't agree. I like it.|이 책은 너무 지루해. / 나는 동의 안 해. 재미있어.|생각을 말할 때
 shout|Don't shout in the classroom.|교실에서 소리치지 마세요.
 scream|I scream on the roller coaster.|나는 롤러코스터에서 비명을 질러요.|The spider made her scream.|거미 때문에 그녀는 비명을 질렀어요.|Did you hear that loud voice?|Yes, I heard someone scream.|저 큰 목소리 들었어? / 응, 누가 비명 지르는 걸 들었어.|귀신의 집에서
-slip|Don't slip on the ice.|얼음에서 미끄러지지 마세요.|I saw him slip on a banana peel.|나는 그가 바나나 껍질에 미끄러지는 것을 봤어요.|The floor is very wet.|Be careful! You may slip.|바닥이 아주 젖었어. / 조심해! 미끄러질 수 있어.|바닥이 젖었을 때
+slip|It is easy to slip on the ice.|얼음 위에서는 미끄러지기 쉬워요.|I saw him slip on a banana peel.|나는 그가 바나나 껍질에 미끄러지는 것을 봤어요.|The floor is very wet.|Be careful! You may slip.|바닥이 아주 젖었어. / 조심해! 미끄러질 수 있어.|바닥이 젖었을 때
 spill|Did you spill juice on my book?|내 책에 주스를 쏟았어?|Be careful not to spill your milk.|우유를 쏟지 않게 조심하세요.|Why is the floor wet?|Sorry, I spill things a lot.|바닥이 왜 젖었어? / 미안, 나는 물건을 잘 쏟아.|물을 쏟았을 때
 burn|Don't burn the toast again.|토스트를 또 태우지 마세요.|Paper can burn very fast.|종이는 아주 빨리 탈 수 있어요.|Can I touch the hot pan?|No! It can burn your hand.|뜨거운 팬을 만져도 돼요? / 안 돼! 손을 델 수 있어.|부엌에서
 bite|The dog will not bite you.|그 개는 너를 물지 않을 거야.|Please don't bite your nails.|손톱을 물어뜯지 마세요.|Can I touch your dog?|Be careful. He might bite.|너희 개 만져도 돼? / 조심해. 물지도 몰라.|모르는 개를 만났을 때
-scratch|My cat likes to scratch the sofa.|우리 고양이는 소파 긁는 것을 좋아해요.|Don't scratch your arm.|팔을 긁지 마세요.|I have a mosquito bite.|Don't scratch it!|모기에 물렸어. / 긁지 마!|모기에 물렸을 때
+scratch|My cat likes to scratch the sofa.|우리 고양이는 소파 긁는 것을 좋아해요.|Don't scratch the mosquito bite.|모기 물린 데를 긁지 마세요.|My arm is so itchy!|Don't scratch it!|팔이 너무 가려워! / 긁지 마!|모기에 물렸을 때
 hatch|The eggs will hatch in spring.|그 알들은 봄에 부화할 거예요.|We watched a chick hatch.|우리는 병아리가 알에서 깨는 것을 봤어요.|When will we see the baby birds?|The eggs will hatch next week.|아기 새를 언제 볼 수 있어? / 알이 다음 주에 부화할 거야.|둥지를 볼 때
 useful|This map is very useful.|이 지도는 아주 유용해요.|Mom gave me a useful tip.|엄마가 유용한 것을 알려 주셨어요.|Do you use this bag a lot?|Yes, it is very useful.|이 가방 자주 써? / 응, 아주 유용해.|물건을 소개할 때
 perfect|I got a perfect score on the test.|나는 시험에서 완벽한 점수를 받았어요.|It is a perfect day for a picnic.|소풍 가기에 완벽한 날이에요.|You got a hundred on the test!|Yes, it was perfect!|너 시험에서 백 점 받았네! / 응, 완벽했어!|시험을 잘 봤을 때

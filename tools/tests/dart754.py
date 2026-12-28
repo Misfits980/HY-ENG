@@ -70,7 +70,7 @@ async def main():
         fp = await E("()=>{ const T=MG.run.trail, n=performance.now(); T.length=0; for(let i=0;i<=7;i++) T.push({x:0, y:500-i*15, t:n-84+i*12}); return +(MG.run.flickPow()).toFixed(3); }")
         ok(abs(fp - 105 / 84 * 1000 / 844) < 0.05, "④ 세기 = 마지막 80ms 위로 빠르기(화면/초) %s ≈ %.3f" % (fp, 105 / 84 * 1000 / 844))
         await pg.screenshot(path=OUT + "dart754_flick390.png")
-        for _ in range(40):
+        for _ in range(120):
             if await E("()=>!MG.run.dt.fly"): break
             await E(STEP, 2)
         # 튕기지 않고 떼기 = 약하게
@@ -83,8 +83,8 @@ async def main():
         await E("()=>{ MG.run.menuShow(); MG.run.menuGo('dart'); }"); await E(STEP, 4)
         seq = [(0, .6), (0, .3), (.3, 0), (0, .98), (0, .3), (0, .3)]
         for (x, y) in seq:
-            for _ in range(40):
-                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr"): break
+            for _ in range(120):
+                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr && !MG.run.dt.turn"): break
                 await E(STEP, 2)
             await E("([x,y])=>MG.run.dart(x,y)", [x, y])
         await E(STEP, 20)
@@ -96,12 +96,14 @@ async def main():
         ok("d301" in menu and "예전 222" in menu, "⑥ 메뉴: 다트 301 칸 · 예전 기록 「예전 222」 %s" % menu[:160])
         await E("()=>MG.run.menuGo('d301')"); await E(STEP, 4)
         # 60·60·60 = 180 → 121 / 60·60·60 → 버스트(-59) → 121 그대로 / 60 → 61, 25 → 36, 36? 50+? 정확히: 아래 순서
-        plan = [(0, .6), (0, .6), (0, .6),   # 180 → 121
-                (0, .6), (0, .6), (0, .6),   # 121-60=61 → 1 → -59 버스트 → 121
-                (0, .6), (0, .6), (0, 0)]    # 61 → 1 → (50 버스트) → 121
+        # (v757) 꽂힌 다트를 정통으로 맞히면 옆으로 튕기므로 트리플 20 안에서 자리를 조금씩 나눠 던짐
+        T1, T2, T3 = (0, .605), (-.04, .604), (.04, .604)
+        plan = [T1, T2, T3,         # 180 → 121
+                T1, T2, T3,         # 121-60=61 → 1 → -59 버스트 → 121
+                T1, T2, (0, 0)]     # 61 → 1 → (50 버스트) → 121
         for (x, y) in plan:
-            for _ in range(40):
-                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr"): break
+            for _ in range(120):
+                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr && !MG.run.dt.turn"): break
                 await E(STEP, 2)
             await E("([x,y])=>MG.run.dart(x,y)", [x, y])
         await E(STEP, 20)
@@ -110,13 +112,13 @@ async def main():
         # 121 → 60(61) → 50(11) → 11 = 싱글 11
         fin = [(0, .6), (0, 0)]
         for (x, y) in fin:
-            for _ in range(40):
-                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr"): break
+            for _ in range(120):
+                if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr && !MG.run.dt.turn"): break
                 await E(STEP, 2)
             await E("([x,y])=>MG.run.dart(x,y)", [x, y])
         a11 = await E("()=>{ const R=MG.run; for(let a=0;a<6.3;a+=.01){ const x=Math.sin(a)*.4, y=Math.cos(a)*.4; const s=R.scoreAt(x,y); if(s.k==='s' && s.n===11) return [x,y]; } return null; }")
-        for _ in range(40):
-            if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr"): break
+        for _ in range(120):
+            if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr && !MG.run.dt.turn"): break
             await E(STEP, 2)
         await E("([x,y])=>MG.run.dart(x,y)", a11); await E(STEP, 60)
         r = await E("()=>{ const el=document.querySelector('#mgUI .puR'); return [MG.run.dt.left, MG.run.dt.n, JSON.parse(localStorage.getItem('hyeng_proto_spr')||'{}').d301, el?el.innerText.replace(/\\s+/g,' ').slice(0,80):'']; }")

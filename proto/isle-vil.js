@@ -174,7 +174,7 @@ const VIL=(()=>{
     /* 작은 버섯 등 (밤에 켜짐) */
     { const LG=new THREE.Group(); LG.position.set(s[0]+OX,0,s[1]+OZ); G.add(LG); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+.5, lx=Math.cos(a)*6.6, lz=Math.sin(a)*6.6; LG.add(P_(new THREE.CylinderGeometry(.06,.08,.8,8),0xfff3dc,lx,.4,lz)); LG.add(GL_(new THREE.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),[0xff5a8a,0x4f9be8,0xffb020][k%3],lx,.78,lz,{s:[1,.7,1]})); C.busy.push([s[0]+lx,s[1]+lz,.6]); } mergeG(LG); }
     /* 마을 사람 */
-    NPC.forEach((n,i)=>{ const c=buildAvatar(n.av);   /* 이름은 가까이 가면 이름표(LBL) — 머리 위 이름판과 두 겹이 되지 않게 */ c.g.traverse(m=>{ m.userData.vnpc=n.id; }); const a=i/NPC.length*Math.PI*2; c.g.position.set(s[0]+Math.cos(a)*3.4+OX,0,s[1]+Math.sin(a)*3.4+OZ); G.add(c.g);
+    NPC.forEach((n,i)=>{ const c=buildAvatar((()=>{ try{ return window.XMAS && XMAS.on() ? Object.assign({}, n.av, {hat:"santa"}) : n.av; }catch(e){ return n.av; } })());   /* 이름은 가까이 가면 이름표(LBL) — 머리 위 이름판과 두 겹이 되지 않게 */ c.g.traverse(m=>{ m.userData.vnpc=n.id; }); const a=i/NPC.length*Math.PI*2; c.g.position.set(s[0]+Math.cos(a)*3.4+OX,0,s[1]+Math.sin(a)*3.4+OZ); G.add(c.g);
       Object.assign(c, {t:0, act:"idle", face:a+Math.PI, moving:false}); const L=[0,1.95,0]; W.push({n, c, L, tgt:null, wait:1+i*.8}); try{ TOON.scan(c.g); }catch(e){} });
     G.traverse(o=>{ if(o.isSprite){ o.raycast=()=>{}; } });
     C.G.userData.vil=G; }

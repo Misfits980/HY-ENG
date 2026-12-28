@@ -122,7 +122,7 @@ async def main():
             f0 = await E(FIT); base = {"se": 20}.get(nm, 0)   # 작은 휴대폰 첫 화면은 예전에도 17px 넘침
             c = await E("""()=>{ const c=document.getElementById('lrBar'), r=c.getBoundingClientRect(), R=document.getElementById('lrRoll'), bad=[]; clearTimeout(LiveRank._t);
               LiveRank.it.filter(x=>x[0]==='today').forEach(x=>{ R.innerHTML=LiveRank.rowH(x); const it=R.firstChild, n=it.querySelector('.n'), q=it.getBoundingClientRect(); const rk=it.querySelector('.r'), w=it.parentNode.parentNode.getBoundingClientRect(), k=rk.getBoundingClientRect(); if(it.scrollWidth>it.clientWidth+1 || n.getBoundingClientRect().width<24 || q.right>r.right+1 || k.right>w.right+1 || n.scrollWidth>n.clientWidth+1 && x[1]<0) bad.push(it.textContent); });
-              LiveRank.draw(); return [Math.round(r.width), Math.round(r.height), r.left>=0 && r.right<=innerWidth+1, bad]; }""")
+              LiveRank.draw(); return [c.offsetWidth, c.offsetHeight, r.left>=0 && r.right<=innerWidth+1, bad]; }""")
             ok(f0[1] <= base and f0[2] <= 0 and c[2] and not c[3] and c[1] <= 48, f"{nm}: 첫 화면 실시간 줄 {c} · 스크롤 {f0}")
             await pg.screenshot(path=f"{OUT}{nm}_start.png")
             await E("()=>{ localStorage.setItem(TodayRank.KS(), JSON.stringify({k:TodayRank.dkey(), s:420, r:2})); LiveRank.i=LiveRank.it.findIndex(x=>x[0]==='today'); document.getElementById('lrBar').click(); }"); await pg.wait_for_timeout(350)
@@ -140,8 +140,8 @@ async def main():
             await T.evaluate("(r)=>{ r.at=Date.now(); localStorage.setItem('hyeng_admin_rep', JSON.stringify(r)); sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }", REP)
             await T.reload(); await T.wait_for_timeout(1500)
             await T.evaluate("(R)=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:R.d} : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); window._clip=''; try{ Object.defineProperty(navigator, 'clipboard', {value:{writeText:t=>{ window._clip=t; return Promise.resolve(); }}, configurable:true}); }catch(e){} Admin.open(); }", REP)
-            await T.wait_for_timeout(500); await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(800)
-            await T.click('#adBody [data-ad="v2Rv"][data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
+            await T.wait_for_timeout(500); await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(800)
+            await T.click('#adBody .a2RcTop [data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
             GET = "()=>{ const t=document.querySelector('#adBody table.rkStat'); if(t) t.scrollIntoView({block:'center'}); return [[...document.querySelectorAll('#adBody .adSeg button')].map(x=>x.textContent+(x.classList.contains('on')?'*':'')), t ? [...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim())) : null, document.getElementById('adBody').scrollWidth-document.getElementById('adBody').clientWidth]; }"
             r = await T.evaluate(GET)
             ok(r[0] == ["이번 주*", "지난주", "이번 달", "지난달"] and r[1] and r[1][0][:5] == ["아이", "🥇 하루 1등", "주 순위", "📅 한 날", "✏️ 푼 문제"] and r[1][1][:5] == ["김지후", "2번", "1위", "4일", "3,690"] and r[1][2][0] == "최선아 스트로베리" and r[1][3][1:3] == ["–", "–"] and r[2] <= 1, f"{nm}: 이번 주 표 {r[1] and r[1][:2]} 넘침 {r[2]}")
@@ -157,8 +157,8 @@ async def main():
         ctx = await b.new_context(viewport={"width": 390, "height": 844}); T = await ctx.new_page(); await boot(T)
         await T.evaluate("()=>{ localStorage.setItem('hyeng_admin_rep', JSON.stringify({at:Date.now(), d:{nicks:[]}})); sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }"); await T.reload(); await T.wait_for_timeout(1500)
         await T.evaluate("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:{nicks:[]}} : {ok:true, v:22}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }")
-        await T.wait_for_timeout(500); await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(800)
-        await T.click('#adBody [data-ad="v2Rv"][data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
+        await T.wait_for_timeout(500); await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(800)
+        await T.click('#adBody .a2RcTop [data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
         tx = await T.evaluate("()=>{ const c=[...document.querySelectorAll('#adBody .adCard')].find(x=>/랭킹 통계/.test(x.textContent)); return c ? c.textContent : ''; }")
         ok("v23" in tx and "새 Code.gs 복사" in tx, "옛 서버: 랭킹 통계 카드에 서버 올리는 법")
         await ctx.close(); await b.close()

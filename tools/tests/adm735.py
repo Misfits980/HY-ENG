@@ -119,7 +119,7 @@ async def main():
         ok(await E("()=>!!document.getElementById('adTmMv') && document.querySelectorAll('#adKidSh [data-ad=kdJump]').length===2 && !document.querySelector('#adKidSh .a2KMore').open"), "⋯ 더(반 옮기기 · 랭킹 · 태그)는 접힘")
         ok(await E("()=>!document.querySelector('#adKidSh [data-ad=v2Wk]')"), "(v753 P1-F) 한 장에 「학부모 문자 복사」 단추 없음")
         ov = await E(OVER); ok(not ov, "한 장 넘침 없음 " + str(ov))
-        await E("()=>document.querySelector('#adNav [data-t=rec]').click()"); await T.wait_for_timeout(1200)
+        await E("()=>Admin._tab('rec')"); await T.wait_for_timeout(1200)
         tx = await E("()=>document.getElementById('adBody').innerText")
         ok("v23 으로 바꾸면" not in tx and "v19 로 올리면" not in tx and "v21 로 올리면" not in tx, "(v735) 서버 v28 인데 「서버를 vNN 으로」 안내 안 나옴")
         # (v753 P1-A) 인터넷이 잠깐 끊겨도(서버 버전을 모름) 「서버를 vNN 으로」 안내 안 나옴 · 카드 안은 「연결되면 보여요」
@@ -143,7 +143,7 @@ async def main():
         await E("()=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); }"); await E(MOCK, K)
         await E("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }"); await P.wait_for_timeout(2500)
         tb = await E("()=>[...document.querySelectorAll('#adTabs button')].map(b=>b.dataset.t)")
-        ok(tb[0] == "today" and len(tb) == 7 and await E("()=>{ const b=document.querySelectorAll('#adTabs button'); return b[0].getBoundingClientRect().top===b[6].getBoundingClientRect().top; }"), "패드 위 탭 7개 한 줄 (🏠 오늘 먼저) " + str(tb))
+        ok(tb[0] == "today" and len(tb) == 6 and await E("()=>{ const b=document.querySelectorAll('#adTabs button'); return b[0].getBoundingClientRect().top===b[5].getBoundingClientRect().top; }"), "패드 위 탭 6개 한 줄 (🏠 오늘 먼저) " + str(tb))
         lay = await E("()=>{ const a=document.getElementById('a2Care').getBoundingClientRect(), b=document.getElementById('adTodo').getBoundingClientRect(); return [Math.round(a.left), Math.round(b.left), Math.round(a.top-b.top)]; }")
         ok(lay[1] > lay[0] + 200 and abs(lay[2]) < 10, "🏠 오늘 두 칸 (왼쪽 챙길 아이 · 오른쪽 할 일) " + str(lay))
         ok(await E("()=>getComputedStyle(document.querySelector('#adBody .tdyGoW')).position") == "static", "패드 「수업 시작」은 따라붙지 않음")

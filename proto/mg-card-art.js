@@ -97,7 +97,7 @@ function missToday(day){ let h=0; for(const ch of String(day)) h=(h*31+ch.charCo
 function css(){ if(document.getElementById("cpCss")) return; const st=document.createElement("style"); st.id="cpCss"; st.textContent=`
 #mgUI.cpOn .mgJoyH,#mgUI.cpOn .mgJoy{display:none!important}
 #mgUI.cpOn .mgTop{z-index:6}
-#mgUI.cpOn .mgX{background:rgba(42,30,40,.8);border:2px solid rgba(255,211,107,.7)}
+
 #cpHud{position:absolute;inset:0;font-family:var(--kr);color:#3b2433;--ink:#3b2433;--cream:#fff8ea;--gold:#ffd36b;pointer-events:none}
 #cpHud *{box-sizing:border-box}
 #cpHud button{font-family:inherit;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -147,7 +147,8 @@ function css(){ if(document.getElementById("cpCss")) return; const st=document.c
 .cpFeed b{color:#ffe14d;font-weight:400}
 #cpHud:not(.pad):not(.land) .cpFeed div:nth-child(n+2){display:none}
 @keyframes cpIn{from{transform:translateX(-12px);opacity:0}}
-.cpBan{position:absolute;left:0;right:0;top:calc(96px + env(safe-area-inset-top));display:flex;justify-content:center;opacity:0;transform:scale(.85);transition:all .2s}
+/* (v757) 「내 차례!」 띠가 친구 이름표를 덮어서 몇 장 남았는지 안 보였음 → 소식 줄 자리로 */
+.cpBan{position:absolute;left:0;right:0;top:calc(52px + env(safe-area-inset-top));display:flex;justify-content:center;opacity:0;transform:scale(.85);transition:all .2s}
 .cpBan.on{opacity:1;transform:scale(1)}
 .cpBan div{position:relative;background:linear-gradient(90deg,transparent,rgba(42,30,40,.92) 18%,rgba(42,30,40,.92) 82%,transparent);text-align:center;padding:6px 64px}
 .cpBan .t{display:block;color:#ffe14d;font-size:28px;letter-spacing:2px;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 0 16px rgba(255,225,77,.7)}
@@ -236,6 +237,13 @@ function css(){ if(document.getElementById("cpCss")) return; const st=document.c
 /* (v634) 메뉴 · 미션 · 뒷면 · 규칙 · 따라 하기 · 쌓기 */
 .cpMenu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 40%,rgba(30,18,40,.25),rgba(20,12,20,.72) 70%);pointer-events:auto;overflow:auto}
 .cpMenu .pn{width:min(420px,100%);background:linear-gradient(rgba(52,34,58,.96),rgba(34,22,40,.96));border:3px solid var(--gold);box-shadow:0 0 0 3px var(--ink),0 0 26px rgba(255,211,107,.35);border-radius:24px;padding:14px;color:#fff;max-height:100%;overflow:auto}
+.cpMenu.pu{display:block!important;padding:0!important;background:none!important}
+/* (v757) 미션 · 카드 뒷면 · 규칙 창도 첫 화면과 같은 종이 */
+#mgUI .cpMenu:not(.pu){background:rgba(58,36,30,.5)}
+#mgUI .cpMenu .pn{background:#fff9ee;border:2.5px solid #e2c49a;color:#4a3228;box-shadow:0 7px 0 rgba(90,55,30,.35),0 18px 44px rgba(60,30,20,.35)}
+#mgUI .cpMenu .me span{background:#f7ecd6;color:#7a5a44} #mgUI .cpMenu .mi,#mgUI .cpMenu .rr .r{background:#f7ecd6} #mgUI .cpMenu .mi .b{background:#e8d8bb} #mgUI .cpMenu .mi .b i{background:#f7932f} #mgUI .cpMenu .mi.ok{background:#d3f2c2} #mgUI .cpMenu .mi.ok .c{color:#2f8a3a}
+#mgUI .cpMenu .rr .op button,#mgUI .cpMenu .bt2 button{border:2.5px solid #e2c49a;background:#fffefa;color:#4a3228;box-shadow:0 3px 0 rgba(110,72,36,.18);min-height:46px} #mgUI .cpMenu .rr .op button.on{background:#a65bb8;border-color:#a65bb8;color:#fff}
+#mgUI .cpMenu .bk{border:2.5px solid #e2c49a;background:#fffefa;box-shadow:0 3px 0 rgba(110,72,36,.18)} #mgUI .cpMenu .bk.on{outline:4px solid #f7932f}
 .cpMenu .lg{font-size:44px;line-height:1;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;transform:rotate(-3deg);margin:2px 0 4px}
 .cpMenu .lg span:nth-child(1){color:#ff5a5f}.cpMenu .lg span:nth-child(2){color:#ffc83d}.cpMenu .lg span:nth-child(3){color:#3fc46a}.cpMenu .lg span:nth-child(4){color:#3ea2ff}
 .cpMenu .me{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}.cpMenu .me span{background:rgba(255,255,255,.12);border-radius:99px;padding:2px 10px}

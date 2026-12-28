@@ -36,7 +36,7 @@ toaster|Something smells good!|There is bread in the toaster.|좋은 냄새가 �
 air conditioner|I am cold in this room.|I will turn off the air conditioner.|이 방은 추워요. / 에어컨을 끌게.|여름 교실에서
 washing machine|Where are my jeans, Mom?|They are in the washing machine.|엄마, 제 청바지 어디 있어요? / 세탁기 안에 있어.|옷을 찾을 때
 vacuum cleaner|What is that loud sound?|Dad is using the vacuum cleaner.|저 시끄러운 소리는 뭐야? / 아빠가 진공청소기를 쓰고 계셔.|청소하는 날에
-remote control|The TV does not turn on.|Did you change the remote control battery?|텔레비전이 안 켜져. / 리모컨 건전지를 갈았어?|텔레비전을 볼 때
+remote control|The TV is too loud.|Use the remote control, please.|텔레비전 소리가 너무 커. / 리모컨을 써 줘.|텔레비전을 볼 때
 hair dryer|What is that sound in the bathroom?|My sister is using the hair dryer.|욕실에서 나는 저 소리는 뭐야? / 누나가 드라이어를 쓰고 있어.|아침에
 trash can|Don't throw paper on the floor.|Sorry. Where is the trash can?|바닥에 종이를 버리지 마. / 미안해. 쓰레기통이 어디 있어?|교실을 청소할 때
 flashlight|What should we bring for camping?|Bring a tent and a flashlight.|캠핑에 뭘 가져가야 해? / 텐트와 손전등을 가져와.|캠핑을 준비할 때

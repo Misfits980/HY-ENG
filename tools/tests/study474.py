@@ -60,13 +60,13 @@ async def main():
         await E("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); }")
         await pg.goto(ORIGIN + "index.html?admin", wait_until="domcontentloaded"); await pg.wait_for_timeout(2500)
         r = await E("()=>[...document.querySelectorAll('#adTabs [data-t]')].map(b=>b.dataset.t+':'+b.innerText.replace(/\\s+/g,''))")
-        ok([x.split(":")[0] for x in r] == ["today", "now", "class", "rec", "work", "prize", "send"], f"⑤ (v735) 탭 7개 (🏠 오늘 먼저) {r}")
+        ok([x.split(":")[0] for x in r] == ["today", "now", "class", "work", "chat", "send"], f"⑤ (v757) 탭 6개 (🏠 오늘 먼저) {r}")
         r = await E("()=>{ const b=document.getElementById('adBody'); return [!!b.querySelector('#adVc'), !!b.querySelector('.adQRow'), /한 아이/.test(b.innerText), !!b.querySelector('.adTiles, .a3G')]; }")
         ok(r == [False, False, False, True], f"⑤ 🏫 수업 탭 = 수업 타일만 (💬·바로가기 줄·📅 없음) {r}")
-        await E("()=>document.querySelector('#adTabs [data-t=\"rec\"]').click()"); await pg.wait_for_timeout(1500)   # (v629) 📊 기록 = 오늘 한 아이 · 언제 했나 · 마을 대화
+        await E("()=>Admin._tab('rec')"); await pg.wait_for_timeout(1500)   # (v629) 📊 기록 = 오늘 한 아이 · 언제 했나 · 마을 대화
         await E("()=>{ const b=document.querySelector('#adBody .a2Seg [data-v=today]'); if(b) b.click(); }"); await pg.wait_for_timeout(300)   # (v736) 📊 기록 = 보기 넷 → 「오늘」
         r = await E("()=>{ const b=document.getElementById('adBody'); return [!!b.querySelector('#adVc'), /한 아이/.test(b.innerText)]; }")
-        ok(r == [True, True], f"⑤ 📊 기록 탭 = 📅 오늘 한 아이 + 💬 마을 대화 {r}")
+        ok(r == [False, True], f"⑤ 📊 기록 = 📅 오늘 한 아이 (💬 는 채팅 탭 · v757) {r}")
         r = await E("()=>{ const b=document.getElementById('adBody'); return [/언제 했나/.test(b.innerText), b.querySelectorAll('.whRow').length]; }")
         ok(r[0], f"⑤ ⏰ 언제 했나 (📊 기록 탭) {r}")
         await pg.screenshot(path=OUT + "study474_time.png", full_page=False)

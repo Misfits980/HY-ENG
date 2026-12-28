@@ -194,8 +194,8 @@ async def main():
             await T.evaluate("""(R)=>FB.ready().then(()=>FB.set('/hy/roster', R)).then(()=>FB.set('/hy/acon', {on:1})).then(()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'TK'); localStorage.setItem('hyeng_teacher_dev','1'); })""", chat748.ROSTER)
             await T.reload(); await T.wait_for_timeout(2000)
             await T.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); Admin.open(); }"); await T.wait_for_timeout(1500)
-            await T.evaluate("()=>{ Admin._tab('rec'); }"); await T.wait_for_timeout(600)
-            await T.evaluate("()=>{ const s=document.querySelector('#adBody [data-ad=v2Rv][data-v=chat]'); if(s) s.click(); }"); await T.wait_for_timeout(2500)
+            await T.evaluate("()=>{ Admin._tab('chat'); }"); await T.wait_for_timeout(600)
+            await T.wait_for_timeout(2500)
             rp = await T.evaluate("()=>{ const c=document.querySelector('#adCh .adChRep'); return c ? c.innerText : ''; }")
             ok("알린 말 1" in rp and "별사탕" in rp, "⑩ 관리 💬 맨 위 🚩 알린 말 1 (별사탕) %s" % rp[:80].replace("\n", " "))
             await T.evaluate("()=>HyNowT.band()"); await T.wait_for_timeout(300)
@@ -205,6 +205,7 @@ async def main():
             mu = (kc().get("mute") or {}).get(ub); left = gs({"type": "chatRep", "tk": "TK"})
             ok(mu and mu > time.time() * 1000 and left.get("n") == 0 and not await T.evaluate("()=>!!document.querySelector('#adCh .adChRep')"), "⑩ 🔇 10분 → /kchat/mute/<별사탕> · 처리함(목록 0)")
             gs({"type": "chatMute", "tk": "TK", "uid": ub, "min": 0})
+            await T.click('#adCh [data-ad=chCfgT]'); await T.wait_for_timeout(300)   # (v757) 잠금·권한·시트 = 「⚙️ 채팅 설정」 안
             await T.click('#adCh [data-ad=chCl]'); await T.wait_for_timeout(1800)
             ok((kc().get("cfg") or {}).get("cl") == 0 and "꺼짐" in await T.evaluate("()=>document.querySelector('#adCh [data-ad=chCl]').innerText"), "⑩ 🔒 수업 중 잠금 스위치 끔 → /kchat/cfg/cl = 0")
             await T.click('#adCh [data-ad=chCl]'); await T.wait_for_timeout(1800); ok((kc().get("cfg") or {}).get("cl") == 1, "⑩ 다시 켬 → 1")

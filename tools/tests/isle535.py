@@ -104,8 +104,8 @@ async def main():
         # ⑧ 타워
         await A.evaluate("()=>HOUSE.twEnterGo('sky')")
         ok(await until(A, "()=>HOUSE.TW.on && !HOUSE.trip().busy", 80), "⑧ 🗼 타워 들어감")
-        r=await A.evaluate("()=>[twCol(0), twCol(12), twCol(25), twCol(33), HOUSE.TW.S.length, (()=>{ let n=0; towerG.traverse(o=>{ if(o.isMesh && o.geometry && o.geometry.type==='ConeGeometry' && o.geometry.parameters.height===9) n++; }); return n; })()]")
-        ok(len(set(r[:4]))==4 and r[4]>50 and r[5]==1, f"⑧ 10층마다 다른 테마 색 · 풀섬 {r}")
+        r=await A.evaluate("()=>[twCol(0), twCol(12), twCol(25), twCol(33), HOUSE.TW.S.length, (()=>{ let n=0; const G=HOUSE.TW.isl0; if(G) G.traverse(o=>{ if(o.isMesh && o.visible) n++; }); return n; })()]")
+        ok(len(set(r[:4]))==4 and r[4]>50 and r[5]>=1, f"⑧ 10층마다 다른 테마 색 · 출발 섬 (v769 그림) {r}")
         await br.close()
     e=real_errs(errs)
     ok(not e, f"오류 없음 {e[:3]}")

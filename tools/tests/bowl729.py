@@ -37,11 +37,11 @@ async def main():
         # ② ③ ④ 화면 물건
         r = await pg.evaluate("""()=>{ const R=MG.run; let guide=null, sign=null, mon=null, av=null;
             R.scene.traverse(o=>{ if(o.isGroup && o.children.length===14 && o.children.every(c=>c.geometry && c.geometry.type==='CircleGeometry')) guide=o;
-              if(o.isMesh && o.geometry && o.geometry.type==='PlaneGeometry' && o.geometry.parameters.width===4 && o.geometry.parameters.height===1.1) sign=o;
+              if(o.userData && o.userData.sign) sign=o.userData.sign;   /* (v761) 영어 간판 → 벽화 */
               if(o.isMesh && o.geometry && o.geometry.type==='PlaneGeometry' && o.geometry.parameters.width===3.2 && o.geometry.parameters.height===1.0) mon=o; });
-            const g=guide.children[0]; return {col:g.material.color.getHexString(), r:g.geometry.parameters.radius, signTop:+(sign.position.y+.55*sign.scale.y).toFixed(2), monBot:+(mon.position.y-.5).toFixed(2), bx:R.bw.bx}; }""")
+            const g=guide.children[0]; return {col:g.material.color.getHexString(), r:g.geometry.parameters.radius, signTop:+(sign.position.y+sign.geometry.parameters.height/2).toFixed(2), monBot:+(mon.position.y-.5).toFixed(2), bx:R.bw.bx}; }""")
         ok(r["col"] != "ffe14d" and r["r"] >= .08, f"② 겨냥 점선 색 #{r['col']} · 크기 {r['r']}")
-        ok(r["signTop"] < r["monBot"], f"③ BOWLING 간판 위 {r['signTop']} < 점수 화면 아래 {r['monBot']} (안 가림)")
+        ok(r["signTop"] < r["monBot"], f"③ 핀 위 벽화 위 {r['signTop']} < 점수 화면 아래 {r['monBot']} (안 가림)")
         r = await pg.evaluate("""()=>{ const R=MG.run; R.menuGo('bowl'); for(let i=0;i<40;i++) MG.step(.05,false); let av=null; R.scene.traverse(o=>{ if(!av && o.isGroup && o.userData && o.parent && o.parent.children.length>40 && o.scale.x<.75 && o.scale.x>.6) av=o; }); return av ? [+(av.position.x-R.bw.bx).toFixed(2), +av.scale.x.toFixed(2)] : null; }""")
         ok(r and r[0] >= .65 and r[1] <= .72, f"④ 캐릭터 = 공에서 {r and r[0]} 옆 · 크기 {r and r[1]}")
         # 진짜 손가락 쓱 → 굴러감

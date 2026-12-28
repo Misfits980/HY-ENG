@@ -37,7 +37,7 @@ async def main():
             await steps(1)
             if await B.evaluate("()=>MG.run.RM.phase==='wait'"): break
         await steps(4)
-        r = [await x.evaluate("()=>[MG.run.RM.phase, document.querySelectorAll('#mgUI .mgRoomP .pl span').length]") for x in P2]
+        r = [await x.evaluate("()=>[MG.run.RM.phase, document.querySelectorAll('#mgUI .mgRoomP .pl span:not(.bt)').length]") for x in P2]
         ok(all(q == ["wait", 2] for q in r), f"② 둘이 같은 방 {r}")
         await A.screenshot(path=OUT + "bowlco731_room.png")
         await A.evaluate("()=>document.querySelector('#mgUI [data-st]').click()"); await steps(4)

@@ -27,7 +27,7 @@ const HOMEX=(()=>{
   /* (v569) 시설 열기 전부터 기구를 가진 아이는 그 시설을 연 것으로 (예전엔 기구만 있으면 요리·씻기·꿈 카드가 됐음) — 한 번 */
   function facMig(){ try{ if(H.fm) return; const RM=store("hyeng_proto_room")||{};   /* 저장된 것을 직접 봄 (방을 늦게 불러와도) */
       const have=id=>((RM.s||{})[id]|0)>0 || (RM.p||[]).some(q=>q && (q.id||q[0])===id) || (stock[id]|0)>0 || placed.some(q=>q.id===id) || Object.values(H.r||{}).some(rr=>(rr.p||[]).some(q=>q && (q.id||q[0])===id));
-      if(have("stove") || have("fridge")) H.o.kitchen=1; if(have("bathtub")) H.o.bath=1; if(have("closet") || store("hyeng_proto_dream")) H.o.bedroom=1; H.fm=569; save(); }catch(e){} }
+      if(have("stove") || have("fridge")) H.o.kitchen=1; if(have("bathtub")) H.o.bath=1; if(have("closet") || store("hyeng_proto_dream")) H.o.bedroom=1; H.fm=569; store("hyeng_proto_home", H); }catch(e){} }   /* (v762) save 는 아래에서 만들어져 여기선 오류 → 바로 저장 */
   facMig(); setTimeout(()=>{ if(H.fm===569 && !H.o.kitchen) { delete H.fm; facMig(); } }, 2500);   /* 늦게 불러온 방도 한 번 더 */
   let vcur="living";
   const save=()=>store("hyeng_proto_home", H);

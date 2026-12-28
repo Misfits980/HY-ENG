@@ -149,7 +149,7 @@ async def main():
         ok(all(v.get("black%",0)<2 and v.get("magenta%",0)<.5 for v in perf.values()), "⑧ 새까만·분홍 덩어리 없음 (그림 파일 빠짐)")
         # 물건 뜸·묻힘·물 위·길 위·겹침
         r=await A.evaluate("""()=>{ const OX=ISLE.OX, OZ=ISLE.OZ, out={float:[], sunk:[], water:[], onRoad:[], overlap:[], treeRoad:0, treeWater:0}; const B=[];
-          ISLE.G.children.forEach(o=>{ if(!o.userData.solo) return; const b=new THREE.Box3().setFromObject(o); if(!isFinite(b.min.y)) return; const cx=(b.min.x+b.max.x)/2, cz=(b.min.z+b.max.z)/2, nm=o.userData.city||o.userData.shopK||o.userData.fac||(o.userData.lot&&o.userData.lot.id)||'obj';
+          ISLE.G.children.forEach(o=>{ if(!o.userData.solo || o.userData.deco || o.userData.noSnow) return;   /* (v757) 길 위 문 · 기찻길 · 크리스마스 장식은 건물이 아님 */ const b=new THREE.Box3().setFromObject(o); if(!isFinite(b.min.y)) return; const cx=(b.min.x+b.max.x)/2, cz=(b.min.z+b.max.z)/2, nm=o.userData.city||o.userData.shopK||o.userData.fac||(o.userData.lot&&o.userData.lot.id)||'obj';
             if(b.min.y>.35) out.float.push([nm, +b.min.y.toFixed(2), Math.round(cx-OX), Math.round(cz-OZ)]); if(b.max.y<.3) out.sunk.push([nm, Math.round(cx-OX), Math.round(cz-OZ)]);
             if(!ISLE.inIsle(cx,cz)) out.water.push([nm, Math.round(cx-OX), Math.round(cz-OZ)]);
             if(o.userData.city==null && ISLE.onPave(cx,cz) && !o.userData.lot) out.onRoad.push([nm, Math.round(cx-OX), Math.round(cz-OZ)]); B.push([nm,b,o]); });

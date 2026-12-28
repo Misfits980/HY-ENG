@@ -22,12 +22,13 @@ const MG=(()=>{
      · 미리 받기 = 섬이 뜨고 15초 뒤 한 파일씩 fetch 만 (실행 안 함 → 서비스 워커·HTTP 캐시만 채움) · 데이터 절약·게임 중이면 안 함
        (사파리 15 에는 requestIdleCallback 이 없어서 setTimeout)
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
-  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-grid"]},
-    card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-draw"]},
-    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-sport"]}};
-  const FILES=["mg-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
+  const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
+    card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
+    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-sport"]}};
+  /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
+  const FILES=["mg-ui","mg-stage","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
   /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
-  const FOK={"mg-ui":()=>!!window.PUI, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
+  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
   const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
     if(!lite || /[?&]mglazy=0/.test(q)) return false; if(navigator.webdriver && !/[?&]mglazy=1/.test(q)) return false; return true; })();
   const LD={};
@@ -89,11 +90,11 @@ const MG=(()=>{
 
   /* ── 화면 (게임 중 섬 UI 는 숨김) ── */
   function css(){ if($$("mgCss")) return; const st=document.createElement("style"); st.id="mgCss"; st.textContent=`
-body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
+body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
 #mgUI{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--kr);color:#fff;display:none;overflow:hidden}
 #mgUI.on{display:block}
 #mgUI .mgTop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:8px;pointer-events:none}
-#mgUI .mgX{pointer-events:auto;border:0;background:rgba(20,30,60,.55);color:#fff;font:inherit;font-size:15px;border-radius:14px;padding:8px 12px;min-height:40px;white-space:nowrap;flex:none}   /* (v741) 360 폭 컬러팡: 「✕ 나가기」가 두 줄로 꺾여 아래 소식 줄을 가림 */
+#mgUI .mgX{pointer-events:auto;border:2.5px solid #3b2433;background:rgba(255,253,247,.94);color:#3b2433;font:inherit;font-size:15px;border-radius:999px;padding:5px 13px;min-height:40px;box-shadow:0 2.5px 0 #3b2433;white-space:nowrap;flex:none}   /* (v741) 360 폭 컬러팡: 「✕ 나가기」가 두 줄로 꺾여 아래 소식 줄을 가림 */
 #mgUI .mgB{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(20,40,80,.38);color:#fff;font-size:26px;line-height:1;pointer-events:auto;touch-action:none;transition:transform .06s}
 #mgUI .mgB small{font-size:11px;margin-top:3px;opacity:.95}
 #mgUI .mgB.tx{font-family:var(--en);font-weight:900;font-size:15px;letter-spacing:.04em}
@@ -104,13 +105,20 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
 #mgUI .mgJoyH{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:3px dashed rgba(255,255,255,.4);pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.75);text-align:center}
 #mgUI.joyOn .mgJoyH{display:none}
 #mgUI .mgMsg{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .18s;font-size:30px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
-#mgUI .mgMsg small{display:block;font-size:16px;margin-top:6px}
+#mgUI .mgMsg small{display:table;font-size:16px;margin:8px auto 0;padding:5px 14px;border-radius:999px;background:rgba(20,16,40,.72);text-shadow:none}
 #mgUI .mgMsg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #mgUI .mgConf{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.45);pointer-events:auto}
 #mgUI .mgConf.on{display:flex}
 #mgUI .mgConf div{background:#fff8ea;color:#4b3527;border-radius:22px;padding:18px 20px;text-align:center;font-size:18px;min-width:240px;border:3px solid #cfae7e}
 #mgUI .mgConf button,#mgRes button,#mgLob button{font:inherit;border:0;border-radius:16px;padding:12px 18px;font-size:17px;margin:12px 4px 0;min-height:48px;background:#e9dcc4;color:#4b3527}
 #mgUI .mgConf button.go,#mgRes button.go,#mgLob button.go{background:#ff8466;color:#fff;box-shadow:0 4px 0 #d9604a}
+/* (v757) 🎪 들어갈 때·나올 때 = 검은 화면 대신 그 게임 색 줄무늬 막이 닫혔다 열림 (가운데 나무 간판) */
+#mgCur{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none;visibility:hidden;transition:visibility 0s .45s;font-family:var(--kr)} #mgCur.on{visibility:visible;transition:none;pointer-events:auto}
+#mgCur i{position:absolute;top:-2%;bottom:-2%;width:51%;background:linear-gradient(90deg,rgba(60,30,20,.16),rgba(60,30,20,0) 12% 88%,rgba(60,30,20,.16)),repeating-linear-gradient(90deg,var(--aw) 0 32px,#fffaf0 32px 64px);transition:transform .42s cubic-bezier(.5,0,.2,1);will-change:transform} #mgCur .l{left:0;transform:translateX(-103%);box-shadow:6px 0 18px rgba(60,30,20,.25)} #mgCur .r{right:0;transform:translateX(103%);box-shadow:-6px 0 18px rgba(60,30,20,.25)} #mgCur.on i{transform:none;transition:transform .26s cubic-bezier(.3,.7,.4,1)}
+#mgCur .sg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(0);transition:transform .2s ease-in;min-width:190px;padding:14px 26px 15px;border:7px solid #a9683c;border-radius:24px;background:repeating-linear-gradient(#fff6e0 0 21px,#f8ebcc 21px 23px);box-shadow:0 7px 0 #7d4a28,0 18px 30px rgba(60,30,20,.3);text-align:center;color:#5a3522;font-size:28px;white-space:nowrap} #mgCur.on .sg{transform:translate(-50%,-50%) scale(1);transition:transform .34s cubic-bezier(.3,1.7,.5,1) .1s}
+#mgCur .sg img,#mgCur .sg em{display:block;width:104px;height:104px;margin:0 auto 2px;object-fit:contain;font-style:normal;font-size:72px;line-height:104px;animation:mgCurB .7s ease-in-out infinite alternate} @keyframes mgCurB{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+@media (min-width:700px) and (min-height:700px){ #mgCur .sg{font-size:42px;padding:22px 44px 24px;border-width:10px;border-radius:32px} #mgCur .sg img,#mgCur .sg em{width:168px;height:168px;line-height:168px;font-size:116px} }
+@media (prefers-reduced-motion:reduce){ #mgCur i,#mgCur .sg,#mgCur.on i,#mgCur.on .sg{transition:none} #mgCur .sg img,#mgCur .sg em{animation:none} }
 #mgRes,#mgLob{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.55);font-family:var(--kr);touch-action:none}
 #mgRes.on,#mgLob.on{display:flex}
 #mgRes .bx,#mgLob .bx{width:min(440px,calc(100vw - 28px));max-height:calc(100% - 40px);overflow:auto;background:#fff8ea;color:#4b3527;border-radius:26px;border:3px solid #cfae7e;padding:18px 18px 16px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
@@ -230,10 +238,14 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
   let msgT=0; function msg(h, ms){ if(!ROOT) return; const m=ROOT.querySelector(".mgMsg"); m.innerHTML=h; m.classList.add("on"); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove("on"), ms||1400); }
 
   /* ── 들어가기 · 나가기 ── */
+  const AW={bowl:"#8a6fe0", fruit:"#ee5a63", c4:"#4f7df0", draw:"#2fa896", grid:"#5a64d8", card:"#a65bb8", arena:"#2f9fe0"};
+  function curtain(k, on){ css(); let c=$$("mgCur"); if(!c){ c=document.createElement("div"); c.id="mgCur"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c); }
+    if(on){ if(c.dataset.k!==k){ c.dataset.k=k; const m=META[k]||{}; let p=""; try{ p=window.PUI && PUI.ic3 ? PUI.ic3("g_"+k) : ""; }catch(e){} c.style.setProperty("--aw", AW[k]||"#8a6fe0"); c.innerHTML='<i class="l"></i><i class="r"></i><div class="sg">'+(p?'<img alt="" src="'+p+'">':'<em>'+(m.ic||"🎮")+'</em>')+esc(m.nm||"")+'</div>'; } void c.offsetWidth; c.classList.add("on"); }
+    else requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("on"))); }
   function canEnter(){ try{ if(typeof F!=="undefined" && F.st!=="idle") return false; if(typeof trip!=="undefined" && trip.busy) return false; if(typeof TW!=="undefined" && TW.on) return false; }catch(e){} return !S.on && !S.busy; }
   function enter(k, opt){ const def=GM[k]; if(!def || !canEnter()) return false; S.busy=true; try{ SFX.ctx(); }catch(e){}
     try{ hero.path=[]; hero.moving=false; }catch(e){}
-    const fd=$$("fade"); if(fd) fd.classList.add("on");
+    curtain(k, true);
     setTimeout(()=>{ try{
         S.k=k; S.on=true; document.body.classList.add("mgOn"); try{ TOON.near(0); }catch(e){} resetI(); mkUI(def);   /* (v687) 섬의 「카메라 앞 비침」은 끔 — 게임 안에선 섬 그리기(updCam)가 멈춰 값이 남음 */
         try{ S.sun=[sun.intensity, sun.color.getHex()]; sun.intensity=.95; sun.color.setHex(0xfff0d8); TOON.light(); }catch(e){ S.sun=null; }   /* 툰 그림자 기준 = 낮 (섬이 밤이어도 게임은 밝게) */
@@ -242,31 +254,35 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
         PW.k=k; PW.s="m"; PW.r=""; PW.c=0; PW.x=0; pwSend(true);   /* (v754 4차 P3-mgfriend) 🎮 누가 하는지 */
         S.run=def.start(S.api); S.last=performance.now(); cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(frame);
         try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(true); }catch(e){}   /* (v753 P3-1) 게임 안 = 섬 친구 받기 멈춤 (내 칸엔 🎮 한 번) */
-      }catch(e){ console.warn("MG", e); S.on=false; document.body.classList.remove("mgOn"); }
-      S.busy=false; if(fd) setTimeout(()=>fd.classList.remove("on"), 60); }, 240);
+      }catch(e){ console.warn("MG", e); try{ window.GUARD && GUARD.report && GUARD.report("err", "MG "+k+" "+(e && e.message), {st:String(e && e.stack||"").slice(0,400)}); }catch(_){} leave(k); try{ toast("🎮 게임이 안 열렸어요 — 문 앞에서 한 번 더 눌러 봐요", 2400); }catch(_){} }
+      S.busy=false; curtain(k, false); }, 300);
     return true; }
   /* (v684) QA: 게임에 들어갔다 나올 때마다(한 판 더 포함) 그 판의 도형이 GPU 에 남음 — 컬러팡 한 판 ≈ 20개, 아레나 ≈ 10개 (오래 하면 패드 탭이 다시 불러와짐)
      → 다 쓴 장면의 도형을 풀어 줌 (섬과 같이 쓰는 도형이어도 다음에 그릴 때 저절로 다시 올라가서 안전) */
   function freeScene(sc){ if(!sc || !sc.traverse) return; const seen=new Set(); try{ sc.traverse(o=>{ const g=o.geometry; if(g && !seen.has(g) && g.dispose){ seen.add(g); try{ g.dispose(); }catch(e){} } }); }catch(e){} }
   /* (v599) 같은 게임을 처음부터 (메뉴로 · 한 판 더) */
-  function restart(k, o){ const def=GM[k]; if(!S.on || !def) return; $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=def.start(S.api); }
+  function restart(k, o){ const def=GM[k]; if(!S.on || !def || S.out) return; try{ window.MST && MST.hide(); }catch(e){} $$("mgRes") && $$("mgRes").classList.remove("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+    keepProg(); const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){} freeScene(sc0); resetI(); mkUI(def); S.api.ui=ROOT; S.api.hud=ROOT.querySelector(".mgHud"); S.api.topR=ROOT.querySelector(".mgTopR"); S.api.menu=false; S.api.opt=o||{}; S.run=null;
+    try{ S.run=def.start(S.api); }catch(e){ console.warn("MG", e); try{ window.GUARD && GUARD.report && GUARD.report("err", "MG 다시 "+k+" "+(e && e.message), {st:String(e && e.stack||"").slice(0,400)}); }catch(_){} leave(k); } }
   function frame(now){ if(!S.on) return; S.raf=requestAnimationFrame(frame); const dt=Math.min(0.05, Math.max(0,(now-S.last)/1000)); S.last=now; step(dt, true); if(now-PW.chk>1000){ PW.chk=now; pwSend(false); } }
   function step(dt, show){ const R=S.run; if(!R) return; try{ R.tick(dt); }catch(e){ console.warn("MG tick", e); }
     I.jumpP=I.slideP=I.fireP=0;
     if(show){ const cv=renderer.domElement, w=cv.clientWidth||innerWidth, h=cv.clientHeight||innerHeight; if(R.cam && Math.abs(R.cam.aspect-w/h)>1e-3){ R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); }
-      try{ if(R.render) R.render(renderer); else draw(R.scene, R.cam); }catch(e){ console.warn("MG draw", e); } } }
+      try{ const T=window.MST; if(T && T.on){ T.tick(dt); draw(T.scene, T.cam); }   /* (v757) 첫 화면 = 게임마다 자기 방 */ else if(R.render) R.render(renderer); else draw(R.scene, R.cam); }catch(e){ console.warn("MG draw", e); } } }
   /* 섬과 같은 툰 테두리 (TOON 의 깊이 테두리 후처리를 게임 장면에도) — 느린 기기는 테두리 없이 */
   function draw(sc, cm){ let T=null; try{ T=TOON; }catch(e){} if(T && T.edge && T.post){ try{ if(!T.rt) T.resize(); }catch(e){} }
     if(T && T.edge && T.rt && T.post){ const u=T.post.material.uniforms; u.n.value=cm.near; u.f.value=cm.far; renderer.setRenderTarget(T.rt); renderer.render(sc, cm); renderer.setRenderTarget(null); renderer.render(T.ps, T.pc); }
     else renderer.render(sc, cm); }
-  function exit(){ if(!S.on) return; const fd=$$("fade"); if(fd) fd.classList.add("on"); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
-    setTimeout(()=>{ const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
-      $$("mgRes") && $$("mgRes").classList.remove("on"); if(ROOT){ ROOT.remove(); ROOT=null; } document.body.classList.remove("mgOn"); resetI();
-      try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); } }catch(e){}
-      try{ renderer.autoClear=true; if(renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
-      try{ dirty=true; last=performance.now(); }catch(e){} try{ drawLabels(); }catch(e){}
-      if(fd) setTimeout(()=>fd.classList.remove("on"), 60); }, 240); }
+  /* (v762) 🧊 게임이 끝날 때 재질을 버리면 그래픽 프로그램도 지워져, 들어갈 때마다 다시 만드느라 0.4초(PC) 굳었음 → 한 번 만든 것은 남겨 둠 (종류 수십 개 · 크기 작음) */
+  function keepProg(){ try{ (renderer.info.programs||[]).forEach(p=>{ if(!p._hyKeep){ p._hyKeep=1; p.usedTimes++; } }); }catch(e){} }
+  /* (v762) 🧹 정리는 한곳에서 — 전엔 게임이 열리다 실패하면 게임 화면만 남고 「나가기」도 안 들었음(앱이 멈춘 것처럼) · 나가기를 연타하면 정리가 두 번 돎 */
+  function leave(ck){ keepProg(); const sc0=S.run && S.run.scene; try{ if(S.run && S.run.dispose) S.run.dispose(); }catch(e){ console.warn(e); } freeScene(sc0); try{ window.MST && MST.drop(); }catch(e){} S.run=null; S.on=false; cancelAnimationFrame(S.raf); PW.k=""; pwSend(true); try{ if(window.HOUSE && HOUSE.vlPause) HOUSE.vlPause(false); }catch(e){}   /* (v753 P3-1) 섬 친구 받기 다시 */
+      $$("mgRes") && $$("mgRes").classList.remove("on"); const u=ROOT||$$("mgUI"); if(u) u.remove(); ROOT=null; document.body.classList.remove("mgOn"); resetI();
+      try{ if(S.sun){ sun.intensity=S.sun[0]; sun.color.setHex(S.sun[1]); TOON.light(); S.sun=null; } }catch(e){}
+      try{ renderer.setRenderTarget(null); renderer.autoClear=true; if(S.pr0 && renderer.getPixelRatio()!==S.pr0) renderer.setPixelRatio(S.pr0); resize(); }catch(e){}
+      try{ dirty=true; last=performance.now(); }catch(e){} try{ drawLabels(); }catch(e){} S.out=0; }
+  function exit(){ if(!S.on){ if(ROOT && !S.busy) leave(S.k); return; } if(S.out) return; S.out=1; const ck=S.k; curtain(ck, true); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
+    setTimeout(()=>{ try{ leave(ck); }finally{ S.out=0; S.on=false; curtain(ck, false); } }, 300); }
 
   /* ── 결과 창 ── r = {k, title, sub, rows:[[이름, 오른쪽 글, me]], coins, upd(best,tot)} ── */
   function result(k, r){ const def=GM[k]; if(!S.on) return; css(); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
@@ -318,7 +334,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     draw(); el.classList.add("on"); }
 
   /* ── 섬 놀이 공원 입구 양옆 게임 타워 2채 ── */
-  const SPOT={}, DG={}, DOOR={}, DOOR_V={card:1.99, draw:1.89, fruit:1.79, c4:1.71, bowl:1.78, arena:2.33, grid:1.89}, DOOR_U={bowl:-.7};
+  const SPOT={}, DG={}, DOOR={}, DOOR_V=(window.BLD && !BLD.off()) ? {card:2.06, draw:1.98, fruit:1.88, c4:1.8, bowl:1.88, arena:2.4, grid:1.98} : {card:1.99, draw:1.89, fruit:1.79, c4:1.71, bowl:1.78, arena:2.33, grid:1.89}, DOOR_U={bowl:-.7};
   let DOOR_GEO=null; const DOOR_G=()=>DOOR_GEO||(DOOR_GEO=new THREE.PlaneGeometry(1.35,2.0));
   let glowK="", glowT=0;
   /* (v749) 가까운 게임 집 문 빛 — k = 지금 가까운 게임(없으면 "") · 반환 = 그리는 중인지 (섬이 다시 그리게) */
@@ -326,14 +342,18 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     Object.keys(DG).forEach(n=>{ const D=DG[n], to=n===glowK ? 1 : 0; D.v+=(to-D.v)*Math.min(1,(dt||.016)*(to?10:12)); if(D.v<.02 && !to){ D.v=0; if(D.m.visible) D.m.visible=false; return; }
       D.m.visible=true; D.m.material.opacity=D.v*(.74+.14*Math.sin(glowT*5.5)); D.m.scale.set(1, .97+.03*Math.sin(glowT*5.5), 1); on=true; }); return on; }
   const GATES=[{k:"arena", at:[46.5,11.5], face:Math.PI*.12}, {k:"grid", at:[65.5,11.5], face:-Math.PI*.12}, {k:"card", at:null, face:-Math.PI/2, sp:"mgCard"}, {k:"draw", at:null, face:-Math.PI/2, sp:"mgDraw"}, {k:"fruit", at:null, face:0, sp:"mgFruit"}, {k:"c4", at:null, face:Math.PI, sp:"mgC4"}, {k:"bowl", at:null, face:Math.PI/2, sp:"mgBowl"}];   /* (v635) 🎨 그림 공방 = 놀이 섬 동쪽 */   /* (v633) 🃏 카드 카페 = 새 섬 놀이 섬 가운데만 */
-  function build(ctx){ const {G, OX, OZ, busy, cols, vcMerge}=ctx; if(!vcMerge) return; const L=[], GL=[];
+  function build(ctx){ const {G, OX, OZ, busy, cols, vcMerge}=ctx; if(!vcMerge) return; const L=[], GL=[], QY=new THREE.Quaternion(), UPV=new THREE.Vector3(0,1,0);
     { const SPm=ctx.MAP && ctx.MAP.spots; if(SPm && SPm.mgArena){ GATES[0].at=SPm.mgArena; GATES[1].at=SPm.mgGrid; GATES[0].face=GATES[1].face=Math.PI; } GATES.forEach(g=>{ if(g.sp) g.at=(SPm && SPm[g.sp]) || null; }); }   /* (v607~) 새 섬 5판 = 🎡 놀이 섬 */
-    const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
+    const add=(geo, col, x, y, z, o)=>{ o=o||{}; const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0, o.ry||0, o.rz||0)); if(o.f) q.premultiply(QY.setFromAxisAngle(UPV, o.f));   /* (v757) 건물 방향은 바깥에서 돌림 — 전엔 rx·ry 가 섞여 카드 카페 문 위 둥근 판·차양이 비스듬히 튀어나와 있었음 */ m.compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(o.sx||1,o.sy||1,o.sz||1)); (o.glow?GL:L).push({g:geo, col, m}); };
+    const SGN=[];
     const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CY=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||20), SP=(r)=>new THREE.SphereGeometry(r,18,12);
-    GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.ry=(o.ry||0)+f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
+    const SEG=[]; GATES.forEach(g=>{ if(!g.at || !(GM[g.k] || META[g.k])) return; const i0=L.length; const [gx,gz]=g.at, X=gx+OX, Z=gz+OZ, f=g.face, c=Math.cos(f), s=Math.sin(f), P=(u,y,v,geo,col,o)=>{ o=Object.assign({},o||{}); o.f=f; add(geo,col, X+u*c+v*s, y, Z-u*s+v*c, o); };
       busy.push([gx,gz,4.2]); cols.push([X,Z,2.3]);
       ctx.disc && ctx.disc(gx,gz,3.3,g.k==="arena"?0xbfe6ff:g.k==="draw"?0xffe2c4:g.k==="fruit"?0xd8f5c8:g.k==="c4"?0xcfdcff:g.k==="bowl"?0xe3d6ff:0xd6d0ff,1);
-      if(g.k==="card"){   /* (v633) 🃏 카드 카페 — 크림색 집 · 4색 줄무늬 차양 · 지붕 위 부채꼴 카드 4장(빛남) · 창문 · 문 · 입간판 */
+      /* (v757) 🏠 마을 건물과 같은 부품으로 지은 몸 (town-bld.js) */
+      let bd=false; if(window.BLD && !BLD.off()){ const n0=L.length, n1=GL.length; try{ const M0=new THREE.Matrix4().makeRotationY(f).setPosition(X,0,Z), K=BLD.kit((geo,col,m)=>L.push({g:geo, col, m:new THREE.Matrix4().multiplyMatrices(M0,m)}), {seed:41+g.k.charCodeAt(0)*3+g.k.length}); bd=BLD.game(g.k, K, (u,y,v,geo,col,o)=>P(u,y,v,geo,col,o)); if(bd) K.signs.forEach(s2=>SGN.push(Object.assign({},s2,{m:new THREE.Matrix4().multiplyMatrices(M0,s2.m)}))); }catch(e){ console.warn("bld", g.k, e); bd=false; L.length=n0; GL.length=n1; } }
+      if(bd) SPOT[g.k]=[X, {card:4.2,draw:4.2,fruit:4.6,c4:5.2,bowl:5.0,arena:3.9,grid:3.9}[g.k]||4.2, Z];
+      else if(g.k==="card"){   /* (v633) 🃏 카드 카페 — 크림색 집 · 4색 줄무늬 차양 · 지붕 위 부채꼴 카드 4장(빛남) · 창문 · 문 · 입간판 */
         P(0,1.5,0, BX(4.4,3,3.8), 0xfff1dc); P(0,.12,0, BX(4.6,.24,4), 0x8a5a3c); P(0,3.12,0, BX(4.7,.26,4.1), 0x5b3a7a); P(0,3.34,0, BX(4.3,.18,3.7), 0x7a4fa0);
         for(let i=0;i<8;i++) P(-1.925+i*.55,2.62,2.25, BX(.55,.16,.95), [0xff5a5f,0xffc83d,0x3fc46a,0x3ea2ff][i%4], {rx:.42});
         P(0,1.0,1.92, BX(1.2,1.9,.12), 0x6e4430); P(0,1.95,1.92, CY(.6,.6,.12,18,1,false), 0x6e4430, {rx:Math.PI/2}); P(.38,1.0,2.0, SP(.07), 0xffd36b);
@@ -405,8 +425,11 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       }
       /* (v749) 🚪 문 빛 — 가까이 가면 그 게임 집 문이 빛나며 「띠링」 (MG.glow · isle-hud 가 매 프레임 가장 가까운 것을 알려 줌) · 평소엔 안 그림 */
       { const v=DOOR_V[g.k]||1.9, u=DOOR_U[g.k]||0, gm=new THREE.Mesh(DOOR_G(), new THREE.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:0, depthWrite:false, toneMapped:false}));
-        gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } });
-    const m=vcMerge(L); m.name="mgGates"; G.add(m);
+        gm.position.set(X+u*c+v*s, 1.0, Z-u*s+v*c); gm.rotation.y=f; gm.visible=false; gm.renderOrder=3; gm.name="mgDoor_"+g.k; G.add(gm); DG[g.k]={m:gm, v:0}; DOOR[g.k]=[X+u*c+(v+.6)*s, Z-u*s+(v+.6)*c]; } SEG.push([g.k, i0, L.length]); });
+    /* (v767) 사용자 「모순적인 부분들도 찾아서」 — 오락실 집은 한 덩어리라 못 흐려지고 나만 보라색 그림자로 보였음(가게·학교는 건물이 흐려짐) → 집마다 따로 두어 가리면 그 집만 흐려짐 */
+    const BG=window.BLD && !BLD.off(), used=new Set(); SEG.forEach(([k,i0,i1])=>{ if(i1<=i0) return; const gm=vcMerge(L.slice(i0,i1)); gm.name="mgGate_"+k; gm.userData.solo=1; for(let i=i0;i<i1;i++) used.add(i); try{ if(BG) BLD.ground(gm); }catch(e){} G.add(gm); });
+    { const rest=L.filter((q,i)=>!used.has(i)), r=new THREE.Group(); r.name="mgGates"; if(rest.length){ const rm=vcMerge(rest); try{ if(BG) BLD.ground(rm); }catch(e){} r.add(rm); } G.add(r); }
+    try{ if(BG){ const sm=BLD.signMesh(SGN); if(sm) G.add(sm); } }catch(e){}
     if(GL.length){ const gm=vcMerge(GL, new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false})); gm.castShadow=false; gm.receiveShadow=false; G.add(gm); } }
   function walkNear(p, then){ try{ const x=Math.floor(p[0]), z=Math.floor(p[2]); let best=null; for(let r=2;r<6 && !best;r++) for(let dx=-r;dx<=r && !best;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!ISLE.blocked(x+dx,z+dz)){ best=[x+dx,z+dz]; break; } }
       const hp=hero.g.position; if(Math.hypot(hp.x-p[0],hp.z-p[2])<4.2 || !best){ then(); return; } walkTo(best[0],best[1],then); }catch(e){ then(); } }
@@ -469,17 +492,27 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     const BASE=()=>"/hy/day/"+cfg.pre+day(), esc2=x=>String(x==null?"":x).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
     const R={code, phase:"room", id:null, path:null, d:null, host:false, rooms:[], busy:false, listT:0, pollT:0, sendT:0, hbT:0, last:null, seenE:{}, seenF:{}, onEv:null, onFeed:null, onStart:null, node:null};
     const P=document.createElement("div"); P.className="mgRoomP"; api.ui.appendChild(P); P.addEventListener("pointerdown", e=>e.stopPropagation());
-    if(!$$("mgRoomCss")){ const st=document.createElement("style"); st.id="mgRoomCss"; st.textContent=`#mgUI .mgRoomP{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));background:rgba(10,14,50,.86);border:2px solid rgba(127,224,255,.55);border-radius:20px;padding:12px 14px;pointer-events:auto;text-align:center;font-size:16px;z-index:3}
-#mgUI .mgRoomP h4{margin:0 0 6px;font-size:20px;font-weight:400} #mgUI .mgRoomP .sub{font-size:13.5px;opacity:.85;margin:4px 0}
-#mgUI .mgRoomP button{font:inherit;border:0;border-radius:14px;padding:10px 14px;margin:5px 3px 0;min-height:46px;background:#2f8cff;color:#fff;font-size:16px} #mgUI .mgRoomP button.go{background:#2fd866;color:#10123a} #mgUI .mgRoomP button.gr{background:rgba(255,255,255,.18)}
-#mgUI .mgRoomP .rl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:34vh;overflow:auto} #mgUI .mgRoomP .rl button{margin:0;width:100%;text-align:left;background:rgba(255,255,255,.12)}
-#mgUI .mgRoomP .pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0} #mgUI .mgRoomP .pl span{background:rgba(255,255,255,.14);border-radius:12px;padding:5px 10px} #mgUI .mgRoomP .pl span.me{background:#ff8466} #mgUI .mgRoomP .pl span.bt{opacity:.5;border:1.5px dashed rgba(255,255,255,.5);background:none}
+    if(!$$("mgRoomCss")){ const st=document.createElement("style"); st.id="mgRoomCss"; st.textContent=`#mgUI .mgRoomP{--aw:#8a6fe0;--pl:#e2c49a;--ps:rgba(110,72,36,.18);position:absolute;box-sizing:border-box;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);background:#fff9ee;border:2.5px solid var(--pl);border-bottom:0;border-radius:25px 25px 0 0;box-shadow:0 -8px 26px rgba(60,30,20,.2);padding:42px 16px calc(18px + env(safe-area-inset-bottom));pointer-events:auto;text-align:center;font-size:16px;color:#4a3228;z-index:21}
+#mgUI .mgRoomP::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:31px;border-radius:23px 23px 0 0;pointer-events:none;background:radial-gradient(circle at 14px 0,var(--aw) 13.5px,transparent 14px) 0 16px/56px 15px repeat-x,radial-gradient(circle at 14px 0,#fffdf6 13.5px,transparent 14px) 28px 16px/56px 15px repeat-x,repeating-linear-gradient(90deg,var(--aw) 0 28px,#fffdf6 28px 56px) 0 0/100% 17px no-repeat}
+#mgUI .mgRoomP h4{margin:0 0 4px;font-size:23px;font-weight:400} #mgUI .mgRoomP h4 small{color:#8d6f58} #mgUI .mgRoomP .sub{font-size:14px;color:#8d6f58;margin:4px 0;line-height:1.35}
+#mgUI .mgRoomP button{font:inherit;border:2.5px solid var(--pl);border-radius:17px;padding:9px 16px;margin:8px 3px 0;min-height:50px;background:#fffefa;color:#4a3228;font-size:17px;box-shadow:0 4px 0 var(--ps)} #mgUI .mgRoomP button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ps)} #mgUI .mgRoomP button.go{background:linear-gradient(#ffc257,#f7932f);border-color:#d9781f;color:#fff;text-shadow:0 2px 0 rgba(150,70,0,.45);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #c4660f}
+#mgUI .mgRoomP .rl{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:30vh;overflow:auto} #mgUI .mgRoomP .rl button{margin:0;width:100%;text-align:left;border-color:var(--aw)} #mgUI .mgRoomP .rl .no{border:2.5px dashed var(--pl);border-radius:17px;padding:14px 8px;margin:0}
+#mgUI .mgRoomP .pl{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;margin:12px 0 6px} #mgUI .mgRoomP .pl span{width:76px;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #mgUI .mgRoomP .pl span i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;box-sizing:border-box;margin:0 auto 3px;border-radius:50%;border:3px solid var(--pl);background:#eef6ff center/cover;font-style:normal;font-size:28px} #mgUI .mgRoomP .pl span.me i{border-color:#f7932f} #mgUI .mgRoomP .pl span.bt{color:#a58d78} #mgUI .mgRoomP .pl span.bt i{border-style:dashed;background:#fbf3e2}
+@media (min-width:700px) and (min-height:700px){ #mgUI .mgRoomP{bottom:28px;width:min(620px,calc(100% - 56px));border-bottom:2.5px solid var(--pl);border-radius:28px;padding:52px 24px 24px;font-size:19px} #mgUI .mgRoomP h4{font-size:31px} #mgUI .mgRoomP .sub{font-size:18px} #mgUI .mgRoomP button{font-size:22px;min-height:62px;padding:10px 24px} #mgUI .mgRoomP .pl span{width:104px;font-size:18px} #mgUI .mgRoomP .pl span i{width:92px;height:92px;font-size:40px} #mgUI .mgRoomP .pl.n6 span{width:85px;font-size:17px} #mgUI .mgRoomP .pl.n6 span i{width:78px;height:78px;font-size:35px} }
+@media (orientation:landscape) and (max-height:620px){ #mgUI .mgRoomP{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(48%,460px);max-height:calc(100% - 6px);overflow-y:auto;padding:36px 12px calc(10px + env(safe-area-inset-bottom))}
+  #mgUI .mgRoomP h4{font-size:20px;margin:0 0 2px} #mgUI .mgRoomP .sub{font-size:12.5px;margin:2px 0;line-height:1.3} #mgUI .mgRoomP button{min-height:44px;margin:6px 3px 0;padding:6px 14px;font-size:16px}
+  #mgUI .mgRoomP .rl{gap:6px;margin:6px 0;max-height:calc(100vh - 176px)} #mgUI .mgRoomP .rl .no{padding:8px}
+  #mgUI .mgRoomP .pl{flex-wrap:nowrap;gap:5px;margin:6px 0 3px} #mgUI .mgRoomP .pl span{flex:1 1 0;min-width:0;width:auto;max-width:64px;font-size:12.5px} #mgUI .mgRoomP .pl span i{width:100%;max-width:46px;height:auto;aspect-ratio:1;font-size:21px} }   /* (v765) 가로로 든 휴대폰: 자리 한 줄 · 단추 한 줄 → 스크롤 없이 「게임 시작」까지 보임 (전: 화면보다 길면 위가 잘림) */
 #mgUI .mgRoomCnt{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:84px;font-family:var(--en);font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.35);pointer-events:none;color:#fff}`; document.head.appendChild(st); }
     const CNT=document.createElement("div"); CNT.className="mgRoomCnt"; api.ui.appendChild(CNT);
     function live(withMe){ const d=R.d||{}, t=now(), L=[]; Object.keys(d.p||{}).forEach(k=>{ const p=d.p[k]; if(!p) return; if(k!==code && t-(p.t||0)>10000) return; if(!withMe && k===code) return; L.push(Object.assign({}, p, {k})); }); if(withMe && !L.some(p=>p.k===code)) L.push({k:code, n:nm}); return L.sort((a,b)=>a.k<b.k?-1:1); }
-    function ui(){ if(R.phase!=="room" && R.phase!=="wait"){ P.style.display="none"; return; } P.style.display="";
-      if(R.phase==="room"){ P.innerHTML='<h4>👫 '+cfg.title+' <small style="font-size:13px;opacity:.8">(최대 '+MAX+'명)</small></h4><div class="sub">친구 방에 들어가거나, 내 방을 만들어요</div><div class="rl">'+(R.rooms.length?R.rooms.map(r=>'<button data-j="'+r.id+'">'+cfg.ic+' '+esc2(r.n)+'의 방 · '+(cfg.tag?cfg.tag(r.h)+' · ':'')+r.c+'/'+MAX+'명</button>').join(""):'<div class="sub">아직 열린 방이 없어요</div>')+'</div><button class="go" data-mk="1">＋ 내 방 만들기</button>'+(cfg.back?'<button class="gr" data-bk="1">← 뒤로</button>':''); }
-      else { const h=(R.d&&R.d.h)||{}, ps=live(true); P.innerHTML='<h4>'+cfg.ic+' '+esc2(h.n||"")+'의 방</h4><div class="pl">'+ps.map(p=>'<span class="'+(p.k===code?"me":"")+'">'+(p.k===h.c?"👑 ":"")+esc2(p.n)+'</span>').join("")+(cfg.fill?Array.from({length:Math.max(0,MAX-ps.length)},()=>'<span class="bt">🤖 봇</span>').join(""):'')+'</div><div class="sub">'+(cfg.tag?cfg.tag(h)+' · ':'')+ps.length+' / '+MAX+'명'+(cfg.fill?' · 빈자리는 봇이 채워요':'')+'</div>'+
+    /* (v757) 기다리는 방 = 첫 화면과 같은 무대 + 종이 판 · 온 친구는 얼굴로 (전: 남색 작은 상자가 게임 화면 위에 겹쳐 뜸) */
+    let stOn=false; function stage(v){ try{ if(v){ if(!stOn){ stOn=true; const c=window.MST && MST.show(S.k, {av:api.av, low:api.low}); if(c) api.ui.classList.add("puOn"); } P.style.setProperty("--aw", AW[S.k]||"#8a6fe0"); if(window.MST && MST.cur){ const r=P.getBoundingClientRect(), land=innerWidth>innerHeight && innerHeight<=620; MST.cur.setBox(land ? {x:0,y:0,w:Math.max(80,r.left),h:innerHeight} : {x:0,y:8,w:innerWidth,h:Math.max(80,r.top-8)}); } } else if(stOn){ stOn=false; api.ui.classList.remove("puOn"); window.MST && MST.hide(); } }catch(e){} }
+    const seat=(p,h)=>{ let u=""; try{ const a=p.k===code ? api.av : p.av; u=a && window.PUI ? PUI.av(a,"bust") : ""; }catch(e){} return '<span class="'+(p.k===code?"me":"")+'"><i style="'+(u?"background-image:url("+u+")":"")+'">'+(u?"":"🙂")+'</i>'+(p.k===h.c?"👑 ":"")+esc2(p.n)+'</span>'; };
+    function ui(){ ui0(); stage(R.phase==="room" || R.phase==="wait"); }
+    function ui0(){ if(R.phase!=="room" && R.phase!=="wait"){ P.style.display="none"; return; } P.style.display="";
+      if(R.phase==="room"){ P.innerHTML='<h4>👫 '+cfg.title+' <small style="font-size:13px;opacity:.8">(최대 '+MAX+'명)</small></h4><div class="sub">친구 방에 들어가거나, 내 방을 만들어요</div><div class="rl">'+(R.rooms.length?R.rooms.map(r=>'<button data-j="'+r.id+'">'+cfg.ic+' '+esc2(r.n)+'의 방 · '+(cfg.tag?cfg.tag(r.h)+' · ':'')+r.c+'/'+MAX+'명</button>').join(""):'<div class="sub no">아직 열린 방이 없어요<br>내가 먼저 만들면 친구가 들어올 수 있어요</div>')+'</div><button class="go" data-mk="1">＋ 내 방 만들기</button>'+(cfg.back?'<button class="gr" data-bk="1">← 뒤로</button>':''); }
+      else { const h=(R.d&&R.d.h)||{}, ps=live(true); P.innerHTML='<h4>'+cfg.ic+' '+esc2(h.n||"")+'의 방</h4><div class="pl'+(MAX>=6?" n6":"")+'">'+ps.map(p=>seat(p,h)).join("")+Array.from({length:Math.max(0,MAX-ps.length)},()=>cfg.fill?'<span class="bt"><i>🤖</i>봇</span>':'<span class="bt"><i>＋</i>빈자리</span>').join("")+'</div><div class="sub">'+(cfg.tag?cfg.tag(h)+' · ':'')+ps.length+' / '+MAX+'명'+(cfg.fill?' · 빈자리는 봇이 채워요':'')+'</div>'+
         (h.st?'<div class="sub">곧 시작해요!</div>':R.host?'<button class="go" data-st="1">▶ 게임 시작 ('+WS+'초 뒤)</button>':'<div class="sub">방장(👑)이 「게임 시작」을 누르면 '+WS+'초 뒤 시작해요</div>')+'<button class="gr" data-lv="1">방 나가기</button>'; } }
     P.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b || R.busy) return; if(b.dataset.mk) R.make(); else if(b.dataset.j) R.join(b.dataset.j); else if(b.dataset.st) R.start(); else if(b.dataset.lv) R.leave(true); else if(b.dataset.bk && cfg.back) cfg.back(); });
     R.list=async()=>{ if(!OK) return; let d=null; try{ d=await NET.get(BASE()); }catch(e){ return; } const t=now(), L=[];
@@ -500,7 +533,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     R.leave=(toList)=>{ liveStop(); if(R.path && OK){ const last=!!(R.d && R.d.h && R.d.h.st) && !live(false).length;   /* (v736) 시작한 방에서 마지막으로 나가는 아이 = 방을 지움 (끝난 방이 쌓이지 않게) */
         if(last || (R.host && R.phase==="wait")) NET.del(R.path).catch(()=>{}); else NET.del(R.path+"/p/"+code).catch(()=>{}); } R.id=R.path=null; R.d=null; R.host=false; playSet({s:"m", r:"", c:0}); if(toList){ R.phase="room"; R.list(); ui(); } };
     R.live=live; R.now=now;
-    R.authority=()=>{ const h=(R.d&&R.d.h)||{}, L=live(true).map(p=>p.k); return L.indexOf(h.c)>=0 ? h.c===code : L[0]===code; };
+    R.authority=()=>{ if(R.lost() && !(R.lost(20000) && !ST.wk)) return false;   /* (v764) 소식을 못 받는 동안은 방장 아님 (20초 넘게 혼자면 예전처럼 혼자 이어서) */ const h=(R.d&&R.d.h)||{}, L=live(true).map(p=>p.k); return L.indexOf(h.c)>=0 ? h.c===code : L[0]===code; };
     R.ev=(to, o)=>{ if(!R.path || !OK) return; const id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); NET.put(R.path+"/e/"+to+"/"+id, Object.assign({at:now()}, o)).catch(()=>{}); };
     R.feed=(o)=>{ if(!R.path || !OK) return; const id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); R.seenF[id]=1; NET.put(R.path+"/fd/"+id, o).catch(()=>{}); };
     /* (v718) 컬러팡 끝이 안 오던 것 — 방장이 일마다 g 를 PUT(겹쳐 보냄) → 늦게 도착한 옛 g 가 「끝」 g 를 덮고 방장이 바로 나가면 그대로 남음 → 같은 칸은 하나씩 · 밀리면 가장 새것만 */
@@ -510,7 +543,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       const go=y=>{ let o; try{ o=JSON.parse(y); }catch(e){ q.busy=0; return; } NET.put(path, o).catch(()=>{}).then(()=>{ if(q.nx!=null){ const z=q.nx; q.nx=null; go(z); } else q.busy=0; }); }; go(j); };
     /* (v714) 🔌 친구끼리 끊김 — 예전: 0.25초마다 방 전체를 GET(겹쳐 보내기 막음 없음 → 늦은 답이 새 답을 덮어 친구가 뒤로 튐) + 0.1초마다 내 칸 PUT(앞 PUT 이 안 끝나도 또 보냄)
        → 방을 「계속 받기」(Firebase 스트리밍 · 바뀐 칸만 · 순서 그대로)로 · 안 되면(막힌 망·옛 기기) 예전처럼 받되 하나 끝나야 다음 · 보내기도 하나씩(가장 새것만) */
-    const ST={es:null, ok:false, dead:false, t0:0, last:0, echo:0, sent:0, dirty:false, polling:false, putting:false, pend:null, seq:0};
+    const ST={es:null, ok:false, dead:false, t0:0, last:0, echo:0, sent:0, dirty:false, polling:false, putting:false, pend:null, seq:0, at:Date.now(), wk:false, tk:0, put:0, was:false, rt:0};
     function setAt(path, data, patch){ setAt0(path, data, patch); avFill(); }
     function avFill(){ const d=R.d; if(!d || !d.p || !d.a) return; for(const k in d.p){ const p=d.p[k]; if(p && typeof p==="object" && !p.av && d.a[k]) p.av=d.a[k]; } }   /* (v736) 옷 정보 = a/<아이> */
     function setAt0(path, data, patch){ const ks=String(path||"/").split("/").filter(Boolean);
@@ -520,46 +553,55 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
       else if(data===null || data===undefined) delete o[k]; else o[k]=data; }
     function liveStop(){ if(ST.es){ try{ ST.es.close(); }catch(e){} } ST.es=null; ST.ok=false; ST.seq++; }
     async function live0(){ liveStop(); if(!OK || !R.path || ST.dead || !NET.stream) return; const seq=ST.seq, path=R.path; ST.t0=performance.now(); ST.echo=ST.t0;
-      try{ const es=await NET.stream(path, (k, m)=>{ if(seq!==ST.seq || !R.path || !m) return; ST.last=performance.now();
-          const pth=m.path||"/"; setAt(pth, m.data, k==="patch"); if(pth==="/" && !ST.ok){ ST.ok=true; ST.echo=ST.last; }
-          if(pth.indexOf("/p/"+code)===0) ST.echo=ST.last;   /* 내가 보낸 것이 돌아옴 = 받기가 살아 있음 */
+      try{ const es=await NET.stream(path, (k, m)=>{ if(seq!==ST.seq || !R.path || !m) return; ST.last=performance.now(); ST.at=Date.now();
+          const pth=m.path||"/"; setAt(pth, m.data, k==="patch"); if(pth==="/"){ ST.wk=false; if(!ST.ok){ ST.ok=true; ST.echo=ST.last; } }
+          if(pth.indexOf("/p/"+code)===0){ ST.echo=ST.last; ST.was=true; }   /* 내가 보낸 것이 돌아옴 = 받기가 살아 있음 */
           ST.dirty=true; });
         if(seq!==ST.seq){ try{ es.close(); }catch(e){} return; } ST.es=es;
-        es.onerror=()=>{ if(seq!==ST.seq) return; if(es.readyState===2){ ST.ok=false; ST.es=null; if(performance.now()-ST.t0<4000) ST.dead=true; else setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 1500); } };
+        es.onerror=()=>{ if(seq!==ST.seq) return; if(es.readyState===2){ ST.ok=false; ST.es=null; if(performance.now()-ST.t0<4000 && !again()) ST.dead=true; else setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 1500); } };
         ["auth_revoked","cancel"].forEach(k=>es.addEventListener(k, ()=>{ if(seq!==ST.seq) return; try{ es.close(); }catch(e){} ST.es=null; ST.ok=false; setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 800); }));
-      }catch(e){ ST.dead=true; } }
+      }catch(e){ if(again()) setTimeout(()=>{ if(seq===ST.seq && R.path) live0(); }, 3000); else ST.dead=true; } }
+    const again=()=>ST.was && ST.rt++<4;   /* (v764) 이 방에서 잘 되던 받기 = 와이파이가 잠깐 끊긴 것 → 몇 번 다시 이음 (전: 한 번 끊기면 판이 끝날 때까지 느린 받기) */
     R.net=()=>({stream:ST.ok, dead:ST.dead, echo:Math.round(performance.now()-ST.echo)});
     /* (v734 #40) 내 쪽 받기가 살아 있나 — 마지막으로 서버에서 받은 뒤 몇 ms (계속 받기 = 내 칸이 돌아옴 · 예전 받기 = GET 성공) */
     R.fresh=()=>{ if(!ST.last) return R.path ? performance.now()-(ST.t0||performance.now()) : 0; return performance.now()-ST.last; };
+    /* (v764) 🔋 패드가 꺼졌다 켜지거나 와이파이가 끊긴 동안 = 방 소식을 못 받는 중 → 그동안 방장 노릇을 멈춤
+       (전: 방장 패드가 잠깐 잠겼다 켜지면 옛 판을 그대로 보내서 · 그림 맞히기가 1판으로 되돌아가고 점수가 사라짐 · 물총 아레나 봇이 옛 자리·옛 단계로) */
+    R.lost=(ms)=>!!R.path && (ST.wk || Date.now()-ST.at>(ms||6000));
+    function wake(){ const n=Date.now(), g=ST.tk?n-ST.tk:0; ST.tk=n; if(g>4000 && R.path){ ST.wk=true; ST.echo=performance.now(); ST.put=0; if(!ST.dead) live0(); R.pollT=0; } }   /* 켜지면 방을 처음부터 다시 받음 (전: 잠든 동안 답이 없던 것을 「막힌 망」으로 알고 끝까지 느린 받기로) */
+    /* 방장이 사라지면 이어받은 아이를 방에 적음 → 옛 방장이 돌아와도 방장은 그대로 (컬러팡 v734 #41 과 같은 생각) */
+    function keepHost(dt){ const h=R.d && R.d.h; if(!cfg.keep || R.phase!=="play" || !h || !h.c || h.c===code || R.lost()){ R.goT=0; return; } const L=live(true).map(p=>p.k); if(L.indexOf(h.c)>=0 || L[0]!==code){ R.goT=0; return; }
+      R.goT=(R.goT||0)+dt; if(R.goT>1.5){ R.goT=0; h.c=code; h.n=nm; NET.patch(R.path+"/h", {c:code, n:nm}).catch(()=>{}); } }
     function process(){ const d=R.d;
       if(!d || !d.h){ if(R.phase==="wait"){ api.msg("방이 닫혔어요", 1400); R.leave(true); } return; }
       const my=(d.e||{})[code]||{}; Object.keys(my).forEach(id=>{ if(R.seenE[id]) return; R.seenE[id]=1; NET.del(R.path+"/e/"+code+"/"+id).catch(()=>{}); try{ R.onEv && R.onEv(my[id]); }catch(e){ console.warn(e); } });
       Object.keys(d.fd||{}).forEach(id=>{ if(R.seenF[id]) return; R.seenF[id]=1; try{ R.onFeed && R.onFeed(d.fd[id]); }catch(e){} });
-      if(R.phase==="wait"){ if(d.h.st) R.phase="count";
+      if(R.phase==="wait"){ if(R.host && d.h.c && d.h.c!==code) R.host=false;   /* (v764) 자는 동안 다른 아이가 방장이 됨 → 「게임 시작」은 한 명만 */ if(d.h.st) R.phase="count";
         else if(!R.host && d.h.c && d.h.c!==code && now()-(d.h.hb||0)>12000){ const L=live(true).map(p=>p.k); if(L.indexOf(d.h.c)<0 && L[0]===code){   /* (v734 #10) 예전: 방장이 끊기면 남은 아이는 「게임 시작」이 없어 계속 기다림 */
             R.host=true; d.h.c=code; d.h.n=nm; d.h.hb=now(); NET.patch(R.path+"/h", {c:code, n:nm, hb:d.h.hb}).catch(()=>{}); api.msg("방장이 나가서 내가 👑 방장이 됐어요", 1800); } }
         ui(); playSet({c:live(true).length}); } }
     async function poll(){ if(!R.path || R.busy || ST.polling) return; ST.polling=true; const path=R.path; let d=null;
-      try{ d=await NET.get(path); }catch(e){ ST.polling=false; return; } ST.polling=false; ST.last=performance.now(); if(!R.path || R.path!==path || ST.ok) return;   /* 그사이 계속 받기가 붙었으면 이 (더 옛) 답은 버림 */
+      try{ d=await NET.get(path); }catch(e){ ST.polling=false; return; } ST.polling=false; ST.last=performance.now(); ST.at=Date.now(); ST.wk=false; if(!R.path || R.path!==path || ST.ok) return;   /* 그사이 계속 받기가 붙었으면 이 (더 옛) 답은 버림 */
       R.d=d; avFill(); process(); }
     /* 내 칸 보내기 — 앞 것이 아직 가는 중이면 가장 새것만 남겨 두었다가 끝나면 바로 */
     /* 셋까지 동시에 (받는 쪽은 보낸 시각으로 옛것을 버림) · 더 밀리면 가장 새것만 남겨 두었다가 */
     function putMe(m){ if((ST.putting|0)>=3){ ST.pend=m; return; } ST.putting=(ST.putting|0)+1; ST.sent=performance.now(); const path=R.path;
-      NET.put(path+"/p/"+code, m).catch(()=>{}).then(()=>{ ST.putting=Math.max(0,(ST.putting|0)-1); const n=ST.pend; ST.pend=null; if(n && R.path===path) putMe(n); }); }
+      NET.put(path+"/p/"+code, m).then(()=>{ ST.put=performance.now(); }).catch(()=>{}).then(()=>{ ST.putting=Math.max(0,(ST.putting|0)-1); const n=ST.pend; ST.pend=null; if(n && R.path===path) putMe(n); }); }
     R.tick=(dt)=>{ if(!OK) return;
       if(R.phase==="room"){ R.listT-=dt; if(R.listT<=0){ R.listT=1.5; R.list(); } return; }
-      if(!R.path) return;
+      if(!R.path){ ST.tk=0; return; }
+      wake(); keepHost(dt);
       R.sendT-=dt; if(R.sendT<=0){ R.sendT=cfg.send||.1; const m=Object.assign({n:nm, t:now()}, R.node?R.node():{});
         /* (v736) 사용자: 「한 시간 하면 얼마나?」 → 옷 정보(av)가 0.1초마다 같이 가서 보내는 글의 절반이었음 → 옷은 a/<나> 에 바뀔 때만 한 번 · 자리 글에서는 뺌 (받는 쪽은 avFill 로 p.av 를 채워 게임 코드는 그대로) */
         if("av" in m){ const aj=JSON.stringify(m.av||null); const tn=Date.now(); if((aj!==R._avS || R._avP!==R.path || tn-(R._avT||0)>15000) && R.path){ R._avS=aj; R._avP=R.path; R._avT=tn; R.put("a/"+code, m.av||null); }   /* (v736 점검) 처음 한 번이 인터넷 끊김으로 안 가면 친구 화면에 끝까지 기본 옷 → 15초마다 한 번 더 (작은 글) */ delete m.av; } const s0=R.last; if(!s0 || JSON.stringify(Object.assign({},s0,{t:0}))!==JSON.stringify(Object.assign({},m,{t:0})) || m.t-s0.t>1500){ R.last=m; putMe(m); } }
       /* 받기 살아 있나: 내가 보낸 것이 4초 넘게 안 돌아오면(막힌 망 · 몰아서 오는 망) 예전 받기로 */
-      if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ liveStop(); ST.dead=true; }
+      if(ST.ok && ST.put-ST.echo>3000 && performance.now()-ST.echo>4000 && performance.now()-ST.put<3000){ if(again()) live0(); else { liveStop(); ST.dead=true; } }   /* (v764) 보낸 것이 「잘 갔는데」 안 돌아올 때만 (전: 와이파이가 끊겨 못 보낸 것도 막힌 망으로 봄) */
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; process(); } }
       else { R.pollT-=dt; if(R.pollT<=0){ R.pollT=cfg.poll||.25; poll(); } }
       if(R.host && R.phase==="wait"){ R.hbT-=dt; if(R.hbT<=0){ R.hbT=3; NET.put(R.path+"/h/hb", now()).catch(()=>{}); } }
       if(R.phase==="count"){ const left=((R.d.h.st||0)-now())/1000; CNT.textContent=left>0?Math.ceil(left):""; if(left<=3 && left>0 && Math.ceil(left)!==R.lc){ R.lc=Math.ceil(left); try{ api.sfx.tick(); }catch(e){} }
         if(left<=0){ CNT.textContent=""; R.phase="play"; playSet({s:"p"}); try{ R.onStart && R.onStart(R.d.h, live(true)); }catch(e){ console.warn(e); } } } };
-    R.dispose=()=>{ R.leave(false); try{ P.remove(); CNT.remove(); }catch(e){} };
+    R.dispose=()=>{ stage(false); R.leave(false); try{ P.remove(); CNT.remove(); }catch(e){} };
     R.list(); ui();
     /* (v754 · 4차 시안 P3-mgfriend) 섬에서 친구의 「같이 하기」로 들어옴 = 방 목록 없이 바로 그 방 */
     const jn=api.opt && api.opt.join; if(jn && !api._joined){ api._joined=1; setTimeout(()=>{ if(R.phase==="room" && !R.path) R.join(jn); }, 60); }
@@ -615,6 +657,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgLob):not(#mgRes):not(script):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;

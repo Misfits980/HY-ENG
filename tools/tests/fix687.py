@@ -151,7 +151,7 @@ async def main():
         await pg.wait_for_timeout(5000)
         r = await E("()=>[window._sub.filter(t=>t==='report').length, window._sub.filter(t=>t==='tags').length, window._sub.length]")
         ok(r[0] <= 2 and r[1] <= 2, f"② 서버 오류 → 저절로 끝없이 다시 안 부름 (5초에 report {r[0]}번 · tags {r[1]}번) {r}")
-        await E("()=>[...document.querySelectorAll('#shAdmin .adTabs button')].find(b=>/기록/.test(b.textContent)).click()"); await pg.wait_for_timeout(800)
+        await E("()=>Admin._tab('rec')"); await pg.wait_for_timeout(800)
         await E("()=>{ window._sub=window._sub.filter(x=>x!=='report'); }")
         r = [await E("()=>window._sub.filter(t=>t==='report').length")]
         await E("()=>{ const b=document.querySelector('[data-ad=repLoad]'); if(b) b.click(); }"); await pg.wait_for_timeout(600)

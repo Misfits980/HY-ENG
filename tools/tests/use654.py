@@ -54,7 +54,7 @@ async def main():
             await T.evaluate("(r)=>{ r.at=Date.now(); localStorage.setItem('hyeng_admin_rep', JSON.stringify(r)); sessionStorage.setItem('hyeng_admin_ok',String(Date.now())); sessionStorage.setItem('hyeng_admin_tk','testkey'); }", REP)
             await T.reload(); await T.wait_for_timeout(1500)
             await T.evaluate("(R)=>{ const b=document.getElementById('btnNewsOk'); if(b) b.click(); Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:3, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:R.d} : {ok:true}); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
-            await T.wait_for_timeout(500); await T.click('#adTabs [data-t="rec"]'); await T.wait_for_timeout(800)
+            await T.wait_for_timeout(500); await T.evaluate("()=>Admin._tab('rec')"); await T.wait_for_timeout(800)
             await T.evaluate("()=>{ document.querySelectorAll('#adBody details').forEach(d=>{ if(/모드별/.test(d.textContent)) d.open=true; }); const el=document.querySelector('#adBody .adUse'); if(el) el.scrollIntoView({block:'center'}); }")
             r = await T.evaluate("()=>{ const R=[...document.querySelectorAll('#adBody .adUseR')]; return [R.length, R.filter(x=>x.classList.contains('zero')).map(x=>x.querySelector('b').textContent), R[0] && R[0].textContent, document.getElementById('adBody').scrollWidth-document.getElementById('adBody').clientWidth]; }")
             ok(r[0] == 10 and r[1] == ["레이드", "대결", "마이타운"] and "30시간" in r[2] and r[3] <= 1, f"{nm}: 🎮 모드별 사용 시간 — 10줄 · 안 쓰는 모드 흐리게 · 가로 넘침 없음 {r[1:]}")

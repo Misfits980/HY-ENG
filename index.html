@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="guard.js?h=847a4061"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
+<script src="guard.js?h=58d9b481"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
 <script>/* (v700) 🧪 점검 모드인데 예전 guard.js(서비스 워커 저장본 · 점검 모드 없음)가 실렸으면 → 여기서 멈추고 저장본을 지운 뒤 한 번 다시 열기 (점검 중 서버에 쓰는 일 막기) */
 try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || sessionStorage.getItem("hyeng_qa")==="1")){ try{ window.stop(); }catch(e){}
   const go=()=>{ if(!sessionStorage.getItem("hyeng_qa_rl")){ sessionStorage.setItem("hyeng_qa_rl","1"); location.reload(); } else document.documentElement.innerHTML='<body style="font:16px sans-serif;padding:24px">🧪 점검 모드를 켜지 못했어요 — 잠시 뒤 새로고침해 주세요</body>'; };
@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=1337cfb5" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=6c5767e7" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -186,7 +186,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
 
 <!-- 🔧 관리자 (선생님용) — ?admin 또는 버전 글씨 길게 누르기 → 비밀번호 -->
 <div class="sheet" id="shAdmin"><div class="sheetIn adIn">
-  <div class="adTop"><div class="adHead"><h2><span class="adHw">🔧 </span>선생님 관리</h2><span class="adBadge">선생님 전용</span><a class="adHBtn" id="adSheetBtn" href="https://docs.google.com/spreadsheets/d/1lsio09VZ7pkFgimSa7Jv4s3TlOtVRuSxTTqOlCD5bzA/edit" target="_blank" rel="noopener" title="구글 시트 열기">📊</a><button class="adHBtn" id="adGearBtn" type="button" data-ad="tab" data-t="set" title="설정 (반 명단 · 열쇠 · 이 기기 · 고치기 · 옮기기)">⚙️</button><button class="adConn" id="adConn" type="button" data-ad="conn" hidden><i></i><span>확인 중</span></button><button class="adHBtn" id="adLockBtn" type="button" title="관리자 잠그기">🔒</button><button class="adClose" id="btnAdminX" type="button" aria-label="닫기">✕</button></div>
+  <div class="adTop"><div class="adHead"><h2><span class="adHw">🔧 </span><span class="adHt">선생님 </span>관리</h2><span class="adBadge">선생님 전용</span><a class="adHBtn" id="adSheetBtn" href="https://docs.google.com/spreadsheets/d/1lsio09VZ7pkFgimSa7Jv4s3TlOtVRuSxTTqOlCD5bzA/edit" target="_blank" rel="noopener" title="구글 시트 열기">📊</a><button class="adHBtn" id="adGearBtn" type="button" data-ad="tab" data-t="set" title="설정 (반 명단 · 열쇠 · 이 기기 · 고치기 · 옮기기)">⚙️</button><button class="adConn" id="adConn" type="button" data-ad="conn" hidden><i></i><span>확인 중</span></button><button class="adHBtn" id="adLockBtn" type="button" title="관리자 잠그기">🔒</button><button class="adClose" id="btnAdminX" type="button" aria-label="닫기">✕</button></div>
     <nav class="adTabs" id="adTabs" role="tablist"></nav></div>
   <div id="adBody"></div>
   <nav id="adNav" role="tablist" aria-label="관리 화면 탭"></nav>   <!-- (v728) 📱 휴대폰 아래 탭 5개 -->
@@ -312,10 +312,10 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     <div class="setBoard">
       <div class="tsec" data-step="0">
         <div class="cardCol" id="selRule">
-          <div class="tile card c-meadow sel" data-v="normal"><span class="mHero" id="ruleHero"></span><span class="mTag" id="ruleTag"></span><b>🗺️ Adventure</b><small>목숨 3개로 끝까지 달리기</small><span class="mStat" id="ruleStatN"></span></div>
-          <div class="tile card c-night" data-v="daily"><span class="mRing" id="ruleRing"></span><b>📚 Daily 30</b><small>달리기 전에 단어 공부 · 한 판 약 30문제</small><span class="mStat" id="ruleStatD"></span></div>
-          <div class="tRow2"><div class="tile card c-town" data-v="town"><b>🏡 My Town</b><small>옷 입히기 · 놀이공원 · 낚시</small></div>
-          <div class="tile card c-board" data-v="join"><span class="townTag">🔢 방 번호</span><b>🎮 수업 게임</b><small>배틀 · 레이드 · 보드</small></div></div>
+          <div class="tile card c-meadow sel" data-v="normal"><span class="mHero" id="ruleHero"></span><span class="mTag" id="ruleTag"></span><b><span class="ci ci-map"></span>Adventure</b><small>목숨 3개로 끝까지 달리기</small><span class="mStat" id="ruleStatN"></span></div>
+          <div class="tile card c-night" data-v="daily"><span class="mRing" id="ruleRing"></span><b><span class="ci ci-book"></span>Daily 30</b><small>달리기 전에 단어 공부 · 한 판 약 30문제</small><span class="mStat" id="ruleStatD"></span></div>
+          <div class="tRow2"><div class="tile card c-town" data-v="town"><b><span class="ci ci-home"></span>My Town</b><small>옷 입히기 · 놀이공원 · 낚시</small></div>
+          <div class="tile card c-board" data-v="join"><span class="townTag">🔢 방 번호</span><b><span class="ci ci-sw"></span>수업 게임</b><small>배틀 · 레이드 · 보드</small></div></div>
           <button class="hbBan hbWide" id="hbBan" hidden></button><!-- (v748) ⚔️ 이번 주 보스 — 첫 화면 왼쪽 위 배지(v327)에서 「게임 시작 → 무엇을 할까요?」 맨 아래 카드로 (사용자: 「주간 보스는 이제 게임하기 누르면 으로 바꾸기」) -->
         </div>
       </div>
@@ -643,8 +643,8 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v759";
-const HY_MODH = {"css/admin.css":"a004e524f9488305","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"a7ac29419243234b","js/class.js":"c21454cdeec52fcd","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"44d81f80c0bad990","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH_FOR = "v771";
+const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"c7992ebb8e01b217","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -4289,8 +4289,10 @@ const Attract = {
     } else {
       this.crew.forEach(c=>c.mesh.visible=true);
       const cx=Math.sin(this.t*0.22)*2.2;
-      camera.position.set(cx, VIEW.camY*0.66, VIEW.camZ*0.62);
-      camera.lookAt(cx*0.2, 1.6, -5);
+      const hy=VIEW.camY*0.66, hz=VIEW.camZ*0.62; camera.position.set(cx, hy, hz);
+      /* (v764) 캐릭터들이 단추 뒤에 가려 있었음 → 카메라를 살짝 들어 발이 화면 맨 아래쪽에 오게 (낮은 휴대폰 가로는 예전대로) */
+      if(gameH()>520){ const up=Math.atan((VIEW.portrait?0.93:0.84)*Math.tan(camera.fov*Math.PI/360))-Math.atan(hy/(hz+1.5)); camera.lookAt(cx*0.2, hy+10*Math.tan(up), hz-10); }
+      else camera.lookAt(cx*0.2, 1.6, -5);
     }
     if(keyLight){ keyLight.position.set(8,20,10); keyLight.target.position.set(0,0,-4);
                   keyLight.target.updateMatrixWorld(); }
@@ -4777,7 +4779,7 @@ function playLater(fn, ms){ let left=ms, last=performance.now();
   setInterval(()=>{ if(leaving) return; if(G.running && !document.hidden) arm(); else if(!G.running && armed && !document.hidden){ armed=false; skip=true; try{ history.back(); }catch(e){ skip=false; } setTimeout(()=>{ skip=false; }, 1500); } }, 800);
   addEventListener("popstate", ()=>{ if(skip){ skip=false; return; } armed=false; if(G.running){ if(!G.paused && !G.overFade && !G.finishing) togglePause(); arm(); } });
 }catch(e){} })();
-const StudyCover={ el:null, on(){ const S=this.el||(this.el=document.getElementById("scStudy")); return !!(S && S.classList.contains("on")); } };
+const StudyCover={ L:null, on(){ const L=this.L||(this.L=["scStudy","scSetup","scRank"].map(id=>document.getElementById(id)).filter(Boolean)); for(let i=0;i<L.length;i++) if(L[i].classList.contains("on")) return true; return false; } };   /* (v764) 고르기 · 랭킹도 바탕 그림이 꽉 막혀서 뒤 3D 를 안 그림 (패드 발열) */
 function loop(time){ G._ft=time; const a=Perf.on?performance.now():0; Perf.pre(a, time); try{ loopBody(); }catch(e){ showErr(e && e.message); } if(Perf.on) Perf.frame(a, performance.now(), time); }
 function loopBody(){
   if(!G.running && StudyCover.on()){ clock.getDelta(); return; }   /* (v561) Daily 30 화면(배경이 꽉 막힘)이 열려 있으면 뒤 3D 를 안 그림 — 아이패드에서 뒤 그림 + 스크롤이 겹쳐 위 막대가 「부르르」 떨리던 것 */
@@ -5502,6 +5504,7 @@ function drawSummary(){
 
 /* (v294) 1단계 카드 — 내 기록을 카드 위에 (고를 이유가 보이게) */
 function drawRuleCards(){
+  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215 || md<=103); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜(12/15~1/3)에는 크리스마스 마을 */
   const fmt=n=>Number(n||0).toLocaleString();
   const b=Best.get(G.diff||"normal"), nE=$("ruleStatN");
   if(nE) nE.innerHTML = b.stage ? '<span>🏆 최고 Stage '+b.stage+'</span><span>⭐ '+fmt(b.score)+'점</span><span>'+(DIFF[G.diff]?G.diff[0].toUpperCase()+G.diff.slice(1):"")+'</span>'
@@ -5569,7 +5572,7 @@ $("itemBox").addEventListener("click",e=>{ const b=e.target.closest && e.target.
   if(!Items.toggle(b.dataset.it)){ SFX.tone(220,.08,"square",.03); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); } else SFX.click(); });
 
 /* (v744 · C6) 🏡 My Town 으로 넘어가기 전에 🔐 계정 저장(바뀐 것만 · 1.5초까지) — 넘어가는 순간 저장이 끊겨 다른 기기와 어긋나지 않게 */
-function goTown(){ let gone=0; const go=()=>{ if(gone) return; gone=1; location.href="proto/house.html"; };
+function goTown(){ let gone=0; try{ HYGO.on(true); }catch(e){}   /* (v762) 저장을 기다리는 동안에도 바로 「가는 중」 */ const go=()=>{ if(gone) return; gone=1; location.href="proto/house.html"; };
   try{ if(window.Acct && Acct.on()){ Promise.race([Acct.save(), new Promise(r=>setTimeout(r,1500))]).then(go, go); setTimeout(go, 2000); return; } }catch(e){} go(); }
 /* (v601) 🛠 My Town 점검 중 — 사용자: 「마이타운 잠시 점검 중으로 닫아 두자」 (마을 중심으로 새로 만드는 동안). 다시 열기 = TOWN_OPEN=true (proto/house.html 의 TOWN_OPEN 도)
    아이 기록(보석·집·가방)은 기기·서버에 그대로 · 선생님 기기(🧑‍🏫)는 들어가서 볼 수 있음 */
@@ -5601,9 +5604,9 @@ const TownGate={ NEED:3,
   card(){ const t=document.querySelector('#selRule .c-town'); if(!t || !TOWN_OPEN) return; if(!t.dataset.h0) t.dataset.h0=t.innerHTML;
     let g=false; try{ g=!!Kid.guest(); }catch(e){}
     let acl=false; try{ acl=!!(window.Acct && Acct.locked()); }catch(e){}   /* (v726) ①-c 게스트 잠금 = 로그인부터 */
-    if(acl){ t.classList.add("twLock"); const h='<span class="townTag">🔒 로그인</span><b>🏡 My Town</b><small>로그인하면 열려요</small>'; if(t.innerHTML!==h) t.innerHTML=h; return; }
+    if(acl){ t.classList.add("twLock"); const h='<span class="townTag">🔒 로그인</span><b><span class="ci ci-home"></span>My Town</b><small>로그인하면 열려요</small>'; if(t.innerHTML!==h) t.innerHTML=h; return; }
     const lock=!g && !this.ok(), n=Math.min(this.n(), this.NEED); t.classList.toggle("twLock", lock);
-    t.innerHTML = lock ? '<span class="townTag">🔒 '+n+' / '+this.NEED+'</span><b>🏡 My Town</b><small>Stage '+this.NEED+'개 하면 열려요</small>' : t.dataset.h0; },
+    t.innerHTML = lock ? '<span class="townTag">🔒 '+n+' / '+this.NEED+'</span><b><span class="ci ci-home"></span>My Town</b><small>Stage '+this.NEED+'개 하면 열려요</small>' : t.dataset.h0; },
   /* Stage 끝 화면 한 줄 — 방금 열렸으면 크게, 아직이면 몇 개 남았는지 (선생님·공용 패드 손님·점검 중이면 없음) */
   /* (v684) My Town QA: 이름이 없으면(빈칸·PLAYER) 마을에서 집 밖으로 못 나감 → 들어가기 전에 여기서 이름부터 (처음 정하는 건 무료 · NameCard 규칙 그대로)
      공용 패드는 마을 안 「나는 누구?」에서 고르므로 묻지 않음 · house.html 에서 「이름 정하기」를 누르면 #townname 으로 와서 이 창 */
@@ -5635,7 +5638,7 @@ function townClosed(){ if($("townMt")) return; const d=document.createElement("d
     +'<div><button class="no" data-x="1">닫기</button><button class="go" data-d="1">📚 Daily 30 하러 가기</button></div></div>';
   document.body.appendChild(d); try{ SFX.click(); }catch(e){}
   d.addEventListener("click", e=>{ const b=e.target.closest("button"); if(e.target===d || (b && b.dataset.x)){ d.remove(); return; } if(b && b.dataset.d){ d.remove(); try{ StudyUI.open(); }catch(_){} } }); }
-setTimeout(()=>{ try{ const t=document.querySelector('#selRule .c-town'); if(t && !TOWN_OPEN){ if(townOpen()) t.innerHTML='<span class="townTag">🧑‍🏫 선생님만</span><b>🏡 My Town</b><small>점검 중 · 선생님 기기</small>'; else t.classList.add("closed"); }
+setTimeout(()=>{ try{ const t=document.querySelector('#selRule .c-town'); if(t && !TOWN_OPEN){ if(townOpen()) t.innerHTML='<span class="townTag">🧑‍🏫 선생님만</span><b><span class="ci ci-home"></span>My Town</b><small>점검 중 · 선생님 기기</small>'; else t.classList.add("closed"); }
   if(location.hash==="#townclosed"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!townOpen()) townClosed(); }catch(e){} }, 800); }
   if(location.hash==="#townlock"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!TownGate.ok()) TownGate.show(); }catch(e){} }, 800); }   /* (v678) house.html 을 바로 열었는데 아직 안 열림 */
   if(location.hash==="#townname"){ history.replaceState(null, "", location.pathname+location.search); setTimeout(()=>{ try{ if(!TownGate.ok()) TownGate.show(); else if(!TownGate.named()) TownGate.askName(); }catch(e){} }, 800); }   /* (v684) 마을에서 「이름 정하기」 */
@@ -6611,7 +6614,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v759";
+const GAME_VER = "v771";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -7609,6 +7612,7 @@ const Study = (function(){
     if(!A.length) A=sen(D, k); if(!A.length) A=G(D[1]);
     if(/색$|바다$|~.*다$/.test(gl)) return true;   /* 검은 ↔ 흰색 · 바다 ≈ 큰 바다 · ~해야 한다 */
     if(!B.length) B=/않다$/.test(gl) ? [] : /다$/.test(gl) ? ["V"] : /(한|는|은|운|된|린)$/.test(gl) ? ["O"] : gl ? [] : X ? G(X[1]) : [];
+    if(koVerb(w) && gl && !/다$/.test(gl)) return false;   /* (v771) 베껴 쓰다 ↔ original (원본) · 답장하다 ↔ question (질문) — 움직임말의 반대말은 움직임말만 */
     return !A.length || !B.length || A.some(q=>B.indexOf(q)>=0); }catch(e){ return true; } }
   function relSense(w, item, opp){ let S=null; try{ S=senseNos(w.en, w.ko); }catch(e){} if(S && S.indexOf(1)<0) return false;
     if(!relPos(w, item)) return false;
@@ -8134,8 +8138,11 @@ const Study = (function(){
   const FRM_WHY={1:"주어 + 동사", 2:"주어 + 동사 + 보어(어떤지)", 3:"주어 + 동사 + 목적어(무엇을)", 4:"주어 + 동사 + 누구에게 + 무엇을", 5:"주어 + 동사 + 목적어 + 보충하는 말"};
   const BE_S=[["I","am"],["You","are"],["He","is"],["She","is"],["It","is"],["We","are"],["They","are"],["My mom","is"],["Tom","is"],["My friends","are"]];
   const beWhy=b=>{ b=b.toLowerCase(); return b==="am" ? "🟡 I 다음에는 am" : b==="is" ? "🟡 한 사람·하나 (he · she · it · Tom) → is" : "🟡 you · we · they · 여럿 → are"; };
-  const NO_PL=/^(dust|fog|soil|mud|environment|universe|earth|coffee|tea|danger|itch|health|gravity)$/;   /* (v759) 「four dusts」「two fogs」 — 보통 하나하나 안 세는 말은 여러 개 문제로 안 냄 */
-  const plOf = w => { if(NO_PL.test(w.en) || isProper(w.en) || pos1(w)!=="명사" || !/^[a-z]+$/.test(w.en)) return null; const fs=formsOf(w); const s=sForm(w,fs); if(s) return s; const ir=fs.find(f=>f!==w.en && f.slice(0,2)===w.en.slice(0,2) && !/ing$|ed$|er$|est$/.test(f)); return ir||null; };   /* (v558) white → whiter 를 복수로 잡던 것 */
+  const NO_PL=/^(dust|fog|soil|mud|environment|universe|earth|coffee|tea|danger|itch|health|gravity|rain|oil|bottom|top|birth|speed|shrimp)$/;   /* (v759) 「four dusts」「two fogs」 — 보통 하나하나 안 세는 말은 여러 개 문제로 안 냄 */
+  /* (v771) 문법 점검 — ① 이 책 뜻이 「~다」뿐인 말(yawn 하품하다 · promise 약속하다)을 이름처럼 「They are yawns」「three promises」로 내던 것 ② volcanos·mangos 처럼 둘 다 맞는 복수 모양이 틀린 보기로 나오던 것 */
+  const koVerb = w => { const L=String(w.ko||"").replace(/\([^)]*\)/g,"").split(/[,;\/]/).map(z=>z.trim()).filter(Boolean); return L.length>0 && L.every(z=>/다$/.test(z) && !/(바다|판다|소다|캐나다|베란다)$/.test(z)); };
+  const PL2=/^(volcano|mango|mosquito|zero|tornado|buffalo|flamingo|cargo|avocado|scarf|hoof|dwarf)$/;
+  const plOf = w => { if(NO_PL.test(w.en) || isProper(w.en) || pos1(w)!=="명사" || koVerb(w) || !/^[a-z]+$/.test(w.en)) return null; const fs=formsOf(w); const s=sForm(w,fs); if(s) return s; const ir=fs.find(f=>f!==w.en && f.slice(0,2)===w.en.slice(0,2) && !/ing$|ed$|er$|est$/.test(f)); return ir||null; };   /* (v558) white → whiter 를 복수로 잡던 것 */
   const s3Of = w => { if(pos1(w)!=="동사" || !/^[a-z]+$/.test(w.en) || /^(be|have|can|will|must|may|shall)$/.test(w.en)) return null; return sForm(w) || null; };
   const cap1 = t => t.charAt(0).toUpperCase()+t.slice(1);
   const CTX_STOP={}; "that this with from they them their there were what when where which while would could should about after before because very just then than into your have been will also some many much more most only other such these those".split(" ").forEach(x=>CTX_STOP[x]=1);
@@ -8153,12 +8160,13 @@ const Study = (function(){
         if(!rs) return null; const mm=rs[1];
         return {t:"gram", w, so:1, ans:mm[2], opts:shuffle(["am","is","are"]), st:{pre:mm[1], post:mm[3], ko:rs[0][1]||"", cap:false}, x:{kind:"be", lbl:"🟡 빈칸에 알맞은 be동사는?", head, why:beWhy(mm[2]), wr:bw(mm[2])}}; }
       const pl=plOf(w); if(!pl || !w.emoji || G34_NOBE[w.en]) return null; const an=(/^[aeiou]/.test(w.en) && !/^(u[nr]i|use|usu|eu|one|once)/.test(w.en)) || /^(hour|honest|honor)/.test(w.en) ? "an" : "a", many=Math.random()<0.5;   // (v308) a uniform · an hour
-      const S = many ? (Math.random()<0.5 ? ["They","are"] : ["These","are"]) : (Math.random()<0.5 ? ["It","is"] : ["This","is"]);
+      const S = many ? (Math.random()<0.5 ? ["They","are"] : ["These","are"]) : (topicOf(w.en)!=="people" && Math.random()<0.5 ? ["It","is"] : ["This","is"]);   /* (v771) 사람에게 「It is a boy」 안 씀 */
       return {t:"gram", w, so:1, ans:S[1], opts:shuffle(["am","is","are"]), st:{pre:S[0]+" ", post:" "+(many?pl:an+" "+w.en)+".", ko:"", cap:false}, x:{kind:"be", lbl:"🟡 빈칸에 알맞은 be동사는?", head, why: many ? "🟡 여럿 ("+pl+") → are" : "🟡 하나 ("+an+" "+w.en+") → is"}}; }
-    if(t==="s3"){ const s3=s3Of(w); if(!s3 || !G34_INTR[w.en]) return null;   // (v309) 목적어 없이 말이 되는 동사만 ('She brings every day' X) const b=w.en, wr0 = /ies$/.test(s3) ? b+"s" : s3===b+"es" ? b+"s" : /e$/.test(b) ? null : b+"es", wr = wr0 && !byEn[wr0] ? wr0 : null;
+    if(t==="s3"){ const s3=s3Of(w); if(!s3 || !G34_INTR[w.en]) return null;   /* (v309) 목적어 없이 말이 되는 동사만 ('She brings every day' X) · (v762) 설명 줄에 묻혀 이 유형이 통째로 안 나오던 것 */
+      const b=w.en, wr0 = /ies$/.test(s3) ? b+"s" : s3===b+"es" ? b+"s" : /e$/.test(b) ? null : b+"es", wr = wr0 && !byEn[wr0] ? wr0 : null;
       const S=["He","She","Tom","My dad","Amy"][Math.floor(Math.random()*5)];
       return {t:"gram", w, so:1, ans:s3, opts:shuffle([...new Set([s3, b, wr].filter(Boolean))]), st:{pre:S+" ", post:" every day.", ko:"", cap:false}, x:{kind:"s3", lbl:"🙋 한 사람이 할 때 — 동사 모양은?", head:'I <b>'+b+'</b> every day. → '+S+' ___', why:"🙋 he · she · 한 사람 + 동사 → "+(s3===b+"es"?"s · x · ch · sh · o 로 끝나면 -es":/ies$/.test(s3)?"자음 + y 는 y → ies":"-s")+" ("+b+" → "+s3+")", wr:Object.assign({[b]:"한 사람(he·she)이 하면 동사에 -s"}, wr ? {[wr]: s3===b+"s" ? "-es 는 s·x·ch·sh·o 로 끝날 때만" : /ies$/.test(s3) ? "자음 + y 는 y 를 i 로 → -ies" : "s·x·ch·sh·o 로 끝나서 -es"} : {})}}; }
-    if(t==="pl"){ const pl=plOf(w); if(!pl) return null; const b=w.en, irr=pl!==b+"s" && pl!==b+"es" && !/ies$/.test(pl), wr0 = pl===b+"s" ? b+"es" : b+"s", wr = wr0 && !byEn[wr0] ? wr0 : null;
+    if(t==="pl"){ const pl=plOf(w); if(!pl) return null; const b=w.en, irr=pl!==b+"s" && pl!==b+"es" && !/ies$/.test(pl), wr0 = PL2.test(b) ? null : pl===b+"s" ? b+"es" : b+"s", wr = wr0 && !byEn[wr0] ? wr0 : null;
       const N=["two","three","four","five"][Math.floor(Math.random()*4)];
       return {t:"gram", w, so:1, ans:pl, opts:shuffle([...new Set([pl, b, wr].filter(Boolean))]), st:{pre:N+" ", post:"", ko:"", cap:false}, x:{kind:"pl", lbl:"🔢 여러 개일 때 모양은?", head:'one <b>'+b+'</b> <span>'+w.ko+'</span> →', why:irr ? "🔢 모양이 바뀌는 말: "+b+" → "+pl : pl===b+"es" ? "🔢 s · x · ch · sh 로 끝나면 -es ("+pl+")" : /ies$/.test(pl) ? "🔢 자음 + y 는 y → ies ("+pl+")" : "🔢 대부분 -s ("+pl+")", wr:Object.assign({[b]:"하나일 때 모양이에요 · 여럿이면 바꿔요"}, wr ? {[wr]: irr ? "모양이 바뀌는 말이에요 ("+pl+")" : pl===b+"s" ? "-es 는 s·x·ch·sh 로 끝날 때만 · 여기는 -s" : /ies$/.test(pl) ? "자음 + y 는 y 를 i 로 → -ies" : "s·x·ch·sh 로 끝나서 -es"} : {})}}; }
     if(t==="adjp"){ if(!/형용사/.test(P) || w.en==="nearby" ||   /* (v759) a restaurant nearby 도 맞는 말 */ !/^[a-z]+$/.test(w.en)) return null; const re=new RegExp("\\b(a|an|the|my|your|his|her|our|their|this|that|some)\\s+("+w.en+")\\s+([a-z]+)\\b","i");
@@ -8586,7 +8594,7 @@ const StoryQ={ REW:2, N:4,
    둘이 합쳐 이번 주 Stage 15개(셋이면 22) → 둘 다 💎15 (한 주 한 번) · 정해진 응원 3개만 (하루 3번) · Daily 30 지도 위 🔥 옆 칩 → 창
    받아 둔 랭킹 답(LiveRank.B.me.pq)이 이번 주 것이고 지금 이 아이 것일 때만 · 옛 서버 = 칩 없음 */
 const PairQ={ MSG:["같이 하자! 💪","거의 다 왔어! 🔥","고마워! 😊"], REW:15,
-  q(){ try{ const B=LiveRank.B, m=B && B.me && B.me.pq; if(!m || !m.mem || !TodayRank.mine()) return null; if(!(m.ws>Date.now()-7*864e5)) return null; return m; }catch(e){ return null; } },
+  q(){ try{ const B=LiveRank.B, m=B && B.me && B.me.pq; if(!m || !m.mem || !TodayRank.mine()) return null; if(!(m.ws>HYT.now()-7*864e5)) return null; return m; }catch(e){ return null; } },
   esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); },
   chip(){ const m=this.q(); if(!m) return ''; const o=m.mem.filter(x=>!x.me).map(x=>x.n).join('·'), n=Math.min(m.sum, m.goal);
     return '<button class="stRaid stPq'+(m.sum>=m.goal?' full':'')+'" data-pq="1">🤝 '+this.esc(o)+' '+n+'/'+m.goal+(m.sum>=m.goal && !this.got(m)?' 🎁':'')+'</button>'; },
@@ -11892,7 +11900,7 @@ const HyBoss = {
   monday(ts){ const t=(ts==null?HYT.now():ts), d=new Date(t+this.KST), back=(d.getUTCDay()+6)%7; return this.dayOf(t-back*864e5); },
   kd(k){ const a=String(k).split("-"); return Date.UTC(+a[0], +a[1]-1, +a[2], 12)-this.KST; },
   weeks(a, b){ return Math.round((this.kd(b)-this.kd(a))/(7*864e5)); },
-  daysLeft(){ return 6-((new Date(Date.now()+this.KST).getUTCDay()+6)%7); },   // (v322) 오늘 빼고 남은 날 — 월 6 … 토 1 · 일 0 (예전엔 토요일에 D-2)
+  daysLeft(){ return 6-((new Date(HYT.now()+this.KST).getUTCDay()+6)%7); },   // (v322) 오늘 빼고 남은 날 — 월 6 … 토 1 · 일 0 (예전엔 토요일에 D-2)
   /* (v322) 남은 시간 한 줄 — '⏰ 1일 9시간' (보스 카드 · 관리 화면 같은 말) */
   leftTxt(B){ B=B||this.B; if(!B) return ""; const ms=this.kd(B.wk)-12*3600e3+7*864e5-Date.now(), h=Math.max(0, Math.floor(ms/3600e3)), d=Math.floor(h/24);
     return ms<=0 ? "곧 끝" : d>=1 ? d+"일 "+(h%24)+"시간" : h>=1 ? h+"시간" : Math.max(1, Math.ceil(ms/60e3))+"분"; },
@@ -13130,7 +13138,7 @@ const Lab = {
   home(){ this.g=null; const d=$("labMt"), n=this.found(), T=this.D.r.length, nx=this.MS.find(m=>m>n);
     d.innerHTML='<div class="lbIn lbHome">'+this.top('🧪 단어 연구소', '📒 '+n+'/'+T)
       +'<div class="lbHero"><div class="lbEq"><span>use</span><i>+</i><span class="a">-less</span><i>=</i><span class="r">useless</span></div><p>뿌리 단어에 <b>붙는 말</b>을 붙이면 뜻이 바뀌어요.<br>주문받은 뜻의 단어를 만들어 보세요.</p></div>'
-      +'<ul class="lbHow"><li>🎯 한 판 = 주문 '+this.N+'개</li><li>💡 다른 진짜 단어가 나와도 노트에 모여요</li><li>✏️ 철자가 바뀌는 단어는 한 번 더 골라요</li>'+(nx?'<li>💎 발견 '+nx+'개가 되면 보석 5개</li>':'')+'</ul>'
+      +'<ul class="lbHow"><li>🎯 한 판 = 주문 '+this.N+'개</li><li>💡 다른 진짜 단어가 나와도 노트에 모여요</li><li>✏️ 철자가 바뀌는 단어는 한 번 더 골라요</li>'+(nx?'<li>💎 발견 '+nx+'개가 되면 보석 5개</li>':'')+'</ul><div class="lbArt" aria-hidden="true"></div>'
       +'<div class="lbBtns"><button class="lbBig go" data-lb="start">실험 시작</button><button class="lbBig" data-lb="book">📒 발견 노트</button></div></div>'; },
   start(){ this.g={L:this.orders(), i:0, ok:0, nw:[], tries:0}; this.next(0); },
   next(i){ const g=this.g; g.i=i; g.tries=0; g.b=null; g.a=null; g.ph="pick"; g.r=g.L[i]; g.c=this.cards(g.r); g.fx=null; g.msg=null; this.draw(); },
@@ -13205,7 +13213,7 @@ const WeekGoal = {
     if(b.dataset.wg==="k"){ s.pk={k:b.dataset.k, lv:s.pk ? s.pk.lv : 1}; this.save(); return; }
     if(b.dataset.wg==="lv"){ s.pk=Object.assign({k:"les"}, s.pk||{}, {lv:+b.dataset.lv}); this.save(); return; }
     if(b.dataset.wg==="ok" && s.pk && !s.k){ s.k=s.pk.k; s.lv=s.pk.lv|0; s.n=0; s.pk=null; this.save(); try{ SFX.select(); }catch(e){} } },
-  left(){ const end=HyBoss.kd(this.wk())-12*3600e3+7*864e5-Date.now(), d=Math.max(0, Math.floor(end/864e5)); return d>0 ? d+"일 남음" : "오늘까지"; },
+  left(){ const end=HyBoss.kd(this.wk())-12*3600e3+7*864e5-HYT.now(), d=Math.max(0, Math.floor(end/864e5)); return d>0 ? d+"일 남음" : "오늘까지"; },
   html(){ const s=this.load(), E=x=>Raid.esc(x);
     if(!s.k){ const pk=s.pk||{k:null, lv:1};
       return '<div class="wgBox pick"><div class="wgHd"><b>🎯 이번 주 내 목표</b><small>내가 골라요 · '+this.left()+'</small></div>'
@@ -13223,7 +13231,7 @@ const DM = {
   pick(day){ const bossOk = !!(HyBoss.B && HyBoss.on()); let h=this.seed(day);
     const used=[]; return DM_POOL.map((L,i)=>{ const ok=L.filter(m=>(m.need!=="boss" || bossOk) && used.indexOf(m.k)<0); const m=ok[(h>>> (i*5))%ok.length]; used.push(m.k); return {id:m.id, n:0}; }); },   // 같은 종류(공부 2번) 겹치지 않게
   load(){ const d=this.day(), k=this.key(); if(this.s && this.s.day===d && this._k===k) return this.s; this._k=k; let s=null; try{ s=JSON.parse(localStorage.getItem(k)); }catch(e){}   // 같은 날·같은 아이면 들고 있는 것 그대로
-    if(!s || s.day!==d){ const y=HyBoss.dayOf(Date.now()-864e5), st = s && s.got && (s.day===y) ? (s.st|0) : 0;   // 어제 상자를 열었으면 연속
+    if(!s || s.day!==d){ const y=HyBoss.dayOf(HYT.now()-864e5), st = s && s.got && (s.day===y) ? (s.st|0) : 0;   // 어제 상자를 열었으면 연속
       s={day:d, m:this.pick(d), got:0, st, g:0}; this.s=s; this.save(); }
     this.s=s; return s; },
   save(){ try{ localStorage.setItem(this._k||this.key(), JSON.stringify(this.s)); }catch(e){} },
@@ -13247,7 +13255,7 @@ const DM = {
   view(){ let d=$("dmView"); if(!d){ d=document.createElement("div"); d.id="dmView"; d.className="rdJoin dmV"; document.body.appendChild(d); d.addEventListener("click", e=>this.click(e)); } this.draw(); try{ SFX.select(); }catch(e){} },
   close(){ const d=$("dmView"); if(d) d.remove(); },
   draw(){ const d=$("dmView"); if(!d) return; const L=this.list(), s=this.s, n=L.filter(m=>m.done).length, rd=!s.got && n>=3, E=x=>Raid.esc(x);
-    const left=(()=>{ const t=HyBoss.kd(this.day())+12*3600e3-Date.now(), h=Math.max(0, Math.floor(t/3600e3)); return h+"시간 "+Math.max(0, Math.floor(t%3600e3/60e3))+"분"; })();
+    const left=(()=>{ const t=HyBoss.kd(this.day())+12*3600e3-HYT.now(), h=Math.max(0, Math.floor(t/3600e3)); return h+"시간 "+Math.max(0, Math.floor(t%3600e3/60e3))+"분"; })();
     d.innerHTML='<div class="rdJoinIn dmIn"><div class="dmHead"><b>🎯 오늘의 미션</b><small>새 미션까지 '+left+(s.st>0?' · 🔥 '+s.st+'일 연속':'')+'</small></div>'
       +WeekGoal.html()
       +'<div class="dmList">'+L.map(m=>'<div class="dmRow'+(m.done?' ok':'')+'"><i>'+m.ic+'</i><span><b>'+E(m.t)+'</b><u class="dmBar"><s style="width:'+Math.round(m.n/m.goal*100)+'%"></s></u></span>'
@@ -14745,7 +14753,7 @@ const Duel = {
       d.addEventListener("click", e=>{ const b=e.target.closest("button"); if(e.target===d || (b && b.dataset.x)){ d.remove(); return; }
         if(b && b.dataset.go){ const x=((this.box||{}).inbox||[]).find(y=>y.id===b.dataset.go); if(!x) return; d.remove(); try{ SFX.select(); }catch(_){} StudyUI.startDuel(Object.assign({mode:"recv"}, x)); }
         if(b && b.dataset.tab){ this.tab=b.dataset.tab; this.draw(); } }); }
-    try{ SFX.click(); }catch(e){} if(!this.tab) this.tab = ((this.box||{}).inbox||[]).length || !this.newRes() ? "in" : "res"; this.draw();
+    try{ SFX.click(); }catch(e){} this.tab = ((this.box||{}).inbox||[]).length || !this.newRes() ? "in" : "res"; this.draw();   /* (v764) 열 때마다 새로 고름 — 전엔 「결과」를 한 번 보면 「도전장이 왔어요!」를 눌러도 결과 칸이 열렸음 */
     try{ localStorage.setItem("hyeng_duel_seen", String(Date.now())); }catch(e){} this.paint(); this.poll(true).then(()=>{ if($("duelMt")) this.draw(); }); },
   res(x, mine){ const a = mine ? [x.fsc, x.fms] : [x.tsc, x.tms], b = mine ? [x.tsc, x.tms] : [x.fsc, x.fms]; return a[0]>b[0] || (a[0]===b[0] && a[1]<b[1]) ? 1 : (a[0]===b[0] && a[1]===b[1]) ? 0 : -1; },
   draw(){ const d=$("duelMt"); if(!d) return; const B=this.box||{inbox:[], sent:[], got:[]}, t=this.tab;
@@ -14803,7 +14811,7 @@ const LiveRank = {
     return '<div class="lrIt"><em class="c">'+C[0]+'<i class="lb"> '+C[1]+'</i></em><b class="r">'+(i+1)+'</b><span class="n">'+this.esc(r.nick)+'</span>'+(i===0 && r.st>=2 ? '<span class="lrFi">🔥'+r.st+'일</span>' : '')+'<span class="v">'+Number(r.score).toLocaleString()+(k==="words"?'단어':'점')+'</span>'+(k==="today"?'':this.mvH(r.mv))+'</div>'; },   /* (v618) 1위 = 🔥 며칠째 */
   draw(){ const bar=$("lrBar"), R=$("lrRoll"); if(!bar || !R) return;
     try{ const wk=this.who().key; if(this.B && this._wk!==undefined && wk!==this._wk){ this.it=this.build(); this.i=0; if(this.B.who!==undefined && wk!==this.B.who && this._askK!==wk && !this._busy && Date.now()-(this._ask||0)>5000){ this._askK=wk; this._ask=Date.now(); this._f=0; this.fetch(); } } }catch(e){}   /* 아이가 바뀜 → 「나」 줄을 빼고 그 아이로 다시 받기 (한 번) */
-    try{ bar.classList.toggle("nar", (bar.getBoundingClientRect().width||999)<400); }catch(e){}
+    try{ bar.classList.toggle("nar", (bar.offsetWidth||999)<400);   /* (v764) 패드 배율(zoom)이 걸려도 안쪽 폭으로 */ }catch(e){}
     if(!this.it.length){ if(this.st==="load"){ bar.hidden=false; R.classList.remove("go"); R.style.transform="translateY(0)"; R.innerHTML='<div class="lrIt wait"><span class="n">순위를 불러오는 중…</span></div>'; } else bar.hidden=true; return; } bar.hidden=false;
     const a=this.it[this.i%this.it.length], b=this.it[(this.i+1)%this.it.length]; R.classList.remove("go"); R.style.transform="translateY(0)"; R.innerHTML=this.rowH(a)+this.rowH(b);
     clearTimeout(this._t); this._t=setTimeout(()=>this.step(), 2600); },
@@ -15115,7 +15123,7 @@ try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.p
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
 <script src="acct.js?h=ff9f1afd"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
-<script src="chat.js?h=20152ba8"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
+<script src="chat.js?h=fe9092ff"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 <script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>
 </html>

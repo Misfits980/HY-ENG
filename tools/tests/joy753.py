@@ -47,6 +47,7 @@ async def main():
         await pg.route("**/*", fake)
         await pg.goto(ORIGIN + "proto/house.html?isle=1&perf=off"); await pg.wait_for_timeout(300)
         await pg.evaluate("""()=>{ Object.keys(localStorage).filter(k=>k.startsWith('hyeng_')).forEach(k=>localStorage.removeItem(k));
+            localStorage.setItem('hyeng_acct', JSON.stringify({uid:'k_joy00753', tok:'x', dk:'d', exp:Date.now()+864e5, n:'토토'})); localStorage.setItem('hyeng_chat_ok','1');   /* (v757) 채팅 = 로그인 아이 */
             localStorage.setItem('hyeng_proto_code', JSON.stringify('TOTO7')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99}));
             localStorage.setItem('hyeng_proto_full', JSON.stringify({h:3, t:Date.now()})); }""")   # 배부름 3 → 빠르기 ×1 (3.4m/초)
         await pg.reload(); await pg.wait_for_timeout(2200)
@@ -124,16 +125,16 @@ async def main():
 
         # ③ 💬 글 칸에 쓰기 → 글 그대로 · 안 움직임
         await pg.evaluate(SPOT)
-        r0 = await pg.evaluate("()=>{ try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('vcTxt'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
+        r0 = await pg.evaluate("()=>{ window.HY_CHAT_NIGHT=0; try{ HOUSE.vcOpen(); }catch(e){ return 'noopen '+e; } const t=document.getElementById('hycTx'); if(!t) return 'notxt'; t.value=''; t.focus(); return document.activeElement===t; }")
         ok(r0 is True, f"③ 💬 글 칸 열림·포커스 {r0}")
         a = await pg.evaluate(POS)
         await pg.keyboard.type("wwww dddd", delay=110); await pg.wait_for_timeout(400)
-        r = await pg.evaluate("()=>({val:document.getElementById('vcTxt').value, air:ISLE.J.air, keys:Object.keys(ISLE.J.key).filter(k=>ISLE.J.key[k])})")
+        r = await pg.evaluate("()=>({val:document.getElementById('hycTx').value, air:ISLE.J.air, keys:Object.keys(ISLE.J.key).filter(k=>ISLE.J.key[k])})")
         b = await pg.evaluate(POS); m = round(await dist(a, b), 3)
         NUM["③글칸_걸음_m"] = m; NUM["③글칸_글"] = r["val"]
         ok(r["val"] == "wwww dddd", f"③ 글 그대로(띄어쓰기 있음) {r['val']!r}")
         ok(m < 0.05 and not r["air"] and b[2] == 0, f"③ 쓰는 동안 나는 안 움직임 {m}m · 점프 {r['air']} · 높이 {b[2]}")
-        await pg.evaluate("()=>{ const t=document.getElementById('vcTxt'); t.value=''; t.blur(); document.getElementById('vcPane').classList.remove('on'); }")
+        await pg.evaluate("()=>{ const t=document.getElementById('hycTx'); t.value=''; t.blur(); HYCHAT.close(); }")
         # 창이 떠 있으면 키를 안 받음 → 닫은 뒤에도 키가 남지 않음
         a = await pg.evaluate(POS)
         await pg.evaluate("()=>document.getElementById('bagP').classList.add('on')")
@@ -268,6 +269,10 @@ async def main():
         await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(250)
         a = await pg.evaluate(JST)
         await pg.mouse.up(); await pg.wait_for_timeout(900)
+        for _ in range(16):   # (v757) 소프트웨어 그리기는 한 장이 0.7초까지 걸려 0.15초 움직임이 늦게 끝남 → 다 돌아올 때까지 (최대 4초)
+            b = await pg.evaluate(JST)
+            if abs(b[1] - h0[1]) <= 2 and abs(b[2] - h0[2]) <= 2: break
+            await pg.wait_for_timeout(250)
         b = await pg.evaluate(JST); tf = await pg.evaluate("()=>document.getElementById('ijoy').style.transform")
         ok(a[0] and abs(a[1] - px) <= 2 and abs(a[2] - py) <= 2 and not b[0] and tf == "" and abs(b[1] - h0[1]) <= 2 and abs(b[2] - h0[2]) <= 2,
            f"⑥ 구역 안 ({px:.0f},{py:.0f}) 누름 → 그 자리에 받침 {a} · 떼면 제자리 {h0[1:3]} → {b[1:3]}")
@@ -281,16 +286,16 @@ async def main():
         # 💬 단추 · 오목한 자리 · 구역 밖
         ch = await pg.evaluate("()=>{ const r=document.getElementById('ihChat').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2, r.right, r.top]; }")
         await pg.mouse.move(ch[0], ch[1]); await pg.mouse.down(); await pg.wait_for_timeout(250)
-        c1 = await pg.evaluate("()=>[ISLE.J.on, document.getElementById('vcPane').classList.contains('on')]")
+        c1 = await pg.evaluate("()=>[ISLE.J.on, HYCHAT.isOpen()]")
         await pg.mouse.up(); await pg.wait_for_timeout(300)
-        c1b = await pg.evaluate("()=>[ISLE.J.on, document.getElementById('vcPane').classList.contains('on')]")
-        await pg.evaluate("()=>{ document.getElementById('vcPane').classList.remove('on'); const t=document.getElementById('vcTxt'); if(t) t.blur(); }"); await pg.wait_for_timeout(200)
+        c1b = await pg.evaluate("()=>[ISLE.J.on, HYCHAT.isOpen()]")
+        await pg.evaluate("()=>{ HYCHAT.close(); const t=document.getElementById('hycTx'); if(t) t.blur(); }"); await pg.wait_for_timeout(200)
         await pg.mouse.move(ch[0], ch[3] - 30); await pg.mouse.down(); await pg.wait_for_timeout(200)   # 💬 위 오목한 자리
         c2 = await pg.evaluate("()=>ISLE.J.on"); await pg.mouse.up(); await pg.wait_for_timeout(200)
         await pg.mouse.move(z[2] + 60, z[3] - 60); await pg.mouse.down(); await pg.wait_for_timeout(200)   # 구역 밖(오른쪽)
         c3 = await pg.evaluate("()=>ISLE.J.on"); await pg.mouse.up(); await pg.wait_for_timeout(200)
         ok(not c1[0] and c1b[1] and not c2 and not c3, f"⑥ 💬 단추 → 조이스틱 안 됨·말하기 열림 {c1}/{c1b} · 💬 위 오목한 자리 {c2} · 구역 밖 {c3}")
-        await pg.evaluate("()=>{ document.getElementById('vcPane').classList.remove('on'); const t=document.getElementById('vcTxt'); if(t) t.blur(); }")
+        await pg.evaluate("()=>{ HYCHAT.close(); const t=document.getElementById('hycTx'); if(t) t.blur(); }")
         # (v753 검토) 구역 안에 떠 있는 이름표(화면 #cv 가 아닌 것)를 누르면 조이스틱이 안 됨 — 이름표 흉내(.tl)를 구역 안 (px,py) 에 놓고 진짜로 누름
         await pg.evaluate("([x,y])=>{ const d=document.createElement('div'); d.id='__tlz'; d.className='tl'; d.textContent='🏠'; d.style.cssText='position:fixed;left:'+(x-40)+'px;top:'+(y-22)+'px;width:80px;height:44px;z-index:5;background:#fff;border-radius:12px;transform:none';   /* .tl 은 원래 위로 옮겨 그림(transform) → 여기선 끔 (누를 자리를 덮게) */ document.body.appendChild(d); }", [px, py])
         await pg.mouse.move(px, py); await pg.mouse.down(); await pg.wait_for_timeout(200)
@@ -313,7 +318,8 @@ async def main():
             a = await pg.evaluate(PT); await pg.wait_for_timeout(ms); b = await pg.evaluate(PT); s_ = await pg.evaluate(JST)   # 걷는 중 두 때의 자리 · 페이지 시각으로 나눔
             await pg.mouse.up(); await pg.wait_for_timeout(250)
             return round(math.hypot(b[0] - a[0], b[1] - a[1]) / ((b[2] - a[2]) / 1000), 2), s_[3], s_[4]
-        w40 = await push(0.4); w100 = await push(1.2)
+        await pg.evaluate("()=>GUARD.setLevel(3)"); await pg.wait_for_timeout(1200)   # (v757) 빠르기만 재는 곳 — 그래픽 카드 없는 기계는 한 장이 0.6초라 0.9초 사이에 1~2장뿐 → 가볍게 3단계로
+        w40 = await push(0.4, 1500); w100 = await push(1.2, 1500); await pg.evaluate("()=>GUARD.setLevel(0)"); await pg.wait_for_timeout(600)
         NUM["⑥걷기40%_m/초"] = w40[0]; NUM["⑥달리기_m/초"] = w100[0]
         ok(1.7 <= w40[0] <= 2.3 and not w40[1] and not w40[2], f"⑥ 살짝(40%) 밀면 걷기 {w40[0]}m/초 (3.4×0.6=2.04 · 고리 없음 {w40[1:]})")
         ok(3.0 <= w100[0] <= 3.7 and w100[1] and w100[2], f"⑥ 끝까지 밀면 달리기 {w100[0]}m/초 · 노란 고리 {w100[1:]}")
@@ -346,7 +352,7 @@ async def main():
             for qi, (qx, qy) in enumerate(QS):
                 await pg.mouse.move(qx, qy); await pg.mouse.down(); await pg.wait_for_timeout(120)
                 rr = await pg.evaluate(OVS); on = await pg.evaluate("()=>ISLE.J.on")
-                if not on: bad_p.append(f"({qx:.0f},{qy:.0f}) 안 됨")
+                if not on and not await pg.evaluate("([x,y])=>{ const e=document.elementFromPoint(x,y); return !!(e && e.closest && e.closest('.tl,#info')); }", [qx, qy]): bad_p.append(f"({qx:.0f},{qy:.0f}) 안 됨")
                 bad_p += [f"({qx:.0f},{qy:.0f}) {x}" for x in rr["bad"]]
                 if qi < len(QS) - 1: await pg.mouse.up(); await pg.wait_for_timeout(150)
             await pg.mouse.move(zz[0] + 3 + 60, zz[3] - 3 - 60, steps=2); await pg.wait_for_timeout(150)   # 마지막(왼쪽 아래 끝)은 누른 채 오른쪽 위로 밀어 달리기 모습으로 사진

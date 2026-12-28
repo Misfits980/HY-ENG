@@ -222,3 +222,23 @@
   if(!document.hidden) claim(true);
   window.HY_TAB={off:()=>off, id:ID, blocked:()=>blocked, sleep, wake, claim};
 }catch(e){} })();
+/* (v762) 🚪 넘어가는 중 화면 — 마을 ↔ 게임으로 나갈 때 누르는 순간 바로 덮어서 「멈춘 것」처럼 안 보이게 · 그동안 막 누른 것이 다음 화면 단추를 누르지 않게
+   HYGO(주소) = 덮개를 띄우고 넘어감 · <a href="…index.html"> 은 저절로 · 되돌아오거나(pageshow) 12초가 지나면 걷음 */
+(function(){ try{
+  const HOME='<path d="M14 34 40 13l26 21v31a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5z" fill="#fff3d6"/><path d="M8 37 40 11l32 26" fill="none" stroke-width="9" stroke="#3b2433"/><path d="M8 37 40 11l32 26" fill="none" stroke-width="4.5" stroke="#ff7a6b"/><path d="M33 70V50a7 7 0 0 1 14 0v20z" fill="#8a5a3c"/>',
+    PAD='<path d="M22 28h36c11 0 17 10 17 22 0 10-4 16-11 16-6 0-8-7-13-7H29c-5 0-7 7-13 7C9 66 5 60 5 50c0-12 6-22 17-22z" fill="#7c6cf0"/><path d="M24 38v14M17 45h14" stroke="#fff" stroke-width="5" fill="none"/><circle cx="53" cy="41" r="4" fill="#ffd23f" stroke="none"/><circle cx="61" cy="50" r="4" fill="#ff7a9a" stroke="none"/>';
+  let t=0;
+  const off=()=>{ clearTimeout(t); const d=document.getElementById("hyGo"); if(d) d.remove(); };
+  const on=town=>{ if(document.getElementById("hyGo")) return; const d=document.createElement("div"); d.id="hyGo"; d.setAttribute("role","status");
+    d.setAttribute("style","position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:"+(town?"linear-gradient(#bfe6ff,#eaf7ff 60%,#d8f0d0)":"linear-gradient(#3a2a78,#6a4fd0)")+";touch-action:none;color:"+(town?"#3b2433":"#fff"));
+    d.innerHTML='<style>@keyframes hyGoB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes hyGoD{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}#hyGo i{width:12px;height:12px;border-radius:50%;background:currentColor;animation:hyGoD 1s infinite}@media (prefers-reduced-motion:reduce){#hyGo svg{animation:none!important}}</style>'
+      +'<svg viewBox="0 0 80 80" width="96" height="96" stroke="#3b2433" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" style="animation:hyGoB .8s ease-in-out infinite" aria-hidden="true">'+(town?HOME:PAD)+'</svg><b style="font:400 23px Jua,Pretendard,&quot;Noto Sans KR&quot;,sans-serif">'+(town?"마을로 가는 중":"게임으로 가는 중")+'</b><span style="display:flex;gap:8px"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i></span>';
+    ["pointerdown","click","touchstart"].forEach(k=>d.addEventListener(k, e=>{ e.stopPropagation(); if(k!=="touchstart") e.preventDefault(); }, {passive:k==="touchstart"}));
+    (document.body||document.documentElement).appendChild(d); clearTimeout(t); t=setTimeout(off, 12000); };
+  /* 덮개가 한 번 그려진 다음 넘어감 (바로 넘어가면 브라우저가 옛 화면을 그대로 둠) */
+  window.HYGO=function(u){ if(String(u).charAt(0)==="#"){ location.href=u; return; } if(document.getElementById("hyGo")) return; on(/house\.html/.test(u)); let go=0; const f=()=>{ if(go) return; go=1; location.href=u; }; try{ requestAnimationFrame(()=>requestAnimationFrame(f)); }catch(e){} setTimeout(f, 120); };
+  window.HYGO.on=on; window.HYGO.off=off;
+  addEventListener("pageshow", e=>{ if(e.persisted) off(); });
+  document.addEventListener("click", e=>{ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; const a=e.target && e.target.closest && e.target.closest("a[href]"); if(!a || a.target==="_blank" || a.hasAttribute("download")) return;
+    const h=a.getAttribute("href"); if(!/^(\.\.\/index\.html|(\.\/)?proto\/house\.html)(#.*)?$/.test(h)) return; e.preventDefault(); window.HYGO(h); });
+}catch(e){} })();

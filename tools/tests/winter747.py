@@ -1,5 +1,5 @@
 """(v747b) ❄️ 겨울 섬 — 사용자: 「겨울 시즌이니까 맵도 조금 있으면 변해야 해 · 그거에 대비도 해 줘」
-   ① ?season=winter → 땅·나무·지붕 재질에 눈 표시(TOON uSnow) · 길·물·밭은 그대로 · 풀포기·들꽃 숨김 · 호수 가장자리 살얼음
+   ① ?season=winter → 땅·나무·지붕 재질에 눈 표시(TOON uSnow) · 길·물·밭은 그대로 · 풀포기는 서리 색(v757) · 들꽃 숨김 · 호수 가장자리 살얼음
    ② 섬에서만 uSnow=1 (집 안 = 0) · 첫눈 알림 「It's snowing!」 한 번(다시 와도 안 뜸)
    ③ ?season=spring → 눈 없음 · 얼음 숨김 · 풀 보임 · hySeason() 달 규칙(12~2월 = 겨울)"""
 import asyncio, sys, os
@@ -31,21 +31,24 @@ async def main():
         await pg.route("**/*", fake); await pg.goto(ORIGIN + "proto/house.html?isle=1&v5=1&season=winter"); await pg.wait_for_timeout(400)
         await pg.evaluate(SETUP); await pg.reload(); await pg.wait_for_timeout(2600)
         u0 = await pg.evaluate("()=>TOON.snowV()")
+        # (v757) 느린 기기에서도 놓치지 않게 — 뜬 알림을 모두 적어 둠
+        await pg.evaluate("()=>{ window._ts=[]; const f=()=>document.querySelectorAll('#toast,.toast').forEach(e=>{ const t=e.innerText; if(t && _ts[_ts.length-1]!==t) _ts.push(t); }); new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true}); }")
         await to_isle(pg)
         await pg.evaluate("()=>{ HOUSE.setWx(false); }")
         s = await pg.evaluate(STATE)
         ok(s["season"] == "winter" and s["on"] and s["snowM"] >= 5, "① 겨울 = 눈 재질 %d개 %s" % (s["snowM"], s))
         ok(s["road"] == 0 and s["water"] == 0, "① 길(바닥 판)·물 = 눈 안 덮음")
-        ok(s["grassN"] > 0 and s["grassVis"] == 0, "① 풀포기·들꽃 숨김 (%d)" % s["grassN"])
+        gv = await pg.evaluate("()=>{ let g1=0,g1v=0,g2=0,g2v=0,fr=0; ISLE.G.traverse(o=>{ const t=o.userData.grassT; if(!t) return; if(t===1){ g1++; if(o.visible) g1v++; if(o.material!==o.userData.m0) fr++; } else { g2++; if(o.visible) g2v++; } }); return {g1,g1v,g2,g2v,fr}; }")
+        ok(gv["g1"] > 0 and gv["g1v"] == gv["g1"] == gv["fr"] and gv["g2v"] == 0, "① 풀포기 = 서리 색 (v757) · 들꽃 숨김 %s" % gv)
         ok(s["iceN"] > 0 and s["iceVis"] == s["iceN"], "① 호수 가장자리 살얼음 (%d)" % s["iceN"])
         ok(u0 == 0 and s["u"] == 1, "② 눈 = 섬에서만 (방 %s → 섬 %s)" % (u0, s["u"]))
         r = await pg.evaluate("()=>{ const g=ISLE.G; let gm=null; g.traverse(o=>{ if(!gm && o.isMesh && Array.isArray(o.material) && o.material[0].userData.snow) gm=o.material[0]; }); const f=g.children.find(o=>o.userData.noSnow && o.type==='Group'); let fs=0; if(f) f.traverse(o=>{ if(o.isMesh && [].concat(o.material).some(m=>m.userData.snow)) fs++; }); return {ground:!!gm, key:gm?gm.customProgramCacheKey():'', field:fs}; }")
         ok(r["ground"] and r["key"].endswith("s") and r["field"] == 0, "① 땅 = 눈 셰이더(캐시 키 s) · 밭 = 그대로 %s" % r)
         t = await pg.evaluate("()=>{ const t=document.getElementById('toast'); return t ? t.innerText : ''; }")
         await pg.wait_for_timeout(2100)
-        t = await pg.evaluate("()=>[...document.querySelectorAll('#toast,.toast')].map(e=>e.innerText).join(' | ')")
+        t = await pg.evaluate("()=>_ts.join(' | ')")
         sv = await pg.evaluate("()=>store('hyeng_proto_snow')")
-        ok("snowing" in t and str(sv).startswith("w"), "② 첫눈 알림 「It's snowing!」 %r · %s" % (t[:60], sv))
+        ok("snowing" in t and str(sv).startswith("w"), "② 첫눈 알림 「It's snowing!」 %r · %s" % (t[:160], sv))
         # 사진 — 광장·마을 둘레 (위에서 조금 비스듬히)
         await pg.evaluate("()=>{ try{ document.querySelectorAll('#toast,.toast').forEach(e=>e.classList.remove('on')); }catch(e){} }")
         await pg.wait_for_timeout(800)

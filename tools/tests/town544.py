@@ -180,7 +180,7 @@ async def main():
         g0=await A.evaluate("()=>HOUSE.gems()")
         for i in range(2):
             await until(A, "()=>document.getElementById('hqP').classList.contains('on') && !document.querySelector('#hqP .b').dataset.lock", 20)
-            await A.evaluate("()=>{ const box=document.querySelector('#hqP .b'), e=box.querySelector('.e').textContent, B=TFAC.BOOKS[0], s=B.p.find(x=>x[0]===e)[1]; box.querySelector('[data-w=\"'+s+'\"]').click(); }")
+            await A.evaluate("()=>{ const box=document.querySelector('#hqP .b'), pc=box.querySelector('.e [data-e]'), e=pc?pc.dataset.e:box.querySelector('.e').textContent, B=TFAC.BOOKS[0], s=B.p.find(x=>x[0]===e)[1]; box.querySelector('[data-w=\"'+s+'\"]').click(); }")
             await A.wait_for_timeout(1100)
         ok(await until(A, "()=>JSON.parse(localStorage.getItem('hyeng_proto_lib')||'{}').cat===1", 20) and await A.evaluate("()=>HOUSE.gems()")==g0+3, "⑧ 📖 My Cat 다 읽음 ⭐ 💎3")
         await A.evaluate("()=>document.getElementById('tfLb').classList.remove('on')")

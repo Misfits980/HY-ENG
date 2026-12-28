@@ -29,7 +29,7 @@ async def main():
         # 방 = 하늘·안개 없음
         ok(await E("()=>!skyDome.visible && !scene.fog"), "집 안 = 하늘 공·안개 없음")
         # ③ 새 가구
-        r = await E("""()=>{ const ids=Object.keys(ITEMS).filter(k=>k.startsWith('kk_')); const p=addPlaced('kk_couch',3,3,0,1); const m=p.obj.getObjectByProperty('isMesh',true); const bb=new THREE.Box3().setFromObject(p.obj), s=new THREE.Vector3(); bb.getSize(s);
+        r = await E("""()=>{ const ids=Object.keys(ITEMS).filter(k=>k.startsWith('kk_')); const p=addPlaced('kk_couch',3,3,0,1); const m=p.obj.getObjectByProperty('isMesh',true); p.obj.children.filter(c=>c.userData.inn||c.userData.sh).forEach(c=>{ c.visible=false; p.obj.remove(c); });   /* (v757) 발밑 그늘은 크기에서 뺌 */ const bb=new THREE.Box3().setFromObject(p.obj), s=new THREE.Vector3(); bb.getSize(s);
             return [ids.length, ids.every(k=>PRICE[k]>0), !!m, !!(m && m.userData.p===p), +s.x.toFixed(2), +s.z.toFixed(2), m && m.name]; }""")
         ok(r[0] == 14 and r[1], f"새 가구 14개 · 가게 값 {r[:2]}")
         ok(r[2] and r[3] and r[4] <= 1.96 and r[5] <= 0.98 and r[6] == "kk:couch_pillows", f"🛋 couch(노랑) = 모델 · 칸(2×1) 안 · 눌러서 고르기 {r[2:]}")

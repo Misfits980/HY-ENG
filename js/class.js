@@ -2792,7 +2792,8 @@ var Battle = { CHEST:(navigator.webdriver && !window.HY_CHEST) ? 0 : 1/7,
     return '<div class="btTimer'+(big?' big':'')+(l<=30000 && st.s==="run"?' hurry':'')+'"><b>'+(st.s==="wait"?'⏳ 기다리는 중':st.s==="count"?'시작까지 '+cd:st.s==="end"?'🏁 끝':this.noLimit()?'⏱ 선생님이 끝낼 때까지':'⏱ '+Raid.mmss(l))+'</b><div class="rdHp"><i style="width:'+(st.s==="run"?pc:100)+'%"></i></div></div>'; },
   board(n, big){ const P=this.T().p||{}, R=this.rank(), top=Math.max(1, ...R.map(k=>P[k].sc|0)), c=this.cfg(), now=this.now();
     let teamH='';
-    if(c.team && c.mode!=="flag"){ const T=HyBoss.teams(), agg={};   // (v322) 깃발 레이스에서는 '1인 평균 점수' 줄을 안 보임 (깃발 칸과 숫자가 달라 헷갈림) R.forEach(k=>{ const t=P[k].t||"_"; (agg[t]=agg[t]||{s:0,n:0}); agg[t].s+=P[k].sc|0; agg[t].n++; });
+    if(c.team && c.mode!=="flag"){ const T=HyBoss.teams(), agg={};   /* (v322) 깃발 레이스에서는 '1인 평균 점수' 줄을 안 보임 (깃발 칸과 숫자가 달라 헷갈림) · (v762) 설명 줄에 묻혀 늘 비어 있던 것 */
+      R.forEach(k=>{ const t=P[k].t||"_"; (agg[t]=agg[t]||{s:0,n:0}); agg[t].s+=P[k].sc|0; agg[t].n++; });
       const ks=Object.keys(agg).sort((a,b)=>agg[b].s/agg[b].n-agg[a].s/agg[a].n);
       teamH='<div class="btTeams">'+ks.map((t,i)=>'<span>'+(i===0?'🏆 ':'')+this.esc(T[t]?(T[t].e||"")+" "+T[t].n:"반 없음")+' <b>'+Math.round(agg[t].s/agg[t].n)+'</b><small>1인 평균 · '+agg[t].n+'명</small></span>').join('')+'</div>'; }
     return teamH+'<div class="btBoard'+(big?' big':'')+'">'+R.slice(0,n).map((k,i)=>{ const p=P[k], pc=Math.round((p.sc|0)/top*100), me=k===this.me;

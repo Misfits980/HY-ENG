@@ -52,7 +52,7 @@ async def main():
         t=await E("()=>document.getElementById('toast').textContent")
         ok("섬 한 바퀴" in t, f"② 도장 알림 {t[:40]}")
         # ③ 밤
-        await E("()=>{ window.HY_HOUR=23; drawLabels(); for(let i=0;i<5;i++) VIL.tick(.1); }"); await pg.wait_for_timeout(400)
+        await E("()=>{ window.HY_HOUR=23; drawLabels(); for(let i=0;i<5;i++) VIL.tick(.1); try{ DAYR.tick(6); }catch(e){} }"); await pg.wait_for_timeout(400)   # 밤 인사(5초마다 확인 · 밤마다 한 번)를 먼저 끝냄
         r=await E("""()=>{ const sh=LBL.filter(l=>DAYR.CLOSE.has(l.d.k)); const nb=LBL.filter(l=>/^v_(tom|lily|sam|joe)$/.test(l.d.k)); return [sh.length, sh.every(l=>/🌙/.test(l.d.t)), nb.length, nb.every(l=>/💤/.test(l.d.t)), VIL.W().every(w=>!w.c.g.visible), VIL.nbList().filter(x=>x.bang).length]; }""")
         ok(r[0]>=5 and r[1] and r[2]==4 and r[3] and r[4] and r[5]==0, f"③ 밤: 가게 🌙 · 이웃 💤 · 안 보임 · ❗ 없음 {r}")
         await E("()=>{ const L=LBL.find(l=>l.d.k==='mart'); L.d.act(); }"); await pg.wait_for_timeout(500)

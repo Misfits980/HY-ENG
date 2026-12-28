@@ -53,18 +53,18 @@ Christmas|We sing songs at Christmas.|우리는 크리스마스에 노래를 불
 Santa|Santa has a big red bag.|산타는 크고 빨간 자루가 있어요.|I wrote a letter to Santa.|나는 산타에게 편지를 썼어요.|Who left this gift here?|Maybe Santa did!|누가 여기에 선물을 뒀지? / 아마 산타가 뒀을 거야!|크리스마스 아침에
 Halloween|I was a ghost on Halloween.|나는 핼러윈에 유령이 됐어요.|||Why are you dressed like a witch?|It is Halloween today!|왜 마녀처럼 입었어? / 오늘은 핼러윈이잖아!|핼러윈 파티에서
 Thanksgiving|We eat turkey on Thanksgiving.|우리는 추수 감사절에 칠면조를 먹어요.|Thanksgiving is in November in America.|미국의 추수 감사절은 11월이에요.|When do Americans eat turkey?|They eat it on Thanksgiving.|미국 사람들은 언제 칠면조를 먹어? / 추수 감사절에 먹어.|명절을 배울 때
-parade|We watched the parade on the street.|우리는 길에서 행진을 봤어요.
+parade|We watched the parade on the street.|우리는 길에서 행진을 봤어요.|We wore funny hats in the parade.|우리는 행진할 때 웃긴 모자를 썼어요.|What will our class do on Children's Day?|We'll walk in a parade with flags.|어린이날에 우리 반은 뭘 해? / 깃발을 들고 행진할 거야.|어린이날 행사 준비
 fireworks|We saw fireworks in the night sky.|우리는 밤하늘에서 불꽃놀이를 봤어요.|The fireworks were loud and bright.|불꽃놀이는 시끄럽고 밝았어요.|Boom! The sky is full of colors!|I love fireworks!|펑! 하늘이 색깔로 가득해! / 나는 불꽃놀이가 정말 좋아!|축제 날 밤에
 celebrate|We celebrate New Year's Day together.|우리는 새해 첫날을 함께 축하해요.
 decorate|Let's decorate the Christmas tree.|크리스마스트리를 장식하자.|I want to decorate my room.|나는 내 방을 장식하고 싶어요.
-ribbon|She has a pink ribbon in her hair.|그녀는 머리에 분홍 리본을 했어요.|I put a ribbon on the gift.|나는 선물에 리본을 달았어요.|The gift box looks too simple.|Put a red ribbon on it.|선물 상자가 너무 심심해 보여. / 빨간 리본을 달아 봐.|선물을 포장할 때
+ribbon|She has a pink ribbon in her hair.|그녀는 머리에 분홍 리본을 했어요.|I tied a red ribbon around the gift box.|나는 선물 상자에 빨간 리본을 묶었어요.|The gift box looks too simple.|Put a red ribbon on it.|선물 상자가 너무 심심해 보여. / 빨간 리본을 달아 봐.|선물을 포장할 때
 present|I opened my present first.|나는 내 선물을 먼저 열었어요.
 turkey|The turkey is a big bird.|칠면조는 큰 새예요.|We cooked a turkey for the party.|우리는 파티 때 칠면조를 요리했어요.|Is this a big chicken?|No, it is a turkey.|이거 큰 닭이야? / 아니, 칠면조야.|명절 음식을 볼 때
 husband|Her husband is a firefighter.|그녀의 남편은 소방관이에요.|||Who is that man with your aunt?|He is her husband.|너희 이모와 있는 저 남자는 누구야? / 이모의 남편이야.|가족사진을 볼 때
 wife|His wife is a teacher.|그의 아내는 선생님이에요.|The king and his wife were happy.|왕과 그의 아내는 행복했어요.|Who is the woman next to your uncle?|She is his wife.|너희 삼촌 옆에 있는 여자는 누구야? / 삼촌의 아내야.|가족사진을 볼 때
 parent|A parent must come to the school.|부모님 한 분이 학교에 오셔야 해요.|My mom is a good parent.|우리 엄마는 좋은 부모예요.|Can I go on the field trip?|Yes, ask a parent first.|현장 학습에 가도 돼요? / 응, 먼저 부모님께 여쭤봐.|선생님께 물을 때
-nephew|My nephew is two years old.|내 남자 조카는 두 살이에요.|I gave my nephew a toy car.|나는 남자 조카에게 장난감 차를 줬어요.|Is that baby boy your son?|No, he is my nephew.|저 남자 아기는 당신 아들이에요? / 아니요, 제 남자 조카예요.|가족을 소개할 때
-niece|My niece likes to dance.|내 여자 조카는 춤추는 것을 좋아해요.|Aunt Lily has one niece. It's me!|릴리 이모는 여자 조카가 한 명이에요. 바로 나예요!|Is she your daughter?|No, she is my niece.|저 아이가 당신 딸이에요? / 아니요, 제 여자 조카예요.|가족을 소개할 때
+nephew|My nephew is my brother's son.|내 남자 조카는 우리 형의 아들이에요.|I gave my nephew a toy car.|나는 남자 조카에게 장난감 차를 줬어요.|Is that baby boy your son?|No, he is my nephew.|저 남자 아기는 당신 아들이에요? / 아니요, 제 남자 조카예요.|가족을 소개할 때
+niece|My niece is my sister's daughter.|내 여자 조카는 우리 언니의 딸이에요.|Aunt Lily has one niece. It's me!|릴리 이모는 여자 조카가 한 명이에요. 바로 나예요!|Is she your daughter?|No, she is my niece.|저 아이가 당신 딸이에요? / 아니요, 제 여자 조카예요.|가족을 소개할 때
 grandson|The old man played with his grandson.|할아버지가 손자와 놀았어요.|I am my grandma's first grandson.|나는 우리 할머니의 첫 손자예요.|Who is that boy, Mr. Kim?|He is my grandson.|김 할아버지, 저 남자아이는 누구예요? / 내 손자란다.|할아버지를 만났을 때
 granddaughter|She made a doll for her granddaughter.|그녀는 손녀에게 인형을 만들어 줬어요.|My sister is his only granddaughter.|내 여동생은 그분의 하나뿐인 손녀예요.|Who gave you this letter, Mrs. Lee?|My little granddaughter did.|이 할머니, 이 편지는 누가 줬어요? / 우리 어린 손녀가 줬단다.|할머니를 만났을 때
 gentleman|An old gentleman helped us.|나이 많은 신사가 우리를 도와줬어요.|The gentleman held the door for her.|신사가 그녀를 위해 문을 잡아 줬어요.|He gave his seat to the old lady.|He is a real gentleman.|저 사람이 할머니께 자리를 양보했어. / 진짜 신사네.|버스에서
@@ -109,7 +109,7 @@ awake|Are you awake? It is seven o'clock.|깨어 있니? 일곱 시야.|The baby
 asleep|The cat is asleep on my bed.|고양이가 내 침대에서 잠들어 있어요.|I fell asleep on the sofa.|나는 소파에서 잠들었어요.|Why is Dad so quiet?|He is asleep on the sofa.|아빠가 왜 이렇게 조용해? / 소파에서 잠들었어.|저녁에
 closed|The store is closed on Sunday.|그 가게는 일요일에 닫혀 있어요.|The window was closed all day.|창문은 하루 종일 닫혀 있었어요.|Is the library open now?|No, it is closed today.|도서관이 지금 열려 있어? / 아니, 오늘은 닫혀 있어.|도서관 앞에서
 mad|Mom was mad at me.|엄마가 나에게 화가 나셨어요.|Don't be mad. I am sorry.|화내지 마. 미안해.|I broke your toy car.|What? I am so mad!|내가 네 장난감 차를 망가뜨렸어. / 뭐? 나 정말 화났어!|친구와 다퉜을 때
-hate|I hate bugs in my room.|나는 내 방에 있는 벌레를 몹시 싫어해요.|My cat and dog hate each other.|우리 고양이와 개는 서로를 몹시 싫어해요.|Do you like cold weather?|No, I hate it!|추운 날씨를 좋아해? / 아니, 몹시 싫어해!|날씨 이야기를 할 때
+hate|I hate onions, so I never eat them.|나는 양파를 몹시 싫어해서 절대 안 먹어요.|My cat and dog hate each other.|우리 고양이와 개는 서로를 몹시 싫어해요.|Do you like cold weather?|No, I hate it!|추운 날씨를 좋아해? / 아니, 몹시 싫어해!|날씨 이야기를 할 때
 work|My parents work at a hospital.|우리 부모님은 병원에서 일해요.|Farmers work hard every day.|농부들은 날마다 열심히 일해요.|Where does your dad work?|He is a chef in a hotel.|너희 아빠는 어디에서 일하셔? / 호텔 요리사이셔.|가족 이야기를 할 때
 leave|We must leave now.|우리는 지금 떠나야 해요.|The bus will leave in five minutes.|버스는 오 분 뒤에 떠나요.|When does the train go?|It will leave at three.|기차가 언제 가요? / 세 시에 떠나.|기차역에서
 hang|Hang your coat on the wall.|코트를 벽에 거세요.|Monkeys can hang from a branch.|원숭이는 나뭇가지에 매달릴 수 있어요.
@@ -119,13 +119,13 @@ fight|My brother and I fight a lot.|형과 나는 많이 싸워요.
 cover|Cover your mouth when you cough.|기침할 때 입을 덮어 가리세요.|I cover my bed with a blue blanket.|나는 침대를 파란 이불로 덮어요.|The baby looks cold.|Cover her with this blanket.|아기가 추워 보여. / 이 담요로 덮어 줘.|아기를 돌볼 때
 print|Please print two pages.|두 쪽을 인쇄해 주세요.|I want to print this picture.|나는 이 사진을 인쇄하고 싶어요.|I need this on paper.|You can print it here.|이게 종이로 필요해요. / 여기서 인쇄하면 돼.|숙제를 할 때
 introduce|Let me introduce my friend Yuna.|내 친구 유나를 소개할게.|I had to introduce myself in English.|나는 영어로 나를 소개해야 했어요.|Who is your new friend?|Let me introduce him to you.|네 새 친구는 누구야? / 너에게 소개해 줄게.|친구를 소개할 때
-understand|I don't understand this question.|나는 이 질문을 이해하지 못하겠어요.|Now I understand the story.|이제 나는 그 이야기를 이해해요.|Is the book too hard for you?|Yes, I can't understand it.|그 책이 너무 어렵니? / 네, 이해를 못 하겠어요.|책을 읽을 때
+understand|I don't understand this question.|나는 이 질문을 이해하지 못하겠어요.|I can't understand French.|나는 프랑스어를 이해하지 못해요.|Is the book too hard for you?|Yes, I can't understand it.|그 책이 너무 어렵니? / 네, 이해를 못 하겠어요.|책을 읽을 때
 return|I must return this book today.|나는 오늘 이 책을 돌려줘야 해요.|The birds return every spring.|그 새들은 봄마다 돌아와요.
 care|I care about my little brother.|나는 어린 남동생을 신경 써요.|Nurses care for sick people.|간호사는 아픈 사람을 돌봐요.|Do you like your new puppy?|Yes, I care for him every day.|새 강아지가 좋아? / 응, 날마다 돌봐.|강아지 이야기를 할 때
 police|The police found the lost child.|경찰이 길 잃은 아이를 찾았어요.|Mom called the police last night.|엄마가 어젯밤에 경찰을 불렀어요.|Someone took my bike!|Let's call the police.|누가 내 자전거를 가져갔어! / 경찰을 부르자.|도둑을 맞았을 때
 story|Grandma told me a funny story.|할머니가 나에게 웃긴 이야기를 해 주셨어요.|I wrote a story about a brave cat.|나는 용감한 고양이 이야기를 썼어요.
 danger|The boat was in danger.|배가 위험에 빠졌어요.|The sign says "Danger!"|표지판에 "위험!"이라고 쓰여 있어요.|Can I swim here?|No, that sign says "Danger!"|여기서 수영해도 돼요? / 아니, 저 표지판에 "위험!"이라고 쓰여 있어.|강가에서
-television|We bought a big television.|우리는 큰 텔레비전을 샀어요.|I watch television after dinner.|나는 저녁을 먹고 텔레비전을 봐요.|What do you do after dinner?|I watch television with Dad.|저녁 먹고 뭐 해? / 아빠와 텔레비전을 봐.|저녁 이야기를 할 때
+television|We watched the soccer game on television.|우리는 텔레비전으로 축구 경기를 봤어요.|I watch television after dinner.|나는 저녁을 먹고 텔레비전을 봐요.|What do you do after dinner?|I watch television with Dad.|저녁 먹고 뭐 해? / 아빠와 텔레비전을 봐.|저녁 이야기를 할 때
 radio|Grandpa listens to the radio every day.|할아버지는 날마다 라디오를 들으세요.
 voice|She has a beautiful voice for singing.|그녀는 노래하기 좋은 아름다운 목소리를 가졌어요.|My voice sounded strange after the cold.|감기에 걸린 뒤 내 목소리가 이상했어요.|Who is calling you right now?|I know that voice. It's my uncle!|지금 누가 너한테 전화하는 거야? / 이 목소리 알아. 우리 삼촌이야!|전화를 받았을 때
 luggage|Put your luggage on the cart, please.|짐을 카트에 올려 주세요.|We carried our luggage to the hotel room.|우리는 짐을 호텔 방까지 옮겼어요.|Where can we get our bags?|Wait here for your luggage.|가방은 어디서 찾아요? / 여기서 짐을 기다리세요.|공항 도착 후
@@ -135,3 +135,6 @@ Asia|Many people in Asia eat rice every day.|아시아의 많은 사람이 날�
 free|The birds are free in the open sky.|새들은 넓은 하늘에서 자유로워요.|The museum was free for the students on Monday.|월요일에 박물관은 학생들에게 무료였어요.|How much is a ticket for kids?|It's free for kids under seven!|어린이 표는 얼마예요? / 일곱 살이 안 된 아이는 무료예요!|놀이공원 입구
 problem|Can you help me with this math problem?|이 수학 문제 좀 도와줄 수 있어요?|Which math problem is the hardest in this book?|이 책에서 가장 어려운 수학 문제는 어느 것일까요?|Why do you look so worried?|My computer has a big problem.|왜 그렇게 걱정스러워 보여? / 내 컴퓨터에 큰 문제가 생겼어.|걱정스러운 얼굴을 볼 때
 drawer|My socks are in the top drawer.|제 양말은 맨 위 서랍에 있어요.|I found my old diary in the drawer yesterday.|저는 어제 서랍에서 옛날 일기장을 찾았어요.|Where are the scissors for my project?|In the desk drawer, on the left.|과제에 쓸 가위 어디 있어? / 책상 서랍 안, 왼쪽에 있어.|가위를 찾을 때
+menu|Can I see the menu for lunch, please?|점심 메뉴를 볼 수 있을까요?|What is on the menu today?|오늘 메뉴에는 뭐가 있어요?|What food do they have here?|Let's look at the menu.|여기 무슨 음식이 있어? / 메뉴판을 보자.|식당에 앉았을 때
+postcard|I put a stamp on the postcard.|나는 엽서에 우표를 붙였어요.|My grandmother mailed us a postcard from the mountains.|할머니가 산에서 우리에게 엽서를 보내 주셨어요.|How can I say hello from the island?|Send your friends a pretty postcard.|섬에서 어떻게 안부를 전해? / 친구들에게 예쁜 엽서를 보내.|섬 여행 중에
+violin|My sister plays the violin in the school band.|우리 언니는 학교 악단에서 바이올린을 켜요.|A violin has four strings.|바이올린은 줄이 네 개예요.|What is that sweet music upstairs?|My brother is playing the violin.|위층에서 나는 저 고운 음악은 뭐야? / 우리 형이 바이올린을 켜고 있어.|위층 음악 소리를 들을 때

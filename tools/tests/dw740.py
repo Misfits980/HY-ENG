@@ -118,6 +118,9 @@ async def main():
             if await B_.evaluate("()=>!!document.querySelector('#mgUI [data-j]')"): break
         await B_.evaluate("()=>document.querySelector('#mgUI [data-j]').click()"); await steps(4)
         for x in P2: await x.evaluate("()=>{ MG.run.fast=true; }")
+        for _ in range(20):   # (v764) 방장 화면에 친구가 보인 뒤에 시작 (그 전에 누르면 「1명 더」 안내만 뜨고 시작 안 됨)
+            if await A_.evaluate("()=>document.querySelector('#mgUI').innerText.includes('민수')"): break
+            await steps(1)
         await A_.evaluate("()=>document.querySelector('#mgUI [data-st]').click()"); await steps(4)
         for x in P2: await x.evaluate("()=>{ TWN8.test=(TWN8.test||0)+7000; }")
         W = {0: set(), 1: set()}; PH = {0: set(), 1: set()}; drawn = False; seen = None

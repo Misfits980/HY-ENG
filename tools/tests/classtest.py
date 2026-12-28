@@ -33,7 +33,7 @@ async def main():
             if "학부모 문자" in txt: bad.append(f"{name} (v753 P1-F) 학부모 문자는 없앴는데 보임")
             tabs=await pg.evaluate("()=>{ const t=document.getElementById('adTabs'), rl=document.getElementById('shAdmin').classList.contains('adWd'), b=[...t.querySelectorAll('button[data-t]')].filter(x=>x.dataset.t!=='set'); return [b.length, new Set(b.map(x=>Math.round(rl ? x.getBoundingClientRect().left : x.getBoundingClientRect().top))).size, document.documentElement.scrollWidth<=innerWidth, rl]; }")
             print(name, "tabs", tabs)
-            if tabs[0]!=7 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개 · (v753 P1-H) 넓은 창(1100~)은 왼쪽 세로 레일 = 왼쪽이 같음
+            if tabs[0]!=6 or tabs[1]!=1: bad.append(f"{name} 탭이 한 줄이 아님 {tabs}")   # (v735) 🏠 오늘 탭 더함 = 7개 · (v753 P1-H) 넓은 창(1100~)은 왼쪽 세로 레일 = 왼쪽이 같음
             if tabs[3]!=(W>=1100): bad.append(f"{name} (v753 P1-H) 레일은 폭 1100 넘을 때만 {tabs}")
             await pg.screenshot(path=OUT+f"class_{name}.png", full_page=False)
             if name=="phone":
@@ -70,7 +70,7 @@ async def main():
                 # 옛 서버 (v2) — 처음부터
                 await pg.reload(); await pg.wait_for_timeout(1000)
                 await pg.evaluate("(R)=>{ window._srvV=2; Online.on=()=>true; Notice.fetch=()=>Promise.resolve({v:2, notices:[]}); Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:false, err:'type'} : {ok:true}); localStorage.removeItem('hyeng_admin_rep'); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Admin.open(); }", REP)
-                await pg.wait_for_timeout(500); await pg.click('#adTabs [data-t="rec"]'); await pg.wait_for_timeout(700)
+                await pg.wait_for_timeout(500); await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(700)
                 t2=await pg.evaluate("()=>document.getElementById('adBody').innerText"); print("old", t2[:80].replace("\n"," / "))
                 if "Code.gs" not in t2: bad.append("옛 서버 안내 없음")
                 await pg.screenshot(path=OUT+"class_old.png")

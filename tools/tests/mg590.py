@@ -55,14 +55,14 @@ async def main():
                 await pg.wait_for_timeout(2200); await pg.screenshot(path=OUT+"mg590_gates.png")
                 await pg.evaluate("()=>{ const g=MG.SPOT.arena; TFAC.warp(g[0]+.5, g[2]+3.6); }"); await pg.wait_for_timeout(600)   # 시험 화면은 걸음이 느림 → 문 앞으로
                 await pg.evaluate("()=>{ const L=LBL.find(l=>l.d.k==='mg_arena'); L.d.act(); }")
-                for _ in range(60):
+                for _ in range(140):
                     if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.phase==='menu')"): break
                     await pg.wait_for_timeout(250)
                 await pg.wait_for_timeout(600)
-                r=await pg.evaluate("()=>{ const s=document.querySelector('#mgUI .aSide'); return [!!s && s.offsetWidth>0, s && s.innerText.includes('혼자 하기'), document.querySelectorAll('#mgUI .aMaps [data-m]').length, /3판/.test(document.querySelector('#mgUI .aMe').innerText), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
+                r=await pg.evaluate("()=>{ const s=document.querySelector('#mgUI .aM .puM'); return [!!s && s.offsetWidth>0, s && s.innerText.includes('혼자 하기'), s.querySelectorAll('.puSeg [data-sg]').length, /3\\s*판/.test(s.querySelector('.puCoin').innerText), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
                 ok(r==[True,True,3,True,"none"], f"① (v599) 누르면 아레나 메뉴 화면 (혼자 · 같이 · 맵 3 · 오늘 🪙 3판 · 쏘기 버튼은 숨김) {r}")
                 await pg.screenshot(path=OUT+"mg590_lobby.png")
-                await pg.evaluate("()=>document.querySelector('#mgUI .aSide [data-c=solo]').click()"); await pg.wait_for_timeout(200)
+                await pg.evaluate("()=>document.querySelector('#mgUI .puM [data-m=solo]').click()"); await pg.wait_for_timeout(200)
                 await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-s=diff][data-v=easy]').click()")
                 r=await pg.evaluate("()=>JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}').diff")
                 ok(r=="easy", f"① 고른 실력은 기억 {r}")
@@ -77,7 +77,7 @@ async def main():
                 ok(r==[True,False], f"② 3초 세기 동안은 못 쏨 {r}")
                 await pg.evaluate("()=>{ for(let i=0;i<70;i++) MG.step(.05,false); }")
                 r=await pg.evaluate("""()=>{ const R=MG.run, me=R.me, b=R.ACT[1]; R.ACT.forEach(a=>{ if(a.bot && a!==b){ a.alive=false; a.resp=999; } });
-                    me.p.set(0,0,22); me.v.set(0,0,0); b.p.set(0,0,16); b.v.set(0,0,0); b.prot=0; b.soak=0; b.brain.think=99; const out=[];
+                    me.p.set(0,0,22); me.v.set(0,0,0); me.yaw=0; me.pitch=0; MG.step(.01,true); me.p.set(0,0,22); me.v.set(0,0,0); b.p.set(0,0,16); b.v.set(0,0,0); b.prot=0; b.soak=0; b.brain.think=99; const out=[];
                     for(let k=0;k<3;k++){ me.cd=0; const e=new THREE.Vector3(me.p.x, me.p.y+1.48, me.p.z), c=new THREE.Vector3(b.p.x, b.p.y+.7, b.p.z); b.p.set(0,0,16); const d=c.clone().sub(e).normalize(); R.fire(me, e, d); out.push(Math.round(b.soak)); }
                     return [out, b.alive, me.wi, me.kills, document.querySelector('#mgUI .aLad b.c').textContent, document.querySelector('#mgUI .aFd').innerText.includes('Tom')]; }""")
                 ok(r[1]==False and r[2]==1 and r[3]==1 and r[4]=="✌️" and r[5], f"② 3번 맞히면 흠뻑 → 다음 무기 ✌️ 쌍권총 · 알림 {r}")

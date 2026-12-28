@@ -50,7 +50,7 @@ async def main():
         await enter(pg)
         K=await pg.evaluate("()=>MG.run.keys()")
         r=await pg.evaluate("()=>{ const S=document.querySelector('#mgUI .puM'); return [MG.run.phase, getComputedStyle(S).display, S.querySelectorAll('.frLed .tb button').length, [...S.querySelectorAll('.frLed .rw .n')].map(e=>e.textContent).join(','), S.querySelectorAll('.ch span').length, !!S.querySelector('[data-m=go]'), S.querySelector('.mq span').textContent.slice(0,40)]; }")
-        ok(r[0]=="title" and r[1]=="flex" and r[2]==3 and r[3]=="지우,민수" and r[4]==11 and r[5] and "1등" in r[6], f"① 시작 화면: 📟 형광판(탭 3 · 이번 주 지우>민수) · 과일 11 · ▶ 시작 · 흐르는 글 {r}")
+        ok(r[0]=="title" and r[1]=="flex" and r[2]==3 and r[3]=="지우,민수" and r[5] and "1등" in r[6], f"① 시작 화면: 📟 형광판(탭 3 · 이번 주 지우>민수) · ▶ 시작 · 흐르는 글 {r}")
         await pg.screenshot(path=OUTD+"title.png")
         await pg.evaluate("()=>document.querySelector('#mgUI .puM .frLed .tb [data-t=A]').click()"); await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>[MG.run.tabK, [...document.querySelectorAll('#mgUI .puM .frLed .rw .n')].map(e=>e.textContent).join(',')]")

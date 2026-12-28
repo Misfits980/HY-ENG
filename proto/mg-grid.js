@@ -115,7 +115,7 @@ function start(api){
   const disp=[]; disp.push(scene.background);
 
   const LED={cv:null, tx:null, txt:"", col:""};
-  function ledDraw(t, col){ if(!LED.cv || (LED.txt===t && LED.col===col)) return; LED.txt=t; LED.col=col; const g=LED.cv.getContext("2d"); g.fillStyle="#05061a"; g.fillRect(0,0,128,32);
+  function ledDraw(t, col){ if(innerWidth<innerHeight*.9) t="★  ★  ★";   /* (v757) 세로 화면은 위쪽 점수 줄이 전광판 바로 앞이라 글자끼리 겹쳐 안 읽혔음 (무늬 이름은 판 시작 글에 나옴) */ if(!LED.cv || (LED.txt===t && LED.col===col)) return; LED.txt=t; LED.col=col; const g=LED.cv.getContext("2d"); g.fillStyle="#05061a"; g.fillRect(0,0,128,32);
     g.font="bold 16px Jua, Nunito, sans-serif"; const tw=g.measureText(t).width; if(tw>120) g.font="bold "+Math.max(9, Math.floor(16*120/tw))+"px Jua, Nunito, sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle=col; g.fillText(t,64,17);
     const d=g.getImageData(0,0,128,32); for(let y=0;y<32;y++) for(let x=0;x<128;x++){ if(x%2===1||y%2===1){ const o=(y*128+x)*4; d.data[o]*=.35; d.data[o+1]*=.35; d.data[o+2]*=.35; } } g.putImageData(d,0,0); LED.tx.needsUpdate=true; }   /* 점 LED 느낌 */
   /* ── 방: 네온 놀이방 · LED 칸(빛 번짐) · 조명 ── */
@@ -261,28 +261,30 @@ function start(api){
 #mgUI .gFl.g{color:#ffe14d;font-size:30px} #mgUI .gFl.r{color:#ff8a9c;font-size:26px}
 @keyframes gFl{0%{transform:translate(-50%,-50%) scale(.5)}20%{transform:translate(-50%,-90%) scale(1.2)}100%{transform:translate(-50%,-240%) scale(1);opacity:0}}
 #mgUI .mgMsg .gStg{display:inline-block;font-weight:400;font-size:54px;color:#ffd860;-webkit-text-stroke:9px #0D0F33;paint-order:stroke fill;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 #0D0F33);text-shadow:none;white-space:nowrap}
-#mgUI .mgB[data-b=jump]{right:max(22px,calc(env(safe-area-inset-right) + 14px));bottom:calc(36px + env(safe-area-inset-bottom));width:108px;height:108px;font-size:25px;font-family:var(--kr);background:#FFF6E3;color:#4A2E1F;border:4px solid #4A2E1F;box-shadow:0 0 0 4px #fff,inset 0 -9px 0 rgba(74,46,31,.14),0 7px 0 4px rgba(74,46,31,.4);opacity:.94}
-#mgUI .mgB[data-b=jump].dn{transform:translateY(5px) scale(.96);background:#ffe9b8;box-shadow:0 0 0 4px #fff,0 2px 0 4px rgba(74,46,31,.4)}
-#mgUI .mgB[data-b=jump] small{font-size:22px;margin:0 0 -4px;order:-1;opacity:1}
+#mgUI .mgB[data-b=jump]{right:max(22px,calc(env(safe-area-inset-right) + 14px));bottom:calc(36px + env(safe-area-inset-bottom));width:108px;height:108px;font-size:21px;font-family:var(--kr);background:linear-gradient(#ffd87a,#f0a33a);color:#5a3208;border:4px solid #4A2E1F;box-shadow:0 0 0 4px #fff,inset 0 -9px 0 rgba(74,46,31,.14),0 7px 0 4px rgba(74,46,31,.4);opacity:.94}
+#mgUI .mgB[data-b=jump].dn{transform:translateY(5px) scale(.96);background:linear-gradient(#f7c55c,#e59328);box-shadow:0 0 0 4px #fff,0 2px 0 4px rgba(74,46,31,.4)}
+#mgUI .mgB[data-b=jump] small{width:38px;height:38px;margin:-4px 0 0;order:-1;opacity:1} #mgUI .mgB[data-b=jump] small svg{width:100%;height:100%;display:block}
+#mgUI .mgJoyH{border:4px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font-size:14px;line-height:1.3;text-shadow:0 1px 3px #000}
+#mgUI .mgMsg{top:26%}
 #mgUI.gMenuOn .mgB,#mgUI.gMenuOn .mgJoy,#mgUI.gMenuOn .mgJoyH,#mgUI.gMenuOn .gTop,#mgUI.gMenuOn .gIntro{display:none!important}
-#mgUI .gRoom{--nv:#1E2160;--nv2:#262a78;--deep:#0D0F33;--gold:#FFC94A;--pink:#FF4FA8;--mint:#2FD49A;--sky:#3FD8FF;position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top));transform:translateX(-50%);width:min(400px,calc(100vw - 24px));background:linear-gradient(#262a78,#171a52);border:3px solid var(--gold);border-radius:22px;box-shadow:0 0 0 3px var(--deep),inset 0 0 0 2px rgba(255,201,74,.22),0 0 30px rgba(63,216,255,.25);padding:12px 14px;pointer-events:auto;text-align:center;font-size:16px}
+#mgUI .gRoom{--nv:#f7ecd6;--nv2:#fffefa;--deep:#7d4a28;--gold:#e2c49a;--pink:#ffd9a0;--mint:#2FD49A;--sky:#3FD8FF;--pl:#e2c49a;--pk:#4a3228;--ps:rgba(110,72,36,.18);--aw:#5a64d8;color:#4a3228;position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top));transform:translateX(-50%);width:min(400px,calc(100vw - 24px));background:#fff9ee;border:2.5px solid var(--gold);border-radius:24px;box-shadow:0 7px 0 rgba(90,55,30,.35),0 14px 34px rgba(20,10,40,.4);padding:12px 14px;pointer-events:auto;text-align:center;font-size:16px}
 @media (min-width:760px),(orientation:landscape){ #mgUI .gRoom{top:calc(58px + env(safe-area-inset-top))} }
-#mgUI .gRoom h4{margin:0 0 6px;font-size:23px;font-weight:400;color:#ffd860}
+#mgUI .gRoom h4{margin:0 0 6px;font-size:23px;font-weight:400;color:#5a3522}
 #mgUI .gRoom .sub{font-size:14px;opacity:.88;margin:4px 0}
 #mgUI .gRoom .puBtn{font-size:18px;min-height:46px;padding:7px 14px;margin:5px 3px 0;display:inline-flex}
 #mgUI .gRoom .rl{display:flex;flex-direction:column;gap:7px;margin:8px 0;max-height:34vh;overflow:auto;padding:2px 2px 6px}
 #mgUI .gRoom .rl .puBtn{margin:0;width:100%;justify-content:flex-start;font-size:16px}
 #mgUI .gRoom .pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
-#mgUI .gRoom .pl span{background:var(--nv);border:2px solid rgba(255,201,74,.55);border-radius:999px;padding:4px 12px}
-#mgUI .gRoom .pl span.me{background:var(--pink);border-color:#fff}
-#mgUI .gRoom .rH{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#mgUI .gRoom .rH b{font-size:19px;font-weight:400;color:#ffd860}#mgUI .gRoom .rH small{font-size:13px;opacity:.85}
-#mgUI .gRoom .sds{display:inline-flex;gap:4px}#mgUI .gRoom .sd{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}#mgUI .gRoom .sd.e{background:transparent;opacity:.6}
+#mgUI .gRoom .pl span{background:var(--nv);border:2px solid var(--gold);border-radius:999px;padding:4px 12px}
+#mgUI .gRoom .pl span.me{background:var(--pink);border-color:#f7932f}
+#mgUI .gRoom .rH{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#mgUI .gRoom .rH b{font-size:19px;font-weight:400;color:#5a3522}#mgUI .gRoom .rH small{font-size:13px;opacity:.85}
+#mgUI .gRoom .sds{display:inline-flex;gap:4px}#mgUI .gRoom .sd{width:12px;height:12px;border-radius:50%;border:2px solid #b99a72;box-sizing:border-box}#mgUI .gRoom .sd.e{background:transparent;opacity:.6}
 #mgUI .gRoom .rH em{font-style:normal;font-size:14px;font-weight:800}
 #mgUI .gRoom .rB{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:4px}#mgUI .gRoom .rB .puBtn{margin:0;min-height:44px}#mgUI .gRoom .rB .sub{margin:0}
 #mgUI .gCnt{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font-size:120px;font-family:var(--en);font-weight:900;color:#ffd860;-webkit-text-stroke:12px #0D0F33;paint-order:stroke fill;pointer-events:none}
 #mgUI .gOut{position:absolute;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 16px;font-size:15px;pointer-events:none;display:none;white-space:nowrap}
-#mgUI .gHow{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(13,15,51,.72);pointer-events:auto;padding:16px}
-#mgUI .gHow>div{background:#FFF6E3;color:#4A2E1F;border:3px solid #4A2E1F;border-radius:22px;box-shadow:0 0 0 4px #fff,0 8px 0 4px rgba(74,46,31,.35);padding:14px 16px;width:min(100%,430px);font-size:16px;line-height:1.5;max-height:100%;overflow:auto}
+#mgUI .gHow{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(58,36,30,.5);pointer-events:auto;padding:16px}
+#mgUI .gHow>div{background:#fff9ee;color:#4a3228;border:2.5px solid #e2c49a;border-radius:24px;box-shadow:0 7px 0 rgba(90,55,30,.35),0 18px 44px rgba(60,30,20,.35);padding:14px 16px;width:min(100%,430px);font-size:16px;line-height:1.5;max-height:100%;overflow:auto}
 #mgUI .gHow h4{margin:0 0 8px;font-size:24px;font-weight:400;text-align:center} #mgUI .gHow p{margin:0 0 9px;display:flex;gap:10px;align-items:center} #mgUI .gHow p>i{flex:none;width:34px;height:34px;border-radius:9px;border:2.5px solid #4A2E1F;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
 #mgUI .gHow .paBtn{margin:6px auto 0;font-size:19px;padding:7px 26px;min-height:46px}
 @media (orientation:landscape) and (max-height:520px){ #mgUI .gHow>div{width:min(100%,700px);display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding:10px 14px} #mgUI .gHow h4,#mgUI .gHow .paBtn{grid-column:1/-1} #mgUI .gHow h4{font-size:20px;margin-bottom:5px} #mgUI .gHow p{font-size:14px;margin-bottom:6px;line-height:1.35} #mgUI .gHow p>i{width:28px;height:28px} }
@@ -439,7 +441,7 @@ function start(api){
       PUI.result(hud, {res:(stars>0||CO)?"win":"lose", stars, title:CO?"함께 "+reached+" 판까지!":reached+" 판까지!", av:api.av,
         sub:DF[DFK].ic+" "+DF[DFK].nm+" · "+(CO ? "👫 "+who.map(esc).join(" · ") : (st.lives>0?"⏰ 시간이 다 됐어요":"❤️ 를 다 썼어요")+" · 지운 칸 "+st.steps),
         rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 상 끝"], [CO?"🤝":"star", st.score.toLocaleString(), CO?"다 같이":"점수", newSc], CO?["🟦", st.steps, "내가 지운 칸"]:["🔥", "×"+st.best, "최고 콤보"]],
-        extra:newSt?'🏆 <b style="color:#ffd860">최고 기록! '+reached+' 판</b>':reached<3?'다음엔 <b style="color:#ffd860">3판</b>까지 가 봐요 (🪙 10)':reached<5?'<b style="color:#ffd860">5판</b>까지 가면 🪙 15':'',
+        extra:newSt?'🏆 <b style="color:#c2560a">최고 기록! '+reached+' 판</b>':reached<3?'다음엔 <b style="color:#c2560a">3판</b>까지 가 봐요 (🪙 10)':reached<5?'<b style="color:#c2560a">5판</b>까지 가면 🪙 15':'',
         prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3},
         onAgain:()=>api.restart({mode:CO?"co":"solo", df:DFK}), onMenu:()=>api.restart({})}); }, 1100); }
 
@@ -496,12 +498,11 @@ function start(api){
     el.innerHTML='<div><h4>🟦 놀이 방법</h4><p>'+sq("#2f8cff")+'<span><b>파란 칸</b>을 모두 밟으면 다음 판! 판이 넘어갈수록 빨라져요</span></p><p>'+sq("#ff2d55")+'<span><b>빨간 칸</b>이 오면 점프로 넘거나 피해요. 밟으면 ❤️ 하나</span></p><p>'+sq("#ff9a3d")+'<span><b>주황 깜빡</b> = 곧 빨강이 와요</span></p><p>'+sq("#d23dff")+'<span><b>높은 보라 벽</b>은 점프로 못 넘고 나를 밀어요. 틈이나 초록 칸으로 피해요 (가장자리에 끼면 ❤️ 하나)</span></p><p>'+sq("#2fd866")+'<span><b>초록 칸</b>은 안전해요. 판마다 바뀌고 줄어요</span></p><p>'+sq("#ffd23f","⭐")+'<span><b>금빛 칸</b>은 잠깐만 나와요. 밟으면 +50</span></p><p>'+sq("#fff","👫")+'<span><b>같이 하기</b>는 다 같이 점수를 모아요. ❤️ 를 다 쓰면 다음 판에 다시 들어가요</span></p><button class="paBtn">알겠어요!</button></div>';
     el.addEventListener("pointerdown", e=>e.stopPropagation()); el.querySelector("button").onclick=()=>el.remove(); hud.appendChild(el); }
   function menuShow(){ let b={}, t={}; try{ const r=MG.rec(); b=r.b.grid||{}; t=r.t.grid||{}; }catch(e){}
-    PUI.menu(hud, {title:"발판 게임", sub:"파란 칸은 밟고, 빨간 칸은 피해요!", av:api.av, nick:api.nick,
+    PUI.menu(hud, {g:"grid", title:"발판 게임", sub:"파란 칸은 밟고, 빨간 칸은 피해요!", av:api.av, nick:api.nick,
       stats:[["trophy",(b.st|0)+"판","내 최고"],["star",(b.sc|0).toLocaleString(),"최고 점수"]].concat(b.co?[["🤝",(b.co|0).toLocaleString(),"같이 최고"]]:[]),
-      deco:[["🟦","left:8%;top:26%;font-size:34px;transform:rotate(-12deg)"],["🟥","right:9%;top:18%;font-size:30px;transform:rotate(10deg)"],["🟩","right:16%;bottom:16%;font-size:26px;transform:rotate(-8deg)"],["⭐","left:15%;bottom:20%;font-size:26px"]],
       seg:{items:Object.keys(DF).map(k=>[k, DF[k].ic+" "+DF[k].nm+(k==="easy"?" ❤️5":"")]), on:DFK, pick:k=>{ if(!DF[k]) return; DFK=k; try{ localStorage.setItem(DFKEY,k); }catch(e){} menuShow(); }},
       primary:{k:"solo", label:"혼자 하기", ic:"play"}, primaryTop:true, n:2,
-      tiles:[{k:"co", emoji:"👫", bg:"#ff8fc4", nm:"친구랑 같이", sub:"최대 "+MAXP+"명 · 다 같이 점수"},{k:"how", emoji:"❓", bg:"#ffd36b", nm:"놀이 방법", sub:"칸 색깔 알아보기"}],
+      tiles:[{k:"co", emoji:"👫", pic:PUI.ic3("duo"), bg:"#d9f3e2", nm:"친구랑 같이", sub:"최대 "+MAXP+"명 · 다 같이 점수"},{k:"how", emoji:"❓", pic:PUI.ic3("how"), bg:"#e4e8ff", nm:"놀이 방법", sub:"칸 색깔 알아보기"}],
       pay:(()=>{ try{ return MG.payLeft("grid"); }catch(e){ return 0; } })(),
       onPick:k=>{ if(k==="how"){ howShow(); return; } try{ api.sfx.up(); }catch(e){} api.restart({mode:k, df:DFK}); }}); }
   if(MENU){ st.pl=plan(st.seed, 0, DFK); cell.set(st.pl.cell); for(let q=0;q<N*N;q++) if(cell[q]===1) cell[q]=0; st.blue=0; P.p.set(0,0,cx(N-3)); drawHud(); menuShow(); }
@@ -515,6 +516,6 @@ MG.reg("grid", {menu:true, ic:"🟦", nm:"발판 게임", tag:"LED 바닥 · 밟
   opts:[{k:"mode", t:"어떻게 할까요?", d:"solo", v:[["solo","🙋 혼자 하기"],["co","👫 같이 하기 (최대 8명)"]]},{k:"df", t:"난이도 (같이 하기는 방장 것)", d:"normal", v:[["easy","🐣 쉬움 ❤️5"],["normal","🙂 보통"],["hard","🔥 어려움"]]}],
   payTxt:"5판 🪙15 · 3판 🪙10 · 참가 🪙5",
   bestTxt:(b,t)=>'🏆 최고 '+(b.st|0)+'판 · ⭐ '+(b.sc|0)+(b.co?' · 🤝 같이 최고 '+b.co+'점':'')+' · 지운 칸 모두 '+(t.tiles|0)+'개',
-  ui:{look:false, btns:[{b:"jump", ic:"점프", t:"⤒"}]},
+  ui:{look:false, btns:[{b:"jump", ic:"점프", t:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 34 20H26V34H14V20H6Z" fill="#5a3208"/></svg>'}]},
   start});
 })();

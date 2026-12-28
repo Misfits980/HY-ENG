@@ -83,12 +83,12 @@ async def main():
         ok(r == [True, 6, False, True], f"③ 😀 → 6개 → 💪 고르면 내 머리 위 말풍선 {r}")
         # ④ 투명 발판 · 원판 · 킬브릭 · 무너짐 (몸)
         r = await E("""()=>{ const T=HOUSE.TW; for(let d=1; d<60; d++){ T.seed='2026-12-'+d; HOUSE.twBuild('hard'); if(['ghost','turn','brick','crumble'].every(k=>T.secs.includes(k))) break; } T.bot=false; T.cp=5; const out={};
-            { const g=T.S.find(s=>s.inv); T.p.set(HOUSE.TWC, 200, HOUSE.TWC); for(let i=0;i<3;i++) HOUSE.twStep(1/90); const far=g.mesh.material.opacity; T.p.set((g.min.x+g.max.x)/2, g.max.y+0.01, (g.min.z+g.max.z)/2); T.v.set(0,0,0); for(let i=0;i<3;i++) HOUSE.twStep(1/90); out.ghost=[+far.toFixed(2), +g.mesh.material.opacity.toFixed(2)]; }
+            { const g=T.S.find(s=>s.inv); T.p.set(HOUSE.TWC, 200, HOUSE.TWC); let far=9, pk=0, hid=0; for(let i=0;i<300;i++){ T.p.set(HOUSE.TWC, 200, HOUSE.TWC); T.v.set(0,0,0); HOUSE.twStep(1/90); const o=g.mesh.visible?g.mesh.material.opacity:0; far=Math.min(far,o); pk=Math.max(pk,o); if(o<.02) hid++; } T.p.set((g.min.x+g.max.x)/2, g.max.y+0.01, (g.min.z+g.max.z)/2); T.v.set(0,0,0); for(let i=0;i<3;i++) HOUSE.twStep(1/90); out.ghost=[+far.toFixed(2), +g.mesh.material.opacity.toFixed(2), +pk.toFixed(2), hid]; }
             { const d=T.S.find(s=>s.rot); const c=d.rot.c; T.p.set(c[0]+0.8, d.max.y+0.01, c[1]); T.v.set(0,0,0); const a0=Math.atan2(T.p.z-c[1], T.p.x-c[0]); for(let i=0;i<90;i++) HOUSE.twStep(1/90); const a1=Math.atan2(T.p.z-c[1], T.p.x-c[0]); out.turn=[T.onG, +Math.abs(((a1-a0+Math.PI*3)%(Math.PI*2))-Math.PI).toFixed(2), +Math.hypot(T.p.x-c[0], T.p.z-c[1]).toFixed(2)]; }
             { const k=T.S.find(s=>s.kind==='kill' && s.max.y-s.min.y<0.4), b=T.cps[0]; T.p.set((k.min.x+k.max.x)/2, k.max.y+0.2, (k.min.z+k.max.z)/2); T.v.set(0,0,0); for(let i=0;i<40;i++) HOUSE.twStep(1/90); out.brick=Math.hypot(T.p.x-(b.min.x+b.max.x)/2, T.p.z-(b.min.z+b.max.z)/2)<0.2; }
             { const c=T.S.find(s=>s.crumble); T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); T.v.set(0,0,0); HOUSE.twStep(1/90); const st=c.ft>0; for(let i=0;i<90;i++) HOUSE.twStep(1/90); const gone=!c.on, y=T.p.y<c.max.y-0.5; T.p.set(HOUSE.TWC, 200, HOUSE.TWC); for(let i=0;i<300;i++) HOUSE.twStep(1/90); out.crumble=[st, gone, y, c.on]; }
             return out; }""")
-        ok(r["ghost"][0] < 0.1 and r["ghost"][1] > 0.6, f"④ 👀 투명 발판: 멀면 안 보이고 가까우면 보임 {r['ghost']}")
+        ok(r["ghost"][0] == 0 and r["ghost"][1] > 0.6 and r["ghost"][2] > 0.8 and r["ghost"][3] > 180, f"④ 👀 투명 발판 (v769): 평소 안 보임 · 번쩍할 때와 밟을 때 보임 {r['ghost']}")
         ok(r["turn"][0] and r["turn"][1] > 0.6 and abs(r["turn"][2] - 0.8) < 0.1, f"④ 🎠 원판에 서 있으면 같이 돎 (같은 거리) {r['turn']}")
         ok(r["brick"], f"④ 🟥 빨간 칸 밟음 → 맨 아래 {r['brick']}")
         ok(r["crumble"] == [True, True, True, True], f"④ 🍂 밟으면 흔들 → 떨어짐 → 몸도 떨어짐 → 3초 뒤 다시 {r['crumble']}")

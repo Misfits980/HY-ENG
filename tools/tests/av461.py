@@ -44,7 +44,7 @@ async def main():
         ok(r == "wow" and r2 == "wink", f"😱 → 잠깐 깜짝 → 다시 윙크 {r} {r2}")
         # ④
         r = await E("""()=>{ const O=HOUSE.AV_OPT, out=[]; let n=0; for(const st of O.style) for(const h of O.hat) for(const hr of O.hair) for(const ex of O.expr){ const A=HOUSE.buildAvatar({style:st[0], hat:h[0], hair:hr[0], expr:ex[0], acc:['none','glasses','ribbon','flower','backpack'][n%5]}); n++; if(!A.setExpr || A.expr!==ex[0]) out.push([st[0],h[0],hr[0],ex[0]]); A.setExpr('grin'); A.setExpr(ex[0]); } return [n, out.slice(0,3)]; }""")
-        ok(r[0] == 4 * 5 * 5 * 6 and not r[1], f"옷 4 × 모자 5 × 머리 5 × 표정 6 = {r[0]} 모두 만들어짐 {r[1]}")
+        ok(r[0] == 4 * 6 * 5 * 6 and not r[1], f"옷 4 × 모자 6(🎅 v757) × 머리 5 × 표정 6 = {r[0]} 모두 만들어짐 {r[1]}")
         ok(not real_errs(errs), "오류 없음 " + str(real_errs(errs)[:3]))
         await br.close()
     print("결과:", "통과" if not bad else f"실패 {len(bad)}")

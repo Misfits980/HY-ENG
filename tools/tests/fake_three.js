@@ -12,6 +12,7 @@ class V3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
  setX(x){this.x=x;return this;} setY(y){this.y=y;return this;} setZ(z){this.z=z;return this;}
  applyMatrix4(){return this;} project(){return this;} unproject(){return this;} applyQuaternion(){return this;} applyEuler(){return this;}
  dot(v){return this.x*v.x+this.y*v.y+this.z*v.z;} negate(){this.x=-this.x;this.y=-this.y;this.z=-this.z;return this;}
+ crossVectors(a,b){const x=a.y*b.z-a.z*b.y,y=a.z*b.x-a.x*b.z,z=a.x*b.y-a.y*b.x;return this.set(x||0,y||0,z||0);} cross(v){return this.crossVectors(this,v);} fromBufferAttribute(){return this;} applyMatrix3(){return this;}
  equals(v){return v.x===this.x&&v.y===this.y&&v.z===this.z;} }
 class V2{constructor(x=0,y=0){this.x=x;this.y=y;} set(x,y){this.x=x;this.y=y;return this;} copy(v){this.x=v.x;this.y=v.y;return this;} clone(){return new V2(this.x,this.y);}}
 class Eu extends V3{constructor(){super();this.order="XYZ";}}
@@ -35,7 +36,7 @@ class O3{constructor(){this.id=++OID;this.uuid="u"+this.id;this.position=new V3(
  lookAt(){} updateMatrixWorld(){} updateMatrix(){} getWorldPosition(v){v=v||new V3(); let o=this,x=0,y=0,z=0; while(o){x+=o.position.x;y+=o.position.y;z+=o.position.z;o=o.parent;} return v.set(x,y,z);}
  clone(){const c=new this.constructor(this.geometry,this.material); c.position.copy(this.position); c.rotation.copy(this.rotation); c.scale.copy(this.scale); c.visible=this.visible; this.children.forEach(k=>c.add(k.clone())); return c;}
  getObjectByName(n){let r=null;this.traverse(o=>{if(!r&&o.name===n)r=o;});return r;} attach(o){return this.add(o);} }
-class Geo{constructor(...a){this.parameters={};const n=["width","height","depth"];a.forEach((v,i)=>this.parameters[n[i]||("p"+i)]=v);this.args=a;
+class Geo{constructor(...a){this.userData={};this.index=null;this.parameters={};const n=["width","height","depth"];a.forEach((v,i)=>this.parameters[n[i]||("p"+i)]=v);this.args=a;
  this.attributes={position:new BA(new Float32Array(72),3),uv:new BA(new Float32Array(48),2),normal:new BA(new Float32Array(72),3)};this.boundingBox=null;this.groups=[];this.tr=[0,0,0];}
  translate(x,y,z){this.tr[0]+=x;this.tr[1]+=y;this.tr[2]+=z;return this;} rotateX(){return this;} rotateY(){return this;} rotateZ(){return this;} scale(){return this;} center(){return this;}
  setAttribute(k,v){this.attributes[k]=v;return this;} getAttribute(k){return this.attributes[k];} setIndex(){return this;} computeVertexNormals(){} computeBoundingBox(){this.boundingBox={min:new V3(),max:new V3()};} computeBoundingSphere(){}
@@ -70,5 +71,8 @@ Object.assign(T,{Vector3:V3,Vector2:V2,Euler:Eu,Color:Col,Object3D:O3,Group:clas
 ["DirectionalLight","PointLight","HemisphereLight","AmbientLight","SpotLight"].forEach(n=>T[n]=class extends O3{constructor(c,i){super();this.color=new Col(c);this.intensity=i;this.shadow={mapSize:{width:0,height:0,set(){}},camera:{left:0,right:0,top:0,bottom:0,near:0,far:0,updateProjectionMatrix(){}},bias:0};this.target=new O3();}});
 Object.assign(T,{DoubleSide:2,FrontSide:0,BackSide:1,AdditiveBlending:2,NormalBlending:1,MultiplyBlending:4,sRGBEncoding:3001,LinearEncoding:3000,RepeatWrapping:1000,ClampToEdgeWrapping:1001,MirroredRepeatWrapping:1002,
  NearestFilter:1003,LinearFilter:1006,LinearMipmapLinearFilter:1008,RGBAFormat:1023,PCFSoftShadowMap:2,ACESFilmicToneMapping:4,NoToneMapping:0,REVISION:"128"});
+/* (v757) 캐릭터 머리 다발(hairG) · 물(Vector4) */
+T.Vector4=class{constructor(x=0,y=0,z=0,w=1){this.x=x;this.y=y;this.z=z;this.w=w;} set(x,y,z,w){this.x=x;this.y=y;this.z=z;this.w=w;return this;} copy(v){return this.set(v.x,v.y,v.z,v.w);}};
+T.CatmullRomCurve3=class{constructor(p){this.points=p||[];} getPoint(u,v){const P=this.points,n=P.length-1,q=Math.max(0,Math.min(n-1e-6,u*n)),i=Math.floor(q),f=q-i,a=P[i]||new V3(),b=P[i+1]||a;return (v||new V3()).set(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,a.z+(b.z-a.z)*f);} getPointAt(u,v){return this.getPoint(u,v);} getTangent(u){const a=this.getPoint(Math.max(0,u-.01)),b=this.getPoint(Math.min(1,u+.01));return b.sub(a).normalize();} getTangentAt(u){return this.getTangent(u);} getPoints(n){return Array.from({length:(n|0)+1},(_,i)=>this.getPoint(i/(n||1)));} getLength(){return 1;}};
 window.THREE=T;
 })();

@@ -33,6 +33,10 @@ const TFAC=(()=>{
 .tfGrid button{min-height:96px;border-radius:16px;border:2.5px solid #3b2433;background:#fffdf7;box-shadow:0 3px 0 #3b2433;font:12px var(--kr);color:#3b2433;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .tfGrid button i{font-style:normal;font-size:30px}.tfGrid button b{font:800 13px var(--en)}.tfGrid button.no{opacity:.45;background:#efe6d6}.tfGrid button.can{background:#fff3c4;outline:3px dashed #e0a41a}
 .tfCard{border:3px solid #3b2433;border-radius:20px;background:#fffdf7;box-shadow:0 3px 0 #3b2433;padding:12px;margin:6px 0;text-align:center}
+.bkShelf{grid-template-columns:repeat(3,1fr)!important;gap:12px!important} .hlP .hlBooks.bkShelf button{position:relative;height:auto;min-height:118px;padding:0 0 7px;overflow:hidden;background:var(--bc);justify-content:flex-start;font-size:16px;line-height:1.15} .bkShelf .bkC{display:block;width:100%;height:auto;aspect-ratio:16/11;min-height:84px;margin-bottom:6px;border-bottom:3px solid rgba(255,255,255,.75)} .bkShelf button b{margin:auto 0 0;padding:0 6px;font-weight:800} .bkShelf button small{margin-bottom:auto} .bkShelf button:not(.lk) b{margin-bottom:auto} .bkShelf button::after{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,.05))} .bkShelf button u{position:absolute;right:6px;top:5px;font-size:22px;text-decoration:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))} .bkShelf .lk .bkC{filter:grayscale(.9) brightness(.82)} .bkShelf small{font-size:12.5px;opacity:.95}
+.bkPg{padding:10px!important;background:#fffdf7} .bkPic{border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 2.5px var(--bc,#e9c9a0),0 6px 14px rgba(90,60,30,.18);cursor:pointer;animation:bkIn .34s cubic-bezier(.2,.8,.3,1)} .bkPic svg{display:block;width:100%;height:auto} .bkPg .bkPic{width:min(100%,58vh);margin:0 auto} @keyframes bkIn{from{opacity:.2;transform:perspective(700px) rotateY(-24deg) translateX(18px)}to{opacity:1;transform:none}} @media (prefers-reduced-motion:reduce){.bkPic{animation:none}}
+.bkPg .en{font-size:25px!important;margin:13px 4px 3px!important} .bkPg .ko{font-size:16px!important} .bkDt{display:flex;justify-content:center;gap:7px;margin-top:9px} .bkDt i{width:9px;height:9px;border-radius:50%;background:#e8dcc8} .bkDt i.ok{background:var(--bc)} .bkDt i.on{width:24px;border-radius:6px;background:var(--bc)}
+#hqP .e .bkPic{width:min(300px,100%);margin:0 auto} @media (orientation:landscape) and (max-height:500px){ .bkPg{display:flex;gap:14px;align-items:center;text-align:left} .bkPg .bkPic{flex:0 0 46%;width:auto;margin:0} .bkPg .bkTx{flex:1} .bkDt{justify-content:flex-start} #hqP .e .bkPic{width:150px} }
 .tfCard .big{font-size:56px;line-height:1.1}.tfCard .en{font:800 21px var(--en);margin:6px 0 2px}.tfCard .ko{font-size:14px;color:#8a6a4a}
 .tfBar{height:20px;border-radius:999px;border:2.5px solid #3b2433;background:#efe6d6;overflow:hidden;margin:6px 0}.tfBar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7aa8)}
 .tfRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
@@ -90,11 +94,15 @@ const TFAC=(()=>{
       [[300,.5,.05],[60,.8,.034]].forEach(([deg,k,wd])=>{ const a=deg*Math.PI/180, len=r*k; X(new THREE.BoxGeometry(wd,len,.02),0x3b2433,cx+Math.sin(a)*len/2,cy+Math.cos(a)*len/2,cz+.045+(k>.6?.008:0),0,0,-a); });
       X(new THREE.CylinderGeometry(.035,.035,.03,10),0xe24b4b,cx,cy,cz+.06,Math.PI/2); };
     const w=f.w, d=f.d, h=f.h, fr=d/2;
+    /* (v757) 🏠 같은 부품으로 지음 (town-bld.js) — 안 되면 예전 모양 */
+    let KB=null; if(window.BLD && !BLD.off() && C.vcMerge) try{ const KL=[], K_=BLD.kit((g,c,m)=>KL.push({g, col:c, m}), {seed:23+f.k.length*5+f.k.charCodeAt(0)}); if(BLD.fac(f.k, K_, f)) KB={m:BLD.ground(C.vcMerge(KL)), s:BLD.signMesh(K_.signs)}; }catch(e){ console.warn("bld", f.k, e); KB=null; }
     // 공통 — 바닥 판 · 벽 · 문 · 창 · 띠
+    if(!KB){
     B(w+.4,.18,d+.4,0xd9c9a8,0,0,0); B(w,h,d,f.wall,0,.18,0); B(.95,1.5,.12,0x8a5a3a,0,.18,fr+.02); B(.18,.18,.1,0xffd23f,.3,.9,fr+.1);
     [-1,1].forEach(s=>{ if(w>3.2){ B(.82,.72,.1,0x9fd8ff,s*(w/2-.85),1.05,fr+.02); B(.95,.1,.14,0xffffff,s*(w/2-.85),.98,fr+.06); } });
     B(w+.04,.22,d+.04,f.roof,0,h-.05,0);
-    let top=h+.18;
+    }
+    let top=h+.18; if(KB && f.k!=="station"){} else
     if(f.k==="post"){ gable(w,d,1.1,f.roof,top); B(.5,.8,.42,0xe24b4b,w/2+.6,.0,fr+.6); X(new THREE.CylinderGeometry(.21,.21,.42,14,1,false,0,Math.PI),0xe24b4b,w/2+.6,.8,fr+.6,Math.PI/2,0,Math.PI/2); B(.12,.5,.12,0x7a4f2c,w/2+.6,0,fr+.6); B(.3,.06,.02,0x3b2433,w/2+.6,.55,fr+.82);
       B(1.1,.7,.08,0xffffff,0,top+.15,fr+.24); X(new THREE.BoxGeometry(.7,.42,.05),0xffd0d0,0,top+.5,fr+.3); }
     else if(f.k==="snack"){ B(w+.2,.25,d+.2,f.roof,0,top-.1,0); for(let i=0;i<6;i++){ const aw=X(new THREE.BoxGeometry((w+.2)/6,.06,.9),i%2?0xffffff:0xff7aa8,-w/2-.1+(i+.5)*(w+.2)/6,1.95,fr+.38,.42); aw.castShadow=false; }
@@ -110,9 +118,9 @@ const TFAC=(()=>{
     else if(f.k==="library"){ for(let r=0;r<2;r++) [-1,0,1].forEach(c=>{ if(r===0 && c===0) return; B(.7,.75,.1,0x9fd8ff,c*1.45,.8+r*1.35,fr+.02); }); B(w+.1,.14,d+.1,0xc9925c,0,1.72,0); gable(w,d,1.2,f.roof,top);
       [[0xff6b6b,0],[0x5aa7ff,.32],[0xffd23f,.64]].forEach(([c,y],i)=>B(1.1-i*.12,.3,.75,c,-w/2-.85,y,fr-.1)); clock(0,top+.55,fr+.25,.32,0x2f6fc4); }
     /* (v576) 점검: 건물보다 큰 초록 판(8×4)이 빨간 지붕을 덮음 → 초록 차양은 뒤 기찻길 위로만(처마 아래) + 문 위 작은 차양 · 빨간 지붕이 보이게 */
-    else if(f.k==="station"){ X(new THREE.BoxGeometry(w+4.2,.12,2.4),0x4caf50,0,h-.08,-fr-1.25); B(w+4.25,.08,.08,0xfffdf7,0,h-.2,-fr-2.45); [-1,0,1].forEach(s=>B(.12,h-.14,.12,0xffffff,s*(w/2+1.75),0,-fr-2.38));
+    else if(f.k==="station"){ if(!KB){ X(new THREE.BoxGeometry(w+4.2,.12,2.4),0x4caf50,0,h-.08,-fr-1.25); B(w+4.25,.08,.08,0xfffdf7,0,h-.2,-fr-2.45); [-1,0,1].forEach(s=>B(.12,h-.14,.12,0xffffff,s*(w/2+1.75),0,-fr-2.38));
       X(new THREE.BoxGeometry(1.7,.08,.75),0x4caf50,0,1.86,fr+.36,.22); [-1,1].forEach(s=>X(new THREE.CylinderGeometry(.04,.04,.4,6),0xffffff,s*.75,1.68,fr+.66));
-      gable(w,d,.9,0xc94545,h+.13); clock(0,h+.52,fr+.24,.3,0xc94545);
+      gable(w,d,.9,0xc94545,h+.13); clock(0,h+.52,fr+.24,.3,0xc94545); }
       const rz=-fr-1.25; B(w+5,.12,2.0,0xcfc8b8,0,0,-fr-1.25+.0); for(let i=-5;i<=5;i++) B(.18,.06,1.2,0x7a4f2c,i*.62,.12,rz); [-.42,.42].forEach(o=>B(w+5,.08,.08,0x8f8f9a,0,.18,rz+o));
       const car=(cx,col,eng)=>{ B(1.35,.75,.92,col,cx,.36,rz); B(1.45,.1,1.0,0x3b2433,cx,1.11,rz); [-.42,.42].forEach(wx=>[-.48,.48].forEach(wz=>X(new THREE.CylinderGeometry(.18,.18,.08,12),0x3b2433,cx+wx,.34,rz+wz,Math.PI/2)));
         if(eng){ X(new THREE.CylinderGeometry(.3,.3,.9,14),col,cx+.45,.95,rz,0,0,Math.PI/2); X(new THREE.CylinderGeometry(.09,.13,.4,10),0x3b2433,cx+.75,1.45,rz); B(.6,.5,.92,0xffd23f,cx-.35,1.11,rz); } else [-.32,.32].forEach(wx=>B(.36,.3,.04,0x9fd8ff,cx+wx,.66,rz+.47)); };
@@ -125,9 +133,9 @@ const TFAC=(()=>{
       const coin=X(new THREE.CylinderGeometry(.42,.42,.1,24),0xffd23f,0,h+.82,fr+.62,Math.PI/2); coin.userData.spin=1; X(new THREE.CylinderGeometry(.3,.3,.12,20),0xe0a800,0,h+.82,fr+.64,Math.PI/2);
       X(new THREE.CylinderGeometry(.34,.34,.06,20),0x9a9aa6,0,1.0,fr+.09,Math.PI/2); X(new THREE.TorusGeometry(.2,.03,6,16),0x5b5b66,0,1.0,fr+.14);
       [[-1,0xd9a62e],[1,0x7fd36a]].forEach(([s2,col])=>{ X(new THREE.SphereGeometry(.28,12,10),col,s2*(w/2+.55),.36,fr+.3); X(new THREE.CylinderGeometry(.08,.12,.16,10),col,s2*(w/2+.55),.68,fr+.3); X(new THREE.TorusGeometry(.1,.025,6,12),0x7a4f2c,s2*(w/2+.55),.6,fr+.3,Math.PI/2); }); }
-    C.flush(W); mergeIn(W); C.G.add(W);
+    C.flush(W); mergeIn(W); if(KB){ W.add(KB.m); if(KB.s) W.add(KB.s); } C.G.add(W);
     const rad=Math.max(w,d)/2*.92+(f.k==="museum"?.3:0); C.cols.push([x+OX,z+OZ,rad]); C.busy.push([x,z,rad+1.4]); { const df=L2W(0,fr+1.7); C.busy.push([df[0],df[1],1.7]); if(f.k==="post"){ const mb=L2W(w/2+.6,fr+.6); C.busy.push([mb[0],mb[1],1.0]); } }   /* (v575) 점검: 문 앞·우체통이 꽃밭에 묻히던 것 */ if(f.k==="pet"){ const p=L2W(w/2+1.5,0); C.cols.push([p[0]+OX,p[1]+OZ,1.1]); C.busy.push([p[0],p[1],1.6]); }
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:C.signTex(f.ic+" "+f.t, f.bg, 448), depthWrite:false})); sp.scale.set(2.5,.72,1); const sg=L2W(0,fr+.5); sp.position.set(sg[0]+OX, f.k==="museum"?h+1.95:(f.k==="library"?h+2.0:h+1.65), sg[1]+OZ); sp.renderOrder=2; sp.userData.lbl="f_"+f.k; C.G.add(sp); C.SIGNS.push(sp);   /* (v576) 이름표 f_… 가 펴지면 숨김 (isle.js tick) */
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:C.signTex(f.ic+" "+f.t, f.bg, 448), depthWrite:false})); sp.scale.set(2.5,.72,1); const sg=L2W(0,fr+.5); sp.position.set(sg[0]+OX, KB ? h+({bank:2.25,museum:2.45,library:2.15,post:2.0,station:1.95}[f.k]||2) : f.k==="museum"?h+1.95:(f.k==="library"?h+2.0:h+1.65), sg[1]+OZ); sp.renderOrder=2; sp.userData.lbl="f_"+f.k; C.G.add(sp); C.SIGNS.push(sp);   /* (v576) 이름표 f_… 가 펴지면 숨김 (isle.js tick) */
     const dp=L2W(0,fr+(f.k==="museum"?1.9:1.25)), lp=L2W(0,fr+.4); SP[f.k]={k:f.k, ic:f.ic, t:f.t, p:[lp[0]+OX,1.6,lp[1]+OZ], door:[dp[0]+OX, dp[1]+OZ], at:[x+OX,z+OZ]}; }
   /* 📣 목표판 — 광장 쪽을 보는 큰 판 (글씨 = 그림판, 서버 값이 오면 다시 그림) */
   function goalBoard(f){ const [x,z]=f.at, OX=C.OX, OZ=C.OZ, ry=Math.atan2(-x,-z), W=new THREE.Group(); W.position.set(x+OX,0,z+OZ); W.rotation.y=ry;
@@ -167,7 +175,8 @@ const TFAC=(()=>{
     const ring=(r, n, fn)=>{ for(let k=0;k<n;k++){ const a=k/n*6.283+.35, x=Math.cos(a)*r, z=Math.sin(a)*r; try{ if(ISLE.onPave(x+OX,z+OZ) && Math.hypot(x,z)>C.MAP.plaza.r-.2) continue; }catch(e){} fn(x,z,a,k); } };
     const P_=(geo,c,x,y,z,o)=>{ const m=new THREE.Mesh(geo, C.MC(c)); m.position.set(x,y,z); if(o) m.scale.set(o[0],o[1],o[2]); m.castShadow=true; DG.add(m); return m; };
     if(S==="autumn") ring(PR*.57, 12, (x,z,a,k)=>{ if(k%2) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.3,12,8),0xff8a3d,x,.24,z,[1,.75,1]); P_(new THREE.CylinderGeometry(.04,.05,.16,6),0x5a8a3a,x,.5,z); });
-    if(S==="winter"){ ring(PR*.57, 12, (x,z,a,k)=>{ if(k%3) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.34,12,10),0xffffff,x,.32,z); P_(new THREE.SphereGeometry(.24,12,10),0xffffff,x,.82,z); P_(new THREE.ConeGeometry(.05,.22,6),0xff8a3d,x+Math.cos(a+3.14)*.24,.84,z+Math.sin(a+3.14)*.24).rotation.set(0,0,Math.PI/2); });
+    const XM=S==="winter" && window.XMAS && XMAS.on(); if(XM) try{ XMAS.reserve(C); }catch(e){ console.warn(e); }   /* 🎄 크리스마스 동안은 큰 트리 · 새 눈사람이 대신 */
+    if(S==="winter" && !XM){ ring(PR*.57, 12, (x,z,a,k)=>{ if(k%3) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.34,12,10),0xffffff,x,.32,z); P_(new THREE.SphereGeometry(.24,12,10),0xffffff,x,.82,z); P_(new THREE.ConeGeometry(.05,.22,6),0xff8a3d,x+Math.cos(a+3.14)*.24,.84,z+Math.sin(a+3.14)*.24).rotation.set(0,0,Math.PI/2); });
       const tx=9.2, tz=-3.8; C.busy.push([tx,tz,2]); [[1.25,1.3,.7],[1.0,1.1,1.5],[.7,.9,2.2]].forEach(([r,h,y])=>P_(new THREE.ConeGeometry(r,h,14),0x2f8f3f,tx,y,tz)); P_(new THREE.CylinderGeometry(.18,.2,.5,8),0x7a4f2c,tx,.25,tz);
       P_(new THREE.OctahedronGeometry(.28),0xffd23f,tx,2.85,tz); C.cols.push([tx+OX,tz+OZ,1.2]);
       for(let i=0;i<14;i++){ const a=i*2.4, r=.5+(i%4)*.18, y=.9+(i%5)*.3, b=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6), new THREE.MeshBasicMaterial({color:C.LIN([0xff6b6b,0xffd23f,0x5aa7ff,0xffffff][i%4])})); b.position.set(tx+Math.cos(a)*r*(1.6-y/2.4), y, tz+Math.sin(a)*r*(1.6-y/2.4)); b.material=C.MC([0xff6b6b,0xffd23f,0x5aa7ff,0xffffff][i%4]); DG.add(b); } }
@@ -175,7 +184,7 @@ const TFAC=(()=>{
     if(S==="spring") ring(PR*.58, 12, (x,z,a,k)=>{ if(k%2) return; C.busy.push([x,z,.4]); P_(new THREE.CylinderGeometry(.24,.18,.32,10),0xc9925c,x,.16,z); [0,1,2].forEach(j=>P_(new THREE.SphereGeometry(.1,8,6),[0xff9ac8,0xffffff,0xffd23f][j],x+Math.cos(j*2.1)*.1,.42,z+Math.sin(j*2.1)*.1)); });
     mergeIn(DG);
     // 날리는 것 (여름 = 없음)
-    parts=null; if(sea.p){ const n=(typeof LOW!=="undefined" && LOW)?120:240, g=new THREE.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=(Math.random()-.5)*40; a[i*3+1]=Math.random()*14; a[i*3+2]=(Math.random()-.5)*40; } g.setAttribute("position",new THREE.BufferAttribute(a,3));
+    parts=null; if(sea.p && !XM){ const n=(typeof LOW!=="undefined" && LOW)?120:240, g=new THREE.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=(Math.random()-.5)*40; a[i*3+1]=Math.random()*14; a[i*3+2]=(Math.random()-.5)*40; } g.setAttribute("position",new THREE.BufferAttribute(a,3));
       const cv=document.createElement("canvas"); cv.width=cv.height=32; const x2=cv.getContext("2d"); x2.fillStyle="#"+new THREE.Color(sea.p).getHexString(); x2.beginPath(); if(S==="winter") x2.arc(16,16,13,0,7); else x2.ellipse(16,16,14,8,.6,0,7); x2.fill();
       const tx=new THREE.CanvasTexture(cv); const m=new THREE.PointsMaterial({size:S==="winter"?.22:.28, map:tx, transparent:true, depthWrite:false, alphaTest:.3}); parts=new THREE.Points(g,m); parts.frustumCulled=false; parts.userData.kind=S; C.G.add(parts); }
     fw=new THREE.Group(); C.G.add(fw); }
@@ -247,7 +256,8 @@ const TFAC=(()=>{
     if(to && today.indexOf(to.c)>=0){ B.innerHTML='<p style="text-align:center">✉️ <b>'+esc(to.n)+'</b> 에게는 오늘 벌써 보냈어요 — 내일 답장해요!</p><div class="tfRow"><button data-back>📬 목록</button></div>'; B.onclick=e=>{ if(e.target.closest("[data-back]")) drawInbox(); }; return; }   /* (v734 #28) 답장으로는 같은 친구에게 또 보낼 수 있던 것 */
     if(!to){ B.innerHTML='<p>누구에게 보낼까요? <small>(오늘 '+(3-D.n)+'통 더)</small></p><div class="hlList" id="tfTo"><p>찾는 중…</p></div>'; const F=await friends();
       const NP=NPCM.map(x=>({c:"npc:"+x[0], n:x[0], npc:1})); const all=F.concat(NP);
-      $("tfTo").innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":f.fr?"👫":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
+      const TL=$("tfTo"); if(!TL) return;   /* (v763) 친구를 찾는 사이 창을 닫거나 다른 칸으로 감 */
+      TL.innerHTML=all.map(f=>'<button data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'"'+(today.indexOf(f.c)>=0?' disabled style="opacity:.5"':'')+'><span style="font-size:24px">'+(f.npc?"👩‍🌾":f.fr?"👫":"🏠")+'</span><span>'+esc(f.n)+(f.npc?' <small style="color:#8a6a4a">마을 사람</small>':'')+'</span><em>'+(today.indexOf(f.c)>=0?"오늘 보냄":"✏️")+'</em></button>').join("");
       $("tfTo").onclick=e=>{ const b=e.target.closest("[data-c]"); if(b && !b.disabled) writeTo({c:b.dataset.c, n:b.dataset.n}); }; return; }
     /* (v754 P4-G) ✏️ 내 말로 쓰기(100자 · 계정 있는 초등·중등 → 상대도 계정) · 🧩 영어 문장 만들기(지금 것) — 하루 3통 · 같은 친구 1통은 둘을 합쳐 셈 */
     if(!to.npc && !to.c.startsWith("npc:") && !to.way && window.HYCHAT && HYCHAT.acct && HYCHAT.acct() && HYCHAT.can()){
@@ -278,7 +288,7 @@ const TFAC=(()=>{
     const draw=()=>{ B.innerHTML='<p>🧩 낱말을 순서대로 눌러 문장을 만들어요 <small>('+esc(SENT[si][1])+')</small></p><div class="tfAns">'+words.slice(0,k).map(w=>'<span>'+esc(w)+'</span>').join("")+'</div><div class="tfRow">'+tiles.map((t,j)=>t.used?'':'<button data-t="'+j+'">'+esc(t.w)+'</button>').join("")+'</div><div class="tfRow"><button data-say style="font-size:15px">🔊 문장 듣기</button></div>'; };
     draw(); try{ say(SENT[si][0]); }catch(e){}
     B.onclick=e=>{ if(e.target.closest("[data-say]")){ try{ say(SENT[si][0]); }catch(_){} return; } const b=e.target.closest("[data-t]"); if(!b) return; const t=tiles[+b.dataset.t];
-      if(t.w===words[k]){ t.used=1; k++; try{ SND.pop(); }catch(_){} if(k>=words.length){ try{ say(SENT[si][0]); SND.win(); }catch(_){} setTimeout(()=>pickStk(to, si), 700); } draw(); }
+      if(t.w===words[k]){ t.used=1; k++; try{ SND.pop(); }catch(_){} if(k>=words.length){ try{ say(SENT[si][0]); SND.win(); }catch(_){} setTimeout(()=>{ if($("tfPoB")===B && $("tfPo") && $("tfPo").classList.contains("on")) pickStk(to, si); }, 700); }   /* (v764) 문장을 다 만든 바로 뒤 「받은 편지」로 가면 스티커 칸이 그 위를 덮던 것 */ draw(); }
       else { b.classList.add("w"); try{ SND.snap(); }catch(_){} setTimeout(()=>b.classList.remove("w"),400); } }; }
   function pickStk(to, si){ const B=$("tfPoB"); let stk=0, gift=null; const have=SNACK.filter(s=>(mats[s[0]]|0)>0);
     const draw=()=>{ B.innerHTML='<div class="tfCard"><div class="big">'+STK[stk]+'</div><div class="en">'+esc(SENT[si][0])+'</div><div class="ko">To. '+esc(to.n)+'</div></div><p style="margin:4px">스티커</p><div class="tfRow">'+STK.map((s,i)=>'<button data-st="'+i+'" class="'+(i===stk?"sel":"")+'" style="font-size:24px">'+s+'</button>').join("")+'</div>'
@@ -344,7 +354,7 @@ const TFAC=(()=>{
       if(t==="dog") Cy(.035,.025,.26,mA,0,.45,-.32,-.7); else if(t==="cat") Cy(.03,.025,.42,mA,0,.52,-.36,-.4); else if(t==="fox"){ S(.12,mA,0,.38,-.4,[.8,.8,1.6]); S(.06,mB,0,.38,-.6); } else if(t==="bunny"||t==="panda") S(.07,t==="panda"?mB:mA,0,.36,-.3); }
     g.userData.body=B; return g; }
   let petObj=null, petT0="", petAnim=null, visPet=null, visKey="";
-  function petSync(){ const P=PET(), key=P?P.t:""; if(key===petT0) return; petT0=key; if(petObj){ scene.remove(petObj); petObj=null; } if(P){ petObj=petMesh(P.t); petObj.position.copy(hero.g.position); scene.add(petObj); try{ TOON.scan(petObj); }catch(e){} } }
+  function petSync(){ const P=PET(), key=P?P.t:""; if(key===petT0) return; petT0=key; if(petObj){ scene.remove(petObj); petObj=null; } if(P){ petObj=petMesh(P.t); try{ if(window.INN && !INN.off()) yLin(petObj); }catch(e){} petObj.position.copy(hero.g.position); scene.add(petObj); try{ TOON.scan(petObj); }catch(e){} } }
   function trick(k){ if(!petObj) return; petAnim={k, t:0}; try{ say(k); }catch(e){} }
   function petTick(dt){ if(!petObj || !hero) return false; const hide=(typeof TW!=="undefined" && TW.on) || place===PL.visit || place===PL.yvisit; petObj.visible=!hide; if(hide) return false;
     const hp=hero.g.position, f=hero.face||0, tx=hp.x-Math.sin(f)*.85+Math.cos(f)*.45, tz=hp.z-Math.cos(f)*.85-Math.sin(f)*.45, p=petObj.position, dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz);
@@ -372,7 +382,7 @@ const TFAC=(()=>{
   function openPet(){ const P=PET();
     let h=hd("🐶 펫 가게", "나를 따라다니는 친구 · 💎 <b>"+gems+"</b> · 🪙 <b>"+TECO.coins()+"</b>")+'<div class="hlList"><button data-food><span style="font-size:28px">🦴</span><span><b style="font:800 16px var(--en)">pet food</b><br><small style="color:#8a6a4a">펫 밥 · 가방에 '+(mats["pet food"]|0)+'</small></span><em>🪙 10</em></button></div>';
     if(P) h+=petCard(P);
-    h+='<p style="margin:8px 4px 4px">'+(P?'🔁 다른 친구로 바꾸기 (재주는 그대로)':'🐾 같이 다닐 친구를 골라요')+'</p><div class="tfGrid">'+PETS.map(p=>'<button data-buy="'+p.k+'"'+(P&&P.t===p.k?' class="no"':'')+'><i>'+p.ic+'</i><span>'+p.nm+'</span><b>💎 '+p.p+'</b></button>').join("")+'</div>';
+    h+='<p style="margin:8px 4px 4px">'+(P?'🔁 다른 친구로 바꾸기 (재주는 그대로)':'🐾 같이 다닐 친구를 골라요')+'</p><div class="tfGrid">'+PETS.map(p=>'<button data-buy="'+p.k+'"'+(P&&P.t===p.k?' class="no"':'')+'>'+(typeof fPic==='function' ? fPic(p.k, p.ic, 'p') : '<i>'+p.ic+'</i>')+'<span>'+p.nm+'</span><b>💎 '+p.p+'</b></button>').join("")+'</div>';
     const d=show("tfPt", h);
     d.querySelector(".lb").onclick=e=>{ if(e.target.closest("[data-food]")){ if(!TECO.pay2({g:0,c:10})) return; addMat("pet food",1); saveBag(); try{ say("pet food"); SND.pop(); }catch(_){} openPet(); return; }
       const b=e.target.closest("[data-buy]"); if(b){ const p=PETS_BY[b.dataset.buy]; if(P && P.t===p.k) return; ask(p.ic+" <b>"+p.nm+"</b> 를 데려갈까요? (💎 "+p.p+")", ()=>{ const old=PET(); if(old){ if(!spend(p.p)) return; old.t=p.k; store("hyeng_proto_pet", old); petSync(); trick("happy"); openPet(); return; } if(gems<p.p){ spend(p.p); return; } pickName(p); }); return; }   /* (v734 #19) 첫 펫 = 이름을 고른 뒤에 💎 (예전: 💎 먼저 → 이름 창을 닫으면 펫 없이 💎 만 빠짐) */
@@ -470,11 +480,15 @@ const TFAC=(()=>{
     {id:"night", t:"Good Night", e:"🌙", c:"#9b72f0", p:[["🌙","The moon is up.","달이 떴어."],["⭐","The stars are shining.","별이 반짝여."],["🪥","I brush my teeth.","나는 이를 닦아."],["📖","I read a book.","나는 책을 읽어."],["🧸","I hug my teddy bear.","나는 곰 인형을 안아."],["😴","Good night!","잘 자!"]]},
   ];
   const libDone=()=>store("hyeng_proto_lib")||{};
-  function openLib(){ const D=libDone(), tot=(study().days||{}).tot|0;
-    const d=show("tfLb", hd("📚 도서관", "영어 그림책 · 공부한 날 2일마다 한 권씩 열려요")+'<div class="hlBooks" style="grid-template-columns:repeat(3,1fr)">'+BOOKS.map((b,i)=>{ const open=tot>=i*2; return '<button data-bk="'+i+'" style="height:110px;background:'+(open?b.c:"#c9bfae")+'"'+(open?'':' disabled')+'><span style="font-size:34px">'+(open?b.e:"🔒")+'</span>'+esc(b.t)+(D[b.id]?'<br>⭐':(open?'':'<br><small>공부 '+i*2+'일</small>'))+'</button>'; }).join("")+'</div>');
+  /* (v764) 🎨 그림책 그림 36장(books-art.js) — 도서관을 처음 열 때 받음 · 못 받으면 예전처럼 이모지 */
+  let artTry=0; const ART=()=>window.BOOKART; let artCb=null;
+  function needArt(cb){ if(ART()) return; artCb=cb; if(artTry && artTry!==-1) return; artTry=1; const el=document.createElement("script"); el.src="books-art.js"; el.onload=()=>{ const f=artCb; artCb=null; const q=$("tfLb"); if(ART() && f && q && q.classList.contains("on")) f(); }; el.onerror=()=>{ artTry=-1; el.remove(); }; document.head.appendChild(el); }
+  const bkPic=(bk,i,em)=>ART() && ART().has(bk.id,i) ? '<div class="bkPic" data-say data-e="'+bk.p[i][0]+'">'+ART().page(bk.id,i)+'</div>' : '<div class="big" style="font-size:'+(em||84)+'px">'+bk.p[i][0]+'</div>';
+  function openLib(){ const D=libDone(), tot=(study().days||{}).tot|0; needArt(openLib);
+    const d=show("tfLb", hd("📚 도서관", "영어 그림책 · 공부한 날 2일마다 한 권씩 열려요")+'<div class="hlBooks bkShelf">'+BOOKS.map((b,i)=>{ const open=tot>=i*2, A=ART(); return '<button data-bk="'+i+'" class="'+(open?"":"lk")+(A?" ar":"")+'" style="--bc:'+(open?b.c:"#b8ad9d")+'"'+(open?'':' disabled')+'>'+(A?A.cover(b.id):'<span style="font-size:34px">'+(open?b.e:"🔒")+'</span>')+'<b>'+esc(b.t)+'</b>'+(D[b.id]?'<u>⭐</u>':open?'':'<u>🔒</u><small>공부 '+i*2+'일</small>')+'</button>'; }).join("")+'</div>');
     d.querySelector(".lb").onclick=e=>{ const b=e.target.closest("[data-bk]"); if(b && !b.disabled) readBook(BOOKS[+b.dataset.bk], 0); }; }
-  function readBook(bk, i){ const pg=bk.p[i], last=i===bk.p.length-1;
-    const d=show("tfLb", hd("📖 "+esc(bk.t), (i+1)+" / "+bk.p.length)+'<div class="tfCard" style="background:'+bk.c+'22"><div class="big" style="font-size:84px">'+pg[0]+'</div><div class="en" data-say style="cursor:pointer">'+esc(pg[1])+'</div><div class="ko" id="tfKo" style="visibility:hidden">'+esc(pg[2])+'</div></div>'
+  function readBook(bk, i){ const pg=bk.p[i], last=i===bk.p.length-1; needArt(()=>readBook(bk, i));
+    const d=show("tfLb", hd("📖 "+esc(bk.t), (i+1)+" / "+bk.p.length)+'<div class="tfCard bkPg" style="--bc:'+bk.c+'">'+bkPic(bk,i)+'<div class="bkTx"><div class="en" data-say style="cursor:pointer">'+esc(pg[1])+'</div><div class="ko" id="tfKo" style="visibility:hidden">'+esc(pg[2])+'</div><div class="bkDt">'+bk.p.map((_,k)=>'<i'+(k===i?' class="on"':k<i?' class="ok"':'')+'></i>').join("")+'</div></div></div>'
       +'<div class="tfRow"><button data-prev'+(i?'':' disabled')+'>◀</button><button data-say style="font-size:15px">🔊 읽어 주기</button><button data-ko style="font-size:15px">👀 뜻</button><button data-next>'+(last?'✅':'▶')+'</button></div>');
     try{ say(pg[1]); }catch(e){}
     d.querySelector(".lb").onclick=e=>{ if(e.target.closest("[data-say]")){ try{ say(pg[1]); }catch(_){} return; } if(e.target.closest("[data-ko]")){ $("tfKo").style.visibility="visible"; return; }
@@ -482,16 +496,32 @@ const TFAC=(()=>{
   function bookQuiz(bk){ close("tfLb"); const ix=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,2); let k=0, ok=0;
     const one=()=>{ if(k>=2){ if(!ok){ toast("📚 한 문제는 맞혀야 ⭐ 를 받아요 — 다시 읽어 봐요!", 2200); openLib(); return; }   /* (v561) QA: 다 틀려도 ⭐·💎3 받던 것 */
       const D=libDone(), first=!D[bk.id]; D[bk.id]=1; store("hyeng_proto_lib", D); try{ tEv("book"); emote(hero,"📖"); }catch(_){} if(first) pay(3, "📚 "+bk.t+" 다 읽었어요 ⭐"); else toast("📚 또 읽었어요! "+ok+" / 2", 1600); openLib(); return; }
-      const pg=bk.p[ix[k]]; pick1("📖 "+bk.t+" — 무슨 문장일까요? "+(k+1)+" / 2", pg[0], pg[1], bk.p.map(x=>x[1]), r=>{ if(r) ok++; k++; one(); }, {ask:"그림에 맞는 문장은?", n:3}); };
+      const pg=bk.p[ix[k]]; pick1("📖 "+bk.t+" — 무슨 문장일까요? "+(k+1)+" / 2", ART() ? bkPic(bk, ix[k]) : pg[0], pg[1], bk.p.map(x=>x[1]), r=>{ if(r) ok++; k++; one(); }, {ask:"그림에 맞는 문장은?", n:3}); };
     one(); }
 
   /* ═════════ 🚉 기차역 ═════════ */
   const DEST=[["plaza","⛲","광장","the plaza"],["market","🏪","상점가","the market"],["lake","🎣","호수","the lake"],["school","🎓","배움 언덕","the school"],["tower","🗼","하늘 타워","the tower"],["mine","⛏","광산","the mine"],["park","🎡","놀이 공원","the park"],["farm","🌾","농장","the farm"],["vil","🍄","버섯 마을","the mushroom village"],["home","⭐","내 집","my house"]];
   function destAt(k){ const S=ISLE.SPOT; if(k==="home"){ const d=ISLE.doorCell(); return d?[d[0]+.5,d[1]+.5]:null; } if(k==="plaza") return [ISLE.OX+2.6, ISLE.OZ+2.6]; if(k==="park") return S.oxC?[S.oxC[0]+3.6,S.oxC[1]-3.6]:null; if(k==="market") return S.shops&&S.shops[0]?S.shops[0].door:null; if(k==="vil"){ const v=(ISLE_MAP.spots||{}).vil; return v?[v[0]+ISLE.OX, v[1]+ISLE.OZ+7]:null; }
     const p=S[k]; return p?[p[0], p[2]]:null; }
+  /* (v768) 사용자: 「기차를 갈때 기차역 앞에 가는게 아니라 그냥 머리 박고있더라」 — 건물 「가운데에서 가장 가까운 빈칸」(뒤·옆일 때가 많음)에 세우던 곳들
+     → 「앞」 = 광장에서 걸어오면 처음 닿는 칸 (단추가 켜지는 거리 r 안) · 도착하면 건물을 보고 카메라는 내 뒤 */
+  function frontOf(x, z, r){ try{ const N=ISLE.N, B=ISLE.blocked, pc=ISLE.plazaCell(); if(!pc || B(pc[0],pc[1])) return null; const D=new Int32Array(N*N).fill(-1), Q=new Int32Array(N*N); let h=0, t=0; D[pc[0]*N+pc[1]]=0; Q[t++]=pc[0]*N+pc[1];
+      while(h<t){ const i=Q[h++], cx=(i/N)|0, cz=i%N; for(let k=0;k<4;k++){ const nx=cx+(k===0?1:k===1?-1:0), nz=cz+(k===2?1:k===3?-1:0); if(B(nx,nz)) continue; const j=nx*N+nz; if(D[j]>=0) continue; D[j]=D[i]+1; Q[t++]=j; } }
+      const R=[r, r+1.5, r+3, r+5]; for(let q=0;q<R.length;q++){ const rr=R[q]; let best=null, bd=1e9; for(let cx=Math.floor(x-rr); cx<=Math.ceil(x+rr); cx++) for(let cz=Math.floor(z-rr); cz<=Math.ceil(z+rr); cz++){ if(B(cx,cz)) continue; const d=D[cx*N+cz]; if(d<0) continue; const dx=cx+.5-x, dz=cz+.5-z; if(dx*dx+dz*dz>rr*rr) continue; if(d<bd){ bd=d; best=[cx,cz]; } }
+        if(best) return best; } }catch(e){} return null; }
+  function lookAt(x, z){ try{ const p=hero.g.position, dx=x-p.x, dz=z-p.z; if(Math.hypot(dx,dz)<.3) return; hero.face=Math.atan2(dx,dz); hero.g.rotation.y=hero.face; yaw=yawTo=Math.atan2(-dx,-dz); camSnap=true; placeCamera(); dirty=true; }catch(e){} }
+  /* 넓은 빈 땅 — 둘레 8칸이 다 빈 칸 (울타리 모서리에 끼어 서지 않게) */
+  function openCell(x, z){ const B=ISLE.blocked, bx=Math.floor(x), bz=Math.floor(z); for(let r=0;r<9;r++) for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; const cx=bx+dx, cz=bz+dz; let ok=true; for(let a=-1;a<=1 && ok;a++) for(let b=-1;b<=1 && ok;b++) if(B(cx+a,cz+b)) ok=false; if(ok) return [cx,cz]; } return null; }
+  /* 기차가 내려 주는 자리 — [x, z, 볼 곳 x, 볼 곳 z] */
+  function arrive(k){ const S=ISLE.SPOT, FR={school:3.1, tower:3.3, mine:3.1}   /* 이름표 반경(3.4 · 3.6 · 3.4)보다 조금 안쪽 = 단추가 켜지는 자리 */; try{
+      if(FR[k] && S[k]){ const c=frontOf(S[k][0], S[k][2], FR[k]); if(c) return [c[0]+.5, c[1]+.5, S[k][0], S[k][2]]; }
+      if(k==="home"){ const d=ISLE.doorCell(), m=ISLE.myHouse&&ISLE.myHouse(); if(d && m && isFinite(m.face)) return [d[0]+.5, d[1]+.5, d[0]+.5-Math.sin(m.face)*3, d[1]+.5-Math.cos(m.face)*3]; }
+      if(k==="vil" || k==="farm"){ const p=destAt(k), c=p && openCell(p[0], p[1]); if(c) return [c[0]+.5, c[1]+.5]; } }catch(e){}
+    return destAt(k); }
   function warp(x,z){ const B=ISLE.blocked; let bx=Math.floor(x), bz=Math.floor(z), f=null; for(let r=0;r<8 && !f;r++) for(let dx=-r;dx<=r && !f;dx++) for(let dz=-r;dz<=r && !f;dz++){ if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue; if(!B(bx+dx,bz+dz)) f=[bx+dx,bz+dz]; }
     if(!f) return false; hero.path=[]; hero.moving=false; hero.slide=null; hero.cx=f[0]; hero.cz=f[1]; hero.g.position.set(f[0]+.5,0,f[1]+.5); if(petObj) petObj.position.copy(hero.g.position); camSnap=true; placeCamera(); return true; }
-  function openStation(){ const d=show("tfSt", hd("🚉 기차역", "🎫 표 🪙"+TECO.trainFee()+" · 안내 방송을 맞히면 다음 표 반값 · 걸어가면 무료")+'<div class="tfGrid">'+DEST.map(x=>'<button data-ds="'+x[0]+'"><i>'+x[1]+'</i><span>'+x[2]+'</span><b>'+x[3]+'</b></button>').join("")+'</div>');
+  function openStation(){   /* (v764) 갈 수 없는 곳(집을 아직 안 지은 아이의 「내 집」)은 안 보임 — 표값만 내고 제자리에 「도착!」 이 뜨던 것 */
+    const d=show("tfSt", hd("🚉 기차역", "🎫 표 🪙"+TECO.trainFee()+" · 안내 방송을 맞히면 다음 표 반값 · 걸어가면 무료")+'<div class="tfGrid">'+DEST.filter(x=>{ try{ return !!destAt(x[0]); }catch(e){ return true; } }).map(x=>'<button data-ds="'+x[0]+'"><i>'+x[1]+'</i><span>'+x[2]+'</span><b>'+x[3]+'</b></button>').join("")+'</div>');
     d.querySelector(".lb").onclick=e=>{ const b=e.target.closest("[data-ds]"); if(b) ride(DEST.find(x=>x[0]===b.dataset.ds)); }; }
   function ride(D, free){ if(!free && !TECO.payTrain()) return; close("tfSt");   /* (v687) free = 튜토리얼 첫 기차 (Mia 가 태워 줌) */   /* (v563) 🎫 기차표 = 이용료 (코인을 털어 냄) */ let R=$("tfRide"); if(!R){ R=document.createElement("div"); R.id="tfRide"; document.body.appendChild(R); ["pointerdown","pointerup","click"].forEach(ev=>R.addEventListener(ev, e=>e.stopPropagation())); }
     /* (v613) 사용자: 「기차 가는 동안 너무 이상해」(이모지 기차 + 하늘·초록 반반) → 기차 안에서 창밖 보기: 구름·산·나무가 지나감 · 안내 방송 = 전광판 · 고르기 = 기차표 */
@@ -499,14 +529,14 @@ const TFAC=(()=>{
     setTimeout(()=>{ const opts=[D]; while(opts.length<3){ const x=DEST[Math.floor(Math.random()*DEST.length)]; if(opts.indexOf(x)<0) opts.push(x); } opts.sort(()=>Math.random()-.5);
       R.querySelector(".qq").innerHTML='🎫 어디에서 내릴까요?<div class="tfRow">'+opts.map(o=>'<button data-a="'+o[0]+'" style="font-size:16px;height:58px">'+o[1]+' '+o[2]+'</button>').join("")+'</div>';
       R.onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b || R.dataset.lock) return; R.dataset.lock=1; const r=b.dataset.a===D[0]; b.classList.add(r?"r":"w"); R.classList.add("stop"); try{ (r?SND.win:SND.snap)(); }catch(_){}
-        setTimeout(()=>{ delete R.dataset.lock; R.classList.remove("on"); R.onclick=null; const p=destAt(D[0]); if(p) warp(p[0],p[1]); try{ tEv("train"); }catch(_){}
+        setTimeout(()=>{ delete R.dataset.lock; R.classList.remove("on"); R.onclick=null; const p=arrive(D[0]); if(p){ warp(p[0],p[1]); if(p.length>3) lookAt(p[2],p[3]); } try{ tEv("train"); }catch(_){}
           if(r){ TECO.trainRight(); toast("🚉 "+D[2]+" 도착! · 🎫 다음 기차표 반값", 1800); } else toast("🚉 "+D[2]+" ("+D[3]+") 에 왔어요!", 1800); }, 800); }; }, 2600); }
 
   /* ═════════ 틱 — 펫 · 날리는 것 · 불꽃놀이 · 편지 알림 ═════════ */
   let lastPl=null, fwT=0, pillT=0, mailSeen=-1;
   function tick(dt){ let anim=false; try{ if(window.TECO && TECO.tick(dt)) anim=true; }catch(e){} try{ if(petT0===""&&!tick.s){ tick.s=1; petSync(); } if(petTick(dt)) anim=true; if(visTick(dt)) anim=true; }catch(e){}
     pillT+=dt; if(pillT>1){ pillT=0; ensurePill(); updPill(); try{ petSync(); }catch(e){} }
-    const isle=isIsle(); if(isle!==lastPl){ lastPl=isle; if(isle){ loadMail().then(M=>{ let tOn=false; try{ tOn=tut.s<TUT.length-1; }catch(e){} if(M.unread && !tOn && M.unread!==mailSeen){ mailSeen=M.unread; toast("📮 편지 <b>"+M.unread+"통</b>이 왔어요! 우체국에 가 봐요", 2400); } });   /* (v561) QA: 튜토리얼 중엔 안 띄움(Mia 안내와 겹침) · 같은 수면 다시 안 띄움 */ if(Date.now()-GOAL.at>60e3) loadGoal(); } }
+    const isle=isIsle(); if(isle!==lastPl){ lastPl=isle; if(isle){ loadMail().then(M=>{ let tOn=false; try{ tOn=tut.s<TUT.length-1; }catch(e){} if(M.unread && !tOn && M.unread!==mailSeen){ mailSeen=M.unread; setTimeout(()=>{ if(isIsle()) toast("📮 편지 <b>"+M.unread+"통</b>이 왔어요! 우체국에 가 봐요", 2400); }, ISLE.helloLeft ? ISLE.helloLeft() : 0); } });   /* (v561) QA: 튜토리얼 중엔 안 띄움(Mia 안내와 겹침) · 같은 수면 다시 안 띄움 */ if(Date.now()-GOAL.at>60e3) loadGoal(); } }
     if(!isle) return anim;
     if(parts){ const a=parts.geometry.attributes.position, hp=hero.g.position, k=parts.userData.kind, tm=performance.now()/1000;
       for(let i=0;i<a.count;i++){ let x=a.getX(i), y=a.getY(i), z=a.getZ(i); y-=dt*(k==="winter"?.9:.7); x+=Math.sin(tm+i)*dt*(k==="winter"?.2:.5); if(y<0){ y=14; } a.setXYZ(i,x,y,z); }
@@ -521,6 +551,6 @@ const TFAC=(()=>{
       ["pointerdown","pointerup"].forEach(ev=>b.addEventListener(ev, e=>e.stopPropagation())); b.addEventListener("click", e=>{ e.stopPropagation(); openMe(); }); p.appendChild(b); };
     mk("hud","hFull","pill tap full"); mk("ihRes","ihFull",""); }
   function petPub(){ const P=PET(); return P?{t:P.t, n:P.n}:null; }
-  return {build, labels, tick, spd, full, eat, openGoal, openPost, openSnack, openPet, openMuseum, openPhoto, openLib, openStation, openMe, loadGoal, loadMail, loadMus, myPts, petPub, shoot, warp, ride, stage, season, SP, GOAL, MAIL, FAC, BOOKS, SENT, SNACK, PETS, TRICK, DEST, petObj:()=>petObj, PET, petMesh};
+  return {build, labels, tick, spd, full, eat, openGoal, openPost, openSnack, openPet, openMuseum, openPhoto, openLib, openStation, openMe, loadGoal, loadMail, loadMus, myPts, petPub, shoot, warp, frontOf, lookAt, arrive, ride, stage, season, SP, GOAL, MAIL, FAC, BOOKS, SENT, SNACK, PETS, TRICK, DEST, petObj:()=>petObj, PET, petMesh};
 })();
 window.TFAC=TFAC;

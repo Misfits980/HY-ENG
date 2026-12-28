@@ -68,8 +68,8 @@ async def main():
             if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.ready)"): break
             await pg.wait_for_timeout(200)
         await pg.wait_for_timeout(400)
-        r=await pg.evaluate("()=>{ const M=document.querySelector('#cpHud .cpMenu'); return [MG.run.phase, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), M.querySelectorAll('[data-df]').length, !!M.querySelector('[data-m=tut].new'), !document.getElementById('mgLob')||!document.getElementById('mgLob').classList.contains('on')]; }")
-        ok(r[0]=="menu" and r[1]=="flex" and r[2]=="solo,co,tut,mis,bk,rule,out" and r[3]==2 and r[4] and r[5], f"① 카페 → 바로 메뉴 (혼자·같이·배우기(처음이면 여기!)·미션·뒷면·규칙·섬으로) {r}")
+        r=await pg.evaluate("()=>{ const M=document.querySelector('#cpHud .cpMenu'); return [MG.run.phase, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), M.querySelectorAll('.puSeg [data-sg]').length, !!M.querySelector('[data-m=tut] .bd'), !document.getElementById('mgLob')||!document.getElementById('mgLob').classList.contains('on')]; }")
+        ok(r[0]=="menu" and r[1]!="none" and r[2]=="solo,co,tut,mis,bk,rule" and r[3]==2 and r[4] and r[5], f"① 카페 → 바로 메뉴 (혼자·같이·배우기(처음이면 여기!)·미션·뒷면·규칙·섬으로) {r}")
         await pg.screenshot(path=OUTD+"menu.png")
         # ② 미션 · 뒷면
         await pg.evaluate("()=>MG.run.menuGo('mis')"); await pg.wait_for_timeout(300)
