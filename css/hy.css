@@ -4503,7 +4503,8 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 #scStudy.thK .stOpt.pic{min-height:116px;font-size:54px;padding:10px 18px 22px}
 #scStudy.thK .stOpt.pic,#scStudy.thK .stOpt.pic.sel,#scStudy.thK .stOpt.pic.ok,#scStudy.thK .stOpt.pic.bad{border:0;box-shadow:none}
 #scStudy.thK .stOpts.pic.n3 .stOpt.pic{min-height:96px;font-size:46px}
-#scStudy.thK .stOpt.pic .stStk{display:inline-grid;place-items:center;width:1.42em;height:1.42em;font-size:.8em;background:#fff;border:3px solid #3b2414;border-radius:16px;box-shadow:0 4px 0 #3b2414;transform:rotate(-4deg);text-shadow:none}
+/* (v758) 스티커 알림 .stStk(아래쪽 padding 10px 12px)과 이름이 겹쳐 그림이 흰 카드 밖으로 밀려 있던 것 → 여기서 되돌림 */
+#scStudy.thK .stOpt.pic .stStk{padding:0;margin:0;gap:0;max-width:none;animation:none;display:inline-grid;place-items:center;width:1.42em;height:1.42em;font-size:.8em;background:#fff;border:3px solid #3b2414;border-radius:16px;box-shadow:0 4px 0 #3b2414;transform:rotate(-4deg);text-shadow:none}
 #scStudy.thK .stOpt.pic:nth-child(even) .stStk{transform:rotate(3deg)}
 #scStudy.thK .stOpt.pic.ok .stStk{border-color:#2fae4f;box-shadow:0 4px 0 #1d7a35}
 /* 도움말 칸 = 밝은 종이 · 얼굴 = 개구리 */
@@ -4827,6 +4828,9 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 .rdMas.frog{display:block;width:120px;height:120px;margin:8px auto 4px;font-size:0;background:center/contain no-repeat;animation:bdPop 1.2s ease-in-out infinite}
 #scStudy.thK .rdBreak{background:#fffaf0;border:3px solid #5a3412;border-radius:22px;box-shadow:0 5px 0 #4a250a;padding:16px 12px;margin-top:20px}
 #scStudy.thK .rdBreak .rdT{color:#c25a00;text-shadow:none}#scStudy.thK .rdBreak p{color:#3a1d06}
+/* (v758) 📖 짧은 글 카드 — 어두운 화면용 색(연노랑 · 연두 · 연보라)이 유치원·G1-2 크림색 카드에서 안 읽히던 것 */
+#scStudy.thK .rdCard .rdT{color:#a84300} #scStudy.thK .rdCard .rdT small,#scStudy.thK .rdCard .rdKo,#scStudy.thK .rdWs{color:#6b4a2a} #scStudy.thK b.rdW{color:#1a7a38} #scStudy.thK .rdWs span{background:#dff5e2;color:#1a6b33}
+#scStudy.thK .rdWd{color:#8a3d00;border-color:#c98a2a;background:rgba(0,0,0,.05)} #scStudy.thK .rdThink{color:#3a1d06;border-color:#d9b27a;background:#fffaf0}
 #scStudy.thK .rdSt{color:#8a5a20}#scStudy.thK .rdSt b{color:#1f7a3a}
 #scStudy.thB .rdBreak{background:linear-gradient(180deg,rgba(32,27,78,.96),rgba(18,15,48,.97));border:3px solid var(--bGold);border-radius:18px;padding:16px 12px;margin-top:20px}
 #scStudy.thK .rbS,#scStudy.thB .rbS{display:inline-block;width:44px;height:44px;font-size:0;background:url(../assets/d30/k/star0.webp) center/contain no-repeat;margin:0 2px}
