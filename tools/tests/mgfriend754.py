@@ -50,6 +50,9 @@ async def main():
         await A.evaluate("()=>{ HYCHAT.setPic('c8.1'); MG.enter('arena',{mode:'co', quick:1}); }")
         ok(await until(A, "()=>MG.on && !!document.querySelector('#mgUI .mgRoomP [data-mk]')", 60), "① 콩콩 물총 아레나 같이 하기 방 목록")
         await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1200)
+        for _ in range(40):   # (v774) 방 뒤에 진짜 맵을 그려서 그래픽카드 없는 시험 기기에서는 조금 늦음
+            if mgw().get("KONG2", {}).get("s") == "w": break
+            await A.wait_for_timeout(250)
         w = mgw().get("KONG2", {})
         ok(w.get("k") == "arena" and w.get("s") == "w" and w.get("r") and w.get("x") == 6 and w.get("pc") == "c8.1" and w.get("n") == "콩콩", "① 누가 하는지 기록 = 아레나 · 기다리는 방 · 내 그림 %s" % w)
         room = w.get("r", "")
@@ -79,6 +82,9 @@ async def main():
         for k, v in DB.get("hy", {}).get("day", {}).items():
             if k.startswith("mga") and isinstance(v, dict) and room in v: rp = v[room]
         ok(bool(rp) and "KONG2" in (rp.get("p") or {}) and "TOTO3" in (rp.get("p") or {}), "④ 가짜 서버 방에 콩콩 · 토토 %s" % (list((rp or {}).get("p", {}).keys())))
+        for _ in range(40):
+            if mgw().get("TOTO3", {}).get("s") == "w": break
+            await B.wait_for_timeout(250)
         wb = mgw().get("TOTO3", {})
         ok(wb.get("s") == "w" and wb.get("r") == room and wb.get("c") == 2, "④ 토토 기록도 같은 방 · 2명 %s" % wb)
         await B.screenshot(path=OUT + "mgfriend754_joined.png")
