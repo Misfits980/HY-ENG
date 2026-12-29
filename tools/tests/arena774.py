@@ -19,7 +19,7 @@ def ok(c, m):
     print(("OK  " if c else "BAD ") + m, flush=True)
     if not c: bad.append(m)
 START = """(m)=>{ window.requestAnimationFrame=()=>1; const R=MG.run; R.U2.off(); document.getElementById('mgUI').classList.remove('aEnd'); if(R.MAPK!==m) R.setMap(m); R.SET.auto=0; R.SET.map=m; R.beginSolo(); let n=0; while((R.phase!=='play'||R.time.cd>0)&&n++<400) MG.step(.05,false); window.__still=()=>{ R.ACT.forEach(a=>{ if(a.bot){ a.prot=0; a.v.set(0,0,0); } }); }; const me=R.me; me.prot=0; return [R.phase, R.time.cd<=0]; }"""
-AT = "(d)=>{ const R=MG.run, me=R.me, b=R.ACT.filter(a=>a.bot); b.forEach((a,i)=>{ a.alive=true; a.soak=0; a.G.visible=true; a.p.set(me.p.x-Math.sin(me.yaw)*d+(i-2)*1.6*Math.cos(me.yaw), me.p.y, me.p.z-Math.cos(me.yaw)*d-(i-2)*1.6*Math.sin(me.yaw)); }); me.pitch=0; MG.step(.001,true); return b.map(a=>+a.tag.scale.x.toFixed(2)); }"
+AT = "(d)=>{ const R=MG.run, me=R.me; me.p.set(0,0,12); me.yaw=0; const b=R.ACT.filter(a=>a.bot); b.forEach((a,i)=>{ a.alive=true; a.soak=0; a.G.visible=true; a.p.set(me.p.x-Math.sin(me.yaw)*d+(i-2)*1.6*Math.cos(me.yaw), me.p.y, me.p.z-Math.cos(me.yaw)*d-(i-2)*1.6*Math.sin(me.yaw)); }); me.pitch=0; MG.step(.001,true); return b.map(a=>+a.tag.scale.x.toFixed(2)); }"
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"], proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"})

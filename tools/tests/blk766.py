@@ -17,7 +17,7 @@ from playwright.async_api import async_playwright
 
 PLAY = """(df)=>{ const R=MG.run; if(df) R.SET.diff=df; R.beginSolo(); for(let i=0;i<200 && R.phase!=='play';i++) MG.step(.05,false); for(let i=0;i<90 && R.time.cd>0;i++) MG.step(.05,false); return R.phase; }"""
 LOOK = """()=>{ const R=MG.run, B=R.ACT.filter(a=>a.bot); const up=(o,t)=>{ let q=o; while(q){ if(q===t) return true; q=q.parent; } return false; };
-  return B.map(a=>({i:a.i, seat:a.seat, bk:!!a.bk, k:a.bk&&a.bk.k, c:!!a.c, ph:!!a.ph, gun:!!(a.bk && up(a.gun, a.bk.armR)), hb:a.hb&&a.hb.h, vis:a.G.visible, kids:a.G.children.length, meshes:(()=>{ let n=0; a.bk && a.bk.g.traverse(o=>{ if(o.isMesh && !up(o, a.gun)) n++; }); return n; })()})); }"""
+  return B.map(a=>({i:a.i, seat:a.seat, bk:!!a.bk, k:a.bk&&a.bk.k, c:!!a.c, ph:!!a.ph, gun:!!(a.bk && up(a.gun, a.bk.torso)), hb:a.hb&&a.hb.h, vis:a.G.visible, kids:a.G.children.length, meshes:(()=>{ let n=0; a.bk && a.bk.g.traverse(o=>{ if(o.isMesh && !up(o, a.gun)) n++; }); return n; })()})); }"""
 
 async def solo(br, ok):
     ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
@@ -27,7 +27,7 @@ async def solo(br, ok):
     L = await E(LOOK); ks = [b["k"] for b in L]
     ok(ph == "play" and len(L) == 7 and all(b["bk"] and not b["c"] and not b["ph"] and b["vis"] for b in L), f"① 혼자 하기 봇 7명 모두 블록 사람 · 옷 입은 캐릭터·임시 기둥 없음 {[(b['i'], b['k']) for b in L]}")
     ok(len(set(ks)) == 7 and "o" not in ks and ks == ["g", "d", "e", "b", "n", "b2", "e2"], f"① 스킨 7가지 서로 다름 · 좀비 없음 · 자리 순서대로 {ks}")
-    ok(all(b["gun"] and abs((b["hb"] or 0) - 1.53) < .01 for b in L), f"① 총은 블록 팔에 · 맞는 자리 = 블록 사람용(머리 높이 1.53) {[b['hb'] for b in L]}")
+    ok(all(b["gun"] and abs((b["hb"] or 0) - 1.53) < .01 for b in L), f"① 총은 블록 몸(두 손)에 · 맞는 자리 = 블록 사람용(머리 높이 1.53) {[b['hb'] for b in L]}")
     ok(all(b["meshes"] == 6 for b in L), f"④ 한 사람 = 그리는 조각 6개 (총 빼고) {[b['meshes'] for b in L]}")
     # ② 맞음 → 움찔 · 젖음 색 · 흠뻑 → 다시 나옴
     r = await E("""()=>{ const R=MG.run, b=R.ACT.find(a=>a.bot), me=R.me, V3=THREE.Vector3; b.prot=0; const c0=b.bk.mat.color.r; R.hurt(b, 40, me, 0, false, new V3(me.p.x,1.4,me.p.z));
