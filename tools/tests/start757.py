@@ -14,7 +14,7 @@ def ok(c,m):
     print(("OK  " if c else "BAD ")+m, flush=True)
     if not c: bad.append(m)
 OUTD=os.path.join(os.path.dirname(os.path.abspath(__file__)),"out","start757"); os.makedirs(OUTD,exist_ok=True)
-GS=["bowl","fruit","c4","draw","card","grid","arena"]
+GS=["bowl","fruit","c4","draw","card","grid"]   # (v776) 물총 아레나는 자기 첫 화면 → arena776
 SZ={"폰 390×743":(390,743),"폰 390×844":(390,844),"폰 360×640":(360,640),"폰 375×667":(375,667),"가로 844×390":(844,390),"패드 820×1180":(820,1180),"옛 패드 768×1024":(768,1024),"가로 패드 1180×820":(1180,820)}
 LOOK="""()=>{ const M=[...document.querySelectorAll('#mgUI .puM')].find(e=>e.offsetWidth>0); if(!M) return {no:1}; const q=s=>M.querySelector(s), R=e=>e.getBoundingClientRect(), W=innerWidth, H=innerHeight, bad=[];
   const inn=(e,n)=>{ const r=R(e); if(r.width<2||r.height<2||r.left<-1||r.right>W+1||r.top<-1||r.bottom>H+1) bad.push(n+' '+[r.left,r.top,r.right,r.bottom].map(Math.round)); return r; };
@@ -45,7 +45,7 @@ async def main():
         J="()=>{ const b=document.querySelector('#mgUI [data-b=jump]'), s=getComputedStyle(b); return [b.offsetWidth, s.fontSize, s.right]; }"
         async def grid(): await lob(pg,"grid",500); await E("()=>[...document.querySelectorAll('#mgUI .puM [data-m=solo]')].pop().click()"); await pg.wait_for_timeout(700); return await E(J)
         a=await grid(); await lob(pg,"arena",500); b=await grid(); ok(a==b and a[0]>=100, "④ 발판 점프 단추 전 %s · 물총 다녀온 뒤 %s"%(a,b))
-        for g in ("c4","draw","card","bowl","arena"):
+        for g in ("c4","draw","card","bowl"):
             await lob(pg,g,600)
             if g=="bowl": await E("()=>document.querySelector('#mgUI .puM [data-sg=co]').click()"); await pg.wait_for_timeout(200)
             await E("(g)=>document.querySelector('#mgUI .puM [data-m='+(g==='bowl'?'bowl':'co')+']').click()",g); await pg.wait_for_timeout(700)
