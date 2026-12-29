@@ -113,5 +113,5 @@ async def main():
         if "co" not in sys.argv: await solo(br)
         if "solo" not in sys.argv: await co(br)
         await br.close()
-    print("\nBAD", len(bad)); [print("BAD", b) for b in bad]; sys.exit(1 if bad else 0)
+    print("\nBAD: %d" % len(bad)); [print("BAD", b) for b in bad]; sys.exit(1 if bad else 0)
 if __name__ == "__main__": asyncio.run(main())

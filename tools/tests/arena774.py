@@ -75,5 +75,5 @@ async def main():
                 ok(n1[0] == 1 and n2 == [3, 3] and n3 == 2 and n4[0] == 0, f"⑧ 방: 나 1 → 친구 둘 오면 3 → 하나 나가면 2 → 첫 화면 0 {n1, n2, n3, n4}")
             ok(not errs, f"{nm} 오류 없음 {errs[:3]}"); await ctx.close()
         await br.close()
-    print("\nBAD", len(bad)); [print("BAD", b) for b in bad]; sys.exit(1 if bad else 0)
+    print("\nBAD: %d" % len(bad)); [print("BAD", b) for b in bad]; sys.exit(1 if bad else 0)
 if __name__ == "__main__": asyncio.run(main())
