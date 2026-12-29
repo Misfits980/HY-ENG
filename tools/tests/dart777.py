@@ -27,11 +27,12 @@ async def main():
             await E("()=>{ window.requestAnimationFrame=()=>1; }"); await pg.locator("#mgUI .hbL [data-m=dartL]").click(); await E(STEP,3); await E("()=>MG.step(.02,true)")
             o=await E(OVER,"#mgUI .dtL"); ok(await E("()=>MG.run.A.lob") and not o, "① %s 첫 화면 단추 %s"%(tag,o or "모두 보임"))
             t=await E("()=>document.querySelector('#mgUI .dtL').innerText"); ok(all(x in t for x in ("다트 대회","크리켓","둘이서","9개","301 연습","날개","하루")) and not re.search("[A-Za-z]{2}",t), "① %s 글 · 영어 없음"%tag)
-            FIT="""()=>{ const R=MG.run, V=(x,y)=>{ const v=new THREE.Vector3(x,1.7+y,-5.2).project(R.cam); return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]; }, m=V(0,0), e=V(1.2,0), rr=e[0]-m[0], hit=[]; [...document.querySelectorAll('#mgUI .dtP,#mgUI .dtT,#mgUI .mgX,#mgUI .spPw')].forEach(b=>{ const q=b.getBoundingClientRect(), x=Math.max(q.left,Math.min(m[0],q.right)), y=Math.max(q.top,Math.min(m[1],q.bottom)); if(q.width && Math.hypot(x-m[0],y-m[1])<rr) hit.push(b.className); }); const X=document.querySelector('#mgUI .mgX').getBoundingClientRect(), L=document.querySelector('#mgUI .dtP.l').getBoundingClientRect(); return {hit, rr:Math.round(rr), min:Math.round(Math.min(innerWidth,innerHeight)*.27), cov:X.bottom-L.top, in:[m[0]-rr,m[1]-rr,m[0]+rr-innerWidth,m[1]+rr-innerHeight].map(Math.round)}; }"""
+            FIT="""()=>{ const R=MG.run, V=(x,y)=>{ const v=new THREE.Vector3(x*.55,1.5+y*.55,-5.2).project(R.cam); return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]; }, m=V(0,0), e=V(1.2,0), rr=e[0]-m[0], hit=[]; [...document.querySelectorAll('#mgUI .dtP,#mgUI .dtT,#mgUI .mgX,#mgUI .spPw')].forEach(b=>{ const q=b.getBoundingClientRect(), x=Math.max(q.left,Math.min(m[0],q.right)), y=Math.max(q.top,Math.min(m[1],q.bottom)); if(q.width && Math.hypot(x-m[0],y-m[1])<rr) hit.push(b.className); }); const X=document.querySelector('#mgUI .mgX').getBoundingClientRect(), L=document.querySelector('#mgUI .dtP.l').getBoundingClientRect(); return {hit, rr:Math.round(rr), min:Math.round(Math.min(innerWidth,innerHeight)*.27), cov:X.bottom-L.top, in:[m[0]-rr,m[1]-rr,m[0]+rr-innerWidth,m[1]+rr-innerHeight].map(Math.round)}; }"""
             for k in ("cr","cup"):
                 await E("(k)=>{ MG.run.menuGo('dartL'); MG.run.A.go(k); }",k); await E(STEP,4); await E("()=>MG.step(.02,true)"); c=await E(FIT)
-                ok(not c["hit"] and c["rr"]>=c["min"] and c["cov"]<=6 and c["in"][0]>=0 and c["in"][1]>=0 and c["in"][2]<=0 and c["in"][3]<=0, "② %s %s 숫자까지 판 전체가 보임 · 카드가 안 가림 %s"%(tag,k,c))
+                ok(not c["hit"] and c["rr"]>=c["min"]*.74 and c["cov"]<=6 and c["in"][0]>=0 and c["in"][1]>=0 and c["in"][2]<=0 and c["in"][3]<=0, "② %s %s 숫자까지 판 전체가 보임 · 카드가 안 가림 %s"%(tag,k,c))
             r=await E("""()=>{ const R=MG.run, h=[]; R.scene.traverse(o=>{ if(o===undefined) return; }); let v=0; const H=R.handG; if(H){ H.updateWorldMatrix(true,true); H.traverse(o=>{ if(o.isMesh && o.geometry.type==='LatheGeometry'){ const q=o.getWorldPosition(new THREE.Vector3()).project(R.cam); if(Math.abs(q.x)<1 && Math.abs(q.y)<1 && q.z<1) v++; } }); return [H.visible, v]; } return [false,0]; }"""); ok(r[0] and r[1]>=6,"② %s 내 손이 다트를 쥔 게 보임 %s"%(tag,r))
+            await E("()=>{ MG.run.dt.hold=true; MG.run.dt.aimX=0; MG.run.dt.aimY=.6; }"); await E(STEP,40); await E("()=>MG.step(.02,true)"); c=await E(FIT); ok(c["rr"]>=c["min"] and c["in"][0]>=0 and c["in"][2]<=0 and "spPw" not in "".join(c["hit"]), "② %s 조준하면 다가가서 커짐(평소엔 작게) · 세기 막대가 판을 안 가림 %s"%(tag,c)); await E("()=>{ MG.run.dt.hold=false; }")
             await pg.screenshot(path=OUT+"dart777_%d.png"%W); ok(not errs,"오류 없음 %s %s"%(tag,errs[:3]))
             if W!=1180: await ctx.close(); continue
             # ③ 조준 원 = 꽂히는 범위
@@ -80,7 +81,11 @@ async def main():
             await E("()=>{ MG.run.fast=false; }"); await pg.locator("#mgUI .dtL [data-k=duo]").click(); await E(STEP,3)
             for i in range(3): await E("(x)=>MG.run.dart(x,.3)",-.05+i*.05); await E(STEP,14)
             await E(STEP,40); r=await E("()=>[MG.run.dt.turn, MG.run.dt.b.n, MG.run.dt.clr, MG.run.dt.n]"); await E(STEP,120); r2=await E("()=>[MG.run.dt.turn, MG.run.dt.b.n]"); ok(r==[1,0,0,3] and r2==[1,0],"⑧ 친구 차례 = 기다려 줌 %s %s"%(r,r2))
-            for i in range(3): await E("(x)=>MG.run.flick({ax:x,ay:.3,pow:1})",-.05+i*.05); await E(STEP,14)
+            for i in range(3):
+                for _ in range(30):   # 앞 다트가 다 꽂힌 뒤에 던짐 (날아가는 중엔 원래 못 던짐)
+                    if await E("()=>!MG.run.dt.fly && !MG.run.dt.zm"): break
+                    await E(STEP,2)
+                await E("(x)=>MG.run.flick({ax:x,ay:.3,pow:1})",-.05+i*.05); await E(STEP,14)
             await E(STEP,40); r=await E("()=>[MG.run.dt.turn, MG.run.dt.b.n, MG.run.dt.b.left<201, MG.run.dt.n]"); ok(r==[0,3,True,3],"⑧ 친구가 3개 던지고 내 차례 %s"%r)
             # ⑨ 막 누르기 · 화면이 안 남음
             for i in range(60): await E("()=>{ MG.run.flick({ax:0,ay:.6,pow:1}); MG.run.dart(0,0); MG.step(.05,false); }")

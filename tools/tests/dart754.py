@@ -53,7 +53,7 @@ async def main():
         ok(r[0] == 0 and 0 < r[1] < .02 and r[2] < -.1 and r[3] > .1 and r[4] < -.2 and r[5] > r[1] and r[6] < r[5], "② 띠 안 조금 · 약하면 아래 · 세면 위 · 3라운드 띠 좁음 · 유치부 넓음 %s" % [round(x, 3) for x in r])
         # ④ 실제 손가락으로 튕기기
         await E("()=>{ MG.run.fast=false; }")
-        c = await E("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.7,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
+        c = await E("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.5,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
         x0, y0 = c[0], c[1] + 70
         await pg.mouse.move(x0, y0); await pg.mouse.down(); await E(STEP, 3)
         held = await E("()=>[MG.run.dt.hold, !document.querySelector('#mgUI .spAim').classList.contains('idle'), getComputedStyle(document.querySelector('#mgUI .dtP.r')).display, getComputedStyle(document.querySelector('#mgUI .spPw')).display, document.querySelector('#mgUI .dtP.r').innerText]")
@@ -140,7 +140,7 @@ async def main():
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=OUT + "dart754_menu820.png")
         await pg.evaluate("()=>{ (document.querySelector('#mgUI .puR')||{remove(){}}).remove(); MG.run.menuGo('dart'); }"); await pg.evaluate(STEP, 4)
-        c = await pg.evaluate("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.7,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
+        c = await pg.evaluate("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.5,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
         await pg.mouse.move(c[0] + 30, c[1] + 70); await pg.mouse.down()
         await pg.evaluate(STEP, 48)
         r = await pg.evaluate("()=>[document.querySelector('#mgUI .spAim').classList.contains('hot'), MG.run.dt.ht]")
