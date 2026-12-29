@@ -24,6 +24,13 @@ async def main():
             await pg.locator("#mgUI .bwL [data-k=normal]").click(); await E(STEP,3); await E("()=>MG.step(.02,true)")
             c=await E("""()=>{ const R=MG.run, V=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(R.cam); return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]; }, M=R.lanes[0].mon.position, a=V(-1.3,M.y+.4,M.z), b=V(1.3,M.y-.4,M.z), p=V(-.9,.75,-11.6), q=V(.9,0,-10.3), box=[Math.min(a[0],p[0]),a[1],Math.max(b[0],q[0]),q[1]], hit=[]; [...document.querySelectorAll('#mgUI .bwP,#mgUI .bwB,#mgUI .bwT,#mgUI .spBtn,#mgUI .mgX')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width && r.left<box[2]-3 && r.right>box[0]+3 && r.top<box[3]-3 && r.bottom>box[1]+3) hit.push(e.className); }); return {hit, box:box.map(Math.round)}; }""")
             ok(not c["hit"] and c["box"][0]>=0 and c["box"][2]<=W,"② %s 내 전광판과 핀이 다 보임 %s"%(tag,c)); await pg.screenshot(path=OUT+"bowl777_%d.png"%W)
+            # ⑦ 공 고르는 줄: 톡 = 고르기 · 거기서 밀어 올려도 공이 나감 (휴대폰 세로는 엄지가 그 줄에 놓임)
+            cd=await ctx.new_cdp_session(pg); await cd.send("Emulation.setTouchEmulationEnabled",{"enabled":True}); q=await pg.locator("#mgUI .bwB [data-b=curl]").bounding_box(); x,y=q["x"]+q["width"]/2,q["y"]+q["height"]/2
+            T=lambda k,pts: cd.send("Input.dispatchTouchEvent",{"type":k,"touchPoints":[{"x":a,"y":b,"id":1} for a,b in pts]})
+            await T("touchStart",[(x,y)]); await pg.wait_for_timeout(40); await T("touchEnd",[]); await pg.wait_for_timeout(120); r=await E("()=>[MG.run.W.ballOf().k, MG.run.bw.ph]"); ok(r==["curl","aim"],"⑦ %s 톡 = 공만 고름 %s"%(tag,r))
+            q=await pg.locator("#mgUI .bwB [data-b=rock]").bounding_box(); x,y=q["x"]+q["width"]/2,q["y"]+q["height"]/2; await T("touchStart",[(x,y)])
+            for i in range(1,8): await T("touchMove",[(x-i,y-i*(20 if H<500 else 40))]); await pg.wait_for_timeout(16)
+            await T("touchEnd",[]); await pg.wait_for_timeout(80); r=await E("()=>[MG.run.W.ballOf().k, MG.run.bw.ph, MG.run.bw.vz<0]"); ok(r==["curl","roll",True],"⑦ %s 공 줄에서 밀어도 굴러감 · 공은 그대로 %s"%(tag,r)); await cd.send("Emulation.setTouchEmulationEnabled",{"enabled":False}); await E("()=>{ MG.run.W.useBall('star'); MG.run.menuGo('bowl'); }"); await E(STEP,2)
             ok(not errs,"오류 없음 %s %s"%(tag,errs[:3]))
             if W!=1180: await ctx.close(); continue
             # ③ 공
