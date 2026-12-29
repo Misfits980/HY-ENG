@@ -29,19 +29,19 @@ async def main():
         async def adv(n, until=None): return await E(ADV, [n, until])
         await E(ENTER); await pg.wait_for_timeout(600)
         # ① 메뉴
-        r = await E("()=>{ const M=document.querySelector('#mgUI .puM'); return [[...M.querySelectorAll('[data-sg]')].map(b=>b.dataset.sg+(b.classList.contains('on')?'*':'')).join(','), M.textContent.includes('🤖 대결')]; }")
-        ok(r[0] == "0,easy*,normal,hard,co" and r[1], f"① 메뉴 상대 고르기 (기본 쉬움 · 👫 친구) {r}")
-        await E("()=>document.querySelector('#mgUI .puM [data-sg=\"hard\"]').click()")
-        r = await E("()=>[MG.run.SET.vs, document.querySelector('#mgUI .puM [data-sg=\"hard\"]').classList.contains('on'), JSON.parse(localStorage.getItem('hyeng_proto_spset')||'{}').vs]")
+        r = await E("()=>{ MG.run.menuGo('bowlL'); const M=document.querySelector('#mgUI .bwL'); return [[...M.querySelectorAll('[data-k]')].map(b=>b.dataset.k).join(','), M.textContent.includes('셋이서 대결')]; }")
+        ok(r[0] == "bk,easy,normal,hard,co,0,ch" and r[1], f"① (v777) 볼링 첫 화면: 쉬움 · 보통 · 잘함 · 친구랑 · 혼자 · 스페어 도전 {r}")
+        await E("()=>document.querySelector('#mgUI .bwL [data-k=\"hard\"]').click()")
+        r = await E("()=>[MG.run.SET.vs, MG.run.mode==='bowl' && MG.run.lanes[1].sk==='hard', JSON.parse(localStorage.getItem('hyeng_proto_spset')||'{}').vs]")
         ok(r == ["hard", True, "hard"], f"① 고르면 저장 {r}")
         # ② 셋이 같이 / 혼자
         r = await E(GO, "normal"); await adv(30)
-        r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .spSc'); return [sc.classList.contains('multi'), sc.querySelectorAll('.rw').length, [...sc.querySelectorAll('.rw .nm')].map(e=>e.lastChild.textContent).join(','), R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible && L.tag && L.tag.visible && L.ball.visible)), R.lanes.slice(1).map(L=>L.sk)]; }")
-        ok(r == [True, True, True] and r2[0] and r2[1] == 3 and r2[2] == "포포,Tom,Lily" and r2[3] == [True, True] and r2[4] == ["normal", "normal"], f"② 셋이 같이: 점수판 3줄 · Tom · Lily 캐릭터·이름표·공 {r} {r2}")
+        r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .bwL2'); return [getComputedStyle(sc).display!=='none', sc.querySelectorAll('.bwP').length, [...sc.querySelectorAll('.bwP .n span')].map(e=>e.textContent).join(','), R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible && L.mon && L.ball.visible)), R.lanes.slice(1).map(L=>L.sk)]; }")
+        ok(r == [True, True, True] and r2[0] and r2[1] == 3 and r2[2] == "포포,톰,릴리" and r2[3] == [True, True] and r2[4] == ["normal", "normal"], f"② 셋이 같이: 점수 카드 셋 · 톰 · 릴리 캐릭터·전광판·공 {r} {r2}")
         await pg.screenshot(path=OUT + "bowl731_aim_phone.png")
         r = await E(GO, "0"); await adv(10)
-        r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .spSc'); return [sc.classList.contains('multi'), sc.querySelectorAll(':scope > div').length, R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible) || L.ball.visible)]; }")
-        ok(r == [True, False, False] and not r2[0] and r2[1] == 6 and r2[2] == [False, False], f"② 혼자: 예전 점수판 · 봇 숨김 {r} {r2}")
+        r2 = await E("()=>{ const R=MG.run, sc=document.querySelector('#mgUI .bwL2'); return [sc.querySelectorAll('.bwP').length>1, sc.querySelectorAll('.bwP .f > div').length, R.lanes.slice(1).map(L=>!!(L.P && L.P.g.visible) || L.ball.visible)]; }")
+        ok(r == [True, False, False] and not r2[0] and r2[1] == 5 and r2[2] == [False, False], f"② 혼자: 카드 하나 · 다섯 프레임 · 봇 숨김 {r} {r2}")
         # ④ 핀 손맛 — 포켓으로 세게 (천천히 단계)
         await E(GO, "0"); await adv(10)
         await E("()=>MG.run.throwBall(.12, 0, 12)")
@@ -54,7 +54,7 @@ async def main():
         if r[0] == 10:
             await adv(200, "R.rp")
             r = await E("()=>{ const R=MG.run; return [!!R.rp, document.querySelector('#mgUI .spRp').classList.contains('on'), +R.cam.position.x.toFixed(2), document.querySelector('#mgUI .spBig').textContent]; }")
-            ok(r[0] and r[1] and r[2] > 1.4 and "STRIKE" in r[3], f"⑤ 스트라이크 → 옆에서 다시 보기 · 표시 {r}")
+            ok(r[0] and r[1] and abs(r[2]) < 1.3 and "스트라이크" in r[3], f"⑤ 스트라이크 → 옆에서 다시 보기 · 표시 {r}")
             await pg.screenshot(path=OUT + "bowl731_replay.png")
             await adv(30)
             await E("()=>{ const h=document.querySelector('#mgUI .spHit'), b=h.getBoundingClientRect(); h.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:b.width/2, clientY:b.height/2})); }")
@@ -80,18 +80,18 @@ async def main():
         # ⑤ 더블 · 터키 (스트라이크 줄 흉내)
         await E(GO, "0"); await adv(10)
         r = await E("""()=>{ const R=MG.run, B=R.bw, out=[]; R.fast=true; R.pause(false); for(let s=0;s<3;s++){ for(let i=0;i<300 && B.ph!=='aim';i++) MG.step(.05,false); B.pins.forEach(p=>{ p.down=true; }); const r0=B.rolls.length; R.throwBall(0,0,13); for(let i=0;i<600 && B.rolls.length===r0;i++) MG.step(.05,false); out.push([B.rolls[B.rolls.length-1], document.querySelector('#mgUI .spBig').textContent.slice(0,8)]); } R.fast=false; R.pause(true); return out; }""")
-        ok([x[0] for x in r] == [10, 10, 10] and r[0][1].startswith("STRIKE") and r[1][1].startswith("DOUBLE") and r[2][1].startswith("TURKEY"), f"⑤ 스트라이크 → 더블 → 터키 {r}")
+        ok([x[0] for x in r] == [10, 10, 10] and r[0][1].startswith("스트라이크") and r[1][1].startswith("더블") and r[2][1].startswith("터키"), f"⑤ 스트라이크 → 더블 → 터키 {r}")
         # ③ 같이 굴림 · 봇은 앞서지 않음 · 결과
         await E(GO, "easy"); await adv(5)
         c0 = await E("()=>TECO.coins()")
         r = await E("""()=>{ const R=MG.run, B=R.bw; R.fast=true; R.pause(false); let ahead=0, k=0, bothRoll=0;
-            for(;k<40000 && !document.querySelector('#mgUI .puR');k++){ MG.step(.05,false);
+            for(;k<40000 && !document.querySelector('#mgUI .bwE.on');k++){ MG.step(.05,false);
               const mf=R.bowlDone(B.rolls)?5:R.rollsInFrame(B.rolls).f; R.lanes.slice(1).forEach(L=>{ const lf=R.bowlDone(L.rolls)?5:R.rollsInFrame(L.rolls).f; if(L.ph==='roll' && lf>mf) ahead++; if(L.ph==='roll' && B.ph==='roll') bothRoll++; });
               if(B.ph==='aim' && Math.random()<.2) R.throwBall((Math.random()-.5)*.5,(Math.random()-.5)*.2,8+Math.random()*5); }
-            R.fast=false; const el=document.querySelector('#mgUI .puR'); return [ahead, bothRoll, !!el, el?el.textContent:'', R.lanes.map(L=>L.ph), R.lanes.map(L=>R.bowlScore(L.rolls).total)]; }""")
+            R.fast=false; const el=document.querySelector('#mgUI .bwE.on'); return [ahead, bothRoll, !!el, el?el.textContent:'', R.lanes.map(L=>L.ph), R.lanes.map(L=>R.bowlScore(L.rolls).total)]; }""")
         ok(r[0] == 0, f"③ 봇이 내 프레임보다 앞서 굴린 적 0 ({r[0]})")
         ok(r[1] > 0, f"③ 봇과 내가 같은 때 굴림 ({r[1]} 걸음)")
-        ok(r[2] and r[4] == ["done", "done", "done"] and "Tom" in r[3] and "Lily" in r[3] and "등" in r[3], f"③ 다 끝나야 결과 · 등수 · 이름 {r[4]} {r[5]} {r[3][:80]}")
+        ok(r[2] and r[4] == ["done", "done", "done"] and "톰" in r[3] and "릴리" in r[3] and "등" in r[3], f"③ 다 끝나야 결과 · 등수 · 이름 {r[4]} {r[5]} {r[3][:80]}")
         c1 = await E("()=>TECO.coins()"); ok(c1 > c0, f"③ 🪙 {c0} → {c1}")
         await E("()=>MG.run.pause(false)"); await pg.wait_for_timeout(1500); await pg.screenshot(path=OUT + "bowl731_end_phone.png")
         # ⑤ 봇 스트라이크 소식
@@ -99,13 +99,13 @@ async def main():
         await E("()=>{ const L=MG.run.lanes[1]; L.aim=[.12,0,12]; L.wait=0; }")
         await adv(1500, "R.lanes[1].rolls.length===1"); await adv(4)
         r = await E("()=>{ const L=MG.run.lanes[1], P=document.querySelector('#mgUI .spPop'); return [L.rolls[0], P.classList.contains('on'), P.textContent]; }")
-        ok(r[0] != 10 or (r[1] and "Tom" in r[2] and "스트라이크" in r[2]), f"⑤ 봇 스트라이크 → 「Tom 스트라이크!」 {r}")
+        ok(r[0] != 10 or (r[1] and "톰" in r[2] and "스트라이크" in r[2]), f"⑤ 봇 스트라이크 → 「Tom 스트라이크!」 {r}")
         # ⑦ 세로 휴대폰: 봇이 굴리는 동안 구석 작은 화면 · 끝나면 사라짐
         await E(GO, "normal"); await adv(10)
         await E("()=>{ const L=MG.run.lanes[1]; L.aim=[.12,0,10]; L.wait=0; MG.run.lanes[2].wait=99; }")
         await adv(600, "R.lanes[1].ph==='roll'"); await adv(20)
-        r = await E("()=>{ const e=MG.run.PIPE[0], b=e.getBoundingClientRect(), sc=document.querySelector('#mgUI .spSc').getBoundingClientRect(); return [e.classList.contains('on'), e.textContent, Math.round(b.left), Math.round(b.top), Math.round(b.width), b.top>sc.bottom, b.right<=innerWidth, MG.run.PIPE[1].classList.contains('on')]; }")
-        ok(r[0] and r[1] == "Tom" and r[5] and r[6] and not r[7], f"⑦ 세로: Tom 이 굴리면 왼쪽 작은 화면 (점수판 밑) {r}")
+        r = await E("()=>{ const e=MG.run.PIPE[0], b=e.getBoundingClientRect(), sc=document.querySelector('#mgUI .bwL2').getBoundingClientRect(); return [e.classList.contains('on'), e.textContent, Math.round(b.left), Math.round(b.top), Math.round(b.width), b.top>sc.bottom, b.right<=innerWidth, MG.run.PIPE[1].classList.contains('on')]; }")
+        ok(r[0] and r[1] == "톰" and r[5] and r[6] and not r[7], f"⑦ 세로: Tom 이 굴리면 왼쪽 작은 화면 (점수판 밑) {r}")
         await pg.screenshot(path=OUT + "bowl731_pip.png")
         await adv(1500, "R.lanes[1].ph==='aim' && R.lanes[1].rolls.length>0"); await adv(4)
         r = await E("()=>MG.run.PIPE.map(e=>e.classList.contains('on'))")
@@ -119,7 +119,7 @@ async def main():
             await Q.evaluate("()=>{ const P=document.querySelector('#mgUI .spPop'); P.textContent='Lily 스트라이크! 🎳'; P.classList.add('on'); }")
             await Q.evaluate("()=>{ MG.run.lanes[2].stk=1; }")
             await Q.wait_for_timeout(400)
-            r = await Q.evaluate("""()=>{ const R=e=>e.getBoundingClientRect(), sc=R(document.querySelector('#mgUI .spSc')), say=R(document.querySelector('#mgUI .spSay')), btn=R(document.querySelector('#mgUI .spBtn')), top=R(document.querySelector('#mgUI .mgTop')||document.body);
+            r = await Q.evaluate("""()=>{ const R=e=>e.getBoundingClientRect(), sc=R(document.querySelector('#mgUI .bwL2')), say=R(document.querySelector('#mgUI .spSay')), btn=R(document.querySelector('#mgUI .spBtn')), top=R(document.querySelector('#mgUI .mgTop')||document.body);
               const inS=b=>b.left>=-1 && b.top>=-1 && b.right<=innerWidth+1 && b.bottom<=innerHeight+1, ov=(a,b)=>a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
               return [inS(sc), inS(say), !ov(sc,say), !ov(sc,btn), Math.round(sc.width), Math.round(sc.height), innerWidth]; }""")
             ok(r[0] and r[1] and r[2] and r[3], f"⑥ {nm}: 점수판 3줄 · 안내 · 단추 화면 안 · 안 겹침 {r}")

@@ -65,4 +65,4 @@ async def main():
             await E("()=>{ MG.run.menuGo('dartL'); MG.exit(); }"); await pg.wait_for_timeout(900); ok(not errs and not await E("()=>MG.on"),"⑦ 나가기 · 오류 없음 %s"%errs[:4]); await ctx.close()
         await br.close()
     print("\nBAD:",len(bad)); [print("BAD",b) for b in bad]; sys.exit(1 if bad else 0)
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())

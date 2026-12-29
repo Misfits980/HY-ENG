@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); OUT = os.path.join(ROOT, "assets", "fonts", "hy-juice.woff2")
 def chars():
     t = ""
-    for f in ("mg-arena.js", "mg-arena-ui.js", "mg-arena-team.js", "mg-arena-fun.js", "mg-dart.js"):
+    for f in ("mg-arena.js", "mg-arena-ui.js", "mg-arena-team.js", "mg-arena-fun.js", "mg-dart.js", "mg-bowl.js"):
         s = open(os.path.join(ROOT, "proto", f), encoding="utf-8").read(); t += re.sub(r"/\*.*?\*/", "", s, flags=re.S)
     s = open(os.path.join(ROOT, "proto", "mg-core.js"), encoding="utf-8").read(); i = s.index("function room("); t += re.sub(r"/\*.*?\*/", "", s[i:i+40000], flags=re.S)
     return sorted(set(c for c in t if "\uac00" <= c <= "\ud7a3") | set(map(chr, range(32, 127))) | set("·×…「」"))
