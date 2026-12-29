@@ -56,7 +56,7 @@ async def main():
         c = await E("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.7,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
         x0, y0 = c[0], c[1] + 70
         await pg.mouse.move(x0, y0); await pg.mouse.down(); await E(STEP, 3)
-        held = await E("()=>[MG.run.dt.hold, document.querySelector('#mgUI .spAim').classList.contains('hold'), getComputedStyle(document.querySelector('#mgUI .spGoal')).display, getComputedStyle(document.querySelector('#mgUI .spPw')).display, document.querySelector('#mgUI .spGoal').innerText]")
+        held = await E("()=>[MG.run.dt.hold, document.querySelector('#mgUI .spAim').classList.contains('hold'), getComputedStyle(document.querySelector('#mgUI .dtP.r')).display, getComputedStyle(document.querySelector('#mgUI .spPw')).display, document.querySelector('#mgUI .dtP.r').innerText]")
         ok(held[0] and held[1] and held[2] != "none" and held[3] != "none" and "트리플 20" in held[4], "④ 누르는 중 = 꾹 고리 · 세기 띠 · 1라운드 목표 「트리플 20」 %s" % held)
         await pg.screenshot(path=OUT + "dart754_hold390.png")
         await pg.mouse.up(); await E(STEP, 20)
@@ -93,7 +93,9 @@ async def main():
         # ⑥ 301
         await E("()=>{ localStorage.setItem('hyeng_proto_spr', JSON.stringify({dt:222})); MG.run.menuShow(); }"); await E(STEP, 2)
         menu = await E("()=>[...document.querySelectorAll('#mgUI .puM [data-m]')].map(b=>b.dataset.m+':'+b.innerText.replace(/\\s+/g,' ')).join(' | ')")
-        ok("d301" in menu and "예전 222" in menu, "⑥ 메뉴: 다트 301 칸 · 예전 기록 「예전 222」 %s" % menu[:160])
+        ok("dartL" in menu, "⑥ 메뉴: 다트 칸 %s" % menu[:160])
+        await E("()=>MG.run.menuGo('dartL')"); await E(STEP, 2); menu = await E("()=>document.querySelector('#mgUI .dtL').innerText.replace(/\\s+/g,' ')")
+        ok("301 연습" in menu and "예전 222" in menu, "⑥ (v777) 다트 첫 화면: 301 연습 · 예전 기록 「예전 222」 %s" % menu[:160])
         await E("()=>MG.run.menuGo('d301')"); await E(STEP, 4)
         # 60·60·60 = 180 → 121 / 60·60·60 → 버스트(-59) → 121 그대로 / 60 → 61, 25 → 36, 36? 50+? 정확히: 아래 순서
         # (v757) 꽂힌 다트를 정통으로 맞히면 옆으로 튕기므로 트리플 20 안에서 자리를 조금씩 나눠 던짐
@@ -121,7 +123,7 @@ async def main():
             if await E("()=>!MG.run.dt.fly && !MG.run.dt.clr && !MG.run.dt.turn"): break
             await E(STEP, 2)
         await E("([x,y])=>MG.run.dart(x,y)", a11); await E(STEP, 60)
-        r = await E("()=>{ const el=document.querySelector('#mgUI .puR'); return [MG.run.dt.left, MG.run.dt.n, JSON.parse(localStorage.getItem('hyeng_proto_spr')||'{}').d301, el?el.innerText.replace(/\\s+/g,' ').slice(0,80):'']; }")
+        r = await E("()=>{ const el=document.querySelector('#mgUI .dtE.on'); return [MG.run.dt.left, MG.run.dt.n, JSON.parse(localStorage.getItem('hyeng_proto_spr')||'{}').d301, el?el.innerText.replace(/\\s+/g,' ').slice(0,80):'']; }")
         ok(r[0] == 0 and r[1] == 12 and r[2] == 12 and "12" in r[3], "⑥ 301 → 0 · 다트 12개 · 기록 d301=12 %s" % r)
         await pg.screenshot(path=OUT + "dart754_301end390.png")
         # ⑦ 🪙 평균 (가운데+아무 때나 · 9개)

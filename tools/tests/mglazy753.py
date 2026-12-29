@@ -19,7 +19,7 @@ def ok(c, m):
     if not c: bad.append(m)
 OUTD = OUT + "mglazy753/"; os.makedirs(OUTD, exist_ok=True)
 SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAAR1')); localStorage.setItem('hyeng_nick', '콩콩'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); }"""
-MGF = ["mg-ui", "mg-stage", "mg-arena-fun", "mg-arena-team", "mg-arena-ui", "mg-arena", "mg-grid", "mg-card-art", "mg-card", "mg-draw", "mg-fruit", "mg-c4", "mg-sport"]
+MGF = ["mg-ui", "mg-stage", "mg-arena-fun", "mg-arena-team", "mg-arena-ui", "mg-arena", "mg-grid", "mg-card-art", "mg-card", "mg-draw", "mg-fruit", "mg-c4", "mg-dart", "mg-sport"]
 GAMES = [("arena", "아레나"), ("grid", "발판"), ("card", "컬러팡"), ("draw", "그림"), ("c4", "4줄"), ("bowl", "볼링")]   # 🍉 과일은 ④ 에서
 START = {   # 메뉴 → 한 판 시작 (메뉴 단추 · 시험 손잡이)
     "arena": "()=>MG.run.beginSolo()",
@@ -176,7 +176,7 @@ async def main():
             c = await wait_card(pg, "load")
             ok(bool(c) and "받는 중" in c["t"], "② %s 「받는 중」 알약" % k)
             ok(await wait_on(pg, k), "② %s 메뉴" % k)
-            want = [f for f in (["mg-card"] if k == "card" else ["mg-c4"] if k == "c4" else ["mg-arena-fun", "mg-arena-team", "mg-arena-ui", "mg-arena"] if k == "arena" else ["mg-" + ("sport" if k == "bowl" else k)])]
+            want = [f for f in (["mg-card"] if k == "card" else ["mg-c4"] if k == "c4" else ["mg-arena-fun", "mg-arena-team", "mg-arena-ui", "mg-arena"] if k == "arena" else ["mg-dart", "mg-sport"] if k == "bowl" else ["mg-" + k])]
             sc = net.names("script")
             ok(sc == want, "② %s 받은 것 = %s (공통 화면 mg-ui 는 처음 한 번만)" % (k, sc))
             await play_exit(pg, k, k)
