@@ -56,7 +56,7 @@ async def solo(br):
         ok(all(x == [False, 7, False] for x in r[0]) and r[1], f"④ 뿅망치 단계: 물통·물풍선·무지개로는 우승 안 됨 · 뿅망치로 맞히면 우승 {r}")
         # ⑤ 연속
         await E(START, "pool"); await P.wait_for_timeout(1900)
-        await E(START, "pool"); r = await E("""()=>{ const R=MG.run, F=R.FUN, me=R.me, B=R.ACT.filter(a=>a.bot), out=[]; R.streak=0; me.sh=0; me.spT=0; F.bcd=5; for(let i=0;i<4;i++){ const t=B[i]; t.alive=true; t.soak=0; t.prot=0; t.sh=0; R.hurt(t,200,me,0,false,me.p); out.push([me.sh|0, me.spT>0, me.su>0, +F.bcd.toFixed(0), document.querySelector('#mgUI .aKill').textContent]); } me.su=0; me.alive=true; me.prot=0; me.sh=60; me.soak=0; R.D.dm=1; R.hurt(me,40,B[5],0,false,null); const a=[me.sh,me.soak]; R.hurt(me,40,B[5],0,false,null); return [out, a, [me.sh, me.soak]]; }""")
+        await E(START, "pool"); r = await E("""()=>{ const R=MG.run, F=R.FUN, me=R.me, B=R.ACT.filter(a=>a.bot), out=[]; R.streak=0; me.sh=0; me.spT=0; F.bcd=5; for(let i=0;i<4;i++){ const t=B[i]; t.alive=true; t.soak=0; t.prot=0; t.sh=0; R.hurt(t,200,me,0,false,me.p); out.push([me.sh|0, me.spT>0, me.su>0, +F.bcd.toFixed(0), (document.querySelector('#mgUI .tMd .m')||{}).textContent||'']); } me.su=0; me.alive=true; me.prot=0; me.sh=60; me.soak=0; R.D.dm=1; R.hurt(me,40,B[5],0,false,null); const a=[me.sh,me.soak]; R.hurt(me,40,B[5],0,false,null); return [out, a, [me.sh, me.soak]]; }""")
         o = r[0]; ok(o[0][:3] == [0, False, False] and o[1][0] == 60 and "방울 방패" in o[1][4] and o[2][1] and o[2][3] == 0 and o[3][2] and "무지개" in o[3][4], f"⑤ 2명 = 방패 · 3명 = 신발+물풍선 · 4명 = 무지개 {o}")
         ok(r[1] == [20, 0] and r[2] == [0, 20], f"⑤ 방패 60 → 40 맞고 20 남음 → 또 40 = 20 만 젖음 {r[1:]}")
         # ⑥ 왕관

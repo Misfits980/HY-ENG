@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 
 PLAY = """(df)=>{ const R=MG.run; if(df) R.SET.diff=df; R.beginSolo(); for(let i=0;i<200 && R.phase!=='play';i++) MG.step(.05,false); for(let i=0;i<90 && R.time.cd>0;i++) MG.step(.05,false); return R.phase; }"""
 CHK = """()=>{ const q=s=>[...document.querySelectorAll(s)].filter(e=>{ const r=e.getBoundingClientRect(), cs=getComputedStyle(e); return r.width>0 && r.height>0 && cs.visibility!=='hidden' && cs.display!=='none' && +cs.opacity>0.05; });
-  const N={fire:'#mgUI [data-b=fire]', jump:'#mgUI [data-b=jump]', slide:'#mgUI [data-b=slide]', pz:'#mgUI .aPzB', clock:'#mgUI .aClock', lad:'#mgUI .aLad', board:'#mgUI .aBd', soak:'#mgUI .aSoak', wpn:'#mgUI .aWpn', hint:'#mgUI .aHint'};
+  const N={fire:'#mgUI [data-b=fire]', jump:'#mgUI [data-b=jump]', slide:'#mgUI [data-b=slide]', pz:'#mgUI .aPzB', clock:'#mgUI .aClock', lad:'#mgUI .aLad', board:'#mgUI .aBd', soak:'#mgUI .aSoak', wpn:'#mgUI .aWpn', hint:'#mgUI .aHint', top:'#mgUI .pTop', map:'#mgUI .pMap', ham:'#mgUI .pHam', ult:'#mgUI .pUlt', bal:'#mgUI [data-b=bal]'};
   const R={}; for(const k in N){ const e=q(N[k])[0]; if(e){ const r=e.getBoundingClientRect(); R[k]=[r.left,r.top,r.right,r.bottom]; } }
   const out=[], ov=(a,b)=>a[0]<b[2]-2 && b[0]<a[2]-2 && a[1]<b[3]-2 && b[1]<a[3]-2, ks=Object.keys(R);
   for(const k of ks){ const r=R[k]; if(r[0]<-1||r[1]<-1||r[2]>innerWidth+1||r[3]>innerHeight+1) out.push('밖:'+k); }
@@ -32,7 +32,7 @@ async def main():
         ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
         await E("()=>MG.lobby('arena')"); await P.wait_for_timeout(1600)
         # ⑥ 처음 기기 = 쉬움
-        r = await E("()=>[MG.run.SET.diff, document.querySelector('#mgUI .puM [data-m=solo] small').textContent]")
+        r = await E("()=>(()=>{ document.querySelector('.J [data-k=mode]').click(); const r=[MG.run.SET.diff, document.querySelector('.J .df .on').textContent]; document.querySelector('.J [data-k=m-gun]').click(); return r; })()")
         ok(r[0] == "easy" and "쉬움" in r[1], f"⑥ 처음 하는 기기 = 🐣 쉬움 {r}")
         # ① 다리 위 나오는 자리 · 아이템
         r = await E("""()=>{ const R=MG.run; R.setMap('pool'); const me=R.me; const out=[]; for(const s of [[-19,-4],[19,4]]){ const gy=R.groundY(s[0],s[1]); out.push(+gy.toFixed(2)); } const q=R.pkSpawn('shoe', [-19,-4]); const y=q?+q.g.position.y.toFixed(2):-1; if(q){ R.PKS.splice(R.PKS.indexOf(q),1); R.scene.remove(q.g); } return [out, y]; }""")
@@ -51,7 +51,7 @@ async def main():
             return Math.max(...[...st.values()].map(s=>s.mx)).toFixed(1); }"""
         for mp in ("pool", "sand", "toy"):
             r = await E(STILL, [mp]); ok(float(r) <= 4, f"③ {mp}: 가장 오래 멈춘 봇 {r}초 (4초 아래)")
-        await E("()=>{ const el=document.querySelector('#mgUI .puR'); if(el) el.remove(); MG.run.setMap('pool'); }")
+        await E("()=>{ MG.run.U2.off(); MG.run.setMap('pool'); }")
         # ⑥ 따라잡기 — 두 번 연속 흠뻑 → 다시 나오면 다음 무기
         await E(PLAY, "normal")
         r = await E("""()=>{ const R=MG.run, me=R.me, b=R.ACT.find(a=>a.bot); me.wi=0; R.vmSet(0); me.chain=0; const out=[];
@@ -60,7 +60,7 @@ async def main():
         r2 = await E("()=>{ for(let i=0;i<4;i++) MG.step(.05,false); return MG.run.me.wi; }")
         ok(r[0] == 0 and r2 == 1, f"⑥ 1단계에서 두 번 연속 흠뻑 → 다음 무기 (한 번 뒤 {r[0]} · 두 번 뒤 {r2})")
         # ⑤ 연습장
-        await E("()=>{ const el=document.querySelector('#mgUI .puR'); if(el) el.remove(); }")
+        await E("()=>{ MG.run.U2.off(); }")
         await E("()=>MG.run.card('solo')"); await P.wait_for_timeout(150)
         r = await E("()=>[...document.querySelectorAll('#mgUI .aCard [data-go]')].map(b=>b.dataset.go).join(',')")
         ok(r.startswith("prac,solo"), f"⑤ 처음 = 혼자 하기 카드에 연습장 먼저 {r}")
@@ -112,7 +112,7 @@ async def main():
             ctx, Q, e3 = await boot(br, w, h)
             await Q.evaluate("()=>MG.lobby('arena')"); await Q.wait_for_timeout(1400); await Q.evaluate(PLAY, "normal"); await Q.evaluate("()=>{ MG.I.touch=true; }"); await Q.wait_for_timeout(600)
             r = await Q.evaluate(CHK)
-            ok(not r[0] and r[1] >= 8 and (r[2] == .74 if nm == "padP" else r[2] == 1), f"④ {nm}: 겹침·밖 없음 · 물총 크기 {r[2]} {r[0]}")
+            ok(not r[0] and r[1] >= 10 and (r[2] == .74 if nm == "padP" else r[2] == 1), f"④ {nm}: 겹침·밖 없음 · 물총 크기 {r[2]} {r[0]}")
             await Q.screenshot(path=OUT + f"arena731_{nm}.png")
             E2 += real_errs(e3); await ctx.close()
         ok(not E1 and not E2, f"오류 없음 {(E1+E2)[:3]}")

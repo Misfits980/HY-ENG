@@ -80,7 +80,7 @@ async def main():
         await B.wait_for_timeout(800)
         rp = None
         for k, v in DB.get("hy", {}).get("day", {}).items():
-            if k.startswith("mga") and isinstance(v, dict) and room in v: rp = v[room]
+            if k.startswith("mgs") and isinstance(v, dict) and room in v: rp = v[room]
         ok(bool(rp) and "KONG2" in (rp.get("p") or {}) and "TOTO3" in (rp.get("p") or {}), "④ 가짜 서버 방에 콩콩 · 토토 %s" % (list((rp or {}).get("p", {}).keys())))
         for _ in range(40):
             if mgw().get("TOTO3", {}).get("s") == "w": break

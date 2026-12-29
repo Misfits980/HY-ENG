@@ -44,7 +44,10 @@ window.ATEAM=function(A){
   function tell(){ if(net()) net().put("h/win", {n:"", c:"", a:P.sc[0], b:P.sc[1], t:1}); }
   function hit(by, t, dm){ if(!P.on || !by || by===t || !mineOf(by)) return; by.dmgN=(by.dmgN||0)+dm; const k=P.sc[1-by.tm]-P.sc[by.tm]>=5?1.7:1;   /* 뒤처진 편은 필살기가 빨리 참 (역전할 기회) */ by.pg=Math.min(1,(by.pg||0)+dm*k/(by.me?1100:900)); }
   const eM=document.createElement("div"); eM.className="tMd"; hud.appendChild(eM);
-  function medal(pt, L, sn, nm){ const d=document.createElement("div"); d.className="m"; d.innerHTML='<b>+'+pt+'</b>'+(sn?'<i class="k-st">'+sn+'</i>':'')+L.slice(0,sn?2:3).map(k=>'<i class="k-'+k+'">'+MD[k][0]+'</i>').join(""); eM.prepend(d); while(eM.children.length>2) eM.lastChild.remove(); setTimeout(()=>d.classList.add("off"),1500); setTimeout(()=>d.remove(),1900); try{ L.forEach((k,i)=>api.sfx.tone(880+i*220,.12,"triangle",.05,1320+i*220,.05+i*.09)); }catch(e){} }
+  function row(h){ const d=document.createElement("div"); d.className="m"; d.innerHTML=h; eM.prepend(d); while(eM.children.length>2) eM.lastChild.remove(); setTimeout(()=>d.classList.add("off"),1500); setTimeout(()=>d.remove(),1900); }
+  /* 무기 사다리에서도 같은 줄 (전: 두 줄짜리 큰 띠가 노리던 상대를 가림) */
+  function note(sn, nm, gift){ const e=x=>String(x).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c])); row((sn?'<i class="k-st">'+sn+'</i>':'')+'<i class="k-far">'+e(nm)+' 흠뻑!</i>'+(gift?'<i>'+gift+'</i>':'')); }
+  function medal(pt, L, sn, nm){ row('<b>+'+pt+'</b>'+(sn?'<i class="k-st">'+sn+'</i>':'')+L.slice(0,sn?2:3).map(k=>'<i class="k-'+k+'">'+MD[k][0]+'</i>').join("")); try{ L.forEach((k,i)=>api.sfx.tone(880+i*220,.12,"triangle",.05,1320+i*220,.05+i*.09)); }catch(e){} }
 
   /* ════ 💥 잡힌 상대 — 붕 떠서 빙글 → 물방울로 펑 ════ */
   const _v=new V3();
@@ -93,6 +96,6 @@ window.ATEAM=function(A){
     if(P.on) setup(); else { RQ.length=0; hamT=hamV=0; hamHit=null; ACT.concat(A.BOTL).forEach(a=>{ a.tm=undefined; unfly(a); vest(a); }); if(SB) SB.G.visible=false; } }
   /* 끝 = 우리 편 네 명 모두 「○○ 왕」 하나씩 */
   function titles(tm){ const L=ACT.filter(a=>a.tm===(tm==null?me.tm:tm)), D=[["흠뻑 왕",a=>a.kills*100+(a.dmgN||0)/50,a=>a.kills+"명 적셨어요"],["안 젖기 왕",a=>-(a.deaths|0),a=>(a.deaths|0)?(a.deaths|0)+"번만 젖었어요":"한 번도 안 젖었어요"],["물벼락 왕",a=>a.dmgN||0,a=>"물 "+Math.round((a.dmgN||0))+" 맞혔어요"],["달리기 왕",a=>a.run||0,a=>Math.round(a.run||0)+"m 달렸어요"]], out=[], used=new Set(); D.forEach(([t,f,s])=>{ const c=L.filter(a=>!used.has(a)).sort((x,y)=>f(y)-f(x))[0]; if(!c) return; used.add(c); out.push({t, nm:c.nm, me:!!c.me, s:s(c), a:c}); }); return out; }
-  Object.assign(P,{TM, setup, spot, vest, scored, credit, fell, tell, onNet, unfly, sum, mineOf, hit, flyTick, hammer, near, ult, roam, camera, aim, selfVis, selfBody, muzzle, tick, start, titles, MD, selfOff(){ if(SB){ A.rmBody(SB); SB=null; } }, get SB(){ return SB; }, get hamT(){ return hamT; }, get hamV(){ return hamV; }});
+  Object.assign(P,{TM, setup, spot, vest, scored, credit, fell, tell, onNet, unfly, sum, mineOf, hit, flyTick, hammer, near, ult, roam, camera, aim, selfVis, selfBody, muzzle, tick, start, titles, MD, note, selfOff(){ if(SB){ A.rmBody(SB); SB=null; } }, get SB(){ return SB; }, get hamT(){ return hamT; }, get hamV(){ return hamV; }});
   return P; };
 })();

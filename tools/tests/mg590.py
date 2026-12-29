@@ -59,17 +59,14 @@ async def main():
                     if await pg.evaluate("()=>!!(MG.on && MG.run && MG.run.phase==='menu')"): break
                     await pg.wait_for_timeout(250)
                 await pg.wait_for_timeout(600)
-                r=await pg.evaluate("()=>{ const s=document.querySelector('#mgUI .aM .puM'); return [!!s && s.offsetWidth>0, s && s.innerText.includes('혼자 하기'), s.querySelectorAll('.puSeg [data-sg]').length, /3\\s*판/.test(s.querySelector('.puCoin').innerText), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
-                ok(r==[True,True,3,True,"none"], f"① (v599) 누르면 아레나 메뉴 화면 (혼자 · 같이 · 맵 3 · 오늘 🪙 3판 · 쏘기 버튼은 숨김) {r}")
+                r=await pg.evaluate("()=>{ const s=document.querySelector('.J.Jl'); return [!!s, !!s.querySelector('[data-k=solo]')&&!!s.querySelector('[data-k=co]'), /3\\s*판/.test(s.querySelector('.cn').textContent), getComputedStyle(document.querySelector('#mgUI [data-b=fire]')).display]; }")
+                ok(r==[True,True,True,"none"], f"① (v776) 누르면 아레나 입장 화면 (혼자 · 친구랑 · 오늘 🪙 3판 · 쏘기 버튼은 숨김) {r}")
                 await pg.screenshot(path=OUT+"mg590_lobby.png")
-                await pg.evaluate("()=>document.querySelector('#mgUI .puM [data-m=solo]').click()"); await pg.wait_for_timeout(200)
-                await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-s=diff][data-v=easy]').click()")
-                r=await pg.evaluate("()=>JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}').diff")
-                ok(r=="easy", f"① 고른 실력은 기억 {r}")
-                await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-s=diff][data-v=normal]').click()")
+                r=await pg.evaluate("()=>{ const c=k=>document.querySelector('.J [data-k='+k+']').click(), D=()=>JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}').diff; c('mode'); c('df-easy'); const a=D(); c('df-normal'); c('m-gun'); return [a, D()]; }")
+                ok(r==["easy","normal"], f"① 고른 실력은 기억 {r}")
                 # ② 아레나
                 h0=await pg.evaluate("()=>[hero.g.position.x, hero.g.position.z, renderer.getPixelRatio()]")
-                await pg.evaluate("()=>document.querySelector('#mgUI .aCard [data-go=solo]').click()"); await pg.wait_for_timeout(300)
+                await pg.evaluate("()=>{ document.querySelector('.J [data-k=go]').click(); const n=document.querySelector('#mgUI .aCardW.on [data-go=now]'); if(n) n.click(); }"); await pg.wait_for_timeout(300)
                 await pg.evaluate("()=>{ for(let i=0;i<52;i++) MG.step(.05,false); }")
                 r=await pg.evaluate("()=>[MG.on, MG.k, document.body.classList.contains('mgOn'), getComputedStyle(document.querySelector('.bar.top')).visibility, MG.run.ACT.length, MG.run.D===undefined?0:1]")
                 ok(r[0] and r[1]=="arena" and r[2] and r[3]=="hidden" and r[4]==8, f"② 들어가면 아레나 · 섬 화면은 숨김 · 나+봇 7 {r}")
@@ -81,7 +78,7 @@ async def main():
                     for(let k=0;k<3;k++){ me.cd=0; const e=new THREE.Vector3(me.p.x, me.p.y+1.48, me.p.z), c=new THREE.Vector3(b.p.x, b.p.y+.7, b.p.z); b.p.set(0,0,16); const d=c.clone().sub(e).normalize(); R.fire(me, e, d); out.push(Math.round(b.soak)); }
                     return [out, b.alive, me.wi, me.kills, document.querySelector('#mgUI .aLad b.c').textContent, document.querySelector('#mgUI .aFd').innerText.includes('Tom')]; }""")
                 ok(r[1]==False and r[2]==1 and r[3]==1 and r[4]=="✌️" and r[5], f"② 3번 맞히면 흠뻑 → 다음 무기 ✌️ 쌍권총 · 알림 {r}")
-                r=await pg.evaluate("()=>{ const k=document.querySelector('#mgUI .aKill'); return [k.classList.contains('on'), /흠뻑/.test(k.textContent) && /Tom/.test(k.textContent), document.querySelectorAll('#mgUI .aDmg').length>=1, MG.run.scene.children.some(c=>c.userData && c.userData.sky)]; }")
+                r=await pg.evaluate("()=>{ const k=document.querySelector('#mgUI .tMd'); return [!!k.querySelector('.m'), /흠뻑/.test(k.textContent) && /Tom/.test(k.textContent), document.querySelectorAll('#mgUI .aDmg').length>=1, MG.run.scene.children.some(c=>c.userData && c.userData.sky)]; }")
                 ok(r==[True,True,True,True], f"② (v658) 맞힌 숫자가 떠오름 · 「💦 흠뻑! Tom」 리본 · 둘레 풍경(하늘 · 구름) {r}")
                 r=await pg.evaluate("""()=>{ const R=MG.run, I=MG.I, me=R.me, st=n=>{ for(let i=0;i<n;i++) MG.step(1/60,false); }, hs=()=>Math.hypot(me.v.x,me.v.z);
                     R.ACT.forEach(a=>{ if(a.bot){ a.alive=false; a.resp=999; } });
@@ -103,14 +100,14 @@ async def main():
                     const e=new THREE.Vector3(0,1.48,18), d=new THREE.Vector3(0,-.3,-1).normalize(); R.fire(me, e, d); return [R.time.over, b.alive]; }""")
                 ok(r==[True,False], f"② 🔨 뿅망치로 맞히면 우승 {r}")
                 await pg.wait_for_timeout(2600)
-                r=await pg.evaluate("()=>{ const el=document.querySelector('#mgUI .puR'); return [!!el, /우승/.test(el.textContent), /\\+15/.test(el.querySelector('.rw').textContent), (store('hyeng_proto_mg')||{}).t.arena.win, (store('hyeng_proto_mg')||{}).b.arena.fast>0]; }")
+                r=await pg.evaluate("()=>{ const el=document.querySelector('.J.Jr'); return [!!el, /우승/.test(el.textContent), /\\+15/.test(el.querySelector('.ln').textContent), (store('hyeng_proto_mg')||{}).t.arena.win, (store('hyeng_proto_mg')||{}).b.arena.fast>0]; }")
                 c1=await pg.evaluate("()=>TECO.coins()")
                 ok(r[0] and r[1] and r[2] and r[3]==1 and r[4] and c1-c0==15, f"② 결과 창 · 🪙 +15 · 우승 기록 {r} {c1-c0}")
                 await pg.screenshot(path=OUT+"mg590_result.png")
                 # 하루 3판 — 4번째부터 🪙 없음
                 r=await pg.evaluate("()=>{ const c0=TECO.coins(); for(let i=0;i<3;i++) MG.result('arena', {title:'t', coins:5}); return [TECO.coins()-c0, MG.payLeft('arena')]; }")
                 ok(r==[10,0], f"② 오늘 🪙 는 3판까지 (2판 더 → +10 · 4판째 0) {r}")
-                await pg.evaluate("()=>{ document.querySelector('#mgUI .puR .out').click(); }"); await pg.wait_for_timeout(1500)
+                await pg.evaluate("()=>{ MG.exit(); }"); await pg.wait_for_timeout(1500)
                 r=await pg.evaluate("(h)=>[MG.on, document.body.classList.contains('mgOn'), !!document.getElementById('mgUI'), HOUSE.place(), Math.hypot(hero.g.position.x-h[0], hero.g.position.z-h[1])<1.5, renderer.getPixelRatio()===h[2]]", h0)
                 ok(r==[False,False,False,"isle",True,True], f"② 나가면 섬 그 자리 그대로 · 화면 원래대로 {r}")
                 # ③ 발판 게임

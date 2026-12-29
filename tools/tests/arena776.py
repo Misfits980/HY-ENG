@@ -32,7 +32,7 @@ async def main():
             await P.reload(); await P.wait_for_timeout(1800)
             await P.evaluate("(k)=>{ if(k){ const r=store('hyeng_proto_mg')||{}; r.t=r.t||{}; r.t.arena={kills:k, play:3}; store('hyeng_proto_mg', r); } MG.enter('arena',{}); }", kills); await P.wait_for_function("()=>MG.on && MG.run && MG.run.ACT && document.querySelector('.J')", timeout=60000); await P.wait_for_timeout(900)
             await P.evaluate("()=>{ window.requestAnimationFrame=()=>1; for(let i=0;i<4;i++) MG.step(.03,i>2); }"); return ctx, P
-        for W, H in ((1180, 820), (820, 1180), (390, 844), (844, 390)):
+        for W, H in ((1180, 820), (820, 1180), (390, 844), (844, 390), (740, 360)):
             ctx, P = await boot(W, H, 30); E = P.evaluate; nm = f"{W}×{H}"; C = lambda k: P.evaluate("(k)=>{ const b=document.querySelector('.J [data-k=\"'+k+'\"]'); if(!b) return 0; b.click(); for(let i=0;i<3;i++) MG.step(.03,i>1); return 1; }", k)
             bads = {}; bads["입장"] = await E(VIS)
             for k in ("kit", "look", "mode"):
@@ -53,8 +53,8 @@ async def main():
         # ── 고르기 · 규칙 (패드 하나)
         ctx, P = await boot(1180, 820, 0); E = P.evaluate; C = lambda k: P.evaluate("(k)=>{ const b=document.querySelector('.J [data-k=\"'+k+'\"]'); if(!b) return 0; b.click(); for(let i=0;i<3;i++) MG.step(.03,i>1); return 1; }", k)
         SETV = "()=>JSON.parse(localStorage.getItem('hyeng_proto_arenaset')||'{}')"
-        await C("go"); r = await E("()=>[MG.run.phase, [...document.querySelectorAll('#mgUI .aCard [data-go]')].map(b=>b.dataset.go).join()]"); ok(r == ["menu", "prac,solo"], f"① 처음 온 아이 = 연습장 권함 {r}")
-        await E("()=>document.querySelector('#mgUI .aCard [data-go=solo]').click()"); r = await E(GO); ok(r[0] == "play", f"① 바로 시작도 됨 {r}")
+        await C("go"); r = await E("()=>[MG.run.phase, [...document.querySelectorAll('#mgUI .aCard [data-go]')].map(b=>b.dataset.go).join()]"); ok(r == ["menu", "prac,now"], f"① 처음 온 아이 = 연습장 권함 {r}")
+        await E("()=>document.querySelector('#mgUI .aCard [data-go=now]').click()"); r = await E(GO); ok(r[0] == "play", f"① 바로 시작도 됨 {r}")
         await E("()=>{ document.querySelector('#mgUI .aPzB').click(); }"); r = await E("()=>{ const t=MG.run.time.left; for(let i=0;i<20;i++) MG.step(.05,false); return [MG.run.time.left===t, MG.run.PT.hammer(), MG.run.PT.ult(MG.run.me)]; }"); ok(r == [True, False, False], f"② 멈춘 동안 시간도 뿅망치도 필살기도 안 됨 {r}")
         await E("()=>document.querySelector('#mgUI .aCard [data-go=set]').click()"); await E("()=>document.querySelector('#mgUI .aCard [data-s=tps][data-v=\"1\"]').click()"); r = await E("()=>MG.run.PT.third"); await E("()=>document.querySelector('#mgUI .aCard [data-s=tps][data-v=\"0\"]').click()"); ok(r and not await E("()=>MG.run.PT.third"), "② 판 중에 「보는 자리」를 바꾸면 바로 바뀜")
         await E("()=>document.querySelector('#mgUI .aCard [data-go=pz]').click()"); await E("()=>document.querySelector('#mgUI .aCard [data-go=menu]').click()"); await P.wait_for_timeout(700); await E("()=>{ for(let i=0;i<4;i++) MG.step(.03,i>2); }")
@@ -70,6 +70,7 @@ async def main():
         r = await E("""()=>{ const R=MG.run, me=R.me, P=R.PT, F=R.ACT.filter(a=>a!==me&&a.tm===0), X=R.ACT.filter(a=>a.tm===1); F.forEach(f=>{ f.prot=0; R.hurt(f,200,me,3,false,me.p); }); const fr=F.every(f=>f.alive&&f.soak===0); X.forEach(x=>{ x.prot=0; x.sh=0; }); const k0=me.pg; R.hurt(X[0],150,me,3,true,me.p); return [fr, P.sc.slice(), me.kills, Object.keys(P.medals).sort().join(), me.pg>k0, X[0].fg, me.wi]; }"""); ok(r[0] and r[1] == [1, 0] and "head" in r[3] and "first" in r[3] and r[4] and r[5] == 1, f"② 우리 편은 안 젖음 · 점수 · 메달 · 필살기 칸 · 물총은 그대로 {r}")
         r = await E("""()=>{ const R=MG.run, me=R.me, P=R.PT, x=R.ACT.find(a=>a.tm===1&&a.alive); R.ACT.forEach(a=>{ if(a.bot){ a.brain.react=99; } }); x.p.set(me.p.x-Math.sin(me.yaw)*2, me.p.y, me.p.z-Math.cos(me.yaw)*2); x.prot=0; x.soak=50; x.sh=0; const h=P.hammer(), h2=P.hammer(); let n=0; while(x.alive&&n++<30) MG.step(.02,false); const k=me.kills; for(let i=0;i<40;i++) MG.step(.02,false); return [h, h2, x.alive, k, P.medals.ham, P.hamV, R.VM.visible||!me.alive]; }"""); ok(r[0] and not r[1] and not r[2] and r[4] == 1 and r[5] == 0 and r[6], f"② 뿅망치 = 젖은 상대는 바로 흠뻑 · 이어서는 못 씀 · 물총으로 돌아옴 {r}")
         r = await E("""()=>{ const R=MG.run, me=R.me, P=R.PT; me.alive=true; me.pg=1; me.su=0; const u=P.ult(me); for(let i=0;i<60;i++) MG.step(.03,false); const b=R.BAL.length; R.SET.ult='xrain'; me.alive=true; me.pg=1; const v=P.ult(me), s=me.su; return [u, v, s>5, me.pg]; }"""); ok(r[0] and r[1] and r[2], f"② 필살기 둘 다 됨 (소나기 · 무지개) {r}")
+        r = await E("""()=>{ const R=MG.run, me=R.me, f=R.ACT.find(a=>a!==me&&a.tm===0), x=R.ACT.find(a=>a.tm===1); [f,x].forEach(a=>{ a.alive=true; a.G.visible=true; a.brain.think=99; a.brain.path=[]; }); me.alive=true; const O=[]; for(const d of [1.2,6]){ [f,x].forEach((a,i)=>{ a.p.set(me.p.x-Math.sin(me.yaw)*d+i*.4, me.p.y, me.p.z-Math.cos(me.yaw)*d); a.v.set(0,0,0); }); MG.step(.01,false); O.push([f.bk.mat.opacity, x.bk.mat.opacity]); } return O; }"""); ok(r[0][0] < .5 and r[0][1] == 1 and r[1] == [1, 1], f"② 눈앞의 우리 편은 비침 · 상대와 먼 우리 편은 그대로 {r}")
         r = await E("""()=>{ const R=MG.run; R.me.tpt=29; R.PT.sum(); const x=R.ACT.find(a=>a.tm===1); x.alive=true; x.prot=0; x.sh=0; x.stkT=0; R.hurt(x,150,R.me,3,false,R.me.p); const on=x.fg; return [R.time.over, R.PT.sc[0]>=30, on, x.bk.g.scale.x]; }"""); ok(r[0] and r[1], f"② 30명이면 끝 {r}")
         await P.wait_for_timeout(2000)
         # ── 한 판 더 × 5 (끝나는 순간 날던 상대·풍선·멈춤이 다음 판에 안 남음)

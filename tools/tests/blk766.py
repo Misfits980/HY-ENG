@@ -89,32 +89,17 @@ async def fallback(br, ok):
     ph = await pg.evaluate(PLAY, "easy"); L = await pg.evaluate(LOOK)
     r = await pg.evaluate("()=>{ const R=MG.run; for(let i=0;i<100;i++) MG.step(.05,false); return R.ACT.filter(a=>a.bot && a.alive!==undefined).length; }")
     ok(ph == "play" and len(L) == 7 and all(b["c"] and not b["bk"] and not b["ph"] for b in L) and r == 7, f"⑥ 블록 파일을 못 받으면 옷 입은 캐릭터 5명으로 · 판은 그대로 됨 {[(b['c'], b['bk']) for b in L]}")
+    r = await pg.evaluate("()=>{ const R=MG.run; R.SET.mode='team'; R.beginSolo(); let n=0; while((R.phase!=='play'||R.time.cd>0)&&n++<400) MG.step(.05,false); for(let i=0;i<400;i++) MG.step(.05,false); const k=R.ACT.reduce((s,a)=>s+a.kills,0); R.time.left=.01; for(let i=0;i<3;i++) MG.step(.05,false); return [R.ACT.length, k]; }"); await pg.wait_for_timeout(1900); r2 = await pg.evaluate("()=>{ for(let i=0;i<4;i++) MG.step(.05,false); return !!document.querySelector('.J.Je'); }"); ok(r[0] == 8 and r[1] >= 1 and r2, f"⑥ 그래도 팀 대결이 되고 끝 화면이 나옴 {r} {r2}")
     e = [x for x in real_errs(errs) if "blocky" not in x]; ok(not e, f"⑥ 페이지 오류 없음 {e[:2]}")
     await ctx.close()
 
-MENU = """()=>{ const m=document.querySelector('#mgUI .puM'), vis=e=>{ if(!e) return false; const r=e.getBoundingClientRect(), cs=getComputedStyle(e); return r.width>0 && r.height>0 && cs.visibility!=='hidden' && cs.display!=='none'; };
-  const inside=e=>{ const r=e.getBoundingClientRect(); return r.left>=-1 && r.top>=-1 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1; };
-  const B=[...m.querySelectorAll('[data-m=solo],[data-m=co],.puSeg button,.puTile,.puBtn.out')], h2=m.querySelector('.puTtl h2'), q=m.querySelector('.puPanel'), hot=[...m.querySelectorAll('.aHot i')];
-  return {cls:m.className, mst:!!(window.MST && MST.on), nb:B.length, out:B.filter(e=>!vis(e) || !inside(e)).length, small:B.filter(e=>{ const r=e.getBoundingClientRect(); return Math.min(r.width,r.height)<38; }).length, h2:vis(h2) && inside(h2), h2r:(()=>{ const r=h2.getBoundingClientRect(); return [r.left,r.top,r.right,r.bottom].map(Math.round); })(), h2c:getComputedStyle(h2).color,
-    scroll:m.scrollHeight>m.clientHeight+1 || q.scrollHeight>q.clientHeight+1, hot:hot.length, hotVis:hot.filter(vis).length, hotOut:hot.filter(e=>vis(e) && !inside(e)).length, hero:m.querySelectorAll('.puHero img').length, demo:MG.run.demo}; }"""
-
-async def menu(br, ok):
-    for w, h in ((820, 1180), (390, 844), (844, 390), (740, 320), (1180, 820)):
+async def menu(br, ok):   # (v776) 새 입장 화면 (단추·겹침은 arena776 이 봄) — 여기서는 낮은 휴대폰과 뒤의 물싸움
+    for w, h in ((740, 320), (1180, 820)):
         ctx, P, errs = await boot(br, w, h); E = P.evaluate
-        await E("async()=>{ await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000)
-        await P.wait_for_function("()=>MG.run.demo.on && MG.run.demo.bk===7", timeout=20000); await P.wait_for_timeout(1200)
-        r = await E(MENU); p0 = r["demo"]["p"]; await P.wait_for_timeout(900); p1 = (await E("()=>MG.run.demo"))["p"]
-        mv = sum(1 for a, b in zip(p0, p1) if abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > .02)
-        ok(" rb" in r["cls"] and not r["mst"] and r["hero"] == 0 and r["h2"] and r["h2c"] == "rgb(255, 255, 255)", f"⑦ {w}×{h} 새 첫 화면: 작은 무대·옷 입은 캐릭터 그림 없이 진짜 맵이 뒤에 · 흰 굵은 로고가 화면 안 {r['h2r']}")
-        ok(r["nb"] == 9 and r["out"] == 0 and r["small"] == 0 and not r["scroll"], f"⑦ {w}×{h} 단추 9개(혼자·같이·맵 3·무기/기록/설정·나가기) 모두 화면 안 · 38px 이상 · 스크롤 없음 {[r['nb'], r['out'], r['small'], r['scroll']]}")
-        short = w > h and h <= 520
-        ok(r["hot"] == 8 and r["hotOut"] == 0 and r["hotVis"] == (0 if short else 8), f"⑦ {w}×{h} 무기 8칸 {'(낮은 가로 화면에서는 숨김)' if short else '모두 보임'} {[r['hot'], r['hotVis'], r['hotOut']]}")
-        ok(r["demo"]["on"] and r["demo"]["vis"] == 3 and r["demo"]["tags"] == 0 and mv >= 2, f"⑦ {w}×{h} 메뉴 뒤 블록 사람 3명이 물싸움(이름표 없음) · 0.9초 사이 움직인 사람 {mv}명")
-        if (w, h) == (820, 1180):
-            await E(PLAY, "easy"); d = await E("()=>{ const R=MG.run, B=R.ACT.filter(a=>a.bot); return {on:R.demo.on, tags:R.demo.tags, vis:R.demo.vis, wi:B.map(a=>a.wi), soak:B.map(a=>a.soak), n:R.ACT.length, near:B.filter(a=>B.some(o=>o!==a && Math.hypot(a.p.x-o.p.x, a.p.z-o.p.z)<1.2)).length}; }")
-            ok(not d["on"] and d["tags"] == 7 and d["vis"] == 7 and d["n"] == 8 and d["wi"] == [0] * 7 and d["soak"] == [0] * 7 and d["near"] == 0, f"⑦ 「혼자 하기」를 시작하면 보여 주기는 끝 · 봇 5명 이름표 다시 · 1단계·안 젖음 · 제 자리에서 시작 {d}")
-        e = real_errs(errs); ok(not e, f"⑦ {w}×{h} 페이지 오류 없음 {e[:2]}")
-        await ctx.close()
+        await E("async()=>{ await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await P.wait_for_function("()=>MG.on && MG.run && document.querySelector('.J.Jl')", timeout=60000); await P.wait_for_function("()=>MG.run.xb===3", timeout=30000)
+        r = await E("()=>{ const B=[...document.querySelectorAll('.J button')].map(b=>b.getBoundingClientRect()); let s=0; for(let i=0;i<150;i++){ MG.step(.03,false); s=Math.max(s,MG.run.STRN); } return [B.length, B.filter(r=>r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1).length, Math.round(Math.min(...B.map(r=>Math.min(r.width,r.height)))), MG.run.xb, s]; }")
+        ok(r[0] == 11 and r[1] == 0 and r[2] >= 36 and r[3] == 3 and r[4] >= 1, f"⑦ {w}×{h} 입장 화면: 단추 {r[0]}개 모두 화면 안 · 가장 작은 {r[2]}px · 우리 편 셋 · 뒤에서 물싸움 {r}")
+        e = real_errs(errs); ok(not e, f"⑦ {w}×{h} 페이지 오류 없음 {e[:2]}"); await ctx.close()
 
 async def main():
     bad = []

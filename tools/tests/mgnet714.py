@@ -17,7 +17,7 @@ CNT={"get":0, "conc":0, "maxc":0, "put":0, "pconc":0, "pmax":0, "iget":0}
 async def counting(r):
     u=r.request.url
     if ("firebasedatabase.app" in u) and "/hy/day/i5" in u and "fes=1" not in u and r.request.method=="GET": CNT["iget"]+=1   # (v753) 섬 친구 2초 받기
-    if ("firebasedatabase.app" in u) and "/hy/day/mga" in u and "fes=1" not in u and "text/event-stream" not in (r.request.headers.get("accept") or ""):
+    if ("firebasedatabase.app" in u) and "/hy/day/mgs" in u and "fes=1" not in u and "text/event-stream" not in (r.request.headers.get("accept") or ""):
         m=r.request.method
         if m=="GET" and "/p/" not in u:
             CNT["get"]+=1; CNT["conc"]+=1; CNT["maxc"]=max(CNT["maxc"], CNT["conc"])
