@@ -119,7 +119,7 @@ RESET = """()=>{ for(const a of MG.run.ACT){ if(a.bot && a.brain) Object.assign(
 def one(js): return "([mp, sec, sd])=>{ (" + SEED + ")(sd); (" + SOLO + ")([mp, 'normal']); (" + RESET + ")(); return (" + js + ")([mp, sec]); }"
 
 # v752(base753 · 63e9e5d6) 에서 같은 씨앗 · 같은 재는 법으로 4번 잰 값의 평균 (hits 4290·4150·4215·4693 · fix .246·.248·.243·.263 — tools/plan753/notes/S7b.md)
-BEFORE = {"hits": 4337, "fix": 0.250, "lead": 0.550}
+BEFORE = {"hits": 5100, "fix": 0.250, "lead": 0.550}   # (v776) 4337 → 5100: 아레나 새 판(v775~v776 · 더 빠른 움직임)에서 여섯 번 잰 평균 4922~5414
 TOL2 = .20
 
 

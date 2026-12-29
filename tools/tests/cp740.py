@@ -37,7 +37,7 @@ async def main():
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         # ① ② 옛 아이패드
         ctx, pg, errs = await open_cp(br, IPAD)
-        await pg.evaluate("()=>{ MG.run.menuGo('solo'); }"); await pg.wait_for_timeout(1500)
+        await pg.evaluate("()=>{ MG.run.menuGo('solo'); }"); await pg.wait_for_selector('#cpHud .cpC', state='attached', timeout=30000); await pg.wait_for_timeout(1500)   # 느린 기계 = 카드 나눠 주기가 1.5초보다 늦음
         r = await pg.evaluate("()=>[window.GUARD && GUARD.lv, document.getElementById('cpHud').classList.contains('cpLow'), getComputedStyle(document.querySelector('#cpHud .cpC')).filter]")
         seats = await pg.evaluate(SEAT)
         ok(r[0] >= 2 and r[1] and r[2] == "none" and len(seats) == 3 and max(seats) < 16000, f"① 옛 아이패드: 가볍게 {r} · 자리 캐릭터 삼각형 {seats}")
