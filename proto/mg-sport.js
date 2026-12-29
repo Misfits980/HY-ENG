@@ -183,8 +183,8 @@ function start(api){
       const ring=(r0,r1,cols)=>{ for(let i=0;i<20;i++){ const a0=-Math.PI/2+(i-.5)*Math.PI/10, a1=a0+Math.PI/10; g.beginPath(); g.arc(c,c,r1*R,a0,a1); g.arc(c,c,r0*R,a1,a0,true); g.closePath(); g.fillStyle=cols[i%2]; g.fill(); } };
       ring(.094,1,["#1b1f27","#f6e7c4"]); ring(.582,.629,["#e5383b","#1f9d6b"]); ring(.953,1,["#e5383b","#1f9d6b"]);
       g.beginPath(); g.arc(c,c,.094*R,0,7); g.fillStyle="#1f9d6b"; g.fill(); g.beginPath(); g.arc(c,c,.037*R,0,7); g.fillStyle="#e5383b"; g.fill();
-      g.strokeStyle="rgba(255,255,255,.5)"; g.lineWidth=2; for(let i=0;i<20;i++){ const a=-Math.PI/2+(i-.5)*Math.PI/10; g.beginPath(); g.moveTo(c+Math.cos(a)*.094*R,c+Math.sin(a)*.094*R); g.lineTo(c+Math.cos(a)*R,c+Math.sin(a)*R); g.stroke(); }
-      g.strokeStyle="rgba(235,240,248,.9)"; g.lineWidth=3; [.037,.094,.582,.629,.953,1].forEach(q=>{ g.beginPath(); g.arc(c,c,q*R,0,7); g.stroke(); });   /* 진짜 판처럼 철사 고리 */
+      { const r=GX.rnd?GX.rnd(3):Math.random; for(let i=0;i<9000;i++){ const a=r()*6.283, q=Math.sqrt(r())*R; g.fillStyle=r()<.5?"rgba(255,255,255,.07)":"rgba(0,0,0,.11)"; g.fillRect(c+Math.cos(a)*q,c+Math.sin(a)*q,2,2); } }   /* 삼베 결 */
+      
       { const lg=g.createRadialGradient(c*.8,c*.62,20,c,c,R*1.02); lg.addColorStop(0,"rgba(255,255,255,.20)"); lg.addColorStop(.6,"rgba(255,255,255,0)"); lg.addColorStop(1,"rgba(10,0,40,.32)"); g.fillStyle=lg; g.beginPath(); g.arc(c,c,R,0,7); g.fill(); }
       g.fillStyle="#fff3d6"; g.font="400 76px 'HY Juice',Jua,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; SEG.forEach((n,i)=>{ const a=-Math.PI/2+i*Math.PI/10; g.fillText(n, c+Math.cos(a)*R*1.115, c+Math.sin(a)*R*1.115); }); });
     try{ document.fonts.load("40px 'HY Juice'","20").then(()=>{ if(gone) return; bdDraw(bt.image.getContext("2d"), 1024, 1024); bt.needsUpdate=true; }); }catch(e){}
@@ -200,7 +200,7 @@ function start(api){
     cy("ba",.021,.013,.05,-.15,M.b); cy("bb",.023,.021,.12,-.066,M.b); [-.1,-.075,-.05,-.025].forEach((z,i)=>cy("bg",.0245,.0245,.008,z,M.r)); cy("bc",.013,.022,.03,.008,M.b); cy("sh",.0075,.0095,.12,.08,M.s);
     const fg=dg("fl",()=>{ const q=new THREE.Shape(); q.moveTo(0,0); q.lineTo(.028,.062); q.lineTo(.125,.066); q.lineTo(.15,.045); q.lineTo(.15,0); q.lineTo(0,0); const e=new THREE.ShapeGeometry(q), U=e.attributes.uv, P=e.attributes.position; for(let i=0;i<U.count;i++) U.setXY(i,P.getX(i)/.15,P.getY(i)/.066); return e; });
     for(let i=0;i<4;i++){ const w=new THREE.Group(); w.rotation.z=i*Math.PI/2+Math.PI/4; const f=new THREE.Mesh(fg,M.f); f.rotation.y=-Math.PI/2; f.position.z=.1; w.add(f); g.add(w); } g.scale.setScalar(1.9); return g; }
-  const hand=dartMesh(0xff4d5e); hand.scale.setScalar(1.45); hand.visible=false; DART.add(hand);
+  const hand=new THREE.Group(), handD=dartMesh(0xe5383b); handD.scale.setScalar(1); hand.add(handD); hand.scale.setScalar(1.45); hand.visible=false; DART.add(hand);   /* 쥔 다트 + 내 손(mg-dart.js) */
   /* ══ 화면 ══ */
   const U=api.ui, R=document.createElement("div"); R.className="spR"; U.insertBefore(R, U.querySelector(".mgTop"));
   R.innerHTML='<div class="spHit"></div><div class="spSc"></div><div class="spGoal" style="display:none"></div><div class="spPw" style="display:none" aria-hidden="true"><i></i><b></b><small>세기</small></div><div class="spAim"><s class="rg"></s></div><div class="spBig"></div><div class="spSay"></div><button class="spBtn"></button><div class="spPop"></div><div class="spRp">🔁 다시 보기 · 느리게</div><div class="spMenu"></div>';
@@ -216,7 +216,7 @@ function start(api){
     SIDE.forEach(L=>{ L.on=true; L.co=null; L.fav=null; L.nm=L.bv.nm; L.sk="hard"; L.rolls=[]; L.stk=0; L.dm=null; setPins(L,true); botAv(L); L.P && (L.P.g.visible=true); if(L.tag) L.tag.visible=false; readyLane(L); W.scr(L); }); BW.on=true; W.lobby(); W.scr(BW); }
   let A=null;   /* 🎯 다트 화면 · 방 · 대회 = mg-dart.js */
   function menuGo(k){ TM.length=0; CONF.forEach(m=>scene.remove(m)); CONF.length=0; PUI.menuHide(U); if(k==="bowlL"){ A.off(); bowlLobby(); } else if(k==="bowlC"){ A.off(); endAll(); chStart(); } else if(k==="bowl"){ A.off(); endAll(); if(vsOf()==="co") coRoom(); else { CO=false; bowlStart(); } } else { W.off(); if(k==="dartL") dartLobby(); else A.go(k==="d301"?"solo":"nine"); } }
-  function dartLobby(){ mode="dart"; BOWL.visible=false; DART.visible=true; SC.style.display="none"; BTN.style.display="none"; AIM.style.display="none"; say(""); DT.darts.forEach(d=>DART.remove(d.m)); DT.darts=[]; DT.fly=null; DT.n=0; DT.vs=0; DT.turn=0; DT.over=1; glowSet(null); A.lobby(); DT.foe=A.FOE[A.cupI()]; DT.vs=1; try{ dAvs(); }catch(e){} DT.vs=0; }
+  function dartLobby(){ mode="dart"; BOWL.visible=false; DART.visible=true; SC.style.display="none"; BTN.style.display="none"; AIM.style.display="none"; say(""); DT.darts.forEach(d=>DART.remove(d.m)); DT.darts=[]; DT.fly=null; DT.n=0; DT.vs=0; DT.turn=0; DT.over=1; DT.cr=null; DT.v301=false; DT.zm=null; hand.visible=false; glowSet(null); A.lobby(); DT.foe=A.FOE[A.CUPR[A.cupI()].f]; try{ dAvs(); }catch(e){} }
   BTN.addEventListener("click", ()=>{ if(mode==="bowl"){ SET.bump=SET.bump?0:1; st("hyeng_proto_spset", SET); BTN.textContent="범퍼 "+(SET.bump?"켬":"끔"); BUMP.forEach(b=>b.visible=!!SET.bump); } });
 
   /* ══ 🎳 볼링 ══ (v731) 레인 셋 — 나(가운데) · 🤖 Tom(왼쪽) · 🤖 Lily(오른쪽)가 같이 굴림 · 봇은 내 프레임보다 앞서지 않음 */
@@ -385,132 +385,140 @@ function start(api){
       else { const p=lanePt(e); if(p && p.z<-2){ const dist=-p.z; throwBall(BW.bx, (p.x-BW.bx)/dist*8+gauss()*.12, 8); } } }   /* (v754 P6-0d) 레인을 톡 = 그 자리로 곧장 가서 포켓을 톡 하면 90% 스트라이크이던 것 → 손이 조금 흔들림 · 세기는 밀어야 고를 수 있음 */
     if(mode==="dart") dartUp(e); pd=null; guide.visible=false; });
 
-  /* ══ 🎯 다트 ══ (v754 P6-0b) 사용자: 「다트는 자기가 던진 방향 그대로 가서 bull 나오니까」 — 예전: 가운데에 두고 아무 때나 떼도 80% 가 BULL 이상
-     ① 세기: 떼기 직전 80ms 동안 위로 튕긴 빠르기(화면/초) ÷ P0 = p · 라운드마다 좁아지는 초록 띠(±.16 · ±.11 · ±.07 · 유치부 2배) 밖이면 약하면 아래로 · 세면 위로
-        (띠 밖 오차 × .55 · 띠 안도 × .12) · 튕기지 않고 그냥 떼면 「약하게」(아래로 처짐)
-     ② 손 떨림: 사인 3개(던질 때마다 위상 무작위) + 떼는 순간 작은 무작위 · 1.2초 넘게 꾹 누르면 커짐(최대 2.4배) · 유치부 × .5
-     ③ 라운드 목표 칩(한국어만): 트리플 20 +30 · 더블 아무거나 +20 · 정확히 7 +15 · 한 라운드 3개 다 트리플 이상 +25
-     ④ 🎯 301: 3개씩 · 정확히 0 · 넘기면 그 라운드 무효(버스트) · 기록 = 가장 적은 다트 수 (30개까지)
-     ⑤ 손맛: 꽂히면 판 흔들림 0.12초(움직임 줄이기면 끔) · 트리플·불 꽃가루 · 🪙 문턱 = 별 문턱 170/100/55 (모의 🪙 평균 7.2 ≈ 예전 7.5 · 💎 는 그대로 안 줌)
-     ⑦ (12-22) 사용자: 「진짜 다트가 아니게 돼 버렸네 · 타이밍 원툴 · 고유성을 깨면 안 된다」 → 진짜 다트 그대로 두고 살만 붙임:
-        · 튕기는 방향도 셈(옆으로 비껴 튕기면 옆으로 감) · 🤝 301 은 Tom · Lily 와 번갈아 3개씩 대결(볼링과 같은 상대 고르기) · 지금 노리면 좋은 칸이 판에서 은은하게 빛남(남은 점수 셈)
-        · 좋은 칸으로 날아가면 느리게 + 가까이 · 꽂힌 다트 날개가 부르르 · 꽂힌 다트를 정통으로 맞히면 옆으로 튕김
-     ⑥ 새 기록: dt3(새 9개) · d301(가장 적은 다트 수) — 예전 dt 는 「예전」으로만 보여 줌 */
-  const DT={n:0, darts:[], sum:0, rnd:[], aimX:0, aimY:0, hold:false, fly:null, wob:0, ht:0, ph:[0,0,0,0,0,0], v301:false, left:301, t0:301, rb:[], max:9, pw:null, shk:0, last:null, vs:0, turn:0, b:null, zm:null, slow:0};
-  const DN=9, P0=1.6, KP=.55, KI=.12, BAND=[.16,.11,.07], AMP=[.10,.125,.15];
+  /* ══ 🎯 다트 ══ (v777 두 번째) 사용자: 「어느 것 하나 변한 거 없고 너무 쉽기만 하고 그래픽은 아쉽고」
+     ① 조준 원 = 다트가 꽂히는 범위 그대로: 손가락이 움직이면 커지고 · 가만히 버티면 작아지고 · 1.9초 넘게 끌면 다시 떨림 · 「맞히면 끝」이면 심장처럼 두근
+     ② 세기: 떼기 직전 80ms 위로 튕긴 빠르기 ÷ P0 = p · 띠 밖이면 위아래로 빗나감 (띠 밖 오차 × .55 · 띠 안도 × .12) · 옆으로 비껴 튕기면 옆으로
+     ③ 대회 다섯 판 — 둘째 판부터는 진짜 규칙대로 「더블 칸(또는 한가운데)으로 끝내기」 · 상대도 같은 규칙
+     ④ 크리켓: 15~20 · 한가운데를 세 번씩 맞혀 차지 → 차지한 칸은 상대가 막기 전까지 점수 · 열 라운드
+     점수판 · 판 크기 · 301 셈은 진짜 다트 그대로 (사용자: 「고유성을 깨면 안 된다」) */
+  const DT={n:0, darts:[], sum:0, rnd:[], aimX:0, aimY:0, hold:false, fly:null, wob:0, ht:0, ph:[0,0,0,0,0,0], v301:false, left:301, t0:301, rb:[], max:9, pw:null, shk:0, last:null, vs:0, turn:0, b:null, zm:null, slow:0, sp:.26, mv:0, dbl:0, cr:null, th:0};
+  const DN=9, P0=1.6, KP=.55, KI=.12, BAND=[.16,.12,.09], AMP=[.05,.06,.07], SP={max:.36, min:.105, kid:.06, idle:.32};
   const KIDS=(()=>{ try{ return !!(window.HYCHAT && HYCHAT.kinder && HYCHAT.kinder()); }catch(e){ return false; } })();
   const GOALS=[{t:"트리플 20", b:30, ok:q=>q.k==="t" && q.n===20}, {t:"더블 아무거나", b:20, ok:q=>q.k==="d"}, {t:"정확히 7", b:15, ok:q=>q.k==="s" && q.n===7}];
-  /* 🎯 지금 노리면 좋은 칸 (301) — 남은 점수 → [n, k] · 9개 모드는 라운드 목표 */
-  function sug(left, dn){ if(left===50) return {k:"bull"}; if(left===25) return {k:"b25"}; if(left<=20) return {k:"s", n:left}; if(left<=40 && left%2===0) return {k:"d", n:left/2}; if(left<=60 && left%3===0) return {k:"t", n:left/3}; if(left<60){ const n=Math.max(1, Math.min(20, left-40)); return {k:"s", n:left-n<=40 && (left-n)%2===0 ? n : Math.max(1, Math.min(20, n+1))}; } return {k:"t", n:20}; }
+  const CRN=[20,19,18,17,16,15,25], CRR=10;
+  /* 🎯 지금 노리면 좋은 칸 — 남은 점수 → [n, k] · dbl = 더블로 끝내기 */
+  function sug(left, dn, dbl){ if(left===50) return {k:"bull"}; if(dbl){ if(left<=40 && left%2===0) return {k:"d", n:left/2}; if(left<40){ for(const w of [32,40,16,24,8,20,12,4,2,36,28]) if(left-w>=1 && left-w<=20) return {k:"s", n:left-w}; return {k:"s", n:1}; } for(const w of [32,40,16,24,36,20,8,28,12,4]) if(left-w>=1 && left-w<=20) return {k:"s", n:left-w}; if(left<=98) for(let n=20;n>=11;n--){ const r=left-3*n; if(r>=2 && r<=40 && r%2===0) return {k:"t", n}; } return {k:"t", n:20}; }
+    if(left===25) return {k:"b25"}; if(left<=20) return {k:"s", n:left}; if(left<=40 && left%2===0) return {k:"d", n:left/2}; if(left<=60 && left%3===0) return {k:"t", n:left/3}; if(left<60){ const n=Math.max(1, Math.min(20, left-40)); return {k:"s", n:left-n<=40 && (left-n)%2===0 ? n : Math.max(1, Math.min(20, n+1))}; } return {k:"t", n:20}; }
   const sugT=g=>!g?"":g.k==="bull"?"한가운데 50":g.k==="b25"?"초록 가운데 25":g.k==="t"?"트리플 "+g.n:g.k==="d"?"더블 "+g.n:g.n+"번 칸";
   const RG={t:[.582,.629], d:[.953,1], s:[.629,.953], bull:[0,.037], b25:[.037,.094]};
   function sugXY(g){ if(!g || g.k==="bull") return [0,0]; if(g.k==="b25") return [0,.066]; const i=SEG.indexOf(g.n), a=i*Math.PI/10, q=(RG[g.k][0]+RG[g.k][1])/2; return [Math.sin(a)*q, Math.cos(a)*q]; }
+  /* 크리켓에서 노릴 칸 — 내가 아직 못 차지한 큰 칸 · 점수가 뒤지면 내가 차지하고 상대가 못 막은 칸 */
+  function crSug(who){ const C=DT.cr, m=C.m[who], o=C.m[1-who], open=CRN.filter(n=>m[n]>=3 && o[n]<3), todo=CRN.filter(n=>m[n]<3), n=(C.p[who]<C.p[1-who]-15 || !todo.length) && open.length ? open[0] : todo[0]; return n==null ? null : n===25 ? {k:"bull"} : {k:"t", n}; }
+  const goalOf=who=>DT.cr ? crSug(who) : DT.v301 ? sug(who?DT.b.left:DT.left, 0, DT.dbl) : null;
+  const finOf=who=>{ if(!DT.v301) return false; const l=who?DT.b.left:DT.left, g=goalOf(who); return !!g && (g.k==="bull"?50:g.k==="b25"?25:({s:1,d:2,t:3})[g.k]*g.n)===l; };
   const glowM=new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.5, depthWrite:false}); disp.push(glowM); const glow=new THREE.Mesh(new THREE.BufferGeometry(), glowM); glow.position.set(0,DB.y,DB.z+.012); glow.visible=false; glow.renderOrder=2; DART.add(glow);
   function glowSet(g){ const key=g?g.k+(g.n||0):""; if(glow._k===key) return; glow._k=key; glow.geometry.dispose(); if(!g){ glow.visible=false; glow.geometry=new THREE.BufferGeometry(); return; } const [r0,r1]=RG[g.k]; if(g.n){ const i=SEG.indexOf(g.n), a=Math.PI/2-i*Math.PI/10; glow.geometry=new THREE.RingGeometry(r0*DB.R,r1*DB.R,10,1,a-Math.PI/20,Math.PI/10); } else glow.geometry=new THREE.RingGeometry(Math.max(.0001,r0*DB.R),r1*DB.R,28,1); glow.visible=true; }
-  function glowPaint(){ if(mode!=="dart" || DT.n>=DT.max || (DT.v301 && DT.left<=0)){ glowSet(null); return; } if(DT.v301){ glowSet(DT.turn ? sug(DT.b.left) : sug(DT.left)); return; } const q=rndOf(); glowSet(q===0?{k:"t",n:20}:q===2?{k:"s",n:7}:null); }
-  let wgc=null; function wingSet(c){ const k=c!=null?c:DT.turn&&DT.foe?DT.foe.bc:A.wing().c; if(k===wgc) return; wgc=k; hand.children.slice().forEach(o=>hand.remove(o)); dartMesh(k).children.slice().forEach(o=>hand.add(o)); }
-  const rndOf=()=>DT.v301?1:Math.min(2, Math.floor(DT.n/3)), bandOf=(r, kid)=>BAND[r]*((kid==null?KIDS:kid)?2:1), ampOf=(r, kid)=>AMP[r]*((kid==null?KIDS:kid)?.5:1);
+  function glowPaint(){ if(mode!=="dart" || !DT.on || DT.over || (!DT.cr && DT.n>=DT.max) || (DT.v301 && DT.left<=0)){ glowSet(null); return; } if(DT.cr || DT.v301){ glowSet(goalOf(DT.turn)); return; } const q=rndOf(); glowSet(q===0?{k:"t",n:20}:q===2?{k:"s",n:7}:null); }
+  let wgc=null; function wingSet(c){ const k=c!=null?c:DT.turn&&DT.foe?DT.foe.bc:A.wing().c; if(k===wgc) return; wgc=k; handD.children.slice().forEach(o=>handD.remove(o)); dartMesh(k).children.slice().forEach(o=>handD.add(o)); }
+  const rndOf=()=>DT.v301||DT.cr?1:Math.min(2, Math.floor(DT.n/3)), bandOf=(r, kid)=>BAND[r]*((kid==null?KIDS:kid)?2:1), ampOf=(r, kid)=>AMP[r]*((kid==null?KIDS:kid)?.5:1);
   function newPh(){ DT.ph=DT.ph.map(()=>Math.random()*Math.PI*2); }
   /* 손 떨림 — t = 흐르는 시간(모양) · h = 꾹 누른 시간(1.2초 넘으면 커짐) */
   function wobAt(t, h, ph, A){ const g=h>1.2 ? Math.min(2.4, 1+.9*(h-1.2)) : 1, a=A*g, P=ph||DT.ph;
-    return [a*(Math.sin(t*1.3+P[0])*.8+Math.sin(t*2.9+P[1])*.45+Math.sin(t*5.3+P[2])*.25), a*(Math.sin(t*1.1+P[3])*.8+Math.sin(t*3.3+P[4])*.45+Math.sin(t*4.7+P[5])*.25)]; }   /* 무게 .8·.45·.25 = 모의(2만 개) 가운데+아무 때나 BULL 이상 27% · 잘함/대충 2.2배 */
+    return [a*(Math.sin(t*1.3+P[0])*.8+Math.sin(t*2.9+P[1])*.45+Math.sin(t*5.3+P[2])*.25), a*(Math.sin(t*1.1+P[3])*.8+Math.sin(t*3.3+P[4])*.45+Math.sin(t*4.7+P[5])*.25)]; }
   function wob(){ return wobAt(DT.wob, DT.hold?DT.ht:0, DT.ph, ampOf(rndOf())); }
+  /* 조준 원 반지름(판 = 1) — h = 버틴 시간 · mv = 손가락이 움직인 만큼 · fin = 마지막 한 발 */
+  function spGoal(h, mv, fin, kid){ return Math.min(SP.max, ((kid==null?KIDS:kid)?SP.kid:SP.min)+Math.min(.2, mv*1.3)+Math.max(0,h-1.9)*.09+(fin?.03+.03*Math.sin(h*6.5):0)); }
+  const spStep=(r, goal, dt)=>r+(goal-r)*(1-Math.exp(-dt*(goal>r?13:2.0)));
+  /* 원 안 어디 — 가운데 쪽에 더 많이 */
+  const inRing=r=>{ const a=Math.random()*Math.PI*2, q=r*Math.pow(Math.random(),.62); return [Math.cos(a)*q, Math.sin(a)*q]; };
   /* 세기 오차 → 위아래 (센 것 = +y 위로) */
   function powDy(p, r, kid){ const e=p-1, b=bandOf(r, kid); let dy=e*KI; if(Math.abs(e)>b) dy+=(e-Math.sign(e)*b)*KP; return Math.max(-.9, Math.min(.9, dy)); }
-  /* 시험·봇용: 떨어질 자리 계산만 (o = {ax, ay, hold, t, pow, kid, ph}) */
-  function land(o){ const r=o.r!=null?o.r:rndOf(), w=wobAt(o.t!=null?o.t:(o.hold||0), o.hold||0, o.ph||null, ampOf(r, o.kid)), n=o.noise===0?[0,0]:[gauss()*.03, gauss()*.03];
-    const x=(o.ax||0)+w[0]+n[0], y=(o.ay||0)+w[1]+n[1]+powDy(o.pow!=null?o.pow:1, r, o.kid); return {x, y, sc:scoreAt(x, y)}; }
-  const DAV=[null,null], DPA=[{sw:0,cheer:0,sad:0,t:0},{sw:0,cheer:0,sad:0,t:2}];
-  function dAvs(){ const put=(i,av)=>{ const key=JSON.stringify(av||{}); if(DAV[i] && DAV[i].k===key) return; if(DAV[i]){ try{ DART.remove(DAV[i].P.g); avFree(DAV[i].P); }catch(e){} DAV[i]=null; } try{ const P=buildAvatar(av||{}); P.g.rotation.y=Math.PI; P.g.scale.setScalar(.78); DART.add(P.g); DAV[i]={k:key, P}; }catch(e){} };
-    put(0, api.av); if(DT.vs) put(1, DT.foe.av); if(DAV[1]) DAV[1].P.g.visible=!!DT.vs; }
-  const dEdge=(c,z,s,i)=>A.edgeX(c,z,s,i);   /* 아래 안쪽 A(동작)와 이름이 겹쳐서 따로 */
-  function dAvStep(dt){ if(A.lob){ const pt=cam.aspect<1; DAV.forEach((D,i)=>{ if(!D) return; const P=D.P; P.g.visible=!pt; if(pt) return; avOne(P, DPA[i], 0, false, dt); P.g.position.set(i?1.05:-1.05, P.g.position.y, DB.z+.75); P.g.rotation.y=i?-.25:.35; }); return; }
-    DAV.forEach((D,i)=>{ if(!D) return; D.P.g.visible=!i || !!DT.vs; if(!D.P.g.visible) return; const P=D.P, A=DPA[i], me=i===0, act=DT.vs ? (DT.turn===i) : me; avOne(P, A, 0, act && !DT.fly, dt); const y=P.g.position.y; const z=act?DB.z+.95:DB.z+.6, zk=DT.zm?DT.zm.k:0; P.g.position.set(dEdge(cam, z, me?-1:1, .4-zk*.5), y, z); P.g.rotation.y=Math.PI+(act?0:(me?-.9:.9)); }); }
+  /* 시험·봇용: 떨어질 자리 계산만 (o = {ax, ay, hold, t, pow, kid, ph, sp}) */
+  function land(o){ const r=o.r!=null?o.r:rndOf(), h=o.hold||0, w=wobAt(o.t!=null?o.t:h, h, o.ph||null, ampOf(r, o.kid)); let s=o.sp; if(s==null){ s=SP.idle; for(let t=0;t<h;t+=.05) s=spStep(s, spGoal(t,0,o.fin,o.kid), .05); } const n=o.noise===0?[0,0]:inRing(s);
+    const x=(o.ax||0)+w[0]+n[0], y=(o.ay||0)+w[1]+n[1]+powDy(o.pow!=null?o.pow:1, r, o.kid); return {x, y, sp:s, sc:scoreAt(x, y)}; }
+  const DAV=[null,null], DPA=[{sw:0,cheer:0,sad:0,t:0,th:-1},{sw:0,cheer:0,sad:0,t:2,th:-1}];
+  function dAvs(){ const put=(i,av)=>{ const key=JSON.stringify(av||{}); if(DAV[i] && DAV[i].k===key) return; if(DAV[i]){ try{ DART.remove(DAV[i].P.g); avFree(DAV[i].P); }catch(e){} DAV[i]=null; } try{ const P=buildAvatar(av||{}); P.g.rotation.y=Math.PI; DART.add(P.g); DAV[i]={k:key, P}; }catch(e){} };
+    put(0, api.av); if(DT.foe) put(1, DT.foe.av); }
+  /* 던지는 팔: 귀 옆으로 당겼다가 앞으로 (0~.36 당김 · .5 놓음 · .75 끝) */
+  function dArm(P, a){ const t=a.th; if(t<0) return; const E=(x,p,q)=>{ const k=Math.max(0,Math.min(1,(x-p)/(q-p))); return k*k*(3-2*k); }; const r=t<.36 ? -2.45*E(t,0,.3) : t<.5 ? -2.45+1.1*E(t,.38,.5) : -1.35+1.2*E(t,.62,.95); P.armR.rotation.set(r,0,-.1); P.body.rotation.x=t<.36?-.06*E(t,0,.3):.1*(1-E(t,.6,.95)); }
+  function dAvStep(dt){ DAV.forEach((D,i)=>{ if(!D) return; const P=D.P, a=DPA[i], q=A.place(i); P.g.visible=!!q; if(!q) return; avOne(P, a, 0, false, dt); if(a.th>=0){ a.th+=dt; dArm(P, a); if(a.th>1){ a.th=-1; P.body.rotation.x=0; } } const y=P.g.position.y; P.g.position.set(q[0], y*q[4], q[1]); P.g.rotation.y=q[2]; P.g.scale.setScalar(q[4]); }); }
+  /* o = {start, foe, cup, duo, dbl, cr} */
   function dartStart(v301, o){ o=o||{}; mode="dart"; DT.on=1; R.classList.add("dtOn"); BOWL.visible=false; DART.visible=true; SC.style.display="none"; BTN.style.display="none"; DT.darts.forEach(d=>DART.remove(d.m)); if(DT.fly){ try{ DART.remove(DT.fly.m); }catch(e){} }
-    const F=o.foe||null, S0=o.start||301; Object.assign(DT,{foe:F, cup:o.cup!=null?o.cup:null, duo:!!o.duo, start:S0, bt:null, clr:0, n:0, darts:[], sum:0, rnd:[], rb:[], aimX:0, aimY:-.2, fly:null, hold:false, ht:0, v301:!!v301, left:S0, t0:S0, max:v301?(F?45:30):DN, pw:null, last:null, vs:v301 && F ? 1 : 0, turn:0, b:{left:S0, t0:S0, n:0, rnd:[]}, zm:null, slow:0, over:0}); newPh(); wingSet(); try{ dAvs(); }catch(e){}
-    AIM.style.display="block"; dsheet(); goalPaint(); pwPaint(); say(v301 ? (DT.vs ? "먼저 정확히 0점을 만들면 이겨요" : S0+"점을 정확히 0점으로 만들어요") : "조준하고 위로 쓱 튕기며 떼요"); }
+    const F=o.foe||null, S0=o.start||301, mk=()=>{ const m={}; CRN.forEach(n=>m[n]=0); return m; }; Object.assign(DT,{foe:F, cup:o.cup!=null?o.cup:null, duo:!!o.duo, start:S0, dbl:o.dbl?1:0, cr:o.cr?{m:[mk(),mk()], p:[0,0]}:null, clr:0, n:0, darts:[], sum:0, rnd:[], rb:[], aimX:0, aimY:-.2, fly:null, hold:false, ht:0, sp:SP.idle, mv:0, th:0, v301:!!v301, left:S0, t0:S0, max:o.cr?CRR*3:v301?(F?60:36):DN, pw:null, last:null, vs:F ? 1 : 0, turn:0, b:{left:S0, t0:S0, n:0, rnd:[]}, zm:null, slow:0, over:0}); newPh(); wingSet(); try{ dAvs(); }catch(e){}
+    AIM.style.display="block"; dsheet(); goalPaint(); pwPaint(); say(DT.cr ? "15부터 20, 한가운데를 세 번씩 맞혀 차지해요" : v301 ? (DT.dbl ? "마지막은 꼭 더블 칸으로 끝내요" : DT.vs ? "먼저 정확히 0점을 만들면 이겨요" : S0+"점을 정확히 0점으로 만들어요") : "원이 작아지면 위로 쓱 튕기며 떼요"); }
   function dsheet(){ glowPaint(); if(A) A.sheet(); }
   function goalPaint(){ if(A) A.head(); }
   /* 오른쪽 세기 띠 — 초록 칸 = 이번 라운드 띠 (p 0.4~1.6 을 세로로) · 던진 뒤 1.4초 동안 내 세기 표시 */
-  function pwPaint(){ const el=R.querySelector(".spPw"); if(!el) return; if(mode!=="dart" || !DT.on || DT.n>=DT.max || (DT.turn && !DT.duo) || DT.over){ el.style.display="none"; return; } el.style.display="";
+  function pwPaint(){ const el=R.querySelector(".spPw"); if(!el) return; if(mode!=="dart" || !DT.on || (!DT.cr && DT.n>=DT.max) || (DT.turn && !DT.duo) || DT.over){ el.style.display="none"; return; } el.style.display="";
     const b=bandOf(rndOf()), Y=p=>Math.max(0, Math.min(100, (1.6-p)/1.2*100)); const z=el.querySelector("i"), m=el.querySelector("b");
     z.style.top=Y(1+b)+"%"; z.style.height=(Y(1-b)-Y(1+b))+"%"; if(DT.pw){ m.style.display=""; m.style.top=Y(DT.pw.p)+"%"; m.className=DT.pw.ok?"ok":""; } else m.style.display="none"; }
   const toBoard=(px,py)=>{ /* 화면 → 판 (반지름 1 = 판 끝) */ const v=new THREE.Vector3(0,DB.y,DB.z).project(cam), e=new THREE.Vector3(DB.R,DB.y,DB.z).project(cam), W=innerWidth, H=innerHeight; const cx=(v.x+1)/2*W, cy=(1-v.y)/2*H, rr=((e.x+1)/2*W)-cx; return [(px-cx)/rr, -(py-cy)/rr, cx, cy, rr]; };
-  const toScr=(bx,by)=>{ const t=toBoard(0,0); return [t[2]+bx*t[4], t[3]-by*t[4]]; };
-  function dartDown(e){ if(!DT.on || DT.fly || DT.clr || DT.over || (DT.turn && !DT.duo) || DT.n>=DT.max) return; DT.hold=true; DT.ht=0; const b=toBoard(e.clientX, e.clientY-70); DT.aimX=b[0]; DT.aimY=b[1]; }
-  function dartMove(e){ if(!DT.hold) return; const b=toBoard(e.clientX, e.clientY-70); DT.aimX=Math.max(-1.4,Math.min(1.4,b[0])); DT.aimY=Math.max(-1.4,Math.min(1.4,b[1])); }
+  const toScr=(bx,by)=>{ const v=new THREE.Vector3(bx*DB.R,DB.y+by*DB.R,DB.z).project(cam); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; };
+  const myTurn=()=>DT.on && !DT.fly && !DT.clr && !DT.over && (!DT.turn || DT.duo) && (DT.cr || DT.n<DT.max);
+  function dartDown(e){ if(!myTurn()) return; DT.hold=true; DT.ht=0; DT.mv=.1; const b=toBoard(e.clientX, e.clientY-70); DT.aimX=b[0]; DT.aimY=b[1]; }
+  function dartMove(e){ if(!DT.hold) return; const b=toBoard(e.clientX, e.clientY-70), x=Math.max(-1.4,Math.min(1.4,b[0])), y=Math.max(-1.4,Math.min(1.4,b[1])); DT.mv=Math.min(.4, DT.mv+Math.hypot(x-DT.aimX,y-DT.aimY)*.55); DT.aimX=x; DT.aimY=y; DT.hist=DT.hist||[]; DT.hist.push([performance.now(),x,y,DT.sp]); if(DT.hist.length>40) DT.hist.shift(); }
   /* 떼기 = 마지막 80ms 위로 튕긴 빠르기(옛 아이패드는 pointermove 간격이 들쭉날쭉 → 80ms 안 점들의 처음·끝으로 평균) */
   function flickPow(){ const L=trail, now=performance.now(); if(L.length<2) return 0; const b=L[L.length-1]; if(now-b.t>250) return 0;   /* 멈췄다가 떼면 = 튕기지 않음 */
     const pts=L.filter(q=>b.t-q.t<=80), a=pts.length>=2 ? pts[0] : L[L.length-2]; if(!a || a===b) return 0; const dt=Math.max(16, b.t-a.t); return (a.y-b.y)/dt*1000/(innerHeight||800); }
-  function dartUp(e){ if(!DT.hold) return; const lt=trail[trail.length-1]; if(e && e.clientY!=null && lt && Math.abs(lt.y-e.clientY)>1) trail.push({x:e.clientX, y:e.clientY, t:performance.now()}); const v=flickPow(), weak=v<.25, p=weak ? .5 : v/P0; throwP(p, weak, weak ? 0 : flickSide()); }
+  function dartUp(e){ if(!DT.hold) return; const lt=trail[trail.length-1]; if(e && e.clientY!=null && lt && Math.abs(lt.y-e.clientY)>1) trail.push({x:e.clientX, y:e.clientY, t:performance.now()}); const v=flickPow(), weak=v<.25, p=weak ? .5 : v/P0;
+    /* 튕기는 움직임 때문에 조준점과 원이 끌려가지 않게 — 튕기기 직전(0.11초 전)의 자리와 원 크기로 던짐 */
+    const H=DT.hist||[], t0=performance.now()-110; if(!weak && H.length){ let k=null; for(let i=H.length-1;i>=0;i--) if(H[i][0]<=t0){ k=H[i]; break; } k=k||H[0]; DT.aimX=k[1]; DT.aimY=k[2]; DT.sp=Math.min(DT.sp, k[3]); } DT.hist=[]; throwP(p, weak, weak ? 0 : flickSide()); }
   /* 옆으로 비껴 튕긴 만큼 옆으로 (위로 간 만큼에 견준 기울기 · 곧게 튕기면 0) */
   function flickSide(){ const L=trail; if(L.length<2) return 0; const b=L[L.length-1], pts=L.filter(q=>b.t-q.t<=110), a=pts.length>=2 ? pts[0] : L[L.length-2]; if(!a || a===b) return 0; const dy=Math.max(12, a.y-b.y), k=(b.x-a.x)/dy, d=Math.abs(k)<.08 ? 0 : k-Math.sign(k)*.08; return Math.max(-.6, Math.min(.6, d*.55)); }
-  function throwP(p, weak, sd){ sd=sd||0; const r=rndOf(), w=wob(), dy=powDy(p, r); DT.hold=false; DT.pw={p, ok:Math.abs(p-1)<=bandOf(r), t:1.4}; pwPaint();
-    if(weak) say("위로 쓱 튕기며 떼야 멀리 날아가요 ☝️");
-    else if(Math.abs(sd)>.12) say(sd>0?"오른쪽으로 비껴 튕겼어요 👉":"왼쪽으로 비껴 튕겼어요 👈");
-    dart(DT.aimX+w[0]+gauss()*.03+sd, DT.aimY+w[1]+gauss()*.03+dy); }
+  function throwP(p, weak, sd){ sd=sd||0; const r=rndOf(), w=wob(), dy=powDy(p, r), n=inRing(DT.sp), ax=DT.aimX+w[0], ay=DT.aimY+w[1]; DT.hold=false; DT.pw={p, ok:Math.abs(p-1)<=bandOf(r), t:1.4}; pwPaint();
+    if(weak) say("위로 쓱 튕기며 떼야 멀리 날아가요"); else if(Math.abs(sd)>.12) say(sd>0?"오른쪽으로 비껴 튕겼어요":"왼쪽으로 비껴 튕겼어요"); else if(p>1+bandOf(r)) say("너무 세서 위로 떴어요"); else if(p<1-bandOf(r)) say("약해서 아래로 떨어졌어요");
+    A.ghost(ax, ay, DT.sp); dart(ax+n[0]+sd, ay+n[1]+dy); }
   /* 시험 손잡이: flick({ax, ay, hold, pow}) = 그 자리·세기로 진짜 던짐 */
-  function flick(o){ if(mode!=="dart" || DT.fly || DT.clr || DT.n>=DT.max) return null; DT.aimX=o.ax||0; DT.aimY=o.ay||0; DT.hold=true; DT.ht=o.hold||0; const p=o.pow!=null?o.pow:1, L=land({ax:DT.aimX, ay:DT.aimY, hold:DT.ht, t:DT.wob, pow:p});
-    DT.hold=false; DT.pw={p, ok:Math.abs(p-1)<=bandOf(rndOf()), t:1.4}; pwPaint(); return dart(L.x, L.y); }
+  function flick(o){ if(mode!=="dart" || !myTurn()) return null; DT.aimX=o.ax||0; DT.aimY=o.ay||0; const p=o.pow!=null?o.pow:1, L=land({ax:DT.aimX, ay:DT.aimY, hold:o.hold||0, t:DT.wob, pow:p, fin:finOf(DT.turn)}); DT.hold=false; DT.sp=L.sp; DT.pw={p, ok:Math.abs(p-1)<=bandOf(rndOf()), t:1.4}; pwPaint(); return dart(L.x, L.y); }
   function scoreAt(x,y){ const r=Math.hypot(x,y); if(r<=.037) return {s:50, t:"BULL'S-EYE!", w:"fifty", k:"bull"}; if(r<=.094) return {s:25, t:"BULL!", w:"twenty-five", k:"bull"}; if(r>1) return {s:0, t:"MISS", w:"", k:"miss"};
     let a=Math.atan2(x,y); if(a<0) a+=Math.PI*2; const i=Math.round(a/(Math.PI/10))%20, n=SEG[i];
     if(r>=.582 && r<=.629) return {s:n*3, t:"TRIPLE "+NUMW[n].toUpperCase()+"!", w:"triple "+NUMW[n], k:"t", n}; if(r>=.953) return {s:n*2, t:"DOUBLE "+NUMW[n].toUpperCase()+"!", w:"double "+NUMW[n], k:"d", n}; return {s:n, t:NUMW[n].toUpperCase()+"!", w:NUMW[n], k:"s", n}; }
-  function dart(x, y, bot){ if(!bot && DT.duo && DT.turn) bot=2; if(mode!=="dart" || !DT.on || DT.fly || (bot!==1 && DT.clr) || (!bot && DT.turn) || DT.n>=DT.max) return null; const m=dartMesh(bot ? DT.foe.bc : A.wing().c); m.position.copy(bot===1 ? (DAV[1] ? DAV[1].P.g.position.clone().add(new THREE.Vector3(-.15,.8,.35)) : new THREE.Vector3(.3,1.15,-1.9)) : hand.position); DART.add(m); hand.visible=false;
+  /* bot: 1 = 상대가 던짐 · 2 = 둘이서 할 때 친구 손 */
+  function dart(x, y, bot){ if(!bot && DT.duo && DT.turn) bot=2; if(mode!=="dart" || !DT.on || DT.over || DT.fly || (bot!==1 && DT.clr) || (!bot && DT.turn) || (!DT.cr && DT.n>=DT.max)) return null; const m=dartMesh(bot ? DT.foe.bc : A.wing().c); let from=null; if(bot===1){ const P=DAV[1] && DAV[1].P; from=P && P.g.visible ? P.g.position.clone().add(new THREE.Vector3(-.2,1.28*P.g.scale.x,-.35)) : new THREE.Vector3(.3,1.4,-2.2); } else { hand.updateMatrixWorld(true); from=hand.localToWorld(new THREE.Vector3(0,0,0)); DT.th=.34; } m.position.copy(from); DART.add(m); A.trail(m, bot ? DT.foe.bc : A.wing().c);
     /* 꽂힌 다트를 정통으로 맞히면 옆으로 튕김 */
     let hitD=null; DT.darts.forEach(d=>{ if(Math.hypot(d.x-x,d.y-y)<.022) hitD=d; }); if(hitD){ const a=Math.atan2(y-hitD.y,x-hitD.x)||Math.random()*6.28; x=hitD.x+Math.cos(a)*.055; y=hitD.y+Math.sin(a)*.055; hitD.q=.6; }
-    const to=new THREE.Vector3(x*DB.R, DB.y+y*DB.R, DB.z+.41), sc=scoreAt(x,y), left=bot?DT.b.left:DT.left, G=glow._k, hot=!fast && !RDM && (sc.k==="bull" || sc.k==="t" || (DT.v301 && sc.s===left && sc.s>0)); DT.fly={m, from:m.position.clone(), to, t:0, x, y, bot:!!bot, hot, tw:Math.random()*6}; DPA[bot?1:0].sw=.55; try{ SFX.noise(.18,.04,1800,.6,900); }catch(e){} return sc; }
-  /* 상대 차례 — 3개 (남은 점수에 맞는 칸을 노리고, 실력만큼 흔들림) · 👫 둘이서 = 옆 친구가 같은 패드로 던짐 */
-  function turnTo(k){ DT.turn=k; DT.clr=k && !DT.duo ? 1 : 0; if(k) DT.b.t0=DT.b.left; newPh(); wingSet(); dsheet(); goalPaint(); pwPaint(); }
-  function botTurn(){ turnTo(1); if(DT.duo){ say("친구 차례예요. 패드를 넘겨 주세요"); return; } say(DT.foe.nm+" 차례예요"); later(fast?.03:.8, botThrow); }
-  function botThrow(){ if(gone || mode!=="dart" || DT.turn!==1 || DT.over) return; const sg=DT.foe.sg||.2, g=sug(DT.b.left), p=sugXY(g), big_=g.k==="t" && DT.b.left>60; const tx=big_ && sg>.17 ? [Math.sin(0)*.35, .35+Math.random()*.3] : p; dart(tx[0]+gauss()*sg*.8, tx[1]+gauss()*sg*.8, 1); }
+    const to=new THREE.Vector3(x*DB.R, DB.y+y*DB.R, DB.z+.41), sc=scoreAt(x,y), who=bot?1:0, left=who?DT.b.left:DT.left, hot=!fast && !RDM && (sc.k==="bull" || sc.k==="t" || (DT.v301 && sc.s===left && sc.s>0 && (!DT.dbl || sc.k==="d" || sc.s===50)) || (DT.v301 && finOf(who) && Math.hypot(x-sugXY(goalOf(who))[0],y-sugXY(goalOf(who))[1])<.12)); DT.fly={m, from, to, t:0, x, y, bot:who, hot, tw:Math.random()*6}; try{ SFX.noise(.18,.05,1800,.6,900); }catch(e){} return sc; }
+  /* 상대 차례 — 3개 (노리는 칸 + 실력만큼 흔들림) · 둘이서 = 옆 친구가 같은 패드로 던짐 */
+  function turnTo(k){ DT.turn=k; DT.clr=k && !DT.duo ? 1 : 0; if(k) DT.b.t0=DT.b.left; else DT.t0=DT.left; DT.sp=SP.idle; newPh(); wingSet(); dsheet(); goalPaint(); pwPaint(); }
+  function botTurn(){ turnTo(1); if(DT.duo){ say("친구 차례예요. 패드를 넘겨 주세요"); return; } say(DT.foe.nm+" 차례예요"); later(fast?.03:.75, botThrow); }
+  function botThrow(){ if(gone || mode!=="dart" || DT.turn!==1 || DT.over) return; const s0=DT.foe.sg||.15, sg=s0*(finOf(1)?1.12:1), g=goalOf(1), p=sugXY(g); DPA[1].th=0; later(fast?.02:.46, ()=>{ if(gone || mode!=="dart" || DT.turn!==1 || DT.over) return; dart(p[0]+gauss()*sg*.8, p[1]+gauss()*sg*.8, 1); }); }
   const sum3=(L,n)=>L.slice(Math.floor((n-1)/3)*3, n).reduce((s,q)=>s+(q.bust?0:q.s|0),0);
   function backDarts(fn, t){ const old=DT.darts.slice(); later(fast?.05:t, ()=>{ if(gone || mode!=="dart") return; old.forEach(d=>DART.remove(d.m)); DT.darts=DT.darts.filter(d=>old.indexOf(d)<0); DT.zm=null; fn(); }); }
-  function botLand(sc, f){ const b=DT.b, nm=DT.foe.nm; b.n++; const nx=b.left-sc.s; let end=b.n%3===0; if(nx<0){ sc=Object.assign({},sc,{bust:1}); b.left=b.t0; b.rnd.push(sc); while(b.n%3){ b.n++; b.rnd.push({s:0,bust:1}); } end=true; DPA[1].sad=1.2; } else { b.left=nx; b.rnd.push(sc); if(sc.k==="bull"||sc.k==="t") DPA[1].cheer=1; }
-    A.pop(sc, f.x, f.y); A.hit(sc); dsheet(); goalPaint();
-    if(b.left===0){ DT.over=2; DT.clr=1; A.cheer(1.6); later(fast?.05:1.5, dartEnd); return; } if(!end){ if(!DT.duo) later(fast?.03:.75, botThrow); return; }
-    if(!sc.bust) A.call(sum3(b.rnd, b.n), nm); DT.clr=1;
-    backDarts(()=>{ turnTo(0); say(DT.duo?"내 차례예요. 패드를 넘겨 주세요":"내 차례! 남은 "+DT.left+"점"); }, 1.5); }
-  function roundEnd(){ const rn=Math.floor(DT.n/3)+1; DT.clr=1; backDarts(()=>{ if(DT.vs){ botTurn(); return; } DT.clr=0; newPh(); dsheet(); goalPaint(); pwPaint(); say(DT.v301 ? "남은 "+DT.left+"점" : rn+"라운드!"); }, 1.4); }
-  function dartLand(){ const f=DT.fly; DT.fly=null; let sc=scoreAt(f.x,f.y); DT.darts.push({m:f.m, x:f.x, y:f.y, q:.45}); if(!RDM && !fast) DT.shk=.12; try{ SFX.noise(.05,.12,900,.8,300); SFX.tone(sc.s?1200:200,.06,"square",.04); if(sc.k==="t"||sc.k==="d"||sc.k==="bull") [880,1175,1568].forEach((h,i)=>SFX.tone(h,.09,"triangle",.045,0,.05+i*.06)); }catch(e){}
-    if((sc.k==="t" || sc.k==="bull") && !fast){ try{ confetti(f.to.x, f.to.y, f.to.z+.2, LOW?12:26); }catch(e){} }
-    if(f.bot){ botLand(sc, f); return; }
-    DT.n++; if(sc.k==="t"||sc.k==="bull") DPA[0].cheer=1.1; else if(!sc.s) DPA[0].sad=1;
-    if(sc.k==="bull"){ const r=REC(); r.bulls++; st("hyeng_proto_spr", r); }
-    if(DT.v301){ const nx=DT.left-sc.s;
-      if(nx<0){ sc=Object.assign({}, sc, {bust:1}); DT.rnd.push(sc); DT.left=DT.t0; DPA[0].sad=1.2; say("점수가 넘쳐서 이번 차례는 무효예요"); try{ SFX.tone(180,.2,"sawtooth",.04); }catch(e){}
-        while(DT.n%3) { DT.n++; DT.rnd.push({s:0, k:"skip", bust:1}); } }
-      else { DT.rnd.push(sc); DT.left=nx; if(!DT.vs && sc.w && sc.k!=="miss") sayW(sc.w); }
-      A.pop(sc, f.x, f.y); A.hit(sc); dsheet(); goalPaint();
-      if(DT.left===0 || DT.n>=DT.max){ DT.over=1; DT.clr=1; if(DT.left===0){ DPA[0].cheer=2.4; A.cheer(2); if(!fast) try{ confetti(0, DB.y+.6, DB.z+.5, LOW?40:90); }catch(e){} } later(fast?.05:1.6, dartEnd); return; }
-      if(DT.n%3===0){ if(!sc.bust) A.call(sum3(DT.rnd, DT.n)); DT.t0=DT.left; roundEnd(); } return; }
-    DT.rnd.push(sc); DT.sum+=sc.s; if(sc.w && sc.k!=="miss") sayW(sc.w); A.pop(sc, f.x, f.y); A.hit(sc);
-    /* 라운드 목표 · 3개 다 트리플 이상 */
+  /* 한 발 셈 — who: 0 나 · 1 상대. 돌려줌: {sc, end(차례 끝), over} */
+  function tally(who, sc){ const b=who?DT.b:DT, L=b.rnd; b.n++; if(DT.cr){ const C=DT.cr, n=sc.k==="bull"?25:sc.n, v=n===25?(sc.s===50?2:1):(n>=15?({s:1,d:2,t:3})[sc.k]|0:0), m=C.m[who], o=C.m[1-who]; let mk=0, pt=0; if(sc.s && v && m[n]!=null){ const need=Math.max(0,3-m[n]), add=Math.min(need,v), ov=v-add; m[n]+=add; mk=add; if(ov && o[n]<3){ pt=ov*n; C.p[who]+=pt; mk+=ov; } if(add && m[n]===3) sc=Object.assign({},sc,{got:n}); } sc=Object.assign({},sc,{mk, pt}); L.push(sc);
+      const all=CRN.every(q=>m[q]>=3); return {sc, end:b.n%3===0, over:all && C.p[who]>=C.p[1-who] ? 1 : 0}; }
+    const nx=b.left-sc.s, okEnd=!DT.dbl || sc.k==="d" || sc.s===50; if(nx<0 || (nx===0 && !okEnd) || (DT.dbl && nx===1)){ sc=Object.assign({},sc,{bust:1, why:nx===0||nx===1?"dbl":""}); b.left=b.t0; L.push(sc); while(b.n%3){ b.n++; L.push({s:0,k:"skip",bust:1}); } return {sc, end:true, over:0}; }
+    b.left=nx; L.push(sc); return {sc, end:b.n%3===0, over:nx===0?1:0}; }
+  const crTot=w=>CRN.reduce((s,n)=>s+DT.cr.m[w][n],0);
+  function dartLand(){ const f=DT.fly; DT.fly=null; let sc=scoreAt(f.x,f.y); const who=f.bot; DT.darts.push({m:f.m, x:f.x, y:f.y, q:.45}); if(!RDM && !fast) DT.shk=.13; try{ SFX.noise(.05,.14,900,.8,300); SFX.tone(sc.s?160:90,.09,"sine",.09); if(sc.k==="t"||sc.k==="d"||sc.k==="bull") [880,1175,1568].forEach((h,i)=>SFX.tone(h,.09,"triangle",.045,0,.05+i*.06)); }catch(e){}
+    if((sc.k==="t" || sc.k==="bull") && !fast){ try{ confetti(f.to.x, f.to.y, f.to.z+.2, LOW?10:18); }catch(e){} }
+    if(!who && sc.k==="bull"){ const r=REC(); r.bulls++; st("hyeng_proto_spr", r); }
+    if(DT.v301 || DT.cr){ const T=tally(who, sc); sc=T.sc; DPA[who][sc.bust||!sc.s?"sad":"cheer"]=sc.bust?1.3:sc.k==="t"||sc.k==="bull"?1.1:0; if(sc.bust) say(sc.why==="dbl" ? "마지막은 더블 칸이어야 해요. 이번 차례는 무효" : "점수가 넘쳐서 이번 차례는 무효예요"); else if(!DT.vs && sc.w && sc.k!=="miss") sayW(sc.w);
+      A.pop(sc, f.x, f.y); A.hit(sc, f.x, f.y); dsheet(); goalPaint();
+      let over=T.over ? who+1 : 0; if(!over && DT.cr && who===1 && DT.b.n>=CRR*3){ const C=DT.cr; over=C.p[0]>C.p[1]||(C.p[0]===C.p[1] && crTot(0)>=crTot(1))?1:2; } if(!over && !DT.cr && !who && DT.n>=DT.max && !DT.vs) over=2; if(!over && !DT.cr && DT.vs && who===1 && DT.b.n>=DT.max) over=DT.left<=DT.b.left?1:2;
+      if(over){ DT.over=over; DT.clr=1; dsheet(); goalPaint(); pwPaint(); if(over===1){ DPA[0].cheer=9; DPA[1].sad=2; } else { DPA[1].cheer=9; DPA[0].sad=2; } A.cheer(2.2); if(over===1 && !fast) try{ confetti(0, DB.y+.6, DB.z+.5, LOW?40:90); }catch(e){} later(fast?.05:1.7, dartEnd); return; }
+      if(!T.end){ if(who && !DT.duo) later(fast?.03:.55, botThrow); return; }
+      DT.clr=1; if(!sc.bust){ if(DT.cr) A.callM((who?DT.b:DT).rnd.slice(-3).reduce((s,q)=>s+(q.mk|0),0), who?DT.foe.nm:""); else A.call(sum3(who?DT.b.rnd:DT.rnd, who?DT.b.n:DT.n), who?DT.foe.nm:""); }
+      if(!who) DT.t0=DT.left; if(!who && DT.vs) backDarts(botTurn, 1.35); else backDarts(()=>{ turnTo(0); say(DT.duo?"내 차례예요. 패드를 넘겨 주세요":DT.vs?"내 차례!":""); }, 1.35); return; }
+    /* 9개 던지기 */
+    DT.n++; if(sc.k==="t"||sc.k==="bull") DPA[0].cheer=1.1; else if(!sc.s) DPA[0].sad=1; DT.rnd.push(sc); DT.sum+=sc.s; if(sc.w && sc.k!=="miss") sayW(sc.w); A.pop(sc, f.x, f.y); A.hit(sc, f.x, f.y);
     const r=Math.floor((DT.n-1)/3), x=DT.rnd.slice(r*3, r*3+3), G=GOALS[r];
     if(G && G.ok(sc) && x.filter(q=>G.ok(q)).length===1){ DT.rb[r]=(DT.rb[r]|0)+G.b; DT.sum+=G.b; say("목표 성공! 보너스 "+G.b+"점"); try{ SFX.tone(1568,.12,"triangle",.05,0,.05); }catch(e){} }
     if(DT.n%3===0 && x.length===3 && x.every(q=>q.k==="t" || q.k==="bull")){ DT.rb[r]=(DT.rb[r]|0)+25; DT.sum+=25; say("완벽한 라운드! 보너스 25점"); }
-    dsheet(); goalPaint(); if(DT.n%3===0) A.call(sum3(DT.rnd, DT.n)); if(DT.n>=DN){ later(fast?.05:1.6, dartEnd); return; } if(DT.n%3===0) roundEnd(); }
-  function dartEnd(){ if(gone || mode!=="dart") return; const r=REC(); AIM.style.display="none"; pwPaint(); glowSet(null); say(""); const L=DT.rnd, top=L.length?Math.max(...L.map(q=>q.bust?0:q.s|0)):0, bull=L.filter(q=>q.k==="bull" && !q.bust).length;
-    if(DT.v301){ const z0=DT.left===0, win=DT.vs ? (z0 || (DT.b.left>0 && DT.left<=DT.b.left)) : z0, nd=DT.n, best=z0 && DT.start===301 && !DT.duo && (!r.d301 || nd<r.d301); if(best) r.d301=nd; st("hyeng_proto_spr", r);
-      const coins=DT.duo ? 3 : win ? (DT.cup!=null ? [5,7,9][DT.cup] : nd<=15?9:nd<=21?7:5) : 3;
-      const got=PUI.award(api, {title:DT.cup!=null?A.CUPR[DT.cup].nm+(win?" 이김":" 도전"):win?DT.start+" 끝! "+nd+"개":DT.start+" · 남은 "+DT.left, sub:DT.cup!=null?"다트 대회":DT.duo?"다트 둘이서":"다트 301", rows:null, coins, again:{go:"d301"}, upd:(b,t)=>{ if(best) b.d301=b.d301 ? Math.min(b.d301, nd) : nd; }});
+    dsheet(); goalPaint(); if(DT.n%3===0) A.call(sum3(DT.rnd, DT.n)); if(DT.n>=DN){ DT.over=1; later(fast?.05:1.6, dartEnd); return; } if(DT.n%3===0){ DT.clr=1; backDarts(()=>{ DT.clr=0; newPh(); dsheet(); goalPaint(); pwPaint(); say(Math.floor(DT.n/3)+1+"라운드!"); }, 1.4); } }
+  function dartEnd(){ if(gone || mode!=="dart") return; const r=REC(); AIM.style.display="none"; pwPaint(); glowSet(null); say(""); DT.darts.forEach(d=>DART.remove(d.m)); DT.darts=[]; DT.zm=null; const L=DT.rnd, top=L.length?Math.max(...L.map(q=>q.bust?0:q.s|0)):0, bull=L.filter(q=>q.k==="bull" && !q.bust).length;
+    if(DT.v301 || DT.cr){ const z0=DT.v301 && DT.left===0, win=DT.over===1, nd=DT.n, best=z0 && !DT.vs && DT.start===301 && (!r.d301 || nd<r.d301); if(best) r.d301=nd; st("hyeng_proto_spr", r);
+      const coins=DT.duo ? 3 : win ? (DT.cup!=null ? [5,6,7,8,9][DT.cup] : DT.cr ? 8 : nd<=15?9:nd<=21?7:5) : 3;
+      const got=PUI.award(api, {title:DT.cup!=null?A.CUPR[DT.cup].nm+(win?" 이김":" 도전"):DT.cr?"크리켓 "+(win?"이김":"짐"):win?DT.start+" 끝! "+nd+"개":DT.start+" · 남은 "+DT.left, sub:DT.cup!=null?"다트 대회":DT.duo?"다트 둘이서":DT.cr?"다트 크리켓":"다트 301", rows:null, coins, again:{go:"d301"}, upd:(b,t)=>{ if(best) b.d301=b.d301 ? Math.min(b.d301, nd) : nd; }});
       A.end({win, best, got, top, bull}); return; }
     const s=DT.sum, best=s>(r.dt3|0); r.dt3=Math.max(r.dt3|0,s); st("hyeng_proto_spr", r); const coins=s>=170?9:s>=100?7:s>=55?5:3;
     const got=PUI.award(api, {title:s+"점", sub:"다트", rows:null, coins, again:{go:"dart"}, upd:(b,t)=>{ b.dt3=Math.max(b.dt3|0,s); }}); A.end({win:s>=55, best, got, top, bull}); }
   W=ABOWL({scene, BOWL, BW, SIDE, LANES, ball, R, U, api, DT, disp, LOW, RDM, SFX, later, REC, st, SET, tex, MS, GE, BM, GX, cam, LW, LZ, HZ, BR, NF, bowlScore, rollsInFrame, bowlDone, ballTex, confetti, say, menuGo, menuShow, throwLane, rp:()=>BW.rp, clear:()=>{ TM.length=0; }});
-  A=ADART({scene, DART, DB, R, U, api, DT, disp, LOW, RDM, SFX, later, confetti, REC, st, dartStart, SEG, tex, MS, GE, BM, GX, sug, sugT, GOALS, SET, toScr, scoreAt, stick, dartMesh, wingSet, menuShow, clear:()=>{ TM.length=0; }});
+  A=ADART({scene, DART, DB, R, U, api, DT, disp, LOW, RDM, SFX, later, confetti, REC, st, dartStart, SEG, tex, MS, GE, BM, GX, sug, sugT, goalOf, finOf, GOALS, CRN, CRR, SET, toScr, scoreAt, stick, dartMesh, wingSet, menuShow, hand, handD, cam:()=>cam, lobby:()=>menuGo('dartL'), clear:()=>{ TM.length=0; }});
   /* 꽂힘 — 끝은 맞은 자리에 두고, 꼬리를 조금 늘어뜨려 날개가 보이게 */
   function stick(m, x, y){ m.rotation.set(.3+Math.random()*.14, (Math.random()-.5)*.5, Math.random()*6.28); m.updateMatrix(); const e=new THREE.Vector3(0,0,1).applyEuler(m.rotation); m.position.set(x*DB.R, DB.y+y*DB.R, DB.z).addScaledVector(e, .41); }
-  function dartStep(dt){ fitCam(); DT.wob+=dt; if(DT.hold) DT.ht+=dt; if(DT.shk>0) DT.shk=Math.max(0, DT.shk-dt); if(DT.pw){ DT.pw.t-=dt; if(DT.pw.t<=0){ DT.pw=null; pwPaint(); } }
+  function dartStep(dt){ fitCam(); DT.wob+=dt; if(DT.shk>0) DT.shk=Math.max(0, DT.shk-dt); if(DT.pw){ DT.pw.t-=dt; if(DT.pw.t<=0){ DT.pw=null; pwPaint(); } }
+    if(DT.hold){ DT.ht+=dt; DT.mv*=Math.exp(-dt*7); DT.sp=spStep(DT.sp, spGoal(DT.ht, DT.mv, finOf(DT.turn)), dt); } else { DT.mv=0; DT.sp=spStep(DT.sp, SP.idle, dt*1.4); }
     DT.darts.forEach(d=>{ if(d.q>0){ d.q=Math.max(0,d.q-dt); const a=Math.sin(d.q*70)*d.q*.35; if(!d.r0) d.r0=[d.m.rotation.x,d.m.rotation.y]; d.m.rotation.x=d.r0[0]+a; d.m.rotation.y=d.r0[1]+a*.5; } });   /* 꽂힌 다트가 부르르 */
     if(glow.visible){ const bg=glow._k && glow._k.charAt(0)==="s"; glowM.opacity=(bg?.34:.72)+(bg?.18:.28)*Math.sin(DT.wob*3.4); }
-    if(DT.fly){ const f=DT.fly, sl=f.hot && f.t>.45 ? .3 : 1; f.t=Math.min(1,f.t+dt*(fast?20:3.4)*sl); const p=f.from.clone().lerp(f.to,f.t), q0=.30*Math.PI; p.y+=Math.sin(f.t*Math.PI)*.3; f.m.position.copy(p); f.m.rotation.set(Math.cos(f.t*Math.PI)*.2,0,f.tw+f.t*7); if(f.hot && f.t>.45) DT.zm={x:f.to.x, y:f.to.y, k:Math.min(1,(f.t-.45)*2.6), h:.62};
-      if(f.t>=1){ stick(f.m, f.x, f.y); dartLand(); } }
+    if(DT.fly){ const f=DT.fly, sl=f.hot && f.t>.4 ? .27 : 1; f.t=Math.min(1,f.t+dt*(fast?20:f.bot?2.7:3.2)*sl); const p=f.from.clone().lerp(f.to,f.t); p.y+=Math.sin(f.t*Math.PI)*.3; f.m.position.copy(p); f.m.rotation.set(Math.cos(f.t*Math.PI)*.2,0,f.tw+f.t*7); if(f.hot && f.t>.4) DT.zm={x:f.to.x, y:f.to.y, k:Math.min(1,(f.t-.4)*2.2), h:.75};
+      if(f.t>=1){ A.trail(f.m, null); stick(f.m, f.x, f.y); dartLand(); } }
     else if(DT.zm){ DT.zm.h-=dt; if(DT.zm.h<=0 || DT.hold){ DT.zm.k=Math.max(0,DT.zm.k-dt*4.5); if(!DT.zm.k) DT.zm=null; } }
     try{ dAvStep(dt); }catch(e){} A.step(dt, cam);
-    const on=mode==="dart" && DT.on && !DT.fly && DT.n<DT.max && (!DT.turn || DT.duo) && !DT.over && !DT.clr;
-    if(on){ hand.visible=true; const w=wob(); const ax=(DT.aimX+w[0])*DB.R, ay=DB.y+(DT.aimY+w[1])*DB.R; const pl=DT.hold?Math.min(1,DT.ht*5):0; hand.position.set(cam.position.x+.03+(DT.aimX+w[0])*.12, cam.position.y-.36+(DT.aimY+w[1])*.08, cam.position.z-1.25+pl*.22); hand.lookAt(ax, ay, DB.z); hand.rotateY(Math.PI); }   /* 쥔 다트 — 누르면 뒤로 당김 */ else hand.visible=false;
-    if(on){ const w=wob(), s=toScr(DT.aimX+w[0], DT.aimY+w[1]); AIM.style.left=s[0]+"px"; AIM.style.top=s[1]+"px"; AIM.style.display="block";
-      const k=DT.hold ? Math.min(1, DT.ht/1.2) : 0, hot=DT.hold && DT.ht>1.2; if(AIM._k!==Math.round(k*20) || AIM._h!==hot){ AIM._k=Math.round(k*20); AIM._h=hot; AIM.style.setProperty("--k", k.toFixed(2)); AIM.classList.toggle("hot", hot); AIM.classList.toggle("hold", DT.hold); } }
+    const on=mode==="dart" && myTurn(); DT.th=Math.max(0,DT.th-dt); hand.visible=on || (DT.th>0 && (!DT.turn || DT.duo)); handD.visible=on;
+    if(hand.visible){ const w=on?wob():[0,0], pl=DT.hold?Math.min(1,DT.ht*5):0, ft=DT.th>0?1-DT.th/.34:0, go=DT.th>0?Math.sin(Math.min(1,ft*1.6)*Math.PI*.5)*(1-Math.max(0,ft-.6)*1.2):0, ax=(DT.aimX+w[0])*DB.R, ay=DB.y+(DT.aimY+w[1])*DB.R, z0=1.25;
+      const u=A.vpx(z0), px=innerWidth, H=innerHeight; hand.position.set(cam.position.x+A.offX(z0)+.1+(DT.aimX+w[0])*.1, cam.position.y+A.offY(z0)-Math.min(.42,H*u*.5-.13)+(DT.aimY+w[1])*.07+pl*.03+go*.08, cam.position.z-z0+pl*.2-go*.26); hand.lookAt(ax, ay, DB.z); hand.rotateY(Math.PI); if(go) hand.rotateX(-go*.55); }   /* 쥔 다트 — 누르면 귀 쪽으로 당기고, 놓으면 팔이 앞으로 뻗음 */
+    if(on && (!DT.zm || DT.hold)){ const w=wob(), s=toScr(DT.aimX+w[0], DT.aimY+w[1]), e=toScr(DT.aimX+w[0]+DT.sp, DT.aimY+w[1]), d=Math.max(22,(e[0]-s[0])*2); AIM.style.left=s[0]+"px"; AIM.style.top=s[1]+"px"; AIM.style.display="block"; AIM.style.width=AIM.style.height=d.toFixed(1)+"px"; const c=DT.hold ? (DT.ht>1.9?"hot":DT.sp<.145?"good":"") : "idle"; if(AIM._c!==c){ AIM._c=c; AIM.className="spAim "+c; } }
     else AIM.style.display="none"; }
   /* ══ 카메라 ══ */
   let camP=null, camT=null;
@@ -554,7 +562,7 @@ function start(api){
   fitCam(); const O=api.opt||{}; if(O.join){ SET.vs="co"; menuGo("bowl"); } else if(O.go==="bowl"||O.go==="dart"||O.go==="d301"||O.go==="dartL"||O.go==="bowlL"||O.go==="bowlC") menuGo(O.go); else menuShow(); ready=true;   /* (v754 4차 P3-mgfriend) 섬 「같이 하기」 = 바로 같이 → 친구 방 */
   return {scene, cam, tick, render, dispose, pause:v=>{ paused=!!v; },
     get mode(){ return mode; }, get bw(){ return BW; }, get dt(){ return DT; }, get ready(){ return ready; }, get pins(){ return PINS; }, set fast(v){ fast=v?1:0; },
-    menuGo, menuShow, get A(){ return A; }, get W(){ return W; }, throwBall, sug, sugXY, BT, spin:v=>{ BW.spT=v; }, dart:(x,y)=>dart(x,y), dart0:(x,y,c)=>{ const m=dartMesh(c); stick(m,x,y); DART.add(m); return m; }, flick, flickSide, land, wobAt, powDy, GOALS, KIDS, BAND, AMP, get trail(){ return trail; }, flickPow, scoreAt, bowlScore, bowlDone, rollsInFrame, get SET(){ return SET; }, fitCam,
+    menuGo, menuShow, get A(){ return A; }, get W(){ return W; }, throwBall, sug, sugXY, BT, spin:v=>{ BW.spT=v; }, dart:(x,y)=>dart(x,y), dart0:(x,y,c)=>{ const m=dartMesh(c); stick(m,x,y); DART.add(m); return m; }, flick, flickSide, throwP, land, wobAt, powDy, spGoal, spStep, SP, goalOf, finOf, crSug, handG:hand, GOALS, KIDS, BAND, AMP, get trail(){ return trail; }, flickPow, scoreAt, bowlScore, bowlDone, rollsInFrame, get SET(){ return SET; }, fitCam,
     lanes:LANES, SKILL, botAim, get rp(){ return BW.rp; }, get shk(){ return shk; }, get endQ(){ return endQ; }, get RM(){ return RM; }, get CO(){ return CO; }, PIPE };
 }
 MG.reg("bowl", {ic:"🎳", nm:"볼링 · 다트", tag:"🎳 볼링 5프레임 · 🎯 다트 9개", bg:"linear-gradient(135deg,#5b3aff,#ff5ce1 55%,#ffd23f)", big:"🎳🎯", menu:true,

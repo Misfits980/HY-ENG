@@ -39,7 +39,7 @@ async def main():
                     else: await E("()=>MG.run.dart(1.3,1.3)")
                 await E(STEP,2)
             await E(STEP,40); return s, turns, await E("()=>(document.querySelector('#mgUI .dtE.on')||{innerText:''}).innerText.replace(/\\s+/g,' ')")
-        s,t,txt=await match("win"); ok(s[3]==1 and s[4]==0 and t<={0,1} and "이겼다" in txt and "4강" in txt, "① 대회 8강(101) 이김 → 다음 4강 %s %s"%(s,txt[:60]))
+        s,t,txt=await match("win"); ok(s[3]==1 and s[4]==0 and t<={0,1} and "이겼다" in txt and "16강" in txt, "① 대회 32강 이김 → 다음 16강 %s %s"%(s,txt[:60]))
         s,t,txt=await match("lose"); ok(s[3]==2 or (s[3]==1 and s[5]<s[4]), "① 다 빗나가면 짐 %s %s"%(s,txt[:50])); ok("릴리 승리" in txt and "다시 도전" in txt or "이겼다" in txt, "① 진 화면 글 %s"%txt[:50])
         await E("()=>{ MG.run.fast=false; (document.querySelector('#mgUI .puR')||{remove(){}}).remove(); MG.run.SET.vs='0'; MG.run.SET.bump=0; MG.run.SET.sph=9; }")
         c=await E(THROW,{"n":80,"x":0}); po=await E(THROW,{"n":80,"x":.16}); h=await E(THROW,{"n":80,"x":.58,"sp":-.68}); ok(h[0]>po[0]+8 and h[0]>c[0]+15 and h[1]>=9, "② 스트라이크: 곧게 가운데 %s%% · 곧게 포켓 %s%% · 휘어서 %s%%"%(c[0],po[0],h[0]))

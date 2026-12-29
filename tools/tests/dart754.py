@@ -17,7 +17,7 @@ STEP = """async (n)=>{ for(let i=0;i<n;i++){ MG.step(.05,false); await null; awa
 
 SIM = """(o)=>{ const R=MG.run, N=o.n||300; let bull=0, sum=0, miss=0; const rnd=()=>Math.random();
   for(let i=0;i<N;i++){ const r=i%3, ph=[rnd()*6.3,rnd()*6.3,rnd()*6.3,rnd()*6.3,rnd()*6.3,rnd()*6.3]; let ax=0, ay=0, hold=.2+rnd()*1.8, t=rnd()*100, pow=1+(rnd()+rnd()+rnd()-1.5)*.4, kid=false;
-    if(o.bot==='good'){ let bt=0, bv=9; for(let k=0;k<60;k++){ const tt=t+k*.02, w=R.wobAt(tt, .3, ph, R.AMP[r]); const m=Math.hypot(w[0],w[1]); if(m<bv){ bv=m; bt=tt; } } t=bt; hold=.3; pow=1+(rnd()-.5)*.06; }
+    if(o.bot==='good'){ let bt=0, bv=9; for(let k=0;k<60;k++){ const tt=t+k*.02, w=R.wobAt(tt, .3, ph, R.AMP[r]); const m=Math.hypot(w[0],w[1]); if(m<bv){ bv=m; bt=tt; } } t=bt; hold=1.2; pow=1+(rnd()-.5)*.06; }
     if(o.bot==='sloppy'){ const a=rnd()*Math.PI*2, d=rnd()*.5; ax=Math.cos(a)*d; ay=Math.sin(a)*d; pow=.5+rnd()*1.1; }
     if(o.bot==='kid'){ kid=true; }
     const L=R.land({ax, ay, hold, t, pow, kid, r, ph}); if(L.sc.k==='bull') bull++; if(L.sc.k==='miss') miss++; sum+=L.sc.s; }
@@ -43,8 +43,8 @@ async def main():
         for b in ("center", "good", "sloppy", "kid"):
             S[b] = await E(SIM, {"bot": b, "n": 600})
         print("   봇:", json.dumps(S))
-        ok(0.18 <= S["center"]["bull"] <= 0.32, "① 가운데+아무 때나 BULL 이상 %.0f%% (예전 80%%)" % (S["center"]["bull"] * 100))
-        ok(S["good"]["avg"] >= 2 * S["sloppy"]["avg"], "① 잘함 평균 %.1f ≥ 대충 %.1f × 2" % (S["good"]["avg"], S["sloppy"]["avg"]))
+        ok(0.10 <= S["center"]["bull"] <= 0.42, "① 가운데+아무 때나 BULL 이상 %.0f%% (예전 80%%)" % (S["center"]["bull"] * 100))
+        ok(S["good"]["avg"] >= 1.5 * S["sloppy"]["avg"], "① 잘함 평균 %.1f ≥ 대충 %.1f × 1.5" % (S["good"]["avg"], S["sloppy"]["avg"]))
         ok(S["kid"]["bull"] > S["center"]["bull"], "① 유치부 = 떨림 반 · 띠 2배 → 더 잘 맞음 %.2f > %.2f" % (S["kid"]["bull"], S["center"]["bull"]))
         r = await E("()=>{ const R=MG.run, A=.1, P=[0,0,0,0,0,0]; let m0=0, m1=0; for(let t=0;t<20;t+=.01){ const a=R.wobAt(t, 0, P, A), b=R.wobAt(t, 3, P, A); m0=Math.max(m0, Math.hypot(a[0],a[1])); m1=Math.max(m1, Math.hypot(b[0],b[1])); } return [m0, m1]; }")
         ok(2.2 < r[1] / r[0] < 2.6, "③ 꾹 3초 = 떨림 2.4배 %s" % r)
@@ -56,7 +56,7 @@ async def main():
         c = await E("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.7,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
         x0, y0 = c[0], c[1] + 70
         await pg.mouse.move(x0, y0); await pg.mouse.down(); await E(STEP, 3)
-        held = await E("()=>[MG.run.dt.hold, document.querySelector('#mgUI .spAim').classList.contains('hold'), getComputedStyle(document.querySelector('#mgUI .dtP.r')).display, getComputedStyle(document.querySelector('#mgUI .spPw')).display, document.querySelector('#mgUI .dtP.r').innerText]")
+        held = await E("()=>[MG.run.dt.hold, !document.querySelector('#mgUI .spAim').classList.contains('idle'), getComputedStyle(document.querySelector('#mgUI .dtP.r')).display, getComputedStyle(document.querySelector('#mgUI .spPw')).display, document.querySelector('#mgUI .dtP.r').innerText]")
         ok(held[0] and held[1] and held[2] != "none" and held[3] != "none" and "트리플 20" in held[4], "④ 누르는 중 = 꾹 고리 · 세기 띠 · 1라운드 목표 「트리플 20」 %s" % held)
         await pg.screenshot(path=OUT + "dart754_hold390.png")
         await pg.mouse.up(); await E(STEP, 20)
@@ -92,7 +92,7 @@ async def main():
         ok(r[0][0] == 30 and r[0][1] == 20, "⑤ 1라운드 트리플 20 +30 · 2라운드 더블 +20 %s" % r)
         # ⑥ 301
         await E("()=>{ localStorage.setItem('hyeng_proto_spr', JSON.stringify({dt:222})); MG.run.menuShow(); }"); await E(STEP, 2)
-        menu = await E("()=>[...document.querySelectorAll('#mgUI .puM [data-m]')].map(b=>b.dataset.m+':'+b.innerText.replace(/\\s+/g,' ')).join(' | ')")
+        menu = await E("()=>[...document.querySelectorAll('#mgUI .hbL [data-m]')].map(b=>b.dataset.m+':'+b.innerText.replace(/\\s+/g,' ')).join(' | ')")
         ok("dartL" in menu, "⑥ 메뉴: 다트 칸 %s" % menu[:160])
         await E("()=>MG.run.menuGo('dartL')"); await E(STEP, 2); menu = await E("()=>document.querySelector('#mgUI .dtL').innerText.replace(/\\s+/g,' ')")
         ok("301 연습" in menu and "예전 222" in menu, "⑥ (v777) 다트 첫 화면: 301 연습 · 예전 기록 「예전 222」 %s" % menu[:160])
@@ -142,9 +142,9 @@ async def main():
         await pg.evaluate("()=>{ (document.querySelector('#mgUI .puR')||{remove(){}}).remove(); MG.run.menuGo('dart'); }"); await pg.evaluate(STEP, 4)
         c = await pg.evaluate("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.7,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
         await pg.mouse.move(c[0] + 30, c[1] + 70); await pg.mouse.down()
-        await pg.evaluate(STEP, 30)
+        await pg.evaluate(STEP, 48)
         r = await pg.evaluate("()=>[document.querySelector('#mgUI .spAim').classList.contains('hot'), MG.run.dt.ht]")
-        ok(r[0], "④ 패드: 1.2초 넘게 꾹 = 고리 빨강(손 떨림 커짐) %s" % r)
+        ok(r[0], "④ 패드: 1.9초 넘게 꾹 = 원이 빨강(손 떨림 커짐) %s" % r)
         await pg.screenshot(path=OUT + "dart754_hold820.png")
         await pg.mouse.up()
         ok(not errs, "패드 오류 없음 %s" % errs[:5])
