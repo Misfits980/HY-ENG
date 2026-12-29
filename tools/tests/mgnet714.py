@@ -87,7 +87,7 @@ async def main():
         cA,A=await boot("포포","AAAA2",False); cB,B=await boot("민수","BBBB3",False)
         for x in (A,B): await to_isle(x)
         async def coop(A,B):
-            await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
+            await A.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
             await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1500)
             for _ in range(40):
                 if await B.evaluate("()=>document.querySelectorAll('#mgUI .mgRoomP [data-j]').length"): break

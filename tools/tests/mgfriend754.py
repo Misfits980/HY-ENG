@@ -47,7 +47,7 @@ async def main():
         A = await kid("KONG2", "콩콩"); B = await kid("TOTO3", "토토")
         ok(await enter(A) and await enter(B), "두 아이 🏝 들어감")
         # ① 콩콩 = 물총 아레나 방 만들기
-        await A.evaluate("()=>{ HYCHAT.setPic('c8.1'); MG.enter('arena',{mode:'co', quick:1}); }")
+        await A.evaluate("()=>{ HYCHAT.setPic('c8.1'); MG.enter('arena',{md:'gun',mode:'co', quick:1}); }")
         ok(await until(A, "()=>MG.on && !!document.querySelector('#mgUI .mgRoomP [data-mk]')", 60), "① 콩콩 물총 아레나 같이 하기 방 목록")
         await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1200)
         for _ in range(40):   # (v774) 방 뒤에 진짜 맵을 그려서 그래픽카드 없는 시험 기기에서는 조금 늦음

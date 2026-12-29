@@ -23,7 +23,7 @@ async def solo(br):
     for W, H in ((820, 1180), (1180, 820), (844, 390), (390, 844)):
         nm = f"{W}×{H}"; first = W == 820
         ctx, P, errs = await arena599.boot(br, W, H); E = P.evaluate
-        await E("()=>MG.enter('arena',{})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000)
+        await E("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000)
         ok(await E("()=>!!MG.run.FUN") and await E(START, "pool") == ["play", True], f"{nm} 시작 · 새 묶음이 붙음")
         # ② 단추
         await P.wait_for_timeout(250); await E("()=>MG.step(.01,true)")

@@ -26,7 +26,7 @@ async def main():
         for W, H in ((820, 1180), (1180, 820), (844, 390), (390, 844)):
             nm = f"{W}×{H}"; first = W == 820
             ctx, P, errs = await boot(br, W, H); E = P.evaluate
-            await E("()=>MG.enter('arena',{})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000); await P.wait_for_timeout(600)
+            await E("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_function("()=>MG.on && MG.run && MG.run.demo && MG.run.demo.bk===7", timeout=60000); await P.wait_for_timeout(600)
             r = await E(START, "pool"); ok(r == ["play", True], f"{nm} 시작 {r}")
             if first:
                 near = await E(AT, 5); n = await E("()=>[MG.run.ol, MG.run.ACT.filter(a=>a.bot&&a.G.visible).length]"); ok(n[0] == n[1] * 6 and n[1] == 7, f"① 테두리 조각 {n[0]} = 보이는 사람 {n[1]} × 6 (한 번에 그림)")

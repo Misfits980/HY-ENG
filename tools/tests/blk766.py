@@ -21,7 +21,7 @@ LOOK = """()=>{ const R=MG.run, B=R.ACT.filter(a=>a.bot); const up=(o,t)=>{ let 
 
 async def solo(br, ok):
     ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
-    await E("async()=>{ await MG.need('arena'); MG.enter('arena',{}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000); await P.wait_for_timeout(1500)
+    await E("async()=>{ await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000); await P.wait_for_timeout(1500)
     ph = await E(PLAY, "easy")
     await P.wait_for_function("()=>MG.run.ACT.filter(a=>a.bot).length===7 && MG.run.ACT.filter(a=>a.bot).every(a=>a.bk)", timeout=20000)
     L = await E(LOOK); ks = [b["k"] for b in L]
@@ -52,7 +52,7 @@ async def solo(br, ok):
 async def co(br, ok):
     errs = []
     cA, A = await boot2(br, "토토", "AAAA5", errs); cB, B = await boot2(br, "콩콩", "BBBB6", errs)
-    await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
+    await A.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
     await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1500)
     for _ in range(40):
         if await B.evaluate("()=>document.querySelectorAll('#mgUI .mgRoomP [data-j]').length"): break
@@ -84,7 +84,7 @@ async def fallback(br, ok):
     await pg.goto(ORIGIN + "proto/house.html?isle=1&perf=off"); await pg.wait_for_timeout(300)
     await pg.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('FFFF7')); localStorage.setItem('hyeng_nick','몽글'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }")
     await pg.reload(); await pg.wait_for_timeout(2400)
-    await pg.evaluate("async()=>{ await MG.need('arena'); MG.enter('arena',{}); }"); await pg.wait_for_function("()=>MG.on && MG.run", timeout=60000); await pg.wait_for_timeout(1500)
+    await pg.evaluate("async()=>{ await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await pg.wait_for_function("()=>MG.on && MG.run", timeout=60000); await pg.wait_for_timeout(1500)
     await pg.evaluate("()=>{ renderer.render=()=>{}; }")
     ph = await pg.evaluate(PLAY, "easy"); L = await pg.evaluate(LOOK)
     r = await pg.evaluate("()=>{ const R=MG.run; for(let i=0;i<100;i++) MG.step(.05,false); return R.ACT.filter(a=>a.bot && a.alive!==undefined).length; }")
@@ -101,7 +101,7 @@ MENU = """()=>{ const m=document.querySelector('#mgUI .puM'), vis=e=>{ if(!e) re
 async def menu(br, ok):
     for w, h in ((820, 1180), (390, 844), (844, 390), (740, 320), (1180, 820)):
         ctx, P, errs = await boot(br, w, h); E = P.evaluate
-        await E("async()=>{ await MG.need('arena'); MG.enter('arena',{}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000)
+        await E("async()=>{ await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await P.wait_for_function("()=>MG.on && MG.run", timeout=60000)
         await P.wait_for_function("()=>MG.run.demo.on && MG.run.demo.bk===7", timeout=20000); await P.wait_for_timeout(1200)
         r = await E(MENU); p0 = r["demo"]["p"]; await P.wait_for_timeout(900); p1 = (await E("()=>MG.run.demo"))["p"]
         mv = sum(1 for a, b in zip(p0, p1) if abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > .02)

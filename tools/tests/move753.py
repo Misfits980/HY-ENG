@@ -403,7 +403,7 @@ async def sec5(br):
     fakefb.DB.clear()
     # 봇 지표 (혼자 하기 · 그리기 끔)
     ctx, pg, errs = await mg_boot(br, "토토", "TOTO7", es=False)
-    await pg.evaluate("()=>MG.enter('arena',{})"); await pg.wait_for_timeout(2500)
+    await pg.evaluate("()=>MG.enter('arena',{md:'gun'})"); await pg.wait_for_timeout(2500)
     await pg.evaluate("()=>{ renderer.render=()=>{}; try{ MG.run.render=()=>{}; }catch(e){} const el=document.querySelector('#mgUI .puR'); if(el) el.remove(); }")
     out["bots"] = {}
     for mp in ("pool", "sand", "toy"):
@@ -416,7 +416,7 @@ async def sec5(br):
     # 아레나 둘이 — A 가 3·sin 으로 왔다 갔다 · B 화면의 A
     fakefb.DB.clear()
     cA, A, eA = await mg_boot(br, "포포", "AAAA5"); cB, B, eB = await mg_boot(br, "콩콩", "BBBB6")
-    await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
+    await A.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await B.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})"); await A.wait_for_timeout(1800)
     await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(1500)
     for _ in range(40):
         if await B.evaluate("()=>document.querySelectorAll('#mgUI .mgRoomP [data-j]').length"): break

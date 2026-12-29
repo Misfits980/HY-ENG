@@ -21,7 +21,7 @@ async def main():
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         ctx, pg, errs = await boot(br, "포포", "GFX760", vp={"width": 768, "height": 954}, isle=False)
         pg.on("console", lambda m: errs.append(m.text[:160]) if ("arena gfx" in m.text or "scenery" in m.text or "WebGL" in m.text and m.type == "error") else None)
-        await pg.evaluate("()=>MG.enter('arena',{})"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("()=>MG.enter('arena',{md:'gun'})"); await pg.wait_for_timeout(2500)
         for m in ("pool", "sand", "toy"):
             r = await pg.evaluate("""(m)=>{ const R=MG.run; R.setMap(m); const f=x=>+x.toFixed(4); const S=JSON.stringify([R.BOX.map(b=>[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].map(f)), R.PADS, R.SPAWN, R.WP]); MG.step(.016,true);
                 let tx=0, mul=0, tri=0, n=0; R.scene.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || !o.material || !o.geometry.attributes.position) return; if(o.material.blending===THREE.MultiplyBlending) mul++; if(o.material.map && o.geometry.attributes.position.count>60) tx++; });

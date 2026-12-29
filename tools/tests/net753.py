@@ -234,7 +234,7 @@ async def main():
         await A.evaluate(TP, [door[0] + 2, door[1] + 2.5]); await B.evaluate(TP, [door[0] + 4, door[1] + 3.5])
         s1 = await until(B, "()=>!!(VLN.peers.TOTO7 && VLN.peers.TOTO7.g.visible)", 40)
         n0 = await A.evaluate("()=>window.__fesOpen()")
-        await A.evaluate("()=>MG.enter('arena',{mode:'co', diff:'easy', quick:1})")
+        await A.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'easy', quick:1})")
         inn = await until(A, "()=>MG.on && VLN.paused", 40)
         await A.wait_for_timeout(600)
         n1 = await A.evaluate("()=>window.__fesOpen()")

@@ -79,7 +79,7 @@ async def main():
         allerr+=eP
         # ── 패드 (진짜 모습: 테두리·그림자)
         cA,A,eA=await boot(br, 1180, 820, True)
-        await A.evaluate("()=>MG.enter('arena',{})"); await A.wait_for_timeout(1600)
+        await A.evaluate("()=>MG.enter('arena',{md:'gun'})"); await A.wait_for_timeout(1600)
         for k in ["pool","sand","toy"]:
             await A.evaluate("(k)=>document.querySelector('#mgUI .puM [data-sg='+k+']').click()", k); await A.wait_for_timeout(1200)
             r=await A.evaluate("""()=>{ const R=MG.run; const bad=R.SPAWN.filter(([x,z])=>R.BOX.some(b=>b.y0<1.7 && b.y1>3 && x+.34>b.x0 && x-.34<b.x1 && z+.34>b.z0 && z-.34<b.z1)).length;
@@ -103,7 +103,7 @@ async def main():
         allerr+=eA
         # ── 패드 세로
         cV,V,eV=await boot(br, 820, 1180, True)
-        await V.evaluate("()=>MG.enter('arena',{})"); await V.wait_for_timeout(4000)
+        await V.evaluate("()=>MG.enter('arena',{md:'gun'})"); await V.wait_for_timeout(4000)
         for _ in range(40):   # 판이 다 올라올 때까지 (느린 그리기)
             if await V.evaluate("()=>{ const m=document.querySelector('#mgUI .puM'); return !!m && !m.classList.contains('puIn'); }"): break
             await V.wait_for_timeout(250)

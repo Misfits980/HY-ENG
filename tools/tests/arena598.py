@@ -16,7 +16,7 @@ async def boot(br, nick, code):
     await pg.route("**/*", fake); await pg.goto(ORIGIN+"proto/house.html?isle=1"); await pg.wait_for_timeout(300)
     await pg.evaluate("([n,c])=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify(c)); localStorage.setItem('hyeng_nick', n); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }", [nick, code])
     await pg.reload(); await pg.wait_for_timeout(2400)
-    await pg.evaluate("()=>MG.enter('arena',{mode:'co', diff:'normal', quick:1})"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'normal', quick:1})"); await pg.wait_for_timeout(1500)
     return ctx, pg, errs
 
 async def steps(pgs, n=8, dt=.1):

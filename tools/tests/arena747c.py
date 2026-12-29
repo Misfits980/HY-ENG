@@ -20,7 +20,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
-        await E("()=>MG.enter('arena',{})"); await P.wait_for_timeout(2500)
+        await E("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_timeout(2500)
         ok(await E(GO) == "play", "판 시작")
         await E("()=>{ MG.I.touch=true; MG.I.lock=false; MG.I.mouse=false; }")
         for w, nm in [(0, "물권총"), (3, "연발 물총"), (2, "물대포"), (4, "저격 물총"), (6, "파도 대포")]:

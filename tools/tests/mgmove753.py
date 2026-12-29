@@ -151,7 +151,7 @@ async def boot(br):
     await P.goto(ORIGIN + "proto/house.html?isle=1&perf=off"); await P.wait_for_timeout(300)
     await P.evaluate("()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('TOTO7')); localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.removeItem('hyeng_proto_arenaset'); }")
     await P.reload(); await P.wait_for_timeout(2400)
-    await P.evaluate("()=>MG.enter('arena',{})"); await P.wait_for_timeout(2500)
+    await P.evaluate("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_timeout(2500)
     await P.evaluate("()=>{ renderer.render=()=>{}; try{ MG.run.render=()=>{}; }catch(e){} const el=document.querySelector('#mgUI .puR'); if(el) el.remove(); }")
     return ctx, P, errs
 

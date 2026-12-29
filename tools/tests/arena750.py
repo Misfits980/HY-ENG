@@ -19,7 +19,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
-        await E("()=>MG.enter('arena',{})"); await P.wait_for_timeout(2500)
+        await E("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_timeout(2500)
         await E("()=>{ const R=MG.run; R.setMap('pool'); R.beginSolo(); for(let i=0;i<200 && R.phase!=='play';i++) MG.step(.05,false); for(let i=0;i<20 && R.time.cd>2.2;i++) MG.step(.05,false); }")
         await P.wait_for_timeout(150)
         r = await E("()=>{ const h=document.querySelector('#mgUI .aHint'); return [h.classList.contains('ic'), getComputedStyle(h).display, h.querySelectorAll('svg').length, MG.run.time.cd>0]; }")

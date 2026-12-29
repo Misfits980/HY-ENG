@@ -25,7 +25,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
         ctx, P, errs = await boot(br, 844, 390); E = P.evaluate
-        await E("()=>MG.enter('arena',{})"); await P.wait_for_timeout(2500)
+        await E("()=>MG.enter('arena',{md:'gun'})"); await P.wait_for_timeout(2500)
         ok(await E(GO) == "play", "판 시작")
         await E("()=>{ MG.I.touch=true; MG.I.lock=false; MG.I.mouse=false; }")
         # ② 물권총 한 발
@@ -65,7 +65,7 @@ async def main():
         R2 = await ctx.new_page(); errs2 = []; R2.on("pageerror", lambda e: errs2.append(str(e)))
         await R2.route("**/*", fake); await R2.goto(ORIGIN + "proto/house.html?isle=1"); await R2.wait_for_timeout(300)
         await R2.evaluate("()=>{ localStorage.setItem('hyeng_nick','포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); }"); await R2.reload(); await R2.wait_for_timeout(2400)
-        await R2.evaluate("()=>MG.enter('arena',{})"); await R2.wait_for_timeout(2500); await R2.evaluate(GO); await R2.evaluate("()=>{ MG.I.touch=true; }")
+        await R2.evaluate("()=>MG.enter('arena',{md:'gun'})"); await R2.wait_for_timeout(2500); await R2.evaluate(GO); await R2.evaluate("()=>{ MG.I.touch=true; }")
         r = await R2.evaluate("""()=>{ const R=MG.run, b=R.ACT[1]; b.alive=true; b.soak=95; b.prot=0; b.p.set(0,0,10); const me=R.me, dx=b.p.x-me.p.x, dz=b.p.z-me.p.z; me.yaw=Math.atan2(-dx,-dz); me.pitch=Math.atan2(1-1.48, Math.hypot(dx,dz)); me.cd=0;
             MG.I.fire=1; MG.step(.016,false); MG.I.fire=0; return [b.alive, R.shk, +R.camK.toFixed(4)]; }""")
         ok(r[0] is False and r[1] == 0 and r[2] < .006, f"③ 움직임 줄이기: 흔들림 0 · 튐 작게 {r}")
@@ -73,7 +73,7 @@ async def main():
         # ④ 세로 화면 조준경 원
         for nm, w, h in (("phoneP", 390, 844), ("padP", 820, 1180)):
             ctx, Q, e3 = await boot(br, w, h); E = Q.evaluate
-            await E("()=>MG.enter('arena',{})"); await Q.wait_for_timeout(2500); await E(GO); await E("()=>{ MG.I.touch=true; }")
+            await E("()=>MG.enter('arena',{md:'gun'})"); await Q.wait_for_timeout(2500); await E(GO); await E("()=>{ MG.I.touch=true; }")
             await E(WI, 4); await E(AIM, 1.0); await E("()=>{ MG.I.fire=1; for(let i=0;i<30;i++) MG.step(.016,false); }")
             r = await E("()=>{ const g=document.querySelector('#mgUI .aScope .ring').getBoundingClientRect(); return [Math.round(g.left), Math.round(g.top), Math.round(g.right), Math.round(g.bottom), innerWidth, innerHeight]; }")
             ok(r[0] >= 0 and r[1] >= 0 and r[2] <= r[4] and r[3] <= r[5] and (r[2] - r[0]) >= min(r[4], r[5]) * .7, f"④ {nm}: 조준경 원이 화면 안 · 크게 {r}")

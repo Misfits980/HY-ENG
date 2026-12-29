@@ -63,7 +63,7 @@ async def room(br, w, h):
     fakefb.DB.clear(); T = []
     for n, c in (("포포", "RA"), ("민수", "RB")):
         t = await kid(br, n, c, w, h); T.append(t); pg = t[1]
-        await pg.evaluate("async()=>{ if(MG.need) await MG.need('arena'); MG.enter('arena',{}); }"); await pg.wait_for_function("()=>MG.on && MG.run && (MG.run.ready!==false)", timeout=60000); await pg.wait_for_timeout(700)
+        await pg.evaluate("async()=>{ if(MG.need) await MG.need('arena'); MG.enter('arena',{md:'gun'}); }"); await pg.wait_for_function("()=>MG.on && MG.run && (MG.run.ready!==false)", timeout=60000); await pg.wait_for_timeout(700)
         await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#mgUI button')].find(x=>/같이/.test(x.innerText)); b.click(); }"); await pg.wait_for_timeout(900)
     A, B = T[0][1], T[1][1]
     l0 = await A.evaluate(ROOM); await A.evaluate("()=>MG.run.NETR.make()"); await A.wait_for_timeout(1000)

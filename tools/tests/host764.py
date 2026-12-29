@@ -98,7 +98,7 @@ async def draw(br, es, how):
 BOT = "()=>({au:MG.run.NETR.authority(), b:MG.run.ACT.filter(a=>a.bot).map(a=>[a.wi,a.kills,+a.p.x.toFixed(1),+a.p.z.toFixed(1)])})"
 async def arena(br):
     fakefb.DB.clear(); cA, A, eA = await boot(br, "포포", "HA", True); cB, B, eB = await boot(br, "민수", "HB", True)
-    for x in (A, B): await x.evaluate("()=>MG.enter('arena',{mode:'co', diff:'normal', quick:1})"); await x.wait_for_function("()=>MG.on && MG.run && MG.run.NETR", timeout=60000)
+    for x in (A, B): await x.evaluate("()=>MG.enter('arena',{md:'gun',mode:'co', diff:'normal', quick:1})"); await x.wait_for_function("()=>MG.on && MG.run && MG.run.NETR", timeout=60000)
     await A.wait_for_timeout(800); await A.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-mk]').click()"); await A.wait_for_timeout(900)
     async def seen(): return await B.evaluate("()=>document.querySelectorAll('#mgUI .mgRoomP [data-j]').length")
     await until(seen, 15); await B.evaluate("()=>document.querySelector('#mgUI .mgRoomP [data-j]').click()"); await B.wait_for_timeout(900)

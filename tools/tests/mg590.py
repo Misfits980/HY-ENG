@@ -145,7 +145,7 @@ async def main():
                 await pg.evaluate("()=>document.querySelector('#mgUI .puR .out').click()"); await pg.wait_for_timeout(1400)
             else:
                 # 휴대폰 가로: 아레나 화면
-                await pg.evaluate("()=>MG.enter('arena',{diff:'normal', quick:1})"); await pg.wait_for_timeout(1500)
+                await pg.evaluate("()=>MG.enter('arena',{md:'gun',diff:'normal', quick:1})"); await pg.wait_for_timeout(1500)
                 await pg.evaluate("()=>{ for(let i=0;i<130;i++) MG.step(.05,false); const R=MG.run, me=R.me; R.ACT.forEach(a=>{ if(a.bot){ a.alive=true; a.prot=0; a.p.set(-6+a.i*3,0,8); a.brain.think=99; } }); me.p.set(0,0,18); me.yaw=0; me.pitch=-.03; }")
                 await pg.wait_for_timeout(1500); await pg.screenshot(path=OUT+"mg590_arena_phone.png")
                 r=await pg.evaluate("()=>{ const q=s=>document.querySelector(s).getBoundingClientRect(); const f=q('#mgUI [data-b=fire]'), j=q('#mgUI [data-b=jump]'), s=q('#mgUI [data-b=slide]'), b=q('#mgUI .aBd'); const ov=(a,c)=>!(a.right<c.left||c.right<a.left||a.bottom<c.top||c.bottom<a.top); return [f.width>=90, ov(f,j), ov(f,s), ov(f,b), f.bottom<=innerHeight, j.bottom<=innerHeight]; }")
