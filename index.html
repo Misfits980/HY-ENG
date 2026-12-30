@@ -11466,7 +11466,7 @@ const FB = (function(){
   let PQ=[]; try{ PQ=JSON.parse(localStorage.getItem(QK))||[]; }catch(e){ PQ=[]; }
   const saveQ=()=>{ try{ localStorage.setItem(QK, JSON.stringify(PQ.slice(-200))); }catch(e){} };
   /* (v754 P2 2-1-D) 탭이 여럿이면 모아 둔 줄(hyeng_fb_q)을 탭마다 메모리에 들고 있다가 각자 보내 두 번 더해졌음 → 넣기·보내기 때마다 저장 칸을 다시 읽고 · 보내기는 한 탭만(20초 자물쇠) */
-  const loadQ=()=>{ try{ const v=JSON.parse(localStorage.getItem(QK)); PQ=Array.isArray(v) ? v : []; }catch(e){ PQ=[]; } return PQ; };
+  const loadQ=()=>{ try{ const v=JSON.parse(localStorage.getItem(QK)); PQ=Array.isArray(v) ? v.filter(x=>Array.isArray(x) && typeof x[0]==="string") : []; }catch(e){ PQ=[]; } return PQ; };   /* (v777) 깨진 칸 하나가 있으면 모아 둔 것이 영영 안 나갔음 */
   const pushQ=it=>{ loadQ(); PQ.push(it); saveQ(); };
   const parts=p=>String(p||"").split("/").filter(Boolean);
   const cp=v=>(v && typeof v==="object") ? JSON.parse(JSON.stringify(v)) : v;
@@ -11718,7 +11718,7 @@ const Gift = {
       this.send("/hy/gift/"+this.sid(id)+"/"+FB.id(), v); }); },
   /* (v420) 서버가 받지 않으면(규칙을 아직 안 올렸거나 인터넷) 버리지 않고 이 패드에 두었다가 다음에 다시 (최대 300개) */
   PK:"hyeng_gift_pend",
-  pend(){ try{ const a=JSON.parse(localStorage.getItem(this.PK)); return Array.isArray(a) ? a : []; }catch(e){ return []; } },
+  pend(){ try{ const a=JSON.parse(localStorage.getItem(this.PK)); return Array.isArray(a) ? a.filter(x=>Array.isArray(x) && typeof x[0]==="string") : []; }catch(e){ return []; } },
   send(path, v){ return Promise.resolve().then(()=>FB.set(path, v)).then(ok=>{ if(ok===false){ const a=this.pend(); if(!a.some(x=>x[0]===path)){ a.push([path, v]); try{ localStorage.setItem(this.PK, JSON.stringify(a.slice(-300))); }catch(e){} } } return ok; }).catch(()=>false); },
   async retry(){ const a=this.pend(); if(!a.length) return 0; try{ localStorage.removeItem(this.PK); }catch(e){} let n=0; for(const [p, v] of a){ if(await this.send(p, v)!==false) n++; } return n; },
   sid(id){ return String(id).replace(/[.#$\[\]\/]/g,"_").slice(0,40); },
