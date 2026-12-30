@@ -4,6 +4,8 @@
    아레나 무브: 빠른 달리기 · 🛝 슬라이드(속도 붙음) · 슬라이드 점프(속도 그대로) · 착지 순간 점프 = 속도 유지(버니합) · 공중에서 방향 틀기 · 💧 분수 발판(높이 튀어 오름)
    조작: 왼손 = 아무 데나 끌어 움직이기 · 오른손 = 화면 끌어 둘러보기 · 💦 버튼 = 쏘기(누른 채 끌면 조준도) · 점프 · 슬라이드 / 키보드 WASD · 마우스(클릭하면 잠금) · 스페이스 · Shift
    손 도움(터치): 적 위에서 조준이 살짝 느려짐 · 거의 맞을 때 살짝 끌어당김 · (고르면) 자동 쏘기 */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (()=>{ if(typeof MG==="undefined" || typeof THREE==="undefined") return;
 const V3=THREE.Vector3, D2R=Math.PI/180;
 const WP=[

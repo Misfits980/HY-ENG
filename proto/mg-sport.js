@@ -8,6 +8,8 @@
    · (v731) 🎳 옆 레인 대결: 🤖 Tom(왼쪽) · Lily(오른쪽)가 같이 굴림(쉬움 · 보통 · 잘함 · 혼자) · 점수판 3줄 · 「Tom 스트라이크!」
        핀 손맛: 맞은 핀이 튀어 오르며 돎 · 핀 정리 막대 · 핀 세우는 판 · 스트라이크 다시 보기(느리게) · 더블 · 터키 · 부딪히는 소리
    시험 손잡이: MG.run.mode · .bw(볼링 상태) · .dt(다트 상태) · .throwBall(x, vx, vz) · .dart(x, y) · .fast · .menuGo(k) · .ready · .score */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 if(!window.MG) return;

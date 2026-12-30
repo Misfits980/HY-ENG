@@ -39,6 +39,7 @@ const MG=(()=>{
       (document.head||document.documentElement).appendChild(s); });
     LD[n]=p; return p; }
   function need(k){ if(GM[k]) return Promise.resolve(GM[k]); const m=META[k]; if(!m) return Promise.reject(new Error("MG "+k));
+    if(window.HYNEW && HYNEW()) return new Promise(()=>{});   /* (v777) 마을을 켠 뒤 새 버전이 깔림 → 섞이지 않게 마을을 새로 엶 */
     return m.f.reduce((p, n)=>p.then(()=>js(n)), Promise.resolve()).then(()=>{ if(!GM[k]) throw new Error("MG "+k+" 안 붙음"); return GM[k]; }); }
   /* 예전처럼 다 받기 — 차례(async=false)를 지켜 한꺼번에 · 이미 있는 것(쪽 안에 <script> 로 직접 넣은 시험 쪽)은 건너뜀 */
   function eager(){ FILES.forEach(n=>{ if(FOK[n] && FOK[n]()) LD[n]=Promise.resolve(); else js(n).catch(e=>console.warn(e && e.message)); }); }
@@ -660,6 +661,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {fresh:1, reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;

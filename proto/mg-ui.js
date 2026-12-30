@@ -5,6 +5,8 @@
    · 아이콘 = 본 게임 그림 (assets/ui/hud-icons · menu-icons · result-badges)
    · 캐릭터 그림 = buildAvatar 를 작은 렌더러로 한 번 찍어 PNG 로 (모양별 저장)
    PUI.menu(host, o) · PUI.result(host, o) · PUI.count(host, cb, fast) · PUI.ic(name, px) · PUI.av(av, kind) · PUI.css() */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 const HUD=["heart","heart0","pause","gear","clock","star","flag","fire"], MEN=["play","retry","book","trophy","plus","question","swords"], BAD=["bronze","silver","gold","crown"];

@@ -7,6 +7,8 @@
      서버 /hy/day/frW<해><주>/<코드> · /hy/day/frM<해월>/<코드> · /hy/day/frA/<코드> = {n, s, at} (내 기록이 오를 때만 씀)
    · 상: MG 공통 하루 3판 🪙 (점수 300 / 800 / 1500 넘으면 5 / 7 / 9 · 그 밑 3)
    시험 손잡이: MG.run.B(과일) · .score · .over · .aim(x) · .drop() · .bot · .fast · .board · .tab(k) · .phase · .ready · .lb */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 if(!window.MG) return;

@@ -8,6 +8,8 @@
    · 메뉴(menu:true): ▶ 혼자 · 👫 같이 · 📖 배우기 · 🎯 미션 · 🎴 뒷면 · ⚙️ 규칙
    · 상: MG 공통 하루 3판 🪙 (1등 10 · 2등 6 · 3등 5 · 4등 4) + 미션 🪙
    시험 손잡이: MG.run.G · .phase · .auto · .fast · .tapCard · .myDraw · .callOne · .menuGo(k) · .sync */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 const A=window.CPA; if(!A) return;

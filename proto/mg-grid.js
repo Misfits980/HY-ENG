@@ -8,6 +8,8 @@
    · 빨강은 「판이 시작된 뒤 몇 초」만으로 계산(상태 없음) → 같이 할 때 서버 시각(srvNow)으로 모두 같은 순간에 같은 빨강
    · 같이 하기: /hy/day/mgg<날>/<방>/{h:방 정보, p:아이들 위치, c:밟은 칸} · 위치 0.15초마다 · 방 읽기 0.3초마다 · 판 넘기기는 방장(나가면 남은 아이 중 하나)
    조작: 왼손 = 아무 데나 끌어 움직이기 · 점프 버튼 / 키보드 WASD · 스페이스 */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (()=>{ if(typeof MG==="undefined" || typeof THREE==="undefined") return;
 const V3=THREE.Vector3;
 const N=14, TS=1.8, HALF=N*TS/2, GRAV=24, JV=7.4, SPD=6.2, STAGE_T=60, MAXP=8, WAIT=10000;   /* (v595) 사용자: 「입장 인원 6명까지 · 이게 기본 룰」 · (v754 · 4차 시안 P3-gridroom8) 8명 */

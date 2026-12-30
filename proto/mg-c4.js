@@ -5,6 +5,8 @@
    · 3D 판(구멍 뚫린 파란 판 · 알이 톡톡 떨어짐 · 이기면 4알 반짝) · 화면 아무 데나 눌러 칸 고르기
    · 상: MG 공통 하루 3판 🪙 (이김 8 · 비김 5 · 짐 3)
    시험 손잡이: MG.run.mode · .bd(칸[c][r]) · .mv · .turn · .me · .over · .win · .play(c) · .ai(lv) · .fast · .menuGo(k) · .ready */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 if(!window.MG) return;

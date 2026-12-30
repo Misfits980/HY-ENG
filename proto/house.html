@@ -622,6 +622,11 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 <div id="toast"></div>
 <div id="fps"></div>
 <div id="fade"></div>
+<script>/* (v777) 🧩 마을을 켠 뒤 새 버전(서비스 워커)이 깔렸나 — 나중에 받는 파일(오락실 게임 · 하늘 타워)을 옛 화면에 섞지 않게, 받기 전에 마을을 한 번 새로 엶. HYNEW()=true 면 새로 여는 중 */
+(function(){ var nv=false, S=null; try{ S=navigator.serviceWorker; if(S && S.controller) S.addEventListener("controllerchange", function(){ nv=true; }); }catch(e){}
+  window.HYNEW=function(){ if(!nv) return false; try{ var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<20000) return false; sessionStorage.setItem("hy_rl", String(Date.now())); }catch(e){ return false; } try{ location.reload(); }catch(e){ return false; } return true; };
+  /* 새로 열린 뒤 한 줄 */
+  try{ var t0=+sessionStorage.getItem("hy_rl")||0; if(t0 && Date.now()-t0<40000){ var n=0, iv=setInterval(function(){ if(++n>120){ clearInterval(iv); return; } try{ if(document.readyState==="complete" && performance.now()>3500 && !trip.busy){ clearInterval(iv); toast("✨ 새 버전으로 바꿨어요 — 한 번 더 눌러 주세요", 3600); } }catch(e){} }, 500); } }catch(e){} })();</script>
 <script>/* (v726) ①-c 게스트 잠금 — 게임(index.html acct.js)이 「계정 켜짐 · 아이 개인 기기 · 로그인 안 함」이면 hyeng_acct_glock=1 → 바로 열어도 첫 화면(로그인) */
 (function(){ try{ if(localStorage.getItem("hyeng_acct_glock")==="1") location.replace("../index.html#acctlock"); }catch(e){} })();</script>
 <script>/* (v732) 기기 판단 — 게임(index.html Kid.shared · Kid.teacher)과 같은 규칙: 「한양…」「…패드」 = 공용 패드 (선생님 말이 든 이름 · 선생님 태그 #0000 은 빼고) · 선생님 기기 = 표시 "1" 또는 #0000 (표시 "0" = 끔) */
@@ -2725,7 +2730,7 @@ function twEnterGo(mode, art){ if(!/^t2/.test(mode) && !art && !window.T2ART){ t
 /* (v754) ☁️ 새 하늘 타워 파일 — 처음 들어갈 때 받음 (섬 켤 때 무겁지 않게) */
 let TW2P=null;
 const TW2_V="773";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
-function TW2need(){ if(window.TW2) return Promise.resolve(); if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>{ if(!window.TW2){ no(new Error("TW2")); return; } twArtNeed().then(ok); }; s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
+function TW2need(){ if(window.TW2) return Promise.resolve(); if(window.HYNEW && HYNEW()) return new Promise(()=>{});   /* (v777) */ if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>{ if(!window.TW2){ no(new Error("TW2")); return; } twArtNeed().then(ok); }; s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
 function twEnter(){ TW.on=true; TW.fin=false; TW.cp=0; TW.best=0; TW.wallTold=0; TW.kick=0; TW.wallT=0; TW.starN=0; TW.maxY=0; try{ twHiLine(); }catch(e){} TW.lastGY=null; TW.t0=performance.now(); TW.tEnd=0; TW.dead=0; TW.fall=0; if(!TW.bot) TW.clk=(Date.now()%864e5)/1000; TW.inp.x=TW.inp.y=0; TW.key={}; TW.ladTold=0;
   twRespawn(true); TW.yaw=TW.yawTo; TW.camY=TW.p.y; TW.pit=0.42; TW.camD=null; TW.snap=0; twViewSet(store("hyeng_proto_twfp")===1); $("twUI").classList.add("on"); document.body.classList.add("twOn"); twJoyHome(); twHud(); camera.fov=50; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){}
   if(TW.t2){ try{ TW2.enter(); }catch(e){ console.warn(e); } TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} return; }   /* (v754) ☁️ 새 하늘 타워 */
