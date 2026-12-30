@@ -393,7 +393,7 @@ function start(api){
      점수판 · 판 크기 · 301 셈은 진짜 다트 그대로 (사용자: 「고유성을 깨면 안 된다」) */
   const DT={n:0, darts:[], sum:0, rnd:[], aimX:0, aimY:0, hold:false, fly:null, wob:0, ht:0, ph:[0,0,0,0,0,0], v301:false, left:301, t0:301, rb:[], max:9, pw:null, shk:0, last:null, vs:0, turn:0, b:null, zm:null, slow:0, sp:.26, mv:0, dbl:0, cr:null, th:0};
   const KIDS=(()=>{ try{ return !!(window.HYCHAT && HYCHAT.kinder && HYCHAT.kinder()); }catch(e){ return false; } })();
-  const DN=9, P0=1.6, KP=KIDS?.8:1.5, KI=KIDS?.35:.7, BAND=[.09,.065,.05], AMP=[.1,.13,.145], SP={max:.42, min:.08, kid:.06, idle:.36};   /* (12-30) 사용자 「거의 맞는 수준급이네」: 눈으로 보고 따라가는 자동 선수로 잼 — 세 발 평균 처음 30 · 보통 43 · 잘함 57 · 아주 잘함 63. 원은 천천히 크게 흔들리고(따라가면 보답), 세기 · 방향이 어긋나면 크게 빗나감 */
+  const DN=9, P0=1.6, KP=KIDS?.9:1.6, KI=KIDS?.4:.9, KS=.48, BAND=[.08,.055,.045], AMP=[.14,.19,.21], SP={max:.42, min:.095, kid:.06, idle:.36};   /* (12-30) 사용자 「거의 맞는 수준급이네」: 눈으로 보고 따라가는 자동 선수로 잼 — 노린 숫자에 맞는 비율 처음 45 → 27% · 보통 55 → 46% · 잘함 65 → 61%, 트리플 20 은 반으로, 세 발 평균 33 · 43 · 50점. KS = 세기를 크게 틀려도 판 밖으로 나가는 건 보통 솜씨 열두 발에 한 발쯤. 원은 천천히 크게 흔들리고(따라가면 보답), 세기 · 방향이 어긋나면 크게 빗나감 */
   const GOALS=[{t:"트리플 20", b:30, ok:q=>q.k==="t" && q.n===20}, {t:"더블 아무거나", b:20, ok:q=>q.k==="d"}, {t:"정확히 7", b:15, ok:q=>q.k==="s" && q.n===7}];
   const CRN=[20,19,18,17,16,15,25], CRR=10;
   /* 🎯 지금 노리면 좋은 칸 — 남은 점수 → [n, k] · dbl = 더블로 끝내기 */
@@ -419,11 +419,11 @@ function start(api){
   function wob(){ return wobAt(DT.wob, DT.hold?DT.ht:0, DT.ph, ampOf(rndOf())); }
   /* 조준 원 반지름(판 = 1) — h = 버틴 시간 · mv = 손가락이 움직인 만큼 · fin = 마지막 한 발 */
   function spGoal(h, mv, fin, kid){ return Math.min(SP.max, ((kid==null?KIDS:kid)?SP.kid:SP.min)+Math.min(.26, Math.max(0,mv-.05)*1.3)+Math.max(0,h-1.9)*.09+(fin?.03+.03*Math.sin(h*6.5):0)); }
-  const spStep=(r, goal, dt)=>r+(goal-r)*(1-Math.exp(-dt*(goal>r?13:1.9)));
+  const spStep=(r, goal, dt)=>r+(goal-r)*(1-Math.exp(-dt*(goal>r?13:1.7)));
   /* 원 안 어디 — 가운데 쪽에 더 많이 */
   const inRing=r=>{ const a=Math.random()*Math.PI*2, q=r*Math.pow(Math.random(),.62); return [Math.cos(a)*q, Math.sin(a)*q]; };
   /* 세기 오차 → 위아래 (센 것 = +y 위로) */
-  function powDy(p, r, kid){ const e=p-1, b=bandOf(r, kid); let dy=e*KI; if(Math.abs(e)>b) dy+=(e-Math.sign(e)*b)*KP; return Math.max(-.9, Math.min(.9, dy)); }
+  function powDy(p, r, kid){ const e=p-1, b=bandOf(r, kid); let dy=e*KI; if(Math.abs(e)>b) dy+=(e-Math.sign(e)*b)*KP; return KS*Math.tanh(dy/KS); }
   /* 시험·봇용: 떨어질 자리 계산만 (o = {ax, ay, hold, t, pow, kid, ph, sp}) */
   function land(o){ const r=o.r!=null?o.r:rndOf(), h=o.hold||0, w=wobAt(o.t!=null?o.t:h, h, o.ph||null, ampOf(r, o.kid)); let s=o.sp; if(s==null){ s=SP.idle; for(let t=0;t<h;t+=.05) s=spStep(s, spGoal(t,0,o.fin,o.kid), .05); } const n=o.noise===0?[0,0]:inRing(s);
     const x=(o.ax||0)+w[0]+n[0], y=(o.ay||0)+w[1]+n[1]+powDy(o.pow!=null?o.pow:1, r, o.kid); return {x, y, sp:s, sc:scoreAt(x, y)}; }
@@ -455,7 +455,7 @@ function start(api){
     /* 튕기는 움직임 때문에 조준점과 원이 끌려가지 않게 — 튕기기 직전(0.11초 전)의 자리와 원 크기로 던짐 */
     const H=DT.hist||[], t0=performance.now()-110; if(!weak && H.length){ let k=null; for(let i=H.length-1;i>=0;i--) if(H[i][0]<=t0){ k=H[i]; break; } k=k||H[0]; DT.aimX=k[1]; DT.aimY=k[2]; DT.sp=Math.min(DT.sp, k[3]); } DT.hist=[]; throwP(p, weak, weak ? 0 : flickSide()); }
   /* 옆으로 비껴 튕긴 만큼 옆으로 (위로 간 만큼에 견준 기울기 · 곧게 튕기면 0) */
-  function flickSide(){ const L=trail; if(L.length<2) return 0; const b=L[L.length-1], pts=L.filter(q=>b.t-q.t<=110), a=pts.length>=2 ? pts[0] : L[L.length-2]; if(!a || a===b) return 0; const dy=Math.max(12, a.y-b.y), k=(b.x-a.x)/dy, z=KIDS?.08:.05, d=Math.abs(k)<z ? 0 : k-Math.sign(k)*z; return Math.max(-.6, Math.min(.6, d*(KIDS?.55:1.1))); }
+  function flickSide(){ const L=trail; if(L.length<2) return 0; const b=L[L.length-1], pts=L.filter(q=>b.t-q.t<=110), a=pts.length>=2 ? pts[0] : L[L.length-2]; if(!a || a===b) return 0; const dy=Math.max(12, a.y-b.y), k=(b.x-a.x)/dy, z=.08, d=Math.abs(k)<z ? 0 : k-Math.sign(k)*z; return Math.max(-.6, Math.min(.6, d*(KIDS?.55:.8))); }   /* 엄지로 튕기면 원래 10~15도 휘므로 너무 세게 벌주지 않음 */
   function throwP(p, weak, sd){ sd=sd||0; const r=rndOf(), w=wob(), dy=powDy(p, r), n=inRing(DT.sp), ax=DT.aimX+w[0], ay=DT.aimY+w[1]; DT.hold=false; DT.pw={p, ok:Math.abs(p-1)<=bandOf(r), t:1.4}; pwPaint();
     if(weak) say("위로 쓱 튕기며 떼야 멀리 날아가요"); else if(Math.abs(sd)>.08) say(sd>0?"오른쪽으로 비껴 튕겼어요":"왼쪽으로 비껴 튕겼어요"); else if(p>1+bandOf(r)) say("너무 세서 위로 떴어요"); else if(p<1-bandOf(r)) say("약해서 아래로 떨어졌어요");
     A.ghost(ax, ay, DT.sp); dart(ax+n[0]+sd, ay+n[1]+dy); }
@@ -499,11 +499,11 @@ function start(api){
     dsheet(); goalPaint(); if(DT.n%3===0) A.call(sum3(DT.rnd, DT.n)); if(DT.n>=DN){ DT.over=1; later(fast?.05:1.6, dartEnd); return; } if(DT.n%3===0){ DT.clr=1; backDarts(()=>{ DT.clr=0; newPh(); dsheet(); goalPaint(); pwPaint(); say(Math.floor(DT.n/3)+1+"라운드!"); }, 1.4); } }
   function dartEnd(){ if(gone || mode!=="dart") return; const r=REC(); AIM.style.display="none"; pwPaint(); glowSet(null); say(""); DT.darts.forEach(d=>DART.remove(d.m)); DT.darts=[]; DT.zm=null; const L=DT.rnd, top=L.length?Math.max(...L.map(q=>q.bust?0:q.s|0)):0, bull=L.filter(q=>q.k==="bull" && !q.bust).length;
     if(DT.v301 || DT.cr){ const z0=DT.v301 && DT.left===0, win=DT.over===1, nd=DT.n, best=z0 && !DT.vs && DT.start===301 && (!r.d301 || nd<r.d301); if(best) r.d301=nd; st("hyeng_proto_spr", r);
-      const coins=DT.duo ? 3 : win ? (DT.cup!=null ? [5,6,7,8,9][DT.cup] : DT.cr ? 8 : nd<=15?9:nd<=21?7:5) : 3;
+      const coins=DT.duo ? 3 : win ? (DT.cup!=null ? [5,6,7,8,9][DT.cup] : DT.cr ? 8 : nd<=18?9:nd<=27?7:5) : 3;
       const got=PUI.award(api, {title:DT.cup!=null?A.CUPR[DT.cup].nm+(win?" 이김":" 도전"):DT.cr?"크리켓 "+(win?"이김":"짐"):win?DT.start+" 끝! "+nd+"개":DT.start+" · 남은 "+DT.left, sub:DT.cup!=null?"다트 대회":DT.duo?"다트 둘이서":DT.cr?"다트 크리켓":"다트 301", rows:null, coins, again:{go:"d301"}, upd:(b,t)=>{ if(best) b.d301=b.d301 ? Math.min(b.d301, nd) : nd; }});
       A.end({win, best, got, top, bull}); return; }
-    const s=DT.sum, best=s>(r.dt3|0); r.dt3=Math.max(r.dt3|0,s); st("hyeng_proto_spr", r); const coins=s>=170?9:s>=100?7:s>=55?5:3;
-    const got=PUI.award(api, {title:s+"점", sub:"다트", rows:null, coins, again:{go:"dart"}, upd:(b,t)=>{ b.dt3=Math.max(b.dt3|0,s); }}); A.end({win:s>=55, best, got, top, bull}); }
+    const s=DT.sum, best=s>(r.dt3|0); r.dt3=Math.max(r.dt3|0,s); st("hyeng_proto_spr", r); const coins=s>=150?9:s>=85?7:s>=50?5:3;
+    const got=PUI.award(api, {title:s+"점", sub:"다트", rows:null, coins, again:{go:"dart"}, upd:(b,t)=>{ b.dt3=Math.max(b.dt3|0,s); }}); A.end({win:s>=50, best, got, top, bull}); }
   W=ABOWL({scene, BOWL, BW, SIDE, LANES, ball, R, U, api, DT, disp, LOW, RDM, SFX, later, REC, st, SET, tex, MS, GE, BM, GX, cam, LW, LZ, HZ, BR, NF, bowlScore, rollsInFrame, bowlDone, ballTex, confetti, say, menuGo, menuShow, throwLane, rp:()=>BW.rp, clear:()=>{ TM.length=0; }});
   A=ADART({scene, DART, DB, R, U, api, DT, disp, LOW, RDM, SFX, later, confetti, REC, st, dartStart, SEG, tex, MS, GE, BM, GX, sug, sugT, goalOf, finOf, GOALS, CRN, CRR, SET, toScr, scoreAt, stick, dartMesh, DTL, wingSet, menuShow, hand, handD, cam:()=>cam, lobby:()=>menuGo('dartL'), clear:()=>{ TM.length=0; }});
   /* 꽂힘 — 끝은 맞은 자리에 두고, 꼬리를 조금 늘어뜨려 날개가 보이게 */

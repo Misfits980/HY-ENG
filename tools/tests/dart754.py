@@ -43,13 +43,14 @@ async def main():
         for b in ("center", "good", "sloppy", "kid"):
             S[b] = await E(SIM, {"bot": b, "n": 600})
         print("   봇:", json.dumps(S))
-        ok(0.10 <= S["center"]["bull"] <= 0.42, "① 가운데+아무 때나 BULL 이상 %.0f%% (예전 80%%)" % (S["center"]["bull"] * 100))
-        ok(S["good"]["avg"] >= 1.5 * S["sloppy"]["avg"], "① 잘함 평균 %.1f ≥ 대충 %.1f × 1.5" % (S["good"]["avg"], S["sloppy"]["avg"]))
+        ok(0.04 <= S["center"]["bull"] <= 0.42, "① 가운데+아무 때나 BULL 이상 %.0f%% (예전 80%%)" % (S["center"]["bull"] * 100))
+        # (v777) 판은 아무 데나 맞아도 평균 12점쯤이라 점수 배수로는 솜씨가 덜 보임 → 노린 한가운데를 맞힌 비율로 봄
+        ok(S["good"]["avg"] >= 1.3 * S["sloppy"]["avg"] and S["good"]["bull"] >= 6 * max(.02, S["sloppy"]["bull"]), "① 잘함 평균 %.1f · 한가운데 %.0f%% / 대충 %.1f · %.0f%%" % (S["good"]["avg"], S["good"]["bull"]*100, S["sloppy"]["avg"], S["sloppy"]["bull"]*100))
         ok(S["kid"]["bull"] > S["center"]["bull"], "① 유치부 = 떨림 반 · 띠 2배 → 더 잘 맞음 %.2f > %.2f" % (S["kid"]["bull"], S["center"]["bull"]))
         r = await E("()=>{ const R=MG.run, A=.1, P=[0,0,0,0,0,0]; let m0=0, m1=0; for(let t=0;t<20;t+=.01){ const a=R.wobAt(t, 0, P, A), b=R.wobAt(t, 3, P, A); m0=Math.max(m0, Math.hypot(a[0],a[1])); m1=Math.max(m1, Math.hypot(b[0],b[1])); } return [m0, m1]; }")
         ok(2.2 < r[1] / r[0] < 2.6, "③ 꾹 3초 = 떨림 2.4배 %s" % r)
         # ② 세기
-        r = await E("()=>{ const R=MG.run; return [R.powDy(1,0), R.powDy(1.05,0), R.powDy(.7,0), R.powDy(1.4,0), R.powDy(.5,2), R.powDy(1.1,2), R.powDy(1.1,2,true)]; }")
+        r = await E("()=>{ const R=MG.run; return [R.powDy(1,0), R.powDy(1.03,0), R.powDy(.7,0), R.powDy(1.4,0), R.powDy(.5,2), R.powDy(1.1,2), R.powDy(1.1,2,true)]; }")
         ok(r[0] == 0 and 0 < r[1] < .04 and r[2] < -.1 and r[3] > .1 and r[4] < -.2 and r[5] > r[1] and r[6] < r[5], "② 띠 안 조금 · 약하면 아래 · 세면 위 · 3라운드 띠 좁음 · 유치부 넓음 %s" % [round(x, 3) for x in r])
         # ④ 실제 손가락으로 튕기기
         await E("()=>{ MG.run.fast=false; }")
@@ -127,7 +128,7 @@ async def main():
         ok(r[0] == 0 and r[1] == 12 and r[2] == 12 and "12" in r[3], "⑥ 301 → 0 · 다트 12개 · 기록 d301=12 %s" % r)
         await pg.screenshot(path=OUT + "dart754_301end390.png")
         # ⑦ 🪙 평균 (가운데+아무 때나 · 9개)
-        coins = await E("""()=>{ const R=MG.run; let c=0; const G=400; for(let g=0;g<G;g++){ let s=0; for(let i=0;i<9;i++){ const r=Math.floor(i/3); const L=R.land({ax:0, ay:0, hold:.2+Math.random()*1.8, t:Math.random()*100, pow:1+(Math.random()+Math.random()+Math.random()-1.5)*.4, r, ph:[0,1,2,3,4,5].map(()=>Math.random()*6.3)}); s+=L.sc.s; if(r===0 && L.sc.k==='t' && L.sc.n===20) s+=0; } c+= s>=170?9:s>=100?7:s>=55?5:3; } return c/G; }""")
+        coins = await E("""()=>{ const R=MG.run; let c=0; const G=400; for(let g=0;g<G;g++){ let s=0; for(let i=0;i<9;i++){ const r=Math.floor(i/3); const L=R.land({ax:0, ay:0, hold:.2+Math.random()*1.8, t:Math.random()*100, pow:1+(Math.random()+Math.random()+Math.random()-1.5)*.4, r, ph:[0,1,2,3,4,5].map(()=>Math.random()*6.3)}); s+=L.sc.s; if(r===0 && L.sc.k==='t' && L.sc.n===20) s+=0; } c+= s>=150?9:s>=85?7:s>=50?5:3; } return c/G; }""")
         ok(6.5 <= coins <= 8.5, "⑦ 🪙 평균 %.2f (예전 ≈ 7.5)" % coins)
         ok(not errs, "오류 없음 %s" % errs[:5])
         await ctx.close()

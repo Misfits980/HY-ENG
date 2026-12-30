@@ -7,11 +7,11 @@
 const esc=x=>String(x==null?"":x).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 /* 상대 다섯 — sg = 흔들림(판 반지름 1). 이길수록 센 상대 */
 const FOE=[
-  {k:"lily", nm:"릴리", col:"#d8437f", bc:0xff7ab8, sg:.36, say:"잘 부탁해!", av:{skin:0, hair:"bun", hc:6, style:"dress", top:6, pc:5, hat:"none", acc:"ribbon"}},
-  {k:"tom", nm:"톰", col:"#d9661c", bc:0xff9a3d, sg:.265, say:"더블은 내 특기야", av:{skin:1, hair:"short", hc:1, style:"overalls", top:3, pc:2, hat:"straw", acc:"none"}},
-  {k:"byul", nm:"별이", col:"#2f7fd8", bc:0x4fa3ff, sg:.19, say:"집중해야 할 거야", av:{skin:2, hair:"pigtails", hc:4, style:"hoodie", top:1, pc:1, hat:"beanie", acc:"glasses"}},
-  {k:"jet", nm:"제트", col:"#1f9d6b", bc:0x39d98a, sg:.148, say:"빨리 끝내 줄게", av:{skin:3, hair:"spiky", hc:4, style:"tee", top:2, pc:1, hat:"cap", acc:"none"}},
-  {k:"haru", nm:"하루", col:"#8a4df0", bc:0xa06bff, sg:.118, say:"챔피언 자리는 못 줘", av:{skin:0, hair:"long", hc:5, style:"hoodie", top:7, pc:1, hat:"crown", acc:"none", expr:"cool"}}];
+  {k:"lily", nm:"릴리", col:"#d8437f", bc:0xff7ab8, sg:.42, say:"잘 부탁해!", av:{skin:0, hair:"bun", hc:6, style:"dress", top:6, pc:5, hat:"none", acc:"ribbon"}},
+  {k:"tom", nm:"톰", col:"#d9661c", bc:0xff9a3d, sg:.3, say:"더블은 내 특기야", av:{skin:1, hair:"short", hc:1, style:"overalls", top:3, pc:2, hat:"straw", acc:"none"}},
+  {k:"byul", nm:"별이", col:"#2f7fd8", bc:0x4fa3ff, sg:.21, say:"집중해야 할 거야", av:{skin:2, hair:"pigtails", hc:4, style:"hoodie", top:1, pc:1, hat:"beanie", acc:"glasses"}},
+  {k:"jet", nm:"제트", col:"#1f9d6b", bc:0x39d98a, sg:.16, say:"빨리 끝내 줄게", av:{skin:3, hair:"spiky", hc:4, style:"tee", top:2, pc:1, hat:"cap", acc:"none"}},
+  {k:"haru", nm:"하루", col:"#8a4df0", bc:0xa06bff, sg:.128, say:"챔피언 자리는 못 줘", av:{skin:0, hair:"long", hc:5, style:"hoodie", top:7, pc:1, hat:"crown", acc:"none", expr:"cool"}}];
 const CUPR=[{nm:"32강", st:201, f:0, dbl:0},{nm:"16강", st:201, f:1, dbl:1},{nm:"8강", st:301, f:2, dbl:1},{nm:"4강", st:301, f:3, dbl:1},{nm:"결승", st:301, f:4, dbl:1}];
 /* 다트 날개 — 뽑기 없이 해낸 것으로만 열림 */
 const WING=[
@@ -144,7 +144,7 @@ window.ADART=function(X){ css(); const {DART, DB, R, U, api, DT, disp, LOW, RDM,
   const edgeX=(cam,z,side,inX)=>{ const u=vh*(cam.position.z-z); return cam.position.x+sx*u+side*(innerWidth*u/2-inX); };
   const pxX=(cam,z,px)=>cam.position.x+(sx+px-innerWidth/2)*vh*(cam.position.z-z);
   function place(i){ const p=innerHeight>innerWidth, me=!i; if(view==="lob") return p?null:[pxX(X.cam(),DB.z+.5,me?D()*74:(LB._x||innerWidth-D()*500)-D()*70), DB.z+.5, me?.35:-.35, 0, .84]; if(view==="end"){ const win=(DT.over===1)===me; if(!DT.foe||DT.duo){ return me?[0,DB.z+2.1,0,0,1]:null; } return win?[0,DB.z+2.1,0,0,1]:[me?-1.0:1.0,DB.z+1.2,me?.4:-.4,0,.96]; }
-    if(view==="side") return me?null:[p?.1:.3,DB.z+2.1,Math.PI-.05,0,1]; if(me||!DT.foe) return null; const z=DB.z+.3; return [edgeX(X.cam(),z,1,.34)+az*.5,z,Math.PI+.95,0,.86]; }
+    if(view==="side") return me||(DT.zm&&DT.zm.k>.08)?null:[p?.1:.3,DB.z+2.1,Math.PI-.05,0,1]; if(me||!DT.foe) return null; const z=DB.z+.3; return [edgeX(X.cam(),z,1,.34)+az*.5,z,Math.PI+.95,0,.86]; }
   const vpx=z=>vh*z, offX=z=>sx*vh*z, offY=z=>-sy*vh*z;
 
   /* ════ 점수 카드 ════ */

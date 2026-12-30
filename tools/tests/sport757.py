@@ -27,7 +27,7 @@ async def main():
         r=await E("()=>{ let n=0; for(let l=2;l<=301;l++){ const g=MG.run.sug(l), p=MG.run.sugXY(g), s=MG.run.scoreAt(p[0],p[1]).s; if(s>l || s<=0) n++; } return n; }"); ok(r==0, "① 추천 칸은 늘 남은 점수를 안 넘음 (어긋남 %s)"%r)
         # 비껴 튕기기 — 손가락이 지나간 자리(12ms 마다)로 계산 (느린 시험 기계는 진짜 튕김이 늦어짐)
         r=await E("()=>{ const f=dx=>{ const T=MG.run.trail, n=performance.now(); T.length=0; for(let i=0;i<=7;i++) T.push({x:200+dx*i, y:500-i*15, t:n-84+i*12}); return +MG.run.flickSide().toFixed(2); }; return [f(0), f(1), f(8), f(-8)]; }")
-        ok(r[0]==0 and r[1]==0 and .1<r[2]<.5 and r[3]==-r[2], "① 곧게 = 0 · 살짝 비뚤어도 0 · 비껴 튕기면 옆으로 %s"%r)
+        ok(r[0]==0 and r[1]<.03 and .1<r[2]<.5 and r[3]==-r[2], "① 곧게 = 0 · 살짝 비뚤면 거의 그대로 · 비껴 튕기면 옆으로 %s"%r)
         # 301 대결 — 내가 이김
         async def match(pts):
             await E("()=>{ const R=MG.run; R.fast=true; R.menuShow(); R.menuGo('dartL'); const r=JSON.parse(localStorage.getItem('hyeng_proto_spr')||'{}'); r.cupi=0; localStorage.setItem('hyeng_proto_spr',JSON.stringify(r)); R.A.go('cup'); }"); await E(STEP,4); i=0; turns=set()
