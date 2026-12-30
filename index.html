@@ -11634,7 +11634,7 @@ const Kid = {
   devId(){ let d=""; try{ d=localStorage.getItem("hyeng_dev")||""; }catch(e){} return d.replace(/[^a-z0-9]/gi,"").slice(0,16); },
   bound(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_me")); return o && o.id ? o : null; }catch(e){ return null; } },
   dev(){ let o=this.bound(); const nick=this.nick(), nm=(!nick || /^player$/i.test(nick)) ? "플레이어" : nick; let K={}, ok=false; try{ K=HyBoss.kids()||{}; ok=!!HyBoss.ok; }catch(e){}
-    if(o && ok && Object.keys(K).length && !K[o.id] && !/^d/.test(o.id)){ try{ localStorage.removeItem("hyeng_me"); }catch(e){} o=null; }   // 선생님이 그 줄을 지움 → 다시 찾기
+    if(o && ok && Object.keys(K).length && !K[o.id] && !/^d/.test(o.id) && !(o.mk && Math.abs(Date.now()-(o.at||0))<600000)){   /* (v777) 방금(10분) 내가 만든 줄은 빼고 — 올리기 전에 물어본 옛 명단이 늦게 오면 「지워졌다」로 보고 같은 이름을 하나 더 만들었음 (느린 와이파이) */ try{ localStorage.removeItem("hyeng_me"); }catch(e){} o=null; }   // 선생님이 그 줄을 지움 → 다시 찾기
     /* (v722) 선생님 조치 「이름」으로 이름을 바꾼 기기(hyeng_rebind) — 저절로 생긴 명단 줄(반 없음)에 붙어 있으면 새 이름과 똑같은 명단 아이 한 명에게 옮김 (예: 둘째 기기 「김연우」 → 「패트」) */
     if(o && ok && K[o.id]){ let rb=""; try{ rb=localStorage.getItem("hyeng_rebind")||""; }catch(e){}
       if(rb){ const r=K[o.id], n=this.nk(rb), ex=Object.keys(K).filter(k=>k!==o.id && this.nk(K[k].n)===n);
