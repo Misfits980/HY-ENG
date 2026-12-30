@@ -41,7 +41,9 @@ async def main():
                 if k == "kit": await C("tab1"); bads["tab1"] = await E(VIS); await C("tab2")
                 await C("back")
             ok(not any(bads.values()), f"① {nm} 단추가 모두 화면 안 · 안 가려짐 · 38px 넘음 { {k: v for k, v in bads.items() if v} }")
-            await C("m-team") if await C("mode") else None; await C("go"); r = await E(GO); ok(r == ["play", 8, True, False], f"② {nm} 팀 대결 시작 {r}")
+            await C("m-team") if await C("mode") else None; await C("go")
+            c = await E("""()=>{ const R=MG.run, e=document.querySelector('#mgUI .aCnt'); let n=0; while(!/^[123]$/.test(e.textContent) && n++<400) MG.step(.03,false); const g=document.createRange(); g.selectNodeContents(e); const b=g.getBoundingClientRect(), h=document.querySelector('#mgUI .aHint .h2'); return [e.textContent, Math.round(b.left+b.width/2-innerWidth/2), h?getComputedStyle(h).visibility:'-']; }"""); ok(c[0] in "123" and c[0] and abs(c[1]) <= 14 and c[2] != "visible", f"⑤ {nm} 3·2·1 숫자가 가운데 · 안내와 안 겹침 {c}")
+            r = await E(GO); ok(r == ["play", 8, True, False], f"② {nm} 팀 대결 시작 {r}")
             g = [];
             for bs in (0, 1, 2):
                 await E("(b)=>{ const u=document.getElementById('mgUI'); u.classList.remove('aBs0','aBs1','aBs2'); u.classList.add('aBs'+b); }", bs); g.append(await E(GAP))
