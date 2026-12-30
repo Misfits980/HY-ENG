@@ -233,7 +233,7 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
 /* 넓은 가로 = 왼쪽 무대 크게 · 오른쪽 판 */
 @media (orientation:landscape) and (min-height:621px){
   #mgUI .puM.nu{--t:clamp(56px,7.4vw,92px);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(390px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:14px;padding:calc(8px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 20px 0}
-  #mgUI .puM.nu .puBar{grid-column:1 / -1;grid-row:1} #mgUI .puM.nu .puTtl{grid-column:1;grid-row:2;margin-top:0} #mgUI .puM.nu .puTtl p{font-size:18px;padding:8px 22px 9px}
+  #mgUI .puM.nu .puBar{grid-column:1 / -1;grid-row:1} #mgUI .puM.nu .puTtl{grid-column:1;grid-row:2;margin-top:14px} #mgUI .puM.nu .puTtl p{font-size:18px;padding:8px 22px 9px}
   #mgUI .puM.nu .puHero{grid-column:1;grid-row:3;min-height:0;align-self:stretch;justify-self:stretch;height:auto} #mgUI .puM.nu .stats{grid-column:1;grid-row:4;margin:0 0 4px;align-self:end} #mgUI .puM.nu .stats .puChip{min-height:40px;font-size:16.5px;padding:3px 15px 3px 8px} #mgUI .puM.nu .stats .puChip b{font-size:20px}
   #mgUI .puM.nu .puPanel{grid-column:2;grid-row:2 / span 3;align-self:center;width:100%;max-width:600px;justify-self:center;border-radius:26px;gap:16px;padding-left:24px;padding-right:24px;padding-bottom:26px}
   #mgUI .g-card.nu .puPanel{border-bottom:2.5px solid #3b1363;padding-top:28px} #mgUI .g-c4.nu .puPanel{border-bottom:2.5px solid #163a9e;padding-top:64px} #mgUI .g-fruit.nu .puPanel{border-bottom:4px solid #7a4c26} #mgUI .g-draw.nu .puPanel{border-bottom:2.5px solid #a9bccb;border-radius:16px;padding-top:58px} #mgUI .g-grid.nu .puPanel{border-bottom:3px solid #35d6ff}

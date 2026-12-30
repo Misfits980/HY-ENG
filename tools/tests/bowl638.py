@@ -72,7 +72,9 @@ async def main():
             ok(r[0] in ("roll","count") and r[1]<-5, f"③ 위로 쓱 밀면 굴러감 {r}")
             await wait_aim(pg)
         # 범퍼 끄고 도랑
-        await pg.evaluate("()=>{ document.querySelector('#mgUI .spBtn').click(); }")
+        # (v777) 초등은 처음부터 범퍼 끔 → 단추로 켜고 끄기
+        b=await pg.evaluate("()=>{ const o=[MG.run.SET.bump], q=()=>document.querySelector('#mgUI .spBtn'); q().click(); o.push(MG.run.SET.bump); q().click(); o.push(MG.run.SET.bump); return o; }")
+        ok([int(x) for x in b]==[0,1,0], f"③ 범퍼 처음 끔(초등) → 켬 → 끔 {b}")
         r0=await pg.evaluate("()=>[MG.run.SET.bump, MG.run.bw.rolls.length]")
         await pg.evaluate("()=>MG.run.throwBall(-.85, -1.4, 9)")
         await wait_aim(pg)

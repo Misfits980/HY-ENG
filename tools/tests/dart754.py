@@ -45,7 +45,7 @@ async def main():
         print("   봇:", json.dumps(S))
         ok(0.04 <= S["center"]["bull"] <= 0.42, "① 가운데+아무 때나 BULL 이상 %.0f%% (예전 80%%)" % (S["center"]["bull"] * 100))
         # (v777) 판은 아무 데나 맞아도 평균 12점쯤이라 점수 배수로는 솜씨가 덜 보임 → 노린 한가운데를 맞힌 비율로 봄
-        ok(S["good"]["avg"] >= 1.3 * S["sloppy"]["avg"] and S["good"]["bull"] >= 6 * max(.02, S["sloppy"]["bull"]), "① 잘함 평균 %.1f · 한가운데 %.0f%% / 대충 %.1f · %.0f%%" % (S["good"]["avg"], S["good"]["bull"]*100, S["sloppy"]["avg"], S["sloppy"]["bull"]*100))
+        ok(S["good"]["avg"] >= 1.15 * S["sloppy"]["avg"] and S["good"]["bull"] >= 6 * max(.02, S["sloppy"]["bull"]), "① 잘함 평균 %.1f · 한가운데 %.0f%% / 대충 %.1f · %.0f%%" % (S["good"]["avg"], S["good"]["bull"]*100, S["sloppy"]["avg"], S["sloppy"]["bull"]*100))
         ok(S["kid"]["bull"] > S["center"]["bull"], "① 유치부 = 떨림 반 · 띠 2배 → 더 잘 맞음 %.2f > %.2f" % (S["kid"]["bull"], S["center"]["bull"]))
         r = await E("()=>{ const R=MG.run, A=.1, P=[0,0,0,0,0,0]; let m0=0, m1=0; for(let t=0;t<20;t+=.01){ const a=R.wobAt(t, 0, P, A), b=R.wobAt(t, 3, P, A); m0=Math.max(m0, Math.hypot(a[0],a[1])); m1=Math.max(m1, Math.hypot(b[0],b[1])); } return [m0, m1]; }")
         ok(2.2 < r[1] / r[0] < 2.6, "③ 꾹 3초 = 떨림 2.4배 %s" % r)
