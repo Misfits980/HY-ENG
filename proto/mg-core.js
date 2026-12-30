@@ -62,7 +62,7 @@ const MG=(()=>{
   /* ── 기록 · 오늘 상 (하루 3판까지 🪙) ── */
   const DAY_PAY=3;
   /* (v754 P2 B20) 오늘 판 수(🪙 하루 3판)를 날짜별로 기억(nd · 최근 7일) — 날짜 하나만 기억하면 기기 날짜를 내일↔오늘 바꿀 때마다 판 수가 0 으로 */
-  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} r=r||{}; r.b=r.b||{}; r.t=r.t||{}; const d=today(); r.nd=r.nd||{};
+  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} const O=x=>x && typeof x==="object" && !Array.isArray(x) ? x : {};   /* (v777) 저장값이 깨지면 오락실 게임이 다 안 열렸음 */ r=O(r); r.b=O(r.b); r.t=O(r.t); const d=today(); r.nd=O(r.nd);
     if(r.d && r.n && !r.nd[r.d]) r.nd[r.d]=r.n;   /* 예전 모양 옮기기 */
     r.d=d; r.n=r.nd[d]=r.nd[d]||{}; const ks=Object.keys(r.nd).sort(); while(ks.length>7) delete r.nd[ks.shift()]; return r; }
   function recSave(r){ try{ store("hyeng_proto_mg", r); }catch(e){} }
@@ -91,7 +91,8 @@ const MG=(()=>{
 
   /* ── 화면 (게임 중 섬 UI 는 숨김) ── */
   function css(){ if($$("mgCss")) return; const st=document.createElement("style"); st.id="mgCss"; st.textContent=`
-body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
+/* (v777) 게임 안에서도 보여야 하는 것: 그래픽 끊김 「다시 시작」(gdFatal) · 다른 탭 쉬는 중(hyTab — 안 보이면 저장이 멈춘 채 계속 놂) · 넘어가는 중(hyGo) · 선생님 말 띠(hyTch — 소리만 나고 안 보였음) */
+body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(#gdFatal):not(#hyTab):not(#hyGo):not(#hyTch):not(script):not(style){visibility:hidden !important}
 #mgUI{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--kr);color:#fff;display:none;overflow:hidden}
 #mgUI.on{display:block}
 #mgUI .mgTop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:8px;pointer-events:none}

@@ -104,8 +104,9 @@ function css(){ if(document.getElementById("spCss")) return; const s=document.cr
 function start(api){
   const SFX=api.sfx, LOW=!!api.low; api.menu=true; css(); api.ui.classList.add("spOn");
   let gone=false, paused=false, fast=0, mode="menu", ready=false;
-  const SET=Object.assign({bump:1}, st("hyeng_proto_spset")||{});
-  if(!SET.v7){ SET.v7=1; try{ SET.bump=(window.HYCHAT && HYCHAT.kinder && HYCHAT.kinder())?1:0; }catch(e){ SET.bump=0; } }   /* (v777) 옆 벽(범퍼) = 유치부만 처음부터 켬 · 나머지는 도랑이 있는 진짜 레인 (한 번만 바꿈 · 단추로 켤 수 있음) */
+  /* (v777) 옆 벽(범퍼): 단추로 고른 적이 있으면 그대로(bu) · 없으면 들어올 때마다 정함 — 유치부 = 켬 · 나머지 = 도랑이 있는 진짜 레인
+     (한 번 정해 저장하면, 반 정보가 늦게 온 유치부 아이가 끔으로 굳거나 공용 패드에서 앞 아이 것이 남음) */
+  const SET=Object.assign({}, st("hyeng_proto_spset")||{}); delete SET.v7; SET.bump=(SET.bu===0 || SET.bu===1) ? SET.bu : (()=>{ try{ return window.HYCHAT && HYCHAT.kinder && HYCHAT.kinder() ? 1 : 0; }catch(e){ return 0; } })();
   const REC=()=>Object.assign({bw:0, dt:0, dt3:0, d301:0, strikes:0, bulls:0}, st("hyeng_proto_spr")||{});   /* (v754 P6-0b) dt3 = 새 다트 9개 최고 · d301 = 301 가장 적은 다트 수 · dt = 예전 다트(「예전」으로만) */
   const TM=[]; const later=(s,fn)=>TM.push({t:fast?Math.min(s,.03):s, fn});
   /* ══ 3D ══ */
@@ -220,7 +221,7 @@ function start(api){
   let A=null;   /* 🎯 다트 화면 · 방 · 대회 = mg-dart.js */
   function menuGo(k){ TM.length=0; CONF.forEach(m=>scene.remove(m)); CONF.length=0; PUI.menuHide(U); if(k==="bowlL"){ A.off(); bowlLobby(); } else if(k==="bowlC"){ A.off(); endAll(); chStart(); } else if(k==="bowl"){ A.off(); endAll(); if(vsOf()==="co") coRoom(); else { CO=false; bowlStart(); } } else { W.off(); if(k==="dartL") dartLobby(); else A.go(k==="d301"?"solo":"nine"); } }
   function dartLobby(){ mode="dart"; BOWL.visible=false; DART.visible=true; SC.style.display="none"; BTN.style.display="none"; AIM.style.display="none"; say(""); DT.darts.forEach(d=>DART.remove(d.m)); DT.darts=[]; DT.fly=null; DT.n=0; DT.vs=0; DT.turn=0; DT.over=1; DT.cr=null; DT.v301=false; DT.zm=null; hand.visible=false; glowSet(null); A.lobby(); DT.foe=A.FOE[A.CUPR[A.cupI()].f]; try{ dAvs(); }catch(e){} }
-  BTN.addEventListener("click", ()=>{ if(mode==="bowl"){ SET.bump=SET.bump?0:1; st("hyeng_proto_spset", SET); BTN.textContent="범퍼 "+(SET.bump?"켬":"끔"); BUMP.forEach(b=>b.visible=!!SET.bump); } });
+  BTN.addEventListener("click", ()=>{ if(mode==="bowl"){ SET.bump=SET.bu=SET.bump?0:1; st("hyeng_proto_spset", SET); BTN.textContent="범퍼 "+(SET.bump?"켬":"끔"); BUMP.forEach(b=>b.visible=!!SET.bump); } });
 
   /* ══ 🎳 볼링 ══ (v731) 레인 셋 — 나(가운데) · 🤖 Tom(왼쪽) · 🤖 Lily(오른쪽)가 같이 굴림 · 봇은 내 프레임보다 앞서지 않음 */
   const VSK=["0","easy","normal","hard","co"], vsOf=()=>VSK.indexOf(SET.vs)>=0?SET.vs:"easy";
