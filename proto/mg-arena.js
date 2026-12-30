@@ -682,7 +682,7 @@ function start(api){
   /* (v774) 흠뻑 = 바닥만 보이고 누가 왜 적셨는지 몰랐음 → 내 블록 사람이 벌러덩 · 그 너머로 적신 친구를 비춤 · 이름 + 무기 그림 + 다시 나오기까지 남은 초 (시간 2.6초는 그대로) */
   let KC=null, KB=null;
   function kcOn(by, wi){ const a=by && by!==me ? by : null; DN.slice().forEach(dnRm); KC={a, t:0, look:new V3(), has:false, pos:null, q:cam.quaternion.clone(), p:cam.position.clone(), n:-1}; if(a) KC.look.set(a.p.x, a.p.y+1.1, a.p.z); else KC.look.set(me.p.x, me.p.y+.6, me.p.z);
-    eDead.innerHTML='<div class="kc"><span class="w"><img alt="" src="../assets/mg/arena/w-'+wpOf(wi).k+'.webp"></span><div class="t"><b>'+(a?esc(a.nm):by===me?'앗, 내 물풍선!':'흠뻑!')+'</b><small>'+(a?wpOf(wi).nm+'에 흠뻑 젖었어요':'다 젖었어요')+'</small></div><div class="rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="f" cx="22" cy="22" r="18"/></svg><i>3</i></div></div>'; root.classList.add("aDd"); KC.f=eDead.querySelector(".f"); KC.i=eDead.querySelector("i");
+    eDead.innerHTML='<div class="kc"><span class="w"><img alt="" src="../assets/mg/arena/w2-'+wpOf(wi).k+'.webp"></span><div class="t"><b>'+(a?esc(a.nm):by===me?'앗, 내 물풍선!':'흠뻑!')+'</b><small>'+(a?wpOf(wi).nm+'에 흠뻑 젖었어요':'다 젖었어요')+'</small></div><div class="rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="f" cx="22" cy="22" r="18"/></svg><i>3</i></div></div>'; root.classList.add("aDd"); KC.f=eDead.querySelector(".f"); KC.i=eDead.querySelector("i");
     if(!KB && BLOCKY && BKJ) KB=mkBody(skinK(me), me.wi, ""); if(KB){ if(PT){ const tm=PT.on?me.tm:undefined; if(KB.tm!==tm){ KB.tm=tm; PT.vest(KB); } } KB.G.visible=true; KB.wkI!==me.wi && gunModel(KB.gun, KB.wkI=me.wi, true); KB.G.position.set(me.p.x, me.p.y, me.p.z); KB.soak=70; } }
   function kcOff(){ if(!KC) return; KC=null; root.classList.remove("aDd"); if(KB) KB.G.visible=false; }
   const _kv=new V3(), _kt=new V3(), _km=new THREE.Matrix4(), _kq=new THREE.Quaternion();
@@ -705,7 +705,7 @@ function start(api){
     t.dmgBy.clear();
     if(t.me) kcOn(by, wi); }
   /* (v774) 새 무기 알림이 화면 한가운데(노리던 상대 위)에 떴음 → 총 옆 아래로 · 그림 + 이름만 */
-  let lvN=0; function lvUp(nm, sub, wi){ eLv.innerHTML='<span><img alt="" src="../assets/mg/arena/w-'+WP[wi].k+'.webp"></span><div><b>'+esc(nm)+'</b><small>'+sub+'</small></div>'; eLv.className="aLv"+(wi===LAST?" last":""); void eLv.offsetWidth; eLv.classList.add("on"); const n=++lvN; setTimeout(()=>{ if(n===lvN) eLv.classList.remove("on"); }, wi===LAST?2600:1700); }
+  let lvN=0; function lvUp(nm, sub, wi){ eLv.innerHTML='<span><img alt="" src="../assets/mg/arena/w2-'+WP[wi].k+'.webp"></span><div><b>'+esc(nm)+'</b><small>'+sub+'</small></div>'; eLv.className="aLv"+(wi===LAST?" last":""); void eLv.offsetWidth; eLv.classList.add("on"); const n=++lvN; setTimeout(()=>{ if(n===lvN) eLv.classList.remove("on"); }, wi===LAST?2600:1700); }
   const vmShow=()=>vmSet(me.su>0?6:me.wi);
   function up(a, asst, help){ if(PT && PT.on) return; if(a.wi>=LAST) return; a.wi++; if(a.bot){ if(!(a.su>0)) gunModel(a.gun, a.wi, true); return; }
     me.wt=1; api.sfx.up(); vmA.sw=0; setTimeout(vmShow, 160); fireIc();
@@ -1284,10 +1284,10 @@ function start(api){
   const Q=s=>hud.querySelector(s), eCx=Q(".aCx"), eHm=Q(".aHm"), eWet=Q(".aWet"), eDir=Q(".aDir"), eClk=Q(".aClock"), eLad=Q(".aLad"), eBd=Q(".aBd"), eFd=Q(".aFd"), eWpn=Q(".aWpn"), eSoak=Q(".aSoak i"), eCnt=Q(".aCnt"), eDead=Q(".aDead"), eHint=Q(".aHint"), eSplat=Q(".aSplat"), eKill=Q(".aKill"), eScope=Q(".aScope"); try{ PUI.css(); }catch(e){}
   const root=api.ui, fireB=root.querySelector('[data-b=fire]'), fire2=root.querySelector('[data-b=fire2]');
   /* (v750) 무기 그림 (3D 모양을 찍은 작은 그림 · 그림이 안 오면 글자 그림) */
-  const wImg=k=>'<img src="../assets/mg/arena/w-'+k+'.webp" alt="" draggable="false" onerror="this.remove()">';
+  const wImg=k=>'<img src="../assets/mg/arena/w2-'+k+'.webp" alt="" draggable="false" onerror="this.remove()">';
   [fireB, fire2].forEach(b=>{ if(b && b.firstChild && b.firstChild.nodeType===3){ const ic=document.createElement("img"); ic.className="aWi"; ic.alt=""; ic.draggable=false; b.insertBefore(ic, b.firstChild); } });
   try{ root.querySelectorAll('[data-b=jump],[data-b=slide]').forEach(b=>b.setAttribute("aria-label", b.dataset.b==="jump"?"점프":"슬라이드")); }catch(e){}
-  function fireIc(){ const W=wpn(me); [fireB, fire2].forEach(b=>{ if(!b) return; const im=b.querySelector(".aWi"); if(im){ im.src="../assets/mg/arena/w-"+(W.super?"xrain":W.k)+".webp"; if(im.nextSibling && im.nextSibling.nodeType===3) im.nextSibling.nodeValue=W.ic; } else if(b.firstChild) b.firstChild.nodeValue=W.ic; b.setAttribute("aria-label", W.nm+" 쏘기"); }); eWpn.innerHTML=W.ic+' '+W.nm+' <small>'+(me.wi+1)+'/'+WP.length+(W.t==="snipe"?' · 꾹 눌러 조준 → 떼면 쏘기':W.t==="melee"?' · 가까이 가서!':'')+'</small>'; }
+  function fireIc(){ const W=wpn(me); [fireB, fire2].forEach(b=>{ if(!b) return; const im=b.querySelector(".aWi"); if(im){ im.src="../assets/mg/arena/w2-"+(W.super?"xrain":W.k)+".webp"; if(im.nextSibling && im.nextSibling.nodeType===3) im.nextSibling.nodeValue=W.ic; } else if(b.firstChild) b.firstChild.nodeValue=W.ic; b.setAttribute("aria-label", W.nm+" 쏘기"); }); eWpn.innerHTML=W.ic+' '+W.nm+' <small>'+(me.wi+1)+'/'+WP.length+(W.t==="snipe"?' · 꾹 눌러 조준 → 떼면 쏘기':W.t==="melee"?' · 가까이 가서!':'')+'</small>'; }
   /* (v750) 물길: 지난 물총 ✓ · 지금 물총 크게 · 다음은 흐리게 — 물이 지금 칸까지 차오름 (글자 없이 그림만) */
   let ladWi=-1; function drawLadder(){ const up=me.wi>ladWi && ladWi>=0; ladWi=me.wi; eLad.style.setProperty("--i", me.wi);
     eLad.innerHTML='<i class="wt"></i>'+WP.map((w,i)=>'<b class="'+(i<me.wi?"d":i===me.wi?"c"+(up?" up":""):"f"+(i===me.wi+1?" n":""))+'" data-k="'+w.k+'" title="'+w.nm+'">'+wImg(w.k)+w.ic+'</b>').join(""); }
@@ -1391,10 +1391,10 @@ function start(api){
     SHOW.visible=m==="room" && !BKJ; if(m!=="room") roomOff(); demoSet(m==="main" && !U2); if(m!=="main") lob2Off(); if(m==="main" && U2) lobUI(); else if(m==="main") drawSide(); else { if(U2 && m!=="intro") U2.off(); try{ PUI.menuHide(MU); }catch(e){} } if(m!=="main" && cardK!=="pz") closeCard(); }
   /* (v757) 첫 화면 = 다른 오락실 게임과 같은 틀(PUI.menu + mg-stage.js) — 전엔 여기만 남색 판이라 다른 게임 같았고, 흰 기둥이 캐릭터 옆을 반쯤 가림 */
   function drawSide(){ const r=MG.rec(), b=r.b.arena||{}, t=r.t.arena||{};
-    PUI.menu(MU, {g:"arena", cls:"rb", st:false, title:"물총 아레나", sub:"한 명 적실 때마다 다음 물총으로!", av:false, more:'<div class="aHot">'+WP.map((w,i)=>'<i class="'+(i===LAST?"gd":"")+'" style="background-image:url(../assets/mg/arena/w-'+w.k+'.webp)"><b>'+(i+1)+'</b></i>').join("")+'</div><p class="aHotC"><b>무기 '+WP.length+'단계</b>마지막 뿅망치로 맞히면 우승</p>', stats:[["trophy",t.win|0,"우승"],["💦",t.kills|0,"적신 수"]],
+    PUI.menu(MU, {g:"arena", cls:"rb", st:false, title:"물총 아레나", sub:"한 명 적실 때마다 다음 물총으로!", av:false, more:'<div class="aHot">'+WP.map((w,i)=>'<i class="'+(i===LAST?"gd":"")+'" style="background-image:url(../assets/mg/arena/w2-'+w.k+'.webp)"><b>'+(i+1)+'</b></i>').join("")+'</div><p class="aHotC"><b>무기 '+WP.length+'단계</b>마지막 뿅망치로 맞히면 우승</p>', stats:[["trophy",t.win|0,"우승"],["💦",t.kills|0,"적신 수"]],
       primary:{k:"solo", label:"혼자 하기", sub:"봇 "+NBOT+"명 · "+DFN[SET.diff], ic:"play", fs:20}, second:{k:"co", label:"친구랑 같이", sub:"최대 6명", pic:PUI.ic3("duo"), fs:20}, primaryTop:true,
       seg:{items:MAPL.map(k=>[k, MAPS[k].ic+" "+MAPS[k].nm.replace("거인 ","")]), on:MAPK, pick:k=>{ SET.map=k; saveSet(); setMap(SET.map); drawSide(); }},
-      tiles:[{k:"wp", pic:"../assets/mg/arena/w-shot.webp", bg:"#dff2ff", nm:"무기"},{k:"rec", pic:PUI.ic3("rec"), bg:"#fff0c4", nm:"기록"},{k:"set", pic:PUI.ic3("set"), bg:"#f1e6fb", nm:"설정"}], n:3,
+      tiles:[{k:"wp", pic:"../assets/mg/arena/w2-shot.webp", bg:"#dff2ff", nm:"무기"},{k:"rec", pic:PUI.ic3("rec"), bg:"#fff0c4", nm:"기록"},{k:"set", pic:PUI.ic3("set"), bg:"#f1e6fb", nm:"설정"}], n:3,
       pay:MG.payLeft("arena"), onPick:c=>{ if(phase!=="menu") return; try{ api.sfx.tick(); }catch(_){} if(c==="solo") card("solo"); else if(c==="co"){ PUI.menuHide(MU); goCo(); } else card(c); }}); }
   function closeCard(){ CW.classList.remove("on"); cardK=""; if(phase==="play" && !CO) paused=false; }
   CW.addEventListener("click", e=>{ if(e.target===CW) closeCard(); });
@@ -1481,7 +1481,7 @@ function start(api){
       const pr=PUI.result(hud, {res:rank<=3?"win":"lose", stars:won?3:rank===2?2:rank===3?1:0, title:won?"우승!":rank+"등!", av:api.av,
         sub:MAPS[MAPK].ic+" "+MAPS[MAPK].nm+(won?" · "+Math.round(time.t)+"초 만에":w?" · "+esc(w.nm)+" 우승":" · 시간 끝"),
         rewards:[["🪙", got>0?"+"+got:"0", got>0?"코인":"오늘 상 끝"], ["💦", me.kills, "흠뻑 적신 수", me.kills>(b0.kill|0) && me.kills>0], [WP[me.wi].ic, (me.wi+1)+" / "+WP.length, "무기 단계", me.wi+1>(b0.wi|0)]],
-        extra:'<div class="puRank">'+(L.indexOf(me)>5?L.slice(0,5).concat(me):L.slice(0,6)).map(a=>[a,L.indexOf(a)]).map(([a,i])=>'<div class="'+(a.me?"me":"")+'"><span>'+(i<3?["🥇","🥈","🥉"][i]:(i+1)+".")+' '+esc((a.net?"👫 ":"")+a.nm)+'</span><b><img alt="" src="../assets/mg/arena/w-'+WP[a.wi].k+'.webp">'+(a.wi+1)+' · 💦'+a.kills+'</b></div>').join("")+'</div>',
+        extra:'<div class="puRank">'+(L.indexOf(me)>5?L.slice(0,5).concat(me):L.slice(0,6)).map(a=>[a,L.indexOf(a)]).map(([a,i])=>'<div class="'+(a.me?"me":"")+'"><span>'+(i<3?["🥇","🥈","🥉"][i]:(i+1)+".")+' '+esc((a.net?"👫 ":"")+a.nm)+'</span><b><img alt="" src="../assets/mg/arena/w2-'+WP[a.wi].k+'.webp">'+(a.wi+1)+' · 💦'+a.kills+'</b></div>').join("")+'</div>',
         prog:{t:"오늘 🪙 상 "+(3-left)+" / 3판", v:(3-left)/3},
         onAgain:()=>api.restart({mode:CO?"co":"solo", quick:1}), onMenu:()=>api.restart({})}); if(pr){ pr.classList.add("rb"); const ms=()=>{ try{ const b=pr.querySelector(".box").getBoundingClientRect(), w=root.clientWidth, h=root.clientHeight; if(POD && b.width) POD.box={x:Math.min(1,b.left/w), y:Math.min(1,b.top/h)}; }catch(e){} }; ms(); setTimeout(ms,480); setTimeout(ms,900); const rz=()=>setTimeout(ms,120); addEventListener("resize", rz); disp.push({dispose(){ removeEventListener("resize", rz); }}); } }, 1700); }
   /* (v774) 시상대 — 1·2·3등 블록 사람이 물뿌리기 축하 속에 서 있고 (4등 밖이면 나도 옆에서 손뼉) · 뒤는 놀던 맵 그대로 */

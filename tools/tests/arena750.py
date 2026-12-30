@@ -48,7 +48,7 @@ async def main():
         ok(r[0] == 8 and r[1] == 8, f"③ 물길 = 그림 8칸 {r[:2]}")
         ok(r[2].startswith("d|d|c") and "f n" in r[2], f"③ 지난 ✓ · 지금 · 다음 {r[2]}")
         ok(r[3] == "2" and float(r[4].replace("px", "")) > 60, f"③ 물이 지금 칸까지 차오름 --i={r[3]} · {r[4]}")
-        ok(r[5].endswith("w-shot.webp"), f"③ 쏘기 단추 = 지금 무기 그림 {r[5]}")
+        ok(r[5].endswith("w2-shot.webp"), f"③ 쏘기 단추 = 지금 무기 그림 {r[5]}")
         ok(r[6] == "none", "③ 무기 이름 줄 숨김")
         await P.wait_for_timeout(400)
         r = await E("()=>[...document.querySelectorAll('#mgUI .aLad img, #mgUI [data-b=fire] img')].map(i=>i.complete && i.naturalWidth>0).every(Boolean)")
