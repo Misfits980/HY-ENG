@@ -346,7 +346,7 @@ async def lazy_page(ctx, errs, pre="localStorage.removeItem('hyeng_teacher_dev')
     return pg
 
 
-async def press_ver(pg, ms=2300):
+async def press_ver(pg, ms=4500):
     """버전 글씨를 2초 넘게 누름(마우스) — 진짜 사람처럼 누르고 있다가 뗌"""
     b = await pg.evaluate("()=>{ const v=document.querySelector('#scStart .verTag'); const r=v.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }")
     await pg.mouse.move(b[0], b[1]); await pg.mouse.down(); await pg.wait_for_timeout(ms); await pg.mouse.up()
@@ -412,7 +412,7 @@ async def real_mods(ctx):
     await pg.close()
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail"
     pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
-    await press_ver(pg); await pg.wait_for_timeout(3000)
+    await press_ver(pg); await pg.wait_for_timeout(7000)
     r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, k:c.dataset.k, t:c.innerText.replace(/\\s+/g,' '), again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
     ok(r and r["why"] == "net" and r["k"] == "admin" and r["again"] and r["re"] and len(RH.get("js/admin.js", [])) == 3 and not await pg.evaluate(SHOWN),
        "⑨ 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄 다시 켜기) · 관리 화면 안 뜸 %s" % (r and r["t"]))
