@@ -426,7 +426,12 @@ function start(api){
     if(SNAP.cv && K.length && K.length<=keys.length && K.every((k,i)=>k===keys[i])) n=K.length;
     if(n){ g.globalCompositeOperation="source-over"; g.drawImage(SNAP.cv,0,0); } else clearBoard();
     const L=list.length; for(let i=n;i<L;i++){ if(i===L-1 && L-1>n){ try{ if(!SNAP.cv){ SNAP.cv=document.createElement("canvas"); SNAP.cv.width=PW; SNAP.cv.height=PH; } const q=SNAP.cv.getContext("2d"); q.clearRect(0,0,PW,PH); q.drawImage(cv,0,0); SNAP.k=keys.slice(0,L-1); }catch(e){} } paint(list[i]); } }
-  function emojiPic(e){ clearBoard(); g.save(); g.textAlign="center"; g.textBaseline="middle"; g.font='520px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(e, PW/2, PH/2+30); g.restore(); }
+  /* (v777) 큰 그림이 흐렸음 — 글꼴 이모지는 작은 사진(아이패드 160px · 갤럭시 136px)이라 520px 로 늘리면 뭉개짐 → 선으로 된 그림(assets/mg/draw/*.svg · Twemoji CC-BY)을 받아 또렷하게. 못 받으면 전처럼 글꼴로 */
+  const EPB="../assets/mg/draw/", EPI={}; let epN=0;
+  function epCode(e){ const c=[...e].map(x=>x.codePointAt(0).toString(16)); return (c.indexOf("200d")>=0 ? c : c.filter(x=>x!=="fe0f")).join("-"); }
+  function epLoad(e){ if(EPI[e]) return EPI[e]; return EPI[e]=new Promise((ok,no)=>{ const m=new Image(); m.onload=()=>ok(m); m.onerror=()=>{ delete EPI[e]; no(); }; m.src=EPB+epCode(e)+".svg"; }); }
+  function emojiPic(e){ const n=++epN; const font=()=>{ clearBoard(); g.save(); g.textAlign="center"; g.textBaseline="middle"; g.font='520px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(e, PW/2, PH/2+30); g.restore(); };
+    font(); epLoad(e).then(m=>{ if(n!==epN || !S || W[S.cur]===undefined || W[S.cur][2]!==e) return; const z=Math.min(PW,PH)*.8; clearBoard(); g.drawImage(m,(PW-z)/2,(PH-z)/2,z,z); }).catch(()=>{}); const nx=S && S.q && S.q[0]; if(nx!==undefined && W[nx]) epLoad(W[nx][2]).catch(()=>{}); }
   function thumb(){ try{ const c=document.createElement("canvas"); c.width=200; c.height=150; c.getContext("2d").drawImage(cv,0,0,200,150); return c.toDataURL("image/jpeg",.7); }catch(e){ return ""; } }
   function galAdd(i){ const L=GL(); const d=thumb(); if(!d) return; L.unshift({w:W[i][0], ko:W[i][1], d, at:Date.now()}); st("hyeng_proto_dwg", L.slice(0,12)); }
   /* ── 내 기록 ── */

@@ -10,7 +10,7 @@ const DRESS=(()=>{
   const land=()=>innerWidth>VH() && innerWidth>=600;
   const panW=()=>{ const e=$("avP"); let w=0; try{ w=e.getBoundingClientRect().width; }catch(x){} return (w>100 && w<innerWidth*.8 ? w : Math.min(600,innerWidth*.54))+14; };
   const css=document.createElement("style"); css.textContent=`
-body.dress #iUI,body.dress #iUI *,body.dress #ihChat,body.dress #ihAct,body.dress #coach,body.dress .tl,body.dress .vcB,body.dress .bar.bot,body.dress #ttl{visibility:hidden!important}
+body.dress #yGd,body.dress #hBait,body.dress #hQ,body.dress #hFull,body.dress #hEnv,body.dress #iUI,body.dress #iUI *,body.dress #ihChat,body.dress #ihAct,body.dress #coach,body.dress .tl,body.dress .vcB,body.dress .bar.bot,body.dress #ttl{visibility:hidden!important}
 @media (orientation:landscape) and (min-width:600px){ body.dress #avP.sheet,body.tui.dress #avP.sheet{left:auto;right:10px;top:10px;bottom:10px;width:calc(min(600px,54vw) / var(--wz,1));max-height:none!important;border-radius:26px;border:3px solid var(--line2)} }
 #dressH{position:fixed;left:50%;top:calc(50vh - 46px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:99px;background:rgba(60,34,30,.62);color:#fff;font:800 14px var(--kr,sans-serif);pointer-events:none;opacity:0;transition:opacity .35s}
 #dressH.on{opacity:1} @media (orientation:landscape) and (min-width:600px){ #dressH{left:22vw;top:auto;bottom:16px} }`; document.head.appendChild(css);

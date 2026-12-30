@@ -433,10 +433,10 @@ body.hud-ok .gearBtn .hico.gear{display:block} body.hud-ok .gearBtn .gz{display:
   background:#ffe7b2;border:2px solid #3c2a10;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .setRange::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#ffe7b2;border:2px solid #3c2a10}
 #setQual{flex-wrap:nowrap !important;gap:6px !important;width:100%}
-#setQual .tile{flex:1 1 0;width:auto !important;height:44px;padding:0 2px !important;border-image:none !important;
+#setQual .tile{flex:1 1 0;width:auto !important;height:44px;padding:0 2px !important;box-sizing:border-box;border-image:none !important;
   border:2px solid rgba(255,255,255,.08) !important;border-radius:12px !important;background:rgba(20,14,44,.55) !important;
   filter:none !important;box-shadow:none !important;clip-path:none !important}
-#setQual .tile b{font-size:13px;color:#b9aede}
+#setQual .tile b{font-size:13px;color:#b9aede;margin-top:0;line-height:40px}   /* (v777) 글자가 칸 위쪽에 붙던 것 */
 #setQual .tile.sel{background:linear-gradient(180deg,#ffd978,#f0a92a) !important;border-color:#150c28 !important}
 #setQual .tile.sel b{color:#2a1c06 !important}
 /* ── HUD 아이콘 ── */
@@ -3243,7 +3243,7 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
 @media (orientation:landscape) and (max-height:640px) and (min-width:700px){   /* (v672) 520 → 640: PC 창(894×551)에서도 「들어가기」가 화면 밖이었음 */
       /* (v672) 「친구랑 보드게임 방 만들기」도 오른쪽 칸(숫자판 아래)으로 — 왼쪽 맨 아래라 스크롤해야 보였음 */
   .newsIn #btnNewsOk{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 16px rgba(0,0,0,.25)} }
-.rdJoinIn b{font-size:20px} .rdJoinIn p{margin:6px 0 0;font-size:13px;color:#cfc4f2;font-weight:700}
+.rdJoinIn b{font-size:20px} .rdJoinIn p b{font-size:inherit} .rdJoinIn p{margin:6px 0 0;font-size:13px;color:#cfc4f2;font-weight:700}
 .rdJoinIn input{font:900 22px var(--font);padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;text-align:center;letter-spacing:2px}
      /* (v340) 👥 반 탭 */
 #shAdmin .mini.armed{background:#ff5a4e;color:#fff;border-color:#ff5a4e;animation:armP .6s ease-in-out infinite alternate} @keyframes armP{to{transform:scale(1.06)}}
@@ -4657,10 +4657,10 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 #scStudy.thK .stWN .stDot.ph{margin-bottom:-6px}
 
 /* 유치원 길: 연잎 사이 점선 · 오늘 할 연잎에 개구리 */
-#scStudy.thK .stNode + .stNode::before{content:"";position:absolute;left:50%;top:-34px;width:8px;height:30px;margin-left:-4px;background:radial-gradient(circle,#fff 0 3px,transparent 3.6px) center top/8px 10px repeat-y;opacity:.9}
+#scStudy.thK .stNode + .stNode::before{content:"";position:absolute;left:50%;top:-27px;width:8px;height:23px;margin-left:-4px;background:radial-gradient(circle,#fff 0 3px,transparent 3.6px) center top/8px 10px repeat-y;opacity:.9}
 #scStudy.thK .stNode .stDot{width:118px;height:84px}
 #scStudy.thK .stNode .stDot.now::after{content:"";position:absolute;right:-30px;top:-26px;width:52px;height:48px;background:url(../assets/d30/k/fg3.webp) center/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
-#scStudy.thK .stNode .stNow{top:-30px}
+#scStudy.thK .stNode .stNow{top:-30px} #scStudy.thK .stNode.isNow{margin-top:24px}   /* (v777) 「지금 여기」가 위 연잎의 이름 · 별을 덮던 것 */
 /* 발판 글자: 윗면 가운데에 */
 #scStudy.thG .stOpt:not(.balO){min-height:104px;padding:0 12px 30px;display:flex;align-items:center;justify-content:center;text-align:center;background-size:contain!important;background-position:center!important}
 #scStudy.thG .stOpt:not(.balO).bad{background-size:92% auto!important;background-position:center 75%!important}
@@ -5825,3 +5825,12 @@ body.tabP #plabel{font-size:19px} body.tabP #comboTag{font-size:19px}
 @media (min-height:600px){ body.tabP.hudC #hud .top,body.tabL.hudC #hud .top{height:76px} body.tabP.hudC #chipStage .stL,body.tabL.hudC #chipStage .stL{font-size:13px} body.tabP.hudC #chipStage b,body.tabL.hudC #chipStage b{font-size:35px} body.tabP.hudC #chipStage .stZ,body.tabL.hudC #chipStage .stZ{font-size:15px} body.tabP.hudC #uScore,body.tabL.hudC #uScore{font-size:28px} body.tabP.hudC #uScore .scS,body.tabL.hudC #uScore .scS{width:26px;height:26px} body.tabP.hudC.hud-ok .hearts .hico,body.tabL.hudC.hud-ok .hearts .hico{width:33px;height:33px} body.tabP.hudC #fsBtn,body.tabL.hudC #fsBtn{transform:none} }
 @media (orientation:landscape) and (min-height:900px){ body.tabL .rdJoinIn{zoom:1.28;max-height:calc((100vh - 40px) / 1.28)} }   /* TV·큰 모니터에서 미션 창이 넘쳐 단추가 밑으로 숨던 것 */
 @media (max-height:520px){ #monMt .mnHd{height:28px;min-height:0} #monMt .mnHd button{height:28px} #monMt .mnBt button,#monMt .mnBt .btn{height:34px;min-height:0;padding-top:0;padding-bottom:0} }
+
+/* (v777) 휴대폰에서 누르기 작던 단추 — 도감 고르기 26~28px · 뒤로 29px · 미션 27px → 34~40px */
+#dexSort button,#dexLv button,#dexFilt button{min-height:36px;min-width:42px}
+#dexHead .dBack,#dexDet .wBack{min-height:40px}
+.dmRow .dmGo{min-height:38px;min-width:50px}
+#btnSetNews{min-height:38px}
+#nmRow .nmBtn,.kwBox .nmBtn{min-height:40px}
+#sbChips .sbChip{position:relative}
+#sbChips .sbChip::after{content:"";position:absolute;inset:-7px -3px}
