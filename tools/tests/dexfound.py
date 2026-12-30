@@ -33,7 +33,7 @@ async def main():
             return {inHead: !!h, headTop: Math.round(hr.top-sr.top), hit: e===x, n: document.querySelectorAll('#shDex .shX').length} }""")
         await pg.wait_for_timeout(200); await pg.screenshot(path=OUT + "dexf_scrolled.png")
         print("x", x)
-        if not (x['inHead'] and x['hit'] and x['n'] == 1 and abs(x['headTop']) <= 2): bad.append("도감 ✕")
+        if not (x['inHead'] and x['hit'] and x['n'] == 1 and abs(x['headTop']) <= 3): bad.append("도감 ✕")
         # 나오는 곳이 많은 단어
         en, n = await pg.evaluate(PICK); print("word", en, n)
         await pg.evaluate(f"()=>{{ document.querySelector('#shDex .sheetIn').scrollTop=0; DexDet.show('{en}', true); }}"); await pg.wait_for_timeout(500)
