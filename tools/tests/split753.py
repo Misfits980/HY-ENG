@@ -31,7 +31,7 @@
   ㉒ 「이어서 하기」 — 나중 받기 길에서 run.js 를 받은 뒤 startGame 이 오류 → 설정 화면 「설정을 다시 골라주세요」(예전엔 처리 안 된 약속 오류로 첫 화면에 그대로)
   ㉑ 교실 달리기 레이스: 나중 받기 아이 기기 — 선생님이 출발하면 js/run.js 를 받고 달림(G.race) · 미리 넣기 길은 켤 때 run 이 진짜 · 차례 cls → run → admin
 진짜 서버·바깥 주소는 안 씀(harness 죽은 프록시 · HY_FB_LOCAL)."""
-import asyncio, sys, os, re, json, gzip, hashlib, subprocess
+import time, asyncio, sys, os, re, json, gzip, hashlib, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import *
 from playwright.async_api import async_playwright
@@ -276,7 +276,8 @@ async def main():
         await pg.evaluate("()=>{ window._t2=null; HYMOD.need('t2').then(()=>{ window._t2='ok'; }, e=>{ window._t2='no:'+e.message; }); }")
         await pg.wait_for_timeout(1500)
         ok(await pg.evaluate("()=>!document.getElementById('hyModCard')") and len(HITS.get("js/_t2.js", [])) == 2, "⑤ 0.7초 쉬고 두 번째 (아직 카드 없음) %d" % len(HITS.get("js/_t2.js", [])))
-        await pg.wait_for_timeout(1500)
+        try: await pg.wait_for_selector("#hyModCard", timeout=20000)
+        except Exception: pass
         r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, t:c.innerText, again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
         ok(r and r["why"] == "net" and "못 받았어요" in r["t"] and r["again"] and r["re"] and len(HITS["js/_t2.js"]) == 3, "⑤ 3번 못 받음 → 「못 받았어요」 카드(다시 해 보기 · 🔄) %s" % (r and r["t"].replace("\n", " ")))
         rec = await pg.evaluate("()=>(GUARD.sent||[]).filter(x=>x.k==='mod').map(x=>x.m)")
@@ -412,7 +413,10 @@ async def real_mods(ctx):
     await pg.close()
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "fail"
     pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
-    await press_ver(pg); await pg.wait_for_timeout(7000)
+    await press_ver(pg)
+    try: await pg.wait_for_selector("#hyModCard", timeout=30000)
+    except Exception: pass
+    await pg.wait_for_timeout(300)
     r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return c ? {why:c.dataset.why, k:c.dataset.k, t:c.innerText.replace(/\\s+/g,' '), again:!!c.querySelector('#hyModAgain'), re:!!c.querySelector('#hyModRe')} : null; }")
     ok(r and r["why"] == "net" and r["k"] == "admin" and r["again"] and r["re"] and len(RH.get("js/admin.js", [])) == 3 and not await pg.evaluate(SHOWN),
        "⑨ 3번 다 끊김 → 「못 받았어요」 카드(다시 해 보기 · 🔄 다시 켜기) · 관리 화면 안 뜸 %s" % (r and r["t"]))
@@ -431,8 +435,10 @@ async def real_mods(ctx):
     errs = []; RH.clear(); MODE.clear(); MODE["js/admin.js"] = "old"
     pg = await lazy_page(ctx, errs, "localStorage.removeItem('hyeng_teacher_dev'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now()));")   # (v753 P1-A) 비밀번호를 넣은 탭
     await pg.evaluate("()=>{ window._ao=null; Admin.open().then(()=>{ window._ao='ok'; }, e=>{ window._ao='no:'+e.name; }); }")
-    await pg.wait_for_timeout(1500)
-    u = RH.get("js/admin.js", [])
+    t0 = time.time()
+    try: await pg.wait_for_selector("#hyModCard", timeout=20000)   # (v777) 정해진 1.5초 대신 카드가 뜰 때까지 — 느린 기계에서 헛실패
+    except Exception: pass
+    print("   카드까지 %.1f초" % (time.time()-t0)); u = RH.get("js/admin.js", [])
     r = await pg.evaluate("()=>{ const c=document.getElementById('hyModCard'); return {why:c && c.dataset.why, t:c && c.innerText.replace(/\\s+/g,' '), stub:Admin.__hyStub||'', done:!!HYMOD.done.admin, sh:document.getElementById('shAdmin').classList.contains('on'), sc:document.querySelectorAll('script[data-mod=admin]').length}; }")
     ok(r["why"] == "new" and "새 버전" in (r["t"] or "") and r["stub"] == "admin" and not r["done"] and not r["sh"] and r["sc"] == 0 and len(u) == 2 and "hyr=" in u[1],
        "⑩ 지문 다름 → ?hyr= 로 한 번 더 → 그래도 다름 → 「새 버전」 카드 · 코드 안 돎(대역 그대로 · 관리 화면 안 뜸) %s" % (r["t"]))
@@ -466,8 +472,8 @@ async def real_mods(ctx):
     await pg.close()
     errs2 = []; RH.clear()
     pg = await lazy_page(ctx, errs2)
-    await pg.evaluate("()=>{ HyHW.L=[{id:'t1', on:1, set:Study.load().set||'el1', from:0, to:1, goal:1, due:Date.now()+3*864e5, title:'토토 반 숙제', at:Date.now()}]; window._sl=HyHW.slip('t1'); }")
-    for _ in range(20):
+    await pg.evaluate("()=>{ HyHW.L=[{id:'t1', on:1, set:Study.load().set||'el1', from:0, to:1, goal:1, due:Date.now()+3*864e5, title:'토토 반 숙제', at:Date.now()}]; const K=HyHW.L; Object.defineProperty(HyHW,'L',{get:()=>K,set(){},configurable:true}); window._sl=HyHW.slip('t1'); }")   # (v777) 가짜 서버의 빈 숙제 목록이 도중에 덮어써 헛실패
+    for _ in range(75):
         if await pg.evaluate("()=>!!document.querySelector('#paper.ppSlip')"): break
         await pg.wait_for_timeout(200)
     r = await pg.evaluate("()=>({s:document.querySelectorAll('#paper.ppSlip .slip').length, done:!!HYMOD.done.paper, pb:!!document.querySelector('#paper [data-pp=print]')})")
