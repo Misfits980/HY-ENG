@@ -103,6 +103,7 @@ function start(api){
   const SFX=api.sfx, LOW=!!api.low; api.menu=true; css(); api.ui.classList.add("spOn");
   let gone=false, paused=false, fast=0, mode="menu", ready=false;
   const SET=Object.assign({bump:1}, st("hyeng_proto_spset")||{});
+  if(!SET.v7){ SET.v7=1; try{ SET.bump=(window.HYCHAT && HYCHAT.kinder && HYCHAT.kinder())?1:0; }catch(e){ SET.bump=0; } }   /* (v777) 옆 벽(범퍼) = 유치부만 처음부터 켬 · 나머지는 도랑이 있는 진짜 레인 (한 번만 바꿈 · 단추로 켤 수 있음) */
   const REC=()=>Object.assign({bw:0, dt:0, dt3:0, d301:0, strikes:0, bulls:0}, st("hyeng_proto_spr")||{});   /* (v754 P6-0b) dt3 = 새 다트 9개 최고 · d301 = 301 가장 적은 다트 수 · dt = 예전 다트(「예전」으로만) */
   const TM=[]; const later=(s,fn)=>TM.push({t:fast?Math.min(s,.03):s, fn});
   /* ══ 3D ══ */

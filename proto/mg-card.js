@@ -215,7 +215,7 @@ function start(api){
   function sorted(){ const h=(meP()?meP().h:[]).map(CARD); const co=c=>c?CS.indexOf(c):9; return sortK==="c" ? h.sort((a,b)=>co(a.c)-co(b.c) || ORDV(a.v)-ORDV(b.v)) : h.sort((a,b)=>ORDV(a.v)-ORDV(b.v) || co(a.c)-co(b.c)); }
   function layoutHand(){ handSig=""; drawHand(); }
   function drawHand(){ if(!meP()){ HAND.innerHTML=""; return; } const h=sorted(), W=innerWidth, H=innerHeight, land=W>H, n=Math.max(1,h.length), my=isMyTurn();
-    const cw=Math.round(Math.max(44, Math.min(land?H*.19:118, H*(land?.19:.14), (W*(land?.5:.86))/(1+(n-1)*.64)))), ov=Math.round(cw*.36), rot=Math.min(4.2, 30/n);
+    const cw=Math.round(Math.max(44, Math.min(land?H*.19:118, H*(land?.19:.14), (W*(land?(H>620?.43:.5):.86))/(1+(n-1)*.64)))), ov=Math.round(cw*.36), rot=Math.min(4.2, 30/n);
     const sig=h.map(k=>k.id).join(",")+"|"+cw+"|"+my+"|"+G.cur+"|"+(G.top&&G.top.id)+"|"+G.pend+"|"+G.over;
     if(sig===handSig) return; handSig=sig; const mid=(n-1)/2;
     HAND.innerHTML=h.map((k,i)=>{ const can=my && okC(k); const d=i-mid;
@@ -541,7 +541,7 @@ function start(api){
   function fitCam(){ const a=cam.aspect||1; if(Math.abs(a-lastA)<.01) return; lastA=a; let fov, p, l;
     if(a<1){ const t=Math.max(0,Math.min(1,(a-.46)/(.72-.46))); fov=52-8*t; p=[0,4.15-.25*t,5.35-.75*t]; l=[0,.6,-.15-.1*t]; }
     else { const t=Math.max(0,Math.min(1,(a-1.3)/(2.16-1.3))); fov=46-4*t; p=[0,3.0-.1*t,3.55-.15*t]; l=[0,.8,-.62]; }
-    cam.fov=fov; cam.position.set(...p); cam.lookAt(...l); cam.updateProjectionMatrix(); HUD.classList.toggle("land", a>=1); HUD.classList.toggle("pad", a>=.6 && a<1); layoutHand(); }
+    cam.fov=fov; cam.position.set(...p); cam.lookAt(...l); cam.updateProjectionMatrix(); HUD.classList.toggle("land", a>=1); HUD.classList.toggle("big", a>=1 && innerHeight>620); HUD.classList.toggle("pad", a>=.6 && a<1); layoutHand(); }
   function tick(dt){ if(paused || gone) return; const steps=fast?20:1;
     for(let s=0;s<steps;s++){ const d=fast?.05:dt;
       for(let i=TM.length-1;i>=0;i--){ TM[i].t-=d; if(TM[i].t<=0){ const f=TM[i].fn; TM.splice(i,1); try{ f(); }catch(e){ console.warn("CP", e); } } }

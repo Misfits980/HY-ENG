@@ -90,7 +90,7 @@ function make(k, o){
       if(!end){ const f=clamp((u-.35)/.72,0,1); b.scale.setScalar(s); b.position.y=y+s*.9+(1-f*f)*1.5; b.visible=u>.35; }
       if(was!==i){ if(was>=0){ pop(0,y,.6,low?5:9,end||i===N-1?1.7:1); sh=.45; } was=i; } sh=Math.max(0,sh-dt); ring.material.opacity=sh*1.6; ring.scale.setScalar((1.5-sh*1.6)*(.5+s)); ring.position.y=y;
       arm(me,"L",-2.72,.42+s*.18,dt); arm(me,"R",-2.72,-.42-s*.18,dt); me.g.scale.set(1.05*(1+.03*(u<.2?1:0)),1.05*(1-.05*(u<.2?Math.sin(u/.2*PI):0)),1.05); me.face(i>=N-2?"wow":i>=6?"grin":"smile"); me.g.rotation.y=Math.sin(t*.9)*.12; });
-    F.w=3.3; F.h=3.1; F.cy=1.45; },
+    F.w=4.1; F.h=3.1; F.cy=1.45; },
   /* ── 🔴 4줄 팡 ── */
   c4(){ inn(); win(-1.75,2.25,-2.5,1.1,1.1); lamp(1.7,2.35,-1.3); plant(2.25,-1.6,1.25); const CO=5, RO=4, G=.36, bxX=-(CO-1)/2*G, by=.98;
     bx(2.7,.12,1.05,0xb9804f,0,.62,-.35,null,.04); [[-1.15,.0],[1.15,.0],[-1.15,-.7],[1.15,-.7]].forEach(([x,z])=>bx(.12,.58,.12,0x8f5c36,x,.29,z,null,.02));
@@ -147,12 +147,12 @@ function make(k, o){
     for(let i=0;i<3;i++) bx(.3,.03,.44,0x7a4fa0,.42,TY+.075+i*.03,CZ-.25,null,.005); { const t=one(cg,KM,.42,TY+.155,CZ-.25); t.rotation.x=-PI/2; }
     const BT=(window.CPA&&CPA.BOTS)||[], me=kid(o.av,0,-1.1,0,1.08), l=kid((BT[0]||{av:{hair:"bun",hc:6,style:"dress",top:6}}).av,-1.36,-.2,.95,1), r=kid((BT[1]||{av:{hair:"short",hc:1,style:"hoodie",top:3,hat:"cap"}}).av,1.36,-.2,-.95,1);
     const fan=(A,back)=>{ const g=new THREE.Group(); for(let i=0;i<4;i++){ const m=new THREE.Mesh(cg,back?KM:CM[i]); m.position.set((i-1.5)*.1,.1-Math.abs(i-1.5)*.02,i*.006); m.rotation.z=-(i-1.5)*.2; m.scale.setScalar(.82); g.add(m); } S.add(g); return g; };
-    const f0=fan(me); f0.position.set(-.3,.86,-.78); f0.rotation.set(-.35,.15,.12); f0.scale.setScalar(.82); [[l,-1.02,.5],[r,1.02,-.5]].forEach(([A,x,ry])=>{ const g=fan(A,1); g.position.set(x,.92,.12); g.rotation.set(-.2,ry,0); g.scale.setScalar(.72); });
+    const f0=fan(me); f0.position.set(-.3,.86,-.78); f0.rotation.set(-.35,.15,.12); f0.scale.setScalar(.82); [[l,-.94,.5],[r,.94,-.5]].forEach(([A,x,ry])=>{ const g=fan(A,1); g.position.set(x,.8,.2); g.rotation.set(-.3,ry,0); g.scale.setScalar(.62); });   /* (v777) 카드가 친구 얼굴을 가리던 것 → 낮고 작게 */
     const PL=[]; for(let i=0;i<5;i++){ const m=one(cg,CM[i%4],0,-9,CZ); PL.push(m); } const FR=[[.25,1.05,-.7],[1.05,1.0,.05],[-1.05,1.0,.05]]; let c0=-1;
     ani.push((t,dt)=>{ const D=1.25, n=Math.floor(t/D), u=(t%D)/D, who=n%3; for(let i=0;i<5;i++){ const age=n-i, m=PL[((age%5)+5)%5]; if(age<0){ m.position.y=-9; continue; } const w=age%3, a=FR[w], k=i===0?ease(clamp(u/.42,0,1)):1; m.material=CM[age%4]; const ex=-.18+((age*7)%5-2)*.025, ez=CZ+.12+((age*3)%5-2)*.025; m.position.set(a[0]+(ex-a[0])*k, a[1]+(TY+.07+(4-i)*.008-a[1])*k+Math.sin(k*PI)*.42, a[2]+(ez-a[2])*k); m.rotation.set(-PI/2*k, 0, (1-k)*5+((age*11)%7-3)*.09); }
       if(c0!==n && u>.42){ c0=n; pop(-.18,TY+.14,CZ+.12,low?3:6,.7); }
       [[me,0],[r,1],[l,2]].forEach(([A,w])=>{ const on=who===w&&u<.5; arm(A,"R",on?-1.75:-1.05,on?-.1:.35,dt,12); arm(A,"L",-1.05,-.35,dt,12); A.face(on?"grin":"smile"); A.g.position.y=(A===me?.17:0)+(on?Math.sin(clamp(u/.4,0,1)*PI)*.05:0); }); me.g.rotation.y=Math.sin(t*.8)*.08; });
-    F.w=3.25; F.h=2.35; F.cy=1.02; F.y=1.95; },
+    F.w=3.95; F.h=2.35; F.cy=1.02; F.y=1.95; },
   /* ── 💦 물총 아레나 ── */
   arena(){ S.fog=null; add(new THREE.PlaneGeometry(30,14),P.wall,0,5,-7); bx(34,.1,18,0xffe3a1,0,-.05,0,null,0); add(new THREE.CylinderGeometry(3.4,3.4,.06,40),0x5fc4f5,.6,.01,-3.2,null,[1.25,1,.62]); add(new THREE.CylinderGeometry(3.62,3.62,.04,40),0xffffff,.6,0,-3.2,null,[1.25,1,.62]);
     [[-2.6,2.9,-6],[1.7,3.4,-6.3],[3.4,2.6,-6]].forEach(([x,y,z])=>[[0,0,.42],[.42,-.06,.32],[-.42,-.08,.3]].forEach(([a,b,r])=>add(new THREE.SphereGeometry(r,14,10),0xffffff,x+a,y+b,z,null,[1.25,.85,.4])));

@@ -15,7 +15,7 @@ const BALL=[
 const CH=[[0],[0,1,2],[3,6],[5,9],[1,4,7],[0,3,5],[2,4,8],[1,5],[3,5],[6,9]], CHB=14;
 
 function css(){ if(document.getElementById("bwCss")) return; const s=document.createElement("style"); s.id="bwCss"; s.textContent=`
-@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice2.woff2") format("woff2");font-display:swap}
 #mgUI .bwOn .spSc{display:none!important}
 .bwF{font-family:"HY Juice","Black Han Sans",Jua,sans-serif;font-weight:400}
 .bwH{position:absolute;inset:0;pointer-events:none;font-family:Jua,sans-serif;color:#f4f8ff;display:none} .bwOn .bwH{display:block}
