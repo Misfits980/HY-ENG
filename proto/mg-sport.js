@@ -418,7 +418,7 @@ function start(api){
     return [a*(Math.sin(t*1.3+P[0])*.9+Math.sin(t*2.9+P[1])*.3+Math.sin(t*5.3+P[2])*.1), a*(Math.sin(t*1.1+P[3])*.9+Math.sin(t*3.3+P[4])*.3+Math.sin(t*4.7+P[5])*.1)]; }
   function wob(){ return wobAt(DT.wob, DT.hold?DT.ht:0, DT.ph, ampOf(rndOf())); }
   /* 조준 원 반지름(판 = 1) — h = 버틴 시간 · mv = 손가락이 움직인 만큼 · fin = 마지막 한 발 */
-  function spGoal(h, mv, fin, kid){ return Math.min(SP.max, ((kid==null?KIDS:kid)?SP.kid:SP.min)+Math.min(.26, Math.max(0,mv-.05)*1.3)+Math.max(0,h-1.9)*.09+(fin?.03+.03*Math.sin(h*6.5):0)); }
+  function spGoal(h, mv, fin, kid){ return Math.min(SP.max, ((kid==null?KIDS:kid)?SP.kid:SP.min)+Math.min(.26, Math.max(0,mv-.05)*1.3)+Math.max(0,h-1.9)*.09+(fin?.015*Math.sin(h*6.5):0)); }
   const spStep=(r, goal, dt)=>r+(goal-r)*(1-Math.exp(-dt*(goal>r?13:1.7)));
   /* 원 안 어디 — 가운데 쪽에 더 많이 */
   const inRing=r=>{ const a=Math.random()*Math.PI*2, q=r*Math.pow(Math.random(),.62); return [Math.cos(a)*q, Math.sin(a)*q]; };
