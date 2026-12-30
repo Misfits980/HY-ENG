@@ -12829,8 +12829,8 @@ const HyHW = {
   ok(x){ const c=this.c, set=c.set; if(x.fin) return Study.lv(set, x.n)>0; return (Study.tierLes(set, x) ? Study.starN(set, x) : Study.lv(set, x.n)) >= Math.min(c.goal|0||1, Study.tierLes(set, x) ? 6 : 3); },
   inHw(set, x){ if(!this.on()) return false; const c=this.c; if(set!==c.set) return false; const L=Study.lessons(set), i=L.indexOf(x); return i>=(c.from|0) && i<=(c.to|0); },
   prog(){ const L=this.list(); return [L.filter(x=>this.ok(x)).length, L.length]; },
-  dueTxt(c){ c=c||this.c; const d=new Date(c.due||0), ms=(c.due||0)-Date.now(), W="일월화수목금토";
-    return ms<0 ? "마감 지남" : (d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")까지"+(ms<864e5 ? " · 오늘!" : ""); },
+  dueTxt(c){ c=c||this.c; const d=new Date(c.due||0), ms=(c.due||0)-Date.now(), W="일월화수목금토", k=t=>new Date(t).toDateString();   /* (v777) 하루 전에도 「오늘!」이라고 하던 것 → 진짜 날짜로 */
+    return ms<0 ? "마감 지남" : (d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")까지"+(k(d)===k(Date.now()) ? " · 오늘!" : k(d)===k(Date.now()+864e5) ? " · 내일!" : ""); },
   card(){ let g=""; try{ g=this.cardW(); }catch(e){} try{ g+=this.cardG(); }catch(e){} if(!this.on()) return g; const c=this.c, [f,t]=this.prog(), E=x=>Raid.esc(x), done=f>=t && t>0;
     return g+'<div class="hwCard'+(done?' done':'')+((c.due||0)<Date.now() && !done?' late':'')+'"><div class="hwT"><b>📌 숙제 · '+E(c.title||"")+'</b><small>'+E(this.GOAL[c.goal]||"")+'까지 · '+this.dueTxt()+'</small></div>'
       +'<div class="hwBar"><u style="width:'+Math.round(f/Math.max(1,t)*100)+'%"></u><span>'+f+' / '+t+' Stage</span></div>'
