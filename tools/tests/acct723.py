@@ -142,7 +142,7 @@ async def main():
             rv0 = db()["db"]["kacct"][uid]["main"]["rev"]
             await bp.evaluate("()=>{ Wallet.adjust(23, '시험'); }"); r = await bp.evaluate("()=>Acct.save()"); ok(r is True, "B 저장 (rev 2)")
             rv = db()["db"]["kacct"][uid]["main"]["rev"]; ok(rv == rv0 + 1 and rv0 == 1, f"서버 rev 2 (전 {rv0} → {rv})")   # (v738) 값 보이게 — 무거울 때 한 번 틀림
-            await ap.evaluate("()=>Acct.check()"); await ap.wait_for_timeout(1800)
+            await ap.evaluate("()=>Acct.check()"); await ap.wait_for_timeout(1800); await ap.wait_for_function("()=>typeof Wallet!=='undefined' && !!window.Acct && document.readyState==='complete'", timeout=60000)   # (v777) 받아 오면 화면이 새로 켜짐 — 느린 기계에서 켜지는 중에 읽던 것
             ok(await ap.evaluate("()=>Wallet.gems()") == 800, "A: 여기서 바뀐 게 없으면 B 기록(💎800)을 받아 옴")
             # 둘 다 바꿈 → 먼저 저장한 쪽이 남고 다른 쪽은 맡겨 둠
             await bp.evaluate("()=>{ Wallet.adjust(5, '시험'); }"); await ap.evaluate("()=>{ Wallet.adjust(100, '시험'); }")
