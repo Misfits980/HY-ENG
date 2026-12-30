@@ -6951,7 +6951,7 @@ function runBack(err){
 const Study = (function(){
   const KEY="hyeng_study_v1"; const KEYf=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v417) 공용 패드 수업 모드 아이는 따로 칸 */ let mK=null; const SETS=["kinder","abc","short","long","digr","vowel2","sight","basic","basic2","elem","elem2","g56","rd1","rd2","rd3","mv0","mv1","jl","mid","phrase"], N=20, MAXW=30;   // (v225) 한 판에 과 단어를 모두 (30개까지)
   let m=null;
-  function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } m.lv=m.lv||{}; m.seen=m.seen||{}; if(!m.set) m.set="basic"; phMig(m); midMig(m); spMig(m); gvMig(m); tierMig(m); return m; }
+  function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } const O=x=>x && typeof x==="object" && !Array.isArray(x); if(!O(m)) m={};   /* (v777) 저장값이 깨지면 공부가 영영 안 열렸음 */ m.lv=O(m.lv)?m.lv:{}; m.seen=O(m.seen)?m.seen:{}; if(!m.set) m.set="basic"; phMig(m); midMig(m); spMig(m); gvMig(m); tierMig(m); return m; }
   try{ addEventListener("storage", e=>{ if(e.key && mK && e.key===mK) m=null; }); }catch(e){}   /* (v754 P2 2-1-D) 다른 탭이 공부 기록을 고치면 다시 읽음 — 미리 열어 둔 탭이 ★·만난 단어·오늘 Stage 를 옛것으로 덮던 것 */
   /* (v243) 예전 파닉스 Stage(짧은 a 20단어 = short-1 …)의 별 → 새 1-1 · 1-2 … 중 단어를 다 만난 Stage 로 옮긴다
      (v246) 장모음 o_e·u_e 를 나누고 ee·ea·ai·ay·oa 를 이중모음으로 옮김 → v243 저장(phv 1)의 별도 옮긴다 */

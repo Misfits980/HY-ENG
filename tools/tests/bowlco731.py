@@ -22,9 +22,12 @@ async def main():
             for _ in range(n):
                 for x in P2: await x.evaluate("async (dt)=>{ MG.step(dt,false); await null; }", dt)
                 await A.wait_for_timeout(40)
-        r = await A.evaluate("()=>[...document.querySelectorAll('#mgUI .puM [data-sg]')].map(b=>b.dataset.sg).join(',')")
-        ok(r.endswith(",co"), f"① 메뉴에 👫 친구 {r}")
-        for x in P2: await x.evaluate("()=>{ document.querySelector('#mgUI .puM [data-sg=\"co\"]').click(); document.querySelector('#mgUI .puM [data-m=\"bowl\"]').click(); }")
+        # (v777) 새 화면: 볼링 · 다트 고르기 → 볼링 → 「친구랑」
+        for x in P2: await x.evaluate("()=>document.querySelector('#mgUI [data-m=\"bowlL\"]').click()")
+        await A.wait_for_timeout(500)
+        r = await A.evaluate("()=>[...document.querySelectorAll('#mgUI .bwL .sm button')].map(b=>b.dataset.k).join(',')")
+        ok("co" in r.split(","), f"① 볼링 화면에 「친구랑」 {r}")
+        for x in P2: await x.evaluate("()=>document.querySelector('#mgUI .bwL .sm [data-k=\"co\"]').click()")
         await steps(3)
         r = [await x.evaluate("()=>[!!MG.run.RM, MG.run.RM && MG.run.RM.phase, getComputedStyle(document.querySelector('#mgUI .mgRoomP')).display, getComputedStyle(document.querySelector('#mgUI .spSc')).display]") for x in P2]
         ok(all(q[0] and q[1] == "room" and q[2] != "none" and q[3] == "none" for q in r), f"① 볼링 → 방 고르기 화면 (점수판 숨김) {r}")
@@ -47,8 +50,8 @@ async def main():
             r = [await x.evaluate("()=>{ const R=MG.run; return [R.CO, R.lanes.map(L=>L.on), R.lanes[1].nm, R.bw.ph]; }") for x in P2]
             if all(q[0] for q in r): break
         ok(all(q[0] and q[1] == [True, True, False] and q[3] == "aim" for q in r) and r[0][2] == "별사탕" and r[1][2] == "포포", f"③ 같이 시작: 왼쪽 레인 = 친구 이름 · 오른쪽 빈 레인 {r}")
-        r = [await x.evaluate("()=>{ const sc=document.querySelector('#mgUI .spSc'); return [[...sc.querySelectorAll('.rw .nm')].map(e=>e.lastChild.textContent).join(','), !!(MG.run.lanes[1].P && MG.run.lanes[1].P.g.visible)]; }") for x in P2]
-        ok(r[0] == ["포포,별사탕", True] and r[1] == ["별사탕,포포", True], f"③ 점수판 두 줄 · 친구 캐릭터 {r}")
+        r = [await x.evaluate("()=>{ const q=document.querySelector('#mgUI .bwH'); return [q ? q.textContent : '', getComputedStyle(document.querySelector('#mgUI .bwH')).display, !!(MG.run.lanes[1].P && MG.run.lanes[1].P.g.visible)]; }") for x in P2]
+        ok("별사탕" in r[0][0] and "포포" in r[1][0] and all(q[1] != "none" and q[2] for q in r), f"③ 점수판에 친구 이름 · 친구 캐릭터 {r}")
         # A 가 한 번 굴림 → B 화면 옆 레인에서도 굴러감
         await A.evaluate("()=>MG.run.throwBall(.1, 0, 11)")
         seen = False
@@ -59,19 +62,19 @@ async def main():
         await B.screenshot(path=OUT + "bowlco731_B_roll.png")
         # 끝까지 (둘 다 빠르게 · 아무렇게나)
         for x in P2: await x.evaluate("()=>{ MG.run.fast=true; }")
-        AUTO = "()=>{ const R=MG.run; if(R.bw.ph==='aim' && Math.random()<.5) R.throwBall((Math.random()-.5)*.5,(Math.random()-.5)*.2,8+Math.random()*5); return !!document.querySelector('#mgUI .puR'); }"
+        AUTO = "()=>{ const R=MG.run; if(R.bw.ph==='aim' && Math.random()<.5) R.throwBall((Math.random()-.5)*.5,(Math.random()-.5)*.2,8+Math.random()*5); return !!document.querySelector('#mgUI .bwE.on'); }"
         done = [False, False]
         for it in range(700):
             await steps(1)
             done = [await x.evaluate(AUTO) for x in P2]
             if all(done): break
         ok(all(done), f"⑤ 둘 다 끝 · 결과 ({it}걸음) {done}")
-        r = [await x.evaluate("()=>{ const R=MG.run; return [R.bw.rolls.slice(), R.lanes[1].rolls.slice(), (document.querySelector('#mgUI .puR')||{}).textContent||'']; }") for x in P2]
+        r = [await x.evaluate("()=>{ const R=MG.run; return [R.bw.rolls.slice(), R.lanes[1].rolls.slice(), (document.querySelector('#mgUI .bwE.on')||{}).textContent||'']; }") for x in P2]
         ok(r[0][0] == r[1][1] and r[1][0] == r[0][1], f"⑤ 점수가 두 화면에서 같음 A:{r[0][0]} = B가 본 A:{r[1][1]} · B:{r[1][0]} = A가 본 B:{r[0][1]}")
-        ok("별사탕" in r[0][2] and "포포" in r[1][2] and "친구랑" in r[0][2], f"⑤ 결과에 친구 이름 · 👫 {r[0][2][:70]} | {r[1][2][:70]}")
+        ok("별사탕" in r[0][2] and "포포" in r[1][2], f"⑤ 결과에 친구 이름 {r[0][2][:70]} | {r[1][2][:70]}")
         await A.evaluate("()=>MG.run.fast=false"); await A.wait_for_timeout(1200); await A.screenshot(path=OUT + "bowlco731_end.png")
         # ⑥ 「한 판 더」 = 다시 방 고르기 → 둘이 다시 시작 → 친구가 나가면 그 레인은 「나갔어요」 · 나는 끝까지
-        for x in P2: await x.evaluate("()=>{ MG.run.fast=false; const b=[...document.querySelectorAll('#mgUI .puR button')].find(b=>b.textContent.includes('한 판')); b && b.click(); }")
+        for x in P2: await x.evaluate("()=>{ MG.run.fast=false; const b=[...document.querySelectorAll('#mgUI .bwE.on button')].find(b=>b.textContent.includes('한 판')); b && b.click(); }")
         await A.wait_for_timeout(2500); await steps(3)
         r = [await x.evaluate("()=>!!(MG.run && MG.run.RM && MG.run.RM.phase==='room')") for x in P2]
         ok(all(r), f"⑥ 한 판 더 → 다시 방 고르기 {r}")
@@ -88,6 +91,8 @@ async def main():
         for _ in range(40):
             await steps(2)
             if all([await x.evaluate("()=>MG.run.CO") for x in P2]): break
+        await steps(12, .1); r = [await x.evaluate("()=>[MG.run.bw.rolls.length, MG.run.lanes[1].rolls.length, MG.run.lanes[1].ph]") for x in P2]
+        ok(all(q[0] == 0 and q[1] == 0 for q in r), f"⑥ 두 번째 판: 지난 판 점수가 안 넘어옴 {r}")
         eB2 = real_errs(eB); await cB.close(); P2[:] = [A]
         await A.evaluate("()=>{ TWN8.test=(TWN8.test||0)+11000; }")
         await steps(140, .1)
@@ -97,7 +102,7 @@ async def main():
         for it in range(400):
             await steps(1)
             if await A.evaluate(AUTO): break
-        r = await A.evaluate("()=>!!document.querySelector('#mgUI .puR')")
+        r = await A.evaluate("()=>!!document.querySelector('#mgUI .bwE.on')")
         ok(r, f"⑥ 나는 끝까지 · 결과 {r}")
         E1 = real_errs(eA) + eB2; ok(not E1, f"오류 없음 {E1[:3]}")
         await br.close()

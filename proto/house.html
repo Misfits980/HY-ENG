@@ -723,7 +723,11 @@ const PAD=(()=>{ const DK=HY_DEVK(), nick=DK.nick, shared=DK.shared; let kid=nul
   const id=kid ? String(kid.id).replace(/[^\w-]/g,"").slice(0,40) : "";
   return {shared, kid, id, owner, blocked, ns: shared ? (id ? "@"+id+"_" : "@_guest_") : ""}; })();
 function skey(k){ return PAD.ns && k.indexOf("hyeng_proto_")===0 ? "hyeng_proto_"+PAD.ns+k.slice(12) : k; }
-function store(k, v){ const kk=skey(k); try{ if(v===undefined) return JSON.parse(localStorage.getItem(kk)||"null"); localStorage.setItem(kk, JSON.stringify(v)); if(PAD.kid) padSave(); }catch(e){ return null; } }
+/* (v777) 저장값의 모양이 깨졌으면(목록 칸에 숫자 · 빈 {} 등) 없는 것으로 봄 — 가방·밭·나무 칸이 깨지면 마을이 영영 안 켜졌음.
+   속이 있는 값은 그대로 둠(모은 것을 지우지 않게) · a = 목록 · o = 묶음 */
+const SHP={}; "album bag border mailr plots plotxy stamps dwg".split(" ").forEach(x=>SHP[x]=1); "av avown c4r cookdex cpset dayr dq dwcol dwr dwset exch fish fishr forage frr full guest lib liked mails mats mg mgopt mine mkt mus npc res room rosa sold spr spset stk sto tfd tower tut vil".split(" ").forEach(x=>SHP[x]=2);
+function shpOk(k, v){ const t=SHP[k.slice(12)]; if(v==null || !t) return v; if(typeof v!=="object") return null; if(Array.isArray(v)!==(t===1) && !Object.keys(v).length) return null; return v; }
+function store(k, v){ const kk=skey(k); try{ if(v===undefined) return shpOk(k, JSON.parse(localStorage.getItem(kk)||"null")); localStorage.setItem(kk, JSON.stringify(v)); if(PAD.kid) padSave(); }catch(e){ return null; } }
 /* (v536) 사용자: "애들 마이 뉴타운을 싹 초기화해서 집 크기 배정부터" → My Town 처음부터 (한 번만 · 아이마다)
    남기는 것 = 집 코드(친구·방명록이 이어짐) · 하늘 타워 기록 · 나머지(방·가구·마당·가방·💎·도감·옷·할 일·땅)는 처음부터. 땅 = 서버 /hy/isle/lot2 (새로 고름)
    자동 브라우저(테스트)는 ?reset=1 일 때만 (테스트가 미리 넣은 값을 지우지 않게) */
@@ -1645,7 +1649,7 @@ function yHouseColors(){ const H=scene.userData.houseObj; if(!H) return; const h
   if(houseDoor) houseDoor.traverse(m=>{ if(m.isMesh && m.userData.door) m.material=M(HXC.d[hx.d|0]); }); H.traverse(m=>{ if(m.userData.shutter) m.material=M(HXC.d[hx.d|0]); }); try{ kkHouse(); }catch(e){} dirty=true; }
 function yMoveFixedTo(s, x, z){ const P=yFixedXY(s); P[0]=x; P[1]=z; const o=yFixedObj(s); o.position.set(x+0.5,0,z+0.5); dirty=true; }
 /* 저장 · 불러오기 */
-function yData(){ return {v:1, fp:(store("hyeng_proto_plotxy")||[]).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
+function yData(){ return {v:1, fp:(store("hyeng_proto_plotxy")||[]).filter(Array.isArray).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
 function ySave(){ if(visiting) return; store("hyeng_proto_yard", Object.assign(yData(), {s:ystock, gp:ownGP})); try{ pubSoon(); checkStamps(); }catch(e){} }
 function yLoad(d){ yplaced.splice(0).forEach(p=>p.obj.parent && p.obj.parent.remove(p.obj));
   yd={p:[], g:{}, pc:[0,0,0], db:{}, hx:{r:0,w:0,d:0}}; if(d){ yd.g=Object.assign({}, d.g||{}); yd.pc=(d.pc||[0,0,0]).slice(0,3).map(v=>v?1:0); while(yd.pc.length<3) yd.pc.push(0); yd.db=Object.assign({}, d.db||{}); yd.hx=Object.assign({r:0,w:0,d:0}, d.hx||{}); yd.wd=d.wd||""; yd.wl=d.wl||""; yd.sb=d.sb||""; yd.m6=d.m6|0; yd.ws=Array.isArray(d.ws)&&d.ws.length===2?d.ws.slice():null; yd.gc=d.gc|0; yd.pl=d.pl|0; yd.gr=d.gr|0; }
@@ -3345,7 +3349,7 @@ const WAL=(()=>{ const K="hyeng_wallet_v1", on=!PAD.shared || !!(PAD.kid && (PAD
     try{ localStorage.setItem(skey("hyeng_proto_gmerged"), "1"); }catch(e){} base=a.gems|0; return base; }
   function sync(g){ if(!on) return g; const a=rd(), d=(g|0)-base; if(d){ a.gems=Math.max(0, (a.gems|0)+d); if(d>0) a.earned=(a.earned|0)+d; note(a, d, d>0?"🏝 마을에서 벎":"🏝 마을에서 씀"); wr(a); } base=a.gems|0; return base; }
   return {on, init, sync, K}; })();
-let bag = store("hyeng_proto_bag") || [], gems = WAL.init(store("hyeng_proto_gems") || 0), tShift = 0;
+let bag = (store("hyeng_proto_bag") || []).filter(x=>x!=null), gems = WAL.init(store("hyeng_proto_gems") || 0), tShift = 0;
 /* 게임에서 돌아오면(뒤로 가기 bfcache)·다른 탭에서 바뀌면 지갑 다시 읽음 */
 /* (v754 P2) 뒤로 가기(bfcache)로 돌아왔는데 그새 아이가 바뀌었으면(로그아웃 → 다른 아이 로그인) 새로 켬 — 가방·집 코드·은행이 앞 아이 것으로 남아 새 아이 칸을 덮던 것 */
 const WHO0=(function(){ try{ return HY_WHO(); }catch(e){ return ""; } })();
@@ -3401,8 +3405,9 @@ function simPay(list){ let n=soldN(), g=0; list.forEach(v=>{ const full=Math.min
 function payout(v){ try{ tEv("sell"); }catch(e){} const c=Math.max(0, Math.round(v)); soldN(); sold.n+=c; store("hyeng_proto_sold", sold); try{ TECO.addCoin(c); }catch(e){} return c; }
 const WATER_H=12;
 let mats = store("hyeng_proto_mats") || {apple:2, branch:3, stone:2, "carrot seeds":3, "wheat seeds":3, "potato seeds":2, "tomato seeds":2, "strawberry seeds":2, "pumpkin seeds":1};
-let plots = (store("hyeng_proto_plots") || []).slice(0, PLOTS.length); while(plots.length<PLOTS.length) plots.push({s:null});   /* (v580) 밭 칸 = PLOTS 와 같은 길이 */
-let res = store("hyeng_proto_res") || {t:TREES.map(()=>({a:2, at:Date.now(), b:0})), r:ROCKS.map(()=>({n:3, at:Date.now()}))};
+let plots = (store("hyeng_proto_plots") || []).slice(0, PLOTS.length).map(p=>p && typeof p==="object" ? p : {s:null}); while(plots.length<PLOTS.length) plots.push({s:null});   /* (v580) 밭 칸 = PLOTS 와 같은 길이 */
+let res = (r=>r && Array.isArray(r.t) && Array.isArray(r.r) ? r : null)(store("hyeng_proto_res")) || {t:TREES.map(()=>({a:2, at:Date.now(), b:0})), r:ROCKS.map(()=>({n:3, at:Date.now()}))};
+TREES.forEach((_,i)=>{ if(!res.t[i] || typeof res.t[i]!=="object") res.t[i]={a:2, at:Date.now(), b:0}; }); ROCKS.forEach((_,i)=>{ if(!res.r[i] || typeof res.r[i]!=="object") res.r[i]={n:3, at:Date.now()}; });   /* (v777) 빈 칸은 채움 */
 let buffUntil = store("hyeng_proto_buff") || 0, rod2 = !!store("hyeng_proto_rod2");
 function saveFarm(){ store("hyeng_proto_mats", mats); store("hyeng_proto_plots", plots); store("hyeng_proto_res", res); store("hyeng_proto_buff", buffUntil); store("hyeng_proto_rod2", rod2); store("hyeng_proto_gems", gems); }
 function addMat(n, k){ mats[n]=(mats[n]|0)+(k==null?1:k); if(mats[n]<=0) delete mats[n]; saveFarm(); }
@@ -3488,7 +3493,7 @@ function hitRock(i){ tEv("rock"); regen(); const r=res.r[i]; wobble(scene.userDa
   if(r.n>0 && !canAdd("stone",1)){ fullMsg(); return; }
   if(r.n>0){ r.n--; if(r.n===2) r.at=now(); addMat("stone",1); gotList([["stone",1]]); } else gotList([]); saveFarm(); }
 /* ⛏ 광산 캐기 */
-let mres = store("hyeng_proto_mine") || {n:ORE_AT.map(()=>3), at:ORE_AT.map(()=>Date.now())};
+let mres = (r=>r && Array.isArray(r.n) && Array.isArray(r.at) ? r : null)(store("hyeng_proto_mine")) || {n:ORE_AT.map(()=>3), at:ORE_AT.map(()=>Date.now())};
 function oreType(i){ let x=hashf(dayKey()+"|ore|"+i)*100; for(const [t,w] of ORES){ x-=w; if(x<=0) return t; } return "stone"; }
 function regenMine(){ const t=now(); mres.n.forEach((n,i)=>{ const k=Math.floor((t-mres.at[i])/(4*3600e3)); if(k>0){ mres.n[i]=Math.min(3,n+k); mres.at[i]+=k*4*3600e3; if(mres.n[i]>=3) mres.at[i]=t; } }); }
 function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], key=t+n; if(R.userData.k===key) return; R.userData.k=key; while(R.children.length) R.remove(R.children[0]);

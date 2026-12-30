@@ -347,7 +347,7 @@ function start(api){
     W.end({win:!vs || rank===1, title:vs?(rank===1?"1등!":rank+"등"):s+"점!", sub:best?"내 최고 기록이에요":"최고 기록은 "+r.bw+"점", got, list:vs?tot.map(([L,q])=>[L===BW?(api.nick||"나"):L.nm, L===BW?api.av:(L.fav||L.bv.av), L===BW?"#2ad4ff":L.bv.col, q, L===BW]):null, chips:["스트라이크 "+sk+"번"].concat(vs?[]:[SET.bump?"범퍼 켬":"범퍼 없이"]), go:"bowl"}); if(vs && rank===1) try{ confetti(0,1.4,-3,LOW?40:100); }catch(e){} }
   /* ══ 👫 친구랑 (v731) — 방(MG.room) · 셋까지 · 내 레인은 내 기기가 굴리고, 옆 레인 = 친구가 보낸 「던진 값」을 그대로 굴려 보여 줌 · 핀은 친구가 보낸 결과(남은 핀)로 맞춤 ══ */
   let RM=null, CO=false, COL=[];
-  function coRoom(){ mode="bowl"; CO=false; COL=[]; PUI.menuHide(U); W.off(); SC.style.display="none"; BTN.style.display="none"; say(""); BOWL.visible=true; DART.visible=false; BW.ph="idle"; arrowM.visible=false; ball.position.set(0,BR,.3); ball.visible=true; camP=null;
+  function coRoom(){ mode="bowl"; CO=false; COL=[]; PUI.menuHide(U); W.off(); SC.style.display="none"; BTN.style.display="none"; say(""); BOWL.visible=true; DART.visible=false; BW.ph="idle"; BW.rolls=[]; BW.mk=[]; BW.th=null;   /* (v777) 지난 판 점수가 새 방으로 나가서, 친구 화면이 그것을 새 판으로 다시 굴리던 것 */ arrowM.visible=false; ball.position.set(0,BR,.3); ball.visible=true; camP=null;
     SIDE.forEach(L=>{ L.on=false; L.ph="idle"; L.ball.visible=false; if(L.P) L.P.g.visible=false; if(L.tag) L.tag.visible=false; sidePaint(L); });
     if(RM){ try{ RM.dispose(); }catch(e){} RM=null; }
     RM=MG.room(api, {pre:"mgb", title:"볼링 같이 하기", ic:"🎳", max:3, fill:false, wait:6000, send:.25, poll:.3, back:()=>{ coQuit(); bowlLobby(); }});

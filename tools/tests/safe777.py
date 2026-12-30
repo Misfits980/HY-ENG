@@ -3,6 +3,7 @@
    ① 오락실 게임 안에서도 「다시 시작」(그래픽 끊김) · 「다른 탭」 · 선생님 말 띠가 보임 (전엔 body.mgOn 이 다 숨김)
    ② 오락실 기록 · 그림 맞히기 기록 저장값이 깨져도 게임이 열림
    ③ 옛 아이패드: 캔버스 roundRect 가 없어도 채워 넣음 (「이달의 나 → 사진으로 저장」)
+   ⑤ 마을 저장값(가방 · 밭 · 나무 · 광산)이 깨져도 마을이 켜짐 · 속이 있는 값은 안 지움
    ④ 볼링 범퍼: 고른 적이 있으면 그대로 · 없으면 유치부만 켬"""
 import asyncio, os; os.environ["HY_REAL3D"]="1"
 from harness import *
@@ -22,6 +23,14 @@ async def main():
         r=await pg.evaluate("()=>{ const c=document.createElement('canvas'); c.width=c.height=40; const g=c.getContext('2d'); g.fillStyle='#f00'; g.beginPath(); g.roundRect(5,5,30,30,8); g.fill(); const a=(x,y)=>g.getImageData(x,y,1,1).data[3]; const o=[a(20,20),a(6,6),a(5,20),a(2,2)]; g.beginPath(); g.roundRect(0,0,10,10,[4]); g.roundRect(0,0,10,10,[1,2,3,4]); g.roundRect(0,0,4,4,99); g.fill(); return o; }"); ok(r[0]==255 and r[1]<60 and r[2]>200 and r[3]==0, f"③ roundRect 채움 {r}")
         for g,k,v in (("c4","hyeng_proto_mg","5"),("fruit","hyeng_proto_mg","\"x\""),("card","hyeng_proto_mg",'{"b":5,"t":[],"nd":"z"}'),("draw","hyeng_proto_dwr","true"),("draw","hyeng_proto_dwg","[null,1]"),("bowl","hyeng_proto_spr",'{"cupi":99,"cup":-1}'),("bowl","hyeng_proto_spset","[]")):
             errs.clear(); await pg.evaluate("([k,v])=>localStorage.setItem(skey(k),v)",[k,v]); r=await pg.evaluate(IN,g); await pg.wait_for_timeout(300); o=await pg.evaluate(OUT); await pg.evaluate("(k)=>localStorage.removeItem(skey(k))",k); ok(r and o and not errs, f"② {g} · {k}={v} 여도 열림 {errs[:2]}")
+        # ⑤ 마을
+        for k,v in (("bag","5"),("bag","{}"),("border","5"),("plots","{}"),("plotxy","5"),("res","{}"),("res",'{"t":[],"r":[null]}'),("mine","{}"),("mats","[]"),("tut","5")):
+            await pg.evaluate("([k,v])=>{ window.__o=localStorage.getItem(skey('hyeng_proto_'+k)); localStorage.setItem(skey('hyeng_proto_'+k),v); sessionStorage.setItem('__o', window.__o==null?'':window.__o); }",[k,v]); errs.clear(); await pg.goto(ORIGIN+"proto/house.html?isle=1&perf=off&n="+k)
+            try: await pg.wait_for_function("()=>typeof HOUSE!=='undefined' && !!HOUSE.place() && !HOUSE.trip().busy && !!renderer.info.render.frame",timeout=45000); r=True
+            except Exception: r=False
+            await pg.wait_for_timeout(600); e=await pg.evaluate("()=>{ try{ regen(); regenMine(); return ''; }catch(x){ return x.message; } }"); ok(r and not errs and not e, f"⑤ {k}={v} 여도 마을이 켜짐 {errs[:1]} {e}")
+            await pg.evaluate("(k)=>{ const o=sessionStorage.getItem('__o'); o?localStorage.setItem(skey('hyeng_proto_'+k),o):localStorage.removeItem(skey('hyeng_proto_'+k)); }",k)
+        r=await pg.evaluate("()=>{ const t=(k,v)=>{ localStorage.setItem(skey(k),JSON.stringify(v)); return JSON.stringify(store(k)); }; const o=[t('hyeng_proto_mats',{apple:3}), t('hyeng_proto_mats',[1,2]), t('hyeng_proto_mats',[]), t('hyeng_proto_coin',7), t('hyeng_proto_bait','x')]; ['mats','coin','bait'].forEach(k=>localStorage.removeItem(skey('hyeng_proto_'+k))); return o; }"); ok(r==['{"apple":3}','[1,2]','null','7','"x"'], f"⑤ 속이 있는 값은 그대로 {r}")
         B=[]
         for kid,s in ((True,None),(False,None),(True,'{"bu":0}'),(False,'{"bu":1}'),(True,'{"bump":0,"v7":1}')):
             await pg.evaluate("([kid,s])=>{ window.HYCHAT=window.HYCHAT||{}; HYCHAT.kinder=()=>kid; const k=skey('hyeng_proto_spset'); s?localStorage.setItem(k,s):localStorage.removeItem(k); }",[kid,s]); await pg.evaluate(IN,"bowl"); B.append(await pg.evaluate("()=>MG.run.SET.bump")); await pg.evaluate(OUT)
