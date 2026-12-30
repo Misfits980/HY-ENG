@@ -36,7 +36,7 @@ async def main():
             await pg.screenshot(path=OUT+"dart777_%d.png"%W); ok(not errs,"오류 없음 %s %s"%(tag,errs[:3]))
             if W!=1180: await ctx.close(); continue
             # ③ 조준 원 = 꽂히는 범위
-            r=await E("""()=>{ const R=MG.run, D=R.dt; R.A.go('nine'); const run=(mv,t)=>{ let s=R.SP.idle; for(let i=0;i<t*50;i++) s=R.spStep(s,R.spGoal(i/50,mv,false,false),.02); return +s.toFixed(3); }; return {still:run(0,1), move:run(.25,1), long:run(0,3.4), kid:(()=>{ let s=R.SP.idle; for(let i=0;i<50;i++) s=R.spStep(s,R.spGoal(i/50,0,false,true),.02); return +s.toFixed(3); })()}; }"""); ok(r["still"]<.15 and r["move"]>r["still"]*2 and r["long"]>r["still"]*1.35 and r["kid"]<r["still"],"③ 가만히 = 작아짐 · 움직이면 커짐 · 오래 끌면 다시 커짐 · 유치부는 더 작게 %s"%r)
+            r=await E("""()=>{ const R=MG.run, D=R.dt; R.A.go('nine'); const run=(mv,t)=>{ let s=R.SP.idle; for(let i=0;i<t*50;i++) s=R.spStep(s,R.spGoal(i/50,mv,false,false),.02); return +s.toFixed(3); }; return {still:run(0,1), move:run(.25,1), long:run(0,3.4), kid:(()=>{ let s=R.SP.idle; for(let i=0;i<50;i++) s=R.spStep(s,R.spGoal(i/50,0,false,true),.02); return +s.toFixed(3); })()}; }"""); ok(r["still"]<.21 and r["move"]>r["still"]*2 and r["long"]>r["still"]*1.35 and r["kid"]<r["still"],"③ 가만히 = 작아짐 · 움직이면 커짐 · 오래 끌면 다시 커짐 · 유치부는 더 작게 %s"%r)
             r=await E("""()=>{ const R=MG.run; let mx=0, inn=0; for(let i=0;i<2000;i++){ const L=R.land({ax:0,ay:.3,hold:1,t:0,ph:[0,0,0,0,0,0],pow:1,r:1}), d=Math.hypot(L.x,L.y-.3); mx=Math.max(mx,d-L.sp); if(d<=L.sp+.001) inn++; } return [+mx.toFixed(3), inn/2000]; }"""); ok(r[1]>.97,"③ 꽂힌 자리는 원 안 %s"%r)
             # ④ 더블로 끝내기 · 추천 칸
             r=await E("""()=>{ const R=MG.run, bad=[]; for(let l=2;l<=301;l++){ const g=R.sug(l,0,1), p=R.sugXY(g), s=R.scoreAt(p[0],p[1]); if(s.s>l || s.s<=0 || (s.s===l && s.k!=='d' && s.s!==50) || l-s.s===1) bad.push([l,g.k,g.n]); } return bad; }"""); ok(not r,"④ 더블 규칙 추천 칸은 늘 살아남음 %s"%r[:5])
@@ -45,7 +45,7 @@ async def main():
             # ⑤ 대회 다섯 판
             await E(SET,{"cupi":0,"dwin":0,"cup":0,"crw":0,"bulls":0})
             async def play(win):
-                for _ in range(1200):
+                for _ in range(3000):
                     s=await E("()=>[MG.run.dt.turn, !!MG.run.dt.fly, MG.run.dt.clr, MG.run.dt.over]")
                     if s[3]: break
                     if not s[0] and not s[1] and not s[2]:
@@ -55,7 +55,11 @@ async def main():
             await E("()=>{ MG.run.A.go('cup'); }"); r=await play(True); ok(r[0] and "이겼다" in r[1] and "16강" in r[1] and "더블" in r[1] and r[2]==1 and r[4:]==[201,0],"⑤ 32강 이김 → 다음부터 더블 안내 %s"%r)
             o=await E(OVER,"#mgUI .dtE"); ok(not o,"⑤ 끝 화면 단추 %s"%(o or "모두 보임")); await pg.locator("#mgUI .dtE [data-k=again]").click(); await E(STEP,2); r=await E("()=>[MG.run.dt.start, MG.run.dt.foe.nm, MG.run.dt.dbl, MG.run.dt.over]"); ok(r==[201,"톰",1,0],"⑤ 바로 16강 %s"%r)
             r=await play(False); ok(r[0] and "톰 승리" in r[1] and r[2]==1,"⑤ 지면 16강 그대로 %s"%r[1:3])
-            for i in range(4): await pg.locator("#mgUI .dtE [data-k=again]").click(); await E(STEP,2); r=await play(True)
+            # ⑤ 라운드가 다 되면 남은 점수가 적은 쪽이 이김 (12라운드)
+            await pg.locator("#mgUI .dtE [data-k=again]").click(); await E(STEP,2); h=await E("()=>{ const D=MG.run.dt; D.n=30; D.b.n=30; D.rnd=Array(30).fill({s:1,k:'s',n:1}); D.b.rnd=D.rnd.slice(); D.left=44; D.t0=44; D.b.left=171; D.b.t0=171; MG.run.A.sheet(); const a=document.querySelector('#mgUI .dtT').innerText; return [a, D.max]; }"); ok("11/12라운드" in h[0] and h[1]==36,"⑤ 몇 라운드인지 보임 %s"%h)
+            r=await play(False); ok(r[0] and "이겼다" in r[1] and "남은 점수가 더 적어서" in r[1],"⑤ 12라운드 끝 → 남은 점수가 적은 쪽이 이김 %s"%r[1])
+            await E(SET,{"cupi":1}); await E("()=>{ MG.run.A.go('cup'); }"); await E(STEP,2); r=await play(True)
+            for i in range(3): await pg.locator("#mgUI .dtE [data-k=again]").click(); await E(STEP,2); r=await play(True)
             ok("우승" in r[1] and r[2]==0 and r[3]==1,"⑤ 다섯 판 이기면 우승 → 새 대회 %s"%r[1:4])
             # ⑥ 크리켓
             await E("()=>{ MG.run.A.go('cr'); }"); await E(STEP,2)

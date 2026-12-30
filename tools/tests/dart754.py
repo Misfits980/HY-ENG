@@ -49,8 +49,8 @@ async def main():
         r = await E("()=>{ const R=MG.run, A=.1, P=[0,0,0,0,0,0]; let m0=0, m1=0; for(let t=0;t<20;t+=.01){ const a=R.wobAt(t, 0, P, A), b=R.wobAt(t, 3, P, A); m0=Math.max(m0, Math.hypot(a[0],a[1])); m1=Math.max(m1, Math.hypot(b[0],b[1])); } return [m0, m1]; }")
         ok(2.2 < r[1] / r[0] < 2.6, "③ 꾹 3초 = 떨림 2.4배 %s" % r)
         # ② 세기
-        r = await E("()=>{ const R=MG.run; return [R.powDy(1,0), R.powDy(1.1,0), R.powDy(.7,0), R.powDy(1.4,0), R.powDy(.5,2), R.powDy(1.1,2), R.powDy(1.1,2,true)]; }")
-        ok(r[0] == 0 and 0 < r[1] < .02 and r[2] < -.1 and r[3] > .1 and r[4] < -.2 and r[5] > r[1] and r[6] < r[5], "② 띠 안 조금 · 약하면 아래 · 세면 위 · 3라운드 띠 좁음 · 유치부 넓음 %s" % [round(x, 3) for x in r])
+        r = await E("()=>{ const R=MG.run; return [R.powDy(1,0), R.powDy(1.05,0), R.powDy(.7,0), R.powDy(1.4,0), R.powDy(.5,2), R.powDy(1.1,2), R.powDy(1.1,2,true)]; }")
+        ok(r[0] == 0 and 0 < r[1] < .04 and r[2] < -.1 and r[3] > .1 and r[4] < -.2 and r[5] > r[1] and r[6] < r[5], "② 띠 안 조금 · 약하면 아래 · 세면 위 · 3라운드 띠 좁음 · 유치부 넓음 %s" % [round(x, 3) for x in r])
         # ④ 실제 손가락으로 튕기기
         await E("()=>{ MG.run.fast=false; }")
         c = await E("()=>{ const t=MG.run.cam; const v=new THREE.Vector3(0,1.5,-5.2).project(t); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }")
