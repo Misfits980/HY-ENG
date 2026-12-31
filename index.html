@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=04dedc53" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=ffc0ea22" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -643,7 +643,7 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v778";
+const HY_MODH_FOR = "v779";
 const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
@@ -6618,7 +6618,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v778";
+const GAME_VER = "v779";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -8792,8 +8792,21 @@ const StudyUI = {
     if(o>2 && wide && !land){ const h0=D.offsetHeight; if(h0>0 && (h0-o)/h0<.85){ S.classList.add("vLand"); this.landDone(D); o=S.scrollHeight-S.clientHeight; } }   /* 가로 패드도 많이 줄여야 하면 두 칸 */
     if(o<=2) return; const h=D.offsetHeight; if(h>0) D.style.zoom=String(Math.max(.62, (h-o-6)/h));
     const o2=S.scrollHeight-S.clientHeight; if(o2>2 && h>0) D.style.zoom=String(Math.max(.62, parseFloat(D.style.zoom)-(o2+4)/h)); },   /* (v634) 한 번 줄여도 몇 px 남던 것(가로 패드 G5-6) */
-  fitQ(){ const S=$("scStudy"), Q=$("stQ"); if(!S || !Q || !S.classList.contains("vLesson")) return;
-    try{ Q.querySelectorAll(".stOpt.en").forEach(b=>{ b.style.fontSize=""; const L=Math.max(...String(b.textContent||"").split(/\s+/).map(x=>x.length)); if(L>=10){ const f=parseFloat(getComputedStyle(b).fontSize)||18; b.style.fontSize=Math.max(12, Math.floor(f*9.5/L))+"px"; } }); }catch(e){}
+  fitQ(){ try{ this.slotFit(); }catch(e){} this.fitQ0(); try{ this.wordFit(); }catch(e){} },
+  /* (v779) 긴 단어 — 가운데서 끊기거나(misunderstand / ing · consultati / on) 돌 밖으로 나가던 것(police car · skateboard) → 그 글자만 자리에 맞게 줄임 (화면 맞춤이 끝난 뒤 잼 · 줄이기만 하므로 넘치지 않음) */
+  wordFit(){ const Q=$("stQ"), S=$("scStudy"); if(!Q || !S) return;
+    const words=e=>{ const R=[], w=document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const re=/[A-Za-z]{6,}/g; let m; while((m=re.exec(n.data))){ const r=document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index+m[0].length); R.push(r); } } return R; };
+    const cut=R=>R.some(r=>{ const L=[...r.getClientRects()].filter(x=>x.width>1); return L.length>1 && Math.abs(L[L.length-1].top-L[0].top)>4; });
+    Q.querySelectorAll(".stPrompt .stEn, .stCard .stEn, .stSr b, .grpR b, .grpR span, .grQs").forEach(e=>{ e.style.fontSize=""; const R=words(e); if(!R.length) return; let f=parseFloat(getComputedStyle(e).fontSize)||20; for(let k=0; k<9 && f>11.5 && cut(R); k++){ f*=.92; e.style.fontSize=f.toFixed(1)+"px"; } });
+    if(S.classList.contains("thG")) Q.querySelectorAll(".stOpt:not(.pic):not(.balO):not(.bdO):not(.fw)").forEach(b=>{ const c=b.getBoundingClientRect(), box=Math.min(c.width, c.height*260/157)*.74; if(!(box>40)) return; const r=document.createRange(); r.selectNodeContents(b);
+      const wide=()=>Math.max(0, ...[...r.getClientRects()].map(x=>x.width)), over=()=>{ const q=r.getBoundingClientRect(); return wide()>box || q.width>box; };
+      let f=parseFloat(getComputedStyle(b).fontSize)||18; for(let k=0; k<8 && f>11 && over(); k++){ f*=.93; b.style.setProperty("font-size", f.toFixed(1)+"px", "important"); } }); },
+  /* (v779) 글자 칸(____)도 긴 단어면 칸을 좁혀 한 줄로 */
+  slotFit(){ const s=$("stSlots"), q=this.qs && this.qs[this.i]; if(!s || !q || !q.w) return; const t=String(q.kans||q.w.en), n=t.length, P=s.parentElement; s.classList.remove("sl"); if(n<9 || !P) return;
+    const pad=$("scStudy").classList.contains("thK") ? 32 : 4, sp=(t.match(/ /g)||[]).length, A=Math.min(P.clientWidth, innerWidth-28)-pad-6; if(30*(n-sp)+10*sp+5*(n-1)<=A) return; const w=Math.min(29, Math.floor((A-3*(n-1)-10*sp)/Math.max(1,n-sp)));
+    s.style.setProperty("--sw", Math.max(15,w)+"px"); s.classList.add("sl"); },
+  fitQ0(){ const S=$("scStudy"), Q=$("stQ"); if(!S || !Q || !S.classList.contains("vLesson")) return;
+    try{ Q.querySelectorAll(".stOpt").forEach(b=>{ if(b.style.getPropertyPriority("font-size")) b.style.removeProperty("font-size"); }); Q.querySelectorAll(".stOpt.en").forEach(b=>{ b.style.fontSize=""; const L=Math.max(...String(b.textContent||"").split(/\s+/).map(x=>x.length)); if(L>=10){ const f=parseFloat(getComputedStyle(b).fontSize)||18; b.style.fontSize=Math.max(12, Math.floor(f*9.5/L))+"px"; } }); }catch(e){}
     try{ if(S.classList.contains("thK")) Q.querySelectorAll(".stOpt:not(.en):not(.pic):not(.balO)").forEach(b=>{ b.style.fontSize=""; const L=String(b.textContent||"").trim().length; if(L>=9){ const f=parseFloat(getComputedStyle(b).fontSize)||18; b.style.fontSize=Math.max(13, Math.floor(f*8.5/L))+"px"; } }); }catch(e){}   /* (v634) 돌 위 긴 뜻(「이, 이빨 (여러 개)」)이 돌 밖으로 나가던 것 */   /* (v512) neighborhood 가 neighborho / od 로 끊기던 것 → 긴 낱말은 글자를 줄임 */
     const P0=Q.querySelector(":scope > .stPrompt"); if(P0) P0.style.minHeight="";
     S.classList.remove("fit0","fit1","fit2","fit3"); Q.style.zoom=""; Q.classList.remove("fillQ"); Q.style.minHeight=""; S.classList.remove("fillOn");
