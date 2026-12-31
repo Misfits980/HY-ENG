@@ -27,7 +27,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
   function run(){ var q=W.q; W.q=[]; for(var i=0;i<q.length;i++) try{ q[i](); }catch(e){} }
   W.again=function(){ try{ var u=new URL(location.href); u.searchParams.set("hyr", String(Date.now())); location.replace(u.href); }catch(e){ location.reload(); } };
   W.ok=function(){ if(W.done) return; W.done=1; try{ var d=$("hyCssBox"); if(d) d.parentNode.removeChild(d); }catch(e){} run(); if(W.swap) try{ window.dispatchEvent(new Event("resize")); }catch(e){} };
-  W.bad=function(){ window.HY_CSS_BAD=1; box("모양 파일을 못 받았어요"); run(); };
+  W.bad=function(){ window.HY_CSS_BAD=1; box("모양 파일을 못 받았어요"); try{ window.HY_BOOT && HY_BOOT.css && HY_BOOT.css(); }catch(e){} run(); };
   W.hold=function(f){ if(W.swap && !W.done && !window.HY_CSS_BAD){ W.q.push(f); return true; } return false; };   /* 3D 시작(__start)은 모양이 올 때까지 */
   setTimeout(function(){ try{
     var l=$("hyCss"); if(W.done || window.HY_CSS_BAD || !l) return;
@@ -598,6 +598,9 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
       var r=$("loadRe"); if(r) r.style.display="inline-block"; }
     if(sec>=25) rep("stuck", "켜기 멈춤: "+say()); }
   tk=setInterval(tick, 1000*K);
+  /* (v782) 모양 파일을 못 받은 기록은 그 자리에서 — 빠른 기기는 1초 뒤 첫 확인 전에 게임이 켜져 버려 기록이 안 남았음 (안내 화면은 뜸) */
+  B.css=function(){ if(window.HY_CSS_BAD) rep("stuck", "켜기 멈춤: "+say()); };
+  if(window.HY_CSS_BAD) setTimeout(B.css, 0);
   /* 다시 켜기 반복 — 계정 받기·새 버전 등으로 저절로 계속 새로 켜지는지 (이 탭에서 「새로 고침」으로 1분 30초 안에 4번 넘게 · 마을↔게임 오가기는 안 셈) */
   try{ var nt=""; try{ nt=performance.getEntriesByType("navigation")[0].type; }catch(e){}
     var ss=window.sessionStorage, now=Date.now(), a=JSON.parse(ss.getItem("hyeng_boots")||"[]").filter(function(t){ return now-t<90000; }); if(nt!=="reload") a=[]; a.push(now); ss.setItem("hyeng_boots", JSON.stringify(a.slice(-8)));
@@ -643,7 +646,7 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v780";
+const HY_MODH_FOR = "v782";
 const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
@@ -1395,14 +1398,15 @@ const RunBook = (function(){
     return out;
   }
   const BK="hyeng_bookbest_v1";
-  function bestAll(){ try{ return JSON.parse(localStorage.getItem(BK))||{}; }catch(e){ return {}; } }
+  const BKK=()=>{ try{ return Kid.k(BK); }catch(e){ return BK; } };   /* (v782) 공용 패드 — 책 최고 기록도 아이마다 */
+  function bestAll(){ try{ return JSON.parse(localStorage.getItem(BKK()))||{}; }catch(e){ return {}; } }
   return {
     of(grade){ return (DEF[grade]||[]).map(([id,nm,emo])=>({id,nm,emo})).filter(b=>lessons(b.id).length); },
     name(id){ for(const g in DEF){ const b=DEF[g].find(x=>x[0]===id); if(b) return b[1]; } return ""; },
     emo(id){ for(const g in DEF){ const b=DEF[g].find(x=>x[0]===id); if(b) return b[2]; } return ""; },
     lessons, words, poolAt,
     best(id){ const v=bestAll()[id]; return v||0; },
-    saveBest(id, score){ if(!id) return false; const o=bestAll(); if(score>(o[id]||0)){ o[id]=score; try{ localStorage.setItem(BK, JSON.stringify(o)); }catch(e){} return true; } return false; }
+    saveBest(id, score){ if(!id) return false; const o=bestAll(); if(score>(o[id]||0)){ o[id]=score; try{ localStorage.setItem(BKK(), JSON.stringify(o)); }catch(e){} return true; } return false; }
   };
 })();
 function pool(){
@@ -1433,11 +1437,11 @@ function pool(){
 const recent = [];
 /* 이 기기에서 최근 몇 판 동안 나온 단어 — 판을 새로 시작해도 아직 안 나온 단어부터 낸다 (단어를 거의 다 돌면 다시 처음부터) */
 const SeenWords = (function(){
-  const KEY="hyeng_seen_v1"; let mem=null;
-  function load(){ if(mem) return mem; mem=[]; try{ const v=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(v)) mem=v; }catch(e){} return mem; }
+  const KEY="hyeng_seen_v1"; let mem=null, memK="";   /* (v782) 공용 패드 — 아이마다 (…@아이) */
+  function load(){ let K=KEY; try{ K=Kid.k(KEY); }catch(e){} if(mem && memK===K) return mem; memK=K; mem=[]; try{ const v=JSON.parse(localStorage.getItem(K)); if(Array.isArray(v)) mem=v; }catch(e){} return mem; }
   return {
     add(en){ const a=load(); const i=a.indexOf(en); if(i>=0) a.splice(i,1); a.push(en); if(a.length>1500) a.splice(0,a.length-1500);
-      try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} },
+      try{ localStorage.setItem(memK||KEY, JSON.stringify(a)); }catch(e){} },
     recentSet(n){ const a=load(), o={}; for(let i=Math.max(0,a.length-n);i<a.length;i++) o[a[i]]=1; return o; }
   };
 })();
@@ -4952,14 +4956,14 @@ const SFX = {
 ===================================================================== */
 /* 지난 기록 — 결과창에서 "지난번보다" 를 말해주기 위해 저장한다 */
 const Best = (function(){
-  const KEY="hyeng_best_v1";
+  const KEY="hyeng_best_v1", KK=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v782) 공용 패드 — 최고 기록도 아이마다 */
   let mem={}, ls=false;
   try{ localStorage.setItem(KEY+"_t","1"); localStorage.removeItem(KEY+"_t"); ls=true; }catch(e){}
   function load(){
-    if(ls){ try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v) return v; }catch(e){} }
+    if(ls){ try{ const v=JSON.parse(localStorage.getItem(KK())); return v || {}; }catch(e){} }   /* 이 아이 칸이 비었으면 빈 기록 (메모리에 남은 앞 아이 것을 돌려주지 않음) */
     return mem;
   }
-  function put(o){ mem=o; if(!ls) return; try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  function put(o){ mem=o; if(!ls) return; try{ localStorage.setItem(KK(), JSON.stringify(o)); }catch(e){} }
   return {
     get(diff){ return load()[diff] || {}; },
     last(){ return load().__last || null; },
@@ -4987,14 +4991,14 @@ const LastSetup = (function(){
 
 /* 학습 기록 — 오늘·누적·자주 틀리는 단어 */
 const Stats = (function(){
-  const KEY="hyeng_stats_v1";
+  const KEY="hyeng_stats_v1", KK=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v782) 공용 패드 — 학습 기록도 아이마다 */
   let mem={days:{}, right:0, wrong:0, games:0, miss:{}}, ls=false;
   try{ localStorage.setItem(KEY+"_t","1"); localStorage.removeItem(KEY+"_t"); ls=true; }catch(e){}
   function load(){
-    if(ls){ try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v) return v; }catch(e){} }
+    if(ls){ try{ const v=JSON.parse(localStorage.getItem(KK())); return v || {days:{}, right:0, wrong:0, games:0, miss:{}}; }catch(e){} }
     return mem;
   }
-  function put(o){ mem=o; if(!ls) return; try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  function put(o){ mem=o; if(!ls) return; try{ localStorage.setItem(KK(), JSON.stringify(o)); }catch(e){} }
   function today(){ const d=new Date();
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   return {
@@ -6618,7 +6622,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v780";
+const GAME_VER = "v782";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -6914,7 +6918,11 @@ function refreshResume(){
   el.innerHTML = '<span class="mico i1"></span>이어서 하기 <small style="display:block;font-size:11px;color:#a99ed0;font-weight:700">'
     + r.icon+' '+r.label+' · '+DIFF[st.diff].label+' · '+(S?(st.rule==="daily" ? S.emo+S.nm+(st.lesson?' '+st.lesson+'과':'') : (st.book && RunBook.name(st.book) ? RunBook.emo(st.book)+RunBook.name(st.book) : S.icon+S.label))+' · ':'')+ch.emoji+ch.name+'</small>';
 }
-$("btnResume").addEventListener("click",()=>{
+/* (v782) 공용 패드 — 「이어서 하기」 도 「게임 시작」 처럼 이름을 고른 지 3분이 넘었으면 먼저 「OO 맞아요?」 (다음 아이가 앞 아이 판을 그대로 이어 풀던 것) · 바꾸면 그 아이 것으로 단추부터 다시 */
+$("btnResume").addEventListener("click",()=>{ let a=""; const who=()=>{ try{ return String((Kid.get()||{}).id||""); }catch(e){ return ""; } }; a=who();
+  const go=()=>{ if(who()!==a){ try{ refreshResume(); }catch(e){} if($("btnResume").style.display==="none"){ $("btnGo").click(); return; } } resumeGo(); };
+  try{ SFX.wake(); Kid.confirm(go); }catch(e){ go(); } });
+function resumeGo(){
   if($("btnResume").dataset.kind==="study"){ try{ SFX.wake(); SFX.click(); }catch(e){} StudyUI.go(); return; }
   const st=LastSetup.get();
   if(!st){ $("btnResume").style.display="none"; return; }
@@ -6933,7 +6941,7 @@ $("btnResume").addEventListener("click",()=>{
     const p=startGame();
     if(p && typeof p.then==="function") p.then(null, runBack);   /* (v753 0-9) 달리기 파일(js/run.js)을 받은 뒤 돈 startGame 의 오류도 같은 길로 (예전엔 처리 안 된 약속 오류로 끝나 첫 화면에 그대로) */
   }catch(err){ runBack(err); }
-});
+}
 function runBack(err){
   try{ console.error(err); }catch(e){}            // 멈추지 말고 설정 화면으로 우회
   try{ show("scSetup"); laneNote(); goStep(0);
@@ -8960,10 +8968,11 @@ const StudyUI = {
   bossCard(){ const el=$("stBossCard"); if(!el) return;
     { const me=Kid.me(), nk0=Kid.nick(); if(me && !me.own && !me.teacher && !Kid.shared() && !Kid.teacher() && nk0 && Kid.nk(me.n)!==Kid.nk(nk0)){ let aw=""; try{ aw=localStorage.getItem("hyeng_kp_warn")||""; }catch(e){} const td=HyBoss.dayOf(HYT.now()); if(aw!==td){ try{ localStorage.setItem("hyeng_kp_warn", td); }catch(e){} setTimeout(()=>hyToast("👤 지금 기록 이름은 <b>「"+Raid.esc(me.n)+"」</b> (설정 이름: "+Raid.esc(nk0)+")<br><small>내가 아니면 ⚙️ 설정 → 「내 이름으로 하기」</small>", 4200), 500); } } }   /* (v477) 개인 패드에 남은 다른 이름 — 하루 한 번 알려 줌 */
     { const me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0; if(!me && roster && !Kid.shared() && !Kid.teacher() && !(window.Acct && Acct.locked && Acct.locked())){ let ak=""; try{ ak=localStorage.getItem("hyeng_kp_ask")||""; }catch(e){} const td=HyBoss.dayOf(HYT.now()); if(ak!==td){ try{ localStorage.setItem("hyeng_kp_ask", td); }catch(e){} setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.me() && !$("kidPick")) KidPick.open(()=>this.bossCard()); }, 400); } }   /* (v477) 개인 패드: 이름이 명단과 안 맞으면 하루 한 번 */ }
-    try{ HyBoss.refresh(); }catch(e){} const B=HyBoss.B; if(!B || !HyBoss.on()){ el.hidden=true; el.innerHTML=''; return; } el.hidden=false;
-    const me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0, E=x=>this.esc(x);
+    try{ HyBoss.refresh(); }catch(e){} const B=HyBoss.B, me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0, E=x=>this.esc(x);
+    /* (v304) 공용 패드는 켤 때마다 이름부터 · (v782) 이번 주 보스가 없거나 인터넷이 안 돼도 물음 (예전엔 안 물어서 ★·💎 가 패드 칸으로 갔음) */
+    if(!me && roster && Kid.shared() && Date.now()-(this._askKid||0)>5*60000){ this._askKid=Date.now(); setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.get()) KidPick.open(()=>this.bossCard()); }, 300); }
+    if(!B || !HyBoss.on()){ el.hidden=true; el.innerHTML=''; return; } el.hidden=false;
     try{ if(me && !me.teacher && HyBoss.B && HyBoss.pendN()>0) setTimeout(()=>HyBoss.pendApply(Kid.me()), 0); }catch(e){}   /* (v477) 미뤄 둔 공부·달리기 */
-    if(!me && roster && Kid.shared() && Date.now()-(this._askKid||0)>5*60000){ this._askKid=Date.now(); setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.get()) KidPick.open(()=>this.bossCard()); }, 300); }   // (v304) 공용 패드는 켤 때마다 이름부터
     const t=me ? HyBoss.myTeam(me.id, me) : (B.team ? null : "all"), st=HyBoss.state(t||Object.keys(B.max||{all:1})[0]), pc=st.dead ? 0 : Math.round(st.pct*100);
     let claim=null, g=0;
     if(me){ const pg=HyBoss.prevReward(me), cg=HyBoss.reward(me), og=HyBoss.oldRewards(me);
@@ -9166,13 +9175,14 @@ const StudyUI = {
   get CUR(){ try{ return Kid.k("hyeng_study_cur_v1"); }catch(e){ return "hyeng_study_cur_v1"; } },   /* (v417) 이어 하기도 아이마다 (수업 모드) */
   /* (v337) QA: 📝 선생님 시험 중 새로고침·앱 종료 → 다시 들어가면 「이미 시작했어요」로 막혔다 (선생님이 ↺ 하면 푼 답도 지워짐)
      → 시험은 따로 저장(EXCUR)해 두었다가 같은 시험·같은 아이면 그 자리부터 이어서 (푼 답·점수 그대로, 채점한 문제는 지나감) */
-  EXCUR:"hyeng_exam_cur",
+  EXC0:"hyeng_exam_cur", get EXCUR(){ try{ return Kid.k(this.EXC0); }catch(e){ return this.EXC0; } },   /* (v782) 공용 패드 — 보던 시험도 아이마다 (예전엔 한 칸이라 다음 아이가 시험을 열면 앞 아이 답이 지워졌음) */
   exSave(){ if(!this.ex || !this.ex.id || !this.ex.kid || !this.qs.length) return; const W=w=>w&&w.en;
     try{ const qs=this.qs.map(q=>{ const o={}; Object.keys(q).forEach(k=>{ const v=q[k]; if(typeof v==="function") return;
           if(k==="w"||k==="dw") o[k]=W(v); else if((k==="opts"||k==="ws") && Array.isArray(v) && v.length && v[0] && typeof v[0]==="object" && v[0].en!=null){ o[k]=v.map(W); o[k+"__W"]=1; } else o[k]=v; }); return o; });
       localStorage.setItem(this.EXCUR, JSON.stringify({id:this.ex.id, kid:this.ex.kid.id, ex:this.ex, set:this.set, qs, i:this.i, ai:this._ai===this.i ? this.i : -1, done:this.done, nOk:this.nOk|0, first:this.first, wrong:this.wrong, missed:this.missed, okW:this.okW, combo:this.combo, best:this.best, t0:this.t0, total:this.total, act:this.tk()|0, at:Date.now()})); }catch(e){} },
-  exClear(){ try{ localStorage.removeItem(this.EXCUR); }catch(e){} },
-  exResume(id, kid){ let c=null; try{ c=JSON.parse(localStorage.getItem(this.EXCUR)); }catch(e){} if(!c || c.id!==id || c.kid!==kid || !c.qs || Date.now()-(c.at||0)>12*3600e3) return false;
+  exGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  exClear(){ try{ const k=this.EXCUR, a=this.exGet(k), b=this.exGet(this.EXC0); localStorage.removeItem(k); if(k!==this.EXC0 && a && b && a.id===b.id && a.kid===b.kid) localStorage.removeItem(this.EXC0); }catch(e){} },
+  exResume(id, kid){ let c=this.exGet(this.EXCUR); if(!c || c.id!==id || c.kid!==kid) c=this.exGet(this.EXC0); if(!c || c.id!==id || c.kid!==kid || !c.qs || Date.now()-(c.at||0)>12*3600e3) return false;
     try{ const wd=en=>{ const w=Study.word(en); if(!w) throw 0; return w; };
       const qs=c.qs.map(q=>{ const o=Object.assign({}, q); if(o.w!=null) o.w=wd(o.w); if(o.dw!=null) o.dw=wd(o.dw); ["opts","ws"].forEach(k=>{ if(o[k+"__W"]){ o[k]=o[k].map(wd); delete o[k+"__W"]; } }); return o; });
       show("scStudy"); this.set=c.set; this.book=Study.bookOf(c.set); try{ Study.ctx(c.set); }catch(e){}
@@ -10094,8 +10104,9 @@ const StudyUI = {
     return '<div class="vTop'+(pass?'':' fail')+'"><div class="vRays"></div>'+hero
       +'<div class="vRib"><span class="vRibS"></span><b class="stBigT">'+title+'</b></div>'+st+ko+(sub?'<p class="vSub">'+sub+'</p>':'')+'</div>'; },
   /* (v530) 몬스터 처치 기록 (도감) — 기기에 저장 */
-  monDex(k){ let d={}; try{ d=JSON.parse(localStorage.getItem("hyeng_mondex")||"{}"); }catch(e){} d[k]=(d[k]|0)+1; try{ localStorage.setItem("hyeng_mondex", JSON.stringify(d)); }catch(e){} return d[k]; },
-  monDexN(){ let d={}; try{ d=JSON.parse(localStorage.getItem("hyeng_mondex")||"{}"); }catch(e){} return Object.keys(d).length+" / "+Object.keys(this.HAVE).length; },
+  monK(){ try{ return Kid.k("hyeng_mondex"); }catch(e){ return "hyeng_mondex"; } },   /* (v782) 공용 패드 — 몬스터 도감도 아이마다 */
+  monDex(k){ let d={}; try{ d=JSON.parse(localStorage.getItem(this.monK())||"{}")||{}; }catch(e){} d[k]=(d[k]|0)+1; try{ localStorage.setItem(this.monK(), JSON.stringify(d)); }catch(e){} return d[k]; },
+  monDexN(){ let d={}; try{ d=JSON.parse(localStorage.getItem(this.monK())||"{}")||{}; }catch(e){} return Object.keys(d).length+" / "+Object.keys(this.HAVE).length; },
   vicStat(acc){ const c=(n,suf)=>'<b data-n="'+n+'" data-suf="'+suf+'">'+n+suf+'</b>';
     return '<div class="stStat vStat"><div><i class="vI st"></i>'+c(acc,"%")+'<small>한 번에 맞힘</small></div><div><i class="vI fi"></i>'+c(this.best|0,"")+'<small>최고 콤보</small></div><div><i class="vI ck"></i>'+c(this.secs()|0,"초")+'<small>걸린 시간</small></div></div>'; },
   /* (v446) 기록 숫자 0 → 값으로 올라감 (0.7초) */
@@ -10364,10 +10375,14 @@ const Gram = {
   list(bk){ return (this.D && this.D[bk]) || []; },
   get(id){ return this.list(this.bookOf(id)).find(g=>g.id===id) || null; },
   bookOf(id){ return String(id).split("-")[0]; },
-  all(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||"{}")||{}; }catch(e){ return {}; } },
+  /* (v782) 공용 패드 — 문법 별도 아이마다 따로 (…@아이). 예전엔 한 칸을 같이 써서 다음 아이가 앞 아이 별 다음(★3 「기억나요?」)부터 했음 */
+  kk(){ try{ return Kid.k(this.KEY); }catch(e){ return this.KEY; } },
+  all(){ try{ const k=this.kk(); let v=localStorage.getItem(k); if(v==null && k!==this.KEY && this.D) v=this.seed(k); const o=JSON.parse(v||"{}"); return o && typeof o==="object" ? o : {}; }catch(e){ return {}; } },
+  /* 섞여 있던 예전 칸에서 — 이 아이가 정말 💎 를 받은 별까지만 이어 줌 */
+  seed(k){ const old=JSON.parse(localStorage.getItem(this.KEY)||"{}")||{}, o={}; Object.keys(old).forEach(id=>{ let s=0; while(s<this.MAX && Wallet.paid("gr-"+id+"-"+(s+1))) s++; if(s) o[id]={s}; }); const v=JSON.stringify(o); try{ localStorage.setItem(k, v); }catch(e){} return v; },
   st(id){ return this.all()[id] || null; },
   stars(id){ const s=this.st(id); return s ? Math.min(this.MAX, s.s|0) : 0; },
-  put(id, o){ const a=this.all(); a[id]=Object.assign({}, a[id]||{}, o); try{ localStorage.setItem(this.KEY, JSON.stringify(a)); }catch(e){} },
+  put(id, o){ const a=this.all(); a[id]=Object.assign({}, a[id]||{}, o); try{ localStorage.setItem(this.kk(), JSON.stringify(a)); }catch(e){} },
   worldStarted(bk, wd){ try{ const st=this.MAIN[bk]; return Study.lessons(st).some(x=>x.wd==wd && Study.lv(st, x.n)>0); }catch(e){ return false; } },
   open(id){ const g=this.get(id); if(!g) return false; if(this.bookOf(id)==="mid") return true; const L=this.list(this.bookOf(id)), k=L.indexOf(g);
     return k<=0 || this.stars(L[k-1].id)>0 || this.stars(id)>0 || this.worldStarted(this.bookOf(id), g.at); },
@@ -10682,12 +10697,12 @@ const CHAR_PERK = {
   read:     c => c==="scholar" ? 0.5 : 0
 };
 const Unlock = (function(){
-  const KEY="hyeng_unlock_v1", FREE=["hero","explorer","archer"];
-  let mem=null;
+  const KEY="hyeng_unlock_v1", FREE=["hero","explorer","archer"], KK=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v782) 공용 패드 — Daily 30 횟수(칭호 「🌙 개근 러너」)도 아이마다 */
+  let mem=null, memK="";
   function load(){
-    if(mem) return mem;
+    const K=KK(); if(mem && memK===K) return mem; memK=K;
     mem={got:{}, daily:0};
-    try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v && v.got) mem=v; }catch(e){}
+    try{ const v=JSON.parse(localStorage.getItem(K)); if(v && v.got) mem=v; }catch(e){}
     if(!mem.seeded){                                    // 처음 한 번 — 이미 해 본 기기는 모두 열어 둔다
       let played=false;
       try{ played = (Stats.all().games||0)>0 || !!LastSetup.get(); }catch(e){}
@@ -10696,7 +10711,7 @@ const Unlock = (function(){
     }
     return mem;
   }
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(memK||KEY, JSON.stringify(mem)); }catch(e){} }
   return {
     has(id){ if(FREE.indexOf(id)>=0 || !!load().got[id]) return true; try{ return Kid.shared(); }catch(e){ return false; } },   /* (v411) 공용 패드 = 캐릭터 모두 열림 (여러 아이가 같이 써서 기기 기록으로 열 수 없음) */
     daily(){ return load().daily||0; },
@@ -11325,7 +11340,7 @@ const Dex = (function(){
     mem.open=mem.open||{};
     if(!mem.ov){ Object.keys(mem.got||{}).forEach(en=>{ mem.open[en]=1; }); mem.ov=1; try{ localStorage.setItem(K, JSON.stringify(mem)); }catch(e){} }   // (v220) 이미 모은 단어는 열린 카드로
     if(!mem.seeded){                                   // 처음 한 번 — 지금까지의 학습 기록(두 번 연달아 맞힌 단어)을 옮겨 온다
-      try{ const r=JSON.parse(localStorage.getItem("hyeng_rank_v1"))||{}; Object.keys(r).forEach(en=>{ if(r[en]>=2){ mem.got[en]=1; mem.open[en]=1; } }); }catch(e){}
+      try{ const r=JSON.parse(localStorage.getItem(Kid.k("hyeng_rank_v1")))||{}; /* (v782) 공용 패드 — 그 아이 기록에서만 (다른 아이가 외운 단어 카드가 딸려 오던 것) */ Object.keys(r).forEach(en=>{ if(r[en]>=2){ mem.got[en]=1; mem.open[en]=1; } }); }catch(e){}
       mem.seeded=1; save();
     }
     return mem;
@@ -11657,6 +11672,7 @@ const Kid = {
      처음 한 번(서버 명단을 받은 뒤 · 설정 이름이 있을 때): ① 예전 연결(이름이 같거나 비슷할 때만) ② 명단에 같은 이름 하나 ③ 비슷한 이름(성 빼고) 하나 ④ 없으면 명단에 새로(🆕 · 반 없음 → 선생님이 반 정함)
      → localStorage hyeng_me = {id} · 그 뒤로는 고르기 없음 · 이름 = 설정 이름(바꾸면 따라감) · 반 = 선생님 명단의 반 · 선생님이 그 줄을 지우면 다시 찾음 */
   personal(){ return !this.shared() && !this.teacher(); },
+  midPlay(){ try{ if(typeof G!=="undefined" && G.running) return true; if(!$("scStudy").classList.contains("on")) return false; if($("stGram").style.display!=="none") return true; return $("stLesson").style.display!=="none" && !!(StudyUI.qs && StudyUI.qs.length); }catch(e){ return false; } },
   devId(){ let d=""; try{ d=localStorage.getItem("hyeng_dev")||""; }catch(e){} return d.replace(/[^a-z0-9]/gi,"").slice(0,16); },
   bound(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_me")); return o && o.id ? o : null; }catch(e){ return null; } },
   dev(){ let o=this.bound(); const nick=this.nick(), nm=(!nick || /^player$/i.test(nick)) ? "플레이어" : nick; let K={}, ok=false; try{ K=HyBoss.kids()||{}; ok=!!HyBoss.ok; }catch(e){}
@@ -11672,6 +11688,7 @@ const Kid = {
       if(k && (k.t||"")!==(o.t||"")) try{ localStorage.setItem("hyeng_me", JSON.stringify(Object.assign({}, o, {t:k.t||""}))); }catch(e){}   /* My Town 이 「우리 반」을 알게 */ return {id:o.id, n:(nm==="플레이어" && k) ? HyBoss.plainN(k.n) : nm, t:(k && k.t) || "all", dev:1, rn:k ? HyBoss.plainN(k.n) : "", nw:!!(k && k.nw)}; }   /* (v536) 별명 없는 내 기기 = 명단 이름 */
     const d=this.devId(); return d ? {id:"d"+d, n:nm, t:"all", dev:1, tmp:1, amb:this.amb?1:0} : null; },
   bind(){ if(!this.personal()) return false; const nick=this.nick(); if(!nick || /^player$/i.test(nick)) return false;
+    try{ if(window.Acct && !Acct.on() && ((Acct.locked && Acct.locked()) || localStorage.getItem("hyeng_acct_glock")==="1")) return false; }catch(e){}   /* (v782) 🔐 로그인 안 한 기기(게스트)는 이름만 친구 이름으로 적어도 그 친구로 안 묶임 (친구 앞으로 온 수업 보석을 가져가던 것) */
     if(HY_STAFF_NAME.test(nick)){ try{ localStorage.removeItem("hyeng_kid"); }catch(e){} return false; }   /* (v732) 「선생님」 이름 기기(선생님 기기 표시가 없는) — 반 명단에 🆕 「선생님」 아이 줄을 만들지 않음 */
     let ok=false, K={}; try{ ok=!!HyBoss.ok && !HyBoss.stale; K=HyBoss.kids()||{}; }catch(e){} if(!ok) return false;
     if(!Object.keys(K).length) return false;   /* (v722) 사용자: 「여러 김연우들이 생겼어」 — 명단을 아직 못 받았는데(빈 명단 · 못 읽음) 「명단에 없음」으로 보고 새 줄을 만들던 것 (한 기기가 하루에 3줄) */
@@ -11688,7 +11705,10 @@ const Kid = {
   padT(){ try{ return this.shared() ? HyBoss.nowT() : null; }catch(e){ return null; } },   // (v356) 공용 패드 = 지금 수업 반
   /* (v305) 공용 패드는 20분 동안 아무것도 안 하면 이름을 다시 고름 (다음 아이 공부가 앞 아이 이름으로 가지 않게) */
   get(){ if(this.personal()) return this.dev();   /* (v478) 📱 내 기기 */
-    try{ const v=JSON.parse(this.st().getItem("hyeng_kid"))||null; if(v && (this.shared() || this.teacher()) && v.at && Date.now()-v.at>20*60000){ this.clear(); return null; }
+    try{ const v=JSON.parse(this.st().getItem("hyeng_kid"))||null; if(v && (this.shared() || this.teacher()) && v.at && Date.now()-v.at>20*60000){
+        /* (v782) 판 도중에 20~60분 쉰 것(선생님 설명 · 쉬는 시간)은 이름을 지우지 않음 — 그 판의 ★·💎·시트 이름이 패드로 가던 것. 대신 다음 판을 시작할 때 「OO 맞아요?」를 다시 물음 */
+        if(this.shared() && Date.now()-v.at<60*60000 && this.midPlay()) return Object.assign({}, v, {ok:0, okAt:0, pk:v.at});
+        this.clear(); return null; }
       if(v && v.auto && !this.shared() && this.nk(v.n)!==this.nk(this.nick())){ this.clear(); return null; }   /* (v476) 이름에서 저절로 붙은 연결인데 이름이 바뀜 */
       return v; }catch(e){ return null; } },
   set(v){ if(this.personal()){ if(v && v.id && !/^[dt]/.test(v.id)) this.bindTo(v.id); return; }   /* (v478) 📱 내 기기 = 고른 것이 아니라 묶기 (옮기기·설정 「명단에서 찾기」) */
@@ -12823,8 +12843,13 @@ const HyHW = {
   mineW(){ let m=null; try{ m=HyExam.me(); }catch(e){} const t=(m && m.t && m.t!=="all") ? m.t : Kid.padT();
     return (this.L||[]).filter(c=>this.liveW(c) && (c.kid ? !!(m && m.id===c.kid) : (!c.team || c.team==="all" || c.team===t))); },
   wOf(en){ en=String(en||"").toLowerCase(); let w=null; try{ w=Study.word(en); }catch(e){} if(!w) try{ w=WORD_BANK.find(x=>String(x.en).toLowerCase()===en)||null; }catch(e){} return w; },
-  wGet(id){ let o={}; try{ o=JSON.parse(localStorage.getItem("hyeng_hww_"+id)||"{}")||{}; }catch(e){} return o; },
-  wOk(id, L){ const o=this.wGet(id); let n=0; (L||[]).forEach(en=>{ en=String(en).toLowerCase(); if(en && !o[en]){ o[en]=1; n++; } }); if(n) try{ localStorage.setItem("hyeng_hww_"+id, JSON.stringify(o)); }catch(e){} return n; },
+  /* (v782) 공용 패드 — 단어 숙제 진행도도 아이마다 (예전엔 앞 아이가 끝내면 다음 아이도 「끝!」으로 보이고 선생님께도 그렇게 갔음) */
+  wk(id){ const k="hyeng_hww_"+id; try{ return Kid.k(k); }catch(e){ return k; } },
+  wGet(id){ let o={}; try{ const k=this.wk(id), r="hyeng_hww_"+id; let v=localStorage.getItem(k);
+      if(v==null && k!==r){ let had=false; try{ const m=HyExam.me(); had=!!m && localStorage.getItem("hyeng_hwrep_"+id+"_"+String(m.id).slice(0,20))!=null; }catch(e){}   /* 업데이트 전에 이미 하던 숙제만 이어 줌 (한 번) */
+        v=(had && localStorage.getItem(r)) || "{}"; localStorage.setItem(k, v); }
+      o=JSON.parse(v||"{}")||{}; }catch(e){} return o; },
+  wOk(id, L){ const o=this.wGet(id); let n=0; (L||[]).forEach(en=>{ en=String(en).toLowerCase(); if(en && !o[en]){ o[en]=1; n++; } }); if(n) try{ localStorage.setItem(this.wk(id), JSON.stringify(o)); }catch(e){} return n; },
   progW(c){ const o=this.wGet(c.id); return [c.ws.filter(en=>o[en] || !this.wOf(en)).length, c.ws.length]; },   /* 게임에 없는 단어는 끝난 것으로 (못 끝내는 숙제가 되지 않게) */
   wDay(c){ const ms=(c.due||0)-Date.now(), d=new Date(c.due||0); return ms<0 ? "마감 지남" : (ms<864e5 && d.getDate()===new Date().getDate()) ? "오늘까지" : "일월화수목금토"[d.getDay()]+"요일까지"; },
   cardW(){ const L=this.mineW(); if(!L.length) return ""; const E=x=>Raid.esc(x);
@@ -13004,12 +13029,13 @@ const Use = { K:"hyeng_use_v1", CLASS:{board:1, battle:1, raid:1}, cur:"", at:0,
       if(G.running) return G.versus ? "vs" : "run";
       return "menu"; }catch(e){ return ""; } },
   day(){ return HYT.kdate(); },
-  load(){ let o=null; try{ o=JSON.parse(localStorage.getItem(this.K)||"null"); }catch(e){} const d=this.day(); return (o && o.d===d && o.s) ? o : {d, s:{}, n:{}}; },
+  kk(){ try{ return Kid.k(this.K); }catch(e){ return this.K; } },   /* (v782) 공용 패드 — 사용 시간도 아이마다 (예전엔 앞 아이가 한 시간이 다음 아이 줄로도 감) */
+  load(){ let o=null; try{ o=JSON.parse(localStorage.getItem(this.kk())||"null"); }catch(e){} const d=this.day(); return (o && o.d===d && o.s) ? o : {d, s:{}, n:{}}; },
   tick(final){ if(navigator.webdriver && !this.force) return; try{ if(Kid.teacher()) return; }catch(e){}
     const now=Date.now(), m=document.hidden ? "" : this.mode(), o=this.load();
     if(this.cur && this.at){ const dt=Math.min(20000, now-this.at); if(dt>0) o.s[this.cur]=(o.s[this.cur]||0)+dt/1000; }
     const nx=(m && (this.CLASS[m] || now-this.act<120000)) ? m : ""; if(nx && nx!==this.cur) o.n[nx]=(o.n[nx]|0)+1; this.cur=nx; this.at=now;
-    try{ localStorage.setItem(this.K, JSON.stringify(o)); }catch(e){} this.send(o, final); },
+    try{ localStorage.setItem(this.kk(), JSON.stringify(o)); }catch(e){} this.send(o, final); },
   send(o, final){ const now=Date.now(); if(!final && now-this.sentAt<300000) return; if(!Online.on()) return; const m={}; let tot=0; Object.keys(o.s).forEach(k=>{ const v=Math.round(o.s[k]/6)/10; if(v>=0.1){ m[k]=v; tot+=v; } }); if(tot<0.5) return;
     const key=o.d+JSON.stringify(m); if(key===this.sent) return; this.sent=key; this.sentAt=now;
     let k=null, pad=0, nick=""; try{ pad=Kid.shared() ? 1 : 0; k=Kid.get() || (pad ? Kid.me() : null); nick=String((k && (k.rn||k.n)) || localStorage.getItem("hyeng_nick") || "").slice(0,10); }catch(e){}
@@ -13065,7 +13091,7 @@ const MonthCard = {
   /* 한 달 요약 */
   sum(ym){ ym=ym||this.ym(); const o=this.load(), m=o[ym]||{d:{}, r:0, w:0, les:0, run:0}, [a,b]=this.span(ym);
     const days=Object.assign({}, m.d||{});
-    try{ const S=JSON.parse(localStorage.getItem("hyeng_stats_v1")||"{}").days||{}; Object.keys(S).forEach(k=>{ if(k.slice(0,7)===ym && (S[k].games|0)>0) days[+k.slice(8)]=1; }); }catch(e){}   /* 예전 기록(30일치)도 */
+    try{ const S=JSON.parse(localStorage.getItem(Kid.k("hyeng_stats_v1"))||"{}").days||{}; Object.keys(S).forEach(k=>{ if(k.slice(0,7)===ym && (S[k].games|0)>0) days[+k.slice(8)]=1; }); }catch(e){}   /* 예전 기록(30일치)도 */
     let nw=[], know=[], hard=[];
     try{ const sd=Study.load().sd||{}; nw=Object.keys(sd).filter(en=>sd[en]>=a && sd[en]<b).sort((x,y)=>sd[y]-sd[x]); }catch(e){}
     try{ const W=JSON.parse(localStorage.getItem(Kid.k("hyeng_wstat_v1"))||"{}"); Object.keys(W).forEach(en=>{ const s=W[en]; if(!(s.d>=a && s.d<b)) return;
@@ -14745,8 +14771,8 @@ const Duel = {
     const win = R.sc>D.fsc || (R.sc===D.fsc && R.ms<D.fms) ? 1 : (R.sc===D.fsc && R.ms===D.fms) ? 0 : -1;
     const g=this.gem(win); el.innerHTML=this.resHtml(D, R, win, g, true);
     this.post({type:"duelDone", id:D.id, sc:R.sc, tot:R.tot, ms:R.ms}).then(r=>{ if(r && r.ok===false && r.err==="old"){ const p=el.querySelector(".duNote"); if(p) p.textContent="⏰ 7일이 지나서 결과는 친구에게 안 보내져요"; } this.poll(true); }, ()=>{}); },
-  gem(win){ const d=DM.day(); let s={}; try{ s=JSON.parse(localStorage.getItem("hyeng_duel_gem")||"{}"); }catch(e){} if(HYC.get(s, d)>=this.GEM_DAY) return 0;
-    s=HYC.inc(s, d); try{ localStorage.setItem("hyeng_duel_gem", JSON.stringify(s)); }catch(e){}   /* (v754 P2 B13) 날짜별로 기억 */ const g=1+(win>0?2:0); try{ Wallet.addGems(g, "duel"); }catch(e){} return g; },
+  gem(win){ const d=DM.day(); let s={}, k="hyeng_duel_gem"; try{ k=Kid.k(k); }catch(e){} /* (v782) 공용 패드 — 하루 한도도 아이마다 */ try{ s=JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){} if(HYC.get(s, d)>=this.GEM_DAY) return 0;
+    s=HYC.inc(s, d); try{ localStorage.setItem(k, JSON.stringify(s)); }catch(e){}   /* (v754 P2 B13) 날짜별로 기억 */ const g=1+(win>0?2:0); try{ Wallet.addGems(g, "duel"); }catch(e){} return g; },
   card(nm, sc, tot, ms, me){ return '<div class="duSide'+(me?' me':'')+'"><small>'+this.esc(nm)+'</small><b>'+sc+'<i>/'+tot+'</i></b><span>⏱ '+this.mmss(ms)+'</span></div>'; },
   resHtml(D, R, win, g, mine){ const T=win>0?'🏆 이겼어요!':win<0?'😮 아쉽게 졌어요':'🤝 비겼어요';
     return '<div class="stBigT duT">'+T+'</div><p>⚔️ '+this.esc(D.label)+'</p>'
@@ -14806,7 +14832,7 @@ const LiveRank = {
   myTag(){ try{ return Tag.pad() ? "" : Tag.get(); }catch(e){ return ""; } },
   /* (v667) 「나」 = 태그(내 기기) · 공용 패드는 지금 고른 아이 이름(시트에 적히는 이름) — 예전엔 패드 이름(한양패드1)으로 물어서 패드에서는 「나」 줄이 안 나왔음 · B.who = 그 순위를 누구로 받았나 */
   who(){ const tag=this.myTag(); let nick=""; try{ nick=(($("nick").value||"").trim()); }catch(e){} if(/^PLAYER$/i.test(nick)) nick="";
-    try{ if(Kid.shared()){ const k=Kid.get(); nick = k ? HyBoss.plainN(k.rn||k.n) : ""; } }catch(e){}
+    try{ if(Kid.shared()){ const k=Kid.get() || (Kid.ownerMode() ? Kid.me() : null); nick = k ? HyBoss.plainN(k.rn||k.n) : ""; } }catch(e){}   /* (v782) 🧸 주인 패드는 이름을 안 골라도 주인 = 나 (시트에 적는 이름 nickOf 와 같게) */
     return {tag, nick, key:tag ? "#"+tag : nick.toUpperCase()}; },
   load(){ try{ const c=JSON.parse(localStorage.getItem(this.K)||"null"); if(c && c.boards && Date.now()-c.t<7*864e5) this.set(c.boards, true); }catch(e){} this.draw(); this.fetch(); },
   /* (v604) 사용자: 「랭킹이 안 나왔는데」 — 서버(Apps Script)가 처음 깨어날 때 몇 초 걸림 · 그동안 줄이 숨어 있었음 → 「불러오는 중」 줄을 먼저 보여 주고, 실패하면 8초 뒤 다시(3번까지) */
