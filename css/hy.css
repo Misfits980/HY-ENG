@@ -5690,7 +5690,7 @@ body.tabL #scStudy.thB.fit1 .stTalk{gap:4px;margin-top:2px} body.tabL #scStudy.t
 #scStudy.thML .stEn u.xfU{border-bottom-color:var(--mBlue)} #scStudy.thML .stEn u.xfU.ok,#scStudy.thML .stEn u.xfU.bad{color:var(--mGreen);border-color:var(--mGreen)}
 #scStudy.thG.fit2 .stRight .stOpt:not(.balO):not(.pic):not(.bdO),#scStudy.thG.fit2 .stOpts.n3 > .stOpt:last-child:not(.balO){padding-bottom:14px}   /* 작은 휴대폰 — 돌이 작아지면 글자가 돌 위쪽 끝에 걸리던 것 */
 @media (max-width:560px){ #scStudy.thG.fit2 .stOpt.sfs{font-size:15px!important} #scStudy.thG.fit2 .stOpt.sfs i{font-size:18px;margin-right:4px} }
-@media (max-width:560px) and (max-height:720px){ .stAmb .dFly{display:none} }
+@media (max-width:560px) and (max-height:720px){ .stAmb .dFly{display:none} } #scStudy.dpL .stAmb .dFly{display:none}   /* 시계(⏱) 뒤로 겹치던 것 */
 /* 12-2. 짧은 글 — 「🔊 전체 듣기」 · 「📖 글 다시 보기」가 밝은 화면에서 안 보이던 것 */
 #scStudy.thML .stSay.rdAll{color:var(--mBlue);background:var(--mBlueL)} #scStudy.thML .rdAgain{color:var(--mInk)} #scStudy.thML .rdAgain summary{color:var(--mBlue)}
 #scStudy.thK .rdAgain{color:#4a2c10} #scStudy.thK .rdAgain summary{color:#8a3f00;font-weight:800}
