@@ -78,6 +78,19 @@ async def main():
         r = await E("""()=>{ StudyUI.set='sight'; StudyUI.book='k'; StudyUI.view('stLesson'); const Q=document.getElementById('stQ'); Q.innerHTML='<div class="stFind"><button class="stOpt fw">I</button><button class="stOpt fw">a</button></div><div class="stSentKo">해석</div>'; const s=getComputedStyle(Q.querySelector('.stSentKo')).color; return [...Q.querySelectorAll('.fw')].map(b=>b.offsetWidth).concat(s); }""")
         ok(r[0] >= 70 and r[1] >= 70 and r[2] == "rgb(255, 255, 255)", f"사이트 워드 연잎 너비 · 해석 색 {r}")
         await pg.close()
+        # ⑤-3 (v779) 아주 긴 단어 — 머리 단어 · 글자 칸 · 짝 카드 · 돌
+        MK = """([S, m])=>{ const P=Study.lessons(S)[0].ws, W=e=>({...P[0], en:e, ko:'뜻'}); StudyUI.set=S; StudyUI.book=Study.bookOf(S); StudyUI.view('stLesson');
+          const q = m==='head' ? {t:'e2k', w:W('misunderstanding'), opts:P.slice(0,4)} : m==='slot' ? {t:'kdict', w:W(S==='mv0'?'misunderstanding':'traffic light'), cz:{pre:'It is a ', post:'.', ko:'뜻'}} : m==='grp' ? {t:'intro', hd:'grp', w:P[0], ws:[P[0]], x:{rows:[['unfortunately','↔ 반대말','fortunately (다행히도)'],['misunderstanding','≈ 비슷한 말','confusion']]}} : {t:'listen', w:W('police car'), opts:['police car','calm down','skateboard','according to'].map(W)};
+          StudyUI.qs=[q]; StudyUI.i=0; StudyUI.locked=false; StudyUI._brk=false; StudyUI.show(); }"""
+        CUT = """()=>{ const bad=[]; document.querySelectorAll('#stQ .stEn, #stQ .grpR b, #stQ .grpR span').forEach(e=>{ const w=document.createTreeWalker(e, 4); let n; while((n=w.nextNode())){ const re=/[A-Za-z]{6,}/g; let m; while((m=re.exec(n.data))){ const r=document.createRange(); r.setStart(n,m.index); r.setEnd(n,m.index+m[0].length); const L=[...r.getClientRects()].filter(x=>x.width>1); if(L.length>1 && Math.abs(L[L.length-1].top-L[0].top)>4) bad.push(m[0]); } } }); return bad; }"""
+        for w, h in ((390, 844), (360, 640), (820, 1180), (1180, 820)):
+            pg = await page(w, h); E = pg.evaluate
+            for S, m in (("mv0", "head"), ("mv0", "slot"), ("basic2", "slot"), ("mv0", "grp"), ("basic2", "stone")):
+                await E(qa_d30.SETUP, [S, "t1"]); await E("()=>StudyUI.start(0,false)"); await pg.wait_for_timeout(250); await E(MK, [S, m]); await pg.wait_for_timeout(250)
+                if m == "slot": r = await E("()=>{ const L=[...document.querySelectorAll('#stSlots span:not(.kkCur):not(.sp)')].map(x=>x.getBoundingClientRect()); return [L.length, new Set(L.map(x=>Math.round(x.top/6))).size, L[0].left>=0 && L[L.length-1].right<=innerWidth]; }"); ok(r[0] >= 12 and r[1] == 1 and r[2], f"{w}×{h} {S}: 긴 단어 글자 칸이 한 줄 {r}")
+                elif m == "stone": r = await E("()=>[...document.querySelectorAll('#stQ .stOpt')].map(b=>{ const c=b.getBoundingClientRect(), r=document.createRange(); r.selectNodeContents(b); return Math.round(r.getBoundingClientRect().width/Math.min(c.width, c.height*260/157)*100); })"); ok(len(r) == 4 and max(r) <= 80, f"{w}×{h} {S}: 긴 단어가 돌 안 {r}")
+                else: r = await E(CUT); ok(not r, f"{w}×{h} {S} {m}: 단어가 가운데서 안 끊김 {r}")
+            await pg.close()
         # ⑥ 끝 화면 리본 — 「보라 별 2!」도 한 줄 · 리본 안
         for w, h in ((390, 844), (360, 640), (1024, 768)):
             pg = await page(w, h); E = pg.evaluate
