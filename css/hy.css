@@ -5946,3 +5946,10 @@ body.tabP #plabel{font-size:19px} body.tabP #comboTag{font-size:19px}
 #nmRow .nmBtn,.kwBox .nmBtn{min-height:40px}
 #sbChips .sbChip{position:relative}
 #sbChips .sbChip::after{content:"";position:absolute;inset:-7px -3px}
+
+/* (v782) 🎯 오늘의 미션 — 세로 휴대폰(주소창 때문에 낮은 화면)에서 「닫기」와 상자 설명이 화면 밖이던 것 → 상자를 옆으로 눕히고 칸 사이를 줄이고 「닫기」는 늘 아래에 */
+@media (max-width:480px) and (orientation:portrait) and (max-height:880px){
+  #dmView .dmHead{margin-bottom:4px} #dmView .wgBox{margin-bottom:8px;padding-top:8px;padding-bottom:8px;gap:6px}
+  #dmView .dmChest{flex-direction:row;justify-content:center;gap:12px;margin:6px 0 2px;padding:4px 10px} #dmView .dmCh{width:84px;height:74px;flex:none} #dmView .dmChest p{margin:0;text-align:left;min-width:0}
+  #dmView .dmFoot{position:sticky;bottom:-4px;z-index:2;margin:4px -6px -4px;padding:6px 6px 8px;background:#1c1143} body:has(#scStudy.on.thM) #dmView .dmFoot{background:#fff}
+}
