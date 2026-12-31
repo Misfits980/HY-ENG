@@ -408,7 +408,9 @@ const ISLE=(()=>{
       if(Z.gate){ const [gx,gz]=Z.gate; let L=Math.hypot(gx,gz)||1, fx=gx/L, fz=gz/L;   /* (v608) 다리 끝 문 = 다리 방향 (비스듬한 다리에서 문이 틀어져 기둥이 물에 섬) */
         (MAP.links||[]).forEach(b=>{ [[b[0],b[1]],[b[2],b[3]]].forEach(([ex,ez])=>{ if(Math.hypot(ex-gx,ez-gz)<4){ const dl=Math.hypot(b[2]-b[0],b[3]-b[1])||1; fx=(b[2]-b[0])/dl; fz=(b[3]-b[1])/dl; } }); });
         const px=-fz, pz=fx, W2=2.5;
-        if(window.BLD && !BLD.off()){   /* (v757) 🏠 마을 건물과 같은 나무 문 — 돌 받침 · 나무 기둥 · 작은 기와 지붕 (구역마다 지붕 색) */
+        let NYG=false; try{ NYG=Z.k==="center" && !!(window.NYEAR && NYEAR.on()); }catch(e){}
+        if(NYG) [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });   /* (v778) 새해 동안 도심 문 = 기와 문 (town-newyear.js 가 같은 자리에 그림) */
+        else if(window.BLD && !BLD.off()){   /* (v757) 🏠 마을 건물과 같은 나무 문 — 돌 받침 · 나무 기둥 · 작은 기와 지붕 (구역마다 지붕 색) */
           const TB=0x99563a, TB2=0x7c432d, RC={lake:0x3f7fc0,park:0x7a5ab0,farm:0xc98a3a,adv:0x5d7a94,campus:0x4a8fd6}[Z.k]||0xd2574b, bry=Math.atan2(-pz,px);
           [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; prim(geo_("gtS",()=>new THREE.BoxGeometry(.58,.42,.58)), 0xa7abb1, x,.21,z,{ry:bry}); prim(geo_("gtS2",()=>new THREE.BoxGeometry(.46,.14,.46)), 0xbcbfc2, x,.48,z,{ry:bry}); prim(geo_("gtP",()=>new THREE.BoxGeometry(.28,2.7,.28)), TB, x,1.4,z,{ry:bry});
             prim(geo_("gtD"+sd,()=>{ const g=new THREE.BoxGeometry(.13,.8,.13); g.rotateZ(sd*.75); return g; }), TB2, x-px*.36*sd,2.28,z-pz*.36*sd,{ry:bry}); prim(geo_("gtL",()=>new THREE.BoxGeometry(.2,.28,.2)), 0xffe9a0, x+fx*.28,1.75,z+fz*.28,{ry:bry}); prim(geo_("gtL2",()=>new THREE.BoxGeometry(.26,.06,.26)), 0x4a3a44, x+fx*.28,1.92,z+fz*.28,{ry:bry}); prim(geo_("gtL2",()=>new THREE.BoxGeometry(.26,.06,.26)), 0x4a3a44, x+fx*.28,1.58,z+fz*.28,{ry:bry});
@@ -436,7 +438,7 @@ const ISLE=(()=>{
           const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const mat=new THREE.MeshStandardMaterial({map:tx, roughness:.9, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-4});
           [0,Math.PI].forEach(t=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.62), mat), fr=bry+t; m.position.set(gx+Math.sin(fr)*.056+OX,2.08,gz+Math.cos(fr)*.056+OZ); m.rotation.y=fr; G.add(m); });
           for(let i=0;i<7;i++){ const t=-1+i/3, x=gx+px*2.3*t, z=gz+pz*2.3*t, y=2.42-(1-t*t)*.18; prim(geo_("gfF",()=>new THREE.SphereGeometry(.09,10,8)), i%2?0xfffdf7:0xff4d4d, x,y,z); } }
-        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(Z.nm, "#"+new THREE.Color(Z.c).lerp(new THREE.Color(0xffffff),.35).getHexString(), 512), depthWrite:false})); sp.scale.set(3.4,.85,1); sp.position.set(gx+OX,window.BLD && !BLD.off()?4.0:3.25,gz+OZ);   /* (v757) 기와 지붕이 이름판을 반쯤 가리던 것 */ sp.renderOrder=2; G.add(sp); SIGNS.push(sp); } });
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(Z.nm, "#"+new THREE.Color(Z.c).lerp(new THREE.Color(0xffffff),.35).getHexString(), 512), depthWrite:false})); sp.scale.set(3.4,.85,1); sp.position.set(gx+OX,NYG?5.05:window.BLD && !BLD.off()?4.0:3.25,gz+OZ);   /* (v757) 기와 지붕이 이름판을 반쯤 가리던 것 */ sp.renderOrder=2; G.add(sp); SIGNS.push(sp); } });
     }
     /* 🎓 캠퍼스 마당 (학교·도서관·박물관이 봄) */
     if(Sx.campus){ disc(Sx.campus[0],Sx.campus[1],5.6,STONE); roadP([MAP.roads.school.p[MAP.roads.school.p.length-1], Sx.campus], 2.2, ROAD, ROADE); }
