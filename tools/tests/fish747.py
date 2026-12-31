@@ -67,9 +67,9 @@ async def main():
         ok(r["k"] == "lake", "③ 호수 낚시 자리에서 던지면 다시 호수 %s" % r)
         await pg.evaluate("()=>{ FISHX.leave(); }")
         # ④ 도감 · 색
-        r = await pg.evaluate("()=>{ dex.carp=1; dex.salmon=1; drawDex(); const t=document.getElementById('dexBody').innerHTML; return {n:FISH.length, sea:/🌊/.test(t), lake:/🏝/.test(t), hu:/class=\"fhu\"/.test(t)}; }")
+        r = await pg.evaluate("()=>{ dex.carp=1; dex.salmon=1; drawDex(); const t=document.getElementById('dexBody').innerHTML; return {n:FISH.length, sea:/🌊/.test(t), lake:/🏝/.test(t), hu:new Set([...document.querySelectorAll('#dexBody .fi')].map(e=>e.style.backgroundPosition)).size===50}; }")
         ok(r["n"] == 50 and r["sea"] and r["lake"] and r["hu"], "④ 도감 50 (37 + 13) · 🏝/🌊 표시 · 색 물고기 %s" % r)
-        r = await pg.evaluate("()=>{ bag=[{en:'carp',at:Date.now(),cm:40},{en:'salmon',at:Date.now(),cm:70}]; saveBag(); drawBagP(); const s=[...document.querySelectorAll('#bagGrid .slot')].filter(b=>FISH_BY[b.dataset.slot]).map(b=>b.querySelector('.fhu') ? b.querySelector('.fhu').style.filter : ''); return s; }")
+        r = await pg.evaluate("()=>{ bag=[{en:'carp',at:Date.now(),cm:40},{en:'salmon',at:Date.now(),cm:70}]; saveBag(); drawBagP(); const s=[...document.querySelectorAll('#bagGrid .slot')].filter(b=>FISH_BY[b.dataset.slot]).map(b=>b.querySelector('.fi') ? b.querySelector('.fi').style.backgroundPosition : ''); return s; }")
         ok(len(r) == 2 and all(r) and r[0] != r[1], "④ 가방 칸 — 잉어·연어 색이 다름 %s" % r)
         # ⑤ Rosa 식당
         r = await pg.evaluate("""()=>{ const S=ISLE.SPOT.shops.find(s=>s.k==='rest'), c=ISLE.plazaCell(), R=ISLE.reachFrom(c[0],c[1]), d=[Math.floor(S.door[0]), Math.floor(S.door[1])]; return {S:!!S, reach:!!R[d[0]*ISLE.N+d[1]], rosa:!!ISLE.G.userData.rosa, t:S&&S.t}; }""")

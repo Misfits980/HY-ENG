@@ -83,7 +83,7 @@ async def main():
         r = await E("()=>{ return [7,12,18,23].map(h=>HOUSE.tod(Date.UTC(2026,9,27,0)+((h-9+24)%24)*3600e3)); }")
         ok(r == ["a", "d", "e", "n"], f"한국 시간 7·12·18·23시 = 아침·낮·저녁·밤 {r}")
         r = await E("()=>{ const f=n=>HOUSE.FISH.find(x=>x.en===n); return {mermaid:HOUSE.canAppear(f('mermaid')), croc:HOUSE.canAppear(f('crocodile')), tod:HOUSE.tod()}; }")
-        ok(r["mermaid"] is False, "인어는 평소엔 안 나옴")
+        ok(r["mermaid"] is False or await E("()=>!!HOUSE.rush()"), "인어는 평소엔 안 나옴 (진짜 황금 물고기 떼 시간이면 나옴)")
         ok(r["croc"] == (r["tod"] == "n"), f"악어는 밤에만 {r}")
         await E("()=>HOUSE.setRush(true)"); await pg.wait_for_timeout(600)
         r = await E("()=>[HOUSE.canAppear(HOUSE.FISH.find(x=>x.en==='mermaid')), document.getElementById('hEnv').innerText, document.getElementById('hEnv').classList.contains('ru')]")
