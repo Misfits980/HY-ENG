@@ -17,7 +17,7 @@ def ok(c, m):
 SETUP = """()=>{ localStorage.setItem('hyeng_proto_code', JSON.stringify('QAFS1')); localStorage.setItem('hyeng_nick', '포포'); localStorage.setItem('hyeng_proto_tut', JSON.stringify({s:99})); localStorage.setItem('hyeng_isle_v5','1'); localStorage.setItem('hyeng_proto_bait', '30'); localStorage.setItem('hyeng_proto_baitok','1'); }"""
 async def idle(pg):
     """던진 낚시를 끝내고 다시 「가만히」"""
-    await pg.evaluate("()=>{ try{ if(F.st!=='idle') endFish('', true); }catch(e){} }"); await pg.wait_for_timeout(600)
+    await pg.evaluate("()=>{ try{ if(F.st!=='idle') FISHX.leave(); }catch(e){} }"); await pg.wait_for_timeout(600)
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
@@ -53,7 +53,7 @@ async def main():
                 await pg.tap("#ihAct"); await pg.wait_for_timeout(1200)
                 st = await pg.evaluate("()=>{ const p=HOUSE.hero().g.position; return {st:F.st, p:[p.x,p.z], w:F.target ? ISLE.waterCell(Math.floor(F.target.x), Math.floor(F.target.z)) : null}; }")
                 mv = ((st["p"][0] - p0[0]) ** 2 + (st["p"][1] - p0[1]) ** 2) ** .5
-                ok(st["st"] in ("cast", "wait", "bite") and mv < .4 and st["w"], "③ 누르면 그 자리에서 던짐 (움직인 거리 %.2f · 찌 = 물 위 %s · %s)" % (mv, st["w"], st["st"]))
+                ok(st["st"] == "aim" and mv < 2.6, "③ 누르면 그 물가에 자리 잡고 겨누기 (v780) (움직인 거리 %.2f · 찌 = 물 위 %s · %s)" % (mv, st["w"], st["st"]))
             await idle(pg)
         # ④ 부두 끝 → 「같이 낚시」
         e = await pg.evaluate("()=>ISLE.SPOT.dockEnd")
@@ -65,7 +65,7 @@ async def main():
             await pg.tap("#ihAct"); await pg.wait_for_timeout(1200)
             st = await pg.evaluate("()=>{ const p=HOUSE.hero().g.position; return {st:F.st, p:[p.x,p.z]}; }")
             mv = ((st["p"][0] - p0[0]) ** 2 + (st["p"][1] - p0[1]) ** 2) ** .5
-            ok(st["st"] in ("cast", "wait", "bite") and mv < .4, "④ 부두 끝에서 그 자리에서 던짐 (움직인 거리 %.2f · %s)" % (mv, st["st"]))
+            ok(st["st"] == "aim" and mv < 2.6, "④ 부두 끝에서 자리 잡고 겨누기 (v780) (움직인 거리 %.2f · %s)" % (mv, st["st"]))
             await pg.screenshot(path=OUT + "fish745_dock.png")
         await idle(pg)
         # ⑤ 그림자 = 타원 안
