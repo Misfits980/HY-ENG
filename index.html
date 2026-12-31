@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=1e9a20ed" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=d04f9bc0" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -10429,6 +10429,7 @@ const GNote = {
       const b=t.closest("[data-glk]"); if(b){ e.stopPropagation(); e.preventDefault(); this.load().then(()=>this.peek(b.dataset.glk)); } }, true);
     try{ this.load(); }catch(e){} }
 };
+document.addEventListener("toggle", e=>{ try{ if(e.target.matches && e.target.matches("#stQ details")) StudyUI.fitQ(); }catch(x){} }, true);   /* (v778) 「💡 규칙 보기」 · 「📖 글 다시 보기」를 펴면 길어진 만큼 다시 맞춤 (아래 단추에 가려지던 것) */
 try{ GNote.init(); }catch(e){} try{ setTimeout(()=>{ try{ const s=Study.load(); if(s && Study.gradeOf(s.set)==="mid") Study.hsqLoad(); }catch(e){} }, 2500); }catch(e){}
 /* (v753) 📒 문법 카드 그리기 — Daily 30 문법 노트(GNote.card) · 생활영어(Life) 도 쓰므로 첫 화면에 남김 (0-2c: 문법 화면 GramUI 는 js/gramui.js 로 나감 · GramUI 도 이것을 부름) */
 const GramCard = {

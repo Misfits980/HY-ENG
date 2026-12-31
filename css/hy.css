@@ -5655,7 +5655,7 @@ body.tabL #sbBar.stBar::before,body.tabP #sbBar.stBar::before{-webkit-mask-image
 /* 10. 가로 패드 — 돌이 작아 긴 단어가 밖으로 나가던 것 · 틀린 돌만 크던 것 · 문법 카드 뒤판이 화면 끝까지 */
 body.tabL #scStudy.thG #stQ.two .stRight .stOpt:not(.balO):not(.pic){min-height:108px}
 body.tabL #scStudy.thG .stOpt.bad:not(.balO){background-size:auto 92%!important;background-position:center!important}
-body.tabL #scStudy .stGlC{max-width:480px;margin-left:auto;margin-right:auto}
+body.tabL #scStudy .stGlC{max-width:600px;margin-left:auto;margin-right:auto} body.tabL #scStudy .stGlC .grExR{padding-top:6px;padding-bottom:6px} body.tabL #scStudy .stGlC .grCP{margin:4px 0 8px;line-height:1.4} body.tabL #scStudy .stGlC .grEx{gap:6px}
 body.tabL #scStudy .rdBreak{max-width:560px;margin-left:auto;margin-right:auto}
 /* 11. 답한 뒤 아래 띠가 커질 때 — 전투 그림을 없애거나 그림 · 돌을 줄이기 전에 빈 자리부터 줄임 (fitQ) */
 body.tabP #scStudy.vLesson.fit0 #stQ,body.tabL #scStudy.vLesson.fit0 #stQ.two{min-height:0!important}
