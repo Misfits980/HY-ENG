@@ -14,7 +14,7 @@ async def main():
         print(("OK  " if c else "BAD ") + m)
         if not c: bad.append(m)
     lst = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "audio", "list.json")))
-    ok(len(lst) == 3620 and len(set(lst)) == 3620, "목록 3,620개 · 겹침 없음")
+    ok(len(lst) >= 3620 and len(set(lst)) == len(lst), f"목록 {len(lst):,}개 (3,620개 이상) · 겹침 없음")   # (v782) 새 책 발음이 늘어서 숫자 고정을 뺌
     ok(all(os.path.exists(os.path.join(os.path.dirname(__file__), "..", "..", "audio", k + ".mp3")) for k in lst), "목록의 파일이 모두 있음")
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -22,7 +22,7 @@ async def main():
         await ctx.add_init_script("window.HY_FB_LOCAL=true;")
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); await boot(pg)
         await pg.wait_for_timeout(800)
-        ok(await pg.evaluate("()=>Voice.clipSet && Voice.clipSet.size") == 3620, "화면이 목록을 읽음")
+        ok(await pg.evaluate("()=>Voice.clipSet && Voice.clipSet.size") == len(lst), "화면이 목록을 읽음")
         ok(await pg.evaluate("()=>[Voice.slug('Eiffel Tower'), Voice.slug('medium-rare'), Voice.slug('yo-yo'), Voice.hasClip('Monday'), Voice.hasClip('apple'), Voice.hasClip('What is your name?')]") == ["eiffel_tower", "medium_rare", "yo_yo", True, True, False], "이름 규칙 · 단어는 있음 · 문장은 없음")
         ok(await pg.evaluate("()=>RunVoice.ios() && RunVoice.on()"), "아이폰: 달리는 중 읽기가 기본 켜짐 (파일이 있으니)")
         await pg.evaluate(SPY)
