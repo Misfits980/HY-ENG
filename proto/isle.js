@@ -657,7 +657,7 @@ const ISLE=(()=>{
       [0,1.88,3.76].forEach(x=>[-.86,.86].forEach(z=>{ P_(new THREE.CylinderGeometry(.09,.1,1.15,8),0x8a5a34,x,-.13,z); P_(new THREE.SphereGeometry(.1,8,6),0x9a6a40,x,.47,z); }));
       [-.86,.86].forEach(z=>[[0,1.88],[1.88,3.76]].forEach(([a,b])=>{ const r=P_(new THREE.CylinderGeometry(.025,.025,b-a,6),0xe8d2a6,(a+b)/2,.34,z); r.rotation.z=Math.PI/2; }));
       { const r=P_(new THREE.CylinderGeometry(.025,.025,1.72,6),0xe8d2a6,3.76,.34,0); r.rotation.x=Math.PI/2; }
-      P_(new THREE.CylinderGeometry(.04,.04,1.3,6),0x3b2433,3.6,.67,.62); P_(new THREE.BoxGeometry(.2,.26,.2),0x3b2433,3.6,1.4,.62); P_(new THREE.BoxGeometry(.14,.18,.14),0xffd56a,3.6,1.4,.62,{basic:1});
+      P_(new THREE.CylinderGeometry(.04,.04,1.3,6),0x3b2433,.25,.67,.62); P_(new THREE.BoxGeometry(.2,.26,.2),0x3b2433,.25,1.4,.62); P_(new THREE.BoxGeometry(.14,.18,.14),0xffd56a,.25,1.4,.62,{basic:1});   /* (v780) 등불 = 부두 들어가는 쪽 (끝에 있으면 새 낚시 화면에서 찌 · 물고기를 가림 · 작은 부두 셋도 같음) */
       P_(new THREE.CylinderGeometry(.16,.13,.26,10),0x5aa7ff,.9,.15,-.55); P_(new THREE.TorusGeometry(.16,.015,6,12),0x3b2433,.9,.29,-.55).rotation.x=Math.PI/2;
       { const t=P_(new THREE.TorusGeometry(.24,.08,8,16),0xff6b6b,1.88,.24,-.93); t.rotation.y=Math.PI/2; }
       G.add(B); G.userData.dock=B;
@@ -725,7 +725,7 @@ const ISLE=(()=>{
       const pier=(a,len)=>{ const [ex,ez]=EP(a,1), ux=lx-ex, uz=lz-ez, ul=Math.hypot(ux,uz)||1, qx=ux/ul, qz=uz/ul, wx=-qz, wz=qx, ry=Math.atan2(-qz,qx), Q=(u,v)=>[ex+qx*u+wx*v, ez+qz*u+wz*v];
         const n=Math.round((len+.6)/.42); for(let i=0;i<n;i++){ const [x,z]=Q(-.6+i*.42+.21,0); part(BOX("pp"),[0xc48a58,0xb07a4a,0xd09a66][i%3],x,z,ry,0,-.03,0,{sx:.4,sy:.1,sz:1.36,flat:1}); }
         [[len-.55,-.6],[len-.55,.6],[len*.45,-.6],[len*.45,.6]].forEach(([u,v])=>{ const [x,z]=Q(u,v); prim(geo_("ppP",()=>new THREE.CylinderGeometry(.07,.08,1,8)),0x8a5a34,x,-.22,z); prim(geo_("ppK",()=>new THREE.SphereGeometry(.08,8,6)),0x9a6a40,x,.3,z); });
-        { const [x,z]=Q(len-.45,.5); prim(geo_("plP",()=>new THREE.CylinderGeometry(.035,.035,1.25,6)),FR,x,.62,z); prim(BOX("plB"),FR,x,1.3,z,{sx:.18,sy:.22,sz:.18}); const lm=mesh(new THREE.BoxGeometry(.12,.15,.12),0xffd56a,x,1.3,z,{basic:1,nocast:1}); lm.raycast=()=>{}; }
+        { const [x,z]=Q(.1,.5); prim(geo_("plP",()=>new THREE.CylinderGeometry(.035,.035,1.25,6)),FR,x,.62,z); prim(BOX("plB"),FR,x,1.3,z,{sx:.18,sy:.22,sz:.18}); const lm=mesh(new THREE.BoxGeometry(.12,.15,.12),0xffd56a,x,1.3,z,{basic:1,nocast:1}); lm.raycast=()=>{}; }
         { const [x,z]=Q(len-1.0,-.36); prim(geo_("pbk",()=>new THREE.CylinderGeometry(.14,.11,.22,10)),[0x5aa7ff,0xff9a3d,0x7fd36a][PIERS.length%3],x,.13,z); }
         { const [bx,bz]=Q(-1.5,1.55); const r2=ry+Math.PI;   /* 뿌리 옆 벤치 — 물을 봄 (부두 들어가는 길은 비움) */ part(BOX("bnS"),0xc48a58,bx,bz,r2,0,.42,0,{sx:.42,sy:.07,sz:1.3}); part(BOX("bnB"),0xb07a4a,bx,bz,r2,.2,.7,0,{sx:.06,sy:.36,sz:1.3,rz:-.12});
           [-.55,.55].forEach(w=>part(BOX("bnL"),0x7a4f2c,bx,bz,r2,0,.2,w,{sx:.36,sy:.4,sz:.08})); cols.push([bx+OX,bz+OZ,.45]); busy.push([bx,bz,1.2]); }
@@ -834,10 +834,10 @@ const ISLE=(()=>{
         [[-1.62,z1+.1],[1.62,z1+.1],[-1.62,z1+D2-.1],[1.62,z1+D2-.1],[0,z1+D2-.1]].forEach(([dx,z])=>{ prim(geo_("spP",()=>new THREE.CylinderGeometry(.08,.09,1.5,8)),0x7a4f2c,X+dx,-.58,z); prim(geo_("spPk",()=>new THREE.CylinderGeometry(.05,.05,.48,6)),0x8a5a34,X+dx,.3,z); });
         [-1,1].forEach(sd=>{ rod(0xe8d2a6,0,0,0,[X+sd*.86,.48,z0+.9],[X+sd*.86,.48,z1+.1],.022); rod(0xe8d2a6,0,0,0,[X+sd*1.62,.48,z1+.1],[X+sd*1.62,.48,z1+D2-.1],.022); rod(0xe8d2a6,0,0,0,[X+sd*.86,.48,z1+.1],[X+sd*1.62,.48,z1+.1],.022); });
         rod(0xe8d2a6,0,0,0,[X-1.62,.48,z1+D2-.1],[X+1.62,.48,z1+D2-.1],.022);
-        { const lx5=X+1.42, lz5=z1+D2-.25; prim(geo_("plP",()=>new THREE.CylinderGeometry(.035,.035,1.25,6)),FR,lx5,.65,lz5); prim(BOX("plB"),FR,lx5,1.33,lz5,{sx:.2,sy:.24,sz:.2}); const lm=mesh(new THREE.BoxGeometry(.13,.17,.13),0xffd56a,lx5,1.33,lz5,{basic:1,nocast:1}); lm.raycast=()=>{}; }
+        { const lx5=X+1.42, lz5=z1+.3; prim(geo_("plP",()=>new THREE.CylinderGeometry(.035,.035,1.25,6)),FR,lx5,.65,lz5); prim(BOX("plB"),FR,lx5,1.33,lz5,{sx:.2,sy:.24,sz:.2}); const lm=mesh(new THREE.BoxGeometry(.13,.17,.13),0xffd56a,lx5,1.33,lz5,{basic:1,nocast:1}); lm.raycast=()=>{}; }
         { const tb=prim(geo_("spTb",()=>new THREE.TorusGeometry(.26,.085,8,18)),0xff5a5a,X-1.62,.62,z1+1.05,{ry:Math.PI/2}); prim(geo_("spTw",()=>new THREE.TorusGeometry(.26,.086,8,18,Math.PI/2)),0xffffff,X-1.62,.62,z1+1.05,{ry:Math.PI/2}); }
         prim(geo_("pbk",()=>new THREE.CylinderGeometry(.14,.11,.22,10)),0x5aa7ff,X+1.25,.13,z1+.45); prim(geo_("spBx",()=>new THREE.BoxGeometry(.5,.3,.36)),0x3fa7ff,X-1.2,.17,z1+.4); prim(geo_("spBl",()=>new THREE.BoxGeometry(.53,.06,.39)),0xfffdf7,X-1.2,.34,z1+.4);
-        { const r2=-Math.PI/2; part(BOX("bnS"),0xc48a58,X-.9,z1+D2-.62,r2,0,.42,0,{sx:.42,sy:.07,sz:1.2}); part(BOX("bnB"),0xb07a4a,X-.9,z1+D2-.62,r2,-.2,.7,0,{sx:.06,sy:.36,sz:1.2,rz:.12}); [-.5,.5].forEach(w=>part(BOX("bnL"),0x7a4f2c,X-.9,z1+D2-.62,r2,0,.2,w,{sx:.36,sy:.4,sz:.08})); cols.push([X-.9+OX,z1+D2-.62+OZ,.3]); }
+        { const r2=Math.PI, bx=X+1.3, bz=z1+1.35; part(BOX("bnS"),0xc48a58,bx,bz,r2,0,.42,0,{sx:.42,sy:.07,sz:1.2}); part(BOX("bnB"),0xb07a4a,bx,bz,r2,-.2,.7,0,{sx:.06,sy:.36,sz:1.2,rz:.12}); [-.5,.5].forEach(w=>part(BOX("bnL"),0x7a4f2c,bx,bz,r2,0,.2,w,{sx:.36,sy:.4,sz:.08})); cols.push([bx+OX,bz+OZ,.3]); }   /* (v780) 의자 = 옆 난간 쪽 (바다 쪽 끝에 있으면 낚시 화면을 가림) */
         /* 🪧 팻말 — 모래 위 (다리에서 오면 보임) */
         { const gx=X-1.7, gz=z0-.3; prim(geo_("sgP",()=>new THREE.CylinderGeometry(.06,.07,1.4,8)),0x8a5a34,gx,.7,gz); prim(BOX("ssg"),0xc48a58,gx,1.3,gz,{sx:1.5,sy:.66,sz:.08});
           const sg=canvasPlane(1.42,.6,(g2,w,h)=>{ g2.fillStyle="#eafaff"; g2.fillRect(0,0,w,h); g2.strokeStyle="#2b7fc4"; g2.lineWidth=12; g2.strokeRect(6,6,w-12,h-12); g2.fillStyle="#7fd0f0"; g2.beginPath(); g2.moveTo(0,h-26); for(let x=0;x<=w;x+=32) g2.quadraticCurveTo(x+8,h-40,x+16,h-26), g2.quadraticCurveTo(x+24,h-12,x+32,h-26); g2.lineTo(w,h); g2.lineTo(0,h); g2.fill();
@@ -1404,7 +1404,7 @@ const ISLE=(()=>{
   function sea(){ return SEA ? {x:SEA[0], z:SEA[1], hw:2.9, hd:2.1, wl:-.745, g:G, ell:1} : null; }
   function seaHere(){ try{ return place===PL.isle && !!SPOT.sea && Math.hypot(hero.g.position.x-SPOT.sea[0], hero.g.position.z-SPOT.sea[2])<1.5; }catch(e){ return false; } }
   function fishSea(){ if(!SPOT.sea || F.st!=="idle") return; const go=()=>{ try{ pondCtx("isle","sea"); }catch(e){} const L=sea(); if(!L) return; const ax=L.x+(Math.random()-.5)*2.2, az=L.z-L.hd*.35+(Math.random()-.5)*1.0;
-      try{ const p=hero.g.position; yawTo=Math.atan2(-(ax-p.x), -(az-p.z)); dirty=true; }catch(e){} castAt(ax, az); };   /* 카메라 = 내 뒤에서 바다 쪽 (찌가 보이게) */
+      goFish(ax, az); };   /* (v780) 자리 잡고 겨누기부터 (카메라 = 내 뒤에서 바다 쪽 · fish2.js) */
     if(seaHere()) go(); else { const c=SPOT.seaEnd; walkTo(c[0], c[1], go); } }
   /* (v747) 🍄 줍기 자리 — 오늘 주울 수 있으면 열매·반짝이가 보임 */
   function fgDraw(){ const F_=G.userData.fg; if(!F_) return; Object.keys(F_).forEach(k=>{ let r=true; try{ r=COOKX.fgReady(k); }catch(e){} F_[k].rdy.visible=r; }); try{ dirty=true; }catch(e){} }   /* (v745) ell = 타원 호수 (그림자·찌가 네모 모서리 = 땅 위로 안 나가게) · .72 → .8 (물가에서 던져도 닿게) */
@@ -1414,8 +1414,8 @@ const ISLE=(()=>{
   function fishHere(){ try{ if(PKIND!=="lake") pondCtx("isle"); }catch(e){} const p=hero.g.position; let best=null, bs=1e9;   /* (v747) 바다에서 왔으면 호수로 */
     for(let a=-3;a<=3;a++) for(let b=-3;b<=3;b++){ const x=hero.cx+a, z=hero.cz+b; if(!waterCell(x,z) || onBridge(x+.5,z+.5)) continue;
       const dx=x+.5-p.x, dz=z+.5-p.z, d=Math.hypot(dx,dz); if(d<.5) continue; const df=Math.abs((((Math.atan2(dx,dz)-hero.face)%6.2832)+9.4248)%6.2832-3.1416), sc=d+df*.9; if(sc<bs){ bs=sc; best=[dx/d, dz/d, d]; } }
-    if(!best){ const L=lake(); fishTap(Math.floor(L.x), Math.floor(L.z), L.x, L.z); return; }
-    const k=Math.min(3, Math.max(best[2], 2.2)), tx=p.x+best[0]*k, tz=p.z+best[1]*k; fishTap(Math.floor(tx), Math.floor(tz), tx, tz); }
+    if(!best || !nextToWater(hero.cx,hero.cz)){ const L=lake(), c=nearestFree(Math.floor(L.x), Math.floor(L.z), (x,z)=>nextToWater(x,z)); if(c) walkTo(c[0],c[1],()=>goFish()); return; }
+    const k=Math.min(3, Math.max(best[2], 2.2)); goFish(p.x+best[0]*k, p.z+best[1]*k); }   /* (v780) 자리 잡고 겨누기부터 */
   function waterCell(x,z){ return water(x+.5-OX, z+.5-OZ); }
   function enterHome(){ go("room", null, ()=>{ try{ HOMEX.toLiving(); }catch(e){} PL.room.start=!roomBlocked(1,RN-1)?[1,RN-1]:[0,RN-1]; }, {from:()=>[0.05,RN-0.5], door:roomDoor}); }
   const tRay=new THREE.Raycaster(), tN=new THREE.Vector2();

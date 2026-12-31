@@ -379,7 +379,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     act(shore || best);
     try{ if(window.MG && MG.whoTick) MG.whoTick(); }catch(e){}   /* (v754 4차 P3-mgfriend) 🎮 오락실 문 위 칩 */
     try{ if(window.MG && MG.glow){ const gk=(best && best.near && /^mg_/.test(String(best.d.k||""))) ? String(best.d.k).slice(3) : ""; if(MG.glow(gk, dt)) anim=true; } }catch(e){}   /* (v749) 🚪 가까운 게임 집 문 빛 */
-    if(best){ ringT+=dt; const s=1+Math.sin(ringT*4)*.12, rad=Math.min(1.6, Math.max(.8,(best.d.r||2.4)*.33)); ring.position.set(best.d.p[0], .03, best.d.p[2]); ring.scale.setScalar(s*rad); ring.material.opacity=.55+Math.sin(ringT*4)*.2; if(!ring.visible) ring.visible=true; anim=true; }
+    if(best && F.st==="idle"){ ringT+=dt; const s=1+Math.sin(ringT*4)*.12, rad=Math.min(1.6, Math.max(.8,(best.d.r||2.4)*.33)); ring.position.set(best.d.p[0], .03, best.d.p[2]); ring.scale.setScalar(s*rad); ring.material.opacity=.55+Math.sin(ringT*4)*.2; if(!ring.visible) ring.visible=true; anim=true; }
     else if(ring.visible){ ring.visible=false; anim=true; }
     try{ walkFade(); }catch(e){}
     const t=performance.now(); if(t-slowT>400){ slowT=t; drawMe(); drawQ(); badge(); const bn=$("ipBan"); document.body.classList.toggle("ihMin", !!(bn && bn.classList.contains("on"))); }
