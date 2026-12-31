@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=0eb80539" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=e238ff49" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -8971,6 +8971,7 @@ const StudyUI = {
     try{ HyBoss.refresh(); }catch(e){} const B=HyBoss.B, me=Kid.me(), roster=Object.keys(HyBoss.kids()).length>0, E=x=>this.esc(x);
     /* (v304) 공용 패드는 켤 때마다 이름부터 · (v782) 이번 주 보스가 없거나 인터넷이 안 돼도 물음 (예전엔 안 물어서 ★·💎 가 패드 칸으로 갔음) */
     if(!me && roster && Kid.shared() && Date.now()-(this._askKid||0)>5*60000){ this._askKid=Date.now(); setTimeout(()=>{ if($("scStudy").classList.contains("on") && !Kid.get()) KidPick.open(()=>this.bossCard()); }, 300); }
+    try{ const v=Kid.shared() && Kid.get(); if(v && v.hold && !this._hdT) this._hdT=setTimeout(()=>{ this._hdT=0; if($("scStudy").classList.contains("on") && $("stPath").style.display!=="none") Kid.confirm(()=>this.bossCard()); }, 250); }catch(e){}   /* (v782) 오래 쉬었다 이어서 끝낸 판 — 길로 나오면 「OO 맞아요?」 (그 사이 다른 아이가 잡았을 수 있음) */
     if(!B || !HyBoss.on()){ el.hidden=true; el.innerHTML=''; return; } el.hidden=false;
     try{ if(me && !me.teacher && HyBoss.B && HyBoss.pendN()>0) setTimeout(()=>HyBoss.pendApply(Kid.me()), 0); }catch(e){}   /* (v477) 미뤄 둔 공부·달리기 */
     const t=me ? HyBoss.myTeam(me.id, me) : (B.team ? null : "all"), st=HyBoss.state(t||Object.keys(B.max||{all:1})[0]), pc=st.dead ? 0 : Math.round(st.pct*100);
@@ -11707,7 +11708,7 @@ const Kid = {
   get(){ if(this.personal()) return this.dev();   /* (v478) 📱 내 기기 */
     try{ const v=JSON.parse(this.st().getItem("hyeng_kid"))||null; if(v && (this.shared() || this.teacher()) && v.at && Date.now()-v.at>20*60000){
         /* (v782) 판 도중에 20~60분 쉰 것(선생님 설명 · 쉬는 시간)은 이름을 지우지 않음 — 그 판의 ★·💎·시트 이름이 패드로 가던 것. 대신 다음 판을 시작할 때 「OO 맞아요?」를 다시 물음 */
-        if(this.shared() && Date.now()-v.at<60*60000 && this.midPlay()) return Object.assign({}, v, {ok:0, okAt:0, pk:v.at});
+        if(this.shared() && Date.now()-v.at<60*60000 && this.midPlay()) return Object.assign({}, v, {ok:0, okAt:0, pk:v.at, hold:1});
         this.clear(); return null; }
       if(v && v.auto && !this.shared() && this.nk(v.n)!==this.nk(this.nick())){ this.clear(); return null; }   /* (v476) 이름에서 저절로 붙은 연결인데 이름이 바뀜 */
       return v; }catch(e){ return null; } },
@@ -11735,7 +11736,7 @@ const Kid = {
     d.innerHTML='<div class="rdJoinIn kaIn"><b>👤 '+Raid.esc(nm)+' 맞아요?</b><p>'+(own?'🧸 이 패드 주인이에요 — 다른 친구면 「바꾸기」':'⚔️ 공격 기회가 이 이름으로 쌓여요')+'</p><div class="wbPopB"><button class="stBossBtn" data-ka="y">네</button><button class="stLater" data-ka="c">바꾸기</button></div></div>';
     document.body.appendChild(d);
     d.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-ka]"); if(!b) return; d.remove(); try{ SFX.click(); }catch(er){}
-      if(b.dataset.ka==="y"){ const x=this.get(); if(x) this.set(Object.assign(x, {ok:1, okAt:Date.now()})); else if(own) this.set({id:own.k, n:own.n, t:own.t||"all", pk:Date.now(), ok:1, okAt:Date.now()}); cb(); } else KidPick.open(()=>cb()); }); },
+      if(b.dataset.ka==="y"){ const x=this.get(); if(x) this.set(Object.assign(x, {ok:1, okAt:Date.now(), hold:0})); else if(own) this.set({id:own.k, n:own.n, t:own.t||"all", pk:Date.now(), ok:1, okAt:Date.now()}); cb(); } else KidPick.open(()=>cb()); }); },
   clear(){ if(this.personal()) return; try{ this.st().removeItem("hyeng_kid"); }catch(e){} },
   /* 명단이 없으면 기기 그대로 */
   me(){ if(this.personal()) return this.dev();   /* (v478) */

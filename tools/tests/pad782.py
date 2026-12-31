@@ -39,6 +39,16 @@ async def main():
         await E(SV, ["k1", 2]); await E(SET, "k2"); await E(SV, ["k2", 1]); no = await E("()=>{ const c=StudyUI.exGet(StudyUI.EXCUR); return [c.kid, c.i]; }")
         await E(SET, "k1"); r = await E("()=>{ const c=StudyUI.exGet(StudyUI.EXCUR); return c ? [c.kid, c.i] : null; }")
         ok(no == ["k2", 1] and r == ["k1", 2], f"보던 시험 자리도 아이마다 (별사탕 {no} · 토토 {r})")
+        # 판 도중 25분 쉼: 이름은 그대로 · 길로 나오면 「토토 맞아요?」 · 판이 아닐 때 25분이면 예전처럼 지움
+        old = "(m)=>{ const v=JSON.parse(sessionStorage.getItem('hyeng_kid')); v.at=Date.now()-m*60000; v.pk=v.at; v.okAt=v.at; sessionStorage.setItem('hyeng_kid', JSON.stringify(v)); }"
+        await E("()=>{ document.querySelectorAll('.rdJoin').forEach(x=>x.remove()); StudyUI.open(); StudyUI.start(0,false); }"); await pg.wait_for_timeout(700)
+        await E(old, 25); r = await E("()=>{ const v=Kid.get(); Kid.touch(); return [v && v.id, Kid.midPlay()]; }")
+        await E("()=>StudyUI.path()"); await pg.wait_for_timeout(600); r2 = await E("()=>(document.querySelector('#kidAsk b')||{}).textContent||''")
+        ok(r == ["k1", True] and "토토" in r2, f"판 도중 25분 쉬어도 토토 판 그대로 → 길로 나오면 「{r2}」 {r}")
+        if r2: await pg.locator("#kidAsk [data-ka=y]").tap(); await pg.wait_for_timeout(500)
+        r = await E("()=>{ StudyUI.path(); return [Kid.get().hold|0, !!document.getElementById('kidAsk')]; }"); await pg.wait_for_timeout(500); r2 = await E("()=>!!document.getElementById('kidAsk')"); ok(r == [0, False] and not r2, f"「네」 하면 다시 안 물음 {r} {r2}")
+        await E("()=>show('scStart')"); await E(old, 25); r = await E("()=>Kid.get()"); ok(r is None, f"판이 아닐 때 25분 지나면 이름을 지움 {r}"); await E(SET, "k1")
+        await E("()=>{ StudyUI.start(0,false); }"); await pg.wait_for_timeout(500); await E(old, 70); r = await E("()=>Kid.get()"); ok(r is None, f"판 도중이라도 60분 넘으면 지움 {r}"); await E(SET, "k1"); await E("()=>show('scStart')")
         # 예전에 섞여 있던 칸: 이 아이가 받은 💎 표시만큼 별을 살려 줌 (남의 별은 안 옴)
         await E("()=>{ localStorage.removeItem('hyeng_gram_v1@k1'); localStorage.setItem('hyeng_gram_v1', JSON.stringify({'g34-1':{s:5},'g34-2':{s:3}})); }")
         r = await E("()=>[Gram.stars('g34-1'), Gram.stars('g34-2')]"); ok(r == [2, 0], f"예전에 섞인 칸 → 내가 보석을 받은 별(★2)만 이어짐 {r}")
