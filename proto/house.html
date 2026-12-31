@@ -773,7 +773,7 @@ const TOON = (()=>{
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(WN?"\nif(uGlow>0.){ vec3 gc=diffuseColor.rgb; float gs=(gc.b-gc.r)/max(gc.b,1e-3); vec3 gn=inverseTransformDirection(normal, viewMatrix); wLit=step(.3,gc.b)*step(gc.r,gc.g)*step(gc.g,gc.b)*smoothstep(.5,.56,gs)*(1.-smoothstep(.9,.95,gs))*(1.-smoothstep(.3,.5,abs(gn.y))); diffuseColor.rgb=mix(gc, vec3(.55,.36,.16), wLit*uGlow); }":"")+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k0=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow, k=k0*mix(1.,.45,sat*(1.-gr)); { float pk=smoothstep(.3,.5,sat*(1.-gr)); if(pk>0. && k0>.01) k=mix(k, min(1.,k0*2.)*smoothstep(.50,.54,snN(vec2(vWX.x*1.15+vWY*.7, vWX.y*1.15-vWY*.6)))*.94, pk); }   if(k>.01){ snK=k; "+(LQ?"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28); float sn=snN(dq);":"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28)+snN(vWX*.09)*2.2; float sn=snN(dq)*.7+snN(dq*2.6+9.)*.3;")+" vec3 sc=mix(vec3(.425,.495,.592), vec3(.468,.524,.594), smoothstep(.47,.495,sn)); sc+=vec3(.03,.028,.02)*smoothstep(.495,.52,sn)*(1.-smoothstep(.52,.56,sn));"+(LQ?"":" vec2 gq=vWX*6.5, gc=floor(gq); float gh=snH(gc); if(gh>.987 && length(fract(gq)-.5)<.17 && fract(gh*917.+(vViewPosition.x-vViewPosition.y)*.45)>.45) sc+=.28;")+" diffuseColor.rgb=mix(c0, sc, k); } }":"")
           +(DU?"\nif(uSnow>0.){ float sn="+(LQ?"snN(vWX*.8)":"snN(vWX*.55)*.62+snN(vWX*1.9+4.)*.38")+"; float k="+(DU===2?"smoothstep(.27,.31,sn)*.9":"smoothstep(.655,.67,sn)*.42")+"*uSnow; snK=k; diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.43,.495,.59), k); }":""))
         .replace("#include <tonemapping_fragment>", HI+"#include <tonemapping_fragment>")
-        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uNear>0. && vWY>.35){ float t=clamp(vViewPosition.z-uNear+1.,0.,1.); if(t<1.){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); if(h>.25+t*.75) discard; } }")
+        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uNear>900.){ if(vWY>.35 && vViewPosition.z<uNear-1000.) discard; } else if(uNear>0. && vWY>.35){ float t=clamp(vViewPosition.z-uNear+1.,0.,1.); if(t<1.){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); if(h>.25+t*.75) discard; } }")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>"+(WN?"\ntotalEmissiveRadiance+=vec3(1.,.62,.22)*wLit*uGlow*1.15;":""))
         .replace("#include <color_fragment>", "#include <color_fragment>\n{ float g=dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); diffuseColor.rgb=clamp(mix(vec3(g), diffuseColor.rgb, 1.18),0.,1.); }")
         .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -3234,6 +3234,7 @@ function updateHero(dt){
   let la=0, ra=0, ll=0, lr=0, bob=0, rod=null, hop=0, tl=null;
   if(hero.act==="air"){ la=ra=-2.3+Math.sin(t*9)*0.12; ll=-0.7; lr=0.35; }
   else if(hero.moving || hero.slide || hero.act==="run"){ const s=Math.sin(t*11); ll=s*0.65; lr=-s*0.65; la=-s*0.55; ra=s*0.55; bob=Math.abs(Math.cos(t*11))*0.045; }
+  else if(window.FISHX && FISHX.on()){ const q=FISHX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; rod=q.rod; anim=true; }   /* (v784) 🎣 두 손으로 잡는 자세 = fish2.js */
   else if(hero.act==="cast"){ const k=Math.min(1,hero.actT/0.45); ra=-2.6+k*1.7; rod=-0.5+k*1.6; anim=true; }
   else if(hero.act==="hold"){ la=ra=-1.32; ll=0.05; lr=-0.05; bob=Math.sin(t*2.2)*0.008; anim=true; }   /* (v780) 잡은 물고기를 두 손에 */
   else if(hero.act==="wait"){ ra=-0.85+Math.sin(t*2)*0.03; rod=1.05+Math.sin(t*2)*0.03; la=-0.3; }
@@ -4119,14 +4120,14 @@ function updShadows(dt){
   PS.slice().forEach(o=>{ o.t+=dt; const p=o.g.position;
     if(o.st==="flee"){ o.op-=dt*1.4; const a=o.a; p.x+=Math.cos(a)*dt*1.6; p.z+=Math.sin(a)*dt*1.6; if(o.op<=0){ shadowGone(o); return; } }
     else if(o.st==="hooked"){ o.op=Math.min(o.sh?0.75:0.5, o.op+dt); }
-    else { o.op=Math.min(o.sh?0.6+Math.sin(o.t*5)*0.15:fx?0.58:0.42, o.op+dt*0.7);
+    else { o.op=Math.min(o.sh?0.6+Math.sin(o.t*5)*0.15:fx?0.74:0.42, o.op+dt*0.7);
       let tx=o.tx, tz=o.tz, spd=o.spd*(o.bst||1); if(o.bst>1) o.bst=Math.max(1,o.bst-dt*0.45);
       if(o.st==="come" && F.target){ const dx=F.target.x-p.x, dz=F.target.z-p.z, d=Math.hypot(dx,dz)||1; tx=F.target.x-dx/d*o.rad*0.75; tz=F.target.z-dz/d*o.rad*0.75; spd*=1.5; }
       const dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz);
       if(d<0.06){ if(o.st==="swim"){ const c=(fx && FISHX.roam(o.rad)) || clampPond(PCX+rnd(-1,1)*PHW, PCZ+rnd(-1,1)*PHD, o.rad); o.tx=c[0]; o.tz=c[1]; } else if(o.st==="come"){ o.st="here"; } }
       else { const s=Math.min(d, spd*dt); p.x+=dx/d*s; p.z+=dz/d*s; o.a=Math.atan2(dz,dx); }
       if(o.st==="here" && F.target){ const dx2=F.target.x-p.x, dz2=F.target.z-p.z; o.a=Math.atan2(dz2,dx2); } }
-    o.g.rotation.y=-o.a; o.mat.opacity=Math.max(0,o.op); const w=1+Math.sin(o.t*(o.st==="here"?14:7)+o.ph)*0.05; const gk=fx?1.3:1; o.m.scale.x=o.rad*2*gk; o.m.scale.y=o.rad*2*gk*w*((SPEC[o.f.en]||{}).junk?0.65:1); }); }
+    o.g.rotation.y=-o.a; o.mat.opacity=Math.max(0,o.op); const w=1+Math.sin(o.t*(o.st==="here"?14:7)+o.ph)*0.05; const gk=fx?1.3:1; o.m.scale.x=o.rad*2*gk; o.m.scale.y=o.rad*2*gk*w*((SPEC[o.f.en]||{}).junk?0.65:fx?0.8:1); }); }
 /* 연못에서 가장 가까운 그림자 (노리기) */
 function nearShadow(x,z,r){ let b=null, bd=r||1e9; PS.forEach(o=>{ if(o.st!=="swim") return; const d=Math.hypot(o.g.position.x-x, o.g.position.z-z); if(d<bd){ bd=d; b=o; } }); return b; }
 
@@ -4176,14 +4177,15 @@ function quiz(f){
   $("qRes").innerHTML=(bd?'<div class="qBadges">'+bd+'</div>':'')
     +(cm ? '<div class="qSize"><b>📏 '+fmtCm(cm)+'</b> <small>'+sizeWord(v)+' '+esc(f.ko)+'</small><u><s style="width:'+Math.round(8+v*92)+'%"></s></u><small class="qRange">'+fmtCm(S.cm[0])+' ~ '+fmtCm(S.cm[1])+(r.b && !rec ? ' · 내 최고 '+fmtCm(r.b) : '')+'</small></div>'
       : S.junk ? '<div class="qSize"><small>'+(f.en==="treasure" ? "💰 보물을 건졌어요!" : "🗑️ 쓰레기를 건졌어요 — 연못이 깨끗해졌어요!")+'</small></div>' : '')
-    +(full ? "<small>🎒 가방이 꽉 찼어요 — 가게에서 팔아요 (놓아줬어요)</small>" : "<small>🎒 "+slots().length+"/"+bagCap+"칸</small>"); updBagBtn();
+    +(full ? "<small class=\"qFull\">🎒 가방이 꽉 찼어요 — 가게에서 팔아요 (놓아줬어요)</small>" : "<small>🎒 "+slots().length+"/"+bagCap+"칸</small>"); updBagBtn();
   const fx=!!(window.FISHX && FISHX.on()); $("qOpts").innerHTML='<button class="btn" id="qSay" aria-label="다시 듣기">🔊</button><button class="btn on" id="qOk">'+(fx?"🎣 한 번 더!":"OK")+'</button>'; const stN=window.FISHX ? FISHX.card(f, {cm, sh, first, rec, td, v})|0 : 0; if(stN>(FR[f.en].k|0)){ FR[f.en].k=stN; store("hyeng_proto_fishr", FR); }   /* (v780) k = 낚시 솜씨 별 (도감) */
   $("quiz").classList.toggle("sh", sh); $("quiz").classList.toggle("rec", rec); $("quiz").classList.add("on"); if(!fx){ hero.act="yay"; hero.actT=0; } say(f.en);
   if(rec || S.fp>=3 || f.en==="treasure") SND.big(); else if(!S.junk) SND.win(); if(sh) setTimeout(()=>SND.sparkle(), 300);
   clearTimeout(F._qt); F._qt=setTimeout(closeCatch, fx ? (first||rec||sh ? 9000 : 6500) : (first||rec||sh) ? 4200 : 2800);
 }
 function closeCatch(){ if(F.st!=="quiz") return; clearTimeout(F._qt); $("quiz").classList.remove("on"); if(window.FISHX && FISHX.on()){ FISHX.toAim(); return; } F.st="idle"; setTimeout(()=>{ if(hero.act==="yay") hero.act="idle"; }, 500); setGroups(); dirty=true; }
-$("qOpts").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; if(b.id==="qSay"){ say(F.fish.en); clearTimeout(F._qt); F._qt=setTimeout(closeCatch, window.FISHX && FISHX.on() ? 6500 : 2600); } else closeCatch(); });
+$("qOpts").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; if(window.FISHX && FISHX.early()) return;   /* (v784) 「휙!」 하고 이어 누르던 손가락이 카드를 바로 닫던 것 */
+  if(b.id==="qSay"){ say(F.fish.en); clearTimeout(F._qt); F._qt=setTimeout(closeCatch, window.FISHX && FISHX.on() ? 6500 : 2600); } else closeCatch(); });
 $("quiz").addEventListener("click", e=>{ if(e.target===$("quiz")) closeCatch(); });
 function updBagBtn(){ const t='<i>'+ic("bag")+'</i><span>가방 '+slots().length+'/'+bagCap+'</span>'; ["bShop","bBag2","bBag3"].forEach(id=>{ const b=$(id); if(b) b.innerHTML=t; }); }
 let shopTick=0;
