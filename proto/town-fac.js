@@ -158,7 +158,7 @@ const TFAC=(()=>{
   const SEA={spring:{flag:[0xff9ac8,0xffffff,0x9ff0d0,0xffd23f], p:0xffb6d1, n:"🌸 봄"}, summer:{flag:[0x5aa7ff,0xffd23f,0xffffff,0xff6b6b], p:0, n:"🏖 여름"}, autumn:{flag:[0xff8a3d,0xffd23f,0xc94545,0x8a5a34], p:0xe8742a, n:"🍁 가을"}, winter:{flag:[0xffffff,0x9fd8ff,0xc94545,0x4caf50], p:0xffffff, n:"⛄ 겨울"}};
   function decorate(){ const OX=C.OX, OZ=C.OZ, S=season(), sea=SEA[S]||SEA.spring, fest=GOAL.tot>=GOAL.target;
     // 깃발 줄: 분수 위 → 광장 둘레 8곳
-    const pos=[], col=[], c3=new THREE.Color(); const flags=fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:sea.flag, NYF=S==="winter" && window.NYEAR && NYEAR.on();   /* (v778) 새해 = 줄에 깃발 대신 청사초롱만 */
+    const pos=[], col=[], c3=new THREE.Color(); const flags=fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:sea.flag, NYF=S==="winter" && window.NYEAR && NYEAR.on();   /* (v779) 새해 = 줄에 깃발 대신 청사초롱만 */
     /* (v575) 점검: 깃발이 줄 없이 1.9~2.75m 허공에 떠서 아이 얼굴·건물 앞을 가림 → 4줄 · 높이 3.3~3.8 · 진짜 줄 · 끝마다 기둥 */
     const PR=C.MAP.plaza.r, line=[]; for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86, n=11, Y=t=>3.8-(3.8-3.3)*t-Math.sin(t*Math.PI)*.35;
       for(let i=0;i<=24;i++){ const t=i/24; line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); if(i>0 && i<24) line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); }

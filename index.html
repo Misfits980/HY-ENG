@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=c441f053" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=c4c744fd" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -643,7 +643,7 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v778";
+const HY_MODH_FOR = "v779";
 const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
@@ -5508,7 +5508,7 @@ function drawSummary(){
 
 /* (v294) 1단계 카드 — 내 기록을 카드 위에 (고를 이유가 보이게) */
 function drawRuleCards(){
-  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215); $("scSetup").classList.toggle("newyear", t.getFullYear()===2027 && ((md>=101 && md<=117) || (md>=203 && md<=210))); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜: 12/15~12/31 크리스마스 · (v778) 2027년 1/1~1/17 · 설날 앞뒤(2/3~2/10) = 새해 마을 (사진에 2027 이 적혀 있어 2027년만) */
+  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215); $("scSetup").classList.toggle("newyear", t.getFullYear()===2027 && ((md>=101 && md<=117) || (md>=203 && md<=210))); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜: 12/15~12/31 크리스마스 · (v779) 2027년 1/1~1/17 · 설날 앞뒤(2/3~2/10) = 새해 마을 (사진에 2027 이 적혀 있어 2027년만) */
   const fmt=n=>Number(n||0).toLocaleString();
   const b=Best.get(G.diff||"normal"), nE=$("ruleStatN");
   if(nE) nE.innerHTML = b.stage ? '<span>🏆 최고 Stage '+b.stage+'</span><span>⭐ '+fmt(b.score)+'점</span><span>'+(DIFF[G.diff]?G.diff[0].toUpperCase()+G.diff.slice(1):"")+'</span>'
@@ -6618,7 +6618,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v778";
+const GAME_VER = "v779";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -8795,9 +8795,16 @@ const StudyUI = {
   fitQ(){ const S=$("scStudy"), Q=$("stQ"); if(!S || !Q || !S.classList.contains("vLesson")) return;
     try{ Q.querySelectorAll(".stOpt.en").forEach(b=>{ b.style.fontSize=""; const L=Math.max(...String(b.textContent||"").split(/\s+/).map(x=>x.length)); if(L>=10){ const f=parseFloat(getComputedStyle(b).fontSize)||18; b.style.fontSize=Math.max(12, Math.floor(f*9.5/L))+"px"; } }); }catch(e){}
     try{ if(S.classList.contains("thK")) Q.querySelectorAll(".stOpt:not(.en):not(.pic):not(.balO)").forEach(b=>{ b.style.fontSize=""; const L=String(b.textContent||"").trim().length; if(L>=9){ const f=parseFloat(getComputedStyle(b).fontSize)||18; b.style.fontSize=Math.max(13, Math.floor(f*8.5/L))+"px"; } }); }catch(e){}   /* (v634) 돌 위 긴 뜻(「이, 이빨 (여러 개)」)이 돌 밖으로 나가던 것 */   /* (v512) neighborhood 가 neighborho / od 로 끊기던 것 → 긴 낱말은 글자를 줄임 */
-    S.classList.remove("fit1","fit2"); Q.style.zoom=""; Q.classList.remove("fillQ"); Q.style.minHeight=""; S.classList.remove("fillOn");
+    const P0=Q.querySelector(":scope > .stPrompt"); if(P0) P0.style.minHeight="";
+    S.classList.remove("fit0","fit1","fit2","fit3"); Q.style.zoom=""; Q.classList.remove("fillQ"); Q.style.minHeight=""; S.classList.remove("fillOn");
     const F=$("stFoot"), over=()=>{ let o=S.scrollHeight-S.clientHeight; try{ if(F && F.offsetHeight && getComputedStyle(F).position==="fixed"){ const kids=[...Q.querySelectorAll(".stOpt,.stTile,.stOpts,.stPrompt")]; const qb=kids.length ? Math.max(...kids.map(e=>e.getBoundingClientRect().bottom)) : Q.getBoundingClientRect().bottom; o=Math.max(o, qb-F.getBoundingClientRect().top+4); } }catch(e){} return o; };   /* (v504) QA: 틀린 뒤 커진 확인 띠가 아래 보기를 가리던 것도 넘침으로 셈 */
-    if(over()<=2){ this.fillQ(); return; } S.classList.add("fit1"); if(over()<=2) return; S.classList.add("fit2"); const o=over(); if(o<=2) return;
+    if(over()<=2){ this.fillQ(); return; }
+    /* (v778) 답하고 나면 아래 띠가 커져서 넘침 → 곧바로 전투 그림을 없애고 그림 · 돌을 줄이던 것 (문제마다 화면이 껌뻑) → 빈 자리(칸 최소 높이)부터 줄임 */
+    S.classList.add("fit0"); if(over()<=2) return;
+    if(P0){ const h0=P0.offsetHeight; for(const k of [.92,.84,.76,.68,.6,.5]){ P0.style.minHeight=Math.round(h0*k)+"px"; if(over()<=2) return; } }
+    S.classList.add("fit1"); if(over()<=2) return; S.classList.add("fit2"); if(over()<=2) return;
+    if(S.classList.contains("thB")){ S.classList.add("fit3"); S.classList.remove("fit2"); if(over()<=2) return; S.classList.add("fit2"); }   /* 전투 그림을 빼는 건 맨 마지막 — 빼고 나서 보기가 다시 제 크기로 들어가면 제 크기로 */
+    const o=over(); if(o<=2) return;
     const h=Q.offsetHeight; if(h>0) Q.style.zoom=String(Math.max(.7, (h-o-4)/h)); },
   /* (v505) 사용자 B안: 휴대폰 문제 화면 아래 절반이 비던 것 → 문제 카드가 남는 칸을 채우고(글자 크게) 보기는 확인 버튼 바로 위(엄지 자리) · 유치원·G1-2 강가 화면은 그대로 */
   fillQ(){ const S=$("scStudy"), Q=$("stQ"), F=$("stFoot"); if(!S || !Q || !F || S.classList.contains("thK")) return;
@@ -8817,6 +8824,8 @@ const StudyUI = {
     clearTimeout(this._koT); const m0=this._bm; if(ok && m0 && m0.ko && this.done>=this.total){ B.style.setProperty("--ko","url("+cssU(m0.ko)+")"); this._koT=setTimeout(()=>{ if(this._bm===m0 && this.done>=this.total) B.classList.add("ko"); }, 420); }
     const hp=$("stBtHp"); if(hp) hp.style.width=Math.max(4, Math.round((1-this.done/Math.max(1,this.total))*100))+"%";
     if(ok && this.combo>=8 && this.combo%8===0 && !this.oly && !this.test && !this.wk && !this.ex){ const C=$("stCut");   /* (v503) 시간 재는 시험에서는 문제를 가리지 않게 */ if(C){ C.classList.remove("on"); void C.offsetWidth; C.classList.add("on"); } } },
+  xfFill(q, ok){ const u=$("stQ").querySelector(".xfU"); if(u){ u.textContent=q.ans; u.classList.add(ok?"ok":"bad"); } },   /* (v778) 🔗 짝 단어 「labor : ____」 빈칸이 답한 뒤에도 비어 있던 것 */
+  cutOff(){ const C=$("stCut"); if(C) C.classList.remove("on"); },   /* (v778) 연속 정답 그림이 다음 문제 · 쉬는 시간 카드를 덮던 것 (빨리 「계속」을 누른 아이) */
   view(v){ ["stPath","stLesson","stDone","stGram","stLife"].forEach(id=>{ const el=$(id); if(el) el.style.display = id===v ? "" : "none"; }); $("scStudy").classList.toggle("vLife", v==="stLife"); $("scStudy").classList.toggle("vPath", v==="stPath"); $("scStudy").classList.toggle("vLesson", v==="stLesson"); $("scStudy").classList.toggle("vGram", v==="stGram"); this._v=v; this.thUpd(); /* (v484) 유치원 꾸미기 */ if(v!=="stPath") this.pop(null); if(v!=="stLesson") this.dgClean(); },
   /* ── 길 ── */
   path(){ if(this._dBack && !this.duel){ this.set=this._dBack; this._dBack=null; }   /* (v636) ⚔️ 도전장 판(친구 책)이 끝나면 내 책으로 */
@@ -9014,7 +9023,7 @@ const StudyUI = {
     if(f("week")) return {k:"week", i:"📝", t:"다음: 주간 시험", s:"이번 주 단어 확인"};
     const ck=ch.find(c=>c.k==="chk" && c.hot); if(ck) return {k:"chk", i:"✅", t:"다음: 어제 단어 확인", s:ck.t};
     const dot=document.querySelector("#stMap .stDot.now, #stMap .stDot.nowL"), W=dot && dot.closest(".stWN, .stNode");
-    if(dot && W){ const fin=W.classList.contains("fin"), lab=W.querySelector(".stWT"), tt=W.querySelector(".stTt"), num=(dot.textContent||"").trim();
+    if(dot && W){ const fin=W.classList.contains("fin"), lab=W.querySelector(".stWT"), tt=W.querySelector(".stTt"), num=(t=>/\d/.test(t) ? t : ((W.textContent||"").match(/Stage\s*([\d-]+)/)||[])[1]||t)((dot.textContent||"").trim());   /* (v778) 표현 책: 다 한 Stage 는 숫자 대신 ✓ 라서 「다음: Stage ✓」 로 나오던 것 */
       let sn=""; if(fin){ const A=[...document.querySelectorAll("#stMap .stDot")], k=A.indexOf(dot); for(let i=k-1;i>=0;i--){ const m=(A[i].textContent||"").trim().match(/^(\d+)-\d+$/); if(m){ sn="Stage "+m[1]+" "; break; } } }   /* (v704) 「다음: ⏱ 마지막 시험」 → 어느 Stage 의 시험인지 */
       return {k:"stage", i:"▶", t:"다음: "+(fin ? sn+(lab ? lab.textContent.trim().replace(/^⏱\s*/,"") : "마지막 시험") : "Stage "+num), s:fin ? "" : (tt ? tt.textContent.trim() : lab ? lab.textContent.trim() : "")}; }
     if(f("sty")) return {k:"sty", i:"🧭", t:"다음: 이야기", s:"배운 단어로 한 장면"};
@@ -9235,14 +9244,14 @@ const StudyUI = {
   /* (v231) 리딩 — 교재 뜻(품사) + 다른 뜻(품사) */
   kp(o){ return this.esc(o.ko)+(o.pos ? ' <em class="stPos">'+this.esc(o.pos)+'</em>' : ''); },
   /* (v234) 응원 캐릭터 — 그림이 있으면 내 캐릭터 그림 (맞히면 만세 · 틀리면 얼굴), 없으면 이모지 */
-  mas(ok, big){ if($("scStudy").classList.contains("thK")) return '<span class="'+(big?'rdMas':'stMas')+' frog" style="background-image:url(assets/d30/k/fg'+(ok ? (Math.random()<.5?0:1) : 2)+'.webp)"></span>';
+  mas(ok, big){ if($("scStudy").classList.contains("thK")) return '<span class="'+(big?'rdMas':'stMas')+' frog" style="background-image:url(assets/d30/k/fg'+(ok ? (Math.random()<.5?'0':'1b') : 2)+'.webp)"></span>';
     if(big && ok && $("scStudy").classList.contains("thB")) return '<span class="rdMas frog" style="background-image:url(assets/d30/g36/hero_charge.webp)"></span>';   // (v484) 유치원 = 개구리 도우미
     const ci=Math.max(0, CHARACTERS.findIndex(c=>c.id===G.char)), c=CHARACTERS[ci]||CHARACTERS[0], B=document.body.classList;
     const cheer=ok && B.contains("cheer-ok"), por=!cheer && B.contains("por-ok");
     if(!cheer && !por) return '<span class="'+(big?'rdMas':'stMas')+'">'+c.emoji+'</span>';
     return '<span class="'+(big?'rdMas':'stMas')+' pic '+(cheer?'cheer':'por')+(ok?'':' sad')+'" style="background-position:'+(ci/8*100)+'% '+(cheer?'100%':'0')+'"></span>'; },
   alt(o){ return o && o.alt ? '<small class="stAlt">다른 뜻: '+this.esc(o.alt)+(o.altPos ? ' <em class="stPos">'+this.esc(o.altPos)+'</em>' : '')+'</small>' : ''; },
-  show(){ (this._chT||[]).forEach(clearTimeout); this._chT=[]; this.dgClean(); try{ this.btIdle(); }catch(e){}   // (v387) 끌던 단어 조각(그림자)이 다음 카드 위에 남지 않게   // (v308) '같은 소리 이어 듣기' 소리가 다음 문제까지 나오지 않게
+  show(){ (this._chT||[]).forEach(clearTimeout); this._chT=[]; this.dgClean(); this.cutOff(); try{ this.btIdle(); }catch(e){}   // (v387) 끌던 단어 조각(그림자)이 다음 카드 위에 남지 않게   // (v308) '같은 소리 이어 듣기' 소리가 다음 문제까지 나오지 않게
     let q=this.qs[this.i]; if(!q){ this.finish(true); return; }
     try{ if(GNote.gate(this, q)){ q=this.qs[this.i]; this.total=Math.max(1, this.qs.filter(x=>x.t!=="intro").length); } }catch(e){ console.error(e); }   // (v555) ① 처음 만나는 문법은 카드 먼저
     try{ this.cardT(q); }catch(e){}   // (v600) 단어·뜻·문장 카드를 얼마나 보고 넘기는지 (시트 「단어 카드 · 끝까지 본 카드 · 카드 평균(초)」)
@@ -9527,7 +9536,7 @@ const StudyUI = {
         +'<div class="stOpts'+(X.k==="ox"?'':' rdLong')+'">'+q.opts.map((o,k)=>'<button class="stOpt en" data-k="'+k+'">'+this.esc(o)+'</button>').join("")+'</div>';
     } else if(q.t==="rel"){                                             // (v273) 💜 반대말 · 비슷한 말
       const op=q.x.kd==="o", fm=q.x.kd==="f";   /* (v442) 🔗 짝 단어(가족) — weight : ＿ (무게를 재다) */
-      h='<div class="stKind">'+(fm?'🔗 짝 단어 — 뜻에 맞는 가족 단어는?':op?'↔️ 반대말은?':'≈ 비슷한 말은?')+'</div><div class="stPrompt">'+pic+'<div class="stEn">'+this.esc(dispEn(w.en))+(fm?' : <u class="xfU">＿＿＿</u>':'')+' <button class="stSay" data-say="'+this.esc(w.en)+'">🔊</button></div><div class="stKo">'+this.kp(w)+(fm?' : <b class="xfK">'+this.esc(q.x.ako)+'</b>':'')+'</div></div>'
+      h='<div class="stKind">'+(fm?'🔗 짝 단어 — 뜻에 맞는 가족 단어는?':op?'↔️ 반대말은?':'≈ 비슷한 말은?')+'</div><div class="stPrompt">'+pic+'<div class="stEn'+(fm?' xf':'')+'">'+this.esc(dispEn(w.en))+(fm?' : <u class="xfU">＿＿＿</u>':'')+' <button class="stSay" data-say="'+this.esc(w.en)+'">🔊</button></div><div class="stKo">'+this.kp(w)+(fm?' : <b class="xfK">'+this.esc(q.x.ako)+'</b>':'')+'</div></div>'
         +'<div class="stOpts">'+q.opts.map((o,k)=>'<button class="stOpt en" data-k="'+k+'">'+this.esc(dispEn(o))+'</button>').join("")+'</div>';
       this.say(w.en);
     } else if(q.t==="stk"){                                             // (v273) 💜 문장 뜻 고르기 (G1-2 는 듣고)
@@ -9571,6 +9580,7 @@ const StudyUI = {
     if(q.t!=="intro" && (q.step!=null || q.fam || q.wu || q.retry || q.tg)){        // (v242) 이 단어를 몇 번째 떠올리는지 · (v273) ★2 · 💜 심화
       const tg = q.cmp ? '🔀 헷갈리는 짝' : q.retry ? '🔁 한 번 더!' : q.idk ? '🤔 아까 모른 문제' : q.wu ? '🔁 복습' : q.fam ? '아는 단어' : q.tg ? q.tg : '●'.repeat(q.step+1)+'○'.repeat(2-q.step);
       h=h.replace('</div>', '<span class="stStep'+(q.retry?' rt':String(q.tg||"").indexOf("💜")===0?' dp':'')+'">'+tg+'</span></div>'); }
+    h=h.replace(/(<u(?: class="cz")?>[^<]*<\/u>)([,.!?;:'’”]+)/g, '<span class="uNb">$1$2</span>');   /* (v778) 「hard ____ , so」 쉼표 · 마침표가 혼자 다음 줄 맨 앞으로 떨어지던 것 */
     $("stQ").innerHTML=h; setTimeout(()=>{ try{ this.fitQ(); }catch(e){} }, 0);
     try{ $("stQ").querySelectorAll(".stOpts").forEach(el=>el.classList.toggle("n3", el.children.length===3)); }catch(e){}   /* (v481) 보기 3개가 2+1 로 한쪽이 비어 보이던 것 */
     { const Q=$("stQ"), pr=Q.querySelector(":scope > .stPrompt"), two=(["intro","drag","match","order"].indexOf(q.t)<0 || (q.t==="intro" && !!Q.querySelector(":scope > .stOpts"))) && !!pr;   /* (v634) 「짐작해 봐요」(intro + 보기)도 가로 두 칸 — 점검: 가로에서 보기 돌이 작고 흩어지던 것 */   // (v272) 가로 화면 두 칸: 왼쪽 문제 · 오른쪽(.stRight) 보기
@@ -9809,6 +9819,7 @@ const StudyUI = {
       setTimeout(()=>{ if(this.qs[this.i]===q) this.say(q.err ? q.right : q.toks.map(o=>o.t).join(" ")); }, ok?250:900); }   // 문장을 통째로 들려준다
     else if(q.so){ const b=$("stQ").querySelectorAll(".stOpt"); b.forEach((x,k)=>{ if(q.opts[k]===q.ans) x.classList.add(q.t==="bal" && !ok ? "ans" : "ok"); else if(k===this.sel) x.classList.add("bad"); });   // (v273) · (v484) 풍선은 틀리면 정답 풍선을 터뜨리지 않고 남김
       if(q.st) $("stQ").querySelectorAll(".stSent u:not(.koU)").forEach(s2=>{ s2.textContent=q.st.cap ? q.ans.charAt(0).toUpperCase()+q.ans.slice(1) : q.ans; s2.className=ok?"ok":"bad"; });
+      this.xfFill(q, ok);
       const se=$("stkEn"); if(se) se.classList.remove("hid"); }
     else if(q.t==="order"){ const row=$("odRow"); if(row){ row.innerHTML=q.x.ch.map(c=>'<span class="odP fix '+(ok?'ok':'bad')+'">'+this.esc(c)+'</span>').join(""); } }
     else if(q.t==="kdict"){ if(!ok){ $("stSlots").innerHTML=(q.kans||q.w.en).split("").map((c,k)=>'<span class="f '+(q.got[k]===c?'':'bad')+(c===" "?" sp":"")+'">'+(c===" "?"&nbsp;":c)+'</span>').join(""); }
@@ -9942,6 +9953,7 @@ const StudyUI = {
     if(q.t==="find") b.forEach((x,k)=>{ if(q.toks[k] && q.toks[k].ok) x.classList.add("ok"); else if(k===this.sel) x.classList.add("bad"); });
     else if(q.opts) b.forEach((x,k)=>{ const o=q.opts[k], right = q.so ? o===q.ans : q.t==="blend" ? o===q.mid : q.t==="past" ? o===q.w.en : q.t==="sentp" ? o===q.form : (o && o.en===q.w.en); if(right) x.classList.add(q.t==="bal" && !ok ? "ans" : "ok"); else if(k===this.sel) x.classList.add("bad"); });
     if(q.t==="blend"){ const sl=$("bdRow") && $("bdRow").querySelector(".slot"); if(sl){ sl.textContent=q.mid; sl.classList.add("fill"); } }
+    if(q.so) this.xfFill(q, ok);
     if(q.t==="sentp" || (q.so && q.st)) $("stQ").querySelectorAll(".stSent u:not(.koU)").forEach(s2=>{ const a=q.so?q.ans:q.form; s2.textContent=q.st && q.st.cap ? a.charAt(0).toUpperCase()+a.slice(1) : a; s2.className=ok?"ok":"bad"; });
     else if(q.t==="order"){ const row=$("odRow"); if(row) row.innerHTML=q.x.ch.map(c=>'<span class="odP fix '+(ok?'ok':'bad')+'">'+this.esc(c)+'</span>').join(""); }
     else if((q.t==="sent" && q.st) || q.t==="sent2" || q.t==="talk") $("stQ").querySelectorAll(".stSent u:not(.koU), .stTalk u:not(.koU)").forEach(s2=>{ s2.textContent=this.fillEn(q); s2.className=ok?"ok":"bad"; });   /* (v512) 해석 줄 뜻 칸(koU)은 영어로 덮지 않음 */
@@ -10005,7 +10017,7 @@ const StudyUI = {
       if($("scStudy").classList.contains("thK")){ const B=$("stQ").querySelector(".rdBreak"); B.insertAdjacentHTML("beforeend", '<div class="rdPlay" aria-label="풍선 터뜨리기">'+["🎈","🎈","🎈"].map((e,k)=>'<button class="rdB" style="--k:'+k+'">'+e+'</button>').join('')+'</div>');
         B.querySelectorAll(".rdB").forEach(b=>b.addEventListener("click", ev=>{ ev.stopPropagation(); if(b.classList.contains("pop")) return; b.classList.add("pop"); try{ SFX.tone(700+Math.random()*400, .08, "triangle", .05, 1400); }catch(e){} })); } }catch(e){}
     const f=$("stFoot"); f.className="stFoot good"; f.innerHTML='<button class="stCheck go" id="stCheck">라운드 '+(r+1)+' 시작 ▶</button>';
-    this.locked=false; this._brk=true; try{ SFX.tone(660,.12,"triangle",.05,1320); if(perfect){ SFX.tone(990,.16,"triangle",.05,1980); confetti(); } }catch(e){} this.bar();
+    this.locked=false; this._brk=true; this.cutOff(); try{ SFX.tone(660,.12,"triangle",.05,1320); if(perfect){ SFX.tone(990,.16,"triangle",.05,1980); confetti(); } }catch(e){} this.bar();
     /* (v664) QA(아이패드 가로 1024×768 · 1180×820): 라운드 사이 카드는 화면 맞춤(fitQ)을 안 불러서 앞 문제의 맞춤값이 그대로 남음 → 성 테마 가로에서 카드 아래(「하나도 안 틀렸어요」·다음 라운드)가 단추 띠에 가려지고 194~212px 스크롤 */
     try{ this.fitQ(); [60,400].forEach(t=>setTimeout(()=>{ try{ if(this._brk) this.fitQ(); }catch(e){} }, t)); }catch(e){}
     this.saveCur(); },   // (v322) 점검: 쉬는 화면에서 앱이 꺼지면 방금 푼 문제를 다시 풀었다 → 다음 문제 위치로 저장
@@ -10171,14 +10183,14 @@ const StudyUI = {
       if(T===3 && nv>=3){ try{ if(Study.conquered(set)){ const tid="t-c-"+set; if(titleOf(tid) && !Wallet.owns(tid)){ Wallet.give(tid); conq=titleOf(tid); } } }catch(e){} }
       try{ Unlock.addDaily(); }catch(e){}
       const sn="Stage "+Study.stageNo(set,x.n); const kid=Study.bookOf(set)==="k";   // (v444) 유치원은 보라 별이 없음 — 💜 대신 🌟
-      title = T===3 && dpass ? "💜 "+sn+" 보라 별 "+dl+"!" : nv>=3 ? (kid?"🌟 "+sn+" 별 다 모음!":"💜 "+sn+" 마스터!") : "🎉 "+sn+" 끝!";
+      title = T===3 && dpass ? "💜 "+sn+" 보라 별 "+dl+"!" : nv>=3 ? (kid?"🎉 "+sn+" 별 다 모음!":"💜 "+sn+" 마스터!") : "🎉 "+sn+" 끝!";
       sub = left>0 ? "새 단어 "+Math.min(20,left)+"개가 남았어요 · 다음 판에 이어서 배워요"
           : nv>before ? (kid ? "" : "★ "+nv+" / 3") : before>=3 ? "연습 완료" : "★"+want+"까지 조금 더! 처음에 "+NEED[want]+"% 맞히면 돼요 (이번 "+acc+"%)";
       if(T===1 && left<=0) sub = nv>before ? "★1 · 내일 ★2 확인 — 하루 지나도 기억나는지 봐요" : "연습 완료";
       if(T===4){ title = acc>=80 ? "✅ "+sn+" 확인 통과!" : "✅ 확인 — 조금만 더!";
         sub = acc>=80 ? (ckNew ? "★2 · 다음은 ✍️ ★3 써 보기 — 쓰임을 배우고 철자까지" : "확인 연습 완료") : "80% 맞히면 ★2 (이번 "+acc+"%) · 틀린 단어를 보고 다시 해 봐요"; }
       if(T===5){ title="🔁 연습 끝!"; sub="⏳ ★2 확인은 내일 열려요"; }
-      if(T===2){ sub = dpNew ? "⭐ 노란 별 3개 완성! 이제 별이 💜 보라색으로 바뀌어요 (처음에 "+acc+"% 맞힘)" : acc>=80 ? (nv>before ? "★3 · " : "")+"처음에 90% 넘으면 💜 보라 별이 열려요 (이번 "+acc+"%)" : "★3까지 조금 더! 처음에 80% 맞히면 돼요 (이번 "+acc+"%)"; if(dpNew) title="⭐⭐⭐ "+sn+" 노란 별 완성!"; }
+      if(T===2){ sub = dpNew ? "⭐ 노란 별 3개 완성! 이제 별이 💜 보라색으로 바뀌어요 (처음에 "+acc+"% 맞힘)" : acc>=80 ? (nv>before ? "★3 · " : "")+"처음에 90% 넘으면 💜 보라 별이 열려요 (이번 "+acc+"%)" : "★3까지 조금 더! 처음에 80% 맞히면 돼요 (이번 "+acc+"%)"; if(dpNew) title="🎉 "+sn+" 노란 별 완성!"; }
       if(T===3){ const NX={2:"💜2 철자 쓰기 + 문장 빈칸", 3:"💜3 문장 만들기 + 뜻 보고 쓰기"};
         if(!dpass){ title="💜 보라 별 "+dl+" — 조금만 더!"; sub=(this._out ? "❤️ 3번 틀려서 끝났어요" : "처음에 80% 맞히면 보라 별 "+dl+" (이번 "+acc+"%)")+" · 틀린 단어를 보고 다시 도전해요"; }
         else sub = (dpGem ? "처음 받은 💜 보라 별 "+dl+"!" : dpCap ? "오늘 보라 별 보석(하루 5번)은 다 받았어요 · 내일 처음 깨는 보라 별은 💎 10" : "💜 연습 완료")
@@ -10417,6 +10429,7 @@ const GNote = {
       const b=t.closest("[data-glk]"); if(b){ e.stopPropagation(); e.preventDefault(); this.load().then(()=>this.peek(b.dataset.glk)); } }, true);
     try{ this.load(); }catch(e){} }
 };
+document.addEventListener("toggle", e=>{ try{ if(e.target.matches && e.target.matches("#stQ details")) StudyUI.fitQ(); }catch(x){} }, true);   /* (v778) 「💡 규칙 보기」 · 「📖 글 다시 보기」를 펴면 길어진 만큼 다시 맞춤 (아래 단추에 가려지던 것) */
 try{ GNote.init(); }catch(e){} try{ setTimeout(()=>{ try{ const s=Study.load(); if(s && Study.gradeOf(s.set)==="mid") Study.hsqLoad(); }catch(e){} }, 2500); }catch(e){}
 /* (v753) 📒 문법 카드 그리기 — Daily 30 문법 노트(GNote.card) · 생활영어(Life) 도 쓰므로 첫 화면에 남김 (0-2c: 문법 화면 GramUI 는 js/gramui.js 로 나감 · GramUI 도 이것을 부름) */
 const GramCard = {

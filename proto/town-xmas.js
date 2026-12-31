@@ -6,7 +6,7 @@
    · 보석 · 뽑기 없음 · 날마다 뜨는 창 없음 · 옛 아이패드(사파리 15) 문법만
    · 미리 보기: ?xmas=1 / ?xmas=0 */
 const XMAS=(()=>{
-  const FROM=1215, TO=1231;   /* 한국 날짜 12월 15일 ~ 12월 31일 · (v778) 1월 1일부터는 🌅 새해 마을(town-newyear.js) */
+  const FROM=1215, TO=1231;   /* 한국 날짜 12월 15일 ~ 12월 31일 · (v779) 1월 1일부터는 🌅 새해 마을(town-newyear.js) */
   function on(){ let t; try{ t=srvNow(); }catch(e){ t=Date.now(); } return onAt(t); }
   function onAt(t){ const q=new URLSearchParams(location.search).get("xmas"); if(q==="1") return true; if(q==="0" || new URLSearchParams(location.search).get("newyear")==="1") return false; try{ if(hySeason()!=="winter") return false; }catch(e){ return false; }
     const d=new Date(t+9*3600e3), k=(d.getUTCMonth()+1)*100+d.getUTCDate(); return k>=FROM && k<=TO; }

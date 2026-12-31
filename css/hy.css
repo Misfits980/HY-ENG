@@ -2560,16 +2560,16 @@ body.ui-skin #selSet .gMore .tile:not(.card):not(.gbtn){width:96px}
   font:900 30px var(--font);color:#fff}
 #stQ .bdT.slot{border:2px dashed #ffd37a;color:#ffd37a;background:rgba(255,211,122,.08)} #stQ .bdT.slot.fill{border-style:solid}
 #stQ .bdT.mg{color:#a99ed0;font-size:24px}
-#stQ .bdRow.merge .bdT{animation:bdPop .35s ease both}
+#stQ .bdRow.merge .bdT{animation:stHop .35s ease both}
 #stQ .bdRow.merge{gap:0} #stQ .bdRow.merge .bdT{border-radius:0;background:rgba(126,217,87,.25);border-color:transparent}
 #stQ .bdRow.merge .bdT:first-child{border-radius:12px 0 0 12px} #stQ .bdRow.merge .bdT:last-child{border-radius:0 12px 12px 0}
-@keyframes bdPop{0%{transform:translateY(0)}40%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes stHop{0%{transform:translateY(0)}40%{transform:translateY(-8px)}100%{transform:none}}
 .stOpts.bd{grid-template-columns:repeat(3,1fr)} .stOpt.bdO{font:900 26px var(--font);letter-spacing:.04em}
 .stRnd{font-size:11px;font-weight:900;color:#ffd37a;white-space:nowrap;margin-left:6px}
 .rdBreak{text-align:center;padding:30px 10px}
 .rdStars{font-size:34px;letter-spacing:4px} .rdStars u{text-decoration:none;color:#4a4170}
 .rdT{font-size:28px;font-weight:900;color:#ffe6a8;margin-top:8px}
-.rdMas{font-size:64px;margin:14px 0 4px;animation:bdPop 1.2s ease-in-out infinite}
+.rdMas{font-size:64px;margin:14px 0 4px;animation:stHop 1.2s ease-in-out infinite}
 .rdBreak p{font-size:15px;font-weight:800;color:#e9e2ff}
 /* (v234) Daily 30 — 라운드 눈금 · 저절로 넘어가기 · ⭕❌ · 캐릭터 응원 · 퍼펙트 라운드 · 틀린 단어만 다시 */
 .stProg{position:relative}
@@ -2579,14 +2579,14 @@ body.ui-skin #selSet .gMore .tile:not(.card):not(.gbtn){width:96px}
 @keyframes stAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .stOxKo{margin-top:8px;font-size:22px;font-weight:900;color:#ffd37a;text-align:center}
 .stOxKo.no{text-decoration:line-through;text-decoration-color:#ff7a8a;opacity:.6}
-.stOxKo.yes{color:#a8ff94;margin-top:4px;animation:bdPop .5s ease-out}
+.stOxKo.yes{color:#a8ff94;margin-top:4px;animation:stHop .5s ease-out}
 .stOpts.ox{grid-template-columns:1fr 1fr}
 .stOpt.ox{min-height:96px;font-size:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .stOpt.ox b{font-size:16px;font-weight:900}
 .stOpt.ox.o:not(.ok):not(.bad){border-color:rgba(143,240,122,.45)}
 .stOpt.ox.x:not(.ok):not(.bad){border-color:rgba(255,122,138,.45)}
 .stMas.pic{display:block;float:left;width:52px;height:58px;margin:-8px 10px 0 0;font-size:0;background-repeat:no-repeat;background-size:900% 100%}
-.stMas.pic.cheer{background-image:url(../assets/chars/char-cheer.webp);animation:bdPop .6s ease-out}
+.stMas.pic.cheer{background-image:url(../assets/chars/char-cheer.webp);animation:stHop .6s ease-out}
 .stMas.pic.por{background-image:url(../assets/chars/char-portraits.webp);border-radius:50%;width:48px;height:48px;margin-top:-4px}
 .stMas.pic.sad{filter:saturate(.6) brightness(.9);transform:rotate(-8deg)}
 .stMsg::after{content:"";display:block;clear:both}
@@ -4514,7 +4514,7 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 #scStudy.thK .stFoot.bad .stMsg b,#scStudy.thK .stFoot.idk .stMsg b{color:#c2410c}
 #scStudy.thK .stFoot .stMsg span{color:#3a2a10}#scStudy.thK .stFoot .stMsg span b{color:#1b2147}
 #scStudy.thK .stFoot .stMsg small{color:#6b5a40}
-.stMas.frog{display:block;float:left;width:58px;height:58px;margin:-8px 10px 0 0;font-size:0;background:center/contain no-repeat;animation:bdPop .5s ease-out}
+.stMas.frog{display:block;float:left;width:58px;height:58px;margin:-8px 10px 0 0;font-size:0;background:center/contain no-repeat;animation:stHop .5s ease-out}
 /* 휴대폰도 문제를 가운데로 (아래 빈 칸 줄이기) */
 #scStudy.thK.vLesson .stWrap{display:flex;flex-direction:column}
 #scStudy.thK.vLesson #stLesson{flex:1 0 auto;display:flex;flex-direction:column}
@@ -4817,7 +4817,7 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 #scStudy.fit1 .stCard{padding-top:10px;padding-bottom:10px}
 #scStudy.fit2 .stPic.big{font-size:46px}#scStudy.fit2 .stPic{font-size:40px}
 #scStudy.fit2 .stBig{width:58px!important;height:58px!important;font-size:26px}
-#scStudy.fit2.vLesson .stBt{display:none!important}
+#scStudy.fit3.vLesson .stBt{display:none!important}
 #scStudy.fit2 .stOpt{min-height:48px}#scStudy.thK.fit2 .stOpt:not(.balO){min-height:64px}#scStudy.thK.fit2 .stOpt.pic{min-height:84px;font-size:42px}
 #scStudy.fit2 .stTile{width:40px;height:44px;font-size:20px}#scStudy.thG.fit2 .stTile{width:52px;height:50px;font-size:24px}
 #scStudy.fit2 .stIdk{margin-top:0}#scStudy.fit2 .stUndo{min-height:34px;padding:4px 10px}
@@ -4825,7 +4825,7 @@ body.tabP #pqMt .tmB{zoom:var(--stZ,1)}
 
 /* (v491) 라운드 쉬는 화면 · 끌어 놓기 · 진행 막대 · 끝 화면 버튼 */
 .rbS{font-weight:400} .rbS:not(.on){color:#4a4170}
-.rdMas.frog{display:block;width:120px;height:120px;margin:8px auto 4px;font-size:0;background:center/contain no-repeat;animation:bdPop 1.2s ease-in-out infinite}
+.rdMas.frog{display:block;width:120px;height:120px;margin:8px auto 4px;font-size:0;background:center/contain no-repeat;animation:stHop 1.2s ease-in-out infinite}
 #scStudy.thK .rdBreak{background:#fffaf0;border:3px solid #5a3412;border-radius:22px;box-shadow:0 5px 0 #4a250a;padding:16px 12px;margin-top:20px}
 #scStudy.thK .rdBreak .rdT{color:#c25a00;text-shadow:none}#scStudy.thK .rdBreak p{color:#3a1d06}
 /* (v758) 📖 짧은 글 카드 — 어두운 화면용 색(연노랑 · 연두 · 연보라)이 유치원·G1-2 크림색 카드에서 안 읽히던 것 */
@@ -5608,6 +5608,112 @@ body.tabL #sbBar.stBar::before,body.tabP #sbBar.stBar::before{-webkit-mask-image
 #g6Bg{-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0)}
 #scStudy .stWrap{overflow-x:clip}
 #scStudy.thB .stCut:not(.on){display:none}
+
+/* ════ (v778) 📚 데일리 30 그래픽 — 사용자: 「데일리30을 하나씩 확인하면서 그래픽적 오류 깨지는 현상 찾아서 고쳐줘」 (12-31)
+   까닭 셋: ① 이름이 겹친 스타일(.bk = 책 고르기 · bdPop = 보드게임) ② 어두운 화면용 글자색이 밝은 화면(강가 · 중등)에 그대로 ③ 답한 뒤 아래 띠가 커지며 그림이 사라지거나 줄어듦 */
+/* 1. 글자판 ⌫ — 책 고르기 단추(.bk)와 이름이 같아 크고 비뚤던 것 · 밝은 화면에서는 그 화면의 색으로 */
+.kdK.bk{display:inline-flex;align-items:center;justify-content:center;gap:0;padding:0;height:44px;min-height:0;border:1px solid rgba(255,255,255,.18);border-radius:9px;text-align:center;line-height:1}
+.kdKb > div{align-items:center}
+#scStudy.thK .kdK{border:2px solid #5a3412;background:linear-gradient(180deg,#fff6e2,#f3cf9c);color:#3a1d06;box-shadow:0 3px 0 #5a3412}
+#scStudy.thK .kdK.bk{background:linear-gradient(180deg,#ffd9b0,#f0a05a)} #scStudy.thK .kdK.sp{color:#7a4a12}
+#scStudy.thML .kdK{border:1.5px solid var(--mLine);background:#fff;color:var(--mInk);box-shadow:0 3px 0 var(--mLine)}
+#scStudy.thML .kdK.bk{background:#fdecee;color:#c0282e;border-color:#f5c2c5;box-shadow:0 3px 0 #f5c2c5} #scStudy.thML .kdK.sp{color:var(--mSub)}
+/* 2. 강가 화면(유치원 · G1-2) — 크림색 카드 위의 흰 · 연보라 글자 */
+#scStudy.thK .wSense{background:#fdf1d8} #scStudy.thK .wSense b{color:#3a1d06} #scStudy.thK .wSense small{color:#7a5530} #scStudy.thK .wSp{background:#8a5a20;color:#fff8e6}
+#scStudy.thK .usRow{color:#4a2c10} #scStudy.thK .usRow b{background:#f3dfb8;color:#7a4a12}
+#scStudy.thK .usBits{color:#3a1d06} #scStudy.thK .usBits span{background:#fdebc8} #scStudy.thK .usBits span.on{background:#ffc94d} #scStudy.thK .usBits i{color:#b98a4a}
+#scStudy.thK .usBitBtn{border-color:#e0a040;background:#fff3d0;color:#8a4a00}
+#scStudy.thK #stQ .stPos{background:#dff0ff;color:#1f5f96}
+#scStudy.thK .dpKinds{color:#7a3fb0} #scStudy.thK .dpStars i{color:#dccbee} #scStudy.thK .dpStars i.on{color:#9a4fe0;text-shadow:none} #scStudy.thK .dpStars i.now{color:#fff}
+#scStudy.thK .stCard.oly .olyL span{background:#fdf1d8} #scStudy.thK .stCard.oly .olyL i{color:#9a5a12;font-weight:900}
+#scStudy.thK .stCombo,#scStudy.thK .stCombo.hot{color:#fff;text-shadow:2px 0px 0 #7a2a00,-2px 0px 0 #7a2a00,0px 2px 0 #7a2a00,0px -2px 0 #7a2a00,1.4px 1.4px 0 #7a2a00,-1.4px 1.4px 0 #7a2a00,1.4px -1.4px 0 #7a2a00,-1.4px -1.4px 0 #7a2a00}
+#scStudy.thK .stTalkKo,#scStudy.thK .stSentKo{color:#6b4522} #scStudy.thK .stPrompt .stKo{color:#8a3f00}
+#scStudy.thK .dgT.ok b{color:#1f6a3a}
+#scStudy.thK .stCh u{color:#fff;text-shadow:2px 0px 0 #14603a,-2px 0px 0 #14603a,0px 2px 0 #14603a,0px -2px 0 #14603a,1.4px 1.4px 0 #14603a,-1.4px 1.4px 0 #14603a,1.4px -1.4px 0 #14603a,-1.4px -1.4px 0 #14603a}
+#scStudy.thK.vDone .stWc,#scStudy.thK.vDone .stDpNew{background:rgba(255,250,235,.95);border:2px solid #8a5a20;color:#3a1d06} #scStudy.thK.vDone .stDpNew b{color:#8a3fd0}
+#scStudy.thK.vDone .stWc{display:inline-block;padding:7px 16px;color:#14603a;border-color:#2fae4f}
+#scStudy.thK .stDProg{color:#fff;text-shadow:0 1px 3px rgba(0,40,70,.9),0 0 2px rgba(0,40,70,.9)}
+#scStudy.thK.vDone .stChests b{text-shadow:0 1px 3px rgba(0,40,70,.9),0 0 2px rgba(0,40,70,.9)}
+#scStudy.thK .stWorld em{color:#1f6a1f}
+#scStudy.thK .stPrompt.sent{padding:16px 14px 20px} #scStudy.thB .stPrompt.sent{padding-top:12px;padding-bottom:12px}
+#scStudy.thK .stTalk{padding-bottom:4px}
+/* 3. 쉬는 시간 그림이 아래 글자를 덮던 것 (1.25배로 커졌다 작아졌다 하던 것은 ①번에서) */
+.rdBreak .rdMas.frog{margin-bottom:10px} .rdBreak p{position:relative;z-index:1}
+/* 4. 연속 정답 컷인 — 그림 양옆이 칼로 자른 듯 보이던 것 → 가장자리를 흐리게 */
+#scStudy.thB .stCut{left:50%;right:auto;width:min(100vw,53vh);margin-left:calc(min(100vw,53vh) / -2);-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+/* 5. 「다음 학년 문제를 맞혔어요」 띠 — 네모난 띠가 캐릭터 밑으로 깔리던 것 */
+.stMsg .stBonus.up{display:table;margin-top:4px;padding:3px 10px;border-radius:99px;background:linear-gradient(90deg,#ffd36a,#ff9d5c);color:#4a2400!important}
+/* 6. 틀린 보기 줄긋기 — 큰 글자 하나(p · j)는 줄이 글자 위로 떠 있던 것 · 그림까지 그어지던 것 */
+.stOpt.ltrO.tried{text-decoration:none} .stOpt.ltrO.tried b{text-decoration:line-through;text-decoration-thickness:3px} .stOpt.tried > i{display:inline-block;text-decoration:none}
+/* 7. 그림 보기 — 단어 그림(사진)은 위로, 이모지는 아래로 어긋나던 것 */
+.stOpt.sfs i{display:inline-block;vertical-align:middle;line-height:1} .stOpt.sfs i .wimg{display:block;margin:0}   /* 「finger · toe」처럼 그려 둔 그림만 단어 위로 올라가 두 줄이 되던 것 */
+#scStudy.thK .stOpt.pic .stStk{overflow:hidden;line-height:1;vertical-align:middle} #scStudy.thK .stOpt.pic .stStk img{display:block}
+/* 8. 정답 반짝이가 돌에서 떨어져 있던 것 (넓은 화면) */
+#scStudy.thG .stOpt.ok:not(.balO)::after{right:max(-6px,calc(50% - 100px))}
+/* 9. 끝 화면 — 「초」 때문에 셋째 칸만 내려앉던 것 */
+.stStat b{line-height:1.25} .stStat small{display:block;line-height:1.3}
+/* 10. 가로 패드 — 돌이 작아 긴 단어가 밖으로 나가던 것 · 틀린 돌만 크던 것 · 문법 카드 뒤판이 화면 끝까지 */
+body.tabL #scStudy.thG #stQ.two .stRight .stOpt:not(.balO):not(.pic){min-height:108px}
+body.tabL #scStudy.thG .stOpt.bad:not(.balO){background-size:auto 92%!important;background-position:center!important}
+body.tabL #scStudy .stGlC{max-width:600px;margin-left:auto;margin-right:auto} body.tabL #scStudy .stGlC .grExR{padding-top:6px;padding-bottom:6px} body.tabL #scStudy .stGlC .grCP{margin:4px 0 8px;line-height:1.4} body.tabL #scStudy .stGlC .grEx{gap:6px}
+body.tabL #scStudy .rdBreak{max-width:560px;margin-left:auto;margin-right:auto}
+/* 11. 답한 뒤 아래 띠가 커질 때 — 전투 그림을 없애거나 그림 · 돌을 줄이기 전에 빈 자리부터 줄임 (fitQ) */
+body.tabP #scStudy.vLesson.fit0 #stQ,body.tabL #scStudy.vLesson.fit0 #stQ.two{min-height:0!important}
+body.tabL #scStudy.thB.fit1 .stTalk{gap:4px;margin-top:2px} body.tabL #scStudy.thB.fit1 .stTalk p{font-size:16px;line-height:1.32} body.tabL #scStudy.thB.fit1 .stPrompt.sent{padding-top:7px;padding-bottom:7px}
+#scStudy.thB.vLesson.fit1 .stBt{height:78px}   /* 「fit1 이면 전투 그림을 낮게」가 뒤에 온 104px 에 덮여 한 번도 안 먹던 것 */
+/* 12. 중등 — 흰 카드 위의 흰 글자 · 남색 조각 */
+#scStudy.thML .stMic{color:#1d4f9c;background:#e8f1ff;border-color:#9cc2f5} #scStudy.thML .stMic.on{color:#fff;background:#ff5a6e;border-color:#ff5a6e}
+#scStudy.thML .stExSay button{color:#13744a;background:#e7f8ee;border-color:#8fd9b2}
+#scStudy.thML #stQ .wSp,#scStudy.thML #stQ .stPos{background:var(--mBlueL);color:var(--mBlue)} #scStudy.thML .wSense{background:#f5f7fd}
+#scStudy.thML #stQ .usBits i{color:#b9c2dd} #scStudy.thML .usBits span{background:var(--mBlueL)} #scStudy.thML .usBitBtn{border-color:#f0c35a;background:#fff7e0;color:#8a5a00} #scStudy.thML #stQ .usRow b{background:var(--mBlueL);color:var(--mSub)}
+#scStudy.thML .stWu span{background:#f5f7fd;border:1.5px solid var(--mLine)}
+#scStudy.thML .odRow{border-color:#b9c2dd;background:rgba(255,255,255,.55)} #scStudy.thML #stQ .odHint{color:var(--mSub)}
+#scStudy.thML :is(.odT,.odP){background:#fff;border:2px solid var(--mLine);color:var(--mInk);box-shadow:0 3px 0 var(--mLine)} #scStudy.thML .odT:disabled{opacity:.35;box-shadow:none}
+#scStudy.thML .odP{border-color:var(--mBlue);background:var(--mBlueL)} #scStudy.thML .odP.ok{border-color:var(--mGreen);background:#e3f7ec;box-shadow:0 3px 0 #b9e8cf} #scStudy.thML .odP.bad{border-color:#e5484d;background:#fdecee;box-shadow:0 3px 0 #f5c2c5}
+#scStudy.thML .stUndo{color:var(--mSub)}
+#scStudy.thML .stSent u{border-color:var(--mBlue)} #scStudy.thML .stSent u.cz{color:var(--mBlue)} #scStudy.thML .stSent u.ok{color:var(--mGreen);border-color:var(--mGreen)}
+#scStudy.thML #stQ .stTalk p b{color:#fff}
+#scStudy.thML #stQ .dpStars i{color:#dcd3ee} #scStudy.thML #stQ .dpStars i.on{color:#8a4fe0} #scStudy.thML #stQ .dpStars i.now{color:#fff;-webkit-text-stroke:2px #8a4fe0}
+#scStudy.thML #stDone .stGo.rdGo{display:flex;flex-direction:column;align-items:center;gap:1px;height:auto;margin-bottom:14px} #scStudy.thML #stDone .stGo.rdGo small{margin:0;display:block}
+.vRib .stBigT,#scStudy.thML .vRib .stBigT{white-space:nowrap} @media (max-width:560px){ #scStudy.thB.vDone .vRib,#scStudy.thK.vDone .vRib{padding-left:20px;padding-right:20px} #scStudy.vDone .vRib .stBigT{font-size:min(20px,4.7vw)} }
+.mdT{padding-left:14px} #scStudy.thM .mdRow.now .mdGo{margin-left:14px}
+#scStudy.thML #stQ .rdNext small{color:var(--mSub);opacity:1} #scStudy.thML #stQ .stTalk p+p b{background:#d9447c}
+#scStudy.thK .wGlo,#scStudy.thML .wGlo{color:#1f6fae !important}
+#scStudy .stCh.open{transform-origin:50% 100%} #scStudy .stChests{margin-bottom:10px}   /* 상자 밑 「💎 +2」가 아래 단추에 덮이던 것 */
+#scStudy.thK.vDone #stRun,#scStudy.thK.vDone #stRun small{text-shadow:0 1px 0 rgba(120,50,0,.75),0 0 3px rgba(120,50,0,.6)}
+#scStudy.thB .zBan img{margin-left:5px;flex:none} #scStudy.thB .zBan small{white-space:nowrap}   /* 「보스」 글자에 몬스터 그림이 붙던 것 */
+#scStudy.thK .stMsg .stBonus:not(.up){color:#b04a00} #scStudy.thML .stMsg .stBonus:not(.up){color:#b04a00}
+#scStudy.thK .stPrompt .stEn u,#scStudy.thK .stPrompt .stEn u.onU{color:#b02200;border-bottom-color:#b02200}   /* 나무판 위 빨간 첫 글자 */
+#scStudy.thK .stKoHint{color:#7a4a12} #scStudy.thML .stKoHint{color:var(--mSub)}
+.uNb{white-space:nowrap}
+.stEn u.xfU:not(.ok):not(.bad){color:transparent;min-width:3em;display:inline-block;height:1.15em;overflow:hidden;vertical-align:bottom} .stEn u.xfU.ok,.stEn u.xfU.bad{color:#5fe0b0;border-color:#5fe0b0}   /* 「labor : ____」 밑줄이 두 줄로 겹치던 것 */
+#stQ.stQ>.stPrompt .stEn.xf{font-size:clamp(21px,6.3vw,27px)} .stEn.xf{display:block;text-align:center;line-height:1.45;word-break:keep-all;overflow-wrap:normal} .stEn.xf .xfU{display:inline-block;white-space:nowrap} .stEn.xf .stSay{display:inline-grid;place-items:center;vertical-align:middle}   /* 긴 단어 둘이 나란히 서면 teamm/ate 로 끊기던 것 → 「:」 뒤에서만 줄을 바꿈 */
+#scStudy.thML .stEn u.xfU{border-bottom-color:var(--mBlue)} #scStudy.thML .stEn u.xfU.ok,#scStudy.thML .stEn u.xfU.bad{color:var(--mGreen);border-color:var(--mGreen)}
+#scStudy.thG.fit2 .stRight .stOpt:not(.balO):not(.pic):not(.bdO),#scStudy.thG.fit2 .stOpts.n3 > .stOpt:last-child:not(.balO){padding-bottom:14px}   /* 작은 휴대폰 — 돌이 작아지면 글자가 돌 위쪽 끝에 걸리던 것 */
+@media (max-width:560px){ #scStudy.thG.fit2 .stOpt.sfs{font-size:15px!important} #scStudy.thG.fit2 .stOpt.sfs i{font-size:18px;margin-right:4px} }
+@media (max-width:560px) and (max-height:720px){ .stAmb .dFly{display:none} } #scStudy.dpL .stAmb .dFly{display:none}   /* 시계(⏱) 뒤로 겹치던 것 */
+/* 12-2. 짧은 글 — 「🔊 전체 듣기」 · 「📖 글 다시 보기」가 밝은 화면에서 안 보이던 것 */
+#scStudy.thML .stSay.rdAll{color:var(--mBlue);background:var(--mBlueL)} #scStudy.thML .rdAgain{color:var(--mInk)} #scStudy.thML .rdAgain summary{color:var(--mBlue)}
+#scStudy.thK .rdAgain{color:#4a2c10} #scStudy.thK .rdAgain summary{color:#8a3f00;font-weight:800}
+#scStudy.thK .stFind:not(.er) .stOpt.fw{min-width:74px;padding-left:8px;padding-right:8px} #scStudy.thK .stFind + .stSentKo{width:fit-content;max-width:100%;margin:12px auto 0;padding:4px 14px;border-radius:12px;background:rgba(10,50,70,.5);color:#fff;text-shadow:0 1px 2px rgba(0,30,50,.8)}   /* 사이트 워드 「들리는 단어를 문장에서」 — I · a 연잎이 눌려 홀쭉하고 해석이 물에 묻히던 것 */
+#scStudy.thK .stNow{background:#d65a00}   /* 「지금 여기」 흰 글자가 잘 보이게 */
+/* 13. G5-6 지도 — 「마지막 시험」 별이 다음 Stage 판에 반쯤 가리던 것 */
+body:not(.tabL) #scStudy.thB6 .stWBox{padding-bottom:30px}
+/* 14. 휴대폰 — 새 문제를 열 때 「미션 완료」 알림이 문제 글을 덮던 것 → ✕ 옆 진행 막대 자리에 잠깐 */
+@media (max-width:560px){ body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 8px);left:auto;right:8px;transform:none;width:calc(100vw - 68px)} body:has(#scStudy.vLesson.on) .hyT{padding:7px 12px;font-size:12.5px;border-radius:12px} }
+/* 14-2. 가로 화면(패드 · 눕힌 휴대폰) — 답한 뒤 아래 띠가 두 배로 커져 보기를 가리거나 전투 그림이 사라지던 것 → 말과 단추를 한 줄에 (단추가 가운데를 덮게 54% — 같은 자리를 또 눌러도 「계속」) */
+body.tabL #scStudy .stFoot.good,body.tabL #scStudy .stFoot.bad,body.tabL #scStudy .stFoot.try,body.tabL #scStudy .stFoot.idk{display:flex;align-items:center;justify-content:center;gap:14px}
+body.tabL #scStudy .stFoot .stMsg{flex:1 1 0;min-width:0;margin:0;max-width:none} body.tabL #scStudy .stFoot .stMsg + .stCheck{flex:0 0 54%;width:54%;max-width:none;margin:0} body.tabL #scStudy .stFoot .stCheck:only-child{flex:0 1 640px}
+@media (orientation:landscape) and (max-height:520px){
+  #scStudy .stFoot.good,#scStudy .stFoot.bad,#scStudy .stFoot.try,#scStudy .stFoot.idk{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:6px;padding-bottom:8px}
+  #scStudy .stFoot .stMsg{flex:1 1 0;min-width:0;margin:0 0 0 8px;max-width:none} #scStudy .stFoot .stMsg + .stCheck{flex:0 0 54%;width:54%;margin:0}
+  body:has(#scStudy.vLesson.on) #hyToast{top:calc(env(safe-area-inset-top,0px) + 4px)} }
+/* 14-3. 표현 책 — 세로 패드에서 초록 · 빨강 띠가 각진 네모로 떠 있던 것 */
+body.tabP #scStudy:not(.thK):not(.thB):not(.thML) .stFoot{border-radius:18px 18px 0 0}
+/* 14-4. 가로 패드 문법 쉼터 — 「확인 문제 ▶」가 화면 아래로 반쯤 잘리던 것 → 줄 사이를 좁히고 단추는 늘 보이게 */
+body.tabL #stGram .grFoot{position:sticky;bottom:10px;z-index:4} body.tabL #stGram .grHead{margin:4px 0 8px} body.tabL #stGram .grCard.big{padding:12px 16px} body.tabL #stGram .grCard.big .grCP{margin:4px 0 8px;line-height:1.4} body.tabL #stGram .grCard.big .grEx{gap:6px} body.tabL #stGram .grCard.big .grExR{padding-top:5px;padding-bottom:5px} body.tabL #stGram .grTip{margin:4px 0}
+/* 15. 잠자리가 문제 이름표 밑에 깔리던 것 → 빈 물 위로 */
+.stAmb .dFly{left:auto;right:4%;top:12%;animation-name:dkFlyR} @keyframes dkFlyR{0%{transform:translate(0,0) rotate(-4deg)}35%{transform:translate(-22px,12px) rotate(5deg)}70%{transform:translate(-44px,-4px) rotate(-3deg)}100%{transform:translate(-62px,9px) rotate(4deg)}}
 .sbR2{overscroll-behavior-x:contain;touch-action:pan-x}
 .sbDrop #stTabs,.sbDrop .stSubs{overscroll-behavior-x:contain}
 

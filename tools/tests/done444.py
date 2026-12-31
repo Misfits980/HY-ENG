@@ -29,7 +29,7 @@ async def main():
                 StudyUI.set=set; StudyUI.book='k'; StudyUI.start(k,false); StudyUI.first=StudyUI.total; StudyUI.best=5; StudyUI.finish(true);
                 const d=document.getElementById('stDoneIn'); return [d.querySelector('.stBigT').innerText, !!d.querySelector('.vHero .resCheer'), !!d.querySelector('.stDProg'), d.innerText.indexOf('★ 3 / 3')>=0, !!d.querySelector('.stGem.gpop'), d.innerText.indexOf('공격 기회')>=0]; }""")
             await pg.wait_for_timeout(1500)
-            ok(r[0].startswith("🌟") and r[1] and not r[2] and not r[3] and not r[5], f"② {tag} 유치원 끝 화면 제목 {r[0]!r} · 캐릭터 {r[1]} · 만남 막대 {r[2]} · ★3/3 {r[3]} · 💎 {r[4]} · 공격 안내 {r[5]}")
+            ok("별 다 모음" in r[0] and r[1] and not r[2] and not r[3] and not r[5], f"② {tag} 유치원 끝 화면 제목 {r[0]!r} · 캐릭터 {r[1]} · 만남 막대 {r[2]} · ★3/3 {r[3]} · 💎 {r[4]} · 공격 안내 {r[5]}")
             await pg.screenshot(path=OUT + f"done444_kid_{tag}.png")
             # 초등 끝 화면 (G3-4 ★1 처음)
             r = await E("""()=>{ const set='elem', L=Study.lessons(set), x=L[0]; const s=Study.load(); s.seen={}; s.lv={}; Study.save(); StudyUI.set=set; StudyUI.book='g34'; StudyUI.start(0,false); StudyUI.first=StudyUI.total; StudyUI.finish(true);

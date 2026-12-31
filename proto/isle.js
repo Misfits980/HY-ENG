@@ -409,7 +409,7 @@ const ISLE=(()=>{
         (MAP.links||[]).forEach(b=>{ [[b[0],b[1]],[b[2],b[3]]].forEach(([ex,ez])=>{ if(Math.hypot(ex-gx,ez-gz)<4){ const dl=Math.hypot(b[2]-b[0],b[3]-b[1])||1; fx=(b[2]-b[0])/dl; fz=(b[3]-b[1])/dl; } }); });
         const px=-fz, pz=fx, W2=2.5;
         let NYG=false; try{ NYG=Z.k==="center" && !!(window.NYEAR && NYEAR.on()); }catch(e){}
-        if(NYG) [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });   /* (v778) 새해 동안 도심 문 = 기와 문 (town-newyear.js 가 같은 자리에 그림) */
+        if(NYG) [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; cols.push([x+OX,z+OZ,.3]); busy.push([x,z,.9]); });   /* (v779) 새해 동안 도심 문 = 기와 문 (town-newyear.js 가 같은 자리에 그림) */
         else if(window.BLD && !BLD.off()){   /* (v757) 🏠 마을 건물과 같은 나무 문 — 돌 받침 · 나무 기둥 · 작은 기와 지붕 (구역마다 지붕 색) */
           const TB=0x99563a, TB2=0x7c432d, RC={lake:0x3f7fc0,park:0x7a5ab0,farm:0xc98a3a,adv:0x5d7a94,campus:0x4a8fd6}[Z.k]||0xd2574b, bry=Math.atan2(-pz,px);
           [-1,1].forEach(sd=>{ const x=gx+px*W2*sd, z=gz+pz*W2*sd; prim(geo_("gtS",()=>new THREE.BoxGeometry(.58,.42,.58)), 0xa7abb1, x,.21,z,{ry:bry}); prim(geo_("gtS2",()=>new THREE.BoxGeometry(.46,.14,.46)), 0xbcbfc2, x,.48,z,{ry:bry}); prim(geo_("gtP",()=>new THREE.BoxGeometry(.28,2.7,.28)), TB, x,1.4,z,{ry:bry});
