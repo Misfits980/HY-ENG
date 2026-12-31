@@ -109,7 +109,10 @@ body.isleOn:not(.ihOpen) #ihRes>span:nth-child(n+3){display:none}
 body.isleOn:not(.ihOpen) #ihQ{display:none}
 #ihQ{top:calc(58px + env(safe-area-inset-top));height:34px;font-size:13px}
 #ihMe,#ihMenu,#ihMore,#ihRes,#ihQ,body.isleOn .bar.top,body.isleOn #toast.tip{transition:opacity .3s}
-body.ihWalk #ihMe,body.ihWalk #ihMenu,body.ihWalk #ihMore,body.ihWalk #ihRes,body.ihWalk #ihQ,body.isleOn.ihWalk .bar.top,body.isleOn.ihWalk #toast.tip.on,body.ihWalk #mgPill{opacity:.25}
+body.ihWalk #ihMe,body.ihWalk #ihMenu,body.ihWalk #ihMore,body.ihWalk #ihRes,body.ihWalk #ihQ,body.isleOn.ihWalk .bar.top,body.isleOn.ihWalk #toast.tip.on,body.ihWalk #mgPill,body.isleOn.ihWalk #ipBan{opacity:.25}
+#ipBan{transition:opacity .25s}   /* (v786) 걸을 때 대회 표시도 다른 것처럼 흐리게 (길 가운데를 늘 가리던 것) */
+@media (max-width:699px){ body.isleOn #vcFeed{left:calc(50% + 30px);bottom:calc(188px + env(safe-area-inset-bottom))} }
+@media (min-width:700px) and (min-height:700px){ body.isleOn #vcFeed{left:calc(50% + 125px);bottom:calc(144px + env(safe-area-inset-bottom));width:min(56vw,calc(100vw - 290px))} }   /* (v786) 패드: 소식 글이 조이스틱 · 초록 단추에 걸치던 것 */
 body.isleOn #toast.tip{left:calc(10px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));transform:translateY(-6px);max-width:calc(100vw - 130px);padding:5px 12px;border-radius:999px;border-width:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 body.isleOn #toast.tip.on{transform:none} body.isleOn #toast.tip br{display:none}
 body.isleOn.ihOpen #toast.tip{top:calc(98px + env(safe-area-inset-top));max-width:calc(100vw - 30px)}
@@ -373,7 +376,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     if(!ring || !ring.parent) mkRing();
     let best=null, bd=1e9; try{ /* (v768) 높은 건물(타워·광산·학교)에 바로 앞에서 다가가면 이름표가 화면 위로 나가 숨고, 숨은 이름표는 단추도 안 켜졌음(카메라를 돌려야 켜짐)
          → 보이는 이름표가 하나도 없을 때만, 「위로 나가서」 안 보이는 가까운 것의 단추를 켬 (보이는 것이 있으면 예전 그대로 그것) */
-      let tb=null, td=1e9; LBL.forEach(L=>{ if(!L.near || !L.d.p) return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2]); if(L.el.style.display==="none"){ if(L.offTop && dd<td){ td=dd; tb=L; } return; } if(dd<bd){ bd=dd; best=L; } }); if(!best && tb){ best=tb; bd=td; } }catch(e){}
+      let tb=null, td=1e9; LBL.forEach(L=>{ if(!L.near || !L.d.p) return; const dd=Math.hypot(hero.g.position.x-L.d.p[0], hero.g.position.z-L.d.p[2])+(L.d.lo||0);   /* (v786) lo = 뒤로 미룸 — 종 앞에서 「종 치기」 대신 이정표 단추가 떴음 */ if(L.el.style.display==="none"){ if(L.offTop && dd<td){ td=dd; tb=L; } return; } if(dd<bd){ bd=dd; best=L; } }); if(!best && tb){ best=tb; bd=td; } }catch(e){}
     /* (v745) 사용자: 「낚시할 때 한곳으로 무조건 이동해야 함 — 호수 근처에 가면 낚시할 수 있게」 — 물가에 서면(할 일 이름표가 가깝지 않을 때) 🎣 낚시 단추 = 지금 자리에서 던짐 */
     let shore=null; if(!(best && best.near)){ try{ if(F.st==="idle" && window.ISLE && ISLE.seaHere && ISLE.seaHere()) shore={near:true, d:{k:"sea", ic:"🌊", t:"바다 낚시", act:()=>ISLE.fishSea()}}; else if(F.st==="idle" && window.ISLE && ISLE.shoreHere && ISLE.shoreHere()) shore={near:true, d:{k:"shore", ic:"🎣", t:"낚시", act:()=>ISLE.fishHere()}}; }catch(e){} }   /* (v747) 🌊 바다 부두 끝 */
     act(shore || best);

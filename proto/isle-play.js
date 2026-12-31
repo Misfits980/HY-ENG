@@ -60,14 +60,16 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
       const rec=()=>{ ftQAdd(s); S.ft.best=cm; NET.put("/hy/isle/ft/"+s.id+"/"+me(), {n:K, s:cm, e:f.e, en:f.en, at:Date.now(), fee:1}).catch(()=>{}); setTimeout(()=>ftLoad(s.id), 600); toast("🏆 대회 기록 <b>"+cm+"cm</b>!", 1800); };
       if(st==="in") rec(); else if(st!=="no"){ const go=()=>{ S.ft.askW=0; if(T()>s.en) return; try{ localStorage.setItem(ek,"no"); }catch(e){}   /* (v563 QA) 「아니요」면 이번 대회엔 다시 안 물음 */ try{ ask("🏆 <b>낚시 대회</b> 참가할까요?<br>참가비 <b>🪙 "+TECO.FEE.contest+"</b><br><small>모인 참가비를 나눠 가져요<br>1등 50% · 2등 30% · 3등 20%</small>", ()=>{ if(!TECO.pay2({g:0,c:TECO.FEE.contest})) return; try{ localStorage.setItem(ek,"in"); }catch(e){} rec(); }); }catch(e){} };
         /* (v785) 잡은 카드와 물고기를 덮지 않게 — 카드를 닫은 뒤에 물음 */ if(!S.ft.askW){ S.ft.askW=1; if(window.FISHX && FISHX.after) FISHX.after(go); else go(); } } } }
+  /* (v786) 호수 · 바다 낚시터에서 멀면 짧게 (이름과 남은 시간만) */
+  const nearLake=()=>{ try{ const p=hero.g.position, q=ISLE.SPOT; return F.st!=="idle" || [q.lake,q.sea].some(a=>a && Math.hypot(p.x-a[0],p.z-a[2])<26); }catch(e){ return true; } };
   function ftTick(){ const now=T(), s=ftSlot(now);
     if(s){ if(S.ft.id!==s.id){ S.ft.id=s.id; S.ft.best=0; S.ft.board=null; ftLoad(s.id); toast("🏆 <b>낚시 대회</b> 시작!<br><small>10분 동안 가장 큰 물고기 잡기</small>", 3000); }
       if(Date.now()-S.ft.bAt>8000){ S.ft.bAt=Date.now(); ftLoad(s.id); }
       const L=S.ft.board||[], top=L[0], mi=L.findIndex(x=>x.k===me());
-      return ['<i>🏆</i>낚시 대회 <b>'+fmtT(s.en-now)+'</b> <small>'+(top?'1등 '+esc(top.n)+' '+top.s+'cm':'아직 기록 없음')+(mi>=0?' · 나 '+(mi+1)+'등':'')+'</small>', "hot"]; }
+      return ['<i>🏆</i>낚시 대회 <b>'+fmtT(s.en-now)+'</b> <small>'+(top?'1등 '+esc(top.n)+' '+top.s+'cm':nearLake()?'아직 기록 없음':'')+(mi>=0?' · 나 '+(mi+1)+'등':'')+'</small>', "hot"]; }
     if(S.ft.id && !S.ft.done[S.ft.id]){ const id=S.ft.id; S.ft.done[id]=1; ftEnd(id); }
     ftCatchUp(now);
-    const n=ftNext(now); if(n && n.st-now<20*60000) return ['<i>🎣</i>낚시 대회 <small>'+fmtT(n.st-now)+' 뒤 시작</small>', ""];
+    const n=ftNext(now); if(n && n.st-now<(F.st==="idle" && nearLake()?20:5)*60000)   /* (v786) 마을 한가운데서는 5분 앞부터만 */ return ['<i>🎣</i>낚시 대회 <small>'+fmtT(n.st-now)+' 뒤 시작</small>', ""];
     return null; }
   /* (v563) 대회 끝날 때 섬에 없었어도(앱을 닫았어도) 다음에 들어오면 결과·상금 — 참가한 대회를 기억 */
   const FTQ=()=>kidK("hyeng_isle_ftq");
