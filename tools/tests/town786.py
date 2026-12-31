@@ -45,12 +45,18 @@ async def main():
                 await pg.wait_for_timeout(ms)
             return False
         await until("()=>HOUSE.place()==='isle' && !HOUSE.trip().busy"); await E("()=>envApply(true)"); await pg.wait_for_timeout(1200)
+        async def act(k):
+            for _ in range(40):
+                r = await E(ACT)
+                if k in r: break
+                await pg.wait_for_timeout(150)
+            return r
         async def at(x, z, y=0): await E("([x,z,y])=>{ TFAC.warp(x,z); yaw=yawTo=y; camSnap=true; dirty=true; }", [x, z, y]); await pg.wait_for_timeout(1300)
         r = await E("()=>{ const s=ISLE.G.userData.fishSign, R=new THREE.Raycaster(), n=new THREE.Vector3(Math.sin(s.rotation.y),0,Math.cos(s.rotation.y)), o=[]; const ms=ISLE.G.children.filter(c=>c.isMesh && !c.isInstancedMesh); [-.4,-.2,0,.2,.4].forEach(u=>[-.2,0].forEach(v=>{ const q=s.position.clone().add(new THREE.Vector3(Math.cos(s.rotation.y)*u,v,-Math.sin(s.rotation.y)*u)); R.set(q.clone().addScaledVector(n,.6), n.clone().negate()); R.far=.9; const h=R.intersectObjects(ms,false)[0]; o.push(h && h.object===s); })); return o; }"); ok(all(r), "① 낚시터 팻말 글자를 가리는 것 없음 %s" % r)
         B = await E("()=>{ const L=[]; NYEAR.labels(L); return L.map(l=>[l.k,l.p]); }"); bell = [b[1] for b in B if b[0] == "ny_bell"][0]
-        await at(148.6, 136.6); r = await E(ACT); ok("종" in r, "② 종 앞 단추 = %s" % r)
-        await at(146.5, 138.5); r = await E(ACT); ok("이정표" in r, "② 이정표 앞 단추 = %s" % r)
-        await at(131.5, 134.5); r = await E(ACT); ok("떡국" in r, "② 떡국 앞 단추 = %s" % r)
+        await at(148.6, 136.6); r = await act("종"); ok("종" in r, "② 종 앞 단추 = %s" % r)
+        await at(146.5, 138.5); r = await act("이정표"); ok("이정표" in r, "② 이정표 앞 단추 = %s" % r)
+        await at(131.5, 134.5); r = await act("떡국"); ok("떡국" in r, "② 떡국 앞 단추 = %s" % r)
         # ③
         await at(140.5, 126.5); await until("()=>faded.size>0", 40)
         r = await E("()=>{ const F=[...faded.keys()]; const g=F.find(o=>o.name==='ny_문0'); let n=0, op=0; if(g) g.traverse(m=>{ if(m.isMesh && !m.userData.fadeTwin){ n++; if(m.material.opacity<.5) op++; } }); return [F.map(o=>o.name),n,op]; }"); ok("ny_문0" in r[0] and "ny_종각" not in r[0] and r[1] >= 3 and r[1] == r[2], "③ 그 문만 통째로 흐려짐 %s" % r)
