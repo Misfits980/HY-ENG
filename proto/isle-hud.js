@@ -362,7 +362,7 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
     if(k==="lake" || k==="shore") return ["🎣","낚시"];
     if(k==="finn") return ["💬","말 걸기"]; if(k==="fdex") return ["🐟","도감 보기"]; if(k==="ftb") return ["🏆","대회 보기"];   /* (v746) 낚시 섬 */
     if(k==="sea") return ["🌊","바다 낚시"]; if(k==="camppot") return ["🍳","요리하기"]; if(k==="rest") return ["🍳","Rosa 식당"]; if(/^fg_/.test(k)) return [d.ic||"🍄","줍기"];   /* (v747) */
-    return [d.ic||"👉", t.split(/ · | \(/)[0]]; }
+    return [d.ic||"👉", d.b||t.split(/ · | \(/)[0]]; }   /* (v785) b = 동그란 단추에 넣을 짧은 말 (「새해 종 치기」 가 단추 밖으로 나갔음) */
   function act(best){ const b=$("ihAct"); if(!b) return; const busy=!!((typeof talkN!=="undefined" && talkN) || document.querySelector("#dlg.on") || document.querySelector(".sheet.on") || (m.classList.contains("on")));
     const L=(!busy && best && best.near) ? best : null; const k=L ? L.d.k+"|"+L.d.t : "";
     if(k!==actK){ actK=k; if(L){ const [i,s]=verb(L.d); b.querySelector("i").textContent=i; b.querySelector("span").textContent=s;
