@@ -5687,6 +5687,7 @@ body.tabL #scStudy.thB.fit1 .stTalk{gap:4px;margin-top:2px} body.tabL #scStudy.t
 #scStudy.thK .stKoHint{color:#7a4a12} #scStudy.thML .stKoHint{color:var(--mSub)}
 .uNb{white-space:nowrap}
 .stEn u.xfU:not(.ok):not(.bad){color:transparent;min-width:3em;display:inline-block;height:1.15em;overflow:hidden;vertical-align:bottom} .stEn u.xfU.ok,.stEn u.xfU.bad{color:#5fe0b0;border-color:#5fe0b0}   /* 「labor : ____」 밑줄이 두 줄로 겹치던 것 */
+#stQ.stQ>.stPrompt .stEn.xf{font-size:clamp(21px,6.3vw,27px)} .stEn.xf{display:block;text-align:center;line-height:1.45;word-break:keep-all;overflow-wrap:normal} .stEn.xf .xfU{display:inline-block;white-space:nowrap} .stEn.xf .stSay{display:inline-grid;place-items:center;vertical-align:middle}   /* 긴 단어 둘이 나란히 서면 teamm/ate 로 끊기던 것 → 「:」 뒤에서만 줄을 바꿈 */
 #scStudy.thML .stEn u.xfU{border-bottom-color:var(--mBlue)} #scStudy.thML .stEn u.xfU.ok,#scStudy.thML .stEn u.xfU.bad{color:var(--mGreen);border-color:var(--mGreen)}
 #scStudy.thG.fit2 .stRight .stOpt:not(.balO):not(.pic):not(.bdO),#scStudy.thG.fit2 .stOpts.n3 > .stOpt:last-child:not(.balO){padding-bottom:14px}   /* 작은 휴대폰 — 돌이 작아지면 글자가 돌 위쪽 끝에 걸리던 것 */
 @media (max-width:560px){ #scStudy.thG.fit2 .stOpt.sfs{font-size:15px!important} #scStudy.thG.fit2 .stOpt.sfs i{font-size:18px;margin-right:4px} }
@@ -5694,6 +5695,7 @@ body.tabL #scStudy.thB.fit1 .stTalk{gap:4px;margin-top:2px} body.tabL #scStudy.t
 /* 12-2. 짧은 글 — 「🔊 전체 듣기」 · 「📖 글 다시 보기」가 밝은 화면에서 안 보이던 것 */
 #scStudy.thML .stSay.rdAll{color:var(--mBlue);background:var(--mBlueL)} #scStudy.thML .rdAgain{color:var(--mInk)} #scStudy.thML .rdAgain summary{color:var(--mBlue)}
 #scStudy.thK .rdAgain{color:#4a2c10} #scStudy.thK .rdAgain summary{color:#8a3f00;font-weight:800}
+#scStudy.thK .stFind:not(.er) .stOpt.fw{min-width:74px;padding-left:8px;padding-right:8px} #scStudy.thK .stFind + .stSentKo{width:fit-content;max-width:100%;margin:12px auto 0;padding:4px 14px;border-radius:12px;background:rgba(10,50,70,.5);color:#fff;text-shadow:0 1px 2px rgba(0,30,50,.8)}   /* 사이트 워드 「들리는 단어를 문장에서」 — I · a 연잎이 눌려 홀쭉하고 해석이 물에 묻히던 것 */
 #scStudy.thK .stNow{background:#d65a00}   /* 「지금 여기」 흰 글자가 잘 보이게 */
 /* 13. G5-6 지도 — 「마지막 시험」 별이 다음 Stage 판에 반쯤 가리던 것 */
 body:not(.tabL) #scStudy.thB6 .stWBox{padding-bottom:30px}

@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=86b24d32" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=04dedc53" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -9536,7 +9536,7 @@ const StudyUI = {
         +'<div class="stOpts'+(X.k==="ox"?'':' rdLong')+'">'+q.opts.map((o,k)=>'<button class="stOpt en" data-k="'+k+'">'+this.esc(o)+'</button>').join("")+'</div>';
     } else if(q.t==="rel"){                                             // (v273) 💜 반대말 · 비슷한 말
       const op=q.x.kd==="o", fm=q.x.kd==="f";   /* (v442) 🔗 짝 단어(가족) — weight : ＿ (무게를 재다) */
-      h='<div class="stKind">'+(fm?'🔗 짝 단어 — 뜻에 맞는 가족 단어는?':op?'↔️ 반대말은?':'≈ 비슷한 말은?')+'</div><div class="stPrompt">'+pic+'<div class="stEn">'+this.esc(dispEn(w.en))+(fm?' : <u class="xfU">＿＿＿</u>':'')+' <button class="stSay" data-say="'+this.esc(w.en)+'">🔊</button></div><div class="stKo">'+this.kp(w)+(fm?' : <b class="xfK">'+this.esc(q.x.ako)+'</b>':'')+'</div></div>'
+      h='<div class="stKind">'+(fm?'🔗 짝 단어 — 뜻에 맞는 가족 단어는?':op?'↔️ 반대말은?':'≈ 비슷한 말은?')+'</div><div class="stPrompt">'+pic+'<div class="stEn'+(fm?' xf':'')+'">'+this.esc(dispEn(w.en))+(fm?' : <u class="xfU">＿＿＿</u>':'')+' <button class="stSay" data-say="'+this.esc(w.en)+'">🔊</button></div><div class="stKo">'+this.kp(w)+(fm?' : <b class="xfK">'+this.esc(q.x.ako)+'</b>':'')+'</div></div>'
         +'<div class="stOpts">'+q.opts.map((o,k)=>'<button class="stOpt en" data-k="'+k+'">'+this.esc(dispEn(o))+'</button>').join("")+'</div>';
       this.say(w.en);
     } else if(q.t==="stk"){                                             // (v273) 💜 문장 뜻 고르기 (G1-2 는 듣고)

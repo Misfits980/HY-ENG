@@ -71,6 +71,12 @@ async def main():
         # ⑤ 그려 둔 그림이 있는 단어(finger)도 그림과 글자가 한 줄
         r = await E("""()=>{ const Q=document.getElementById('stQ'); Q.innerHTML='<div class="stOpts"><button class="stOpt en sfs"><i><img class="wimg" src="assets/words/toe.webp"></i>toe</button></div>'; const b=Q.querySelector('.stOpt'), i=b.querySelector('i').getBoundingClientRect(), g=document.createRange(); g.selectNode(b.lastChild); const t=g.getBoundingClientRect(); return [Math.round(i.left), Math.round(i.right), Math.round(t.left), Math.round(Math.abs((i.top+i.bottom)/2-(t.top+t.bottom)/2))]; }""")
         ok(r[2] >= r[1] - 1 and r[3] <= 14, f"그림 옆에 글자 (한 줄) {r}")
+        # ⑤-2 긴 단어 둘(짝 단어)이 가운데서 끊기지 않음 · 사이트 워드 짧은 단어 연잎이 홀쭉하지 않음
+        r = await E("""()=>{ StudyUI.set='mv0'; StudyUI.book='mid'; StudyUI.view('stLesson'); const w={...Study.lessons('mv0')[0].ws[0], en:'communicate'}; StudyUI.qs=[{t:'rel',w,so:1,ans:'communication',opts:['communication','work','camp','free'],x:{kd:'f',ako:'의사소통',why:''}}]; StudyUI.i=0; StudyUI.locked=false; StudyUI._brk=false; StudyUI.show(); StudyUI.xfFill(StudyUI.qs[0],true);
+          const e=document.querySelector('.stEn.xf'), u=e.querySelector('u'), g=document.createRange(); g.selectNodeContents(e.firstChild); const P=e.closest('.stPrompt').getBoundingClientRect(), R=u.getBoundingClientRect(); return [g.getClientRects().length, u.getClientRects().length, R.left>=P.left && R.right<=P.right]; }""")
+        ok(r == [1, 1, True], f"짝 단어: 긴 단어가 가운데서 안 끊김 {r}")
+        r = await E("""()=>{ StudyUI.set='sight'; StudyUI.book='k'; StudyUI.view('stLesson'); const Q=document.getElementById('stQ'); Q.innerHTML='<div class="stFind"><button class="stOpt fw">I</button><button class="stOpt fw">a</button></div><div class="stSentKo">해석</div>'; const s=getComputedStyle(Q.querySelector('.stSentKo')).color; return [...Q.querySelectorAll('.fw')].map(b=>b.offsetWidth).concat(s); }""")
+        ok(r[0] >= 70 and r[1] >= 70 and r[2] == "rgb(255, 255, 255)", f"사이트 워드 연잎 너비 · 해석 색 {r}")
         await pg.close()
         # ⑥ 끝 화면 리본 — 「보라 별 2!」도 한 줄 · 리본 안
         for w, h in ((390, 844), (360, 640), (1024, 768)):
