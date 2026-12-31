@@ -158,7 +158,7 @@ const TFAC=(()=>{
   const SEA={spring:{flag:[0xff9ac8,0xffffff,0x9ff0d0,0xffd23f], p:0xffb6d1, n:"🌸 봄"}, summer:{flag:[0x5aa7ff,0xffd23f,0xffffff,0xff6b6b], p:0, n:"🏖 여름"}, autumn:{flag:[0xff8a3d,0xffd23f,0xc94545,0x8a5a34], p:0xe8742a, n:"🍁 가을"}, winter:{flag:[0xffffff,0x9fd8ff,0xc94545,0x4caf50], p:0xffffff, n:"⛄ 겨울"}};
   function decorate(){ const OX=C.OX, OZ=C.OZ, S=season(), sea=SEA[S]||SEA.spring, fest=GOAL.tot>=GOAL.target;
     // 깃발 줄: 분수 위 → 광장 둘레 8곳
-    const pos=[], col=[], c3=new THREE.Color(); const flags=fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:sea.flag;
+    const pos=[], col=[], c3=new THREE.Color(); const flags=fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:(S==="winter" && window.NYEAR && NYEAR.on())?[0xe8413c,0xffcf3d,0x2f7fd6,0x35b26a,0xffffff]:sea.flag;
     /* (v575) 점검: 깃발이 줄 없이 1.9~2.75m 허공에 떠서 아이 얼굴·건물 앞을 가림 → 4줄 · 높이 3.3~3.8 · 진짜 줄 · 끝마다 기둥 */
     const PR=C.MAP.plaza.r, line=[]; for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86, n=11, Y=t=>3.8-(3.8-3.3)*t-Math.sin(t*Math.PI)*.35;
       for(let i=0;i<=24;i++){ const t=i/24; line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); if(i>0 && i<24) line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); }
@@ -175,7 +175,7 @@ const TFAC=(()=>{
     const ring=(r, n, fn)=>{ for(let k=0;k<n;k++){ const a=k/n*6.283+.35, x=Math.cos(a)*r, z=Math.sin(a)*r; try{ if(ISLE.onPave(x+OX,z+OZ) && Math.hypot(x,z)>C.MAP.plaza.r-.2) continue; }catch(e){} fn(x,z,a,k); } };
     const P_=(geo,c,x,y,z,o)=>{ const m=new THREE.Mesh(geo, C.MC(c)); m.position.set(x,y,z); if(o) m.scale.set(o[0],o[1],o[2]); m.castShadow=true; DG.add(m); return m; };
     if(S==="autumn") ring(PR*.57, 12, (x,z,a,k)=>{ if(k%2) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.3,12,8),0xff8a3d,x,.24,z,[1,.75,1]); P_(new THREE.CylinderGeometry(.04,.05,.16,6),0x5a8a3a,x,.5,z); });
-    const XM=S==="winter" && window.XMAS && XMAS.on(); if(XM) try{ XMAS.reserve(C); }catch(e){ console.warn(e); }   /* 🎄 크리스마스 동안은 큰 트리 · 새 눈사람이 대신 */
+    const NW=S==="winter" && window.NYEAR && NYEAR.on(), XM=NW || (S==="winter" && window.XMAS && XMAS.on()); if(XM) try{ (NW?NYEAR:XMAS).reserve(C); }catch(e){ console.warn(e); }   /* 🎄 크리스마스 동안은 큰 트리 · 새 눈사람이 대신 */
     if(S==="winter" && !XM){ ring(PR*.57, 12, (x,z,a,k)=>{ if(k%3) return; C.busy.push([x,z,.45]); P_(new THREE.SphereGeometry(.34,12,10),0xffffff,x,.32,z); P_(new THREE.SphereGeometry(.24,12,10),0xffffff,x,.82,z); P_(new THREE.ConeGeometry(.05,.22,6),0xff8a3d,x+Math.cos(a+3.14)*.24,.84,z+Math.sin(a+3.14)*.24).rotation.set(0,0,Math.PI/2); });
       const tx=9.2, tz=-3.8; C.busy.push([tx,tz,2]); [[1.25,1.3,.7],[1.0,1.1,1.5],[.7,.9,2.2]].forEach(([r,h,y])=>P_(new THREE.ConeGeometry(r,h,14),0x2f8f3f,tx,y,tz)); P_(new THREE.CylinderGeometry(.18,.2,.5,8),0x7a4f2c,tx,.25,tz);
       P_(new THREE.OctahedronGeometry(.28),0xffd23f,tx,2.85,tz); C.cols.push([tx+OX,tz+OZ,1.2]);

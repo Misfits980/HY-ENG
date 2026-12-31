@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=cb18a899" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=c441f053" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -643,7 +643,7 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v777";
+const HY_MODH_FOR = "v778";
 const HY_MODH = {"css/admin.css":"82f30f3c42f45e12","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"7244f314972ca057","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
@@ -5508,7 +5508,7 @@ function drawSummary(){
 
 /* (v294) 1단계 카드 — 내 기록을 카드 위에 (고를 이유가 보이게) */
 function drawRuleCards(){
-  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215 || md<=103); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜(12/15~1/3)에는 크리스마스 마을 */
+  try{ const t=new Date(), md=(t.getMonth()+1)*100+t.getDate(); $("scSetup").classList.toggle("xmas", md>=1215); $("scSetup").classList.toggle("newyear", t.getFullYear()===2027 && ((md>=101 && md<=117) || (md>=203 && md<=210))); }catch(e){}   /* (v764) 🏡 My Town 카드 사진 — 마을 장식과 같은 날짜: 12/15~12/31 크리스마스 · (v778) 2027년 1/1~1/17 · 설날 앞뒤(2/3~2/10) = 새해 마을 (사진에 2027 이 적혀 있어 2027년만) */
   const fmt=n=>Number(n||0).toLocaleString();
   const b=Best.get(G.diff||"normal"), nE=$("ruleStatN");
   if(nE) nE.innerHTML = b.stage ? '<span>🏆 최고 Stage '+b.stage+'</span><span>⭐ '+fmt(b.score)+'점</span><span>'+(DIFF[G.diff]?G.diff[0].toUpperCase()+G.diff.slice(1):"")+'</span>'
@@ -6618,7 +6618,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v777";
+const GAME_VER = "v778";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */

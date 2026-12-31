@@ -1261,7 +1261,7 @@ const ISLE=(()=>{
     if(SPOT.nu) L.push({k:"nu", ic:"🚧", t:(SPOT.nuName||"새 동네")+" (친구가 오면)", p:SPOT.nu, r:4, act:()=>toast("🚧 학원 친구가 늘면 <b>새 동네</b>가 여기에 생겨요!", 2600)});
     if(SPOT.camp) L.push({k:"camp", ic:"🔥", t:"모닥불", p:SPOT.camp, r:2.6, act:()=>{ hero.act="sit"; hero.actT=0; toast("🔥 따뜻해요 — 친구들이 모이는 곳이에요", 2200); }});
     try{ if(window.TFAC) TFAC.labels(L); }catch(e){ console.warn(e); }
-    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.TPACK) TPACK.labels(L); }catch(e){ console.warn(e); } try{ if(window.XMAS) XMAS.labels(L); }catch(e){} try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
+    try{ if(window.VIL) VIL.labels(L); }catch(e){ console.warn(e); } try{ if(window.GUEST) GUEST.labels(L); }catch(e){ console.warn(e); } try{ if(window.TPACK) TPACK.labels(L); }catch(e){ console.warn(e); } try{ if(window.NYEAR) NYEAR.labels(L); }catch(e){ console.warn(e); } try{ if(window.XMAS) XMAS.labels(L); }catch(e){} try{ if(window.MG) MG.labels(L); }catch(e){ console.warn(e); }
     try{ if(window.DAYR) DAYR.labels(L); }catch(e){ console.warn(e); }   /* (v696) 맨 끝 — 밤엔 가게 이름표 = 닫힘 */
     return L; }
   /* (v539) 가게 — 문 앞까지 걸어가서 그 가게 창 */

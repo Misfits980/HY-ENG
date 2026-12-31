@@ -5716,6 +5716,7 @@ body.tabP #scStart .logoImg{width:min(76vw,50vh,640px)}
 /* ── ④ 무엇을 할까요 ── */
 #scSetup #selRule .tile.card[data-v=town],body.ui-skin #scSetup #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card.webp) !important;background-position:60% 46% !important}
 #scSetup.xmas #selRule .tile.card[data-v=town],body.ui-skin #scSetup.xmas #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card-x.webp) !important;background-position:78% 50% !important}
+#scSetup.newyear #selRule .tile.card[data-v=town],body.ui-skin #scSetup.newyear #selRule .tile.card[data-v=town]{background-image:url(../assets/world/town-card-n.webp) !important;background-position:50% 40% !important}
 #scSetup #selRule .tile.card,body.ui-skin #scSetup #selRule .tile.card{border:2px solid rgba(255,217,138,.5) !important;box-shadow:0 8px 22px rgba(4,2,16,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
 #scSetup #selRule .tile.card.sel,body.ui-skin #scSetup #selRule .tile.card.sel{border-color:#ffd37a !important;box-shadow:0 0 0 3px #ffd37a,0 0 30px rgba(255,190,90,.5)}
 body.tabP #scSetup .setBoard,body.ui-skin.tabP #scSetup .setBoard{width:min(540px,100%)}

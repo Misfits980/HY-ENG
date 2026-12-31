@@ -1,5 +1,5 @@
 """(12-22) 🎄 크리스마스 마을 — 사용자: 「마이타운을 좀 그래픽 업데이트해 주고 싶어 · 고유성을 깨면 안 된다」
-   ① 날짜: 12/15 ~ 1/3 만 켜짐 · 1/4 부터 저절로 꺼짐(눈은 그대로) · ?xmas=0 이면 안 켜짐
+   ① 날짜: 12/15 ~ 12/31 만 켜짐 · 1/1 부터는 새해 마을(newyear778) · ?xmas=0 이면 안 켜짐
    ② 꾸미기: 트리 · 기차 · 불빛 · 가로등 · 산타 · 보석/코인 안 바뀜 · 가게 자리 · 문 수가 크리스마스 전과 같음(고유성) · 막힌 문 0
    ③ 밤 = 창문 불빛 · 화면 막(xmN) · 낮으로 돌아오면 꺼짐 · 방에 들어가면 xmN 없음
    ④ 산타 썰매 한 번 지나감 · 종 울리기 · 산타 모자 = 공짜
@@ -36,8 +36,8 @@ async def main():
             r=await pg.evaluate("""()=>{ const X=XMAS.X(); XMAS.fly(); const seen=[]; for(let i=0;i<300;i++){ XMAS.tick(.05); if(X.sl.visible) seen.push(+X.sl.position.x.toFixed(1)); } return [seen.length, Math.abs(seen[0]-seen[seen.length-1]), X.sl.visible]; }""")
             ok(r[0]>150 and r[1]>40 and not r[2], "④ 산타 썰매가 지나가고 사라짐 %s"%r)
             r=await pg.evaluate("()=>{ XMAS.ring(); const L=[]; XMAS.labels(L); av.hat='santa'; makeHero(); return [L.length, avOwned('hat','santa'), !!hero.g]; }"); ok(r==[1,True,True], "④ 종 울리기 이름표 · 산타 모자 공짜 %s"%r)
-            r=await pg.evaluate("""()=>{ history.replaceState(null,'',location.pathname+'?isle=1'); const out={}; [[12,14],[12,15],[12,25],[1,3],[1,4],[7,1]].forEach(([m,d])=>{ out[m+'/'+d]=XMAS.onAt(Date.UTC(m===1?2027:2026,m-1,d,3)); }); return out; }""")
-            ok(r=={'12/14':False,'12/15':True,'12/25':True,'1/3':True,'1/4':False,'7/1':False}, "① 날짜 12/15 ~ 1/3 만 %s"%r)
+            r=await pg.evaluate("""()=>{ history.replaceState(null,'',location.pathname+'?isle=1'); const out={}; [[12,14],[12,15],[12,25],[12,31],[1,1],[1,4],[7,1]].forEach(([m,d])=>{ out[m+'/'+d]=XMAS.onAt(Date.UTC(m===1?2027:2026,m-1,d,3)); }); return out; }""")
+            ok(r=={'12/14':False,'12/15':True,'12/25':True,'12/31':True,'1/1':False,'1/4':False,'7/1':False}, "① 날짜 12/15 ~ 12/31 만 %s"%r)
             await pg.evaluate("()=>HOUSE.enterRoom ? HOUSE.enterRoom() : 0"); ok(not errs,"오류 없음 %s"%errs[:2]); await ctx.close()
         await br.close()
     print("\nFAIL" if bad else "\nPASS", len(bad)); sys.exit(1 if bad else 0)
