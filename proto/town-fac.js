@@ -158,18 +158,18 @@ const TFAC=(()=>{
   const SEA={spring:{flag:[0xff9ac8,0xffffff,0x9ff0d0,0xffd23f], p:0xffb6d1, n:"🌸 봄"}, summer:{flag:[0x5aa7ff,0xffd23f,0xffffff,0xff6b6b], p:0, n:"🏖 여름"}, autumn:{flag:[0xff8a3d,0xffd23f,0xc94545,0x8a5a34], p:0xe8742a, n:"🍁 가을"}, winter:{flag:[0xffffff,0x9fd8ff,0xc94545,0x4caf50], p:0xffffff, n:"⛄ 겨울"}};
   function decorate(){ const OX=C.OX, OZ=C.OZ, S=season(), sea=SEA[S]||SEA.spring, fest=GOAL.tot>=GOAL.target;
     // 깃발 줄: 분수 위 → 광장 둘레 8곳
-    const pos=[], col=[], c3=new THREE.Color(); const flags=fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:sea.flag, NYF=S==="winter" && window.NYEAR && NYEAR.on();   /* (v779) 새해 = 줄에 깃발 대신 청사초롱만 */
+    const pos=[], col=[], c3=new THREE.Color(); const NYF=S==="winter" && window.NYEAR && NYEAR.on(), flags=NYF?[0xe8413c,0xffcf3d,0x2f7fd6,0x35b26a,0xffffff]:fest?[0xff6b6b,0xffd23f,0x5aa7ff,0x7fd36a,0xff9ac8]:sea.flag;   /* (v779) 새해 = 오방색 깃발 */
     /* (v575) 점검: 깃발이 줄 없이 1.9~2.75m 허공에 떠서 아이 얼굴·건물 앞을 가림 → 4줄 · 높이 3.3~3.8 · 진짜 줄 · 끝마다 기둥 */
     const PR=C.MAP.plaza.r, line=[]; for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86, n=11, Y=t=>3.8-(3.8-3.3)*t-Math.sin(t*Math.PI)*.35;
       for(let i=0;i<=24;i++){ const t=i/24; line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); if(i>0 && i<24) line.push(ex*t+OX, Y(t)+.02, ez*t+OZ); }
       /* (v706) 크롬 둘러보기: 줄이 카메라 쪽으로 뻗으면 깃발이 옆면(바늘처럼 가는 가시)으로 보였음 → 깃발마다 ±30° 번갈아 비틀어 펄럭이듯 · 어느 쪽에서 봐도 세모가 보임 */
-      for(let i=1;i<n && !NYF;i++){ const t=i/n, x=ex*t, z=ez*t, y=Y(t), th=(i%2 ? .52 : -.52), ux=-Math.sin(a)*.16, uz=Math.cos(a)*.16, tx=ux*Math.cos(th)+uz*Math.sin(th), tz=-ux*Math.sin(th)+uz*Math.cos(th); c3.set(flags[(i+k)%flags.length]).convertSRGBToLinear();
+      for(let i=1;i<n;i++){ const t=i/n, x=ex*t, z=ez*t, y=Y(t), th=(i%2 ? .52 : -.52), ux=-Math.sin(a)*.16, uz=Math.cos(a)*.16, tx=ux*Math.cos(th)+uz*Math.sin(th), tz=-ux*Math.sin(th)+uz*Math.cos(th); c3.set(flags[(i+k)%flags.length]).convertSRGBToLinear();
         [[x-tx,y,z-tz],[x+tx,y,z+tz],[x,y-.32,z]].forEach(v=>{ pos.push(v[0]+OX,v[1],v[2]+OZ); col.push(c3.r,c3.g,c3.b); }); } }
     const bg=new THREE.BufferGeometry(); bg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); bg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
     bunt=new THREE.Mesh(bg, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide})); C.G.add(bunt);
     { const lg=new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(line,3)); const ln=new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0x6b5a4e})); ln.raycast=()=>{}; ln.userData.noFade=1; C.G.add(ln); }
     const DG=new THREE.Group(); DG.position.set(OX,0,OZ); C.G.add(DG); const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.6,8), C.MC(0xffffff)); pole.position.set(0,3.05,0); DG.add(pole);
-    for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86; const p2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,3.35,8), C.MC(0xfffdf7)); p2.position.set(ex,1.67,ez); p2.castShadow=true; DG.add(p2); const b=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8), C.MC(0xffd23f)); b.position.set(ex,3.42,ez); DG.add(b); try{ C.cols.push([ex+OX,ez+OZ,.25]); }catch(e){} }
+    for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86; const p2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,3.35,8), C.MC(NYF?0xc8372e:0xfffdf7)); p2.position.set(ex,1.67,ez); p2.castShadow=true; DG.add(p2); const b=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8), C.MC(0xffd23f)); b.position.set(ex,3.42,ez); DG.add(b); try{ C.cols.push([ex+OX,ez+OZ,.25]); }catch(e){} }
     // 계절 소품 — 광장 둘레 (길 위는 피함) · (v695) 소품·깃발 기둥 자리를 busy 에 — 🐾 단어 손님이 호박 속으로 걸어 들어가지 않게
     for(let k=0;k<4;k++){ const a=k/4*6.283+.6; C.busy.push([Math.cos(a)*PR*.86, Math.sin(a)*PR*.86, .3]); }
     const ring=(r, n, fn)=>{ for(let k=0;k<n;k++){ const a=k/n*6.283+.35, x=Math.cos(a)*r, z=Math.sin(a)*r; try{ if(ISLE.onPave(x+OX,z+OZ) && Math.hypot(x,z)>C.MAP.plaza.r-.2) continue; }catch(e){} fn(x,z,a,k); } };

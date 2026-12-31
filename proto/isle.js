@@ -22,7 +22,7 @@ const ISLE=(()=>{
   /* ── 합치기 — KayKit 모델 놓을 자리만 모아 두었다가 묶음마다 한 덩어리 ── */
   const bag={};   // key = 묶음|덩어리 → [{g, m}]
   const LAMPS=[];   /* (v575) 🌙 밤 불빛 — 가로등 자리 */
-  function kk(pack,k,x,z,o){ o=o||{}; const R=KK.R[pack]; if(!R || !R.G[k]) return null; const g=R.G[k], bb=g.boundingBox; let s=(o.s||1)*S; if(k==="streetlight") LAMPS.push([x,z,(bb.max.y-bb.min.y)*s]);
+  function kk(pack,k,x,z,o){ o=o||{}; const R=KK.R[pack]; if(!R || !R.G[k]) return null; const g=R.G[k], bb=g.boundingBox; let s=(o.s||1)*S; if(k==="streetlight"){ let ny=false; try{ ny=!!(window.NYEAR && NYEAR.on()); }catch(e){} if(ny && !NYEAR.lampOk(x,z,LAMPS)) return null; LAMPS.push([x,z,(bb.max.y-bb.min.y)*s]); if(ny){ if(o.col) cols.push([x+OX, z+OZ, o.col]); return true; } }   /* (v779) 새해 = 가로등 자리에 청사초롱 기둥 하나만 (원래 가로등과 두 겹으로 서 있던 것) */
     const M4=new THREE.Matrix4().compose(new THREE.Vector3(x+OX, o.y||0, z+OZ), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), o.ry||0), new THREE.Vector3(s,s,s))
       .multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2, -bb.min.y, -(bb.min.z+bb.max.z)/2));
     if(o.col) cols.push([x+OX, z+OZ, o.col]);

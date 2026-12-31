@@ -154,7 +154,7 @@ body.isleOn.ihOpen #toast.tip{top:calc(98px + env(safe-area-inset-top));max-widt
 body.isleOn .tl{border:3px solid #3b2433;box-shadow:0 3px 0 #3b2433;font-size:14.5px}
 body.isleOn .tl:not(.far){background:linear-gradient(180deg,#8fe07f,#4caf50);color:#fff;text-shadow:0 1px 0 rgba(20,70,20,.5);padding:4px 13px 4px 4px}
 body.isleOn .tl:not(.far) i{background:#fffdf7;border-radius:50%}
-body.isleOn .tl:not(.far)::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#4caf50;border-right:3px solid #3b2433;border-bottom:3px solid #3b2433;transform:translateX(-50%) rotate(45deg)}
+body.isleOn .tl:not(.far):not(.edge)::after{content:"";position:absolute;left:50%;bottom:-9px;width:9px;height:9px;margin:0;box-sizing:content-box;background:#4caf50;border:0;border-right:3px solid #3b2433;border-bottom:3px solid #3b2433;transform:translateX(-50%) rotate(45deg);z-index:-1}   /* (v779) 옛 꼬리(house.html)의 테두리가 섞여 모래색 세모가 글자를 덮던 것 */
 body.isleOn .tl.far{opacity:.78;scale:.78;pointer-events:auto;font-size:0;gap:0;padding:3px;background:rgba(255,253,247,.9)}
 body.isleOn .tl.far i{font-size:17px}
 body.isleOn .tl.far::after{display:none}

@@ -16,7 +16,7 @@ const NYEAR=(()=>{
   let RM=false; try{ RM=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   let C=null, K=null, X=null, T=0, nightV=-1;
   const BAL=[-17.4,.6], BELL=[9.8,-7.6], BRY=-.62, SOUP=[-10.4,-8.2], RD=0xe8413c, BU=0x2f7fd6, YE=0xffcf3d, GR=0x35b26a, WH=0xffffff, GD=0xf2b632, SK5=[RD,YE,BU,GR,WH];
-  const HOLD=[[-4.6,4.7,.5,0],[-6.0,-1.9,1.3,1]];   /* 0 = 갓 쓴 눈사람 · 1 = 양 (연은 뺌 — 내려다보는 화면이라 어디에 띄워도 가게 · 글자를 가림) */
+  const HOLD=[[-6.3,3.4,.5,0],[-6.0,-1.9,1.3,1]];   /* 0 = 갓 쓴 눈사람 · 1 = 양 (연은 뺌 — 내려다보는 화면이라 어디에 띄워도 가게 · 글자를 가림) */
   const GATE=[{x:0,z:-9.6,w:2.5,own:1},{x:0,z:-40.4,w:2.35}];   /* 첫 문 = 원래 「도심」 나무 문 자리 (그동안 나무 문은 안 그림 · isle.js) → 문이 두 겹으로 안 겹침 */
 
   /* ── 자리 잡기 (town-fac decorate 가 섬을 지을 때 부름) ── */
@@ -58,9 +58,12 @@ const NYEAR=(()=>{
   /* 갓 */
   function gat(a,x,y,z,s,rz){ const o=q=>Object.assign({rz:rz||0},q); a(K.CYL(24),0x22242e,x,y,z,o({sx:.82*s,sy:.045*s,sz:.82*s})); a(K.ge("gc",()=>new THREE.CylinderGeometry(.82,1,1,18)),0x2b2e3a,x-Math.sin(rz||0)*.3*s,y+.3*s,z,o({sx:.4*s,sy:.58*s,sz:.4*s})); a(K.CYL(18),RD,x-Math.sin(rz||0)*.08*s,y+.08*s,z,o({sx:.41*s,sy:.1*s,sz:.41*s})); }
   /* 청사초롱 (위 빨강 · 아래 파랑) — 같은 모양 여러 개 */
+  /* 광장 줄 기둥 넷 (town-fac 깃발 줄 끝) */
+  const PPOLE=()=>{ const r=((window.ISLE_MAP5||{}).plaza||{r:6.5}).r*.86; return [0,1,2,3].map(k=>{ const a=k/4*6.283+.6; return [Math.cos(a)*r, Math.sin(a)*r]; }); };
+  /* 가로등을 여기 세울까 (isle.js 가 물음) — 다른 가로등 · 광장 줄 기둥과 붙으면 안 세움 → 등불이 두세 개 뭉쳐 보이던 것 */
+  const lampOk=(x,z,L)=>!L.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.9) && !PPOLE().some(q=>Math.hypot(q[0]-x,q[1]-z)<1.7);
   let LN=[]; const lan=(x,y,z,s)=>{ LN.push([x,z,y,s||1,TG]); K.bl().push([x,y+.02*(s||1),z,6,.24*(s||1)]); };
   function lanGeo(){ const q=K.Bag(), a=(g,c,x,y,z,o)=>q.add(g,c,x,y,z,o), F=K.ge("lf",()=>new THREE.CylinderGeometry(1,1.08,1,8)), F2=K.ge("lf2",()=>new THREE.CylinderGeometry(1.08,1,1,8)); a(K.CYL(8),GD,0,.255,0,{sx:.1,sy:.05,sz:.1}); a(F,0xff4a3d,0,.12,0,{sx:.15,sy:.22,sz:.15}); a(K.CYL(8),0xffdf7a,0,.005,0,{sx:.168,sy:.03,sz:.168}); a(F2,0x2f86ea,0,-.1,0,{sx:.15,sy:.19,sz:.15}); a(K.CYL(8),GD,0,-.215,0,{sx:.1,sy:.045,sz:.1}); a(K.CYL(5),0xff5a4a,0,-.32,0,{sx:.022,sy:.18,sz:.022}); a(K.CYL(4),0x5a3a30,0,.32,0,{sx:.01,sy:.12,sz:.01}); return q.mesh().geometry; }
-  function lstr(a,b,n,sag,s,every){ K.strand(a,b,n,sag,{c:6,s:.07}); for(let i=1;i<n;i+=every||1){ const t=i/n; lan(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*sag-.4*(s||1), a[2]+(b[2]-a[2])*t, s); } }
   /* 가로등 자리 — 옛 자리 가운데 서로 붙어 있는 것(1.7 안)은 하나만 → 등불이 두세 개 뭉쳐 보이던 것 */
   function lampU(){ const L=[]; K.lampSpots().forEach(q=>{ if(!L.some(a=>Math.hypot(a[0]-q[0],a[1]-q[1])<1.7)) L.push(q); }); return L; }
   /* 등불 세우개 (문 양옆 · 집 앞) */
@@ -142,14 +145,15 @@ const NYEAR=(()=>{
     HOLD.forEach((p,i)=>{ TG="눈사람·양"+i; const a=AT(p[0],p[1],p[2],p[3]?1.02:1); if(p[3]) sheep(a,{i, p:i%2?BU:RD, gat:true}); else snowman(a,i); });
     /* 🎁 떡국 옆 복주머니 */
     TG="떡국 복주머니"; pouch(sub(B,K.M4(OX,0,OZ)),SOUP[0]+2.15,0,SOUP[1]+.55,.58,RD,.8);
-    /* 🏮 가게 거리 — 가로지르는 등불 줄 */
-    [[-17.3,3.1],[-25.2,3.1],[-32.6,3.3]].forEach(([z,w])=>{ TG="거리 줄"+z; lstr([-w,4.3,z],[w,4.3,z],6,.4,.9); [-w,w].forEach(x=>{ A(K.CYL(8),0xc8372e,x,2.15,z,{sx:.055,sy:4.3,sz:.055}); A(K.CYL(8),0x2f9a80,x,4.05,z,{sx:.065,sy:.3,sz:.065}); A(K.SPH(8,6),GD,x,4.36,z,{s:.11}); }); });
-    /* 🎏 광장 깃발 줄 — 등불 */
-    { const PR=C.MAP.plaza.r; TG="광장 줄"; for(let k=0;k<4;k++){ const a=k/4*6.283+.6, ex=Math.cos(a)*PR*.86, ez=Math.sin(a)*PR*.86; [.26,.46,.66,.86].forEach(t=>lan(ex*t,3.8-.5*t-Math.sin(t*Math.PI)*.35-.33,ez*t,.86)); } }
+    /* 🎏 가게 거리 — 가로지르는 색 전구 줄 (크리스마스 때와 같은 촘촘한 줄 · 큰 등불을 매달면 줄은 안 보이고 등불만 차양 · 길 위에 떠 보였음) */
+    [[-17.3,3.1],[-25.2,3.1],[-32.6,3.3]].forEach(([z,w])=>{ TG="거리 줄"+z; K.strand([-w,4.0,z],[w,4.0,z],15,.6,{s:.11}); [-w,w].forEach(x=>{ A(K.CYL(8),0xc8372e,x,2.0,z,{sx:.055,sy:4.0,sz:.055}); A(K.CYL(8),0x2f9a80,x,3.8,z,{sx:.068,sy:.3,sz:.068}); [[.55,WH],[.68,BU],[.81,YE],[.94,GR]].forEach(([y,c])=>A(K.CYL(8),c,x,y,z,{sx:.067,sy:.1,sz:.067})); A(K.SPH(8,6),GD,x,4.06,z,{s:.11}); }); });
+    /* 🎏 광장 — 줄 = 오방색 깃발 + 작은 전구(town-fac 의 줄) · 줄 기둥 넷 = 청사초롱 기둥 (줄에 매단 큰 등불은 바닥 위에 떠 보여서 뺌) */
+    { TG="광장 기둥"; PPOLE().forEach(([ex,ez],k)=>{ const l=Math.hypot(ex,ez), ux=ex/l, uz=ez/l; for(let i=1;i<16;i++){ const t=i/16; K.bulb(ex*t,3.8-.5*t-Math.sin(t*Math.PI)*.35+.02,ez*t,i%5,.09); }
+      [[.5,RD],[.62,YE],[.74,BU]].forEach(([y,c])=>A(K.CYL(8),c,ex,y,ez,{sx:.09,sy:.1,sz:.09})); A(K.BOX(),0x5a2a1c,ex+ux*.17,2.2,ez+uz*.17,{ry:Math.atan2(-uz,ux),sx:.42,sy:.05,sz:.05}); lan(ex+ux*.33,1.86,ez+uz*.33,.95); }); }
     /* 🏪 가게마다: 차양 끝 불빛 · 고드름 · 지붕에 갓/족두리/복주머니 */
-    const XH=[], HAT={mart:["g",.0,2.92,0,1.0,-.1], fish:["g",.35,3.52,0,.85,-.12], photo:["g",-.7,2.4,0,.8,.1], pet:["p",0,2.66,.2,.95]};   /* 넷만 — 지붕마다 얹으니 어지러움 */
+    const XH=[], HAT={mart:["p",0,2.72,0,1.0,YE], fish:["p",.35,3.3,0,.85,BU], photo:["p",-.7,2.2,0,.8,GR], pet:["p",0,2.66,.2,.95,RD]};   /* 넷만 — 지붕마다 얹으니 어지러움 · 갓은 위에서 보면 까만 접시라 모두 복주머니로 */
     C.MAP.shopLots().forEach(L=>{ const k=L.sh[0]; TG="가게 "+k; const par=K.M4(L.x+OX,0,L.z+OZ,{ry:Math.atan2(-L.nx,-L.nz)}), at=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).applyMatrix4(par); return [v.x-OX,v.y,v.z-OZ]; }, h=HAT[k];
-      if(h){ const b=K.Bag(), a=sub(b,par); if(h[0]==="g") gat(a,h[1],h[2],h[3],h[4]*.95,h[5]); else pouch(a,h[1],h[2],h[3],h[4],RD,0); const hm=b.mesh(); hm.userData.noSnow=1; hm.userData.xhat=[L.x+OX, L.z+OZ]; XH.push(hm); }
+      if(h){ const b=K.Bag(), a=sub(b,par); if(h[0]==="g") gat(a,h[1],h[2],h[3],h[4]*.95,h[5]); else pouch(a,h[1],h[2],h[3],h[4],h[5]||RD,0); const hm=b.mesh(); hm.userData.noSnow=1; hm.userData.xhat=[L.x+OX, L.z+OZ]; XH.push(hm); }
       for(let i=0;i<8;i++){ const p=[-1.15+i*.33+(i%3)*.05,1.5,1.98], l=.16+((i*7)%5)*.05; B.L.push({g:K.CON(5),col:0xdff2ff,m:par.clone().multiply(K.M4(p[0],p[1]-l/2,p[2],{rx:Math.PI,sx:.045,sy:l,sz:.045}))}); } });
     /* 🏮 가로등 = 청사초롱 */
     TG="가로등"; const lamps=(X.lamps=lampU()); { const q=K.Bag(), a=(g,c,x,y,z,o)=>q.add(g,c,x,y,z,o), DK=0x5a2a1c; a(K.CYL(8),0x9aa3b4,0,.07,0,{sx:.14,sy:.14,sz:.14}); a(K.CYL(8),DK,0,1.05,0,{sx:.045,sy:2.0,sz:.045}); [[.5,RD],[.62,YE],[.74,BU]].forEach(([y,c])=>a(K.CYL(8),c,0,y,0,{sx:.056,sy:.1,sz:.056})); a(K.BOX(),DK,0,1.98,.16,{sx:.05,sy:.05,sz:.46}); a(K.SPH(8,6),GD,0,2.08,0,{s:.065});
@@ -160,7 +164,7 @@ const NYEAR=(()=>{
     /* 🏡 아이들 집 앞 — 등불 하나 · 복주머니 · 울타리 불빛 */
     const LP=lampU(); (ISLE.lots||[]).forEach((L,i)=>{ if(!L.owner) return; TG="집"+L.n; const fx=Math.sin(L.face), fz=Math.cos(L.face), sx=fz, sz=-fx, p=[L.x+fx*1.14-sx*1.12, L.z+fz*1.14-sz*1.12]; if(!LP.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<2.6)) stand(A,p[0],p[1],1.2,fx,fz); { const d=[L.x+fx*.95, L.z+fz*.95]; BL.push([d[0],.95,d[1],6,.1]); } });   /* 우체통 · 꽃 · 덤불이 있는 집 앞은 비워 두고 땅 모서리에 하나만 */
     /* 🚪 시설 · 오락실 문 양옆 등불 */
-    { const D=K.doorList(); D.forEach((d,i)=>[-1,1].forEach(s=>{ TG="문 등불"+i; const x=d[0]-d[2]*d[5]+d[3]*s*d[4], z=d[1]-d[3]*d[5]-d[2]*s*d[4]; stand(A,x,z,1.15,-d[3]*s,d[2]*s); })); X.doors=D.length; }
+    { const D=K.doorList(); D.forEach((d,i)=>[-1,1].forEach(s=>{ TG="문 등불"+i; const x=d[0]-d[2]*d[5]+d[3]*s*d[4], z=d[1]-d[3]*d[5]-d[2]*s*d[4]; if(PPOLE().some(q=>Math.hypot(q[0]-d[0],q[1]-d[1])<3.2) || lamps.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.6)) return; stand(A,x,z,1.15,-d[3]*s,d[2]*s); }));   /* 광장 줄 기둥 · 가로등 옆이면 안 세움 (뭉침) */ X.doors=D.length; }
     /* 🎪 오락실 지붕 둘레 전구 */
     { const D={card:[2.42,3.16,2.12],draw:[2.32,3.12,2.02],c4:[2.16,2.4,1.76],bowl:[2.22,2.72,1.86],fruit:[2.4,2.74,0],arena:[2.24,2.72,0]}, SPm=C.MAP.spots; Object.keys(D).forEach(k=>{ const q=D[k], c0=SPm["mg"+k.charAt(0).toUpperCase()+k.slice(1)], m=window.MG && MG.DG && MG.DG[k] && MG.DG[k].m; if(!c0 || !m) return; const f=m.rotation.y, c=Math.cos(f), s=Math.sin(f), put=(u,v,i)=>BL.push([c0[0]+u*c+v*s, q[1], c0[1]-u*s+v*c, i%2?0:1, .13, i*.9]);
       if(q[2]){ const per=[[-q[0],q[2],q[0],q[2]],[q[0],q[2],q[0],-q[2]],[q[0],-q[2],-q[0],-q[2]],[-q[0],-q[2],-q[0],q[2]]]; let i=0; per.forEach(p=>{ const l=Math.hypot(p[2]-p[0],p[3]-p[1]), n=Math.round(l/.42); for(let j=0;j<n;j++) put(p[0]+(p[2]-p[0])*j/n, p[1]+(p[3]-p[1])*j/n, i++); }); } else { const n=Math.round(q[0]*6.283/.42/2)*2; for(let i=0;i<n;i++) put(Math.cos(i/n*6.283)*q[0], Math.sin(i/n*6.283)*q[0], i); } }); }
@@ -209,8 +213,8 @@ const NYEAR=(()=>{
   let NBUF=null, lastPop=0; function pop(delay,R){ const ac=AC.c; if(!ac || ac.state!=="running" || (typeof sndOn!=="undefined" && !sndOn)) return; try{ if(!NBUF){ NBUF=ac.createBuffer(1,Math.floor(ac.sampleRate*.5),ac.sampleRate); const d=NBUF.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6); } const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=NBUF; s.playbackRate.value=.5+Math.random()*.3; f.type="lowpass"; f.frequency.value=900; g.gain.value=X && X.rg!=null?.07:.025; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(ac.currentTime+delay); }catch(e){} }
   function ring(){ if(!X || X.rg!=null) return; AC(); X.rg=0; X.hit=0; try{ hero.act="yay"; hero.actT=0; }catch(e){} setTimeout(()=>{ try{ tts("Happy New Year!"); }catch(e){} try{ toast("🔔 <b>Happy New Year!</b><br><small>새해 복 많이 받으세요!</small>",2600); }catch(e){} },900); }
   function eat(){ if(!X) return; try{ hero.act="yay"; hero.actT=0; }catch(e){} try{ emote(hero,"😋"); }catch(e){} try{ SND.pop && SND.pop(); }catch(e){} try{ tts("Rice cake soup!"); }catch(e){} try{ toast("🍲 <b>rice cake soup</b><br><small>떡국 — 새해 아침에 먹는 국이에요</small>",2400); }catch(e){} }
-  function labels(L){ if(!X || !C) return; const cs=Math.cos(BRY), sn=Math.sin(BRY); L.push({k:"ny_bell", ic:"🔔", t:"새해 종 치기", p:[BELL[0]+C.OX+sn*2.6+1.1,1.5,BELL[1]+C.OZ+cs*2.6], r:4.4, act:ring}, {k:"ny_soup", ic:"🍲", t:"떡국", p:[SOUP[0]+C.OX+1.5,1.9,SOUP[1]+C.OZ+1.4], r:3, act:eat}); }
+  function labels(L){ if(!X || !C) return; const cs=Math.cos(BRY), sn=Math.sin(BRY); L.push({k:"ny_bell", ic:"🔔", t:"새해 종 치기", p:[BELL[0]+C.OX+sn*.4,2.5,BELL[1]+C.OZ+cs*.4], r:5, act:ring}, {k:"ny_soup", ic:"🍲", t:"떡국", p:[SOUP[0]+C.OX+1.5,1.9,SOUP[1]+C.OZ+1.4], r:3, act:eat}); }
   try{ ISLE.onBuild(()=>{ if(!on()){ X=null; return; } try{ build(); TOON.scan(ISLE.G); ISLE.snowApply(); dirty=true; }catch(e){ console.warn("NYEAR", e); try{ GUARD.report("nyear", e && e.message); }catch(_){} } }); }catch(e){ console.warn("NYEAR",e); }
-  return {on, onAt, reserve, tick, labels, ring, show, eat, X:()=>X, FU};
+  return {on, onAt, lampOk, reserve, tick, labels, ring, show, eat, X:()=>X, FU};
 })();
 window.NYEAR=NYEAR;
