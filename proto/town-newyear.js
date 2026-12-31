@@ -148,8 +148,8 @@ const NYEAR=(()=>{
     /* 🎏 가게 거리 — 가로지르는 색 전구 줄 (크리스마스 때와 같은 촘촘한 줄 · 큰 등불을 매달면 줄은 안 보이고 등불만 차양 · 길 위에 떠 보였음) */
     [[-17.3,3.1],[-25.2,3.1],[-32.6,3.3]].forEach(([z,w])=>{ TG="거리 줄"+z; K.strand([-w,4.0,z],[w,4.0,z],15,.6,{s:.11}); [-w,w].forEach(x=>{ A(K.CYL(8),0xc8372e,x,2.0,z,{sx:.055,sy:4.0,sz:.055}); A(K.CYL(8),0x2f9a80,x,3.8,z,{sx:.068,sy:.3,sz:.068}); [[.55,WH],[.68,BU],[.81,YE],[.94,GR]].forEach(([y,c])=>A(K.CYL(8),c,x,y,z,{sx:.067,sy:.1,sz:.067})); A(K.SPH(8,6),GD,x,4.06,z,{s:.11}); }); });
     /* 🎏 광장 — 줄 = 오방색 깃발 + 작은 전구(town-fac 의 줄) · 줄 기둥 넷 = 청사초롱 기둥 (줄에 매단 큰 등불은 바닥 위에 떠 보여서 뺌) */
-    { TG="광장 기둥"; PPOLE().forEach(([ex,ez],k)=>{ const l=Math.hypot(ex,ez), ux=ex/l, uz=ez/l; for(let i=1;i<16;i++){ const t=i/16; K.bulb(ex*t,3.8-.5*t-Math.sin(t*Math.PI)*.35+.02,ez*t,i%5,.09); }
-      [[.5,RD],[.62,YE],[.74,BU]].forEach(([y,c])=>A(K.CYL(8),c,ex,y,ez,{sx:.09,sy:.1,sz:.09})); A(K.BOX(),0x5a2a1c,ex+ux*.17,2.2,ez+uz*.17,{ry:Math.atan2(-uz,ux),sx:.42,sy:.05,sz:.05}); lan(ex+ux*.33,1.86,ez+uz*.33,.95); }); }
+    { TG=""; PPOLE().forEach(([ex,ez],k)=>{ const l=Math.hypot(ex,ez), ux=ex/l, uz=ez/l; for(let i=1;i<16;i++){ const t=i/16; K.bulb(ex*t,3.8-.5*t-Math.sin(t*Math.PI)*.35+.02,ez*t,i%5,.09); }
+      [[.5,RD],[.62,YE],[.74,BU]].forEach(([y,c])=>A(K.CYL(8),c,ex,y,ez,{sx:.09,sy:.1,sz:.09})); A(K.BOX(),0x5a2a1c,ex+ux*.17,2.2,ez+uz*.17,{ry:Math.atan2(-uz,ux),sx:.42,sy:.05,sz:.05}); TG="광장 기둥 등불"; lan(ex+ux*.33,1.86,ez+uz*.33,.95); TG=""; }); }
     /* 🏪 가게마다: 차양 끝 불빛 · 고드름 · 지붕에 갓/족두리/복주머니 */
     const XH=[], HAT={mart:["p",0,2.72,0,1.0,YE], fish:["p",.35,3.3,0,.85,BU], photo:["p",-.7,2.2,0,.8,GR], pet:["p",0,2.66,.2,.95,RD]};   /* 넷만 — 지붕마다 얹으니 어지러움 · 갓은 위에서 보면 까만 접시라 모두 복주머니로 */
     C.MAP.shopLots().forEach(L=>{ const k=L.sh[0]; TG="가게 "+k; const par=K.M4(L.x+OX,0,L.z+OZ,{ry:Math.atan2(-L.nx,-L.nz)}), at=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).applyMatrix4(par); return [v.x-OX,v.y,v.z-OZ]; }, h=HAT[k];
