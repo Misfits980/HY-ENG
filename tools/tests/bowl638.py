@@ -45,8 +45,8 @@ async def main():
         await ctx.close()
         ctx,pg,errs=await boot(br,"포포","BW638A", isle=False)
         await enter(pg)
-        r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .puM'); return [MG.run.mode, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(','), !!M.querySelector('[data-sg]'), !!M.querySelector('.out')]; }")
-        ok(r==["menu","flex","bowl,dart,d301",True,True], f"① 메뉴 (볼링 · 다트 · 다트 301 · 범퍼 · 섬으로) {r}")   # (v754 P6-0b) 다트 301 칸
+        r=await pg.evaluate("()=>{ const M=document.querySelector('#mgUI .hbL'); return [MG.run.mode, getComputedStyle(M).display, [...M.querySelectorAll('[data-m]')].map(b=>b.dataset.m).join(',')]; }")
+        ok(r==["menu","flex","x,bowlL,dartL"], f"① (v777) 볼링 · 다트 고르기 (섬으로 · 볼링 · 다트) {r}")
         await pg.screenshot(path=OUTD+"menu.png")
         r=await pg.evaluate("""()=>{ const R=MG.run, S=x=>R.bowlScore(x).total;
             return [S([10,10,10,10,10,10,10]), S([5,5,5,5,5,5,5,5,5,5,5]), S([3,4,3,4,3,4,3,4,3,4]), S([10,3,4]), R.bowlDone([10,10,10,10,10,10,10]), R.bowlDone([3,4,3,4,3,4,3,4,3,4]), R.bowlDone([3,4,3,4,3,4,3,4,5,5]), R.bowlDone([3,4,3,4,3,4,3,4,5,5,2]),
@@ -72,7 +72,9 @@ async def main():
             ok(r[0] in ("roll","count") and r[1]<-5, f"③ 위로 쓱 밀면 굴러감 {r}")
             await wait_aim(pg)
         # 범퍼 끄고 도랑
-        await pg.evaluate("()=>{ document.querySelector('#mgUI .spBtn').click(); }")
+        # (v777) 초등은 처음부터 범퍼 끔 → 단추로 켜고 끄기
+        b=await pg.evaluate("()=>{ const o=[MG.run.SET.bump], q=()=>document.querySelector('#mgUI .spBtn'); q().click(); o.push(MG.run.SET.bump); q().click(); o.push(MG.run.SET.bump); return o; }")
+        ok([int(x) for x in b]==[0,1,0], f"③ 범퍼 처음 끔(초등) → 켬 → 끔 {b}")
         r0=await pg.evaluate("()=>[MG.run.SET.bump, MG.run.bw.rolls.length]")
         await pg.evaluate("()=>MG.run.throwBall(-.85, -1.4, 9)")
         await wait_aim(pg)
@@ -81,10 +83,10 @@ async def main():
         await pg.evaluate("()=>{ document.querySelector('#mgUI .spBtn').click(); }")
         for _ in range(16):
             r=await wait_aim(pg)
-            if r[1]!="bowl" or await pg.evaluate("()=>!!document.querySelector('#mgUI .puR')"): break
+            if r[1]!="bowl" or await pg.evaluate("()=>!!document.querySelector('#mgUI .bwE.on')"): break
             await pg.evaluate("()=>MG.run.throwBall((Math.random()-.5)*.6, (Math.random()-.5)*.3, 8+Math.random()*6)")
         await pg.evaluate(STEP, 40)
-        r=await pg.evaluate("()=>{ const R=MG.run, el=document.querySelector('#mgUI .puR'); return [R.bowlDone(R.bw.rolls), R.bw.rolls, R.bowlScore(R.bw.rolls).total, !!el, el?el.textContent:'', TECO.coins(), MG.payLeft('bowl')]; }")
+        r=await pg.evaluate("()=>{ const R=MG.run, el=document.querySelector('#mgUI .bwE.on'); return [R.bowlDone(R.bw.rolls), R.bw.rolls, R.bowlScore(R.bw.rolls).total, !!el, el?el.textContent:'', TECO.coins(), MG.payLeft('bowl')]; }")
         ok(r[0] and r[3] and str(r[2]) in r[4] and r[5]>c0 and r[6]==2, f"③ 5프레임 끝 · 결과 창 점수 · 🪙 {r}")
         await pg.screenshot(path=OUTD+"bowl_end.png")
         # ④ 다트
@@ -101,7 +103,7 @@ async def main():
             if i==1:
                 await pg.evaluate("()=>{ MG.run.fast=false; }"); await pg.evaluate(STEP, 12); await pg.wait_for_timeout(200); await pg.screenshot(path=OUTD+"dart_hit.png"); await pg.evaluate("()=>{ MG.run.fast=true; }")
         await pg.evaluate(STEP, 60)
-        r=await pg.evaluate("()=>{ const el=document.querySelector('#mgUI .puR'); return [MG.run.dt.n, MG.run.dt.sum, !!el, el?el.textContent:'', MG.payLeft('bowl'), MG.run.dt.rb.reduce((a,b)=>a+(b|0),0)]; }")
+        r=await pg.evaluate("()=>{ const el=document.querySelector('#mgUI .dtE.on'); return [MG.run.dt.n, MG.run.dt.sum, !!el, el?el.textContent:'', MG.payLeft('bowl'), MG.run.dt.rb.reduce((a,b)=>a+(b|0),0)]; }")
         ok(r[0]==9 and r[1]==tot+r[5] and r[5]==50 and r[2] and str(tot+r[5]) in r[3] and r[4]==1, f"④ 다트 9개 · 합계 {tot} + 라운드 목표 보너스(트리플 20 +30 · 더블 +20) · 결과 창 {r[:2]} {r[4:]}")
         await pg.screenshot(path=OUTD+"dart_end.png")
         ok(not errs, f"오류 0 {errs[:5]}")

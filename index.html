@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="guard.js?h=58d9b481"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
+<script src="guard.js?h=f88010e9"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
 <script>/* (v700) 🧪 점검 모드인데 예전 guard.js(서비스 워커 저장본 · 점검 모드 없음)가 실렸으면 → 여기서 멈추고 저장본을 지운 뒤 한 번 다시 열기 (점검 중 서버에 쓰는 일 막기) */
 try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || sessionStorage.getItem("hyeng_qa")==="1")){ try{ window.stop(); }catch(e){}
   const go=()=>{ if(!sessionStorage.getItem("hyeng_qa_rl")){ sessionStorage.setItem("hyeng_qa_rl","1"); location.reload(); } else document.documentElement.innerHTML='<body style="font:16px sans-serif;padding:24px">🧪 점검 모드를 켜지 못했어요 — 잠시 뒤 새로고침해 주세요</body>'; };
@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=09eb0883" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=1e9a20ed" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -6951,7 +6951,7 @@ function runBack(err){
 const Study = (function(){
   const KEY="hyeng_study_v1"; const KEYf=()=>{ try{ return Kid.k(KEY); }catch(e){ return KEY; } };   /* (v417) 공용 패드 수업 모드 아이는 따로 칸 */ let mK=null; const SETS=["kinder","abc","short","long","digr","vowel2","sight","basic","basic2","elem","elem2","g56","rd1","rd2","rd3","mv0","mv1","jl","mid","phrase"], N=20, MAXW=30;   // (v225) 한 판에 과 단어를 모두 (30개까지)
   let m=null;
-  function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } m.lv=m.lv||{}; m.seen=m.seen||{}; if(!m.set) m.set="basic"; phMig(m); midMig(m); spMig(m); gvMig(m); tierMig(m); return m; }
+  function load(){ const K=KEYf(); if(m && mK===K) return m; mK=K; try{ m=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ m={}; } const O=x=>x && typeof x==="object" && !Array.isArray(x); if(!O(m)) m={};   /* (v777) 저장값이 깨지면 공부가 영영 안 열렸음 */ m.lv=O(m.lv)?m.lv:{}; m.seen=O(m.seen)?m.seen:{}; if(!m.set) m.set="basic"; phMig(m); midMig(m); spMig(m); gvMig(m); tierMig(m); return m; }
   try{ addEventListener("storage", e=>{ if(e.key && mK && e.key===mK) m=null; }); }catch(e){}   /* (v754 P2 2-1-D) 다른 탭이 공부 기록을 고치면 다시 읽음 — 미리 열어 둔 탭이 ★·만난 단어·오늘 Stage 를 옛것으로 덮던 것 */
   /* (v243) 예전 파닉스 Stage(짧은 a 20단어 = short-1 …)의 별 → 새 1-1 · 1-2 … 중 단어를 다 만난 Stage 로 옮긴다
      (v246) 장모음 o_e·u_e 를 나누고 ee·ea·ai·ay·oa 를 이중모음으로 옮김 → v243 저장(phv 1)의 별도 옮긴다 */
@@ -8925,7 +8925,7 @@ const StudyUI = {
         return; }
       h+=L.map((x,i)=>{
         const v=Study.lv(st,x.n), now=i===c, nextLock=false, cls=cl(x,i);
-        return '<div class="stNode" style="transform:translateX('+zig[i%8]+'px)"><button class="stDot '+cls+'" data-b="stDot '+cl(x,i,1)+'" data-s="'+st+'" data-i="'+i+'">'
+        return '<div class="stNode'+(now?' isNow':'')+'" style="transform:translateX('+zig[i%8]+'px)"><button class="stDot '+cls+'" data-b="stDot '+cl(x,i,1)+'" data-s="'+st+'" data-i="'+i+'">'
           +(Study.BOOKS.k.sets.indexOf(st)>=0 ? (i+1) : v>=3?'💜':v>0?'✓':(i+1))+'</button>'   /* (v500) 유치원 연잎은 늘 번호 (별은 아래) */
           +'<div class="stLbl">Stage '+(i+1)+(x.title && !WORD_SETS[st].reading?' <b class="stTt">'+x.title+'</b>':'')+' <span>'+stars(v,x)+'</span></div>'
           +(now?'<div class="stNow">📍 지금 여기</div>':'')+(nextLock?'<div class="stSkip" data-s="'+st+'" data-i="'+i+'">⏩ 건너뛰기 시험</div>':'')+'</div>';
@@ -11478,7 +11478,7 @@ const FB = (function(){
   let PQ=[]; try{ PQ=JSON.parse(localStorage.getItem(QK))||[]; }catch(e){ PQ=[]; }
   const saveQ=()=>{ try{ localStorage.setItem(QK, JSON.stringify(PQ.slice(-200))); }catch(e){} };
   /* (v754 P2 2-1-D) 탭이 여럿이면 모아 둔 줄(hyeng_fb_q)을 탭마다 메모리에 들고 있다가 각자 보내 두 번 더해졌음 → 넣기·보내기 때마다 저장 칸을 다시 읽고 · 보내기는 한 탭만(20초 자물쇠) */
-  const loadQ=()=>{ try{ const v=JSON.parse(localStorage.getItem(QK)); PQ=Array.isArray(v) ? v : []; }catch(e){ PQ=[]; } return PQ; };
+  const loadQ=()=>{ try{ const v=JSON.parse(localStorage.getItem(QK)); PQ=Array.isArray(v) ? v.filter(x=>Array.isArray(x) && typeof x[0]==="string") : []; }catch(e){ PQ=[]; } return PQ; };   /* (v777) 깨진 칸 하나가 있으면 모아 둔 것이 영영 안 나갔음 */
   const pushQ=it=>{ loadQ(); PQ.push(it); saveQ(); };
   const parts=p=>String(p||"").split("/").filter(Boolean);
   const cp=v=>(v && typeof v==="object") ? JSON.parse(JSON.stringify(v)) : v;
@@ -11646,7 +11646,7 @@ const Kid = {
   devId(){ let d=""; try{ d=localStorage.getItem("hyeng_dev")||""; }catch(e){} return d.replace(/[^a-z0-9]/gi,"").slice(0,16); },
   bound(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_me")); return o && o.id ? o : null; }catch(e){ return null; } },
   dev(){ let o=this.bound(); const nick=this.nick(), nm=(!nick || /^player$/i.test(nick)) ? "플레이어" : nick; let K={}, ok=false; try{ K=HyBoss.kids()||{}; ok=!!HyBoss.ok; }catch(e){}
-    if(o && ok && Object.keys(K).length && !K[o.id] && !/^d/.test(o.id)){ try{ localStorage.removeItem("hyeng_me"); }catch(e){} o=null; }   // 선생님이 그 줄을 지움 → 다시 찾기
+    if(o && ok && Object.keys(K).length && !K[o.id] && !/^d/.test(o.id) && !(o.mk && Math.abs(Date.now()-(o.at||0))<600000)){   /* (v777) 방금(10분) 내가 만든 줄은 빼고 — 올리기 전에 물어본 옛 명단이 늦게 오면 「지워졌다」로 보고 같은 이름을 하나 더 만들었음 (느린 와이파이) */ try{ localStorage.removeItem("hyeng_me"); }catch(e){} o=null; }   // 선생님이 그 줄을 지움 → 다시 찾기
     /* (v722) 선생님 조치 「이름」으로 이름을 바꾼 기기(hyeng_rebind) — 저절로 생긴 명단 줄(반 없음)에 붙어 있으면 새 이름과 똑같은 명단 아이 한 명에게 옮김 (예: 둘째 기기 「김연우」 → 「패트」) */
     if(o && ok && K[o.id]){ let rb=""; try{ rb=localStorage.getItem("hyeng_rebind")||""; }catch(e){}
       if(rb){ const r=K[o.id], n=this.nk(rb), ex=Object.keys(K).filter(k=>k!==o.id && this.nk(K[k].n)===n);
@@ -11730,7 +11730,7 @@ const Gift = {
       this.send("/hy/gift/"+this.sid(id)+"/"+FB.id(), v); }); },
   /* (v420) 서버가 받지 않으면(규칙을 아직 안 올렸거나 인터넷) 버리지 않고 이 패드에 두었다가 다음에 다시 (최대 300개) */
   PK:"hyeng_gift_pend",
-  pend(){ try{ const a=JSON.parse(localStorage.getItem(this.PK)); return Array.isArray(a) ? a : []; }catch(e){ return []; } },
+  pend(){ try{ const a=JSON.parse(localStorage.getItem(this.PK)); return Array.isArray(a) ? a.filter(x=>Array.isArray(x) && typeof x[0]==="string") : []; }catch(e){ return []; } },
   send(path, v){ return Promise.resolve().then(()=>FB.set(path, v)).then(ok=>{ if(ok===false){ const a=this.pend(); if(!a.some(x=>x[0]===path)){ a.push([path, v]); try{ localStorage.setItem(this.PK, JSON.stringify(a.slice(-300))); }catch(e){} } } return ok; }).catch(()=>false); },
   async retry(){ const a=this.pend(); if(!a.length) return 0; try{ localStorage.removeItem(this.PK); }catch(e){} let n=0; for(const [p, v] of a){ if(await this.send(p, v)!==false) n++; } return n; },
   sid(id){ return String(id).replace(/[.#$\[\]\/]/g,"_").slice(0,40); },
@@ -12841,8 +12841,8 @@ const HyHW = {
   ok(x){ const c=this.c, set=c.set; if(x.fin) return Study.lv(set, x.n)>0; return (Study.tierLes(set, x) ? Study.starN(set, x) : Study.lv(set, x.n)) >= Math.min(c.goal|0||1, Study.tierLes(set, x) ? 6 : 3); },
   inHw(set, x){ if(!this.on()) return false; const c=this.c; if(set!==c.set) return false; const L=Study.lessons(set), i=L.indexOf(x); return i>=(c.from|0) && i<=(c.to|0); },
   prog(){ const L=this.list(); return [L.filter(x=>this.ok(x)).length, L.length]; },
-  dueTxt(c){ c=c||this.c; const d=new Date(c.due||0), ms=(c.due||0)-Date.now(), W="일월화수목금토";
-    return ms<0 ? "마감 지남" : (d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")까지"+(ms<864e5 ? " · 오늘!" : ""); },
+  dueTxt(c){ c=c||this.c; const d=new Date(c.due||0), ms=(c.due||0)-Date.now(), W="일월화수목금토", k=t=>new Date(t).toDateString();   /* (v777) 하루 전에도 「오늘!」이라고 하던 것 → 진짜 날짜로 */
+    return ms<0 ? "마감 지남" : (d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")까지"+(k(d)===k(Date.now()) ? " · 오늘!" : k(d)===k(Date.now()+864e5) ? " · 내일!" : ""); },
   card(){ let g=""; try{ g=this.cardW(); }catch(e){} try{ g+=this.cardG(); }catch(e){} if(!this.on()) return g; const c=this.c, [f,t]=this.prog(), E=x=>Raid.esc(x), done=f>=t && t>0;
     return g+'<div class="hwCard'+(done?' done':'')+((c.due||0)<Date.now() && !done?' late':'')+'"><div class="hwT"><b>📌 숙제 · '+E(c.title||"")+'</b><small>'+E(this.GOAL[c.goal]||"")+'까지 · '+this.dueTxt()+'</small></div>'
       +'<div class="hwBar"><u style="width:'+Math.round(f/Math.max(1,t)*100)+'%"></u><span>'+f+' / '+t+' Stage</span></div>'
@@ -15138,7 +15138,7 @@ try{ setTimeout(()=>{ try{ HYT.sync(); }catch(e){} }, 1500); document.addEventLi
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=ff9f1afd"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct.js?h=881781b6"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=fe9092ff"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 <script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>

@@ -372,7 +372,7 @@ body.isleOn #coach{bottom:calc(176px + env(safe-area-inset-bottom))}   /* (v563)
 #infoT{font-size:17px;line-height:1.55;margin-bottom:14px} #infoT b{color:var(--coralD);font-weight:400} #infoT small{color:var(--sub);font-size:13px}
 #infoT .iBig,#askT .iBig{font-size:56px;line-height:1.1}
 #infoT .iBox{margin:10px 0;padding:10px;border-radius:16px;background:#eaf9e5;border:2px solid #a8dca0;color:var(--leafD)} #infoT .iBox b{color:var(--leafD)}
-#qP{max-height:72vh;overflow-y:auto}
+#qP{max-height:72vh;overflow-y:auto} @media (orientation:landscape) and (max-height:500px){ #qP{max-height:none} }   /* (v777) 눕힌 휴대폰에서 할 일 창이 가운데서 잘리던 것 */
 .qH{margin:10px 0 6px;font-size:14px;font-weight:400;color:var(--sub)} .qH small{margin-left:4px}
 .qRow{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:6px;border-radius:16px;background:var(--card);border:2px solid var(--line);min-height:52px}
 .qRow i{font-style:normal;font-size:24px;width:30px;text-align:center}
@@ -622,6 +622,11 @@ body.twOn .bar,body.twOn #hud,body.twOn #tls,body.twOn #coach,body.twOn #bCam,bo
 <div id="toast"></div>
 <div id="fps"></div>
 <div id="fade"></div>
+<script>/* (v777) 🧩 마을을 켠 뒤 새 버전(서비스 워커)이 깔렸나 — 나중에 받는 파일(오락실 게임 · 하늘 타워)을 옛 화면에 섞지 않게, 받기 전에 마을을 한 번 새로 엶. HYNEW()=true 면 새로 여는 중 */
+(function(){ var nv=false, S=null; try{ S=navigator.serviceWorker; if(S && S.controller) S.addEventListener("controllerchange", function(){ nv=true; }); }catch(e){}
+  window.HYNEW=function(){ if(!nv) return false; try{ var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<20000) return false; sessionStorage.setItem("hy_rl", String(Date.now())); }catch(e){ return false; } try{ location.reload(); }catch(e){ return false; } return true; };
+  /* 새로 열린 뒤 한 줄 */
+  try{ var t0=+sessionStorage.getItem("hy_rl")||0; if(t0 && Date.now()-t0<40000){ var n=0, iv=setInterval(function(){ if(++n>120){ clearInterval(iv); return; } try{ if(document.readyState==="complete" && performance.now()>3500 && !trip.busy){ clearInterval(iv); toast("✨ 새 버전으로 바꿨어요 — 한 번 더 눌러 주세요", 3600); } }catch(e){} }, 500); } }catch(e){} })();</script>
 <script>/* (v726) ①-c 게스트 잠금 — 게임(index.html acct.js)이 「계정 켜짐 · 아이 개인 기기 · 로그인 안 함」이면 hyeng_acct_glock=1 → 바로 열어도 첫 화면(로그인) */
 (function(){ try{ if(localStorage.getItem("hyeng_acct_glock")==="1") location.replace("../index.html#acctlock"); }catch(e){} })();</script>
 <script>/* (v732) 기기 판단 — 게임(index.html Kid.shared · Kid.teacher)과 같은 규칙: 「한양…」「…패드」 = 공용 패드 (선생님 말이 든 이름 · 선생님 태그 #0000 은 빼고) · 선생님 기기 = 표시 "1" 또는 #0000 (표시 "0" = 끔) */
@@ -718,7 +723,11 @@ const PAD=(()=>{ const DK=HY_DEVK(), nick=DK.nick, shared=DK.shared; let kid=nul
   const id=kid ? String(kid.id).replace(/[^\w-]/g,"").slice(0,40) : "";
   return {shared, kid, id, owner, blocked, ns: shared ? (id ? "@"+id+"_" : "@_guest_") : ""}; })();
 function skey(k){ return PAD.ns && k.indexOf("hyeng_proto_")===0 ? "hyeng_proto_"+PAD.ns+k.slice(12) : k; }
-function store(k, v){ const kk=skey(k); try{ if(v===undefined) return JSON.parse(localStorage.getItem(kk)||"null"); localStorage.setItem(kk, JSON.stringify(v)); if(PAD.kid) padSave(); }catch(e){ return null; } }
+/* (v777) 저장값의 모양이 깨졌으면(목록 칸에 숫자 · 빈 {} 등) 없는 것으로 봄 — 가방·밭·나무 칸이 깨지면 마을이 영영 안 켜졌음.
+   속이 있는 값은 그대로 둠(모은 것을 지우지 않게) · a = 목록 · o = 묶음 */
+const SHP={}; "album bag border mailr plots plotxy stamps dwg".split(" ").forEach(x=>SHP[x]=1); "av avown c4r cookdex cpset dayr dq dwcol dwr dwset exch fish fishr forage frr full guest lib liked mails mats mg mgopt mine mkt mus npc res room rosa sold spr spset stk sto tfd tower tut vil".split(" ").forEach(x=>SHP[x]=2);
+function shpOk(k, v){ const t=SHP[k.slice(12)]; if(v==null || !t) return v; if(typeof v!=="object") return null; if(Array.isArray(v)!==(t===1) && !Object.keys(v).length) return null; return v; }
+function store(k, v){ const kk=skey(k); try{ if(v===undefined) return shpOk(k, JSON.parse(localStorage.getItem(kk)||"null")); localStorage.setItem(kk, JSON.stringify(v)); if(PAD.kid) padSave(); }catch(e){ return null; } }
 /* (v536) 사용자: "애들 마이 뉴타운을 싹 초기화해서 집 크기 배정부터" → My Town 처음부터 (한 번만 · 아이마다)
    남기는 것 = 집 코드(친구·방명록이 이어짐) · 하늘 타워 기록 · 나머지(방·가구·마당·가방·💎·도감·옷·할 일·땅)는 처음부터. 땅 = 서버 /hy/isle/lot2 (새로 고름)
    자동 브라우저(테스트)는 ?reset=1 일 때만 (테스트가 미리 넣은 값을 지우지 않게) */
@@ -1640,7 +1649,7 @@ function yHouseColors(){ const H=scene.userData.houseObj; if(!H) return; const h
   if(houseDoor) houseDoor.traverse(m=>{ if(m.isMesh && m.userData.door) m.material=M(HXC.d[hx.d|0]); }); H.traverse(m=>{ if(m.userData.shutter) m.material=M(HXC.d[hx.d|0]); }); try{ kkHouse(); }catch(e){} dirty=true; }
 function yMoveFixedTo(s, x, z){ const P=yFixedXY(s); P[0]=x; P[1]=z; const o=yFixedObj(s); o.position.set(x+0.5,0,z+0.5); dirty=true; }
 /* 저장 · 불러오기 */
-function yData(){ return {v:1, fp:(store("hyeng_proto_plotxy")||[]).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
+function yData(){ return {v:1, fp:(store("hyeng_proto_plotxy")||[]).filter(Array.isArray).map(c=>c.slice()), p:yplaced.map(p=>[p.id,p.x,p.z,p.r,p.c]), g:yd.g, pc:yd.pc, db:yd.db, hx:yd.hx, wd:yd.wd||"", wl:yd.wl||"", sb:yd.sb||"", m6:yd.m6|0, ws:yd.ws||null, gc:yd.gc|0, pl:yd.pl|0, gr:yd.gr|0, mv:{b:BENCH.slice(), k:POT.slice(), t:TREES.map(t=>t.slice())}}; }
 function ySave(){ if(visiting) return; store("hyeng_proto_yard", Object.assign(yData(), {s:ystock, gp:ownGP})); try{ pubSoon(); checkStamps(); }catch(e){} }
 function yLoad(d){ yplaced.splice(0).forEach(p=>p.obj.parent && p.obj.parent.remove(p.obj));
   yd={p:[], g:{}, pc:[0,0,0], db:{}, hx:{r:0,w:0,d:0}}; if(d){ yd.g=Object.assign({}, d.g||{}); yd.pc=(d.pc||[0,0,0]).slice(0,3).map(v=>v?1:0); while(yd.pc.length<3) yd.pc.push(0); yd.db=Object.assign({}, d.db||{}); yd.hx=Object.assign({r:0,w:0,d:0}, d.hx||{}); yd.wd=d.wd||""; yd.wl=d.wl||""; yd.sb=d.sb||""; yd.m6=d.m6|0; yd.ws=Array.isArray(d.ws)&&d.ws.length===2?d.ws.slice():null; yd.gc=d.gc|0; yd.pl=d.pl|0; yd.gr=d.gr|0; }
@@ -1711,7 +1720,7 @@ function yGuideSteps(){ const n=Object.keys(yd.db).length; if(n===0 && !yd.gc){ 
 function yGuideUpd(force){ if(!ISLE_MODE) return; let el=YG.el; const on=place===PL.yard && !visiting && !edit && yd && !yd.gr && F.st==="idle";
   if(!on){ if(el) el.classList.remove("on"); return; }
   if(!el){ el=YG.el=document.createElement("button"); el.id="yGd"; document.body.appendChild(el); el.onclick=e=>{ e.stopPropagation(); yGuideGo(); };
-    const st=document.createElement("style"); st.textContent='#yGd{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:10px;width:min(420px,calc(100vw - 24px));padding:8px 14px 8px 10px;border-radius:18px;border:3px solid var(--line2);background:rgba(255,250,240,.97);box-shadow:0 4px 0 rgba(90,60,30,.18);font-family:inherit;color:var(--ink);text-align:left} #yGd.on{display:flex} #yGd i{font-style:normal;font-size:28px} #yGd > span{flex:1;display:flex;flex-direction:column;min-width:0} #yGd b{font-size:15px} #yGd small{font-size:12px;color:var(--sub)} #yGd .dots{display:flex;gap:3px;margin-top:3px} #yGd .dots u{width:22px;height:5px;border-radius:3px;background:#e6dccb;text-decoration:none} #yGd .dots u.ok{background:#7ed957} #yGd .dots u.now{background:#ffb84d} #yGd em{font-style:normal;font:800 12px var(--kr);color:#fff;background:#4caf50;border-radius:999px;padding:4px 10px;white-space:nowrap} body.isleOn #toast{top:calc(214px + env(safe-area-inset-top))}'; document.head.appendChild(st); }
+    const st=document.createElement("style"); st.textContent='body.isleOn #yGd,body.dress #yGd{display:none!important}#yGd{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:10px;width:min(420px,calc(100vw - 24px));padding:8px 14px 8px 10px;border-radius:18px;border:3px solid var(--line2);background:rgba(255,250,240,.97);box-shadow:0 4px 0 rgba(90,60,30,.18);font-family:inherit;color:var(--ink);text-align:left} #yGd.on{display:flex} #yGd i{font-style:normal;font-size:28px} #yGd > span{flex:1;display:flex;flex-direction:column;min-width:0} #yGd b{font-size:15px} #yGd small{font-size:12px;color:var(--sub)} #yGd .dots{display:flex;gap:3px;margin-top:3px} #yGd .dots u{width:22px;height:5px;border-radius:3px;background:#e6dccb;text-decoration:none} #yGd .dots u.ok{background:#7ed957} #yGd .dots u.now{background:#ffb84d} #yGd em{font-style:normal;font:800 12px var(--kr);color:#fff;background:#4caf50;border-radius:999px;padding:4px 10px;white-space:nowrap} body.isleOn #toast{top:calc(214px + env(safe-area-inset-top))}'; document.head.appendChild(st); }
   const S=yGuideSteps(), i=S.findIndex(x=>!x.ok);
   if(i<0){ yd.gr=1; ySave(); el.classList.remove("on"); try{ TECO.addCoin(YG.reward); }catch(e){} act("yay"); emote(hero,"🌳"); try{ SND.win(); }catch(e){} toast("🌳 <b>마당 가꾸기 완성!</b> 🪙 +"+YG.reward+"<br><small>이제 꾸미기로 마음껏 꾸며요 · 🎠 그네·해먹도 놓아 봐요</small>", 3200); tEv("ydone"); return; }
   const c=S[i], k=i+"|"+c.sub; if(!force && YG.k===k && el.classList.contains("on")) return; YG.k=k;
@@ -2106,7 +2115,7 @@ function buildAvatar(c){ c=Object.assign({}, AV_DEF, c);
   const head=new THREE.Group(); head.position.y=AVB.hd; head.scale.setScalar(AVB.hs); up.add(head); P.head=head;
   tp(head, head2Geo(), SK, 0,0,0, 1.032);
   [-1,1].forEach(s=>{ const e=tp(head, sph(0.058), SK, s*(AV2?0.337:0.345),-0.06,-0.01, 1.1); e.scale.set(0.5,1,0.8); });
-  if(AV2){ const ns=tp(head, sS(0.0165), shade(SK,-0.05), 0,-0.093,0.2955); ns.scale.set(1.2,0.85,0.7); [-1,1].forEach(s=>{ const e=tp(head, sS(0.03), shade(SK,-0.09), s*0.359,-0.062,0.012); e.scale.set(0.4,1,0.7); }); }   /* 코 · 귀 안쪽 */
+  if(AV2){ const ns=tp(head, sS(0.0165), shade(SK,-0.05), 0,-0.093,0.2955); ns.scale.set(1.2,0.85,0.7); ns.castShadow=false; [-1,1].forEach(s=>{ const e=tp(head, sS(0.03), shade(SK,-0.09), s*0.359,-0.062,0.012); e.scale.set(0.4,1,0.7); }); }   /* 코 · 귀 안쪽 · (v777) 코 그림자가 입 옆에 얼룩처럼 묻던 것 → 그림자 없음 */
   const eyes=new THREE.Group(); head.add(eyes); P.eyes=eyes; if(AV2) eyes.updateMatrix=function(){ const k=1-this.scale.y; this.position.y=(AV_EY-0.012)*k; this.position.z=0.024*k; for(const m of this.children) m.visible=k<0.5 || m.material===EXM.dark || m.material===EXM.lash; THREE.Object3D.prototype.updateMatrix.call(this); };   /* 깜빡임 = 눈 가운데로 감김 · 감은 동안 반짝임은 숨김 */ const mouthG=new THREE.Group(); head.add(mouthG); const brows=new THREE.Group(); head.add(brows);
   P.browC=new THREE.Color(shade(HC,-0.2)).convertSRGBToLinear(); P.irisC=new THREE.Color(c.hc===2||c.hc===7?"#3d7ab8":c.hc===5||c.hc===6?"#7a4fb0":"#6b4226").convertSRGBToLinear();
   P.eyesG=eyes; P.mouthG=mouthG; P.brows=brows; P.setExpr=k=>avExpr(P, k); P.expr0=c.expr||"smile"; { const q=new THREE.Color(SK); P.skD=q.r*0.3+q.g*0.59+q.b*0.11<0.5; } P.noBrow=(c.hat==="cap"||c.hat==="beanie"||(AV2 && c.hat==="santa")); avExpr(P, P.expr0);
@@ -2725,7 +2734,7 @@ function twEnterGo(mode, art){ if(!/^t2/.test(mode) && !art && !window.T2ART){ t
 /* (v754) ☁️ 새 하늘 타워 파일 — 처음 들어갈 때 받음 (섬 켤 때 무겁지 않게) */
 let TW2P=null;
 const TW2_V="773";   /* ☁️ tower2.js 짝 번호 — house.html 의 고리(TW2.*)와 tower2.js 가 꼭 같은 판끼리 받게 · tower2.js 를 고치면 같이 올림 */
-function TW2need(){ if(window.TW2) return Promise.resolve(); if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>{ if(!window.TW2){ no(new Error("TW2")); return; } twArtNeed().then(ok); }; s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
+function TW2need(){ if(window.TW2) return Promise.resolve(); if(window.HYNEW && HYNEW()) return new Promise(()=>{});   /* (v777) */ if(TW2P) return TW2P; TW2P=new Promise((ok, no)=>{ const s=document.createElement("script"); s.src="tower2.js?v="+TW2_V; s.onload=()=>{ if(!window.TW2){ no(new Error("TW2")); return; } twArtNeed().then(ok); }; s.onerror=()=>{ TW2P=null; try{ s.remove(); }catch(e){} no(new Error("TW2 load")); }; document.head.appendChild(s); }); return TW2P; }
 function twEnter(){ TW.on=true; TW.fin=false; TW.cp=0; TW.best=0; TW.wallTold=0; TW.kick=0; TW.wallT=0; TW.starN=0; TW.maxY=0; try{ twHiLine(); }catch(e){} TW.lastGY=null; TW.t0=performance.now(); TW.tEnd=0; TW.dead=0; TW.fall=0; if(!TW.bot) TW.clk=(Date.now()%864e5)/1000; TW.inp.x=TW.inp.y=0; TW.key={}; TW.ladTold=0;
   twRespawn(true); TW.yaw=TW.yawTo; TW.camY=TW.p.y; TW.pit=0.42; TW.camD=null; TW.snap=0; twViewSet(store("hyeng_proto_twfp")===1); $("twUI").classList.add("on"); document.body.classList.add("twOn"); twJoyHome(); twHud(); camera.fov=50; camera.updateProjectionMatrix(); try{ viewOff(); }catch(e){}
   if(TW.t2){ try{ TW2.enter(); }catch(e){ console.warn(e); } TW.gSeen={}; tEv("tower"); try{ twNetStart(); }catch(e){} return; }   /* (v754) ☁️ 새 하늘 타워 */
@@ -3340,7 +3349,7 @@ const WAL=(()=>{ const K="hyeng_wallet_v1", on=!PAD.shared || !!(PAD.kid && (PAD
     try{ localStorage.setItem(skey("hyeng_proto_gmerged"), "1"); }catch(e){} base=a.gems|0; return base; }
   function sync(g){ if(!on) return g; const a=rd(), d=(g|0)-base; if(d){ a.gems=Math.max(0, (a.gems|0)+d); if(d>0) a.earned=(a.earned|0)+d; note(a, d, d>0?"🏝 마을에서 벎":"🏝 마을에서 씀"); wr(a); } base=a.gems|0; return base; }
   return {on, init, sync, K}; })();
-let bag = store("hyeng_proto_bag") || [], gems = WAL.init(store("hyeng_proto_gems") || 0), tShift = 0;
+let bag = (store("hyeng_proto_bag") || []).filter(x=>x!=null), gems = WAL.init(store("hyeng_proto_gems") || 0), tShift = 0;
 /* 게임에서 돌아오면(뒤로 가기 bfcache)·다른 탭에서 바뀌면 지갑 다시 읽음 */
 /* (v754 P2) 뒤로 가기(bfcache)로 돌아왔는데 그새 아이가 바뀌었으면(로그아웃 → 다른 아이 로그인) 새로 켬 — 가방·집 코드·은행이 앞 아이 것으로 남아 새 아이 칸을 덮던 것 */
 const WHO0=(function(){ try{ return HY_WHO(); }catch(e){ return ""; } })();
@@ -3396,8 +3405,9 @@ function simPay(list){ let n=soldN(), g=0; list.forEach(v=>{ const full=Math.min
 function payout(v){ try{ tEv("sell"); }catch(e){} const c=Math.max(0, Math.round(v)); soldN(); sold.n+=c; store("hyeng_proto_sold", sold); try{ TECO.addCoin(c); }catch(e){} return c; }
 const WATER_H=12;
 let mats = store("hyeng_proto_mats") || {apple:2, branch:3, stone:2, "carrot seeds":3, "wheat seeds":3, "potato seeds":2, "tomato seeds":2, "strawberry seeds":2, "pumpkin seeds":1};
-let plots = (store("hyeng_proto_plots") || []).slice(0, PLOTS.length); while(plots.length<PLOTS.length) plots.push({s:null});   /* (v580) 밭 칸 = PLOTS 와 같은 길이 */
-let res = store("hyeng_proto_res") || {t:TREES.map(()=>({a:2, at:Date.now(), b:0})), r:ROCKS.map(()=>({n:3, at:Date.now()}))};
+let plots = (store("hyeng_proto_plots") || []).slice(0, PLOTS.length).map(p=>p && typeof p==="object" ? p : {s:null}); while(plots.length<PLOTS.length) plots.push({s:null});   /* (v580) 밭 칸 = PLOTS 와 같은 길이 */
+let res = (r=>r && Array.isArray(r.t) && Array.isArray(r.r) ? r : null)(store("hyeng_proto_res")) || {t:TREES.map(()=>({a:2, at:Date.now(), b:0})), r:ROCKS.map(()=>({n:3, at:Date.now()}))};
+TREES.forEach((_,i)=>{ if(!res.t[i] || typeof res.t[i]!=="object") res.t[i]={a:2, at:Date.now(), b:0}; }); ROCKS.forEach((_,i)=>{ if(!res.r[i] || typeof res.r[i]!=="object") res.r[i]={n:3, at:Date.now()}; });   /* (v777) 빈 칸은 채움 */
 let buffUntil = store("hyeng_proto_buff") || 0, rod2 = !!store("hyeng_proto_rod2");
 function saveFarm(){ store("hyeng_proto_mats", mats); store("hyeng_proto_plots", plots); store("hyeng_proto_res", res); store("hyeng_proto_buff", buffUntil); store("hyeng_proto_rod2", rod2); store("hyeng_proto_gems", gems); }
 function addMat(n, k){ mats[n]=(mats[n]|0)+(k==null?1:k); if(mats[n]<=0) delete mats[n]; saveFarm(); }
@@ -3483,7 +3493,7 @@ function hitRock(i){ tEv("rock"); regen(); const r=res.r[i]; wobble(scene.userDa
   if(r.n>0 && !canAdd("stone",1)){ fullMsg(); return; }
   if(r.n>0){ r.n--; if(r.n===2) r.at=now(); addMat("stone",1); gotList([["stone",1]]); } else gotList([]); saveFarm(); }
 /* ⛏ 광산 캐기 */
-let mres = store("hyeng_proto_mine") || {n:ORE_AT.map(()=>3), at:ORE_AT.map(()=>Date.now())};
+let mres = (r=>r && Array.isArray(r.n) && Array.isArray(r.at) ? r : null)(store("hyeng_proto_mine")) || {n:ORE_AT.map(()=>3), at:ORE_AT.map(()=>Date.now())};
 function oreType(i){ let x=hashf(dayKey()+"|ore|"+i)*100; for(const [t,w] of ORES){ x-=w; if(x<=0) return t; } return "stone"; }
 function regenMine(){ const t=now(); mres.n.forEach((n,i)=>{ const k=Math.floor((t-mres.at[i])/(4*3600e3)); if(k>0){ mres.n[i]=Math.min(3,n+k); mres.at[i]+=k*4*3600e3; if(mres.n[i]>=3) mres.at[i]=t; } }); }
 function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], key=t+n; if(R.userData.k===key) return; R.userData.k=key; while(R.children.length) R.remove(R.children[0]);

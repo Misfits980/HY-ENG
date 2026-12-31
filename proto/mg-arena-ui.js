@@ -14,7 +14,7 @@ const ic=(k,c)=>'<svg class="i '+(c||"")+'" viewBox="0 0 24 24" fill="none" stro
 /* 흘러내리는 주스 — 단추 아래 가장자리 */
 const DRIP='<svg class="drip" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h300v9c-7 0-9 6-9 13s-4 11-9 11-8-5-8-11-3-10-9-10-10 4-10 14 -3 19-10 19-10-8-10-18-4-16-12-16-13 3-15 9-6 8-10 8-8-3-9-8-6-9-15-9-16 2-17 12-4 14-9 14-9-6-9-13-5-13-14-13-15 4-16 15-5 16-10 16-9-7-9-16-5-15-13-15-13 2-14 8-5 7-9 7-8-4-8-9-4-7-10-7H0Z"/></svg>';
 const CSS=`
-@font-face{font-family:"HY Juice";src:url(../assets/fonts/hy-juice.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"HY Juice";src:url(../assets/fonts/hy-juice2.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 #mgUI,.J{--hf:"HY Juice","Black Han Sans",Jua,sans-serif;--u:min(calc(100vw / 1180),calc(100vh / 800),1.25px);--ink:#130a2c;--gl:rgba(19,10,44,.72);--g:#7a2dff;--gL:#c4a2ff;--l:#a8ea12;--lD:#5f9400;--w:#fff;--r:#ff4d6d}
 @media (max-height:520px) and (orientation:landscape){ #mgUI,.J{--u:calc(100vh / 520)} }
 @media (orientation:portrait){ #mgUI,.J{--u:min(calc(100vw / 760),1.2px)} }

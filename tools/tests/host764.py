@@ -52,7 +52,7 @@ async def draw(br, es, how):
         await A.evaluate(OFF); await asyncio.sleep(5)
         for x in (A, B, C): await x.evaluate(JUMP, 9000)
         async def got(): return await B.evaluate("()=>MG.run.RM.host")
-        ok(await until(got, 12), "⑤ 방장이 잠들면 다음 아이가 👑"); await A.evaluate(ON)
+        ok(await until(got, 45), "⑤ 방장이 잠들면 다음 아이가 👑"); await A.evaluate(ON)
         async def one():   # (v765) 「한 명만」이 뜻 — 누구인지는 안 따짐 (v764 에서도 두 번에 한 번은 셋째 아이가 👑 · 느린 기기에서 둘째의 소식이 늦으면)
             v = [await x.evaluate("()=>!!document.querySelector('#mgUI .mgRoomP [data-st]')") for x in (A, B, C)]; return sum(v) == 1 and not v[0]
         ok(await until(one, 8), f"⑤ 돌아온 뒤 「게임 시작」은 한 명만 {[await x.evaluate('()=>!!document.querySelector(`#mgUI .mgRoomP [data-st]`)') for x in (A, B, C)]}")

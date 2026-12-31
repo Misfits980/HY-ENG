@@ -7,6 +7,13 @@
    · 렉(마을): 그리는 프레임이 3초 동안 평균 25fps 아래면 한 단계 가볍게(PERF 0→3) — 이 기기에 기억 · ?perf=0 이면 되돌림
    · 그래픽 끊김(webglcontextlost): 「다시 시작」 카드
    자동 시험(navigator.webdriver)에서는 서버로 안 보냄(GUARD.sent 에만 쌓음) · 렉 자동 낮춤도 끔(?perf=auto 면 켬) */
+/* (v777) 옛 아이패드(iOS 15 사파리)의 캔버스에는 roundRect 가 없음 — 「이달의 나 → 📸 사진으로 저장」이 거기서 멈췄음(대비가 없던 곳) → 없으면 채워 넣음 (숫자 · [숫자] · [넷]) */
+(function(){ try{ var P=window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if(!P || P.roundRect) return;
+  P.roundRect=function(x, y, w, h, r){ var a=r==null ? [0] : (typeof r==="number" ? [r] : [].slice.call(r)).map(function(v){ return Math.max(0, +v||0); }); if(!a.length) a=[0];
+    var m=Math.min(Math.abs(w), Math.abs(h))/2, t=[a[0], a.length>1?a[1]:a[0], a.length>2?a[2]:a[0], a.length>3?a[3]:(a.length>1?a[1]:a[0])].map(function(v){ return Math.min(v, m); });
+    if(w<0){ x+=w; w=-w; } if(h<0){ y+=h; h=-h; }
+    this.moveTo(x+t[0], y); this.lineTo(x+w-t[1], y); this.arcTo(x+w, y, x+w, y+t[1], t[1]); this.lineTo(x+w, y+h-t[2]); this.arcTo(x+w, y+h, x+w-t[2], y+h, t[2]);
+    this.lineTo(x+t[3], y+h); this.arcTo(x, y+h, x, y+h-t[3], t[3]); this.lineTo(x, y+t[0]); this.arcTo(x, y, x+t[0], y, t[0]); this.closePath(); }; }catch(e){} })();
 /* (v700) 🧪 점검 모드 — 주소에 ?qa=1 (이 탭만, sessionStorage hyeng_qa · 마을로 넘어가도 이어짐)
    사용자(11-17): QA 때 크롬 iframe 으로 막다가 마을로 넘어가는 순간 막는 장치가 빠져 테스트 기록이 서버에 올라간 사고 →
    게임이 스스로: Firebase 쓰기(PUT·POST·PATCH·DELETE) · 구글 시트(Apps Script) POST·조치(act=1) · sendBeacon = 보내지 않고 가짜 성공.

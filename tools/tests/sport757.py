@@ -27,10 +27,10 @@ async def main():
         r=await E("()=>{ let n=0; for(let l=2;l<=301;l++){ const g=MG.run.sug(l), p=MG.run.sugXY(g), s=MG.run.scoreAt(p[0],p[1]).s; if(s>l || s<=0) n++; } return n; }"); ok(r==0, "① 추천 칸은 늘 남은 점수를 안 넘음 (어긋남 %s)"%r)
         # 비껴 튕기기 — 손가락이 지나간 자리(12ms 마다)로 계산 (느린 시험 기계는 진짜 튕김이 늦어짐)
         r=await E("()=>{ const f=dx=>{ const T=MG.run.trail, n=performance.now(); T.length=0; for(let i=0;i<=7;i++) T.push({x:200+dx*i, y:500-i*15, t:n-84+i*12}); return +MG.run.flickSide().toFixed(2); }; return [f(0), f(1), f(8), f(-8)]; }")
-        ok(r[0]==0 and r[1]==0 and .1<r[2]<.5 and r[3]==-r[2], "① 곧게 = 0 · 살짝 비뚤어도 0 · 비껴 튕기면 옆으로 %s"%r)
+        ok(r[0]==0 and r[1]<.03 and .1<r[2]<.5 and r[3]==-r[2], "① 곧게 = 0 · 살짝 비뚤면 거의 그대로 · 비껴 튕기면 옆으로 %s"%r)
         # 301 대결 — 내가 이김
         async def match(pts):
-            await E("()=>{ const R=MG.run; R.fast=true; R.SET.vs='easy'; R.menuShow(); R.menuGo('d301'); }"); await E(STEP,4); i=0; turns=set()
+            await E("()=>{ const R=MG.run; R.fast=true; R.menuShow(); R.menuGo('dartL'); const r=JSON.parse(localStorage.getItem('hyeng_proto_spr')||'{}'); r.cupi=0; localStorage.setItem('hyeng_proto_spr',JSON.stringify(r)); R.A.go('cup'); }"); await E(STEP,4); i=0; turns=set()
             for _ in range(700):
                 s=await E("()=>[MG.run.dt.turn, !!MG.run.dt.fly, MG.run.dt.clr, MG.run.dt.over, MG.run.dt.left, MG.run.dt.b.left]"); turns.add(s[0])
                 if s[3]: break
@@ -38,9 +38,9 @@ async def main():
                     if pts=="win": await E("()=>{ const p=MG.run.sugXY(MG.run.sug(MG.run.dt.left)); MG.run.dart(p[0],p[1]); }")
                     else: await E("()=>MG.run.dart(1.3,1.3)")
                 await E(STEP,2)
-            await E(STEP,40); return s, turns, await E("()=>(document.querySelector('#mgUI .puR')||{innerText:''}).innerText.replace(/\\s+/g,' ')")
-        s,t,txt=await match("win"); ok(s[3]==1 and s[4]==0 and t=={0,1} and "이겼어요" in txt, "① 301 대결 이김 %s %s"%(s,txt[:60]))
-        s,t,txt=await match("lose"); ok(s[3]==2 or (s[3]==1 and s[5]<s[4]), "① 다 빗나가면 짐 %s %s"%(s,txt[:50])); ok("승리! 다음엔" in txt or "Tom" in txt, "① 진 화면 글 %s"%txt[:50])
+            await E(STEP,40); return s, turns, await E("()=>(document.querySelector('#mgUI .dtE.on')||{innerText:''}).innerText.replace(/\\s+/g,' ')")
+        s,t,txt=await match("win"); ok(s[3]==1 and s[4]==0 and t<={0,1} and "이겼다" in txt and "16강" in txt, "① 대회 32강 이김 → 다음 16강 %s %s"%(s,txt[:60]))
+        s,t,txt=await match("lose"); ok(s[3]==2 or (s[3]==1 and s[5]<s[4]), "① 다 빗나가면 짐 %s %s"%(s,txt[:50])); ok("릴리 승리" in txt and "다시 도전" in txt or "이겼다" in txt, "① 진 화면 글 %s"%txt[:50])
         await E("()=>{ MG.run.fast=false; (document.querySelector('#mgUI .puR')||{remove(){}}).remove(); MG.run.SET.vs='0'; MG.run.SET.bump=0; MG.run.SET.sph=9; }")
         c=await E(THROW,{"n":80,"x":0}); po=await E(THROW,{"n":80,"x":.16}); h=await E(THROW,{"n":80,"x":.58,"sp":-.68}); ok(h[0]>po[0]+8 and h[0]>c[0]+15 and h[1]>=9, "② 스트라이크: 곧게 가운데 %s%% · 곧게 포켓 %s%% · 휘어서 %s%%"%(c[0],po[0],h[0]))
         r=await E("""()=>{ const R=MG.run, B=R.bw; R.menuShow(); R.menuGo('bowl'); R.throwBall(0,0,11); let z1=null, v1=0; R.spin(1); while(B.ball.position.z>-3.4) MG.step(.01,false); v1=B.vx; while(B.ball.position.z>-9.4) MG.step(.01,false); return [v1, B.vx, B.ball.position.x]; }"""); ok(0<r[0]<.35 and r[1]>r[0]*3 and r[2]>.15, "② 앞쪽은 덜 · 핀 가까이서 더 휨 %s"%[round(x,2) for x in r])

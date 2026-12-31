@@ -383,6 +383,9 @@ const Acct = {
       const S0=S, r=await this.put(sr+1); if(r.ok){ this.bad=0; return true; }
       if(r.err==="deny") return await this.lost(a, S0, sr);
       this.bad=1; return false; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
+  /* (v777) 나가기 전 저장 — 자동 저장(💎 받은 3초 뒤 등)이 도는 중이면 save() 가 바로 false 라서, 저장이 잘 되고 있는데도 「저장이 안 돼서 아직 안 나갔어요」가 떴음(느린 와이파이일수록 잦음)
+     → 앞 저장이 끝나기를 12초까지 기다렸다가 저장. 그 사이에 또 자동 저장이 끼면 한 번 더 */
+  async saveOut(){ clearTimeout(this.snT); const t=Date.now(); for(;;){ while(this.busy && Date.now()-t<12000) await new Promise(r=>setTimeout(r, 100)); if(this.busy) return false; const p=this.save(true); const r=await p; if(r || !this.busy || Date.now()-t>=12000) return r; } },
   /* (v745 · 1차 점검 C9) 판이 끝나 💎 가 생기면 3초 뒤 저장 — 60초 시계를 기다리지 않음 (바뀐 게 없으면 서버에 안 감 · 여러 번 불려도 한 번) */
   soon(){ if(!this.on()) return; clearTimeout(this.snT); this.snT=setTimeout(()=>{ if(!document.hidden) this.save(); }, 3000); },
   /* (v745 · C9) 화면을 내리거나 탭을 닫을 때 — rev 를 묻지 않고 PUT 하나(keepalive · rev = 마지막으로 맞춘 rev + 1)로 보냄: 페이지가 내려가는 중에도 나감
@@ -490,7 +493,7 @@ const Acct = {
     this.fcBusy=1; this.fcAt=Date.now(); try{ const r=await this.call({type:"acctFace", uid:a.uid, dev:a.dk, ds:a.ds, f}); if(r && r.ok){ const b=this.get(); if(b && b.uid===a.uid) jset(AK, Object.assign({}, b, {f})); } }finally{ this.fcBusy=0; } },
   /* (v749) 🚪 다 했어요 (학원 패드) — 서버에 저장 ✅ 확인 → 이 아이 기기 목록에서 패드 빼기 → 패드 비우기 · 저장이 안 되면 나가지 않음 */
   async padOut(auto){ if(!this.on()) return {ok:1}; const a=this.get();
-    const ok=await this.save(true), part=!!jget(AS,{}).part; if(!ok && this.on() && this.bad!==2 && !part) return {err:"save"};   /* part(저장 공간 꽉 참) = 올릴 수 없음 → 맡기고 나감 */
+    const ok=await this.saveOut(), part=!!jget(AS,{}).part; if(!ok && this.on() && this.bad!==2 && !part) return {err:"save"};   /* part(저장 공간 꽉 참) = 올릴 수 없음 → 맡기고 나감 */
     let st=false; if(!ok){ st=this.stP ? await this.stP : await this.stash(a); }   /* (v751) 저장 못 하고 나가는 경우(서버가 막음 · 선생님이 기기를 뺌) = 기록을 /hy/move 에 맡겨 두고 · 못 맡기면 패드에 둠(다음 로그인 때 📦) */
     if(this.on()){ try{ await this.call({type:"acctOut", uid:a.uid, dev:a.dk, ds:a.ds}); }catch(e){} }
     this.forget(a.id); const s=this.sum();
@@ -503,7 +506,7 @@ const Acct = {
   /* 로그아웃 — 서버에 저장된 걸 확인한 뒤에만 · 이 기기 기록은 지움 (다음 아이가 섞이지 않게) */
   async logout(){ if(!this.on()) return {ok:1}; if(padOf()){ const r=await this.padOut(); if(r && r.ok) setTimeout(()=>location.reload(), 300); return r; } const a0=this.get();
     if(jget(AS,{}).uid!==a0.uid){ const f=await this.first(true); if(!this.on()) return this.gone(); if(f && f.err==="deny") return this.drop(); if(f && (f.applied || f.later || f.err)) return {err:"save"}; }   /* (v744 · C8) 로그인 때 못 맞춘 기록부터 */
-    const ok=await this.save(true); if(!ok){ if(!this.on()) return this.gone(); if(this.bad===2) return this.drop(); return {err:"save"}; }   /* (v745 · C15) 서버가 이 기기를 막으면 「인터넷」 탓으로 멈추지 않음 */
+    const ok=await this.saveOut(); if(!ok){ if(!this.on()) return this.gone(); if(this.bad===2) return this.drop(); return {err:"save"}; }   /* (v745 · C15) 서버가 이 기기를 막으면 「인터넷」 탓으로 멈추지 않음 */
     const a=this.get(); this.remember(a);
     HYSYNC.wipe();   /* (v744) 기기 칸(효과음·화질 …)은 남김 · 계정 칸만 지움 */
     ["hyeng_me","hyeng_kid","hyeng_tag","hyeng_acts_v1",AK,AS].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });   /* (v744) 선생님 조치 처리 표시도 계정 것 */ try{ localStorage.setItem("hyeng_nick",""); }catch(e){}   // (v727) 태그도 — 다음 아이 기록이 이 아이 태그로 가지 않게

@@ -5,6 +5,8 @@
    · 3D 판(구멍 뚫린 파란 판 · 알이 톡톡 떨어짐 · 이기면 4알 반짝) · 화면 아무 데나 눌러 칸 고르기
    · 상: MG 공통 하루 3판 🪙 (이김 8 · 비김 5 · 짐 3)
    시험 손잡이: MG.run.mode · .bd(칸[c][r]) · .mv · .turn · .me · .over · .win · .play(c) · .ai(lv) · .fast · .menuGo(k) · .ready */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 if(!window.MG) return;
@@ -60,6 +62,7 @@ function css(){ if(document.getElementById("c4Css")) return; const s=document.cr
 #mgUI .c4Emo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));display:flex;flex-direction:row;gap:12px;pointer-events:auto}
 #mgUI .c4Emo button{width:52px;height:52px;border-radius:16px;border:3px solid #4A2E1F;background:#fff;font-size:26px;padding:0;box-shadow:0 4px 0 #4A2E1F} #mgUI .c4Emo button:active{transform:scale(.9)}
 #mgUI .c4Me{position:absolute;left:calc(66px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));font-size:40px;pointer-events:none;opacity:0;transition:all .3s;transform:translateY(10px)} #mgUI .c4Me.on{opacity:1;transform:none}
+@media (orientation:landscape) and (min-height:621px){ #mgUI .c4Emo{left:auto;right:calc(26px + env(safe-area-inset-right));transform:none;bottom:calc(26px + env(safe-area-inset-bottom));gap:14px} #mgUI .c4Emo button{width:66px;height:66px;font-size:34px;border-radius:20px} }   /* (v777) 표정 단추가 판 아랫줄을 덮던 것 */
 #mgUI.c4Menu0 .c4Top,#mgUI.c4Menu0 .c4Emo,#mgUI.c4Menu0 .c4Ban{display:none}
 @media (orientation:landscape) and (max-height:620px){ #mgUI .c4Say{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none} #mgUI .c4Emo{left:calc(12px + env(safe-area-inset-left));transform:none;gap:8px;bottom:calc(14px + env(safe-area-inset-bottom))} #mgUI .c4Me{bottom:calc(70px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left))} #mgUI .c4Top{top:calc(8px + env(safe-area-inset-top));width:min(60vw,520px)} #mgUI .c4Ban{top:calc(74px + env(safe-area-inset-top))} #mgUI .c4Menu .g{grid-template-columns:repeat(4,1fr);width:min(100%,640px)} #mgUI .c4Menu button.co{grid-column:auto;flex-direction:column;min-height:96px} }`; document.head.appendChild(s); }
 

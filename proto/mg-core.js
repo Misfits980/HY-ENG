@@ -24,11 +24,11 @@ const MG=(()=>{
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
   const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
     card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
-    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-sport"]}};
+    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-dart","mg-bowl","mg-sport"]}};
   /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
-  const FILES=["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-sport"];
+  const FILES=["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-dart","mg-bowl","mg-sport"];
   /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
-  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA, "mg-arena-fun":()=>!!window.AFUN, "mg-arena-team":()=>!!window.ATEAM, "mg-arena-ui":()=>!!window.AUI}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
+  const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA, "mg-arena-fun":()=>!!window.AFUN, "mg-arena-team":()=>!!window.ATEAM, "mg-arena-ui":()=>!!window.AUI, "mg-dart":()=>!!window.ADART, "mg-bowl":()=>!!window.ABOWL}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
   const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
     if(!lite || /[?&]mglazy=0/.test(q)) return false; if(navigator.webdriver && !/[?&]mglazy=1/.test(q)) return false; return true; })();
   const LD={};
@@ -39,6 +39,7 @@ const MG=(()=>{
       (document.head||document.documentElement).appendChild(s); });
     LD[n]=p; return p; }
   function need(k){ if(GM[k]) return Promise.resolve(GM[k]); const m=META[k]; if(!m) return Promise.reject(new Error("MG "+k));
+    if(window.HYNEW && HYNEW()) return new Promise(()=>{});   /* (v777) 마을을 켠 뒤 새 버전이 깔림 → 섞이지 않게 마을을 새로 엶 */
     return m.f.reduce((p, n)=>p.then(()=>js(n)), Promise.resolve()).then(()=>{ if(!GM[k]) throw new Error("MG "+k+" 안 붙음"); return GM[k]; }); }
   /* 예전처럼 다 받기 — 차례(async=false)를 지켜 한꺼번에 · 이미 있는 것(쪽 안에 <script> 로 직접 넣은 시험 쪽)은 건너뜀 */
   function eager(){ FILES.forEach(n=>{ if(FOK[n] && FOK[n]()) LD[n]=Promise.resolve(); else js(n).catch(e=>console.warn(e && e.message)); }); }
@@ -61,7 +62,7 @@ const MG=(()=>{
   /* ── 기록 · 오늘 상 (하루 3판까지 🪙) ── */
   const DAY_PAY=3;
   /* (v754 P2 B20) 오늘 판 수(🪙 하루 3판)를 날짜별로 기억(nd · 최근 7일) — 날짜 하나만 기억하면 기기 날짜를 내일↔오늘 바꿀 때마다 판 수가 0 으로 */
-  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} r=r||{}; r.b=r.b||{}; r.t=r.t||{}; const d=today(); r.nd=r.nd||{};
+  function rec(){ let r=null; try{ r=store("hyeng_proto_mg"); }catch(e){} const O=x=>x && typeof x==="object" && !Array.isArray(x) ? x : {};   /* (v777) 저장값이 깨지면 오락실 게임이 다 안 열렸음 */ r=O(r); r.b=O(r.b); r.t=O(r.t); const d=today(); r.nd=O(r.nd);
     if(r.d && r.n && !r.nd[r.d]) r.nd[r.d]=r.n;   /* 예전 모양 옮기기 */
     r.d=d; r.n=r.nd[d]=r.nd[d]||{}; const ks=Object.keys(r.nd).sort(); while(ks.length>7) delete r.nd[ks.shift()]; return r; }
   function recSave(r){ try{ store("hyeng_proto_mg", r); }catch(e){} }
@@ -90,7 +91,8 @@ const MG=(()=>{
 
   /* ── 화면 (게임 중 섬 UI 는 숨김) ── */
   function css(){ if($$("mgCss")) return; const st=document.createElement("style"); st.id="mgCss"; st.textContent=`
-body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(script):not(style){visibility:hidden !important}
+/* (v777) 게임 안에서도 보여야 하는 것: 그래픽 끊김 「다시 시작」(gdFatal) · 다른 탭 쉬는 중(hyTab — 안 보이면 저장이 멈춘 채 계속 놂) · 넘어가는 중(hyGo) · 선생님 말 띠(hyTch — 소리만 나고 안 보였음) */
+body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):not(#gdFatal):not(#hyTab):not(#hyGo):not(#hyTch):not(script):not(style){visibility:hidden !important}
 #mgUI{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--kr);color:#fff;display:none;overflow:hidden}
 #mgUI.on{display:block}
 #mgUI .mgTop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:8px;pointer-events:none}
@@ -660,6 +662,6 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
     let pt=0; function tick(dt, every, after){ if(ST.ok && ST.sent && performance.now()-ST.echo>4000 && performance.now()-ST.sent<3000){ stop(); ST.dead=true; }
       if(ST.ok){ if(ST.dirty){ ST.dirty=false; try{ after && after(); }catch(e){ console.warn(e); } } return; } pt-=dt; if(pt<=0){ pt=every||.3; poll(after); } }
     return {start, stop, put, poll, tick, setAt, get ok(){ return ST.ok; }, get dead(){ return ST.dead; }, ST}; }
-  return {reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
+  return {fresh:1, reg, GM, ORDER, META, need, prefetch, PF, get lazy(){ return LAZY; }, draw, room, track, liveSync, build, labels, lobby, enter, exit, step, result, rec, payLeft, SFX, I, SPOT, GATES, glow, DG, DOOR, whoTick, playSet, PW, whoOpen, whoClose, MULTI, get on(){ return S.on; }, get k(){ return S.k; }, get run(){ return S.run; }, get k(){ return S.k; }, msg, DAY_PAY};
 })();
 window.MG=MG;

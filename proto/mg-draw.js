@@ -8,6 +8,8 @@
    · 상: MG 공통 하루 3판 🪙 (혼자 = 맞힌 수 · 같이 = 1등 10 · 2등 6 · 3등 5 · 그 밖 4)
    방 데이터 /hy/day/mgd<날짜>/<방>/ { h, p, e, fd, g(방장 상태), s/<라운드>/k<n>(그림 줄) }
    시험 손잡이: MG.run.mode · .S · .G · .ready · .menuGo(k) · .key(ch) · .typeWord(s) · .submit() · .giveUp() · .hint() · .pick(i) · .demo() · .fast · .ans() */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 if(!window.MG) return;
@@ -388,7 +390,8 @@ function start(api){
     rn.setScissorTest(false); const cv0=rn.domElement; rn.setViewport(0,0,cv0.width/rn.getPixelRatio(),cv0.height/rn.getPixelRatio()); porCopy(); }
   function porCopy(){ R.querySelectorAll("canvas.dwPor").forEach(el=>{ const c=PCACHE[el.dataset.k]; if(!c) return; if(el.width!==c.width){ el.width=c.width; el.height=c.height; } const q=el.getContext("2d"); q.clearRect(0,0,el.width,el.height); q.drawImage(c,0,0); }); }
   function confetti(n){ const C=["#ff5a5f","#ffd23f","#3fc46a","#3ea2ff","#9a6bff","#ff8466"]; for(let i=0;i<n;i++){ const d=document.createElement("i"); d.className="dwCf"; d.style.left=(Math.random()*100)+"%"; d.style.background=C[i%6]; d.style.animationDelay=(Math.random()*.4)+"s"; d.style.animationDuration=(1.2+Math.random()*.8)+"s"; let L=R.querySelector(".dwCfL"); if(!L){ L=document.createElement("div"); L.className="dwCfL"; R.appendChild(L); } L.appendChild(d); setTimeout(()=>d.remove(), 2600); } }
-  function lineGal(){ const L=(st("hyeng_proto_dwg")||[]).slice(0,5), el=$(".dwLine"); if(!el) return; const PC=["#ff8466","#3ea2ff","#3fc46a","#ffd23f","#9a6bff"]; const n=Math.max(4, L.length);
+  const GL=()=>{ const L=st("hyeng_proto_dwg"); return Array.isArray(L) ? L.filter(x=>x && typeof x==="object" && x.d) : []; };   /* (v777) 그림첩 — 깨진 칸은 빼고 */
+  function lineGal(){ const L=GL().slice(0,5), el=$(".dwLine"); if(!el) return; const PC=["#ff8466","#3ea2ff","#3fc46a","#ffd23f","#9a6bff"]; const n=Math.max(4, L.length);
     el.innerHTML=Array.from({length:n},(_,i)=>{ const x=L[i]; return '<figure style="--r:'+((i%2?1:-1)*(3+i*2))+'deg;--pc:'+PC[i%5]+'">'+(x?'<img src="'+x.d+'" alt="">':["🎨","🖌️","🌈","⭐","🖍️"][i%5])+'</figure>'; }).join(""); }
   const cv=$(".dwBd canvas"), g=cv.getContext("2d"), BD=$(".dwBd"), COV=$(".dwCov"), OV=$(".dwOv"), BX=$(".dwBx"), FB=$(".dwFb"), KB=$(".dwKb"), TL=$(".dwTl"), PL=$(".dwPl"), VB=$(".dwVb"), MENU=$(".dwMenu"), GAL=$(".dwGal"), VT=$(".dwVote");
   const FIT={now:0}; const show=(el,v)=>{ el.style.display=v?"":"none"; FIT.now=1; };   /* (v740) 자판·도구가 바뀐 다음 틱에 바로 맞춤 (12틱 기다리면 느린 패드에서 칠판이 한 번 튐) */
@@ -423,11 +426,16 @@ function start(api){
     if(SNAP.cv && K.length && K.length<=keys.length && K.every((k,i)=>k===keys[i])) n=K.length;
     if(n){ g.globalCompositeOperation="source-over"; g.drawImage(SNAP.cv,0,0); } else clearBoard();
     const L=list.length; for(let i=n;i<L;i++){ if(i===L-1 && L-1>n){ try{ if(!SNAP.cv){ SNAP.cv=document.createElement("canvas"); SNAP.cv.width=PW; SNAP.cv.height=PH; } const q=SNAP.cv.getContext("2d"); q.clearRect(0,0,PW,PH); q.drawImage(cv,0,0); SNAP.k=keys.slice(0,L-1); }catch(e){} } paint(list[i]); } }
-  function emojiPic(e){ clearBoard(); g.save(); g.textAlign="center"; g.textBaseline="middle"; g.font='520px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(e, PW/2, PH/2+30); g.restore(); }
+  /* (v777) 큰 그림이 흐렸음 — 글꼴 이모지는 작은 사진(아이패드 160px · 갤럭시 136px)이라 520px 로 늘리면 뭉개짐 → 선으로 된 그림(assets/mg/draw/*.svg · Twemoji CC-BY)을 받아 또렷하게. 못 받으면 전처럼 글꼴로 */
+  const EPB="../assets/mg/draw/", EPI={}; let epN=0;
+  function epCode(e){ const c=[...e].map(x=>x.codePointAt(0).toString(16)); return (c.indexOf("200d")>=0 ? c : c.filter(x=>x!=="fe0f")).join("-"); }
+  function epLoad(e){ if(EPI[e]) return EPI[e]; return EPI[e]=new Promise((ok,no)=>{ const m=new Image(); m.onload=()=>ok(m); m.onerror=()=>{ delete EPI[e]; no(); }; m.src=EPB+epCode(e)+".svg"; }); }
+  function emojiPic(e){ const n=++epN; const font=()=>{ clearBoard(); g.save(); g.textAlign="center"; g.textBaseline="middle"; g.font='520px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(e, PW/2, PH/2+30); g.restore(); };
+    font(); epLoad(e).then(m=>{ if(n!==epN || !S || W[S.cur]===undefined || W[S.cur][2]!==e) return; const z=Math.min(PW,PH)*.8; clearBoard(); g.drawImage(m,(PW-z)/2,(PH-z)/2,z,z); }).catch(()=>{}); const nx=S && S.q && S.q[0]; if(nx!==undefined && W[nx]) epLoad(W[nx][2]).catch(()=>{}); }
   function thumb(){ try{ const c=document.createElement("canvas"); c.width=200; c.height=150; c.getContext("2d").drawImage(cv,0,0,200,150); return c.toDataURL("image/jpeg",.7); }catch(e){ return ""; } }
-  function galAdd(i){ const L=st("hyeng_proto_dwg")||[]; const d=thumb(); if(!d) return; L.unshift({w:W[i][0], ko:W[i][1], d, at:Date.now()}); st("hyeng_proto_dwg", L.slice(0,12)); }
+  function galAdd(i){ const L=GL(); const d=thumb(); if(!d) return; L.unshift({w:W[i][0], ko:W[i][1], d, at:Date.now()}); st("hyeng_proto_dwg", L.slice(0,12)); }
   /* ── 내 기록 ── */
-  const REC=()=>{ const r=st("hyeng_proto_dwr")||{}; r.best=r.best|0; r.ok=r.ok|0; r.drawn=r.drawn|0; r.recent=r.recent||[]; return r; };
+  const REC=()=>{ let r=st("hyeng_proto_dwr"); if(!r || typeof r!=="object" || Array.isArray(r)) r={};   /* (v777) 저장값이 깨져도 열리게 */ r.best=r.best|0; r.ok=r.ok|0; r.drawn=r.drawn|0; r.recent=Array.isArray(r.recent)?r.recent:[]; return r; };
   const saveRec=r=>st("hyeng_proto_dwr", r);
   /* ── 글자 칸 · 자판 ── */
   let typed="", wordLen=0, hintMap={}, kbOn=false, onSubmit=null;
@@ -449,14 +457,14 @@ function start(api){
   function bar(rd, sc, frac){ $(".dwBar .rd").textContent=rd; $(".dwBar .sc").textContent=sc; TMB.style.transform="scaleX("+Math.max(0,Math.min(1,frac))+")"; TMW.classList.toggle("low", frac<.2); }
 
   /* ══ 메뉴 ══ */
-  function menuShow(){ mode="menu"; kb(false); VB.classList.remove("on"); show(KB,0); show(TL,0); GAL.classList.remove("on"); const r=REC(), G0=st("hyeng_proto_dwg")||[];
+  function menuShow(){ mode="menu"; kb(false); VB.classList.remove("on"); show(KB,0); show(TL,0); GAL.classList.remove("on"); const r=REC(), G0=GL();
     PUI.menu(U, {g:"draw", title:"그림 맞히기", sub:"친구 그림을 보고 영어로 직접 써서 맞혀요", av:api.av, nick:api.nick, stats:[["trophy",r.best,"최고 점수"],["✅",r.ok,"맞힌 단어"],["🖍️",r.drawn,"그린 그림"]],
       tiles:[{k:"solo", emoji:"🧩", pic:PUI.ic3("puzzle"), bg:"#fff0c4", nm:"혼자 연습", sub:"그림 퍼즐 · 8문제"},{k:"sketch", emoji:"🖍️", pic:PUI.ic3("crayon"), bg:"#dff2ff", nm:"그려 보기", sub:"그림첩에 쏙"},{k:"gal", emoji:"🖼️", pic:PUI.ic3("frame"), bg:"#ffe6ee", nm:"그림첩", sub:G0.length+"장"}],
       seg:{items:[1,2,3].map(i=>[String(i), LV[i].ic+" "+LV[i].nm+'<small class="dwSg">'+LV[i].gr+'</small>']), on:SET.lv, pick:v=>{ SET.lv=+v; st("hyeng_proto_dwset", SET); menuShow(); }},
       primary:{k:"co", label:"친구랑 그리고 맞히기", sub:"2~6명 · 그리고, 영어로 맞히고, 작품 투표!", ic:"swords"}, primaryTop:true, pay:MG.payLeft("draw"), onPick:k=>menuGo(k)});
     bar("","",1); }
   function menuGo(m){ PUI.menuHide(U); if(m==="solo") startSolo(); else if(m==="co") startCo(); else if(m==="sketch") startSketch(); else if(m==="gal") galShow(); }
-  function galShow(){ mode="gal"; GAL.classList.add("on"); const L=st("hyeng_proto_dwg")||[];
+  function galShow(){ mode="gal"; GAL.classList.add("on"); const L=GL();
     GAL.innerHTML='<div class="gh"><button data-g="menu">◀ 메뉴</button><h3>🖼️ 내 그림첩</h3><span class="n">'+L.length+'장</span></div>'+(L.length?'<div class="gr">'+L.map(x=>'<figure><img src="'+x.d+'" alt=""><b>'+esc(x.w)+'</b> · '+esc(x.ko)+'</figure>').join("")+'</div>':'<div class="none">아직 그림이 없어요 — 「🖍️ 그려 보기」나 「👫 같이」에서 그려 봐요!</div>')+'<button>☰ 메뉴</button>';
     GAL.querySelectorAll("button").forEach(b=>b.onclick=()=>{ GAL.classList.remove("on"); menuShow(); }); GAL.scrollTop=0; }
 

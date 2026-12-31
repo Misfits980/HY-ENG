@@ -86,7 +86,7 @@ const GUEST=(()=>{
     let g=null; try{ g=TFAC.petMesh(d.p); }catch(e){} if(!g) return null; const root=new THREE.Group(); g.scale.setScalar(d.s||1); root.add(g); return {kind:"p", g:root, B:g.userData.body||g, hy:(d.p==="chick"?.66:.9)*(d.s||1)}; }
   function bad(x, z){ try{ return ISLE.blocked(Math.floor(x), Math.floor(z)) || ISLE.busyAt(x, z, .7); }catch(e){ return false; } }   /* 막힌 칸 + 화분·의자 같은 장식 둘레 */
   function free(x, z){ if(bad(x,z)) return false; return !A.some(G=>G.g && Math.hypot(G.g.position.x-x, G.g.position.z-z)<1.6); }
-  function lineFree(x0,z0,x1,z1){ for(let k=1;k<=6;k++){ const t=k/6; if(bad(x0+(x1-x0)*t, z0+(z1-z0)*t)) return false; } return true; }
+  function lineFree(x0,z0,x1,z1){ const N=Math.max(6, Math.ceil(Math.hypot(x1-x0, z1-z0)/.2)); for(let k=1;k<=N;k++){ const t=k/N;   /* (v777) 1칸마다 → 0.2칸마다 봄 (장식 모서리를 스치며 지나가던 것) */ if(bad(x0+(x1-x0)*t, z0+(z1-z0)*t)) return false; } return true; }
   function freeY(x, z){ try{ if(ISLE.blocked(Math.floor(x), Math.floor(z)) || ISLE.busyAt(x, z, .4)) return false; }catch(e){} return !A.some(G=>G.g && Math.hypot(G.g.position.x-x, G.g.position.z-z)<1.2); }   /* 마당 = 꾸밈이 많아 둘레를 좁게 봄 */
   function spot(i, n, cx){ if(cx){ for(let k=0;k<40;k++){ const an=k*.61+i*.9, r=1.2+(k%5)*.45, x=cx[0]+Math.cos(an)*r, z=cx[1]+Math.sin(an)*r; if(freeY(x,z)) return [x,z]; } return null; }
     const yd=false; cx=FC; for(let k=0;k<24;k++){ const an=(i/Math.max(1,n))*Math.PI*2+.4+k*.53, r=yd ? 1.4+(k%4)*.55 : 4.2+((k*1.7+i)%4); const x=cx[0]+Math.cos(an)*r, z=cx[1]+Math.sin(an)*r; if(free(x,z)) return [x,z]; } return yd ? null : [FC[0]+4.5, FC[1]+4.5]; }

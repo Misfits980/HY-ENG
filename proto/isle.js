@@ -1347,7 +1347,11 @@ const ISLE=(()=>{
       if(r==="taken"){ toast("😮 방금 친구가 그 땅을 골랐어요 — 다른 땅을 골라 봐요", 2600); await loadLots(); rebuild(); drawLabels(); return; }
       if(r==="err"){ toast("📡 인터넷이 잠깐 안 돼요 — 다시 해 봐요", 2400); return; }
       setTimeout(()=>{ rebuild(); const d=doorCell(); hero.path=[]; hero.moving=false; hero.slide=null; hero.cx=d[0]; hero.cz=d[1]; hero.g.position.set(d[0]+.5,0,d[1]+.5); faceOut(); drawLabels(); placeCamera();
-        try{ confetti && confetti(); }catch(e){} toast("🎉 새 집이에요! <b>"+L.hood+" "+L.n+"번 땅</b>", 2600); }, 400); }); }
+        try{ partyConf(); }catch(e){} toast("🎉 새 집이에요! <b>"+L.hood+" "+L.n+"번 땅</b>", 2600); }, 400); }); }
+  /* (v777) 이사 축하 색종이 — 마을에는 confetti() 가 없어서 아무것도 안 나왔음 */
+  function partyConf(){ if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C=["#ffd37a","#ff8f70","#8fe3ff","#9fe86b","#c8a8ff","#ff9ad5"];
+    for(let i=0;i<36;i++){ const d=document.createElement("i"); d.style.cssText="position:fixed;top:-20px;left:"+(Math.random()*100)+"vw;width:"+(8+i%3*3)+"px;height:"+(13+i%4*3)+"px;border-radius:3px;z-index:60;pointer-events:none;background:"+C[i%C.length]; document.body.appendChild(d);
+      const a=d.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},{transform:"translate("+((Math.random()-.5)*160|0)+"px,"+(innerHeight*(.75+Math.random()*.4)|0)+"px) rotate("+(300+Math.random()*500|0)+"deg)",opacity:.15}],{duration:1700+Math.random()*1100,delay:Math.random()*450,easing:"cubic-bezier(.25,.4,.6,1)",fill:"both"}); a.onfinish=()=>d.remove(); setTimeout(()=>d.remove(), 4200); } }
   /* (v539) 집이 생기는 순간 — 땅에서 쑥 올라오며 통통 + 먼지 */
   function riseHouse(){ const L=myHouse; if(!L || !L.obj) return; const W_=L.obj, y0=W_.position.y, t0=performance.now();
     const dust=[]; for(let i=0;i<10;i++){ const m=new THREE.Mesh(geo_("dust",()=>new THREE.IcosahedronGeometry(.25,0)), new THREE.MeshBasicMaterial({color:0xf3e2c0, transparent:true, opacity:.9})); const a=i/10*6.283; m.position.set(L.x+OX+Math.cos(a)*1.1,.2,L.z+OZ+Math.sin(a)*1.1); m.userData.v=[Math.cos(a)*1.4,1.2,Math.sin(a)*1.4]; G.add(m); dust.push(m); }

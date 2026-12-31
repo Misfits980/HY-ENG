@@ -261,7 +261,7 @@ const TECO=(()=>{
         +'<div class="teNote">🪙 는 사라지지 않아요 — 오늘 다 못 바꾸면 내일 또 · 환율은 한 시간마다 바뀌어요 (모든 친구 같은 값)</div>';
     } else { const b=bankV();
       body='<div class="teRow"><i>🐷</i><span><b>자유 저금 <span class="teC">🪙 '+fmt(b.sv)+'</span></b><small>한 달마다 2% 이자 (복리 · 한 달 내내 넣어 둔 만큼) · 언제든 넣고 빼요'+(BK.sv?' · 다음 이자까지 '+nextIn(BK.st)+'일':'')+'</small></span><span class="r"><button class="go" data-dep="sv">넣기</button><button data-wd="sv" '+(BK.sv?'':'disabled')+'>찾기</button></span></div>'
-        +'<div class="teRow"><i>📅</i><span><b>한 달 적금 · 5%</b><small>넣으면 한 달 묶여요 · 한 달 지나면 <b>5%</b> · 찾아서 다시 넣으면 또 5% · 중간에 찾으면 이자 없음</small></span><span class="r"><button class="go" data-dep="lk">넣기</button></span></div>'
+        +'<div class="teRow"><i>📅</i><span><b>한 달 적금 · 5%</b><small>넣으면 한 달 묶여요 · 한 달 지나면 5% · 찾아서 다시 넣으면 또 5% · 중간에 찾으면 이자 없음</small></span><span class="r"><button class="go" data-dep="lk">넣기</button></span></div>'
         +BK.lk.map((x,i)=>{ const m=months(x.t); return '<div class="teRow" style="margin-left:24px"><i>📅</i><span><b class="teC">🪙 '+fmt(val(x,PRODUCT.lk.r))+'</b><small>넣은 돈 🪙'+fmt(x.a)+' · '+(m<1?'⏳ '+nextIn(x.t)+'일 뒤 5% 이자':'🎉 이자 받았어요 · 찾아서 다시 넣으면 또 5%')+'</small></span><span class="r"><button data-wd="lk" data-i="'+i+'">찾기</button></span></div>'; }).join("")
         +'<div class="teNote">이자는 한 달(30일)마다 붙어요 · '+(srvOK()?'시간은 마을 서버 시계로 재요':'📡 서버 시계를 못 받아서 은행이 잠깐 쉬어요 (인터넷 연결 뒤에 다시)')+'</div>';
     }

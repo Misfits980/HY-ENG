@@ -5,6 +5,8 @@
    · 아이콘 = 본 게임 그림 (assets/ui/hud-icons · menu-icons · result-badges)
    · 캐릭터 그림 = buildAvatar 를 작은 렌더러로 한 번 찍어 PNG 로 (모양별 저장)
    PUI.menu(host, o) · PUI.result(host, o) · PUI.count(host, cb, fast) · PUI.ic(name, px) · PUI.av(av, kind) · PUI.css() */
+/* (v777) 🧩 옛 화면 + 새 게임 파일 섞임 막기 — 마을에 있는 동안 새 버전이 깔리면 옛 mg-core 가 새 게임 파일을 받음(볼링이 「안 열렸어요」만 되풀이) → 마을을 한 번 새로 엶 (1분에 한 번만 · 새 mg-core 는 MG.fresh 가 있음) */
+(function(){ try{ if(!window.MG || MG.fresh) return; var t=+sessionStorage.getItem("hy_rl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("hy_rl", String(Date.now())); location.reload(); }catch(e){} })();
 (function(){
 "use strict";
 const HUD=["heart","heart0","pause","gear","clock","star","flag","fire"], MEN=["play","retry","book","trophy","plus","question","swords"], BAD=["bronze","silver","gold","crown"];
@@ -178,10 +180,77 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
 #mgUI .puR .prog .b i{animation:puBar .8s ease-out backwards .7s} @keyframes puBar{from{width:0}}
 #mgUI .puR .bt .again{animation:puPulse 1.5s ease-in-out infinite 1.2s} @keyframes puPulse{50%{scale:1.03}}
 }
+/* ═══ (v777) 게임마다 자기 첫 화면 — 사용자 「게임들 시작화면이 진짜 아쉽더라」 「다른게임들도 한번보자」
+   전: 다섯 게임이 같은 나무 간판 + 줄무늬 종이 판 · 패드 가로에서는 무대가 100px 남짓이라 캐릭터가 안 보임
+   후: 컬러팡 = 카드 세 장 제목 · 자주색 카드 상자 / 4줄 팡 = 알 제목 · 파란 판 / 과일 = 과일색 제목 · 나무 상자 / 그림 = 크레용 제목 · 스케치북 / 발판 = 불 켜진 칸 제목 · 네온 판
+   넓은 가로 화면(높이 620 넘음) = 왼쪽 무대 크게 + 오른쪽 판 */
+@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice2.woff2") format("woff2");font-display:swap}
+#mgUI .puM.nu{--t:clamp(46px,14.6vw,64px);--jf:"HY Juice",var(--kr)}
+#mgUI .puM.nu .puTtl{margin-top:9px;padding-top:0} #mgUI .puM.nu .puTtl::before,#mgUI .puM.nu .puTtl::after{display:none}
+#mgUI .puM.nu .puTtl h2{min-width:0;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-family:var(--jf);font-size:var(--t);line-height:1;color:#fff;display:inline-flex;justify-content:center;align-items:center;gap:.05em} #mgUI .puM.nu .puTtl h2::before,#mgUI .puM.nu .puTtl h2::after{display:none}
+#mgUI .puM.nu .puTtl h2 i{font-style:normal;display:grid;place-items:center;position:relative} #mgUI .puM.nu .puTtl h2 i.sp{width:.16em}
+#mgUI .puM.nu .puTtl p{margin:9px auto 0;border-radius:999px;padding:6px 16px 7px;font-size:14.5px;background:var(--sub,rgba(40,24,60,.82));text-shadow:none}
+#mgUI .puM.nu .puPanel::before{display:none} #mgUI .puM.nu .puPanel{padding-top:20px}
+#mgUI .puM.nu.puIn .puTtl{animation:none} #mgUI .puM.nu.puIn .puTtl h2 i{animation:nuL .5s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(.1s + var(--i)*.07s)} @keyframes nuL{from{transform:translateY(-90px) rotate(var(--r,0deg)) scale(.5);opacity:0}}
+/* 🃏 컬러팡 */
+#mgUI .g-card.nu{--aw:#6b2fa0;--sub:rgba(66,24,104,.9)} #mgUI .g-card.nu .puTtl h2{gap:0;padding-top:.06em}
+#mgUI .g-card.nu .puTtl h2 i{width:1.16em;height:1.56em;border-radius:.17em;border:.075em solid #fff;background:var(--c);box-shadow:0 .07em 0 rgba(40,14,60,.55),0 .16em .22em rgba(40,14,60,.3);transform:translateY(var(--y,0)) rotate(var(--r));margin:0 -.05em;text-shadow:0 .05em 0 rgba(40,14,60,.35)}
+#mgUI .g-card.nu .puTtl h2 i:nth-child(1){--c:#ee3f4b;--r:-10deg;--y:.08em} #mgUI .g-card.nu .puTtl h2 i:nth-child(2){--c:#f7a800;--r:0deg;z-index:1} #mgUI .g-card.nu .puTtl h2 i:nth-child(3){--c:#2f8ff0;--r:10deg;--y:.08em;z-index:2}
+#mgUI .g-card.nu .puTtl p{margin-top:.75em}
+#mgUI .g-card.nu .puPanel{--pl:#d8c3ea;background:radial-gradient(circle at 50% 0,#8a45c4 0,#5c2490 62%);border-color:#3b1363;box-shadow:inset 0 0 0 5px #5c2490,inset 0 0 0 7px rgba(255,214,102,.75),0 -8px 26px rgba(60,30,20,.24);padding:24px 18px calc(20px + env(safe-area-inset-bottom))}
+#mgUI .g-card.nu .puBtn.pk{border:3px solid #fff;border-radius:16px;background:#ffc21f;color:#4a2300;text-shadow:none;box-shadow:0 5px 0 #2d0c50} #mgUI .g-card.nu .puBtn.pk.sec{background:#2f8ff0;color:#fff;border-color:#fff;box-shadow:0 5px 0 #2d0c50;text-shadow:0 2px 0 rgba(10,40,90,.4)}
+#mgUI .g-card.nu .puSeg button{border-color:rgba(255,255,255,.4);background:rgba(40,10,70,.45);color:#f1e2ff} #mgUI .g-card.nu .puSeg button.on{background:#fff;color:#5c2490;border-color:#fff;text-shadow:none}
+#mgUI .g-card.nu .puTile{border-radius:14px;border-color:#fff;box-shadow:0 5px 0 #2d0c50}
+/* 🔴 4줄 팡 */
+#mgUI .g-c4.nu{--aw:#2456d8;--sub:rgba(20,48,130,.92)} #mgUI .g-c4.nu .puTtl h2{gap:.06em}
+#mgUI .g-c4.nu .puTtl h2 i:not(.sp){width:1.34em;height:1.34em;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--c) 0 56%,var(--d) 57% 62%,var(--c) 63%);box-shadow:0 .09em 0 var(--d),0 .17em .2em rgba(20,30,80,.32);color:#fff;text-shadow:0 .05em 0 var(--d)} #mgUI .g-c4.nu .puTtl h2 i{--c:#f0414f;--d:#a81d33} #mgUI .g-c4.nu .puTtl h2 i:nth-child(2),#mgUI .g-c4.nu .puTtl h2 i:nth-child(5){--c:#ffc21f;--d:#c07a00}
+#mgUI .g-c4.nu .puTtl h2 i.sp{display:none} #mgUI .g-c4.nu .puTtl p{margin-top:.8em}
+#mgUI .g-c4.nu .puPanel{--pl:#bcd0ff;background:linear-gradient(#3b74f5,#2456d8);border-color:#163a9e;box-shadow:inset 0 5px 0 rgba(255,255,255,.28),0 -8px 26px rgba(20,30,80,.26);padding-top:58px}
+#mgUI .g-c4.nu .c4H{position:absolute;left:18px;right:18px;top:15px;display:flex;justify-content:space-between;pointer-events:none} #mgUI .g-c4.nu .c4H i{width:26px;height:26px;border-radius:50%;background:#dfe9ff;box-shadow:0 0 0 3px #163a9e,inset 0 3px 0 rgba(20,40,110,.22)} #mgUI .g-c4.nu .c4H i.r{background:#f0414f} #mgUI .g-c4.nu .c4H i.y{background:#ffc21f}
+#mgUI .g-c4.nu .puTile{border-color:#163a9e;box-shadow:0 5px 0 #163a9e} #mgUI .g-c4.nu .puTile .pic{border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 7px #f0414f} #mgUI .g-c4.nu .puTile:nth-child(even) .pic{box-shadow:0 0 0 4px #fff,0 0 0 7px #ffb400} #mgUI .g-c4.nu .puTile{gap:5px;padding-top:11px}
+#mgUI .g-c4.nu .puBtn.pk{border:3px solid #fff;background:#f0414f;box-shadow:0 5px 0 #163a9e;text-shadow:0 2px 0 rgba(110,10,30,.45)}
+/* 🍉 과일 합치기 */
+#mgUI .g-fruit.nu{--aw:#d9383f;--sub:rgba(120,34,40,.92)}
+#mgUI .g-fruit.nu .puTtl h2 i:not(.sp){color:var(--c);-webkit-text-stroke:.2em #fff;paint-order:stroke fill;filter:drop-shadow(0 .06em 0 rgba(120,60,20,.5));transform:rotate(var(--r))} #mgUI .g-fruit.nu .puTtl h2 i:nth-child(1){--c:#e8283c;--r:-4deg} #mgUI .g-fruit.nu .puTtl h2 i:nth-child(2){--c:#f57c00;--r:3deg} #mgUI .g-fruit.nu .puTtl h2 i:nth-child(4){--c:#e0a100;--r:-3deg} #mgUI .g-fruit.nu .puTtl h2 i:nth-child(5){--c:#2f9e44;--r:3deg} #mgUI .g-fruit.nu .puTtl h2 i:nth-child(6){--c:#7b3fc4;--r:-3deg}
+#mgUI .g-fruit.nu .puTtl h2 i:nth-child(1)::after{content:"";position:absolute;left:.52em;top:-.24em;width:.34em;height:.2em;border-radius:0 100% 0 100%;background:#46b04c;box-shadow:inset 0 -.04em 0 #2f8a38;transform:rotate(-14deg)}
+#mgUI .g-fruit.nu .puPanel{--pl:#8a5a30;background:repeating-linear-gradient(#c98e55 0 56px,#8a5a30 56px 59px,#d49a60 59px 115px,#8a5a30 115px 118px);border:4px solid #7a4c26;border-bottom:0;box-shadow:inset 0 4px 0 rgba(255,235,200,.4),0 -8px 26px rgba(60,30,20,.26);padding:22px 18px calc(20px + env(safe-area-inset-bottom))}
+#mgUI .g-fruit.nu .puPanel::after{content:"";position:absolute;inset:9px;pointer-events:none;background:radial-gradient(circle,#5e3a1c 0 3.5px,transparent 4px) 0 0/8px 8px no-repeat,radial-gradient(circle,#5e3a1c 0 3.5px,transparent 4px) 100% 0/8px 8px no-repeat}
+#mgUI .g-fruit.nu .puBtn.pk{border:3px solid #fff;background:#35a94a;box-shadow:0 6px 0 #1c6b2c;text-shadow:0 2px 0 rgba(10,70,20,.5)}
+/* 🎨 그림 맞히기 */
+#mgUI .g-draw.nu{--aw:#14806f;--sub:rgba(12,82,72,.92)}
+#mgUI .g-draw.nu .puTtl h2 i:not(.sp){color:var(--c);-webkit-text-stroke:.18em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em 0 rgba(20,60,60,.35));transform:translateY(var(--y,0)) rotate(var(--r))} #mgUI .g-draw.nu .puTtl h2 i:nth-child(1){--c:#e8384c;--r:-6deg} #mgUI .g-draw.nu .puTtl h2 i:nth-child(2){--c:#1f7fe0;--r:4deg;--y:.05em} #mgUI .g-draw.nu .puTtl h2 i:nth-child(4){--c:#f08a00;--r:-5deg} #mgUI .g-draw.nu .puTtl h2 i:nth-child(5){--c:#1c9a5b;--r:5deg;--y:.05em} #mgUI .g-draw.nu .puTtl h2 i:nth-child(6){--c:#8a3fd0;--r:-4deg}
+#mgUI .g-draw.nu .puTtl h2{padding-bottom:.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9 Q22 1 40 9 T76 9 T112 9 T148 9 T184 9 T220 9 T256 9 T296 8' fill='none' stroke='%23ff9d2e' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") 50% 100%/86% .22em no-repeat}
+#mgUI .g-draw.nu .puPanel{--pl:#b9c9d6;background:linear-gradient(90deg,transparent 0 31px,rgba(240,90,110,.32) 31px 33px,transparent 33px),repeating-linear-gradient(#fffef9 0 33px,#d7e8f2 33px 34.5px);border-color:#a9bccb;padding-top:50px;border-radius:14px 14px 0 0}
+#mgUI .g-draw.nu .puPanel::after{content:"";position:absolute;left:12px;right:12px;top:-13px;height:44px;pointer-events:none;background:linear-gradient(#8b98a5,#dfe6ec 45%,#7d8a97) 9px 0/7px 32px repeat-x;background:radial-gradient(circle at 13px 33px,#51606d 0 6px,transparent 6.5px) 0 0/26px 44px repeat-x,linear-gradient(90deg,transparent 0 10px,#6d7b88 10px 11.5px,#eef3f7 11.5px 14.5px,#6d7b88 14.5px 16px,transparent 16px) 0 0/26px 33px repeat-x}
+#mgUI .g-draw.nu .puBtn.pk{border:3px solid #fff;background:#f2542d;box-shadow:0 5px 0 #a8300f;text-shadow:0 2px 0 rgba(120,30,0,.45)} #mgUI .g-draw.nu .puTile{border-color:#c3d2dd;box-shadow:0 4px 0 rgba(60,90,110,.25)} #mgUI .g-draw.nu .puTile::before{content:"";position:absolute;top:-9px;left:50%;width:46px;height:17px;margin-left:-23px;background:rgba(255,206,90,.88);transform:rotate(-3deg)} #mgUI .g-draw.nu .puTile:nth-child(2)::before{background:rgba(120,205,190,.88);transform:rotate(2deg)} #mgUI .g-draw.nu .puTile:nth-child(3)::before{background:rgba(255,160,185,.88)}
+/* 🟦 발판 게임 */
+#mgUI .g-grid.nu{--aw:#2f6bff;--sub:rgba(8,12,44,.86)}
+#mgUI .g-grid.nu .puTtl h2{gap:.08em} #mgUI .g-grid.nu .puTtl h2 i:not(.sp){width:1.28em;height:1.28em;border-radius:.2em;background:linear-gradient(rgba(255,255,255,.36),rgba(255,255,255,0) 42%),var(--c);border:.05em solid rgba(255,255,255,.75);box-shadow:0 .1em 0 var(--d),0 0 .42em var(--c);text-shadow:0 .05em 0 var(--d)}
+#mgUI .g-grid.nu .puTtl h2 i:nth-child(1){--c:#1f7bff;--d:#0c3b96} #mgUI .g-grid.nu .puTtl h2 i:nth-child(2){--c:#14b85a;--d:#0a6231} #mgUI .g-grid.nu .puTtl h2 i:nth-child(4){--c:#ff3358;--d:#98122d} #mgUI .g-grid.nu .puTtl h2 i:nth-child(5){--c:#f2a500;--d:#8f5a00} #mgUI .g-grid.nu .puTtl p{margin-top:.95em}
+#mgUI .g-grid.nu .puPanel{--pl:#4b59c8;--ps:rgba(0,0,0,.45);--pk:#fff;color:#fff;background:linear-gradient(rgba(27,32,92,.97),rgba(13,16,52,.98));border:3px solid #35d6ff;border-bottom:0;box-shadow:0 0 22px rgba(53,214,255,.5),inset 0 0 0 4px rgba(255,92,200,.32)}
+#mgUI .g-grid.nu .puTile,#mgUI .g-grid.nu .puSeg button{background:#232a72;color:#fff;border-color:#5b6be0} #mgUI .g-grid.nu .puTile small{color:#c2ccff} #mgUI .g-grid.nu .puSeg button.on{background:#1f7bff;border-color:#bfe0ff;box-shadow:0 0 12px rgba(80,160,255,.8)} #mgUI .g-grid.nu .puBtn.pk{border:3px solid #d5ffe6;background:#12b35a;box-shadow:0 5px 0 #075f2d,0 0 18px rgba(40,230,130,.5);text-shadow:0 2px 0 rgba(0,60,25,.6)}
+#mgUI .g-grid.nu .puChip{background:#1b205c;border-color:#5b6be0;color:#d5dcff} #mgUI .g-grid.nu .puChip b{color:#fff}
+/* 패드 세로 */
+@media (min-width:700px) and (min-height:900px){ #mgUI .puM.nu{--t:92px} #mgUI .puM.nu .puTtl{margin-top:2px} #mgUI .puM.nu .puTtl h2{font-size:var(--t);min-width:0;padding:0;border:0} #mgUI .g-draw.nu .puTtl h2{padding-bottom:.2em} #mgUI .puM.nu .puTtl p{font-size:19px;padding:9px 24px 10px} #mgUI .puM.nu .puPanel{padding-left:26px;padding-right:26px} #mgUI .g-fruit.nu .puPanel{border-bottom:4px solid #7a4c26} #mgUI .g-grid.nu .puPanel{border-bottom:3px solid #35d6ff} #mgUI .g-card.nu .puPanel,#mgUI .g-c4.nu .puPanel{border-bottom:2.5px solid #3b1363} #mgUI .g-c4.nu .puPanel{border-bottom-color:#163a9e;padding-top:66px} #mgUI .g-draw.nu .puPanel{border-radius:16px;padding-top:62px} #mgUI .g-c4.nu .puTile .pic,#mgUI .g-card.nu .puTile .pic{width:88px;height:88px} }
+/* 넓은 가로 = 왼쪽 무대 크게 · 오른쪽 판 */
+@media (orientation:landscape) and (min-height:621px){
+  #mgUI .puM.nu{--t:clamp(56px,7.4vw,92px);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(390px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:14px;padding:calc(8px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 20px 0}
+  #mgUI .puM.nu .puBar{grid-column:1 / -1;grid-row:1} #mgUI .puM.nu .puTtl{grid-column:1;grid-row:2;margin-top:14px} #mgUI .puM.nu .puTtl p{font-size:18px;padding:8px 22px 9px}
+  #mgUI .puM.nu .puHero{grid-column:1;grid-row:3;min-height:0;align-self:stretch;justify-self:stretch;height:auto} #mgUI .puM.nu .stats{grid-column:1;grid-row:4;margin:0 0 4px;align-self:end} #mgUI .puM.nu .stats .puChip{min-height:40px;font-size:16.5px;padding:3px 15px 3px 8px} #mgUI .puM.nu .stats .puChip b{font-size:20px}
+  #mgUI .puM.nu .puPanel{grid-column:2;grid-row:2 / span 3;align-self:center;width:100%;max-width:600px;justify-self:center;border-radius:26px;gap:16px;padding-left:24px;padding-right:24px;padding-bottom:26px}
+  #mgUI .g-card.nu .puPanel{border-bottom:2.5px solid #3b1363;padding-top:28px} #mgUI .g-c4.nu .puPanel{border-bottom:2.5px solid #163a9e;padding-top:64px} #mgUI .g-fruit.nu .puPanel{border-bottom:4px solid #7a4c26} #mgUI .g-draw.nu .puPanel{border-bottom:2.5px solid #a9bccb;border-radius:16px;padding-top:58px} #mgUI .g-grid.nu .puPanel{border-bottom:3px solid #35d6ff}
+  #mgUI .puM.nu .puTiles{gap:14px} #mgUI .puM.nu .puTile{min-height:148px;border-radius:20px} #mgUI .puM.nu .puTile .pic{width:84px;height:84px} #mgUI .puM.nu .puTile b{font-size:21px} #mgUI .puM.nu .puTile small{font-size:14.5px} #mgUI .puM.nu .puBtn.pk{min-height:78px;font-size:29px!important} #mgUI .puM.nu .puTwo .puBtn.pk{font-size:clamp(19px,2.1vw,25px)!important;padding:7px 6px;white-space:nowrap} #mgUI .puM.nu .puBtn.two small{font-size:15.5px} #mgUI .puM.nu .puSeg button{min-height:54px;font-size:18.5px} #mgUI .puM.nu .puTwo{gap:14px}
+  #mgUI .puM.nu .puTiles[style*="--n:4"]{grid-template-columns:1fr 1fr} #mgUI .puM.nu .puTiles[style*="--n:4"] .puTile{min-height:136px} #mgUI .puM.nu .puTiles[style*="--n:4"] .puTile .pic{width:74px;height:74px}
+  #mgUI .puM.nu .frLed{width:100%!important;max-width:none!important;box-sizing:border-box} }
+/* 낮은 가로(휴대폰) */
+@media (orientation:landscape) and (max-height:620px){ #mgUI .puM.nu{--t:32px} #mgUI .puM.nu .puTtl{margin-top:0;padding-top:2px} #mgUI .puM.nu .puTtl h2{font-size:var(--t);padding:0;min-width:0;border:0} #mgUI .puM.nu .puPanel{padding:14px 12px calc(9px + env(safe-area-inset-bottom))} #mgUI .g-c4.nu .puPanel{padding-top:12px} #mgUI .g-c4.nu .c4H{display:none} #mgUI .g-draw.nu .puPanel{padding-top:34px} #mgUI .g-draw.nu .puTile::before{display:none} #mgUI .g-c4.nu .puTile{gap:3px;padding-top:7px} }
+#mgUI .puM.nu.puTight{--t:40px} #mgUI .puM.nu.puTight .puTtl h2{font-size:var(--t);padding:0} #mgUI .puM.nu.puTight .puPanel{padding-top:16px} #mgUI .g-c4.nu.puTight .puPanel{padding-top:14px} #mgUI .g-c4.nu.puTight .c4H{display:none} #mgUI .g-draw.nu.puTight .puPanel{padding-top:38px}
+@media (prefers-reduced-motion:reduce){ #mgUI .puM.nu.puIn .puTtl h2 i{animation:none} }
 `; document.head.appendChild(s); }
 
 /* ── 첫 화면 ── o={g:게임 이름표, title, sub, av, stats:[[icon|emoji, num, label]], tiles:[{k, pic|emoji, nm, sub, bd}], n, primary:{k,label,ic,sub}, seg:{items:[[k,label]], on, pick}, pay, more:html, onPick, onOut, cls, st:무대에 줄 것}
    (v757) 무대 = mg-stage.js(MST) · 못 만들면(또는 ?mst=0) 하늘색 바탕 + 내 캐릭터 그림 */
+const NU=["card","c4","fruit","draw","grid"];   /* (v777) 자기 첫 화면이 있는 게임 */
 function pbtn(p, sec){ return '<button class="puBtn pk'+(sec?' sec':'')+(p.sub?' two':'')+'" data-m="'+esc(p.k)+'" style="font-size:'+(p.fs||24)+'px">'+(p.pic?'<i class="pp" style="background-image:url('+p.pic+')"></i>':p.ic?ic(p.ic,36):'')+(p.sub?'<span><b>'+esc(p.label)+'</b><small>'+esc(p.sub)+'</small></span>':esc(p.label))+'</button>'; }
 const BACK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const payTx=n=>'<span class="puCoin">'+SV.coin+(n>0?'오늘 <b>'+n+'</b>판':'오늘 상 끝')+'</span>';
@@ -189,13 +258,13 @@ let FIT=null, FITON=0;
 const onRe=()=>{ if(!FITON){ FITON=1; addEventListener("resize", ()=>setTimeout(()=>{ try{ FIT && FIT(); }catch(_){} }, 120)); } };
 /* 무대가 보일 자리 = 간판 아래 ~ 종이 판 위 */
 function stBox(el){ const h=el.querySelector(".puHero"); if(!h || !window.MST || !MST.cur) return; const r=h.getBoundingClientRect(), s=el.querySelector(".stats"), q=s&&s.offsetHeight?s.offsetHeight:0; MST.cur.setBox({x:r.left, y:r.top-6, w:Math.max(60,r.width), h:Math.max(60,r.height+q*.6)}); }
-function menu(host, o){ css(); const ui=document.getElementById("mgUI"), g=o.g||(window.MG&&MG.k)||"bowl"; let el=host.querySelector(".puM"); if(!el){ el=document.createElement("div"); el.className="puM puIn"; host.appendChild(el); setTimeout(()=>el.classList.remove("puIn"), 1300); } el.classList.add("g-"+g); if(o.cls) el.classList.add(o.cls);
+function menu(host, o){ css(); const ui=document.getElementById("mgUI"), g=o.g||(window.MG&&MG.k)||"bowl"; let el=host.querySelector(".puM"); if(!el){ el=document.createElement("div"); el.className="puM puIn"; host.appendChild(el); setTimeout(()=>el.classList.remove("puIn"), 1300); } el.classList.add("g-"+g); if(o.cls) el.classList.add(o.cls); const nu=NU.includes(g); el.classList.toggle("nu", nu);
   const S=(window.MST && o.st!==false) ? MST.show(g, Object.assign({av:o.av, low:!!(typeof LOW!=="undefined"&&LOW)}, o.st||{})) : null; if(window.MST && o.st===false){ try{ MST.hide(); }catch(e){} }   /* (v766) st:false = 작은 무대 없이 게임이 그린 화면을 그대로 뒤에 (물총 아레나) */ el.classList.toggle("noSt", !S); if(ui) ui.classList.add("puOn");
   const st=(o.stats||[]).map(([i,n,l])=>'<span class="puChip">'+(ic(i,24)||'<span style="font-size:17px">'+i+'</span>')+'<b>'+esc(n)+'</b>'+esc(l)+'</span>').join("");
   const url=S||o.av===false?"":av(o.av||{}, "wave");
-  el.innerHTML='<div class="puBar"><button class="puBtn out" aria-label="섬으로 나가기">'+BACK+'섬으로</button>'+payTx(o.pay)+'</div><div class="puTtl"><h2>'+esc(o.title)+'</h2><p>'+esc(o.sub||"")+'</p></div>'+
+  el.innerHTML='<div class="puBar"><button class="puBtn out" aria-label="섬으로 나가기">'+BACK+'섬으로</button>'+payTx(o.pay)+'</div><div class="puTtl"><h2'+(nu?' aria-label="'+esc(o.title)+'">'+[...o.title].map((c,i)=>'<i aria-hidden="true" style="--i:'+i+'"'+(c===" "?' class="sp"':'')+'>'+esc(c)+'</i>').join(""):'>'+esc(o.title))+'</h2><p>'+esc(o.sub||"")+'</p></div>'+
     '<div class="puHero">'+(url?'<img alt="" src="'+url+'">':'')+'</div>'+(st?'<div class="stats">'+st+'</div>':'')+
-    '<div class="puPanel">'+(o.more||"")+(o.primary&&o.primaryTop?(o.second?'<div class="puTwo">'+pbtn(o.primary)+pbtn(o.second,1)+'</div>':pbtn(o.primary)):'')+(o.seg?'<div class="puSeg">'+o.seg.items.map(([k,l])=>'<button data-sg="'+esc(k)+'" class="'+(String(o.seg.on)===String(k)?"on":"")+'">'+l+'</button>').join("")+'</div>':'')+
+    '<div class="puPanel">'+(nu&&g==="c4"?'<span class="c4H" aria-hidden="true">'+"r-y-r-y-r-y".split("").map(c=>'<i class="'+(c==="-"?"":c)+'"></i>').join("")+'</span>':"")+(o.more||"")+(o.primary&&o.primaryTop?(o.second?'<div class="puTwo">'+pbtn(o.primary)+pbtn(o.second,1)+'</div>':pbtn(o.primary)):'')+(o.seg?'<div class="puSeg">'+o.seg.items.map(([k,l])=>'<button data-sg="'+esc(k)+'" class="'+(String(o.seg.on)===String(k)?"on":"")+'">'+l+'</button>').join("")+'</div>':'')+
       ((o.tiles&&o.tiles.length)?'<div class="puTiles" style="--n:'+(o.n||Math.min(3,o.tiles.length))+'">'+o.tiles.map(t=>'<button class="puTile'+(t.on?' on':'')+'" data-m="'+esc(t.k)+'">'+(t.bd?'<span class="bd">'+t.bd+'</span>':'')+'<span class="pic" style="'+(t.pic?'background-image:url('+t.pic+');':'')+(t.bg?'background-color:'+t.bg+';':'')+'">'+(t.pic?'':(t.emoji||""))+'</span><b>'+esc(t.nm)+'</b>'+(t.sub?'<small>'+t.sub+'</small>':'')+'</button>').join("")+'</div>':'')+
       (o.primary&&!o.primaryTop?pbtn(o.primary):'')+'</div>';
   el.style.display="";

@@ -95,8 +95,8 @@ async def main():
             await pg.wait_for_timeout(900)
         for k in ("draw", "bowl", "c4", "fruit", "grid"):
             await go(k)
-            r = await pg.evaluate("""()=>{ const m=[...document.querySelectorAll('#mgUI .puM')].find(e=>e.style.display!=='none'), b=m && m.querySelector('.out'); if(!b) return null; const R=b.getBoundingClientRect(), t=m.querySelector('.puTile');
-                return {bot:Math.round(R.bottom), H:innerHeight, top:Math.round(R.top), tight:m.classList.contains('puTight'), tile:t?Math.round(t.getBoundingClientRect().height):0}; }""")
+            r = await pg.evaluate("""()=>{ const m=[...document.querySelectorAll('#mgUI .puM')].find(e=>e.style.display!=='none'), b=(m && m.querySelector('.out')) || [...document.querySelectorAll('#mgUI [data-m="x"]')].find(e=>e.getBoundingClientRect().width>0); if(!b) return null; const R=b.getBoundingClientRect(), t=m && m.querySelector('.puTile');
+                return {bot:Math.round(R.bottom), H:innerHeight, top:Math.round(R.top), tight:!!m && m.classList.contains('puTight'), tile:t?Math.round(t.getBoundingClientRect().height):0}; }""")
             ok(r and r["bot"] <= r["H"] and r["top"] >= 0, f"⑤ {k} 메뉴 667×375: 「🏝 섬으로」 화면 안 {r}")
             await pg.screenshot(path=OUTD + "menu_%s_667.png" % k)
             await pg.evaluate("()=>MG.exit()")

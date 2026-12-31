@@ -233,6 +233,11 @@ function css(){ if(document.getElementById("cpCss")) return; const st=document.c
 #cpHud.land .cpBan{top:calc(40% - 30px)}
 #cpHud.land .cpBan .t{font-size:22px}#cpHud.land .cpBan{top:calc(30% - 30px)}
 #cpHud.land .cpEmo{bottom:calc(120px + env(safe-area-inset-bottom))}
+/* (v777) 패드 가로: 뽑기 · 한 장! 이 54px 로 작고 손패 아래가 잘리던 것 */
+#cpHud.land.big .cpPor{width:104px;height:104px} #cpHud.land.big .cpMid{left:calc(130px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:min(210px,19vw)} #cpHud.land.big .cpHint{font-size:18px;padding:5px 12px}
+#cpHud.land.big .cpCmd{gap:10px;padding-right:8px;padding-bottom:6px} #cpHud.land.big .cpCmd button{width:88px;height:82px;font-size:15.5px;border-radius:18px} #cpHud.land.big .cpCmd button span{font-size:34px}
+#cpHud.land.big .cpHand{bottom:calc(26px + env(safe-area-inset-bottom));left:calc(min(210px,19vw) + 130px);right:205px} #cpHud.land.big .cpEmo{bottom:calc(196px + env(safe-area-inset-bottom))}
+#cpHud.land.big .cpBan{top:calc(50px + env(safe-area-inset-top))} #cpHud.land.big .cpBan div{padding:4px 70px} #cpHud.land.big .cpBan .t{font-size:26px} #cpHud.land.big .cpBan small{font-size:16px}   /* 「내 차례!」 띠가 가운데 친구 얼굴을 가리던 것 → 이름표 위 */
 
 /* (v634) 메뉴 · 미션 · 뒷면 · 규칙 · 따라 하기 · 쌓기 */
 .cpMenu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 40%,rgba(30,18,40,.25),rgba(20,12,20,.72) 70%);pointer-events:auto;overflow:auto}
