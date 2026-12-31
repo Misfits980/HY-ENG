@@ -698,7 +698,7 @@ const ISLE=(()=>{
         part(geo_("hin",()=>new THREE.CircleGeometry(1,18)),0x8a5a34,bx,bz,ry,0,-.075,0,{rx:-Math.PI/2,sx:.97,sy:.41,sz:1});   /* 안쪽 바닥 (sy = 로컬 세로 = 옆) */
         part(BOX("bs"),0xc48a58,bx,bz,ry,.15,-.03,0,{sx:.16,sy:.05,sz:.86}); rod(0xc48a58,bx,bz,ry,[-.2,.0,.32],[.75,-.12,.62],.03);
         { const cr=Math.cos(ry), sr=Math.sin(ry), [px2,pz2]=P(-.53+1.88,-.86); rod(0xe8d2a6,0,0,0,[bx-.95*cr,.0,bz+.95*sr],[px2,.36,pz2],.012); }   /* 배 → 부두 기둥 밧줄 */
-        busy.push([...P(1.9,1.55),1.6]); }   /* 나무 자리가 안 바뀌게 예전 자리 그대로 */
+        (SPOT.boats=SPOT.boats||[]).push([bx+OX,bz+OZ]); busy.push([...P(1.9,1.55),1.6]); }   /* 나무 자리가 안 바뀌게 예전 자리 그대로 */
       /* 🌾 갈대 — 물가 몇 군데 (부두 옆 · 호수 둘레) */
       const reed=(ex2,ez2,n,sd)=>{ for(let i=0;i<n;i++){ const a=sd+i*2.399, r=.18+((i*37)%10)/22, x=ex2+Math.cos(a)*r, z=ez2+Math.sin(a)*r, h=.62+((i*53)%10)/22;
           prim(geo_("rdS",()=>new THREE.CylinderGeometry(.014,.02,1,5)),0x5d9b3e,x,-.2+h/2,z,{sy:h, rx:Math.cos(a)*.08, rz:Math.sin(a)*.08}); if(i%2===0) prim(geo_("rdH",()=>new THREE.CylinderGeometry(.04,.04,.16,7)),0x8a5a34,x,-.2+h+.02,z); } };
@@ -778,11 +778,11 @@ const ISLE=(()=>{
       /* (v784) 부표 = 노란 깃발 (빨강 · 하양 공이라 낚시찌와 똑같이 보이던 것) · 호수 가운데로 모음 */
       const buoy=(x,z,wl)=>{ prim(geo_("byC",()=>new THREE.CylinderGeometry(.1,.2,.2,12)),0xffc93d,x,wl+.06,z); prim(geo_("byS",()=>new THREE.CylinderGeometry(.205,.205,.05,12)),0x3b4a6b,x,wl-.01,z); prim(geo_("byP",()=>new THREE.CylinderGeometry(.014,.014,.5,6)),0x3b2433,x,wl+.38,z); prim(geo_("byF",()=>new THREE.BoxGeometry(.2,.13,.012)),0xffc93d,x+.1,wl+.56,z); };
       [[A0+.7,.16],[A0+2.8,.2],[A0-1.4,.2]].forEach(([a,k])=>{ const [x,z]=EP(a,k); buoy(x,z,-.18); });
-      { const [bx,bz]=P3.Q(.9,1.3); const ry=P3.ry+.25; part(geo_("hull",()=>new THREE.SphereGeometry(1,18,8,0,6.283,Math.PI/2,Math.PI/2)),0x3fa7ff,bx,bz,ry,0,-.06,0,{sx:1.0,sy:.34,sz:.44}); part(geo_("hin",()=>new THREE.CircleGeometry(1,18)),0x8a5a34,bx,bz,ry,0,-.075,0,{rx:-Math.PI/2,sx:.92,sy:.39,sz:1}); part(BOX("bs"),0xc48a58,bx,bz,ry,0,-.03,0,{sx:.16,sy:.05,sz:.82}); busy.push([bx,bz,1.5]); }
+      { const [bx,bz]=P3.Q(.9,1.3); const ry=P3.ry+.25; part(geo_("hull",()=>new THREE.SphereGeometry(1,18,8,0,6.283,Math.PI/2,Math.PI/2)),0x3fa7ff,bx,bz,ry,0,-.06,0,{sx:1.0,sy:.34,sz:.44}); part(geo_("hin",()=>new THREE.CircleGeometry(1,18)),0x8a5a34,bx,bz,ry,0,-.075,0,{rx:-Math.PI/2,sx:.92,sy:.39,sz:1}); part(BOX("bs"),0xc48a58,bx,bz,ry,0,-.03,0,{sx:.16,sy:.05,sz:.82}); (SPOT.boats=SPOT.boats||[]).push([bx+OX,bz+OZ]); busy.push([bx,bz,1.5]); }
       for(let i=0;i<14;i++){ const a=LR()*6.283, r=.35+Math.sqrt(LR())*.5; kk("isle",LR()<.5?"waterlily_A":"waterlily_B",lx+Math.cos(a)*rx*r,lz+Math.sin(a)*rz*r,{s:.7+LR()*.3,y:-.17,chunk:"m",cast:false}); }
       [A0+.5,A0+1.2,A0+2.2,A0+2.7,A0-1.1,A0-2.2,A0-2.8].forEach((a,k)=>{ const [x,z]=EP(a,.985); reed(x,z,5,k+20); });
       /* 🦆 오리 3마리 · 🐟 튀어 오르는 물고기 — 움직임은 tick (가벼운 모드면 안 움직임) */
-      { const ducks=[]; [[.3,.12,0xfffdf7,0xfffdf7],[.46,-.09,0x9a6a40,0x2f8f4f],[.38,.1,0x9a6a40,0x2f8f4f]].forEach(([k,sp,bc,hc],i)=>{ const D=new THREE.Group();
+      { const ducks=[]; [[.3,.12,0xffd84a,0xffd84a],[.46,-.09,0x9a6a40,0x2f8f4f],[.38,.1,0x9a6a40,0x2f8f4f]].forEach(([k,sp,bc,hc],i)=>{ const D=new THREE.Group();
           const add=(geo,col,x,y,z,o)=>{ const m=new THREE.Mesh(geo, MC(col)); m.position.set(x,y,z); if(o){ if(o.sx) m.scale.set(o.sx,o.sy,o.sz); if(o.rz) m.rotation.z=o.rz; } m.castShadow=false; m.raycast=()=>{}; D.add(m); return m; };
           add(geo_("dkB",()=>new THREE.SphereGeometry(1,12,10)),bc,0,.08,0,{sx:.24,sy:.15,sz:.17}); add(geo_("dkH",()=>new THREE.SphereGeometry(1,12,10)),hc,.17,.27,0,{sx:.1,sy:.1,sz:.1});
           add(geo_("dkN",()=>new THREE.CylinderGeometry(.05,.06,.14,8)),hc,.15,.18,0); add(geo_("dkK",()=>new THREE.ConeGeometry(.04,.11,6)),0xff9a3d,.29,.26,0,{sx:1,sy:1,sz:1,rz:-Math.PI/2});
