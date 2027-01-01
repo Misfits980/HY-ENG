@@ -194,7 +194,7 @@ async def part_A(br):
             [...document.styleSheets].forEach(s=>{ try{ kill(s); }catch(e){} }); return n; }""")
         await rec_view(pg, "today")
         tops = await E("()=>[...document.querySelectorAll('#adBody .a2Seg button')].map(b=>Math.round(b.getBoundingClientRect().top))")
-        ok(len(tops) == 5 and len(set(tops)) == 1, "① E %d 옛 브라우저(:has 규칙 %d개 지움) — 기록 보기 줄 5개 한 줄 %s" % (w, n, tops))
+        ok(len(tops) == 6 and len(set(tops)) == (2 if w < 641 else 1), "① E %d 옛 브라우저(:has 규칙 %d개 지움) — 기록 보기 줄 6개 (v787 🏝 마을 더함 · 휴대폰 3칸 두 줄 · 그 밖은 한 줄) %s" % (w, n, tops))
         r = await E("()=>{ const b=document.querySelectorAll('#adAccBar'); return [b.length, b.length ? !!b[0].closest('.a2RcV[data-rv=today]') : false, b.length ? b[0].offsetParent!==null : false]; }")
         ok(r == [1, True, True], "① E %d 「모두 펼치기」 띠는 오늘 보기 안 %s" % (w, r))
         await rec_view(pg, "week")

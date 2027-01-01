@@ -39,6 +39,7 @@ async def main():
                     if r["lo"]: LO[n] = r["lo"][:4]
                     if r["sm"]: SM[n] = r["sm"][:4]
                     if r["x"] and w < 600: OV[n] = r["x"]
+            await E("()=>{ const o=JSON.parse(localStorage.getItem('hyeng_admin_v2s'))||{}; o.rv='today'; localStorage.setItem('hyeng_admin_v2s',JSON.stringify(o)); Admin._tab('rec'); }"); await pg.wait_for_timeout(700); r = await E("()=>{ document.querySelectorAll('#adBody .acc.shut .adAcc').forEach(b=>b.click()); return [...document.querySelectorAll('#adBody .whRow:not(.whAx) .whBar')].map(b=>Math.round(b.getBoundingClientRect().width)); }"); ok(r and min(r) > 120, "③ %d ⏰ 언제 했나 시간 막대가 제 너비 (예전 4px) %s" % (w, r))
             ok(not LO, "③ %d 모든 탭 글자 대비 4 이상 %s" % (w, LO)); ok(not SM, "③ %d 12px 보다 작은 글 없음 %s" % (w, SM)); ok(not OV, "③ %d 옆 넘침 없음 %s" % (w, OV)); ok(not errs, "③ %d 오류 0 %s" % (w, errs[:2])); await ctx.close()
         await br.close()
     # ① 마을 쪽

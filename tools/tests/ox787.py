@@ -37,7 +37,8 @@ async def main():
             await pg.set_viewport_size({"width": vp[0], "height": vp[1]}); await E(AT, [0, 2.2]); await pg.wait_for_timeout(2600); n = await E(VIS); b = await E("()=>{ const a=document.querySelector('#oxH .p').getBoundingClientRect(); return [Math.round(a.left),Math.round(a.right),innerWidth]; }"); ok(n == 0 and b[0] >= 0 and b[1] <= b[2], "② %s: 두 판 · 전광판 모두 화면 안 %s" % (nm, (n, b)))
         await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(1500)
         for key, want in (("ArrowLeft", "O"), ("ArrowRight", "X")):
-            await E(AT, [0, .4]); await E(Q, 1500); await pg.wait_for_timeout(300); await pg.keyboard.down(key); g = await wait(pg, "()=>IPLAY.oxIn()==='%s' && Math.abs(hero.g.position.x-ISLE.SPOT.oxC[0])>1" % want, 90); await pg.keyboard.up(key); ok(g, "③ %s = %s 판" % (key, want))
+            await E(AT, [0, .4]); await E("()=>{ IPLAY.S.ox.lastAt=null; }"); await E(Q, 1500);   # 시각을 건너뛰어 앞 문제가 뒤늦게 채점되는 것은 시험에서만 생김
+            await pg.wait_for_timeout(300); await pg.keyboard.down(key); g = await wait(pg, "()=>IPLAY.oxIn()==='%s' && Math.abs(hero.g.position.x-ISLE.SPOT.oxC[0])>1" % want, 90); await pg.keyboard.up(key); ok(g, "③ %s = %s 판" % (key, want)); y = await E("()=>Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))"); ok(y < .12, "③ 걸어도 카메라가 전광판 쪽 그대로 (%.2f)" % y)
         # 맞힘
         st = await E("()=>IPLAY.S.ox.st"); k, yes = await E(Q, 8200); await E(AT, [-1.9 if yes else 1.9, .3]); await wait(pg, "()=>IPLAY.S.ox.judged===%d" % k); await pg.wait_for_timeout(700)
         r = await E("()=>({st:IPLAY.S.ox.st, at:IPLAY.oxIn(), f:F.st, up:OXX.S.pl[IPLAY.oxQ(%d).yes?'O':'X'].P.visible, dn:OXX.S.pl[IPLAY.oxQ(%d).yes?'X':'O'].k})" % (k, k)); ok(r["st"] == st+1 and r["at"] == ("O" if yes else "X") and r["up"] and r["dn"] > .8 and r["f"] == "idle", "④ 맞으면 연속 +1 · 내 판 그대로 · 다른 판은 내려감 " + str(r))

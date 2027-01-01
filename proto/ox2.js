@@ -74,6 +74,7 @@ const OXX=(()=>{
   /* ── 매 장 ── */
   function tick(dt){ if(!S.G || !S.G.parent || place!==PL.isle){ if(S.on) leave(); if(S.out) outEnd(); return false; } const c=cen(), p=hero.g.position, d=Math.hypot(p.x-c[0],p.z-c[1]); S.near=d<16; S.T+=dt; S.fr.forEach(f=>{ f.g.visible=S.near; }); if(!S.near){ if(S.on) leave(); return false; }
     const at=IPLAY.oxIn(), on=(!!at || !!S.out) && !avOpen && !talkN; if(on!==S.on){ if(on) enter(); else if(d>4.4) leave(); }
+    if(S.on){ const q=Math.atan2(Math.sin(yaw),Math.cos(yaw)); yaw=yawTo=q*Math.exp(-dt*7); }   /* 무대에서는 카메라가 늘 전광판 쪽 (걷는 쪽으로 저절로 돌면 전광판이 비스듬해지고 시장 지붕이 앞을 가림) */
     if(S.out) outTick(dt); const now=IPLAY.T(), P=12000, J=10000, i=Math.floor(now/P), ph=now-i*P, Q=IPLAY.oxQ(i), jd=ph>=J;
     if(S.i!==i){ S.i=i; S.res=null; Object.keys(S.pl).forEach(k=>{ const q=S.pl[k]; q.dn=0; q.gl=0; }); S.fr.forEach(f=>{ const ok=Math.random()<.74; f.say=(ok?Q.yes:!Q.yes); f.go=1.2+Math.random()*5.6; f.was=f.st; }); }
     /* 들어와 있지 않아도 판은 움직임 (구경) */

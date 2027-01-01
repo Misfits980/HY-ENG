@@ -34,7 +34,7 @@ async def main():
             ok(not ov, "① %s 모든 탭 옆 넘침 0 %s" % (nm,ov))
             if nm in ("phone","pc"):
                 await E(GO,"class"); await pg.wait_for_timeout(500)
-                r=await E("()=>{ const s=[...document.querySelectorAll('#adBody .a2RcTop button')].map(b=>b.textContent.trim()); const K=document.getElementById('a2KCard').getBoundingClientRect().top, F=document.getElementById('adFixW').getBoundingClientRect().top; return [s, K<F]; }"); ok(r[0]==["👥 명단","오늘","이번 주","단어·문법","시트 표"] and r[1], "② %s 아이들 보기 줄 · 명단이 계정 카드보다 위 %s" % (nm,r[0]))
+                r=await E("()=>{ const s=[...document.querySelectorAll('#adBody .a2RcTop button')].map(b=>b.textContent.trim()); const K=document.getElementById('a2KCard').getBoundingClientRect().top, F=document.getElementById('adFixW').getBoundingClientRect().top; return [s, K<F]; }"); ok(r[0]==["👥 명단","오늘","이번 주","🏝 마을","단어·문법","시트 표"] and r[1], "② %s 아이들 보기 줄 · 명단이 계정 카드보다 위 %s" % (nm,r[0]))
                 await E("()=>document.querySelector('#adBody .a2RcTop [data-v=week]').click()"); await pg.wait_for_timeout(700)
                 r=await E("(s)=>[document.querySelector('#adBody .a2RcTop button.on').textContent, document.querySelector(s+' button.on').dataset.t, !!document.querySelector('#adBody .a2RcW') && document.querySelector('#adBody .a2RcW').offsetParent!==null]", nav); ok(r==["이번 주","class",True], "② %s 이번 주 → 아이들 탭에 불 %s" % (nm,r))
                 # ③

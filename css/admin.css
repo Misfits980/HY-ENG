@@ -203,7 +203,6 @@
 :where(#shAdmin) .stgC.end{border-color:#ffae0a}
 :where(#shAdmin) .stgC.fin{font-size:14.5px}
 :where(#shAdmin) .ppChk{background:#e1ddf5;border:1px solid #c0b9df;font-size:14.5px}
-:where(#shAdmin) .ppChk:has(input:checked){border-color:#ffc60a}
 #shAdmin .mini.armed{border-color:#ff1b0a}
 .adX,.adChipX{color:#af1d1d}
 .adL{font-size:14.5px}
@@ -1186,10 +1185,10 @@ details.knWk>.adKidInfo{padding:0 12px 12px}
 .whTabs button.on{background:linear-gradient(180deg,#ffd36a,#f0a530);color:#3a1600}
 .whTabs em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(76,56,143,0.07);font:900 13.5px/22px var(--font)}
 .whBox{padding:10px 12px;border-radius:16px;background:rgba(76,56,143,0.043);border:1px solid rgba(69,51,128,0.19);min-width:0}
-.whRow{display:flex;align-items:center;gap:10px}
-.whL{flex:none;font:900 15.5px var(--font);color:#201c33}
+.whSh .whRow{display:flex;align-items:center;gap:10px}   /* (v787) 버그: 이름이 같은 「⏰ 오늘 언제 했나」 시간 막대(hy.css .whRow)까지 덮어 막대가 4px 로 쪼그라들어 있었음 → 숙제 내기 칸 안에서만 */
+.whSh .whL{flex:none;font:900 15.5px var(--font);color:#201c33}
 .whBox>.whL{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:8px}
-.whL small{font:700 13.5px var(--font);color:#383059}
+.whSh .whL small{font:700 13.5px var(--font);color:#383059}
 .whCs{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .whCs small{font:700 13.5px var(--font);color:#383059}
 .whC{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(69,51,128,0.34);background:rgba(76,56,143,0.051);color:#27213e;font:800 14.5px var(--font);cursor:pointer;white-space:nowrap}
@@ -1559,4 +1558,6 @@ span.mcT{cursor:default}
 #shAdmin .adMeDev code{color:#5b3a00} #shAdmin .a3Note,#shAdmin .a3Note b{color:#0d4f66} #shAdmin .adBadge{color:#0d4f66}
 .tnTc>span{overflow:hidden} .tnTc small{overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){ .tnTc{flex-wrap:nowrap} .tnTc em{font-size:16.5px} #shAdmin .a2KR .td{font-size:14px} #shAdmin .a2KR .ac,#shAdmin .a2KR .hw{font-size:14.5px} #shAdmin .tnS .tnPop{font-size:22px} #shAdmin .tnS .tnPop i{font-size:14px} }
-.tnTc u,.tnT u{font-size:12.5px} #shAdmin .whL{font-size:12px} #shAdmin .whTx small{font-size:12.5px} #shAdmin .adRepTop small,#shAdmin .adSecH small,#shAdmin small{font-size:max(12px,.82em)}
+.tnTc u,.tnT u{font-size:12.5px} #shAdmin .whAx .whL{font-size:12px} #shAdmin .whTx small{font-size:12.5px} #shAdmin .adRepTop small,#shAdmin .adSecH small,#shAdmin small{font-size:max(12px,.82em)}
+#shAdmin .ppChk{color:#2c2546;border-color:#cfc8e2;min-height:34px;display:inline-flex;align-items:center;font-size:14.5px} #shAdmin .ppChk input{accent-color:#5a43cf;width:18px;height:18px;min-height:0;padding:0}
+#shAdmin .a3ShIn,#shAdmin .whSh .a3ShIn{background:#fff}
