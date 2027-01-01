@@ -1485,7 +1485,7 @@ var Admin = (function(){
   /* (v736) 📊 기록 v2 — 사용자: 「기록 카테고리가 안 변해 있어 · 스크롤이 옆에 생기고」 (시안 v2 ④)
      보기 넷(오늘 · 이번 주 · 단어·문법 · 시트 표) · 반 칩 · 이번 주 출석·공부 표(휴대폰 폭에 맞음 — 옆으로 안 밀림) · 반 평균 줄 · 반이 많이 틀린 단어 → 📌 숙제로
      예전 카드는 그대로 둠(각 보기 안 · 시트 표는 「자세히」 안) — 모두 화면에 있고 고른 보기만 보임 */
-  const RV=[["today","오늘"],["week","이번 주"],["word","단어·문법"],["sheet","시트 표"]];
+  const RV=[["today","오늘"],["week","이번 주"],["town","🏝 마을"],["word","단어·문법"],["sheet","시트 표"]];   /* (v787) 🏝 마을 = 아이마다 마을 놀이 기록 */
   const recV=()=>{ const v=v2Pref("rv"); return RV.some(x=>x[0]===v) ? v : "week"; };
   const recC=()=>{ const v=v2Pref("rc"), T=HyBoss.teams(); return v==="all" || T[v] ? v : (Object.keys(T)[0]||"all"); };
   /* (v753 P1-D) 📊 기록 · 이번 주 보기 — 시안 P1-2 (2차 + 3차 「지난주도 보기」)
@@ -1542,6 +1542,36 @@ var Admin = (function(){
       +'<div class="w4Lg"><span><i></i>들어온 날 평균 (5일 중)</span><span><i class="l"></i>정답률</span><span>작은 글 = 반 전체 판 수</span></div></section>'; }
   /* 📌 이 단어로 숙제 — P1-F 단어 숙제 한 장(시안 P1-4a)을 엶 (단어 = el.dataset.w 쉼표 · 반 = el.dataset.c · 주 = el.dataset.o · data-m 없음 = 📕 단어 탭) */
   function wkHwGo(el){ whAct("whOpen", el); }
+  /* (v787) 🏝 마을 — 사용자(01-01): 「마이타운에 다른게임들도 업데이트된거랑 관리자모드랑 다 이번에 한번다시해줘」
+     아이 기기가 올린 한 줄(/hy/day/tn/<아이> · proto/town-rep.js) = 낚시 도감 · 광산 · 하늘 타워 · OX · 오락실 기록 + 오늘 마을에 있던 시간(하루 기록 tl 의 m)
+     맨 위 = 오늘 온 아이 · 모두 몇 분 · 많이 한 놀이 → 🏆 칭찬할 기록(놀이마다 1등) → 아이 카드 (누르면 아이 한 명) */
+  let TN=null, tnAt=0, tnBusy=false, tnErr=0, tnSort="last";
+  const TN_G={f:["🎣","낚시 도감","종"], w:["🗼","하늘 타워","층"], m:["⛏","광산","개"], x:["⭕","OX 마당","연속"], arena:["💦","물총 아레나","승"], grid:["🟦","발판 게임","판"], bowl:["🎳","볼링","점"], dart:["🎯","다트","점"], draw:["🎨","그림 맞히기","점"], card:["🃏","컬러팡","승"], fruit:["🍉","과일 합치기","점"], c4:["🔴","4줄 팡","승"]}, TN_K=Object.keys(TN_G);
+  function tnLoad(force){ if(tnBusy || (!force && Date.now()-tnAt<60000)) return; tnBusy=true; Promise.all([FB.get("/hy/day/tn", true), HyDay.load(HyDay.key())]).then(([v])=>{ TN=v && typeof v==="object" ? v : {}; tnErr=0; }, ()=>{ tnErr=1; }).then(()=>{ tnBusy=false; tnAt=Date.now(); tnPaint(); }); }
+  const tnN=(v,i)=>Array.isArray(v) ? (+v[i]||0) : 0;
+  /* 놀이 하나의 숫자 (없으면 0) */
+  const tnV=(o,k)=>!o ? 0 : k==="w" ? +o.w||0 : k==="x" ? +o.x||0 : k==="f" ? tnN(o.f,0) : k==="m" ? tnN(o.m,1) : tnN((o.g||{})[k],1);
+  const tnP=(o,k)=>!o ? 0 : k==="f" ? tnN(o.f,1) : k==="m" ? tnN(o.m,1) : tnN((o.g||{})[k],0);   /* 얼마나 많이 */
+  function tnOf(m){ if(!TN) return null; if(TN[m.k]) return TN[m.k]; const q=nkey(m.n); let b=null; Object.keys(TN).forEach(k=>{ const x=TN[k]; if(x && x.n && nkey(x.n)===q && (!b || (x.at||0)>(b.at||0))) b=x; }); return b; }
+  const tnMin=m=>{ try{ return m.td ? Math.round(HyDay.spans(m.td).filter(s=>s.k==="m" && !s.old).reduce((a,s)=>a+(s.b-s.a),0)/60000) : 0; }catch(e){ return 0; } };
+  const tnDay=t=>{ if(!t) return ""; const d=HyBoss.dayOf(t), a=HyDay.key(); if(d===a) return "오늘 "+HyDay.hm(t); const n=Math.round((Date.parse(a)-Date.parse(d))/864e5); return n===1 ? "어제" : n<30 ? n+"일 전" : (+d.slice(5,7))+"/"+(+d.slice(8,10)); };
+  const tnNo=v=>v>=10000 ? (v/10000).toFixed(1).replace(/\.0$/,"")+"만" : String(v).replace(/\B(?=(\d{3})+$)/g,",");
+  function tnTiles(o, all){ const L=TN_K.filter(k=>tnV(o,k)>0 || tnP(o,k)>0); if(!L.length) return ''; return '<div class="tnG">'+L.slice(0, all?99:L.length>6?5:6).map(k=>{ const g=TN_G[k], v=tnV(o,k), ex=k==="f" && tnN(o.f,2) ? '⭐'+tnN(o.f,2) : k==="m" ? tnN(o.m,0)+'/6종' : tnP(o,k) ? tnP(o,k)+'판' : ''; return '<span class="tnT"><i>'+g[0]+'</i><b>'+tnNo(v)+'<u>'+g[2]+'</u></b><small>'+g[1]+(all && ex ? ' · '+ex : '')+'</small></span>'; }).join('')+(!all && L.length>6 ? '<span class="tnT mo"><b>+'+(L.length-5)+'</b><small>더</small></span>' : '')+'</div>'; }
+  function townPane(){ tnLoad(); const T=HyBoss.teams(), C=recC(), E=esc, J=mcJunk(), M=kModel().filter(m=>!J[m.k] && (C==="all" || m.t===C)).map(m=>({m, o:tnOf(m), min:tnMin(m)}));
+    const chips='<div class="a2Chips a2RcC">'+Object.keys(T).map(t=>'<button class="mini'+(C===t?' on':'')+'" type="button" data-ad="v2Rc" data-c="'+E(t)+'">'+E(((T[t].e||"")+" "+T[t].n).trim())+'</button>').join('')+'<button class="mini'+(C==="all"?' on':'')+'" type="button" data-ad="v2Rc" data-c="all">전체</button><button class="mini tnRe" type="button" data-ad="tnRe" aria-label="새로 불러오기">'+(tnBusy?'⏳':'↻ 새로')+'</button></div>';
+    if(!M.length) return chips+'<section class="adCard full"><p class="adSmall">이 반에 아이가 없어요</p></section>';
+    const came=M.filter(x=>x.min>0), mins=came.reduce((a,x)=>a+x.min,0), pop=TN_K.filter(k=>k!=="w" && k!=="x").map(k=>[k, M.reduce((a,x)=>a+(tnP(x.o,k)>0?1:0),0)]).sort((a,b)=>b[1]-a[1])[0], has=M.filter(x=>x.o).length;
+    let h=chips+'<div class="full a2Stats tnS"><div class="a2S"><small>오늘 온 아이</small><b>'+came.length+'<i>/'+M.length+'</i></b></div><div class="a2S"><small>모두 논 시간</small><b>'+mins+'<i>분</i></b></div><div class="a2S"><small>많이 하는 놀이</small><b class="tnPop">'+(pop && pop[1] ? TN_G[pop[0]][0]+' <i>'+TN_G[pop[0]][1]+'</i>' : '—')+'</b></div></div>';
+    if(!TN) return h+'<section class="adCard full"><p class="adSmall">'+(tnErr ? '⚠ 못 불러왔어요 — 인터넷을 확인하고 「새로」를 눌러요' : '⏳ 마을 기록을 불러오는 중…')+'</p></section>';
+    if(!has) return h+'<section class="adCard full tnE"><b>🏝 아직 마을 기록이 없어요</b><p class="adSmall">아이들이 새 버전(v787)으로 마을에 들어와 놀면 여기에 낚시 도감 · 타워 층 · 광산 · 오락실 기록이 저절로 쌓여요. 선생님이 할 일은 없어요.</p></section>';
+    /* 🏆 칭찬할 기록 */
+    const top=TN_K.map(k=>{ const L=M.filter(x=>tnV(x.o,k)>0).sort((a,b)=>tnV(b.o,k)-tnV(a.o,k)); return L.length ? [k, L[0]] : null; }).filter(Boolean);
+    h+='<section class="adCard noAcc full tnTop"><h3>🏆 칭찬할 기록 <small>놀이마다 1등 · 누르면 그 아이</small></h3><div class="tnTs">'+top.map(([k,x])=>'<button type="button" class="tnTc" data-ad="v2Kid" data-k="'+E(x.m.k)+'"><i>'+TN_G[k][0]+'</i><span><small>'+TN_G[k][1]+'</small><b>'+E(x.m.n)+'</b></span><em>'+tnNo(tnV(x.o,k))+'<u>'+TN_G[k][2]+'</u></em></button>').join('')+'</div></section>';
+    const so={last:(a,b)=>Math.max((b.o&&b.o.at)||0, b.min?Date.now():0)-Math.max((a.o&&a.o.at)||0, a.min?Date.now():0) || b.min-a.min, min:(a,b)=>b.min-a.min, name:(a,b)=>String(a.m.n).localeCompare(b.m.n)}; M.sort((a,b)=>(!!b.o-!!a.o) || (so[tnSort]||so.last)(a,b) || String(a.m.n).localeCompare(b.m.n));
+    h+='<section class="adCard noAcc full tnAll"><h3>👦 아이마다 <small>'+M.length+'명</small><span class="tnSo">'+[["last","최근"],["min","오늘 오래"],["name","이름"]].map(([k,n])=>'<button type="button" class="'+(tnSort===k?'on':'')+'" data-ad="tnSo" data-s="'+k+'">'+n+'</button>').join('')+'</span></h3><div class="tnK">'
+      +M.map(x=>'<button type="button" class="tnC'+(x.o?'':' no')+'" data-ad="v2Kid" data-k="'+E(x.m.k)+'"><span class="tnH"><i class="a2Av">'+ini(x.m.n)+'</i><span><b>'+E(x.m.n)+'</b><small>'+E(x.m.tn)+'</small></span><em class="'+(x.min?'y':'')+'">'+(x.min ? '오늘 '+x.min+'분' : x.o && x.o.at ? tnDay(x.o.at) : '아직 안 옴')+'</em></span>'+(x.o ? tnTiles(x.o) : '')+'</button>').join('')+'</div></section>';
+    return h; }
+  function tnPaint(){ if(!ok) return; const W=document.querySelector('#adBody .a2RcV[data-rv="town"]'); if(W && tab==="rec"){ try{ const h=townPane(); if(W._h!==h){ W._h=h; W.innerHTML=h; } }catch(e){ console.error(e); } } try{ kidSheet(); }catch(e){} }
   function recWeek(){ const T=HyBoss.teams(), C=recC(), wd=wdNow(), E=esc, Mall=kModel(), M=Mall.filter(m=>C==="all" || m.t===C);
     const chips='<div class="a2Chips a2RcC">'+Object.keys(T).map(t=>'<button class="mini'+(C===t?' on':'')+'" data-ad="v2Rc" data-c="'+E(t)+'">'+E(((T[t].e||"")+" "+T[t].n).trim())+'</button>').join('')+'<button class="mini'+(C==="all"?' on':'')+'" data-ad="v2Rc" data-c="all">전체</button></div>';
     if(!rep || !rep.d) return chips+'<section class="adCard full a2RcW"><h3>📅 이번 주 출석 · 공부</h3><p class="adSmall">'+(ready() ? '시트에서 불러오는 중…' : '시트 연결이 되면 여기 나와요 (⚙️ 설정 → 연결)')+'</p></section>';
@@ -1585,7 +1615,8 @@ var Admin = (function(){
     return ''
       +sec("today", tryS(()=>'<div class="full">'+HyDay.card()+'</div>')+tryS(()=>'<div class="full adTimeW">'+HyDay.timeCard()+'</div>'))
       +sec("week", tryS(recWeek))
-      +sec("word", checkCard())
+      +sec("town", tryS(townPane))
+      +sec("word", checkCard()||'<section class="adCard full"><h3>📌 확인 필요</h3><p class="adSmall">✅ 지금은 확인할 것이 없어요</p></section>')
       +sec("sheet", '<div class="full adSecH">📊 반 전체 기록 <small>시트에서 · 이번 주 · 표는 옆으로 밀어 봐요</small><a class="mini adShA" href="'+esc(($("adSheetBtn")||{}).href||"#")+'" target="_blank" rel="noopener">구글 시트 열기 ↗</a></div>'+klass()); }
   /* (v757) 화면 맨 위 보기 줄 — 👥 아이들(명단 · 기록 4) · 📢 보내기(4) */
   function segBar(){ const S=(L)=>'<div class="full a2RcTop"><div class="a2Seg" role="tablist">'+L.map(([on,at,n])=>'<button type="button" role="tab" aria-selected="'+!!on+'" class="'+(on?'on':'')+'" '+at+'>'+n+'</button>').join('')+'</div></div>';
@@ -1782,7 +1813,7 @@ var Admin = (function(){
       h+='<div class="a2Box"><div class="a2BoxH">📌 숙제 · '+E(c.title||Study.label(c.set))+'<small>'+(dl ? '마감 '+dl : '')+'</small></div>'
         +(m.hw.done==null ? '<p class="adSmall">숙제 기록 불러오는 중…</p>' : '<i class="a2Bar'+(fin?' g':'')+'"><u style="width:'+pc+'%"></u></i><div class="a2BoxR"><span>'+(m.hw.done|0)+' / '+m.hw.tot+(fin?' · ✓ 다 했어요':'')+'</span>'+'</div>')+'</div>'; }
     if(m.miss.length) h+='<div class="a2Box"><div class="a2BoxH">📕 자주 틀린 단어<small>이번 주</small></div><div class="adWords">'+m.miss.slice(0,8).map(w=>'<span>'+E(w)+'</span>').join('')+'</div></div>';
-    { const D=rep && rep.d ? canonRep(rep.d) : {}, tw=townRows(D).by[townKey(x.n)]; if(tw) h+='<p class="adSmall">🏝 🪙 <b>'+twv(tw.coin)+'</b> · 🪱 <b>'+twv(tw.bait)+'</b> · 🏦 <b>'+twv(tw.bank)+'</b> 코인'+(String(tw.tup||"").trim()?' · '+twv(tw.tup):'')+' <small>('+twv(tw.at)+')</small></p>'; }
+    { const D=rep && rep.d ? canonRep(rep.d) : {}, tw=townRows(D).by[townKey(x.n)]; const to=tnOf(m), tl=to ? tnTiles(to, true) : ''; if(!TN) tnLoad(); if(tl || tw) h+='<div class="a2Box"><div class="a2BoxH">🏝 마을<small>'+(tnMin(m) ? '오늘 '+tnMin(m)+'분' : to && to.at ? tnDay(to.at) : '')+'</small></div>'+tl+(tw ? '' : '</div>'); if(tw) h+='<p class="adSmall">🪙 <b>'+twv(tw.coin)+'</b> · 🪱 <b>'+twv(tw.bait)+'</b> · 🏦 <b>'+twv(tw.bank)+'</b> 코인'+(String(tw.tup||"").trim()?' · '+twv(tw.tup):'')+' <small>('+twv(tw.at)+')</small></p></div>'; }
     if(!W && !m.C) h+='<p class="adSmall">'+(rep ? '시트에 「'+E(x.n)+'」 줄이 없어요 — 명단 이름을 게임 이름과 같게 하면 기록이 붙어요' : '시트 기록을 불러오는 중…')+'</p>';
     h+='<div class="adKidAct"><span>💎 보내기</span><button class="mini" data-ad="kdGem" data-k="'+E(k)+'" data-n="10">+10</button><button class="mini" data-ad="kdGem" data-k="'+E(k)+'" data-n="30">+30</button><button class="mini" data-ad="kdGem" data-k="'+E(k)+'" data-n="50">+50</button><button class="mini" data-ad="kdSend" data-k="'+E(k)+'">🎁 선물·다른 것…</button></div>';
     h+='<details class="a2KMore"><summary>⋯ 반 옮기기 · 이름 · 빼기 · 랭킹 단계 · 태그</summary><div><div class="adKidAct"><span>반</span><select id="adTmMv" aria-label="옮길 반">'+Object.keys(T).map(t=>'<option value="'+E(t)+'"'+(x.t===t?' selected':'')+'>'+E((T[t].e||"")+" "+T[t].n)+'</option>').join('')+'</select>'
@@ -2065,7 +2096,9 @@ var Admin = (function(){
     if(a==="v2Flt"){ kF=el.dataset.f||"all"; tab="class"; ss(TB,tab); tmPick=""; try{ SFX.click(); }catch(e){} draw(); try{ $("shAdmin").querySelector(".sheetIn").scrollTop=0; }catch(e){} after(); return; }
     if(a==="v2F"){ kF=el.dataset.f||"all"; try{ SFX.click(); }catch(e){} paintKV2(true); return; }
     if(a==="v2Rv"){ const v=el.dataset.v; v2Pref("rv", v); try{ SFX.click(); }catch(e){} document.querySelectorAll("#adBody .a2RcV").forEach(x=>{ x.hidden=x.dataset.rv!==v; }); document.querySelectorAll("#adBody .a2RcTop .a2Seg button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); tblFit(); return; }   /* (v736) 📊 기록 보기 (다시 그리지 않음) */
-    if(a==="v2Rc"){ v2Pref("rc", el.dataset.c); try{ SFX.click(); }catch(e){} const W=document.querySelector('#adBody .a2RcV[data-rv="week"]'); if(W){ try{ W.innerHTML=recWeek(); }catch(e){ console.error(e); } } return; }
+    if(a==="v2Rc"){ v2Pref("rc", el.dataset.c); try{ SFX.click(); }catch(e){} const W=document.querySelector('#adBody .a2RcV[data-rv="week"]'); if(W){ try{ W.innerHTML=recWeek(); }catch(e){ console.error(e); } } tnPaint(); return; }
+    if(a==="tnRe"){ tnLoad(true); tnPaint(); return; }
+    if(a==="tnSo"){ tnSort=el.dataset.s; try{ SFX.click(); }catch(e){} tnPaint(); return; }
     if(a==="wkSw"){ const o=Math.max(0, Math.min(wkMax(), +el.dataset.o||0)); if(el.dataset.c==="w") wkW=o; else wkA=o; try{ SFX.click(); }catch(e){} const W=document.querySelector('#adBody .a2RcV[data-rv="week"]'); if(W){ try{ W.innerHTML=recWeek(); }catch(e){ console.error(e); } } return; }   /* (v753 P1-D) [‹ 지난주 | 이번 주 ›] */
     if(a==="wkHw"){ wkHwGo(el); return; }   /* (v753 P1-D) 📌 이 단어로 숙제 → P1-F 한 장 */
     if(a==="v2Sort"){ const s0=el.dataset.s||"care"; kSort = kSort===s0 ? "care" : s0; v2Pref("sort", kSort); try{ SFX.click(); }catch(e){} paintKV2(true); return; }
