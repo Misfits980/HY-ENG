@@ -3239,7 +3239,7 @@ function updateHero(dt){
   let la=0, ra=0, ll=0, lr=0, bob=0, rod=null, hop=0, tl=null;
   if(hero.act==="air"){ la=ra=-2.3+Math.sin(t*9)*0.12; ll=-0.7; lr=0.35; }
   else if(hero.moving || hero.slide || hero.act==="run"){ const s=Math.sin(t*11); ll=s*0.65; lr=-s*0.65; la=-s*0.55; ra=s*0.55; bob=Math.abs(Math.cos(t*11))*0.045; }
-  else if(window.OXX && OXX.out()){ const q=OXX.pose(); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=0; hop=q.hop; anim=true; }   /* (v787) ⭕❌ 구멍으로 쑥 → 뿅 */
+  else if(window.OXX && OXX.out()){ const q=OXX.pose(); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=0; hop=q.hop; anim=true; }   /* (v787) ⭕❌ 구멍으로 쑥 → 뿅 · (v788) 막대에 맞음 */
   else if(window.MINEX && MINEX.on()){ const q=MINEX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; tl=q.tl; anim=true; }   /* (v787) ⛏ */
   else if(window.FISHX && FISHX.on()){ const q=FISHX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; rod=q.rod; anim=true; }   /* (v784) 🎣 두 손으로 잡는 자세 = fish2.js */
   else if(hero.act==="cast"){ const k=Math.min(1,hero.actT/0.45); ra=-2.6+k*1.7; rod=-0.5+k*1.6; anim=true; }
@@ -3264,6 +3264,7 @@ function updateHero(dt){
   const k=Math.min(1,dt*14);
   hero.legL.rotation.x+= (ll-hero.legL.rotation.x)*k; hero.legR.rotation.x+=(lr-hero.legR.rotation.x)*k;
   hero.armL.rotation.x+= (la-hero.armL.rotation.x)*k; hero.armR.rotation.x+=(ra-hero.armR.rotation.x)*k;
+  if(window.OXX && OXX.on()) hop+=OXX.lift();   /* (v788) 판이 뒤집힐 때 같이 튀어 오름 · 유령 */
   if(hero.act!=="sleep") B.position.y=bob+hop-(hero.act==="sit" && !hero.seat?AVB.leg:0); else B.position.y=0;   /* (v660) 다리가 길어진 만큼 — 바닥·미끄럼틀에 앉을 때 떠 보이지 않게 */
   if(tl || hero._tl){ heroTool(tl); if(tl==="pour" && hero._tl) hero._tl.g.rotation.x=1.25+Math.min(1,hero.actT/0.25)*0.55; }
   hero.rod.visible = rod!==null; if(rod!==null) hero.rod.rotation.x += (rod-hero.rod.rotation.x)*Math.min(1,dt*16);
@@ -4069,7 +4070,10 @@ const SND=(()=>{ let ac=null; const ctx=()=>{ if(!ac){ try{ ac=new (window.Audio
     pop(){ tone(430,.085,"sine",.055,900); },
     /* (v787) ⛏ 바위 치기(연속이면 점점 높게) · 헛치기 · 와르르 */
     rock(k){ k=Math.min(8,k|0); noise(.07,.17,1500+k*260); tone(190+k*34,.09,"triangle",.09,95); tone(1250+k*150,.05,"sine",.022); }, ting(){ tone(2300,.1,"triangle",.035,1700); noise(.04,.05,4200); }, crack(){ noise(.38,.2,620); tone(150,.24,"square",.035,60); setTimeout(()=>noise(.25,.1,1100),90); },
-    click(){ tone(2100,.018,"square",.012); }, creak(){ tone(150,.14,"sawtooth",.025,120); }, splash(){ noise(.4,.12,650); }, zip(){ noise(.13,.035,3600); tone(1500,.1,"sawtooth",.008,900); }, star(k){ tone([784,988,1319][k|0]||784,.16,"triangle",.06); tone(([784,988,1319][k|0]||784)*2,.12,"sine",.02); }, snap(){ noise(.18,.16,3200); tone(1500,.14,"square",.035,260); },
+    click(){ tone(2100,.018,"square",.012); },
+    /* (v788) ⭕❌ 북 소리 한 칸(k 0~15) · 부딪힘 · 구멍으로 쑥 */
+    beat(k){ if(k%4===0){ tone(150,.11,"sine",.11,48); } if(k%8===4) noise(.07,.06,1900); if(k%2===1) noise(.025,.022,7200); const b=[98,0,98,0,131,0,98,0,87,0,87,0,117,0,131,147][k]; if(b) tone(b,.1,"triangle",.045); },
+    bonk(){ tone(210,.16,"square",.05,90); noise(.08,.1,900); }, whoop(){ tone(900,.42,"sine",.06,140); }, creak(){ tone(150,.14,"sawtooth",.025,120); }, splash(){ noise(.4,.12,650); }, zip(){ noise(.13,.035,3600); tone(1500,.1,"sawtooth",.008,900); }, star(k){ tone([784,988,1319][k|0]||784,.16,"triangle",.06); tone(([784,988,1319][k|0]||784)*2,.12,"sine",.02); }, snap(){ noise(.18,.16,3200); tone(1500,.14,"square",.035,260); },
     win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle",.05),i*85)); }, big(){ [392,523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.24,"triangle",.06),i*80)); }, sparkle(){ [1568,2093,2637,3136].forEach((f,i)=>setTimeout(()=>tone(f,.14,"sine",.03),i*55)); } }; })();
 
 /* ── 🕐 시간 · 🌧 비 · ⭐ 오늘의 물고기 · ✨ 황금 물고기 떼 (모든 기기 같은 값 — 한국 시간으로 계산) ── */
@@ -5155,7 +5159,7 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="fish-kit.js"></script>   <!-- (v780) 🐟 물고기 모형 50가지 -->
 <script src="mine2.js"></script>   <!-- (v787) ⛏ 새 광산 — 약점 치기 · 동굴 -->
 <script src="town-rep.js"></script>   <!-- (v787) 🏝 선생님 화면에 보일 놀이 기록 한 줄 -->
-<script src="ox2.js"></script>   <!-- (v787) ⭕❌ OX 단어 마당 무대 -->
+<script src="ox2.js"></script>   <!-- (v788) ⭕❌ OX 살아남기 -->
 <script src="fish2.js"></script>   <!-- (v780) 🎣 새 낚시 — 겨누기 · 꾀기 · 챔질 · 싸우기 · 낚아 올리기 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->
