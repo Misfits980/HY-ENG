@@ -8,6 +8,13 @@
    (v754 P4 · 서버 v34 · 시안 P4-M5) 맨 위 🚩 알린 말(7일 · 큰 방·둘이 방·편지) [✓ 괜찮아요][🗑 지우기][🔇 10분][🔇 오늘] · 🔒 수업 중 잠금 · 🏫 학원 패드 채팅 스위치(chatCfg)
      · 🎒 큰 방 / 👫 둘이 방 / 📮 편지 (chatGet kind) · 줄마다 🔇 · 🧑‍🏫 선생님으로 말하기(chatTok → 이 기기 = t_0 · chat.js 창) · 선생님 권한(chatTchList · chatGrant 6자리 30분 · chatRevoke)
      · repN() = P1 맨 위 상태 줄 🚩 수 */
+/* (v788) 버그: 남은 시간 · 접속 · 채팅이 저절로 새로 그려지는 순간(1~5초마다)에 누르고 있으면 단추가 통째로 바뀌어 눌림이 사라졌음
+   → 손가락이 관리 화면을 누르는 동안은 저절로 그리기를 잠깐 미룸(최대 1.5초 · 뗀 뒤 클릭이 오면 바로 풀림). wait(k, f) = 미룰 때 true, 풀리면 f 를 한 번 */
+const AdHold = { t:0, w:{}, on(){ return !!this.t && Date.now()-this.t<1500; },
+  wait(k, f){ if(!this.on()) return false; if(!this.w[k]) this.w[k]=setTimeout(()=>{ delete this.w[k]; try{ f(); }catch(e){ console.error(e); } }, 420); return true; } };
+document.addEventListener("pointerdown", e=>{ if(e.target && e.target.closest && e.target.closest("#shAdmin")) AdHold.t=Date.now(); }, true);
+document.addEventListener("click", ()=>{ AdHold.t=0; }, true);
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev, ()=>{ const t=AdHold.t; if(t) setTimeout(()=>{ if(AdHold.t===t) AdHold.t=0; }, 350); }, true));
 const HyChatT = {
   d:0, L:null, busy:false, err:"", del:"", tk:"", f:"all", arcAt:0, trig:null, note:"", kind:"a", rooms:null, cfg:null, mute:{}, rep:null, rk:"", tl:null, tOpen:false, gForm:false, grant:null,
   E(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]); },
@@ -71,7 +78,7 @@ const HyChatT = {
     h+='<div class="adChS"><span>📄 구글 시트 「채팅 YYYY-MM」 · 마지막으로 옮긴 때 <b>'+rel(this.arcAt)+'</b>'+(this.trig===true?' · ⏰ 1시간마다 <b class="g">켜짐</b>':this.trig===false?' · ⏰ 1시간마다 <b class="r">꺼짐</b>':'')+'</span>'
       +'<button class="mini go" data-ad="chArc">📄 지금 시트로</button>'+(this.trig===false?'<button class="mini" data-ad="chSetup">⏰ 1시간마다 켜기</button>':'')+'</div>';
     return h+'</section>'; },
-  paint(){ const el=document.getElementById("adCh"); if(el) el.innerHTML=this.html(); },
+  paint(){ const el=document.getElementById("adCh"); if(el && !AdHold.wait("ch", ()=>this.paint())) el.innerHTML=this.html(); },
   tn(){ try{ return localStorage.getItem("hyeng_tchat_n")||""; }catch(e){ return ""; } },
   /* 🧑‍🏫 이 기기(주인) = t_0 출입증 → chat.js 창을 선생님으로 엶 */
   talk(){ const n=this.tn(); if(!n){ this.nameAsk=true; this.paint(); return; }
@@ -163,7 +170,7 @@ const HyNowT = {
   /* (v788) 🏠 오늘 맨 위 — 지금 막힌 아이(최대 3명)를 바로 도와주기 · PC 는 오른쪽 「지금 접속」 칸에 이미 있어 안 보임 */
   tdHtml(){ try{ if(this.dock && this.pan) return ''; const L=this.model().sos, now=Date.now(); if(!L.length) return ''; return '<section class="adCard noAcc tdSos"><h3>🆘 지금 막힌 아이<small>'+L.length+'명 · 💡 = 「천천히 다시 읽어 봐」 쪽지</small></h3>'+L.slice(0,3).map(o=>this.sosLine(o, now)).join('')+(L.length>3 ? '<button class="a2More" type="button" data-ad="nwOpen">나머지 '+(L.length-3)+'명 더 보기</button>' : '')+'</section>'; }catch(e){ return ''; } },
   tdPaint(){ const el=this.$("tdSos"); if(!el) return; const h=this.tdHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } },
-  paint(){ const B=this.B; if(!B) return; try{ this.band(); this.tdPaint(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
+  paint(){ const B=this.B; if(!B || AdHold.wait("now", ()=>this.paint())) return; try{ this.band(); this.tdPaint(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
   /* 오늘 하루 기록(/hy/day/<오늘>) — 노랑 · ⏰ 막대 · 「마지막」 · 판이 열렸거나 아이 한 장일 때 1분마다 */
   day(force){ const now=Date.now(); if(this.dayBusy || (!force && (document.hidden || now-this.dayAt<this.C.DAYRE))) return; this.dayBusy=true; this.dayAt=now; const dk=this.dk();
     FB.get("/hy/day/"+dk, true).then(D=>{ HyDay.D[dk]=(D && typeof D==="object") ? D : (HyDay.D[dk]||{}); }, ()=>{}).then(()=>{ this.dayBusy=false; this.soon(); }); },
@@ -709,7 +716,7 @@ var Admin = (function(){
         : '<p class="adSmall">아직 공격한 아이가 없어요</p>'); }
   function paintRw(){ const el=$("adBossRw"); if(!el) return; const h=rwHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function paintTodo(){ const el=$("adTodo"); if(!el) return; const h=todo(rep && rep.d ? canonRep(rep.d) : null); if(el._h===h) return; const sc=$("shAdmin").querySelector(".sheetIn"), top=sc?sc.scrollTop:0; el.outerHTML=h; const n=$("adTodo"); if(n) n._h=h; if(sc) sc.scrollTop=top; }   // (v387) 서버 소식이 오면 「오늘 할 일」만 다시
-  function paintRaid(){ if(ok && tab==="class"){ paintTodo(); paintTeam(); return; } if(ok && tab==="today"){ paintTodo(); connPaint(); kidSheet(); return; } if(ok && tab==="now"){ try{ rmSync(true); paintRemote(); paintFav(); }catch(e){ console.error(e); } } if(!ok || (tab!=="now" && tab!=="work" && tab!=="prize")) return; const st=$("adFbSt"), R=$("adRoster")||{}, B=$("adBossSt");   /* (v629) 주간 보스 = 🎁 보상 탭 */
+  function paintRaid(){ if(AdHold.wait("raid", paintRaid)) return; if(ok && tab==="class"){ paintTodo(); paintTeam(); return; } if(ok && tab==="today"){ paintTodo(); connPaint(); kidSheet(); return; } if(ok && tab==="now"){ try{ rmSync(true); paintRemote(); paintFav(); }catch(e){ console.error(e); } } if(!ok || (tab!=="now" && tab!=="work" && tab!=="prize")) return; const st=$("adFbSt"), R=$("adRoster")||{}, B=$("adBossSt");   /* (v629) 주간 보스 = 🎁 보상 탭 */
     if(st) st.innerHTML = FB.mode()==="fb" ? '' : FB.mode() ? '🔴 학원 서버(인터넷)에 연결이 안 돼요 — 지금 바꾼 명단·방은 이 기기 안에서만 돼요. 와이파이를 확인해 주세요' : '⏳ 연결 확인 중…';
     const T=HyBoss.teams(), K=HyBoss.kids();
     const rh = (Object.keys(T).length ? Object.keys(T).map(t=>{ const ks=Object.keys(K).filter(k=>K[k].t===t);
@@ -1293,7 +1300,7 @@ var Admin = (function(){
   const rmBand=()=>{ try{ return typeof HyNowT!=="undefined" && !!HyNowT && HyNowT.cls===rmChip; }catch(e){ return false; } };
   function rmHook(){ try{ if(typeof HyNowT!=="undefined" && HyNowT && HyNowT.cls!==rmChip) HyNowT.cls=rmChip; }catch(e){} }
   rmHook();
-  function paintRemote(){ const el=$("adRemote"); if(!el) return; if(rmArm && Date.now()-rmArmAt>5000) rmArm=""; const h=rmHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }
+  function paintRemote(){ const el=$("adRemote"); if(!el || AdHold.wait("rm", paintRemote)) return; if(rmArm && Date.now()-rmArmAt>5000) rmArm=""; const h=rmHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function paintFav(){ paintRng(); const el=$("adFav"); if(!el) return; const h=favHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } }   /* (v753 P1-E) ⭐ 범위 칩도 (명단이 바뀌면 paintRaid → 여기) */
   function checkCard(){ const D=rep && rep.d ? canonRep(rep.d) : null, CK=D ? (D.check||[]).filter(r=>r[0] && r[0]!=="종류" && r[0]!=="✅") : [];
     if(D && !CK.length) return '';

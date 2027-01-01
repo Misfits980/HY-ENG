@@ -55,6 +55,12 @@ async def main():
         ok("4321" in t and "민준" in t and "아직 안 들어옴 3명" in t, "📡 리모컨: 방 · 들어온 아이 · 안 들어온 아이 " + t.replace("\n", " | ")[:160])
         await pg.click('[data-ad="rmCmd"][data-c="start"]'); await tv.wait_for_timeout(2200)
         ok(await tv.evaluate("()=>Battle.st().s") in ("count", "run"), "📡 폰에서 ▶ 시작 → TV 시작")
+        # (v788) 남은 시간이 바뀌어 새로 그려지는 1초를 걸쳐서 눌러도 눌림
+        for _ in range(60):
+            if await pg.evaluate("()=>!!document.querySelector('#adRemote .rmW.s_run')"): break
+            await pg.wait_for_timeout(200)
+        q = await pg.evaluate("()=>{ const r=document.querySelector('[data-ad=\"rmCmd\"][data-c=\"end\"]').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }"); await pg.mouse.move(*q); await pg.mouse.down(); await pg.wait_for_timeout(1250); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        ok(await pg.evaluate("()=>!!document.querySelector('.adRmB.armed')"), "📡 길게 눌러도(그 사이 시간이 바뀌어도) 단추가 먹힘"); await pg.wait_for_timeout(5400)
         await pg.wait_for_timeout(800); await pg.click('[data-ad="rmCmd"][data-c="end"]'); await pg.wait_for_timeout(300)
         ok(await tv.evaluate("()=>Battle.st().s") != "end" and await pg.evaluate("()=>!!document.querySelector('.adRmB.armed')"), "⏹ 끝내기는 두 번 누르기 (한 번은 안 끝남)")
         await pg.click('[data-ad="rmCmd"][data-c="end"]'); await tv.wait_for_timeout(2200)
