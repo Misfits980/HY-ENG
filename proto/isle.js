@@ -870,7 +870,7 @@ const ISLE=(()=>{
     { const ox=Sx.ox; SPOT.oxC=[ox[0]+OX,ox[1]+OZ]; busy.push([ox[0],ox[1],4.2]); disc(ox[0],ox[1],3.9,0xe7dcc2,1);
       [[-2,0x7fd3ff,"O"],[2,0xff9a9a,"X"]].forEach(([dx,col,ch])=>{ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"); g.fillStyle="#"+new THREE.Color(col).getHexString(); g.fillRect(0,0,128,128); g.fillStyle="#fff"; g.font="900 96px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(ch,64,70); g.strokeStyle="#3b2433"; g.lineWidth=8; g.strokeRect(4,4,120,120);
         const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.1), new THREE.MeshStandardMaterial({map:tx, roughness:.9, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-16})); m.rotation.x=-Math.PI/2; m.position.set(ox[0]+dx+OX,.03,ox[1]+OZ); m.receiveShadow=true; G.add(m); G.userData["ox"+ch]=m; });
-      SPOT.ox=[ox[0]+OX,1.4,ox[1]-2.6+OZ]; }
+      SPOT.ox=[ox[0]+OX,1.4,ox[1]-2.6+OZ]; [-2.35,2.35].forEach(u=>cols.push([ox[0]+u+OX, ox[1]-4.55+OZ, .42])); }   /* (v787) 전광판 기둥 */
     /* (v576) 점검: 놀이터 = 분홍 상자 + 파란 판(미끄럼틀) · 난간 없는 막대 울타리 → 진짜 놀이 기구 4가지 (미끄럼틀 · 그네 · 시소 · 뺑뺑이) + 난간 울타리 (문 2곳)
        모두 prim(색마다 한 덩어리) · 기구는 얼음땡 마당(반지름 3.5) 밖 · 기둥·울타리만 막음 */
     { const pg=Sx.pg; SPOT.pgC=[pg[0]+OX,pg[1]+OZ]; busy.push([pg[0],pg[1],4]); disc(pg[0],pg[1],3.4,0xf1dca0,1);
