@@ -246,9 +246,9 @@ body.isleOn #quiz #qOk{background:linear-gradient(180deg,#8fe07f,#4caf50);color:
   function nbBang(){ try{ return VIL.nbList().filter(x=>x.bang).length; }catch(e){ return 0; } }
   function gNew(){ try{ const s=GUEST.st(); return GUEST.A().filter(G=>G.kind0==="r" && !s.seen[G.w]).length; }catch(e){ return 0; } }
   function badge(){ let n=0, fr=0; try{ n=qList().filter(q=>!q.got && q.c>=q.n).length; }catch(e){} try{ fr=Object.keys(SOC.req||{}).length; }catch(e){} const nb=nbBang(), gn=gNew();
-    const set=(el,v)=>{ el.hidden=!v; el.textContent=v; }; set($("ihMenu").querySelector("u"), n+fr+nb+gn);
+    const tx=(el,v)=>{ v=String(v); if(el.textContent!==v) el.textContent=v; }, set=(el,v)=>{ if(el.hidden!==!v) el.hidden=!v; tx(el,v); };   /* (v788) 0.4초마다 같은 숫자를 다시 쓰지 않음 */ set($("ihMenu").querySelector("u"), n+fr+nb+gn);
     set(m.querySelector('[data-m="q"] u'), n); set(m.querySelector('[data-m="fr"] u'), fr); set(m.querySelector('[data-m="nb"] u'), nb); set(m.querySelector('[data-m="guest"] u'), gn);
-    $("ihGem").textContent=gems; $("ihBait").textContent=bait; try{ $("ihCoin").textContent=TECO.coins().toLocaleString("ko-KR"); }catch(_){} }
+    tx($("ihGem"),gems); tx($("ihBait"),bait); try{ tx($("ihCoin"),TECO.coins().toLocaleString("ko-KR")); }catch(_){} }
   /* (v696) 🧰 도구 펼침은 📱 HY폰 안으로 — fan() 은 예전 부르는 곳을 위해 빈 함수 */
   function fan(){}
   $("ihChat").onclick=e=>{ e.stopPropagation(); fan(false); try{ vcOpen(); }catch(_){ click("bIChat"); } };
