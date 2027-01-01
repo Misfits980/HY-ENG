@@ -101,7 +101,7 @@ async def main():
         await A.evaluate("()=>document.getElementById('info').classList.remove('on')")
         # ⑥ OX
         # (v788) 1분 한 판으로 바뀜 — 다음 판 첫 문제 끝나기 0.4초 전으로 건너뜀 (판정은 ox2.js · 기록은 IPLAY.S.ox)
-        OXJS="""(right)=>{ const r=Math.floor(IPLAY.T()/60000)+1; TWN8.test+=(r*60000+3500+5200)-IPLAY.T(); const a=IPLAY.oxT(), Q=IPLAY.oxQ(a.i), c=ISLE.SPOT.oxC, h=HOUSE.hero(), want=right ? (Q.yes?'O':'X') : (Q.yes?'X':'O');
+        OXJS="""(right)=>{ const r=Math.floor(IPLAY.T()/60000)+1; TWN8.test+=(r*60000+3500+3400)-IPLAY.T(); const a=IPLAY.oxT(), Q=IPLAY.oxQ(a.i), c=ISLE.SPOT.oxC, h=HOUSE.hero(), want=right ? (Q.yes?'O':'X') : (Q.yes?'X':'O');
             h.g.position.set(c[0]+OXX.sideX(want), 0, c[1]); h.cx=Math.floor(h.g.position.x); h.cz=Math.floor(h.g.position.z); h.path=[]; OXX.S.inAt=-9; window.__ox={}; clearInterval(window.__oxT); window.__oxT=setInterval(()=>{ if(OXX.S.jd===a.i && !(a.i in window.__ox)) window.__ox[a.i]=[IPLAY.S.ox.st, OXX.S.hp]; }, 30); return [IPLAY.oxIn(), want, a.i]; }"""
         st0=await A.evaluate("()=>IPLAY.S.ox.st")
         r=await A.evaluate(OXJS, True); await until(A, f"()=>window.__ox && ({r[2]} in window.__ox)", 40)
