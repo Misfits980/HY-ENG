@@ -1001,7 +1001,7 @@ const ISLE=(()=>{
   let helloT=0;   /* 첫눈 알림이 떠 있는 동안 편지 알림은 기다림 (서로 덮어쓰지 않게) */
   function snowHello(){ if(!isWinter() || place!==PL.isle) return; const d=new Date(now()+9*3600e3), y=d.getUTCMonth()<2 ? d.getUTCFullYear()-1 : d.getUTCFullYear(), k="w"+y;   /* 겨울마다 한 번 (12월 · 1~2월 = 같은 겨울) */
     let sv=null; try{ sv=store("hyeng_proto_snow"); }catch(e){} if(sv===k) return; try{ store("hyeng_proto_snow", k); }catch(e){} helloT=performance.now()+5600;
-    setTimeout(()=>{ try{ say("It's snowing!"); toast("❄️ <b>It's snowing!</b> 눈이 와요!", 2200); }catch(e){} }, 1800); }
+    setTimeout(()=>{ try{ if(place!==PL.isle){ store("hyeng_proto_snow",""); helloT=0; return; } /* (v787) 동굴·집 안에서는 안 띄우고 섬에 나오면 다시 */ say("It's snowing!"); toast("❄️ <b>It's snowing!</b> 눈이 와요!", 2200); }catch(e){} }, 1800); }
   /* 다시 짓기 (땅을 옮겼을 때) */
   function rebuild(){ while(G.children.length){ const o=G.children.pop(); o.traverse(m=>{ if(m.isMesh && m.geometry && !Object.values(KK.R).some(R=>Object.values(R.G).indexOf(m.geometry)>=0)) m.geometry.dispose(); }); }
     [cols,bridges,rects,LANDS,ISL,paved,busy,lots,LAMPS,TREES].forEach(a=>a.length=0); GLOW=null; Object.keys(SPOT).forEach(k=>delete SPOT[k]); seed=7; G.userData={}; build(); }

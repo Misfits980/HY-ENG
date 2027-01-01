@@ -2299,6 +2299,7 @@ function mineBlocked(x,z){ return at(ORE_AT,x,z)>=0 || at(M_CART,x,z)>=0 || at(M
   const rockT=canvasTex(256,256,(g,w,h)=>{ g.fillStyle="#6f665c"; g.fillRect(0,0,w,h); for(let i=0;i<500;i++){ g.fillStyle=Math.random()<.5?"rgba(255,255,255,.07)":"rgba(20,10,0,.14)"; const r=Math.random()*5+1; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,r,0,7); g.fill(); } },[MN/2.5,MN/2.5]);
   const ground=new THREE.Mesh(new THREE.BoxGeometry(MN,0.25,MN), new THREE.MeshStandardMaterial({map:rockT, roughness:1})); ground.position.set(MN/2,-0.125,MN/2); ground.receiveShadow=true; mineG.add(ground);
   const edge=new THREE.Mesh(new THREE.BoxGeometry(MN+0.02,0.5,MN+0.02), M(0x4a4038)); edge.position.set(MN/2,-0.5,MN/2); mineG.add(edge);
+  /* (v787) 새 동굴 = mine2.js art() · 아래 옛 장식은 새 파일을 못 받았을 때만 보임 */
   // 뒤쪽 두 변 = 바위 절벽 (+ 반짝 수정)
   const CL=[0x7d7468,0x6a6157,0x8a8174];
   for(let i=0;i<=MN;i+=0.7){ [[i,-0.45],[-0.45,i]].forEach(([x,z],k)=>{ const s=rnd(0.45,0.75), r=part(mineG, new THREE.IcosahedronGeometry(s,0), M(CL[Math.floor(i*3+k)%3],{flatShading:true}), x+rnd(-0.1,0.1), s*rnd(0.9,1.6), z+rnd(-0.15,0.1)); r.rotation.set(rnd(0,3),rnd(0,3),0); r.userData.noFade=true; }); }
@@ -2312,10 +2313,11 @@ function mineBlocked(x,z){ return at(ORE_AT,x,z)>=0 || at(M_CART,x,z)>=0 || at(M
   M_BOX.forEach(([x,z])=>{ const b=part(mineG, rbox(0.8,0.6,0.8,0.04), M(0xb07a4a), x+0.5,0.3,z+0.5); part(mineG, rbox(0.84,0.06,0.84,0.02), M(0x8a5a34), x+0.5,0.6,z+0.5); });
   // 랜턴
   [[3,3],[7,5],[3,8]].forEach(([x,z])=>{ part(mineG, cyl(0.03,0.04,1.4,8), M(0x5a4030), x,0.7,z); part(mineG, rbox(0.16,0.2,0.16,0.03), M(0xfff2b3,{emissive:0xffb43a, emissiveIntensity:.9}), x,1.45,z); });
+  scene.userData.mineOld=mineG.children.slice();
   // 나가는 길 (마을)
   { const A=new THREE.Group(); A.position.set(M_GATE[0]+0.5,0,M_GATE[1]+0.5); mineG.add(A); scene.userData.mGateObj=A; [-0.55,0.55].forEach(z=>part(A, rbox(0.14,1.5,0.14,0.04), M(0x8a5a34), 0.3,0.75,z)); part(A, rbox(0.2,0.16,1.4,0.05), M(0x8a5a34), 0.3,1.5,0);
-    const sg=canvasTex(160,48,(g,w,h)=>{ g.fillStyle="#fff7e6"; g.fillRect(0,0,w,h); g.fillStyle="#7a5bd8"; g.font="bold 26px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("🏘 VILLAGE →",w/2,h/2+1); });
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.3), new THREE.MeshBasicMaterial({map:sg, side:THREE.DoubleSide})); s.position.set(0.32,1.2,0); s.rotation.y=Math.PI/4; A.add(s); }
+    const sg=canvasTex(256,72,(g,w,h)=>{ g.fillStyle="#7a4f2c"; g.fillRect(0,0,w,h); g.fillStyle="#f3dcae"; g.fillRect(6,6,w-12,h-12); g.fillStyle="#5a3a20"; g.font="bold 38px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("VILLAGE →",w/2,h/2+2); });   /* (v787) 글자가 기둥에 잘리고 하얗게 날아가던 간판 */
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.12,0.315), new THREE.MeshLambertMaterial({map:sg, side:THREE.DoubleSide})); s.position.set(0.7,1.22,0.12); s.rotation.y=Math.PI/4; A.add(s); }
   scene.userData.oreG=ORE_AT.map(([x,z])=>{ const R=new THREE.Group(); R.position.set(x+0.5,0,z+0.5); mineG.add(R); return R; });
 }
 /* 마을 오른쪽 길 표지판 → 광산 */
@@ -3164,7 +3166,7 @@ const PL = {
   yvisit:{key:"yvisit", N:YN, g:yardG, h:2.2, name:"🌳 친구 마당", blocked:(x,z)=>yardBlocked(x,z) || (yHost && yHost.cx===x && yHost.cz===z), start:[Y_GATE[0]-1,Y_GATE[1]], pitch:0.74, follow:true, sky:0x8fd3f0},
   visit:{key:"visit", N:RN, g:roomG, h:WALL_H, name:"🏠 친구 집", blocked:(x,z)=>roomBlocked(x,z) || (hostDoll && hostDoll.cx===x && hostDoll.cz===z), start:[2,5], pitch:0.62},
   tower:{key:"tower", N:12, g:towerG, h:2.2, name:"🗼 하늘 타워", blocked:()=>false, start:[6,6], pitch:0.5, sky:0x9fd8ff},
-  mine:{key:"mine", N:MN, g:mineG, h:2.2, name:"⛏ 광산", blocked:mineBlocked, start:[M_GATE[0]-1,M_GATE[1]], pitch:0.74, follow:true, sky:0x3d3548}
+  mine:{key:"mine", N:MN, g:mineG, h:2.2, name:"⛏ 광산", blocked:mineBlocked, start:[M_GATE[0]-1,M_GATE[1]], pitch:0.74, follow:true, sky:0x17111f}
 };
 let place = PL.room;
 const blocked = (x,z) => x<0||z<0||x>=place.N||z>=place.N || place.blocked(x,z);
@@ -3237,6 +3239,7 @@ function updateHero(dt){
   let la=0, ra=0, ll=0, lr=0, bob=0, rod=null, hop=0, tl=null;
   if(hero.act==="air"){ la=ra=-2.3+Math.sin(t*9)*0.12; ll=-0.7; lr=0.35; }
   else if(hero.moving || hero.slide || hero.act==="run"){ const s=Math.sin(t*11); ll=s*0.65; lr=-s*0.65; la=-s*0.55; ra=s*0.55; bob=Math.abs(Math.cos(t*11))*0.045; }
+  else if(window.MINEX && MINEX.on()){ const q=MINEX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; tl=q.tl; anim=true; }   /* (v787) ⛏ */
   else if(window.FISHX && FISHX.on()){ const q=FISHX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; rod=q.rod; anim=true; }   /* (v784) 🎣 두 손으로 잡는 자세 = fish2.js */
   else if(hero.act==="cast"){ const k=Math.min(1,hero.actT/0.45); ra=-2.6+k*1.7; rod=-0.5+k*1.6; anim=true; }
   else if(hero.act==="hold"){ la=ra=-1.32; ll=0.05; lr=-0.05; bob=Math.sin(t*2.2)*0.008; anim=true; }   /* (v780) 잡은 물고기를 두 손에 */
@@ -3477,7 +3480,7 @@ function hitRock(i){ tEv("rock"); regen(); const r=res.r[i]; wobble(scene.userDa
 let mres = (r=>r && Array.isArray(r.n) && Array.isArray(r.at) ? r : null)(store("hyeng_proto_mine")) || {n:ORE_AT.map(()=>3), at:ORE_AT.map(()=>Date.now())};
 function oreType(i){ let x=hashf(dayKey()+"|ore|"+i)*100; for(const [t,w] of ORES){ x-=w; if(x<=0) return t; } return "stone"; }
 function regenMine(){ const t=now(); mres.n.forEach((n,i)=>{ const k=Math.floor((t-mres.at[i])/(4*3600e3)); if(k>0){ mres.n[i]=Math.min(3,n+k); mres.at[i]+=k*4*3600e3; if(mres.n[i]>=3) mres.at[i]=t; } }); }
-function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], key=t+n; if(R.userData.k===key) return; R.userData.k=key; while(R.children.length) R.remove(R.children[0]);
+function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], key=t+n; if(R.userData.k===key) return; R.userData.k=key; if(window.MINEX){ try{ MINEX.draw(i,t,n); return; }catch(e){ console.warn(e); } } while(R.children.length) R.remove(R.children[0]);
   if(n<=0){ for(let k=0;k<4;k++){ const r=part(R, new THREE.IcosahedronGeometry(rnd(0.08,0.13),0), M(0x8f897f,{flatShading:true}), rnd(-0.25,0.25),0.05,rnd(-0.25,0.25)); r.scale.y=0.5; } dirty=true; return; }
   const s=0.75+n*0.1, a=part(R, new THREE.IcosahedronGeometry(0.38*s,0), M(t==="coal"?0x57524c:0x857e74,{flatShading:true}), 0,0.26*s,0); a.scale.set(1,0.8,0.92); a.rotation.y=i;
   part(R, new THREE.IcosahedronGeometry(0.2*s,0), M(0x6f685f,{flatShading:true}), 0.26,0.13,0.16);
@@ -3485,6 +3488,10 @@ function drawOre(i){ const R=scene.userData.oreG[i], t=oreType(i), n=mres.n[i], 
     [[0.2,0.42,0.2],[-0.22,0.34,0.2],[0.04,0.56,0.08],[-0.12,0.22,0.32],[0.3,0.2,-0.08]].slice(0,2+n).forEach(([x,y,z],k)=>{ const o=part(R, new THREE.OctahedronGeometry(k?0.13:0.17,0), mat, x*s*1.1,y*s,z*s*1.1); o.rotation.set(k,k*2,0); }); }
   dirty=true; }
 function drawOres(){ ORE_AT.forEach((_,i)=>drawOre(i)); }
+/* (v787) 바위를 누르면 = 새 캐기 놀이(mine2.js) · mineGive = 가방에 넣기만(얻는 수 · 다시 생기는 시간은 예전 그대로) */
+function mineGive(i){ regenMine(); const t=oreType(i); if(mres.n[i]<=0) return null; const k=t==="stone"?2:1; if(!canAdd(t,k)){ fullMsg(); return null; } if(mres.n[i]===3) mres.at[i]=now(); mres.n[i]--; addMat(t,k); store("hyeng_proto_mine", mres); tEv("mine"); return {t,k}; }
+function pickInfo(){ const need=[["branch",3],["stone",3]], ok=need.every(([n,k])=>(mats[n]|0)>=k); return "⛏ 곡괭이가 있어야 캘 수 있어요<br><small>"+need.map(([n,k])=>matE(n)+" "+n+" <b>"+Math.min(k,mats[n]|0)+"/"+k+"</b>").join(" · ")+"<br>"+(ok?"재료가 다 모였어요! 마당 🛠 만들기에서 만들어요":"마당에서 나무를 흔들고 돌을 두드리면 나와요")+"</small>"; }
+function mineGo(i){ if(!window.MINEX) return mineHit(i); if(!pick){ toast(pickInfo(), 3600); return; } regenMine(); if(mres.n[i]<=0){ toast("⏳ 다 캔 바위예요<br><small>"+MINEX.leftTx(i)+"</small>", 2400); return; } const t=oreType(i); if(!canAdd(t,t==="stone"?2:1)){ fullMsg(); return; } MINEX.begin(i); }
 function mineHit(i){ if(!pick){ toast("⛏ 곡괭이가 있어야 캘 수 있어요<br><small>마당 🛠 제작대에서 만들어요 (🪵 branch 3 · 🪨 stone 3)</small>", 2600); return; } tEv("mine");
   regenMine(); const t=oreType(i), R=scene.userData.oreG[i]; wobble(R); act("hit");
   if(mres.n[i]<=0){ gotList([]); return; } const k=t==="stone"?2:1; if(!canAdd(t,k)){ fullMsg(); return; }
@@ -4059,6 +4066,8 @@ const SND=(()=>{ let ac=null; const ctx=()=>{ if(!ac){ try{ ac=new (window.Audio
   return { cast(){ noise(.28,.05,2600); }, plop(){ tone(560,.13,"sine",.08,170); noise(.12,.04,900); }, nib(){ tone(820,.05,"triangle",.035,620); }, bite(){ noise(.35,.14,800); tone(260,.18,"sine",.07,110); },
     /* (v762) 「뽁」 — 32곳에서 부르는데 없던 소리 · 그 뒤 할 일(간식 먹기 · 마트)이 안 세어지던 것 */
     pop(){ tone(430,.085,"sine",.055,900); },
+    /* (v787) ⛏ 바위 치기(연속이면 점점 높게) · 헛치기 · 와르르 */
+    rock(k){ k=Math.min(8,k|0); noise(.07,.17,1500+k*260); tone(190+k*34,.09,"triangle",.09,95); tone(1250+k*150,.05,"sine",.022); }, ting(){ tone(2300,.1,"triangle",.035,1700); noise(.04,.05,4200); }, crack(){ noise(.38,.2,620); tone(150,.24,"square",.035,60); setTimeout(()=>noise(.25,.1,1100),90); },
     click(){ tone(2100,.018,"square",.012); }, creak(){ tone(150,.14,"sawtooth",.025,120); }, splash(){ noise(.4,.12,650); }, zip(){ noise(.13,.035,3600); tone(1500,.1,"sawtooth",.008,900); }, star(k){ tone([784,988,1319][k|0]||784,.16,"triangle",.06); tone(([784,988,1319][k|0]||784)*2,.12,"sine",.02); }, snap(){ noise(.18,.16,3200); tone(1500,.14,"square",.035,260); },
     win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle",.05),i*85)); }, big(){ [392,523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.24,"triangle",.06),i*80)); }, sparkle(){ [1568,2093,2637,3136].forEach((f,i)=>setTimeout(()=>tone(f,.14,"sine",.03),i*55)); } }; })();
 
@@ -4161,6 +4170,7 @@ const FG={d:0, T:0, rush:false, rt:0, str:1, ck:0, cr:0, rs:0.2, n:0, sta:1, dir
 function fightStep(dt){ if(window.FISHX) FISHX.step(dt); }
 function updateFish(dt){
   if(place===PL.yard || (PL.isle && place===PL.isle)) updShadows(dt);
+  if(window.MINEX && place===PL.mine) return MINEX.tick(dt);   /* (v787) */
   return window.FISHX ? FISHX.tick(dt) : false; }
 /* 시험용 — 줄다리기 바로 이기기 */
 function winFight(){ if(F.st==="fight"){ FG.d=1; FG.T=0; FG.rush=false; FG.rt=9; F.hold=true; fightStep(0.001); F.hold=false; } }
@@ -4268,6 +4278,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function boxC(c, r, y0, y1){ const L=[]; for(const x of [c.x-r,c.x+r]) for(const y of [y0,y1]) for(const z of [c.z-r,c.z+r]) L.push(new THREE.Vector3(x,y,z)); return L; }
 /* 무엇을 보여 줄지 — 집: 방 전체 · 마당: 나를 따라가며 7칸쯤 · 나 꾸미기: 나를 크게(화면 위쪽) */
 function focus(){ const N=place.N, p=hero ? hero.g.position : new THREE.Vector3(N/2,0,N/2);
+  if(window.MINEX && MINEX.on()){ const f=MINEX.focus(p); if(f) return f; }   /* (v787) ⛏ 바위 옆에서 봄 */
   if(window.FISHX && FISHX.on()){ const f=FISHX.focus(p); if(f) return f; }   /* (v780) 🎣 낚시 = 내 등 뒤에서 물을 봄 */
   if(avOpen && window.DRESS && DRESS.on){ const V=DRESS.view(), c=new THREE.Vector3(p.x,V.y+.72,p.z), C=boxC(c,0.55,0,V.h); C.forEach(q=>q.y+=V.y); return {c, C, b:V.b, pitch:V.pitch}; }   /* (v764) 👗 옷장 방 */
   if(avOpen){ const c=new THREE.Vector3(p.x,0.62,p.z); return {c, C:boxC(c,0.55,0,1.4), b:[0.7,0.06,0.97], pitch:0.32}; }
@@ -4275,6 +4286,7 @@ function focus(){ const N=place.N, p=hero ? hero.g.position : new THREE.Vector3(
   if(place===PL.yard && edit && yEC){ const c=new THREE.Vector3(yEC.x,0.3,yEC.z); return {c, C:boxC(c,2.8,0,0.8), b:[0.97,-0.18,0.82], pitch:0.95}; }   /* (v415) 마당 꾸미기 — 아래 서랍 위로 */
   if(PL.isle && place===PL.isle && window.NYEAR && NYEAR.view){ let v=null; try{ v=NYEAR.view(); }catch(e){} if(v) return v; }   /* (v786) 🔔 새해 종 치는 동안 */
   if(PL.isle && place===PL.isle){ const z=ISLE.CAM.zoom*(Math.min(innerWidth,innerHeight)>=700 ? 1.4 : 1), c=new THREE.Vector3(p.x,0.45,p.z); return {c, C:boxC(c,1.9*z,0,1.5*z), b:[0.94,-0.62,0.8], pitch:Math.min(1.3, ISLE.CAM.pitch+(ISLE.CAM.lift||0))}; }   /* (v521) 🏝 낮고 가까운 카메라 · (v525) 끌어서 돌리기·기울이기·확대 · (v753) lift = 숲에 가려지면 조금 들어 올림 */
+  if(place===PL.mine && window.MINEX){ const c=new THREE.Vector3(clamp(p.x,2.4,N-2.2),0.6,clamp(p.z,2.4,N-2.2)); return {c, C:boxC(c,2.35,0,1.5), b:[0.96,-0.66,0.7], pitch:0.56}; }   /* (v787) 동굴 벽이 보이게 낮고 가깝게 */
   if(place.follow){ const m=2.9, c=new THREE.Vector3(clamp(p.x,m,N-m),0.4,clamp(p.z,m,N-m)); return {c, C:boxC(c,2.9,0,1.4), b:[0.94,-0.72,0.72], pitch:place.pitch}; }
   const c=new THREE.Vector3(N/2,0.5,N/2), C=[]; for(const x of [0,N]) for(const y of [0,place.h]) for(const z of [0,N]) C.push(new THREE.Vector3(x,y,z)); return {c, C, b:[0.94,-0.74,0.74], pitch:place.pitch}; }
 let camPitch=0.62;
@@ -4284,8 +4296,8 @@ function fitFor(f){ let lo=1.5, hi=120; for(let k=0;k<22;k++){ const d=(lo+hi)/2
 function updCam(dt){ const f=focus(), d=fitFor(f), rt=(PL.isle && place===PL.isle && ISLE.CAM.fast>performance.now()) ? 10 : 5, k=camSnap?1:1-Math.exp(-rt*Math.max(0,dt||0));   /* (v753 P3-2 ②) 섬에서 손 뗀 뒤 0.3초는 2배 빠르게(k≈dt×10) */   /* (v753 P3-2) dt = 실제 시간 · 장 수와 관계없이 같은 빠르기로 따라옴 (60장/초면 예전 dt×5 와 거의 같음) */
   const moving = camC.distanceTo(f.c)>0.004 || Math.abs(camD-d)>0.01 || Math.abs(camPitch-f.pitch)>0.002;
   camC.lerp(f.c,k); camD+=(d-camD)*k; camPitch+=(f.pitch-camPitch)*k; camSnap=false; setCam(camC, camD, camPitch);
-  if(window.FISHX && FISHX.on()) FISHX.post();
-  try{ TOON.near(window.FISHX && FISHX.on() ? FISHX.nearFade() : PL.isle && place===PL.isle && !(window.MG && MG.on) && !avOpen ? Math.max(0, Math.min(3.4, camD-2.6)) : 0); }catch(e){}
+  if(window.FISHX && FISHX.on()) FISHX.post(); if(window.MINEX && MINEX.on()) MINEX.post();
+  try{ TOON.near(window.MINEX && MINEX.on() ? 0 : window.FISHX && FISHX.on() ? FISHX.nearFade() : PL.isle && place===PL.isle && !(window.MG && MG.on) && !avOpen ? Math.max(0, Math.min(3.4, camD-2.6)) : 0); }catch(e){}
   try{ TOON.snow(PL.isle && place===PL.isle && ISLE.snowOn() ? 1 : 0); }catch(e){}   /* (v747b) ❄️ 눈은 섬에서만 (집 안·놀이에선 같은 재질이라도 안 보임) */   /* (v687) 나(카메라 목표)에서 2.6 앞까지만 — 내 캐릭터는 안 비침 */
   const cx=Math.sin(yaw), cz=Math.cos(yaw); walls.forEach(w=>{ const n=w.userData.normal; w.visible=(n[0]*cx+n[1]*cz)>0; });
   return moving; }
@@ -4307,7 +4319,7 @@ function go(key, at, mid, o){
   if(F.st!=="idle") return; setEdit(false); standUp(); hero.slide=null; trip.busy=true;
   if(visiting && key!=="visit" && key!=="yvisit"){ const m0=mid; mid=()=>{ if(myRoom) restoreMine(); yVisitOut(); visiting=null; if(m0) m0(); }; }   // 지도 등으로 나가도 내 방으로 돌려놓음
   $("fade").classList.add("on");
-  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; try{ heroLoSync(true); }catch(e){} placeSync(); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
+  setTimeout(()=>{ if(TW.on && key!=="tower") twExit(); if(mid) mid(); place=PL[key]; try{ heroLoSync(true); }catch(e){} placeSync(); try{ if(window.ISLE) ISLE.show(place===PL.isle); }catch(e){} try{ pondCtx(place.key); }catch(e){} if(place===PL.yard){ setTimeout(()=>{ try{ yWellDraw(); yGuideUpd(true); }catch(e){} }, 700); setTimeout(()=>{ const n=yRegrow(); if(n) toast("🌿 마당에 잡초가 "+n+"포기 자랐어요!<br><small>눌러서 뽑아요 — 가끔 씨앗이 나와요</small>", 2600); }, 900); }   /* (v576) */ if(window.MINEX){ if(place===PL.mine) MINEX.enter(); else MINEX.exit(); } if(place===PL.mine){ regenMine(); drawOres(); } clearFade(); scene.background=new THREE.Color(place.sky||0xf1e2c8); try{ closeTalk(); }catch(e){}
     const s=at||place.start; hero.cx=s[0]; hero.cz=s[1]; hero.path=[]; hero.moving=false; hero.g.position.set(s[0]+0.5,0,s[1]+0.5);
     if(o && o.from){ const f=typeof o.from==="function"?o.from():o.from, b=[s[0]+0.5,s[1]+0.5]; hero.g.position.set(f[0],0,f[1]); hero.face=Math.atan2(b[0]-f[0],b[1]-f[1]); hero.g.rotation.y=hero.face;
       hero.slide={a:f.slice(), b, t:0, d:Math.max(0.4, Math.hypot(b[0]-f[0],b[1]-f[1])/2.4)}; if(o.door) openDoor(o.door); }
@@ -4447,10 +4459,10 @@ $("cv").addEventListener("pointerup", e=>{
   // ⛏ 광산
   if(place===PL.mine){
     if(hitObj(e, scene.userData.mGateObj)){ mineToVillage(); return; }
-    { const ni=scene.userData.oreG.findIndex(R=>hitObj(e,R)); if(ni>=0){ useTile(ORE_AT[ni][0],ORE_AT[ni][1],()=>mineHit(ni)); return; } }
+    { const ni=scene.userData.oreG.findIndex(R=>hitObj(e,R)); if(ni>=0){ useTile(ORE_AT[ni][0],ORE_AT[ni][1],()=>mineGo(ni)); return; } }
     const c=cellAt(e); if(!c) return;
     if(c[0]===M_GATE[0]&&c[1]===M_GATE[1]){ mineToVillage(); return; }
-    { const ni=at(ORE_AT,c[0],c[1]); if(ni>=0){ useTile(c[0],c[1],()=>mineHit(ni)); return; } }
+    { const ni=at(ORE_AT,c[0],c[1]); if(ni>=0){ useTile(c[0],c[1],()=>mineGo(ni)); return; } }
     walkTo(c[0], c[1]); return;
   }
   // 🏘 마을
@@ -4511,7 +4523,7 @@ $("bDex").onclick=()=>{ if(F.st!=="idle") return; drawDex(); $("dexP").classList
 $("bShop").onclick=openBag;
 function baitGift(){ if(store("hyeng_proto_baitg")===dayKey()) return; store("hyeng_proto_baitg", dayKey()); setBait(bait+3); toast("🪱 미끼 +3 (오늘의 선물)<br><small>공부하면 더 생겨요</small>", 2200); }   /* (v561) QA: 누를 때마다 +5 생기던 것 → 하루 한 번 */
 $("hBait").onclick=()=>baitCard(null);
-$("bStop").onclick=()=>{ if(window.FISHX) FISHX.quit(); };
+$("bStop").onclick=()=>{ if(window.MINEX && MINEX.on()){ MINEX.quit(); return; } if(window.FISHX) FISHX.quit(); };
 
 /* ═════════ 🧑 NPC — 마을 사람 4명 (L0-6) ═════════
    돌아다님 · 누르면 다가가 말 걸기(영어 한 줄 + 한국어 작게 + 🔊) · 하루 부탁(날짜로 정해짐, 모든 기기 같음) → give → 💎 + ❤️ · 하트 0~5 오를 때마다 선물 */
@@ -4748,7 +4760,7 @@ const OCC=(()=>{ const CS=2, inv=new THREE.Matrix4(), A=new THREE.Vector3(), B=n
   return {seg, grid, hits}; })();
 window.OCC=OCC;
 function updOcclude(dt){ if(TW.on && TW.t2){ if(faded.size) clearFade(); occHid=false; return HGHOST.chk(false); }   /* (v769) 새 하늘 타워는 자기 것(TW2 fadeTick · 판 하나씩)이 있는데 마을 것도 같이 돌아서 한 층이 통째로 반투명해졌다 돌아왔다 깜빡이던 것 (탑 전체를 0.1초마다 광선으로 훑는 일도 없어짐) */
-  if(window.FISHX && FISHX.on()){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v780) 낚시 = 가까운 것은 카메라 앞 비침(nearFade)이 맡음 */
+  if((window.FISHX && FISHX.on()) || (window.MINEX && MINEX.on())){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v780) 낚시 = 가까운 것은 카메라 앞 비침(nearFade)이 맡음 */
   if(avOpen && window.DRESS && DRESS.on){ if(faded.size) clearFade(); occHid=false; occAge=9; return HGHOST.chk(false); }   /* (v764) 옷장 방 = 나만 그림 */
   occT+=dt; occAge+=dt; if(occT<0.1) return false; occT=0; const g=place.g; if(!hero || !g.visible) return false;
   if(LITE){ const mv=occMoved(g); if(!mv && occAge<0.5){ OCN.skip++; return HGHOST.chk(occHid); } }   /* (v753) 안 움직였으면 지난 결과 그대로 (곳·타워가 바뀐 것만 실루엣에 맞춤) */
@@ -4796,7 +4808,7 @@ const LBL_DEF={
     {k:"gate", ic:"🏘", t:"마을", p:[Y_GATE[0]+0.5,1.55,Y_GATE[1]+0.5], act:yardToVillage}].concat(PARC.map((P,i)=>({k:"parc"+i, ic:"🌱", t:"새 땅", p:[P.sign[0]+0.5,1.45,P.sign[1]+0.5], act:()=>useTile(P.sign[0],P.sign[1],()=>yParcAsk(i)), show:()=>!(yd && yd.pc[i])}))),
   village:()=>[{k:"gate", ic:"🌳", t:"마당", p:[V_GATE[0]+0.5,1.85,V_GATE[1]+0.5], act:villageToYard}, {k:"east", ic:"⛏", t:"광산", p:[V_EAST[0]+0.5,1.85,V_EAST[1]+0.5], act:villageToMine}, {k:"tower", ic:"🗼", t:"타워", p:[TW_AT[0]+1,4.3,TW_AT[1]+1], r:3.4, act:()=>towerGo()},
     {k:"board", ic:"📋", t:"부탁", p:[V_BOARD[0]+0.5,1.65,V_BOARD[1]+0.5], act:()=>useTile(V_BOARD[0],V_BOARD[1],showBoard)}],
-  mine:()=>[{k:"gate", ic:"🏘", t:"마을", p:[M_GATE[0]+0.5,1.85,M_GATE[1]+0.5], act:mineToVillage}]
+  mine:()=>[{k:"gate", ic:"🏘", t:"마을", p:[M_GATE[0]+0.5,1.85,M_GATE[1]+0.5], act:mineToVillage}].concat(ORE_AT.map(([x,z],i)=>({k:"ore"+i, ic:"⛏", t:(window.MINEX?MINEX.ORE[oreType(i)].ko:"캐기"), p:[x+0.5,1.25,z+0.5], r:1.75, act:()=>useTile(x,z,()=>mineGo(i)), show:()=>mres.n[i]>0})))   /* (v787) 가까이 가면 무슨 광석인지 */
 };
 let LBL=[]; const LBL_NEAR={yard:1, yvisit:1, village:1, mine:1}, LBL_HUD={};
 function farmGo(){ try{ if(place===PL.isle){ ISLE.goField(); return; } }catch(e){} toast("🌾 밭은 마을 <b>텃밭 섬</b>에 있어요 — 「내 밭」으로 가요", 2200); }   /* (v753) 밭 = 텃밭 섬 「내 밭」 (옛 섬 마당 밭 가기는 지움) */
@@ -4972,7 +4984,7 @@ function envApply(force){ const out=place===PL.yard || place===PL.village || pla
   if(envRuWas!=null && ru && !envRuWas && place===PL.yard){ toast("✨ <b>황금 물고기 떼</b>가 왔어요!<br><small>5분 동안 반짝이 물고기가 잔뜩!</small>", 3600); try{ SND.sparkle(); }catch(e){} }
   envRuWas=ru; updEnvPill(out, ti, rn, ru); try{ if(yNightOn!==(ti==="n"||ti==="e")) yNight(ti==="n"||ti==="e"); }catch(e){} try{ if(window.ISLE && ISLE.night) ISLE.night(ti==="n"||ti==="e"); }catch(e){}   /* (v575) 섬 가로등 */ const k=place.key+ti+rn+ru; if(k===envK && !force) return; envK=k;
   const E=out ? ENV[ti] : ENV.d; let sky=out ? (E.sky||place.sky||0x8fd3f0) : (place.sky||0xf1e2c8); if(rn) sky=new THREE.Color(sky).lerp(new THREE.Color(0x8796aa), 0.45).getHex();
-  scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85;
+  scene.background=new THREE.Color(sky); hemiL.intensity=out ? E.h*(rn?0.85:1) : 0.75; sun.color.setHex(out ? E.s : 0xffe2b8); sun.intensity=out ? E.si*(rn?0.7:1) : 0.85; if(place===PL.mine && window.MINEX){ hemiL.intensity=.66; sun.color.setHex(0xffcf96); sun.intensity=.78; }   /* (v787) 등불 빛 */
   { let xn=false; try{ xn=ti==="n" && PL.isle && place===PL.isle && ((window.XMAS && XMAS.on()) || (window.NYEAR && NYEAR.on())); }catch(e){} document.body.classList.toggle("xmN", !!xn); hemiL.color.setHex(xn?0x8ea6ff:0xfff4e0); hemiL.groundColor.setHex(xn?0x2e2f66:0x6a5a8a); if(xn){ hemiL.intensity=.24; sun.intensity=.2; } }   /* 🎄 크리스마스 밤 = 화면을 덮는 어두운 막 대신 진짜로 어둡게 → 불빛이 삶 */
   try{ if(!out && window.INN && place!==PL.tower && place!==PL.mine) INN.env(place.sky||0xf1e2c8, place===PL.shop); }catch(e){ console.warn("INN env", e); }   /* (v757) */
   document.body.classList.toggle("rain", rn); document.body.classList.toggle("night", out && ti==="n"); try{ townEnv(out, ti, rn); }catch(e){ console.warn(e); } try{ if(window.RAIN) RAIN.env(rn, place.key, force); }catch(e){} try{ if(avOpen && window.DRESS) DRESS.env(); }catch(e){} dirty=true; }
@@ -5112,7 +5124,7 @@ function loopBody(now){
 }
 requestAnimationFrame(loop);
 window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow, placeSync, MTL, mtLog, mtId, MTS, mtAcc, mtSheet, VLN, vlNetStart, vlNetStop, vlTick, vcOpen, vcHy, vlCount, vlPause, vlMgMark, vlP, vlZone, vlWriteSet, vlSend, NMOVE, sayBubble, TWN8, srvNow, twNightAt, twNightOn, twOpenAt, twNightTick, twNightAsk, towerAskX:()=>towerAsk(), drawPlots, buildAvatar, animChar, emote, twFrame, twEmote, twHiSave, TWN, twNetApply, twNetTick, twNetStart, twNetStop, twNetPath, twNetCount, twFloorAt, twDie, NET, myCode:()=>myCode, TW, THX, TDIR, TWC, TCORE, twJoyHome, camera, twTick, twBuild, TW2need, TVCUT, twStep, twRespawn, towerAsk, towerGo, twEnterGo, twLeave, twWin, TW_SECS, TW_AT, towerObj:()=>scene.userData.towerObj, yEnterVisit, yVisitHouse, yStash:()=>yStash, yHost:()=>yHost, yd:()=>yd, yplaced, ystock:()=>ystock, OUT, OUT_PRICE, PARC, GP, yFits, yAdd, yParcOpen, yClear, yStartGhost, yOkGhost, yPaintAt, yData, yLoad, yReachOK, yStamps, ySave, yTool:(k)=>{ if(k) yTool=k; return yTool; }, ownGP:()=>ownGP, yEC:()=>yEC, ghost:()=>ghost, benchObj:()=>scene.userData.benchObj, BENCH:()=>BENCH.slice(), houseRoof:()=>scene.userData.houseRoof, yNight, SPEC, fightStep, PS:()=>PS, FG, winFight, FR:()=>FR, tod, rainy, rush, todaySp, canAppear, spawnShadow, callFish, sizeV, fmtCm, envApply, startFight:()=>FISHX.startFight(), rollSize, setWx:(v)=>{ wxForce=v; envApply(true); }, setRush:(on)=>{ rushForce=on ? now()+5*60e3 : 0; envApply(true); }, PAD, padPush, padPull, padDump, openWho, skey, exitRoom, enterHouse, yardToVillage, villageToYard, villageToMine, mineToVillage, trip:()=>trip, doors, roomDoor:()=>roomDoor, houseDoor:()=>houseDoor, tut:()=>tut, TUT, tEv, Q:()=>Q, qList, qClaim, openQ, baitCard, fishTap, LBL:()=>LBL, drawLabels, updLabels, lblKick, lblN:()=>Object.assign({}, LBN), occN:()=>Object.assign({}, OCN), casts:()=>casts, linkKid, loadRoomData, stamps, checkStamps, findTag, ensureTag, myTag:()=>myTag, selectP, visitNpc, visitCode, leaveVisit, visiting:()=>visiting, sendReq, accept, loadSocial, publish, SOC:()=>SOC, myCode:()=>myCode, growRoom, wplaced, addWall, wallFits, sitOn, standUp, rebuildP, kidInfo, openFr, likeHost, hostDoll:()=>hostDoll, RN:()=>RN, walls, openScore, robotGo, drawFr,
-  sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
+  sto:()=>sto, putIn, takeOut, openSto, openFurn, drawFurn, buyLand, askLand, plotN:()=>plotN, LAND, mineHit, mineGive, mineGo, oreType, mres:()=>mres, regenMine, drawOres, ORE_AT, setPick:(v)=>{ pick=v; }, pick:()=>pick, PRICE, useItem, tellTime, toggleTv, soldN, payout, simPay, SELL_CAP, sold:()=>sold, SEEDS, CRAFT, addStock, saveRoom, ownF:()=>ownF, ownW:()=>ownW, floorIx:()=>floorIx, wallIx:()=>wallIx, setGems:(v)=>{ gems=v; saveBag(); }, ask, matP, AV_OPT, choose, tapDlg, dlg:()=>dlg, enCount, npcs, talkTo, giveReq, todayReq, npcSt:()=>npcSt, dayKey, closeTalk, slots, canAdd, bagCap:()=>bagCap, COOK, MAT, mats:()=>mats, plots:()=>plots, res:()=>res, plotStage:(i)=>plotStage(plots[i]), plant, water, harvest, onPlot, shakeTree, hitRock, make, canMake:(k,id)=>canMake((k==="craft"?CRAFT:COOK).find(r=>r.id===id)), openCraft, openBag, buff:()=>buffUntil, rod2:()=>rod2, regen, addMat, useTile, bag:()=>bag, gems:()=>gems, price, fresh, mkt, hourIx, sell, ffwd:(h)=>{ tShift+=h*3600e3; }, openShop, goShop, makeHero, openAv, closeAv, placed, stock, ITEMS, FISH, F, hero:()=>hero, walkTo, fits, findPath, go, place:()=>place.key, tryFish, bite, tapWhileFishing, dex:()=>dex, bait:()=>bait, setBait, av:()=>av, camera, scene, renderer};
 </script>
 <script src="town-ui.js"></script>   <!-- (v757) 🪟 마을 창 한 모양 · 가구 사진 카드 -->
 <script src="shop-ui.js"></script>   <!-- (v584) 🧺 가게 계산대 -->
@@ -5139,6 +5151,7 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="town-newyear.js"></script>   <!-- 🌅 새해 마을 (1/1 ~ 1/17 · 설날 앞뒤) -->
 <script src="town-rain.js"></script>   <!-- (v754) 🌧 3D 비 · 튀는 물방울 · 물결 · 겨울 섬은 ❄️ 눈 (옛 줄무늬 #rain 뺌) -->   <!-- (v696) 🕰 하루 리듬 · 🍾 병 편지 · ✨ 반짝 땅 · 🌙 밤 가게 닫힘 -->
 <script src="fish-kit.js"></script>   <!-- (v780) 🐟 물고기 모형 50가지 -->
+<script src="mine2.js"></script>   <!-- (v787) ⛏ 새 광산 — 약점 치기 · 동굴 -->
 <script src="fish2.js"></script>   <!-- (v780) 🎣 새 낚시 — 겨누기 · 꾀기 · 챔질 · 싸우기 · 낚아 올리기 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->
