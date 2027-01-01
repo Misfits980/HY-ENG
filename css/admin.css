@@ -1561,3 +1561,33 @@ span.mcT{cursor:default}
 .tnTc u,.tnT u{font-size:12.5px} #shAdmin .whAx .whL{font-size:12px} #shAdmin .whTx small{font-size:12.5px} #shAdmin .adRepTop small,#shAdmin .adSecH small,#shAdmin small{font-size:max(12px,.82em)}
 #shAdmin .ppChk{color:#2c2546;border-color:#cfc8e2;min-height:34px;display:inline-flex;align-items:center;font-size:14.5px} #shAdmin .ppChk input{accent-color:#5a43cf;width:18px;height:18px;min-height:0;padding:0}
 #shAdmin .a3ShIn,#shAdmin .whSh .a3ShIn{background:#fff}
+/* ── ④ (v788) 더 다듬기 ── */
+/* 🏠 오늘: 지금 막힌 아이 먼저 · 챙길 아이 줄을 낮게 */
+#tdSos:empty{display:none}
+#shAdmin .tdSos{background:#fff1f2;border:1.5px solid #e59aa6;padding:12px 14px} #shAdmin .tdSos h3{margin-bottom:6px} #shAdmin .tdSos .n3Sos{margin:6px 0 0;background:#fff;border:1px solid #efb3bc;color:#221d38} #shAdmin .tdSos .n3Sos .t{font-size:15.5px}
+#shAdmin .n3Sos .t u{color:#8a4b00} #shAdmin .n3Sos .tm{color:#fff;background:#c9253f} #shAdmin .n3Sos .tm *{color:#fff}
+#shAdmin.adPh .a2Who{padding:10px 0;gap:10px} #shAdmin.adPh .a2WhoM{gap:4px} #shAdmin.adPh .a2Pills{display:flex;flex-wrap:wrap;gap:4px} #shAdmin.adPh .a2P{font-size:12.5px;padding:3px 7px;white-space:nowrap} #shAdmin.adPh .a2Hide{min-height:34px;font-size:12.5px;padding:4px 9px} #shAdmin.adPh .a2Acts:empty{display:none}
+#shAdmin .a2More.care{width:100%;min-height:46px;margin-top:4px;border-radius:14px;border:1px solid #cfc8e2;background:#f6f4fb;color:#4a33bd;font:800 15px var(--font);cursor:pointer}
+#shAdmin.adPh .adP_today .tdyGoW{position:static}
+/* 걸러 보기 칩 — 줄 사이를 좁게 */
+#shAdmin #adBody .a2Chips{gap:7px 6px;padding:8px 0} #shAdmin #adBody .a2Chips .mini{margin:0} #shAdmin.adPh #adBody .a2Chips .mini{font-size:13.5px;min-height:38px;padding:0 10px}
+/* 고른 것은 어디서나 보라 */
+#shAdmin .adSeg{background:#e3dff0;padding:4px;border-radius:14px} #shAdmin .adSeg button{color:#3b335a;font-size:15px;min-height:42px} #shAdmin .adSeg button.on{background:#fff;color:#4a33bd;box-shadow:0 1px 4px rgba(50,36,100,.22)}
+#shAdmin .adKids .adKid.on{background:#5a43cf;border-color:#5a43cf;color:#fff} #shAdmin .adKids .adKid.on *{color:#fff} #shAdmin .adKids .adKid.in{opacity:1;background:#f1eff7;color:#5f577b}
+/* 📮 보내기 — 넓은 화면은 두 칸 · 단추는 늘 보이게 */
+#shAdmin .adQChips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0} #shAdmin .adQChips .mini{margin:0} #shAdmin.adPh #adValQ .mini{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}
+#shAdmin .adSendW{position:sticky;bottom:0;z-index:3;padding:10px 0 8px;background:linear-gradient(180deg,rgba(240,238,247,0),#f0eef7 26%)} #shAdmin.adPh .adSendW{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}
+#shAdmin .adSendW .adGo{margin:0;width:100%} #shAdmin .adSendW .adGo:not(.rdy){background:#dcd6ea;color:#574f74;box-shadow:none;text-shadow:none} #shAdmin #adSendQ{margin:0 0 6px;text-align:center;font-weight:700} #shAdmin #adSendQ:empty{display:none}
+@media (min-width:1000px){ #shAdmin .a2Sd>.adCol.sd2{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start} #shAdmin .sd2>.adSendW,#shAdmin .sd2>.adSmall,#shAdmin .sd2>.adMsg{grid-column:1/-1} #shAdmin .sd2>.adCard{margin:0;height:100%;box-sizing:border-box} }
+/* ⏰ 언제 했나 — 이름은 막대와 같은 줄 · 바탕 줄과 시간 금이 보이게 */
+#shAdmin .whGrid .whRow{padding:9px 0;border-top:1px solid #ebe7f3} #shAdmin .whGrid .whAx{border-top:0;padding:0 0 4px} #shAdmin .whGrid .whN{grid-row:1;align-self:center;font-size:15.5px;color:#221d38} #shAdmin .whGrid .whTx{grid-column:2;margin-top:5px;gap:3px 12px;font-size:13.5px} #shAdmin .whGrid .whTx small{font-weight:800}
+#shAdmin .whGrid .whBar{height:20px;background:#eeebf6} #shAdmin .whGrid .whAx .whBar{background:none;height:18px} #shAdmin .whGrid .whH{background:#d3cce4} #shAdmin .whGrid .whS{box-shadow:none;border-radius:6px} #shAdmin .whGrid .whAx .whL{font-size:13px;color:#574f74} #shAdmin .whGrid .whAx .whL:first-child{transform:none} #shAdmin .whGrid .whAx .whL:last-child{transform:translateX(-100%)}
+#shAdmin .whLeg{color:#2c2546;font-size:13.5px}
+/* 글씨 대비 */
+#shAdmin .n3C.z{opacity:1} #shAdmin .n3C.z .h b,#shAdmin .n3C.z .h small,#shAdmin .n3C.z .nm span{color:#574f74} #shAdmin .n3C .nm .r{color:#8f1226} #shAdmin .adCard small{color:#574f74}
+#shAdmin .tdSos .n3Sos{min-height:56px} #shAdmin .tdSos .n3Sos .t{white-space:normal;line-height:1.35}
+#shAdmin .adKids .adKid small{color:#574f74}
+/* 고르는 큰 단추(숙제 · 설정)도 같은 규칙 — 흰 바탕, 고른 것만 보라 */
+#shAdmin .a2WkP button,#shAdmin .adSub button{background:#fff;border:1px solid #d6d0e6;color:#2c2546;box-shadow:none} #shAdmin .a2WkP button.on,#shAdmin .adSub button.on{background:#5a43cf;border-color:#5a43cf;color:#fff;box-shadow:0 3px 10px rgba(90,67,207,.28)} #shAdmin .a2WkP button.on *,#shAdmin .adSub button.on span,#shAdmin .adSub button.on b{color:#fff}
+@media (max-width:640px){ .tnTc small{white-space:normal;line-height:1.2} }
+#shAdmin .adRlvBulk .mini.go:disabled{opacity:1;background:#dcd6ea;border-color:#dcd6ea;color:#574f74}

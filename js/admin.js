@@ -160,7 +160,10 @@ const HyNowT = {
       if(document.hidden){ if(!this.h) return; try{ this.h.close(); }catch(e){} this.h=null; this.hid=true; clearInterval(this.tk); this.tk=0; return; }
       if(!this.hid || this.h) return; this.hid=false; const B=this.B; if(!B || !B.on()) return; this.first=true; this.js={};
       try{ this.h=FB.listen("/hy/now", v=>this.got(v), {prio:1}); }catch(e){ console.error(e); } clearInterval(this.tk); this.tk=setInterval(()=>this.tick(), this.C.TICK); this.day(true); this.paint(); }catch(e){ console.error(e); } }); },
-  paint(){ const B=this.B; if(!B) return; try{ this.band(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
+  /* (v788) 🏠 오늘 맨 위 — 지금 막힌 아이(최대 3명)를 바로 도와주기 · PC 는 오른쪽 「지금 접속」 칸에 이미 있어 안 보임 */
+  tdHtml(){ try{ if(this.dock && this.pan) return ''; const L=this.model().sos, now=Date.now(); if(!L.length) return ''; return '<section class="adCard noAcc tdSos"><h3>🆘 지금 막힌 아이<small>'+L.length+'명 · 💡 = 「천천히 다시 읽어 봐」 쪽지</small></h3>'+L.slice(0,3).map(o=>this.sosLine(o, now)).join('')+(L.length>3 ? '<button class="a2More" type="button" data-ad="nwOpen">나머지 '+(L.length-3)+'명 더 보기</button>' : '')+'</section>'; }catch(e){ return ''; } },
+  tdPaint(){ const el=this.$("tdSos"); if(!el) return; const h=this.tdHtml(); if(el._h!==h){ el._h=h; el.innerHTML=h; } },
+  paint(){ const B=this.B; if(!B) return; try{ this.band(); this.tdPaint(); if(this.pan) this.panPaint(); if(this.tvOn) this.tvPaint(); const k=B.kidK(); if(k){ if(!!this.one(k)!==this._kl) B.kidSheet(); else this.kidPaint(k); } }catch(e){ console.error(e); } },
   /* 오늘 하루 기록(/hy/day/<오늘>) — 노랑 · ⏰ 막대 · 「마지막」 · 판이 열렸거나 아이 한 장일 때 1분마다 */
   day(force){ const now=Date.now(); if(this.dayBusy || (!force && (document.hidden || now-this.dayAt<this.C.DAYRE))) return; this.dayBusy=true; this.dayAt=now; const dk=this.dk();
     FB.get("/hy/day/"+dk, true).then(D=>{ HyDay.D[dk]=(D && typeof D==="object") ? D : (HyDay.D[dk]||{}); }, ()=>{}).then(()=>{ this.dayBusy=false; this.soon(); }); },
@@ -439,7 +442,7 @@ const HyNowT = {
     if(a==="nwClap"){ this.praiseAll(); return true; }
     if(a==="nwX"){ this.show(false); return true; }
     if(a==="nwGrp"){ const g=el.dataset.g; this.grp=this.grp===g ? "" : g; this.panPaint(); return true; }
-    if(a==="nwKid"){ if(!this.K()[k]){ B.msg("「"+this.nm(k, this.R[k])+"」는 반 명단에 없어요 — 👥 아이들에서 반에 넣으면 자세히 볼 수 있어요", false); return true; } this.from=k; B.pick(k); this.show(false); return true; }   /* (v753 P1-H) 아이 한 장을 먼저 열고 판을 닫음 (넓은 화면 오른쪽 칸이 비지 않게) */
+    if(a==="nwKid"){ if(!this.K()[k]){ B.msg("「"+this.nm(k, this.R[k])+"」는 반 명단에 없어요 — 👥 아이들에서 반에 넣으면 자세히 볼 수 있어요", false); return true; } this.from=this.pan && !(el && el.closest && el.closest('#tdSos')) ? k : ""; B.pick(k); this.show(false); return true; }   /* (v753 P1-H) 아이 한 장을 먼저 열고 판을 닫음 (넓은 화면 오른쪽 칸이 비지 않게) */
     if(a==="nwTip"){ this.send(k, "tip"); return true; }
     if(a==="nwMsg"){ this.send(k, el.dataset.e); return true; }
     if(a==="nwGemTg"){ this.gem=!this.gem; this.kidPaint(B.kidK()); return true; }
@@ -1062,7 +1065,7 @@ var Admin = (function(){
   function send(bare){
     let h=bare ? '' : setupCard();
     h+=card('누구에게', '<div class="adSeg" id="adWhoSeg">'+[["all","모두"],["nick","이름"],["dev","기기 코드"]].map(([k,t],i)=>'<button type="button" data-ad="who" data-k="'+k+'" class="'+(i===1?'on':'')+'">'+t+'</button>').join('')+'</div>'
-      +'<div class="adPinRow" id="adWhoRow"><input id="adWho" list="adWhoList" maxlength="30" placeholder="게임 이름 (예: SEOWON)" autocomplete="off"><button class="mini" data-ad="whoMe">이 기기</button></div>'
+      +'<div class="adPinRow" id="adWhoRow"><input id="adWho" list="adWhoList" maxlength="30" placeholder="게임 이름 (예: 토토)" autocomplete="off"><button class="mini" data-ad="whoMe">이 기기</button></div>'
       +'<datalist id="adWhoList">'+sendKids().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><p class="adSmall">게임 이름 그대로 · 아래 이름을 눌러도 돼요</p>'
       +(()=>{ const ns=sendKids().slice(0,80);   /* (v341) 이름을 치지 않고 눌러서 · (v751) 반 있는 명단 아이만 (예전 닉네임·반 없는 줄·선생님 이름 = 흔적이라 뺌) */
         return ns.length ? '<div class="adKids adWhoPick">'+ns.map(n=>'<button class="adKid" data-ad="whoPick" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>' : ''; })());
@@ -1072,7 +1075,7 @@ var Admin = (function(){
       +'<datalist id="adValList"></datalist>'
       +'<div class="adPinRow"><input id="adMemo" maxlength="60" placeholder="아이에게 보일 말 (선택) 예: 단어 시험 1등 축하해!" autocomplete="off"></div>'
       +'<div class="adQChips">'+["단어 시험 1등 축하해! 🏆","숙제 다 했어요 👏","오늘 최고였어요 ⭐","열심히 했어요 💪"].map(v=>'<button type="button" class="mini" data-ad="memoQ" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('')+'</div>');
-    h+='<button class="play adGo" data-ad="sendGo"'+(ready()?'':' disabled')+'>📮 보내기</button>'+(ready()?'':'<p class="adSmall">⚠️ 위 서버 연결이 ✅ 이어야 보낼 수 있어요</p>')
+    h+='<div class="adSendW"><p class="adSmall" id="adSendQ"></p><button class="play adGo" id="adSendGo" data-ad="sendGo"'+(ready()?'':' disabled')+'>📮 보내기</button></div>'+(ready()?'':'<p class="adSmall">⚠️ 위 서버 연결이 ✅ 이어야 보낼 수 있어요</p>')
       +'<p class="adSmall">시트 「조치」 탭에 한 줄로 들어가요. 그 아이 게임이 켜질 때(또는 첫 화면으로 돌아올 때) 처리되고, 아이 화면에 쪽지로 떠요. 한 기기에서 한 줄은 한 번만 처리돼요.</p>'
       +'<div class="adMsg" id="adMsg"></div>';
     return h;
@@ -1401,7 +1404,7 @@ var Admin = (function(){
         : '<details class="adOld"><summary>🔒 옛 열쇠(비밀번호로 만든 것)</summary><button class="mini" data-ad="legacyOff" style="width:100%;margin-top:8px">🔒 옛 열쇠 끄기 (모든 선생님 기기를 연결한 뒤에)</button></details>';   /* (v754 P7 · 4차) 접힌 줄 안 */
     return card('📱 선생님 기기 연결', h); }
   function keyPane(){ return connCard()+(srv && srv.v<0 ? '' : setupCard())+keyUp()+pairCard()+(ready() ? card('🔑 선생님 열쇠', keyBox()+'<button class="mini" data-ad="recheck" style="width:100%;margin-top:8px">🔄 다시 확인</button>') : '')+'<div class="adMsg" id="adMsg"></div>'; }
-  function sendPane(){ return '<div class="full">'+(srv && srv.v<0 ? '' : setupCard())+'</div>'+sdSec("gem", '<div class="adCol">'+send(true)+'</div>')+sdSec("note", '<div class="adCol">'+notice(true)+'</div>'); }
+  function sendPane(){ return '<div class="full">'+(srv && srv.v<0 ? '' : setupCard())+'</div>'+sdSec("gem", '<div class="adCol sd2">'+send(true)+'</div>')+sdSec("note", '<div class="adCol">'+notice(true)+'</div>'); }
   function prizePane(){ const D=rep && rep.d ? canonRep(rep.d) : null; let tw=''; try{ tw=D ? townClassCard(D) : card('🏝 보석 · My Town (반 전체)', '<p class="adSmall">'+(ready() ? '시트에서 불러오는 중…' : '시트 연결이 되면 여기 나와요')+'</p>'); }catch(e){}
     return sdSec("boss", '<div class="adCol">'+raid("boss")+'</div>')+sdSec("town", '<div class="adCol">'+Prize.adminCard()+tw+'</div>'); }
   function chatPane(){ let h=''; try{ h=HyChatT.html(tk); }catch(e){ console.error(e); } return '<div class="full" id="adCh">'+h+'</div>'; }
@@ -1641,6 +1644,7 @@ var Admin = (function(){
       +'<div class="adCol a2WkDo"><h2 class="adColH">새로 하기</h2><div class="a2WkP">'+WK.map(([k,i,n])=>'<button type="button" class="'+(V===k?'on':'')+'" aria-pressed="'+(V===k)+'" data-ad="wkPick" data-v="'+k+'"><i>'+i+'</i>'+n+'</button>').join('')+'</div>'
       +W("hw", out(G.hw))+W("gm", out(G.gm) || '<p class="adSmall">문법 자료를 불러오는 중…</p>')+W("ex", out(G.ex))+W("pp", pp)+W("old", out(G.old))+'</div>'; }
   /* 🏠 오늘 — 지금 하는 중 · 숫자 셋 · 🚨 챙길 아이(까닭 + 바로 할 일 · 「오늘은 괜찮아요」 · 하면 흐리게 밑으로) · 🗒 할 일 · 📊 반별 오늘 · ⚔️ 수업 시작 */
+  let careAll=false;   /* (v788) 챙길 아이가 많으면 몇 명만 먼저 — 누르면 다 */
   function todayPane(){ const M=kModel(), E=esc, T=HyBoss.teams(), now=Date.now(), D=rep && rep.d ? canonRep(rep.d) : null, ph=PH(), dk=HyDay.key();
     const dayL=HyDay.D[dk] ? HyDay.merge(HyDay.D[dk]).filter(x=>!HyBoss.padN(x.n)) : null;
     const tot=M.length, did=M.filter(m=>m.did).length, live=(M.length ? M.filter(m=>m.la) : (dayL||[])).filter(m=>now-(m.la||0)<10*60e3).sort((a,b)=>b.la-a.la);
@@ -1651,6 +1655,7 @@ var Admin = (function(){
     left.sort((a,b)=>ord(a)-ord(b)||String(a.n).localeCompare(b.n)); dn.sort((a,b)=>(a.dn.t||0)-(b.dn.t||0));
     const S=(lb,big,sm,sub,cl,act)=>'<button class="a2S'+(cl?' '+cl:'')+'" type="button" '+act+'><small>'+lb+'</small><b>'+big+(sm?'<i>'+sm+'</i>':'')+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</button>';
     let h='<div class="adMsg full" id="adMsg"></div>'+apprW("today");   /* ↩️ 되돌리기 (할 일 🧹 빼기) · (v753 P1-F) 🔐 새 기기 승인 카드 */
+    h+='<div class="full" id="tdSos">'+HyNowT.tdHtml()+'</div>';
     h+='<div class="full a2Stats">'+S('오늘 한 아이', tot ? String(did) : dayL ? String(dayL.length) : '…', tot ? '/'+tot : dayL ? '명' : '', '', '', 'data-ad="v2Flt" data-f="today"')
       +S(c0 ? '숙제 끝 · '+E(hwNm) : '숙제', c0 ? (hk ? String(hf) : '…') : '—', c0 && hk ? '/'+ht : '', c0 ? (H.length>1 ? '숙제 '+H.length+'개' : '') : '나간 숙제 없음', '', 'data-ad="tab" data-t="work"')
       +S('챙길 아이', String(left.length), left.length ? '명 남음' : '', dn.length ? dn.length+'명 했어요' : '', left.length ? 'hot' : '', 'data-ad="tdSec" data-sec="a2Care"')+'</div>';
@@ -1661,7 +1666,7 @@ var Admin = (function(){
         +'<div class="a2Pills">'+pills+'</div><div class="a2Acts">'+(isDn ? '<span class="a2Stamp">✓ '+E(m.dn.w||"했어요")+' '+HyDay.hm(m.dn.t)+'</span>' : acts.join(''))+'</div></div></div>'; };
     const careH='<section class="adCard noAcc a2Care'+(ph?' full':'')+'" id="a2Care"><h3>🚨 오늘 챙길 아이<small>'+(shown.length ? shown.length+'명'+(dn.length ? ' · '+dn.length+'명 했어요' : '') : '')+'</small></h3>'
       +(!M.length ? '<p class="adSmall">아직 명단이 없어요 — 👥 아이들 → 🏫 반 관리에서 반을 만들고 아이를 넣으면 여기서 챙길 아이를 골라 줘요</p>'
-        : (shown.length ? left.map(m=>row(m,false)).join('')+dn.map(m=>row(m,true)).join('') : '<p class="a2Clear">✅ 오늘은 챙길 아이가 없어요</p>')
+        : (shown.length ? (()=>{ const A=left.map(m=>row(m,false)).concat(dn.map(m=>row(m,true))), n=ph ? 4 : 6; return A.length<=n+1 || careAll ? A.join('') : A.slice(0,n).join('')+'<button class="a2More care" type="button" data-ad="v2CareAll">나머지 '+(A.length-n)+'명 더 보기 ▾</button>'; })() : '<p class="a2Clear">✅ 오늘은 챙길 아이가 없어요</p>')
           +(!D ? '<p class="adSmall">📊 '+(ready() ? '시트 기록을 불러오는 중이라 빠진 날 · 정답률은 아직 안 봤어요' : '시트 연결(⚙️ 설정 → 🔌 연결)이 되면 빠진 날 · 정답률도 같이 봐요')+'</p>' : ''))
       +(hid.length ? '<button class="a2More" type="button" data-ad="v2Unhide">「오늘은 괜찮아요」로 숨긴 아이 '+hid.length+'명 · 다시 보기</button>' : '')
       +'<p class="a2Why">빠짐 = 이틀 넘게 안 들어옴(오늘 빼고) · 이번 주 들어온 날이 지난 평일보다 2일 넘게 적음 · 숙제 = 마감이 내일까지인데 남음 · 정답률 = 이번 주 75% 아래 · 「오늘은 괜찮아요」는 이 기기에서 오늘만</p></section>';
@@ -2046,8 +2051,13 @@ var Admin = (function(){
         const L={items:OUTFITS.concat(TRAILS, HITS).filter(o=>o.id).map(o=>[o.id, o.name||o.id]), ch:CHARACTERS.map(c=>[c.id, c.name])};
         v.placeholder=K[2]; const src = (k.value==="선물"||k.value==="회수"||k.value==="환불회수") ? L.items : k.value==="캐릭터" ? L.ch : [];
         dl.innerHTML=src.map(([id,nm])=>'<option value="'+esc(id)+'">'+esc(nm)+'</option>').join(""); };
-      k.addEventListener("change", fill); fill(); }
+      k.addEventListener("change", fill); fill(); k.addEventListener("change", ()=>{ const v=$("adVal"); if(v) v.value=""; sendLab(); }); ["adWho","adVal"].forEach(id=>{ const e=$(id); if(e) e.addEventListener("input", sendLab); }); sendLab(); }
   }
+  /* (v788) 📮 단추에 「누구에게 무엇」을 그대로 적음 — 잘못 보내는 일을 줄임 */
+  function sendLab(){ const b=$("adSendGo"), w=$("adWho"), k=$("adKind"), v=$("adVal"); if(!b || !w || !k || !v) return; const who=whoK==="all" ? "모두" : w.value.trim(), val=v.value.trim(), K=KINDS.find(x=>x[0]===k.value)||KINDS[0];
+    const what = k.value==="보석" ? (/^[+-]?\d+$/.test(val) ? "💎 "+(/^[+-]/.test(val) ? "" : "+")+val : "") : val || k.value==="이름권" ? K[1]+(val ? " "+val : "") : ""; const ok=!!who && !!what;
+    b.classList.toggle("rdy", ok); b.textContent = ok ? "📮 "+who+"에게 "+what+" 보내기" : "📮 보내기"; const q=$("adSendQ"); if(q) q.textContent = ok ? "" : !who && !what ? "누구에게 · 무엇을 보낼지 골라 주세요" : !who ? "누구에게 보낼지 골라 주세요" : "무엇을 보낼지 골라 주세요";
+    document.querySelectorAll(".adWhoPick .adKid").forEach(x=>x.classList.toggle("on", whoK==="nick" && x.dataset.n===who)); document.querySelectorAll("#adValQ .mini").forEach(x=>x.classList.toggle("go", k.value==="보석" && x.dataset.v===val)); }
   /* 서버 확인: GET notice=1 (v2 이상이면 notices 가 온다) + 열쇠 확인 POST check */
   function check(force){
     if(!Online.on()) return;
@@ -2091,6 +2101,7 @@ var Admin = (function(){
     if(a==="kCls"){ kCls=el.dataset.t||"all"; try{ SFX.click(); }catch(e){} const L=$("adTmList"); if(L) L._h=""; paintTeam(); return; }   // (v728) 📱 반 칩
     /* (v735) 🏠 오늘 · 👥 아이들 v2 */
     if(a==="v2Kid"){ tmPick=el.dataset.k||""; try{ SFX.click(); }catch(e){} kidSheet(); return; }
+    if(a==="v2CareAll"){ careAll=true; keepScroll=true; draw(); return; }
     if(a==="v2Ok"){ const V=v2(); V.ok[el.dataset.k]=1; v2Put(V); try{ SFX.click(); }catch(e){} const x=HyBoss.kids()[el.dataset.k]; keepScroll=true; draw(); msg("「"+((x||{}).n||"")+"」 — 오늘은 챙길 아이에서 뺐어요 (아래 「다시 보기」)", true); return; }
     if(a==="v2Unhide"){ const V=v2(); V.ok={}; v2Put(V); keepScroll=true; draw(); return; }
     if(a==="v2Flt"){ kF=el.dataset.f||"all"; tab="class"; ss(TB,tab); tmPick=""; try{ SFX.click(); }catch(e){} draw(); try{ $("shAdmin").querySelector(".sheetIn").scrollTop=0; }catch(e){} after(); return; }
@@ -2306,18 +2317,18 @@ var Admin = (function(){
       post({type:"notice", text, days:ntDays}, ()=>{ $("adNtText").value=""; msg("올렸어요! 아이들 게임에 곧 떠요", true); setTimeout(()=>check(true), 600); }); return; }
     if(a==="ntOff"){ if(!confirm("이 공지를 내릴까요?")) return; post({type:"noticeOff", id:el.dataset.id}, ()=>{ check(true); }); return; }
     if(a==="who"){ whoK=el.dataset.k; el.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b===el));
-      const r=$("adWhoRow"), w=$("adWho"); r.style.display = whoK==="all" ? "none" : ""; w.value=""; w.placeholder = whoK==="dev" ? "기기 코드 (시트 기기별 이름·명단)" : "게임 이름 (예: SEOWON)"; return; }
-    if(a==="whoPick"){ const w=$("adWho"); if(w) w.value=el.dataset.n; if(whoK!=="nick"){ const b=document.querySelector('#adWhoSeg [data-k="nick"]'); if(b) act("who", b); } document.querySelectorAll(".adWhoPick .adKid").forEach(b=>b.classList.toggle("on", b===el)); return; }
-    if(a==="valQ"){ const k=$("adKind"); if(k && k.value!=="보석"){ k.value="보석"; k.dispatchEvent(new Event("change")); } $("adVal").value=el.dataset.v; document.querySelectorAll("#adValQ .mini").forEach(b=>b.classList.toggle("go", b===el)); return; }
+      const r=$("adWhoRow"), w=$("adWho"); r.style.display = whoK==="all" ? "none" : ""; w.value=""; w.placeholder = whoK==="dev" ? "기기 코드 (시트 기기별 이름·명단)" : "게임 이름 (예: 토토)"; sendLab(); return; }
+    if(a==="whoPick"){ const w=$("adWho"); if(w) w.value=el.dataset.n; if(whoK!=="nick"){ const b=document.querySelector('#adWhoSeg [data-k="nick"]'); if(b) act("who", b); } sendLab(); return; }
+    if(a==="valQ"){ const k=$("adKind"); if(k && k.value!=="보석"){ k.value="보석"; k.dispatchEvent(new Event("change")); } $("adVal").value=el.dataset.v; sendLab(); return; }
     if(a==="memoQ"){ $("adMemo").value=el.dataset.v; return; }
-    if(a==="whoMe"){ const w=$("adWho"); if(whoK==="dev") w.value=get("hyeng_dev")||""; else w.value=(get("hyeng_nick")||""); return; }
+    if(a==="whoMe"){ const w=$("adWho"); if(whoK==="dev") w.value=get("hyeng_dev")||""; else w.value=(get("hyeng_nick")||""); sendLab(); return; }
     if(a==="sendGo"){ const who = whoK==="all" ? "모두" : ($("adWho").value||"").trim(), kind=$("adKind").value, value=($("adVal").value||"").trim(), memo=($("adMemo").value||"").trim();
       if(!who) return msg("누구에게 보낼지 적어 주세요");
       if(kind==="이름" && who==="모두") return msg("이름 바꾸기는 한 사람씩만 보낼 수 있어요 (모두에게 보내면 모든 아이 이름이 같아져요)");   // (v289) QA
       if(kind!=="이름권" && !value) return msg("값을 적어 주세요 ("+(KINDS.find(x=>x[0]===kind)||[])[2]+")");
       if(kind==="보석" && !/^[+-]?\d+$/.test(value.replace(/\s/g,""))) return msg("보석은 +50 이나 -30 처럼 숫자로");
       if(!confirm((who==="모두"?"모든 아이":"「"+who+"」")+"에게 보낼까요?\n"+kind+" "+value+(memo?"\n“"+memo+"”":""))) return;
-      post({type:"actAdd", who, kind, value, memo}, ()=>{ $("adVal").value=""; $("adMemo").value=""; msg("보냈어요! 시트 「조치」 탭에 들어갔어요", true); }); return; }
+      post({type:"actAdd", who, kind, value, memo}, ()=>{ $("adVal").value=""; $("adMemo").value=""; sendLab(); msg("보냈어요! 시트 「조치」 탭에 들어갔어요", true); }); return; }
     if(a==="g"){ Wallet.adjust(+el.dataset.n); }
     else if(a==="gset"){ const v=parseInt($("adSet").value,10); if(!(v>=0)) return msg("숫자를 넣어 주세요"); Wallet.adjust(v-Wallet.gems()); }
     else if(a==="charAll"){ if(!confirm("이 기기의 캐릭터를 모두 열까요?")) return; Unlock.all(); }
