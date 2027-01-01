@@ -1584,7 +1584,7 @@ span.mcT{cursor:default}
 #shAdmin .whGrid .whBar{height:20px;background:#eeebf6} #shAdmin .whGrid .whAx .whBar{background:none;height:18px} #shAdmin .whGrid .whH{background:#d3cce4} #shAdmin .whGrid .whS{box-shadow:none;border-radius:6px} #shAdmin .whGrid .whAx .whL{font-size:13px;color:#574f74} #shAdmin .whGrid .whAx .whL:first-child{transform:none} #shAdmin .whGrid .whAx .whL:last-child{transform:translateX(-100%)}
 #shAdmin .whLeg{color:#2c2546;font-size:13.5px}
 /* 글씨 대비 */
-#shAdmin .n3C.z{opacity:1} #shAdmin .n3C.z .h b,#shAdmin .n3C.z .h small,#shAdmin .n3C.z .nm span{color:#574f74} #shAdmin .n3C .nm .r{color:#8f1226} #shAdmin .adCard small{color:#574f74}
+#shAdmin .n3C.z{opacity:1;background:transparent;border-style:dashed;box-shadow:none} #shAdmin .n3C.z .h b,#shAdmin .n3C.z .h small,#shAdmin .n3C.z .nm span{color:#574f74} #shAdmin .n3C .nm .r{color:#8f1226} #shAdmin .adCard small{color:#574f74}
 #shAdmin .tdSos .n3Sos{min-height:56px} #shAdmin .tdSos .n3Sos .t{white-space:normal;line-height:1.35}
 #shAdmin .adKids .adKid small{color:#574f74}
 /* 고르는 큰 단추(숙제 · 설정)도 같은 규칙 — 흰 바탕, 고른 것만 보라 */

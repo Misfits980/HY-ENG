@@ -345,12 +345,12 @@ async def part_C(br):
         await E("()=>document.querySelector('#adNowB .nwBar').click()"); await pg.wait_for_timeout(700)
         r = await E("""()=>{ const S=document.getElementById('adNowSh'), P=S && S.querySelector('.nwPan'); if(!S || S.hidden) return null; const b=P.getBoundingClientRect();
             return {cls:S.className, top:Math.round(b.top), bot:Math.round(b.bottom), l:Math.round(b.left), r:Math.round(b.right), w:Math.round(b.width), iw:innerWidth, ih:innerHeight, cols:getComputedStyle(document.getElementById('nwGs')).gridTemplateColumns.split(' ').length,
-              sos:(document.getElementById('nwSos').innerText||'').replace(/\\s+/g,' '), gs:[...document.querySelectorAll('#nwGs [data-g]')].map(b=>b.dataset.g), z:(()=>{ const z=document.querySelector('#nwGs .n3C.z'); return z ? +getComputedStyle(z).opacity : 1; })(),
+              sos:(document.getElementById('nwSos').innerText||'').replace(/\\s+/g,' '), gs:[...document.querySelectorAll('#nwGs [data-g]')].map(b=>b.dataset.g), z:(()=>{ const z=document.querySelector('#nwGs .n3C.z'); return z ? (getComputedStyle(z).borderTopStyle==='dashed' ? 0 : 1) : 1; })(),
               y:[...document.querySelectorAll('#nwGs .nm span.y')].map(e=>e.textContent), rd:[...document.querySelectorAll('#nwGs .nm span.r')].map(e=>e.textContent), hd:document.getElementById('nwHd').innerText.replace(/\\s+/g,' ')}; }""")
         ok(r is not None, "③ %s 띠 누르면 지금 접속 판 열림" % tg)
         if r is None: await ctx.close(); continue
         ok("콩콩" in r["sos"] and "library" in r["sos"] and "2번 틀림" in r["sos"] and "1분 20초" in r["sos"] and "💡" in r["sos"], "③ %s 맨 위 🆘 한 줄 (콩콩 · library · 2번 틀림 · 1분 20초 · 💡 말) %s" % (tg, r["sos"]))
-        ok(r["gs"] == ["s", "m", "r", "z"] and r["z"] < .7 and r["y"] and r["y"][0].startswith("쿠키") and len(r["y"]) == 1 and r["rd"] and "콩콩" in r["rd"][0], "③ %s 묶음 📖 · 🏡 · 🏃 · 💤(흐림 %.2f) · 노랑 = 쿠키(공부 0 + My Town 42분) · 🆘 칩 빨강 %s %s" % (tg, r["z"], r["gs"], r["y"]))
+        ok(r["gs"] == ["s", "m", "r", "z"] and r["z"] < .7 and r["y"] and r["y"][0].startswith("쿠키") and len(r["y"]) == 1 and r["rd"] and "콩콩" in r["rd"][0], "③ %s 묶음 📖 · 🏡 · 🏃 · 💤(점선 %d) · 노랑 = 쿠키(공부 0 + My Town 42분) · 🆘 칩 빨강 %s %s" % (tg, r["z"], r["gs"], r["y"]))
         ok("지금 접속 6명" in r["hd"], "③ %s 판 제목 「지금 접속 6명」 %s" % (tg, r["hd"]))
         if w <= 640: ok("ph" in r["cls"] and r["bot"] >= r["ih"] - 1 and r["top"] >= 100 and r["l"] <= 1 and r["r"] >= r["iw"] - 1, "③ 390 휴대폰 = 아래에서 올라온 한 장 (위 %d)" % r["top"])
         elif w < 1100: ok("pad" in r["cls"] and r["w"] <= 680 and abs((r["l"] + r["r"]) / 2 - r["iw"] / 2) <= 2 and r["cols"] == 2, "③ 820 패드 = 가운데 한 장 · 묶음 2줄 %s" % {k: r[k] for k in ("w", "l", "r", "cols")})
