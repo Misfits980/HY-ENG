@@ -114,7 +114,7 @@ async def main():
         hid = {}
         for tb, sel in (("today", "#adBody .tdyGo"), ("class", "#adBody .adFab")):
             await E("(t)=>Admin._tab(t)", tb); await T.wait_for_timeout(600)
-            await E("()=>{ const s=document.querySelector('#shAdmin .sheetIn'); s.scrollTop=Math.max(0, (s.scrollHeight-s.clientHeight)/2); }"); await T.wait_for_timeout(300)
+            await E("(t)=>{ const s=document.querySelector('#shAdmin .sheetIn'); s.scrollTop=Math.max(0, (s.scrollHeight-s.clientHeight)/(t==='today'?1:2)); }", tb)   # (v788) 「수업 시작」은 목록을 안 가리게 맨 아래 자리 — 끝까지 내리면 탭 위에 다 보임; await T.wait_for_timeout(300)
             hid[tb] = await E("(q)=>{ const b=document.querySelector(q), n=document.getElementById('adNav'), s=document.querySelector('#shAdmin .sheetIn'); if(!b) return 'none'; const r=b.getBoundingClientRect(); return [Math.round(r.bottom), Math.round(n.getBoundingClientRect().top), s.scrollHeight>s.clientHeight]; }", sel)
         ok(all(isinstance(v, list) and v[2] and v[0] <= v[1] for v in hid.values()), "내려도 「수업 시작」 · ＋ 는 아래 탭 위에 " + str(hid))
         await T.set_viewport_size({"width": 390, "height": 844})
