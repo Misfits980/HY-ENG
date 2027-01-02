@@ -182,7 +182,10 @@ async def main():
             await P.evaluate("()=>FB.update('/hy/acon', {gst:0})")
             await P.evaluate("()=>HYPAD.UI.drawPad()"); await P.wait_for_timeout(700)
             ok(await P.evaluate("()=>document.getElementById('acPadG').hidden"), "⑤ 선생님이 끄면 다음부터 단추 없음")
-            await P.evaluate("()=>{ document.getElementById('acPadG').hidden=false; }"); await P.click("#acPadG"); await P.wait_for_timeout(700)
+            await P.evaluate("()=>{ document.getElementById('acPadG').hidden=false; }"); await P.click("#acPadG")
+            for _q in range(20):   # (v789) 느린 기기에서 서버 답이 늦을 수 있어 최대 6초 기다림
+                await P.wait_for_timeout(300)
+                if await P.evaluate("()=>/꺼 뒀어요/.test(document.getElementById('acPadH').innerText)"): break
             ok(await P.evaluate("()=>!localStorage.getItem('hyeng_pad_gst') && /꺼 뒀어요/.test(document.getElementById('acPadH').innerText)"), "⑤ 끈 뒤 남은 단추를 눌러도 게스트 안 됨 (서버에서 다시 확인)")
             ok(not errs, "화면 오류 없음 %s" % errs[:3])
             await br.close()

@@ -1,7 +1,7 @@
 """(v477) 사용자: "개인 패드에서 이미 설정에서 자기 이름을 했는데 Daily 30 을 해도 불가 · 이름을 잘못 설정해서 다른 아이 기록으로 됨 · 공용 패드 때문에 문제가 더 생긴 것 같고 연계를 안 고쳐서"
   ① 설정 이름과 명단 이름이 띄어쓰기·👤만 달라도 저절로 연결 (「김 지후」 = 「김지후」)
   ② 이름만 쓴 아이(「지후」) → 이름 고르기 창 맨 위 「🙋 혹시 이 이름? 김지후」
-  ③ 개인 패드에서 설정 이름과 다른 아이(「박유범」)를 누르면 「정말 나예요?」 한 번 더 → 「다시 고르기」/「네」
+  ③ 개인 패드에서 설정 이름과 다른 아이(「박유범」)를 누르면 (v789) 선생님 비밀번호 · 비슷한 이름만 「정말 나예요?」 한 번 더 → 「다시 고르기」/「네」
   ④ 이름이 없을 때 한 Daily 30·달리기 = 미뤄 둠 → 이름을 고르면 공격 기회로 (이번 주만)
   ⑤ 개인 패드 Daily 30 을 열 때 이름이 명단과 안 맞으면 하루 한 번 이름 고르기
   ⑥ 개인 패드 이름을 「한양…」「…패드」(공용 패드 이름)로 못 바꿈"""
@@ -33,7 +33,7 @@ async def main():
         ok(r and "혹시 이 이름" in r[0] and r[1] == ["k2"], f"② 이름 고르기 맨 위 「혹시 이 이름? 김지후」 {r}")
         await E("()=>document.querySelector('#kidPick .kpL [data-kp=\"k1\"]:not(.kpGuess *)').click()"); await pg.wait_for_timeout(200)
         r = await E("()=>document.querySelector('#kidPick').innerText.replace(/\\s+/g,' ')")
-        ok("박유범" in r and "정말 나예요" in r, f"③ 다른 아이 → 「정말 나예요?」 {r[:80]}")
+        ok("박유범" in r and "선생님이 골라 줘요" in r, f"③ 다른 아이 → 선생님 비밀번호 (v789 · 예전엔 「정말 나예요?」만) {r[:80]}")
         await E("()=>document.querySelector('#kidPick [data-kpback]').click()"); await pg.wait_for_timeout(200)
         ok(await E("()=>!!document.querySelector('#kidPick .kpL')"), "③ 「다시 고르기」 → 명단으로")
         await E("()=>KidPick.close()")

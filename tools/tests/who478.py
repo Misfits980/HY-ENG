@@ -65,8 +65,8 @@ async def main():
         await E("()=>document.querySelector('#kwRow [data-kw=\"find\"]').click()"); await pg.wait_for_timeout(200)
         ok(await E("()=>!!document.querySelector('#kidPick .kpL')"), "⑦ 그때만 명단이 열림")
         await E("()=>document.querySelector('#kidPick .kpL [data-kp=\"k1\"]').click()"); await pg.wait_for_timeout(150)
-        ok(await E("()=>/정말 나예요/.test(document.getElementById('kidPick').innerText)"), "⑦ 다른 이름이면 한 번 더 확인")
-        await E("()=>document.querySelector('#kidPick [data-sure]').click()"); await pg.wait_for_timeout(200)
+        ok(await E("()=>/선생님이 골라 줘요/.test(document.getElementById('kidPick').innerText)"), "⑦ 다른 이름이면 선생님 비밀번호 (v789)")
+        await E("()=>{ const h=hySha; hySha=()=>Promise.resolve(HY_PIN_H); document.getElementById('kpPin').value='x'; KidPick.askOk(); hySha=h; }"); await pg.wait_for_timeout(300)
         r = await E("()=>[Kid.me().id, Kid.me().n]"); ok(r == ["k1", "도윤"], f"⑦ 확인하면 그 줄로 묶음 (보이는 이름은 설정 이름) {r}")
         await E("()=>closeSettings()")
         # ⑨ 같은 이름이 여럿 → 새로 만들지 않고 한 번 고르기
