@@ -24,9 +24,10 @@ const MG=(()=>{
      · 예전처럼 처음부터 다 받기 = ?lite=0(기기에 기억) · ?mglazy=0 · 자동 시험(webdriver)인데 ?mglazy=1 이 없을 때 (MG.GM 을 바로 쓰는 시험들) */
   const META={arena:{ic:"💦", nm:"물총 아레나", f:["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena"]}, grid:{ic:"🟦", nm:"발판 게임", f:["mg-ui","mg-stage","mg-grid"]},
     card:{ic:"🃏", nm:"컬러팡", f:["mg-ui","mg-stage","mg-card-art","mg-card"]}, draw:{ic:"🎨", nm:"그림 맞히기", f:["mg-ui","mg-stage","mg-draw"]},
-    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-dart","mg-bowl","mg-sport"]}};
+    fruit:{ic:"🍉", nm:"과일 합치기", f:["mg-ui","mg-stage","mg-fruit"]}, c4:{ic:"🔴", nm:"4줄 팡", f:["mg-ui","mg-stage","mg-card-art","mg-c4"]}, bowl:{ic:"🎳", nm:"볼링 · 다트", f:["mg-ui","mg-stage","mg-dart","mg-bowl","mg-sport"]},
+    hide:{ic:"🍔", nm:"변신 숨바꼭질", f:["mg-ui","mg-hide"]}};   /* (v789) 시험판 — OX 자리에 넣을 놀이 (아직 마을에 문 없음) */
   /* (v757) 버그: 4줄 팡의 봇 이름·얼굴(토리·모모·별이)은 mg-card-art 에 있는데 v753 부터 같이 안 받아서, 컬러팡을 먼저 안 열면 셋 다 「봇」 + 같은 얼굴이었음 → c4 도 mg-card-art 를 받음 */
-  const FILES=["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-dart","mg-bowl","mg-sport"];
+  const FILES=["mg-ui","mg-stage","mg-arena-fun","mg-arena-team","mg-arena-ui","mg-arena","mg-grid","mg-card-art","mg-card","mg-draw","mg-fruit","mg-c4","mg-dart","mg-bowl","mg-sport","mg-hide"];
   /* 받은 뒤 「잘 붙었나」 — 공통 화면 = window.PUI · 컬러팡 그림 = window.CPA · 게임 파일 = MG.reg 됨 */
   const FOK={"mg-ui":()=>!!window.PUI, "mg-stage":()=>!!window.MST, "mg-card-art":()=>!!window.CPA, "mg-arena-fun":()=>!!window.AFUN, "mg-arena-team":()=>!!window.ATEAM, "mg-arena-ui":()=>!!window.AUI, "mg-dart":()=>!!window.ADART, "mg-bowl":()=>!!window.ABOWL}; Object.keys(META).forEach(k=>{ const f=META[k].f; FOK[f[f.length-1]]=()=>!!GM[k]; });
   const LAZY=(()=>{ const q=location.search; let lite=true; try{ lite=typeof LITE==="undefined" || !!LITE; }catch(e){}
@@ -241,7 +242,7 @@ body.mgOn > :not(#mgUI):not(#cv):not(#fade):not(#mgCur):not(#mgLob):not(#mgRes):
   let msgT=0; function msg(h, ms){ if(!ROOT) return; const m=ROOT.querySelector(".mgMsg"); m.innerHTML=h; m.classList.add("on"); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove("on"), ms||1400); }
 
   /* ── 들어가기 · 나가기 ── */
-  const AW={bowl:"#8a6fe0", fruit:"#ee5a63", c4:"#4f7df0", draw:"#2fa896", grid:"#5a64d8", card:"#a65bb8", arena:"#2f9fe0"};
+  const AW={bowl:"#8a6fe0", fruit:"#ee5a63", c4:"#4f7df0", draw:"#2fa896", grid:"#5a64d8", card:"#a65bb8", arena:"#2f9fe0", hide:"#ff8a4c"};
   function curtain(k, on){ css(); let c=$$("mgCur"); if(!c){ c=document.createElement("div"); c.id="mgCur"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c); }
     if(on){ if(c.dataset.k!==k){ c.dataset.k=k; const m=META[k]||{}; let p=""; try{ p=window.PUI && PUI.ic3 ? PUI.ic3("g_"+k) : ""; }catch(e){} c.style.setProperty("--aw", AW[k]||"#8a6fe0"); c.innerHTML='<i class="l"></i><i class="r"></i><div class="sg">'+(p?'<img alt="" src="'+p+'">':'<em>'+(m.ic||"🎮")+'</em>')+esc(m.nm||"")+'</div>'; } void c.offsetWidth; c.classList.add("on"); }
     else requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("on"))); }
