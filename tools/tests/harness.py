@@ -32,6 +32,16 @@ try:
         _HyBT.launch, _HyBT._hy_proxy = _launch, True
 except Exception as _e:
     print("harness: 죽은 프록시 건너뜀", _e)
+# (v789) HY_SAFE=1 — 저장 지킴이(guard.js HYSAFE)를 켠 채로 아무 시험이나 돌려 봄 (자동 시험은 보통 꺼져 있음 · 아이들 기기에서는 늘 켜짐)
+if os.environ.get("HY_SAFE"):
+    from playwright.async_api import Browser as _HyB
+    if not getattr(_HyB, "_hy_safe", False):
+        _nc, _np = _HyB.new_context, _HyB.new_page
+        async def _ctx(self, *a, **kw):
+            c = await _nc(self, *a, **kw); await c.add_init_script("window.HY_SAFE_T=1;"); return c
+        async def _pg(self, *a, **kw):
+            g = await _np(self, *a, **kw); await g.add_init_script("window.HY_SAFE_T=1;"); return g
+        _HyB.new_context, _HyB.new_page, _HyB._hy_safe = _ctx, _pg, True
 SITE=os.path.abspath(os.path.join(HERE, "..", ".."))          # 저장소 맨 위 (index.html 이 있는 곳)
 ORIGIN="https://misfits980.github.io/HY-ENG/"
 OUT=os.path.join(HERE, "out")+os.sep                          # 스크린샷 (git 에 안 올림)
