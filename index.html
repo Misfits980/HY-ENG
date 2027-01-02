@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="guard.js?h=f88010e9"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
+<script src="guard.js?h=f8889b41"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
 <script>/* (v700) 🧪 점검 모드인데 예전 guard.js(서비스 워커 저장본 · 점검 모드 없음)가 실렸으면 → 여기서 멈추고 저장본을 지운 뒤 한 번 다시 열기 (점검 중 서버에 쓰는 일 막기) */
 try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || sessionStorage.getItem("hyeng_qa")==="1")){ try{ window.stop(); }catch(e){}
   const go=()=>{ if(!sessionStorage.getItem("hyeng_qa_rl")){ sessionStorage.setItem("hyeng_qa_rl","1"); location.reload(); } else document.documentElement.innerHTML='<body style="font:16px sans-serif;padding:24px">🧪 점검 모드를 켜지 못했어요 — 잠시 뒤 새로고침해 주세요</body>'; };
@@ -647,7 +647,7 @@ const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
 const HY_MODH_FOR = "v789";
-const HY_MODH = {"css/admin.css":"08bd9d19a5abeb6d","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"2672d42b1995bfae","js/class.js":"f1c14da82be1ecc1","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH = {"css/admin.css":"286040b616e3e778","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"ad1041b50147c8d1","js/class.js":"f1c14da82be1ecc1","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -11888,14 +11888,16 @@ const Cloud = {
     const d={}; Move.keys().forEach(k=>{ if(Move.SKIP.test(k) || /^hyeng_(cloud_|move_)/.test(k)) return; if(k.indexOf("@")>=0 && k.indexOf("hyeng_proto_@")!==0) return; try{ d[k]=localStorage.getItem(k); }catch(e){} }); return d; },
   hash(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36)+"."+t.length; },
   sum(){ const o={}; try{ const W=Wallet.raw(); o.g=W.gems|0; o.e=W.earned|0; }catch(e){} try{ const S=Study.load(); o.st=Object.keys(S.lv||{}).filter(k=>S.lv[k]>0).length; }catch(e){} try{ o.dx=Dex.count(1)+Dex.count(2)+Dex.count(3); }catch(e){} return o; },
-  async save(force){ if(TEST_STAGE || this.busy) return false; const me=this.who(); if(!me) return false; const data=this.pack(), t=JSON.stringify(data), h=this.hash(t);
+  async save(force){ if(TEST_STAGE || this.busy) return false; try{ if(window.HYSAFE && HYSAFE.hold()) return false; }catch(e){} const me=this.who(); if(!me) return false; const data=this.pack(), t=JSON.stringify(data), h=this.hash(t);
     let last=""; try{ last=localStorage.getItem(this.H)||""; }catch(e){} if(!force && last===h) return false; if(t.length>3500000) return false;
     const body={at:Date.now(), dev:Online.dev(), n:String(HyBoss.plainN(me.n||"")).slice(0,12), v:GAME_VER, sm:this.sum(), d:JSON.stringify({hyeng:GAME_VER, data})};
     this.busy=true; try{ await FB.ready();
       /* (v754 P2 2-1-D) 다른 기기가 올린 백업이 더 앞서 있으면(번 💎 · Stage · 도감 중 하나라도 많고 이 기기가 앞선 것이 하나도 없음) 덮지 않음 — 서랍 속 옛 폰이 켜지자 💎50 → 💎5 로 덮이던 것 */
       if(!force){ let d0=null; try{ d0=await FB.get("/hy/acct/"+Gift.sid(me.id)); }catch(e){} const b0=d0 && d0.sm, a0=body.sm||{};
+        /* (v789) 🛟 같은 기기라도 모은 💎 이 서버 백업보다 줄었으면 덮지 않음(저장이 깨졌거나 사라짐) — 선생님이 지운 것 · 기록을 바꿔 넣은 것은 그대로 올림 */
+        if(b0 && (b0.e|0)>(a0.e|0) && window.HYSAFE && HYSAFE.on && !HYSAFE.cloudOk()) return false;
         if(b0 && d0.dev && d0.dev!==Online.dev()){ const ks=["e","st","dx"]; if(ks.some(k=>(b0[k]|0)>(a0[k]|0)) && !ks.some(k=>(a0[k]|0)>(b0[k]|0))) return false; } }
-      const r=await FB.set("/hy/acct/"+Gift.sid(me.id), body); if(r===false) return false; try{ localStorage.setItem(this.H, h); }catch(e){} return true; }catch(e){ return false; } finally{ this.busy=false; } },
+      const r=await FB.set("/hy/acct/"+Gift.sid(me.id), body); if(r===false) return false; try{ localStorage.setItem(this.H, h); }catch(e){} try{ window.HYSAFE && HYSAFE.cloudDone(); }catch(e){} return true; }catch(e){ return false; } finally{ this.busy=false; } },
   empty(){ try{ const W=Wallet.raw(), S=Study.load(); return !(W.earned>0) && !(W.gems>0) && !Object.keys(S.lv||{}).some(k=>S.lv[k]>0) && (Dex.count(1)+Dex.count(2)+Dex.count(3))===0; }catch(e){ return false; } },
   async get(id){ try{ await FB.ready(); return await FB.get("/hy/acct/"+Gift.sid(id)); }catch(e){ return null; } },
   /* 켤 때 — 이 기기가 비어 있고 서버에 그 아이 기록이 있으면 묻기 (자기 기기만) */
@@ -11917,6 +11919,10 @@ const Cloud = {
     try{ Kid.set({id:me.id, n:me.n, t:me.t||"all", pk:Date.now(), auto:1}); }catch(e){}
     if(!Move.noReload) setTimeout(()=>location.reload(), 600); return true; }
 };
+/* (v789) 🛟 깨진 저장 칸을 되살릴 서버 기록 (guard.js 저장 지킴이가 부름) — 로그인한 아이 = 계정 · 아니면 ☁️ 백업 */
+try{ if(window.HYSAFE) HYSAFE.more=async()=>{ let ac=null; try{ ac=JSON.parse(localStorage.getItem("hyeng_acct")||"null"); }catch(e){}
+    if(ac && ac.uid){ for(let i=0;i<40 && !(window.Acct && window.HYSYNC);i++) await new Promise(r=>setTimeout(r, 200)); if(!window.Acct || !Acct.on()) return null; const m=await Acct.fb("/kacct/"+ac.uid+"/main", "GET"); return m.ok && m.v && m.v.d ? HYSYNC.unpack(m.v) : null; }
+    const me=Cloud.who(); if(!me) return null; const d=await Cloud.get(me.id); let o=null; try{ o=JSON.parse(d.d); }catch(e){} return o && o.data ? Move.unpack(me.id, o.data) : null; }; }catch(e){}
 try{ setInterval(()=>{ if(!document.hidden) Cloud.save(); }, 180000); document.addEventListener("visibilitychange", ()=>{ if(document.hidden) Cloud.save(); }); }catch(e){}
 /* (v305) 보스 두 종류
    🏠 주간 보스 (HyBoss) — 월요일마다 자동으로 나옴. Daily 30 공부 + 🏃 달리기로만 깎음 (아이 한 명 하루 300, 그중 달리기 100).
@@ -15208,8 +15214,8 @@ if("serviceWorker" in navigator){
 try{ setTimeout(()=>{ try{ HYT.sync(); }catch(e){} }, 1500); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) try{ HYT.sync(); }catch(e){} }); }catch(e){}
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
-<script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=45b2735d"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct-sync.js?h=76ac3f6f"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
+<script src="acct.js?h=3238a397"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=fe9092ff"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 <script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>

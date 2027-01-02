@@ -708,7 +708,7 @@ function padSave(){ if(!PAD.ready || PAD.bad) return; if(PAD.kid && !PAD.pulled)
 function padDump(){ const pre="hyeng_proto_"+PAD.ns, o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(pre)===0 && k.charAt(pre.length)!=="_") o[k.slice(pre.length)]=localStorage.getItem(k); } return o; }
 const padPath=()=>"/hy/life/sv/"+encodeURIComponent(PAD.id);
 /* (v734 #1) 서버 기록을 아직 못 받았거나(읽기 실패) 받다가 덜 받았으면(#8 저장 공간) 이 패드 것을 서버에 올리지 않음 — 예전: 읽기 실패 = 「받았음」 → 옛 기록이 최신을 덮음 */
-async function padPush(){ if(!PAD.kid || !PAD.pulled || PAD.bad) return false; try{ await NET.put(padPath(), {at:Date.now(), n:String(PAD.kid.n||"").slice(0,12), d:JSON.stringify(padDump())}); return true; }catch(e){ return false; } }
+async function padPush(){ if(!PAD.kid || !PAD.pulled || PAD.bad || (window.HYSAFE && HYSAFE.hold())) return false; try{ await NET.put(padPath(), {at:Date.now(), n:String(PAD.kid.n||"").slice(0,12), d:JSON.stringify(padDump())}); return true; }catch(e){ return false; } }
 /* 들어올 때 — 서버 것이 이 패드 것보다 새것이면 받아서 한 번 다시 열기 (다른 패드에서 놀다 온 아이) */
 async function padPull(){ if(!PAD.kid) return 0; let v=null; try{ v=await NET.get(padPath()); }catch(e){ return -1; } if(!v || !v.d) return 0;   /* -1 = 못 읽음 (다시 해 봄) · 0 = 이 패드 것이 최신 · 1 = 받아서 다시 열기 */
   const pre="hyeng_proto_"+PAD.ns, mt=+(localStorage.getItem(pre+"_mt")||0); if(!(v.at>mt)) return 0; let o=null; try{ o=JSON.parse(v.d); }catch(e){ return 0; }

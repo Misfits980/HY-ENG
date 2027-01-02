@@ -1142,6 +1142,8 @@ var Admin = (function(){
 
   /* (v341) 🏠 홈 — 서버 상태 · 바로가기 · 오늘 한 아이 · 확인 필요 · 주간 보스 한 줄 */
   /* (v387) 사용자: 관리 편의 — 🏠 홈 맨 위 「오늘 할 일」: 지금 손볼 것만 모아 한 줄씩 + 바로 가는 버튼 (없으면 ✅ 하나) */
+  let svL=null, svAt=0; function saveLog(){ if(Date.now()-svAt>600000){ svAt=Date.now(); const dk=i=>new Date(Date.now()+9*3600e3-i*864e5).toISOString().slice(0,10).replace(/-/g,"");
+      Promise.all([0,1].map(i=>Promise.resolve().then(()=>FB.get("/hy/day/er"+dk(i))).catch(()=>null))).then(R=>{ const L=[]; R.forEach(o=>{ if(o && typeof o==="object") Object.keys(o).forEach(k=>{ const x=o[k]; if(x && x.k==="save" && x.m) L.push(x); }); }); const ch=!!L.length || !!(svL && svL.length); svL=L; if(ch && ok && tab==="today") paintTodo(); }, ()=>{}); } return svL; }
   function todo(D){ const T=[], it=(ic,t,sub,btn,cls)=>T.push('<div class="tdRow'+(cls?' '+cls:'')+'"><span class="tdIc">'+ic+'</span><div class="tdTx"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(btn||'')+'</div>');
     const go=(lb,t,sec,s2)=>'<button class="mini go" data-ad="go" data-t="'+t+'"'+(sec?' data-sec="'+sec+'"':'')+(s2?' data-s="'+s2+'"':'')+'>'+lb+'</button>';
     const C=HyBoss.C||{}, nm=a=>a.slice(0,5).map(esc).join(' · ')+(a.length>5?' 외 '+(a.length-5)+'명':'');
@@ -1161,6 +1163,9 @@ var Admin = (function(){
       if(R.length) it('😴', '명단에 없는 아이 중 이번 주 안 들어온 아이 '+R.length+'명', nm(R)+' — 👥 아이들 → 🏫 반 관리에서 반에 넣으면 🚨 챙길 아이에 나와요', go('반 관리','class','a2Mgr')); } }catch(e){}
     /* (v789) 🎁 보냈는데 하루가 지나도 안 간 것 (서버 v36 — 대상 이름이 틀렸거나 그 아이가 안 켬) */
     { const A=D && Array.isArray(D.acts) ? D.acts.filter(r=>r && Date.now()-(+r[0]||0)>864e5) : []; if(A.length) it('🎁', '아직 못 받은 선물 '+A.length+'개', A.slice(0,6).map(r=>esc(r[1])+' '+esc(r[2])+' '+esc(r[3])+' <small>('+when(+r[0]).split(" ")[0]+')</small>').join(' · ')+' — 그 아이가 게임을 켜면 들어가요 · 이름이 틀렸으면 다시 보내 주세요'); }
+    /* (v789) 🛟 저장에 문제가 있던 기기 (오늘 · 어제 오류 기록 k:"save") */
+    try{ const S=saveLog(); if(S && S.length){ const by={}; S.forEach(x=>{ const k=(x.w||"이름 없음")+"|"+(x.d||"").split(" · ")[0]; if(!by[k] || by[k].t<x.t) by[k]=x; }); const L=Object.values(by).sort((a,b)=>b.t-a.t);
+        it('🛟', '저장에 문제가 있던 기기 '+L.length+'대', L.slice(0,4).map(x=>esc(x.w||"이름 없음")+' <small>('+esc(String(x.d||"").split(" · ")[0])+' · '+when(x.t)+')</small> '+esc(x.m)).join("<br>")); } }catch(e){}
     /* (v789) 🔐 계정이 있는데 아직 못 들어온 아이 */
     try{ const S=window.AcctAdm && AcctAdm.stuck ? AcctAdm.stuck() : []; if(S.length) it('🔐', '아직 로그인 못 한 아이 '+S.length+'명', S.slice(0,6).map(x=>esc(x.n)+(x.ask ? ' <small>('+esc(x.ask)+' 승인 못 받음)</small>' : '')).join(' · ')+' — 그 아이 기기에서 로그인하면 바로 ✅ 승인해 주세요', go('🔐 계정 ›','set','','acct')); }catch(e){}
     /* 📌 시트 확인 필요 */
@@ -2369,7 +2374,7 @@ var Admin = (function(){
       const n=Dex.admin(a==="dexFill"?"fill":a==="dexOpen"?"open":"clear", a==="dexOpen"?"":g, ng);
       try{ refreshDexBadge(); }catch(e){} keepScroll=true; draw(); refresh(); return msg((a==="dexFill"?"모은 카드 +":a==="dexOpen"?"연 카드 ":"지운 카드 ")+n, true); }
     else if(a==="studyAll"){ if(!confirm("이 기기의 Daily 30 Stage 를 모두 열까요?")) return; Study.SETS.forEach(set=>Study.lessons(set).forEach(l=>Study.setLv(set,l.n,1))); }
-    else if(a==="studyReset"){ if(!confirm("Daily 30 공부 기록(별)을 지울까요?")) return; const s=Study.load(); s.lv={}; s.seen={}; Study.save(); }
+    else if(a==="studyReset"){ if(!confirm("Daily 30 공부 기록(별)을 지울까요?")) return; const s=Study.load(); s.lv={}; s.seen={}; Study.save(); try{ window.HYSAFE && HYSAFE.rebase(); }catch(e){} }
     else if(a==="paidReset"){ if(!confirm("받은 보상 기록을 지울까요? 같은 보상을 다시 받을 수 있게 돼요.")) return; const W=Wallet.raw(); W.paid={}; try{ localStorage.setItem("hyeng_wallet_v1", JSON.stringify(W)); }catch(e){} }
     else if(a==="exp"){ const o={}; keys().forEach(k=>o[k]=get(k)); const t=JSON.stringify({hyeng:GAME_VER, t:Date.now(), data:o});
       $("adData").value=t; try{ navigator.clipboard.writeText(t).then(()=>msg("복사했어요 ("+Math.round(t.length/1024)+"KB)", true),()=>msg("아래 글을 길게 눌러 복사하세요")); }catch(e){ msg("아래 글을 길게 눌러 복사하세요"); } return; }
@@ -2419,6 +2424,6 @@ var Admin = (function(){
   $("adLockBtn").addEventListener("click", ()=>{ try{ SFX.click(); }catch(e){} if(!ok){ close(); return; } ok=false; tk=""; ss(SK,null); ss(TK,null); try{ localStorage.removeItem(RK); }catch(e){} rep=null; close(); });   // (v306) 머리 줄에서 바로 잠그기
   $("adBody").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="adPin") act("pin"); });
   $("btnAdminClose").addEventListener("click", ()=>{ try{ SFX.click(); }catch(e){} close(); });
-  return { open, close, redraw:()=>{ try{ draw(); }catch(e){} }, isOn:()=>ok, _srv:()=>srv, _b:()=>nowBr(), _rep:()=>rep && rep.d, _tab:t=>{ if(OLD_TAB[t]){ if(t!=="team" && t!=="raid") sub=t; } else if(SUBS.some(x=>x[0]===t)){ sub=t; t="set"; } else if(t==="set" && !SUBS.some(x=>x[0]===sub)) sub="key"; { tab=normTab(t, sub); sdFor(t, t==="set" ? sub : ""); } draw(); after(); }, paintRaid };
+  return { open, close, redraw:()=>{ try{ draw(); }catch(e){} }, isOn:()=>ok, _srv:()=>srv, _b:()=>nowBr(), _rep:()=>rep && rep.d, _svRe:()=>{ svAt=0; paintTodo(); }, _tab:t=>{ if(OLD_TAB[t]){ if(t!=="team" && t!=="raid") sub=t; } else if(SUBS.some(x=>x[0]===t)){ sub=t; t="set"; } else if(t==="set" && !SUBS.some(x=>x[0]===sub)) sub="key"; { tab=normTab(t, sub); sdFor(t, t==="set" ? sub : ""); } draw(); after(); }, paintRaid };
 })();
 try{ HYMOD.ran("admin"); }catch(e){}

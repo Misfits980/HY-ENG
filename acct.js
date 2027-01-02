@@ -373,7 +373,8 @@ const Acct = {
     const r=await this.fb("/kacct/"+a.uid+"/main", "PUT", this.body(c, rev)); if(r.ok) HYSYNC.mark(a, rev, c.h, sm); return r; },
   busy:false, bad:0, svLong:0,
   /* 저장 — 서버 rev 가 내가 마지막으로 맞춘 것과 같을 때만 (늦게 깬 기기가 새 기록을 덮지 않게) */
-  async save(force){ if(this.busy || !this.on() || tabOff()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }
+  async save(force){ if(this.busy || !this.on() || tabOff() || HYSYNC.hold()) return false; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid){ this.retry1(); return false; }
+    if(HYSYNC.shrunk(S)) return await this.shrink(a);   /* (v789) */
     if(S.part){ this.partWarn(); return false; }   /* (v751) 계정 기록을 다 못 받은 기기 = 올리지 않음 */   /* (v744 · C8) 로그인 때 첫 저장이 안 됐으면 다시 */
     let h=HYSYNC.cur().h; if(!force && HYSYNC.same(S)){ if(S.hv!==HYSYNC.HV) HYSYNC.mark(a, S.rev, h, S.sm); if(this.bad===1 && navigator.onLine!==false){ this.bad=0; Chip.paint(); } return true; }   // 바뀐 게 없으면 서버에 안 감 (= 이미 저장됨)
     this.busy=true; const sv=setTimeout(()=>{ this.svLong=1; Chip.paint(); }, 400);   /* (v743) 0.4초 넘게 걸릴 때만 노랑 ↻ (짧은 저장은 깜빡이지 않게) */
@@ -382,7 +383,22 @@ const Acct = {
         else { await this.conflict(sr, !HYSYNC.same(S)); return false; } }
       const S0=S, r=await this.put(sr+1); if(r.ok){ this.bad=0; return true; }
       if(r.err==="deny") return await this.lost(a, S0, sr);
-      this.bad=1; return false; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; Chip.paint(); } },
+      if(r.err==="big") this.slow("기록이 너무 큼", 1); this.bad=1; return false; } finally{ clearTimeout(sv); this.busy=false; this.svLong=0; this.slow(); Chip.paint(); } },
+  /* (v789) 인터넷은 되는데 10분 넘게 계정 저장이 안 되면 선생님 화면(🏠 오늘 · 오류 기록)에 알림 */
+  slow(m, now){ if(!this.bad && !m){ this.bdAt=0; return; } if(navigator.onLine===false) return; if(!this.bdAt) this.bdAt=Date.now(); if(now || Date.now()-this.bdAt>600000){ try{ window.GUARD && GUARD.report("save", "계정 저장이 안 됨 ("+(m || (this.bad===2 ? "서버가 막음" : "인터넷·서버"))+")"); }catch(e){} } },
+  /* (v789) 🛟 모은 💎 · ★ 이 마지막으로 서버와 맞춘 것보다 줄었음(저장이 깨졌거나 사라짐) — 올리지 않고 ① 이 기기 여벌 ② 서버 기록으로 되살림. 지금 것은 선생님께 맡김(📦) */
+  async shrink(a){ this.busy=true; try{ if(await HYSAFE.fix()) return false;
+      if(!this.home()){ this.pend=1; return false; }
+      const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok){ this.bad=this.badOf(m.err); return false; }
+      if(!m.v || !m.v.d || !HYSAFE.less(HYSAFE.sums(), m.v.sm)){ HYSAFE.rebase(); return false; }   /* 서버 것도 더 많지 않음 = 그대로 두고 다음에 저장 */
+      if(!(await this.park("shrink"))){ this.parkFail(); return false; } try{ window.GUARD && GUARD.report("save", "기록이 줄어듦 — 서버 것으로 되살림"); }catch(e){} this.apply(m.v, "safe"); return false; }
+    finally{ this.busy=false; } },
+  /* (v789) 🗓 하루 한 번 — 서버에 있던 기록을 요일 칸(park/auto_0~6)에 남겨 둠 → 선생님이 ⚙️ 🔐 계정 → 📦 에서 지난 7일로 되살릴 수 있음 (자동 시험은 window.HY_DAILY 일 때만) */
+  async daily(){ if(!this.on() || this.dyBusy || tabOff() || HYSYNC.hold() || (navigator.webdriver && !window.HY_DAILY)) return; const a=this.get(), kd=t=>new Date((+t||0)+9*3600e3).toISOString().slice(0,10), d=kd(Date.now()), K="hyeng_acct_day";
+    try{ if(localStorage.getItem(K)===d+a.uid) return; }catch(e){ return; } this.dyBusy=1;
+    try{ const p="/kacct/"+a.uid+"/park/auto_"+new Date(Date.now()+9*3600e3).getUTCDay(), t=await this.fb(p+"/at", "GET"); if(!t.ok) return;
+      if(!(t.v && kd(t.v)===d)){ const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(!m.ok) return; if(m.v && m.v.d && ((m.v.sm||{}).e|0)+((m.v.sm||{}).st|0)>0){ const r=await this.fb(p, "PUT", Object.assign({}, m.v, {why:"day", at:Date.now(), mat:+m.v.at||0})); if(!r.ok) return; } }
+      try{ localStorage.setItem(K, d+a.uid); }catch(e){} }finally{ this.dyBusy=0; } },
   /* (v777) 나가기 전 저장 — 자동 저장(💎 받은 3초 뒤 등)이 도는 중이면 save() 가 바로 false 라서, 저장이 잘 되고 있는데도 「저장이 안 돼서 아직 안 나갔어요」가 떴음(느린 와이파이일수록 잦음)
      → 앞 저장이 끝나기를 12초까지 기다렸다가 저장. 그 사이에 또 자동 저장이 끼면 한 번 더 */
   async saveOut(){ clearTimeout(this.snT); const t=Date.now(); for(;;){ while(this.busy && Date.now()-t<12000) await new Promise(r=>setTimeout(r, 100)); if(this.busy) return false; const p=this.save(true); const r=await p; if(r || !this.busy || Date.now()-t>=12000) return r; } },
@@ -391,7 +407,7 @@ const Acct = {
   /* (v745 · C9) 화면을 내리거나 탭을 닫을 때 — rev 를 묻지 않고 PUT 하나(keepalive · rev = 마지막으로 맞춘 rev + 1)로 보냄: 페이지가 내려가는 중에도 나감
      그새 다른 기기가 저장했으면 규칙(C7 · rev+1 만)이 거절 → 다시 켤 때 받아 오기/맡기기 · 답이 끊겨도 「보내는 중 {rev, h}」 으로 다음에 「내 것」으로 앎(C4)
      묶음이 크면(60KB 넘음 = keepalive 한도) 예전처럼 save() */
-  leave(){ if(!this.on() || tabOff()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || S.part || HYSYNC.same(S)) return;
+  leave(){ if(!this.on() || tabOff() || HYSYNC.hold()) return; const a=this.get(), S=jget(AS,{}); if(S.uid!==a.uid || this.bad===2 || S.part || HYSYNC.same(S) || HYSYNC.shrunk(S)) return;
     const c=HYSYNC.cur(); if(this.kpH===c.h) return;
     const tk=a.tok && Date.now()<(a.exp||0)-60000 ? a.tok : "", b=this.base(), rev=(S.rev|0)+1, sm=this.sum();
     let txt="", n=1e9; try{ txt=JSON.stringify(this.body(c, rev)); n=new TextEncoder().encode(txt).length; }catch(e){}
@@ -413,12 +429,13 @@ const Acct = {
   /* (v751) 다 못 받은 기기 알림 (1분에 한 번까지) */
   partWarn(){ try{ HYFULL.bar(); }catch(e){} if(Date.now()-(this.pwAt||0)<60000) return; this.pwAt=Date.now(); try{ hyToast("⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요"); }catch(e){} },
   /* 켤 때 · 첫 화면에 돌아올 때 */
-  async check(){ if(!this.on() || this.busy || tabOff()) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
+  async check(){ if(!this.on() || this.busy || tabOff() || HYSYNC.hold()) return; const a=this.get(); let S=jget(AS,{}); if(S.uid!==a.uid) return this.home() ? UI.resume(false) : null;   /* (v744 · C1) 「이 기기 기록 맞아요?」를 묻게 되면 창을 끝까지 닫음 · 이름도 묶음 */
     /* (v751) 다 못 받은 기기: 이 탭에서 한 번만 다시 받아 봄(자리가 났으면 정상으로) · 아니면 알림만 */
     if(S.part){ let tried=""; try{ tried=sessionStorage.getItem("hyeng_acct_ptry")||""; }catch(e){} if(this.home() && !tried){ try{ sessionStorage.setItem("hyeng_acct_ptry","1"); }catch(e){} const m=await this.fb("/kacct/"+a.uid+"/main", "GET"); if(m.ok && m.v && m.v.d){ this.apply(m.v, "pull"); return; } } this.partWarn(); return; }
     this.pkAt=Date.now(); const rv=await this.fb("/kacct/"+a.uid+"/main/rev", "GET"); if(!this.on()) return; this.bad=rv.ok ? 0 : this.badOf(rv.err); Chip.paint(); if(!rv.ok) return;
     if((rv.v|0)!==(S.rev|0)){ if(!(await HYSYNC.own(this.fb.bind(this), a, S, rv.v|0))) return this.conflict(rv.v|0, !HYSYNC.same(S)); S=jget(AS,{}); }
     if(this.home()){ try{ sessionStorage.removeItem("hyeng_acct_pend"); }catch(e){} }
+    clearTimeout(this.dyT); this.dyT=setTimeout(()=>this.daily(), 9000);   /* (v789) */
     if(!HYSYNC.same(S)) setTimeout(()=>this.save(), 1500); },   /* (v744) 서버와 같고 여기서 바뀐 게 있으면(My Town 에서 한 것 등) 1분 기다리지 않고 바로 저장 */
   home(){ try{ return $$("scStart").classList.contains("on"); }catch(e){ return true; } },
   /* (v744 · C2) 앱을 다시 켤 때 · 첫 화면에 돌아올 때 — 서버 rev 만 살짝 봄 (다른 기기가 저장했으면 판을 하기 전에 받아 옴) */
@@ -954,17 +971,17 @@ const AdmA={
   pk:{}, pkSure:"",
   pkLoad(uid){ const P=this.pk[uid]={busy:1}; this.paint();
     Acct.call({type:"acctPark", tk:this.tk, uid}).then(r=>{ if(r && r.ok){ P.list=r.list||[]; P.main=r.main||{}; P.err=""; } else P.err=(r && r.err)||"net"; P.busy=0; this.paint(); }); },
-  parkHtml(a){ const P=this.pk[a.uid], WHY={conflict:"다른 기기와 부딪혀서", other:"「동생·친구 거예요」", merge:"두 기록 중 덜 한 쪽", "merge-srv":"서버에 있던 것(기기 쪽을 골라서)", pre:"되살리기 전 계정"};
+  parkHtml(a){ const P=this.pk[a.uid], WHY={conflict:"다른 기기와 부딪혀서", other:"「동생·친구 거예요」", merge:"두 기록 중 덜 한 쪽", "merge-srv":"서버에 있던 것(기기 쪽을 골라서)", pre:"되살리기 전 계정", shrink:"기록이 갑자기 줄어서", day:"🗓 날마다 저절로", pad:"학원 패드에서"};
     const sm=x=>'💎 '+((x&&x.g)|0).toLocaleString()+' · ⭐ Stage '+((x&&x.st)|0)+' · 📖 '+((x&&x.dx)|0);
     let h='<div class="kv col acPk"><span>📦 맡긴 기록 <small>아이 기기에서 「선생님께 맡겨 뒀어요」로 빠진 것 · 되살리면 지금 계정 기록은 「되살리기 전」으로 남아요</small></span>';
     if(!P || P.busy) return h+'<small>불러오는 중…</small></div>';
     if(P.err) return h+'<small>'+(P.err==="type" ? "⚠️ 시트 서버를 v29 로 올려야 볼 수 있어요" : "⚠️ 못 불러왔어요 ("+esc(P.err)+")")+'</small> <button class="mini" data-acx="pk" data-u="'+a.uid+'">다시</button></div>';
     h+='<small>지금 계정: '+sm(P.main && P.main.sm)+'</small>';
-    if(!(P.list||[]).length) return h+'<small>맡긴 기록이 없어요 ✅</small></div>';
-    return h+P.list.map(x=>{ const id=a.uid+"|"+x.k, u=this.pkSure===id+"|u", d=this.pkSure===id+"|d";
+    const DY=(P.list||[]).filter(x=>x.why==="day"), OT=(P.list||[]).filter(x=>x.why!=="day"), one=x=>{ const id=a.uid+"|"+x.k, u=this.pkSure===id+"|u", d=this.pkSure===id+"|d";
       return '<div class="dv"><span>'+new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+esc(WHY[x.why]||x.why||"맡김")+(x.own && x.own.n ? ' · 원래 주인 '+esc(x.own.n) : '')+'<br><small>'+sm(x.sm)+(x.used?' · ✅ 되살림':'')+'</small></span>'
         +'<button class="mini'+(u?' warn':' go')+'" data-acx="pku" data-u="'+a.uid+'" data-k="'+esc(x.k)+'">'+(u?'한 번 더 누르면 되살려요':'↩ 되살리기')+'</button>'
-        +'<button class="mini'+(d?' warn':'')+'" data-acx="pkd" data-u="'+a.uid+'" data-k="'+esc(x.k)+'">'+(d?'한 번 더 누르면 지워요 (되돌릴 수 없어요)':'🗑 지우기')+'</button></div>'; }).join("")+'</div>'; },
+        +'<button class="mini'+(d?' warn':'')+'" data-acx="pkd" data-u="'+a.uid+'" data-k="'+esc(x.k)+'">'+(d?'한 번 더 누르면 지워요 (되돌릴 수 없어요)':'🗑 지우기')+'</button></div>'; };
+    return h+(OT.length ? OT.map(one).join("") : '<small>맡긴 기록이 없어요 ✅</small>')+(DY.length ? '<details class="acDay"><summary>🗓 날마다 저절로 남긴 기록 '+DY.length+'개 <small>(지난 7일 · 잘못됐을 때만 되살려요)</small></summary>'+DY.map(one).join("")+'</details>' : '')+'</div>'; },
   makeForm(L){ const K=this.kids(), have={}; L.forEach(a=>{ if(a.rid && a.st!=="closed") have[a.rid]=1; });
     const ks=Object.keys(K).filter(k=>(K[k].t||"")===this.t && !have[k] && !K[k].nw);
     if(!ks.length) return '<p class="adSmall">이 반 명단의 아이는 모두 계정이 있어요 (명단에 없는 아이는 👥 명단에 먼저 넣어요)</p>';
@@ -1060,7 +1077,7 @@ try{ const A=window.AcctAdm;
 
 /* ───────────── 켜기 ───────────── */
 function start(){ try{ const why=sessionStorage.getItem("hyeng_acct_why"); if(why){ sessionStorage.removeItem("hyeng_acct_why"); const a=Acct.get();
-      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", part:"⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요"}[why];
+      const t={load:"☁️ "+(a?esc(a.n):"")+" 기록을 받아 왔어요", merge:"두 기록 중 더 많이 한 쪽으로 이어요 · 다른 쪽은 선생님께 맡겨 뒀어요", other:"이 기기에 있던 기록은 선생님께 맡겨 뒀어요", pull:"다른 기기에서 한 기록을 받아 왔어요", pad:"🧸 학원 패드에 있던 내 기록을 가져왔어요", cloud:"☁️ 예전에 저장해 둔 내 기록을 가져왔어요", part:"⚠️ 이 기기 저장 공간이 꽉 차서 계정 기록을 다 못 받았어요 — 여기서 한 것은 서버에 저장이 안 돼요 · 선생님께 말해 줘요", conflict:"다른 기기에서 한 기록을 받아 왔어요 · 여기서 한 것은 선생님께 맡겨 뒀어요", safe:"🛟 기록이 사라질 뻔해서 서버에 있던 것으로 되살렸어요"}[why];
       if(t) setTimeout(()=>{ try{ hyToast(t); }catch(e){} }, 1200); } }catch(e){}
   Lock.wrap(); if(location.hash==="#acctlock"){ try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} setTimeout(()=>{ if(Acct.locked()) Lock.say("town"); }, 1400); }
   /* (v749) My Town 에서 10분 안 만져서 돌아옴 → 바로 「다 했어요」 */

@@ -190,9 +190,118 @@
       b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;width:max-content;max-width:min(560px,calc(100vw - 20px));padding:9px 14px;border-radius:14px;background:#b3261e;color:#fff;font:800 14px/1.35 'Pretendard','Noto Sans KR',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:center;cursor:pointer";
       b.textContent="⚠️ 이 기기 저장 공간이 꽉 찼어요 — 💎·공부 기록이 저장되지 않아요 · 선생님께 말해 줘요";
       b.onclick=()=>{ b.style.display="none"; setTimeout(()=>{ b.style.display=""; }, 60000); }; document.body.appendChild(b); }; go(); }
-  P.setItem=function(k, v){ try{ return o.call(this, k, v); }catch(e){ if(this===LS && isQ(e)) bar(); throw e; } };
+  P.setItem=function(k, v){ try{ return o.call(this, k, v); }catch(e){ if(this===LS && isQ(e)){
+      /* (v789) 캐시부터 비우고 한 번 더 · 그래도 안 되면 여벌 칸(IndexedDB)에 두었다가 다음에 켤 때 넣음 */
+      try{ if(window.HYSAFE && HYSAFE.free()){ const r=o.call(this, k, v); try{ window.GUARD && GUARD.report && GUARD.report("save", "꽉 참 — 캐시를 비우고 저장함"); }catch(_){} return r; } }catch(_){}
+      bar(); try{ window.HYSAFE && HYSAFE.pend(String(k), v); }catch(_){} } throw e; } };
   try{ o.call(LS, "_hyq", "x".repeat(2048)); LS.removeItem("_hyq"); }catch(e){ if(isQ(e)) bar(); }
   window.HYFULL={bar, isQ};
+}catch(e){} })();
+/* (v789) 🛟 저장 지킴이 — 사용자(01-03): 「저장오류도 있을 경우를 대비해서 같이고쳐줘」
+   ① 저장 칸이 깨졌으면(글이 잘림 · 모양이 다름) 예전엔 💎0 · ★0 으로 시작해 그대로 저장하고 계정 서버까지 덮었음 → 그 칸은 잠그고 서버 저장도 멈춘 뒤, 이 기기의 여벌(IndexedDB) → 서버 기록 순서로 되살리고 새로 켬
+   ② 저장 칸이 저절로 사라졌거나(브라우저가 비움) 모은 💎 이 줄었으면 같은 길로 되살림 · 우리가 지운 것(로그아웃 · 기록 받기 · 선생님이 지우기)은 그대로 (rb 표시)
+   ③ 저장 공간이 꽉 차면 다시 받을 수 있는 것(랭킹 캐시 …)부터 비우고 다시 저장 · 그래도 안 되면 여벌 칸에 두었다가 다음에 켤 때 넣음
+   ④ 여벌 = 켠 지 20초 뒤 · 2분마다 · 화면을 내릴 때 (바뀐 게 있을 때만) · 오늘 · 어제 · 그제 첫 기록도 (아이마다 따로)
+   점검 모드(?qa=1)와 자동 시험에서는 쉼 (시험은 window.HY_SAFE_T 를 켬) */
+(function(){ try{
+  const LS=window.localStorage, P=Storage.prototype, none=()=>{}, no=()=>false;
+  const S=window.HYSAFE={on:false, hold:no, bad:{}, pend:none, rebase:none, rb:no, free:no, snap:()=>Promise.resolve(false), fix:()=>Promise.resolve(false), more:null, sums:null, shrunk:no, cloudOk:no, cloudDone:none};
+  if(!LS || P.__hySafe) return;
+  const raw=k=>{ try{ return LS.getItem(k); }catch(e){ return null; } }, obj=t=>{ try{ const v=JSON.parse(t); return v && typeof v==="object" ? v : null; }catch(e){ return null; } };
+  /* 모은 것 — e = 지금까지 모은 💎(줄지 않음) · st = ★ 받은 Stage 수 */
+  const sumOf=g=>{ const W=obj(g("hyeng_wallet_v1"))||{}, T=obj(g("hyeng_study_v1"))||{}, L=T.lv && typeof T.lv==="object" ? T.lv : {}; return {e:W.earned|0, g:W.gems|0, st:Object.keys(L).filter(k=>L[k]>0).length}; };
+  const less=(a, b)=>!!b && ((b.e|0)>(a.e|0) || ((b.st|0)>=5 && (a.st|0)<(b.st|0)*.7));
+  S.sums=()=>sumOf(raw); S.less=less;
+  /* 비워도 되는 것 — 다시 받거나 다시 만들어지는 캐시만 (기록은 안 건드림) */
+  const TRASH=/^hyeng_(rkc_|admin_rep$|perf$|perf_last$|bcn_|acpad_kids$)/;
+  let frAt=0; S.free=()=>{ if(Date.now()-frAt<5000) return false; frAt=Date.now(); let n=0; try{ const K=[]; for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(TRASH.test(k)) K.push(k); } K.forEach(k=>{ n+=(raw(k)||"").length; P.removeItem.call(LS, k); }); }catch(e){} return n>0; };
+  if(window.HY_QA || (navigator.webdriver && !window.HY_SAFE_T) || !/(\/|index\.html|house\.html)$/.test(location.pathname)) return;
+  P.__hySafe=1; S.on=true;
+  const TOWN=/house\.html$/.test(location.pathname), RB="hyeng_acct_rb", CRB="hyeng_acct_crb", oSet=P.setItem, oDel=P.removeItem, oClr=P.clear;
+  const CORE=/^hyeng_(wallet_v1|study_v1|dex_v1|stats_v1|unlock_v1|wstat_v1|gram_v1)(@[\w-]+)?$/;
+  const TK=/^hyeng_proto_(?:@[\w-]+_)?(album|bag|mailr|plots|plotxy|stamps|av|avown|c4r|cookdex|dq|dwset|exch|fish|fishr|full|mats|mg|mine|npc|res|room|rosa|sold|spr|sto|stk|tower|tut|vil)$/;
+  const core=k=>CORE.test(k) || TK.test(k), broke=(k, t)=>t!=null && t!=="null" && core(k) && !obj(t);
+  const keep=k=>/^(hyeng|wgr)_/.test(k) && !/^hyeng_(acct|acpad|admin_|qa|fb_|alive_|cloud_|move_|kid$|teacher_dev$|rkc_|perf|sheetq$)/.test(k);
+  const own=()=>{ const a=obj(raw("hyeng_acct")), m=obj(raw("hyeng_me")); return a && a.uid ? String(a.uid) : m && m.id ? "m"+m.id : "d"+String(raw("hyeng_dev")||"").slice(0,16); };
+  const day=t=>new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10).replace(/-/g,"");
+  const say=(m, x)=>{ try{ window.GUARD && GUARD.report && GUARD.report("save", m, x); }catch(e){} };
+  /* ── 여벌 칸 (IndexedDB) — 안 열리거나 1.5초 넘게 답이 없으면 없는 것으로 ── */
+  let dbP=null; const wait=(p, ms, d)=>Promise.race([p, new Promise(r=>setTimeout(()=>r(d), ms))]);
+  const db=()=>dbP || (dbP=wait(new Promise(r=>{ try{ const q=indexedDB.open("hySafe", 1); q.onupgradeneeded=()=>{ try{ q.result.createObjectStore("s"); }catch(e){} }; q.onsuccess=()=>r(q.result); q.onerror=q.onblocked=()=>r(null); }catch(e){ r(null); } }), 1500, null));
+  const tx=async (mode, f)=>{ const d=await db(); if(!d) return null; return wait(new Promise(r=>{ try{ const t=d.transaction("s", mode), q=f(t.objectStore("s")); let v=null; if(q) q.onsuccess=()=>{ v=q.result; }; t.oncomplete=()=>r(mode==="readonly" ? (v===undefined ? null : v) : true); t.onerror=t.onabort=()=>r(mode==="readonly" ? null : false); }catch(e){ r(mode==="readonly" ? null : false); } }), 3000, mode==="readonly" ? null : false); };
+  const iGet=k=>tx("readonly", s=>s.get(k)), iPut=(k, v)=>tx("readwrite", s=>s.put(v, k)), iDel=k=>tx("readwrite", s=>s.delete(k)), iKeys=()=>tx("readonly", s=>s.getAllKeys());
+  S._={iGet, iPut, iDel, iKeys, own, day, clear:()=>tx("readwrite", s=>s.clear())};
+  /* ── 깨진 칸 찾기 (게임이 읽기 전 · 바로) ── */
+  const fresh=raw("hyeng_dev")==null && raw("hyeng_nick")==null && raw("hyeng_wallet_v1")==null;   /* 기기 저장이 통째로 비었음 (처음 켠 기기이거나 · 브라우저가 지움) */
+  let hold=false; try{ for(let i=0;i<LS.length;i++){ const k=LS.key(i), t=raw(k); if(broke(k, t)) S.bad[k]=t; } }catch(e){} if(Object.keys(S.bad).length) hold=true;
+  S.hold=()=>hold;
+  S.rb=()=>raw(RB)==="1"; S.rebase=()=>{ try{ oSet.call(LS, RB, "1"); oSet.call(LS, CRB, "1"); }catch(e){} later(3000); };
+  /* ── 저장 칸 지키기 ── */
+  let pd=null; /* {칸:값} 꽉 차서 못 넣은 것 */
+  P.setItem=function(k, v){ if(this!==LS) return oSet.call(this, k, v); k=String(k); if(hold && k in S.bad) return;   /* 되살리는 동안 빈 기록으로 덮지 않음 */
+    const r=oSet.call(this, k, v); if(pd && k in pd){ delete pd[k]; iPut("pend|"+own(), {at:Date.now(), d:pd}); } return r; };
+  P.removeItem=function(k){ if(this===LS){ k=String(k); if(k===RB || k===CRB) return; if(!hold && core(k) && raw(k)!=null) S.rebase(); } return oDel.call(this, k); };
+  P.clear=function(){ if(this===LS) S.rebase(); return oClr.call(this); };
+  S.pend=(k, v)=>{ if(!CORE.test(k) || hold) return;   /* 마을 칸은 빼고 — 은행처럼 「저장 안 됨」을 보고 되돌리는 곳이 있어서 */ pd=pd||{}; if(pd[k]==null) say("저장 공간이 꽉 참 — 여벌 칸에 둠 ("+k.slice(6, 24)+")"); pd[k]=String(v); iPut("pend|"+own(), {at:Date.now(), d:pd}); };
+  /* ── 여벌 만들기 ── */
+  let tmr=0, lastH="", busy=false; const later=ms=>{ clearTimeout(tmr); tmr=setTimeout(()=>S.snap(), ms); };
+  const all=()=>{ const o={}; for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(keep(k)) o[k]=raw(k); } return o; };
+  const hsh=t=>{ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h, 16777619)>>>0; } return h.toString(36)+"."+t.length; };
+  S.snap=async ()=>{ if(hold || busy || !ready) return false; busy=true; try{ const o=own(), d=all(), t=JSON.stringify(d), h=o+hsh(t); if(h===lastH && !S.rb()) return true; if(t.length>4500000) return false;
+      if(Object.keys(d).some(k=>broke(k, d[k]))) return false;
+      const sm=sumOf(k=>d[k]), old=await iGet("now|"+o); if(old && !S.rb() && less(sm, old.sm)){ find(); return false; }   /* 갑자기 줄었으면 여벌을 덮지 않고 되살리기로 */
+      if(old && old.d && day(old.at)!==day()) await iPut("d"+day(old.at)+"|"+o, old);   /* 날이 바뀌면 어제 마지막 것을 남김 */
+      const rb=S.rb(), put=await iPut("now|"+o, {at:Date.now(), o, sm, d});
+      /* 우리가 지운 뒤 = 지금 것이 새 기준 (여벌 칸이 안 되는 기기에서도) · 계정이 「줄었다」고 되돌리지 않게 맞춘 값도 지금 것으로 */
+      if(rb){ try{ const A=obj(raw("hyeng_acct_sync")); if(A && A.sm && less(sm, A.sm)){ A.sm=Object.assign({}, A.sm, {e:sm.e, st:sm.st}); oSet.call(LS, "hyeng_acct_sync", JSON.stringify(A)); } oDel.call(LS, RB); }catch(e){} }
+      if(!put) return false; lastH=h;
+      const K=(await iKeys())||[], lim=day(Date.now()-3*864e5); for(const k of K){ const m=String(k).match(/^d(\d{8})\|/); if(m && m[1]<lim) await iDel(k); }
+      return true; }catch(e){ return false; }finally{ busy=false; } };
+  /* ── 사라진 것 · 줄어든 것 찾기 → 되살리기 ── */
+  const cover=()=>{ if(document.getElementById("hySafe")) return; const go=()=>{ if(!document.body){ setTimeout(go, 60); return; } if(!hold || document.getElementById("hySafe")) return; const d=document.createElement("div"); d.id="hySafe"; d.setAttribute("role","status");
+      d.style.cssText="position:fixed;inset:0;z-index:2147483100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#2f2369,#5a43cf);color:#fff;text-align:center;font-family:'Pretendard','Noto Sans KR',sans-serif;touch-action:none";
+      d.innerHTML='<div style="font-size:56px;line-height:1">🛟</div><b style="font-size:22px;font-weight:900">기록을 되살리고 있어요</b><span style="font-size:16px;font-weight:700;color:#e3dbff">잠깐만 기다려 줘요</span>'; document.body.appendChild(d); }; go(); };
+  const uncover=()=>{ const d=document.getElementById("hySafe"); if(d) d.remove(); };
+  let fixing=null; function find(){ return fixing || (fixing=run().catch(()=>false).then(v=>{ fixing=null; return v; })); }
+  S.fix=find;
+  async function run(){ const o=own(), rb=S.rb(), B=S.bad, bk=Object.keys(B), now=S.sums(), got={};
+    /* 꽉 차서 못 넣고 두었던 것 */
+    const pn=await iGet("pend|"+o); let pn1=0; if(pn && pn.d && Object.keys(pn.d).length){ let ok=!rb; if(ok) for(const k of Object.keys(pn.d)){ try{ oSet.call(LS, k, pn.d[k]); pn1++; }catch(e){ if(S.free()){ try{ oSet.call(LS, k, pn.d[k]); pn1++; continue; }catch(e2){} } ok=false; break; } }
+      if(ok || rb) await iDel("pend|"+o); if(ok && pn1){ say("꽉 차서 두었던 기록을 넣음"); return again("💾 지난번에 못 넣은 기록을 저장했어요"); } }
+    let sn=await iGet("now|"+o); const lost=bk.slice();
+    /* 기기 저장이 통째로 사라졌는데 여벌은 남음 → 마지막에 쓰던 아이 것으로 (로그인은 다시) */
+    if(fresh && !sn && !bk.length){ const K=((await iKeys())||[]).filter(k=>/^now\|/.test(k)); let b=null; for(const k of K){ const v=await iGet(k); if(v && v.d && v.d.hyeng_nick && (!b || v.at>b.at)) b=v; }
+      if(b){ hold=true; cover(); let n=0; Object.keys(b.d).forEach(k=>{ if(core(k) || raw(k)==null || k==="hyeng_dev" || k==="hyeng_nick"){ try{ oSet.call(LS, k, b.d[k]); n++; }catch(e){} } }); say("저장이 통째로 사라짐 — 여벌로 되살림 ("+n+"칸)"); return again("🛟 기록을 되살렸어요"); } }
+    if(sn && sn.d && !rb){ const dn=less(now, sn.sm); Object.keys(sn.d).forEach(k=>{ if(!core(k) || lost.indexOf(k)>=0 || broke(k, sn.d[k])) return; if(raw(k)==null) lost.push(k); });
+      if(lost.length>bk.length) Object.keys(sn.d).forEach(k=>{ if(!core(k) && raw(k)==null) lost.push(k); });   /* 큰 칸이 사라졌으면 같이 사라진 작은 칸(🪙 · 설정)도 */
+      if(dn) ["hyeng_wallet_v1","hyeng_study_v1"].forEach(k=>{ if(lost.indexOf(k)<0 && sn.d[k] && raw(k)!==sn.d[k] && less(sumOf(x=>x===k ? raw(k) : sn.d[x]), sn.sm)) lost.push(k); }); }
+    if(!lost.length) return false;
+    hold=true; cover(); const src=[];
+    if(sn && sn.d) src.push(sn.d); for(let i=1;i<=3 && lost.some(k=>!src.some(d=>d[k] && !broke(k, d[k])));i++){ const y=await iGet("d"+day(Date.now()-i*864e5)+"|"+o); if(y && y.d) src.push(y.d); }
+    lost.forEach(k=>{ const d=src.find(x=>x[k] && !broke(k, x[k])); if(d) got[k]=d[k]; });
+    let left=lost.filter(k=>!got[k]), from="여벌";
+    if(left.length){ for(let i=0;i<30 && !S.more;i++) await new Promise(r=>setTimeout(r, 200)); if(S.more){ let m=null; try{ m=await wait(S.more(left), 9000, null); }catch(e){} if(m) left.forEach(k=>{ if(typeof m[k]==="string" && !broke(k, m[k])){ got[k]=m[k]; from="서버"; } }); } left=lost.filter(k=>!got[k]); }
+    if(bk.length) await iPut("bad|"+o, {at:Date.now(), d:B});   /* 깨진 글도 남겨 둠 (선생님이 살펴볼 수 있게) */
+    let fail=0; Object.keys(got).forEach(k=>{ try{ oSet.call(LS, k, got[k]); }catch(e){ fail++; } });
+    const offl=left.some(k=>bk.indexOf(k)>=0) && navigator.onLine===false;
+    if(offl && !Object.keys(got).length){ say("저장 칸이 깨짐 — 인터넷이 없어 기다림", {st:lost.join(",").slice(0,300)}); const d=document.getElementById("hySafe"); 
+      const go=await new Promise(r=>{ addEventListener("online", ()=>r(1), {once:true}); if(!d) return; d.querySelector("span").textContent="인터넷에 연결해 줘요 · 서버에 있는 기록을 가져올게요"; const b=document.createElement("button"); b.type="button"; b.textContent="먼저 놀기 (나중에 되살리기)"; b.style.cssText="margin-top:10px;min-height:52px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:#3a2a78;font:800 17px 'Pretendard','Noto Sans KR',sans-serif;cursor:pointer"; b.onclick=()=>r(0); d.appendChild(b); });
+      if(go) return again(""); bk.forEach(k=>{ try{ oDel.call(LS, k); }catch(e){} }); return again(""); }   /* 새로 시작해도 서버 기록은 안 덮음(줄어든 기록은 안 올림) → 인터넷이 되면 서버 것으로 */
+    left.forEach(k=>{ if(k in B) try{ oDel.call(LS, k); }catch(e){} });   /* 어디에도 없으면 그 칸만 새로 시작 */
+    say(Object.keys(got).length ? "되살림 ("+from+")"+(left.length ? " · 못 찾음 "+left.length : "")+(fail ? " · 못 넣음 "+fail : "") : "저장 칸이 깨짐 — 되살릴 것이 없음", {st:lost.join(",").slice(0,300)});
+    if(!Object.keys(got).length && !bk.length){ hold=false; uncover(); return false; }
+    return again(Object.keys(got).length && !fail ? "🛟 기록을 되살렸어요" : "⚠️ 기록 일부를 되살리지 못했어요 · 선생님께 말해 줘요"); }
+  /* 새로 켬 (1분 안에 세 번까지 — 되풀이 막기) */
+  function again(m){ let n=[]; try{ n=(JSON.parse(sessionStorage.getItem("hyeng_safe_n")||"[]")||[]).filter(t=>Date.now()-t<60000); }catch(e){} if(n.length>=3){ hold=false; S.bad={}; uncover(); return false; }
+    try{ n.push(Date.now()); sessionStorage.setItem("hyeng_safe_n", JSON.stringify(n)); if(m) sessionStorage.setItem("hyeng_safe_msg", m); }catch(e){} hold=true; cover(); setTimeout(()=>location.reload(), 300); return true; }
+  const msg=()=>{ let m=""; try{ m=sessionStorage.getItem("hyeng_safe_msg")||""; sessionStorage.removeItem("hyeng_safe_msg"); }catch(e){} if(!m) return; S.last=m; const go=()=>{ if(!document.body){ setTimeout(go, 200); return; } const b=document.createElement("div"); b.id="hySafeMsg"; b.setAttribute("role","status"); b.textContent=m;
+      b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:99997;max-width:calc(100vw - 24px);padding:11px 18px;border-radius:16px;background:#1f7f45;color:#fff;font:800 16px/1.4 'Pretendard','Noto Sans KR',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:center"; if(/^⚠️/.test(m)) b.style.background="#b3261e"; document.body.appendChild(b); setTimeout(()=>b.remove(), /^⚠️/.test(m) ? 9000 : 5000); }; go(); };
+  /* ── 서버 저장 막기 — 마지막으로 맞춘 것(sm)보다 모은 것이 줄었으면 올리지 않음 (우리가 지운 것은 빼고) ── */
+  S.cloudOk=()=>raw(CRB)==="1"; S.cloudDone=()=>{ try{ oDel.call(LS, CRB); }catch(e){} };
+  S.shrunk=sm=>{ if(S.rb()) return false; return less(S.sums(), sm); };
+  let ready=false; if(hold) cover();
+  msg(); find().then(v=>{ if(v) return; if(hold){ hold=false; S.bad={}; uncover(); } ready=true; later(+window.HY_SAFE_MS||20000); setInterval(()=>{ if(!document.hidden) S.snap(); }, 120000); });
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) S.snap(); });
 }catch(e){} })();
 /* (v751) 🗂 같은 기기에서 게임 탭(창) 두 개 — 1차 점검 audit_c_two_tab_stale (B1) · 사용자(12-07) 「보안·탭 두 개 문제 올리기 전에 고치자」
    미리 열어 둔 탭은 공부·보석 기록을 메모리에 들고 있다가 그대로 다시 써서, 다른 탭에서 새로 한 것(★·만난 단어·💎)을 덮고 계정 서버까지 올렸음

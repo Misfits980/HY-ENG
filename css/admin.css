@@ -1615,3 +1615,6 @@ span.mcT{cursor:default}
 #shAdmin .acApA{background:#c43063}
 #shAdmin .acAppr.ok .acApA{background:#1f7f45}
 #shAdmin .adSub button .sbN{background:#c81e42}
+#shAdmin #acAdm .acDay{width:100%;margin-top:8px;border:1px solid #ddd8ee;border-radius:12px;background:#fff;padding:0 12px}
+#shAdmin #acAdm .acDay summary{min-height:46px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer;font-weight:800;color:#3a2f62}
+#shAdmin #acAdm .acDay .dv{padding:8px 0;border-top:1px solid #eeebf8;flex-wrap:wrap}
