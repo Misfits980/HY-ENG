@@ -217,7 +217,7 @@
   let frAt=0; S.free=()=>{ if(Date.now()-frAt<5000) return false; frAt=Date.now(); let n=0; try{ const K=[]; for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(TRASH.test(k)) K.push(k); } K.forEach(k=>{ n+=(raw(k)||"").length; P.removeItem.call(LS, k); }); }catch(e){} return n>0; };
   if(window.HY_QA || (navigator.webdriver && !window.HY_SAFE_T) || !/(\/|index\.html|house\.html)$/.test(location.pathname)) return;
   P.__hySafe=1; S.on=true;
-  const TOWN=/house\.html$/.test(location.pathname), RB="hyeng_acct_rb", CRB="hyeng_acct_crb", oSet=P.setItem, oDel=P.removeItem, oClr=P.clear;
+  const TOWN=/house\.html$/.test(location.pathname), RB="hyeng_acct_rb", CRB="hyeng_acct_crb", ND="hyeng_acct_need", oSet=P.setItem, oDel=P.removeItem, oClr=P.clear;
   const CORE=/^hyeng_(wallet_v1|study_v1|dex_v1|stats_v1|unlock_v1|wstat_v1|gram_v1)(@[\w-]+)?$/;
   const TK=/^hyeng_proto_(?:@[\w-]+_)?(album|bag|mailr|plots|plotxy|stamps|av|avown|c4r|cookdex|dq|dwset|exch|fish|fishr|full|mats|mg|mine|npc|res|room|rosa|sold|spr|sto|stk|tower|tut|vil)$/;
   const core=k=>CORE.test(k) || TK.test(k), broke=(k, t)=>t!=null && t!=="null" && core(k) && !obj(t);
@@ -233,6 +233,7 @@
   S._={iGet, iPut, iDel, iKeys, own, day, clear:()=>tx("readwrite", s=>s.clear())};
   /* ── 깨진 칸 찾기 (게임이 읽기 전 · 바로) ── */
   const fresh=raw("hyeng_dev")==null && raw("hyeng_nick")==null && raw("hyeng_wallet_v1")==null;   /* 기기 저장이 통째로 비었음 (처음 켠 기기이거나 · 브라우저가 지움) */
+  let had={}; try{ for(let i=0;i<LS.length;i++) had[LS.key(i)]=1; }catch(e){}   /* 켠 순간 있던 칸 — 여벌을 찾는 사이 게임이 빈 기록을 새로 써도 「사라졌음」을 알게 */
   let hold=false; try{ for(let i=0;i<LS.length;i++){ const k=LS.key(i), t=raw(k); if(broke(k, t)) S.bad[k]=t; } }catch(e){} if(Object.keys(S.bad).length) hold=true;
   S.hold=()=>hold;
   S.rb=()=>raw(RB)==="1"; S.rebase=()=>{ try{ oSet.call(LS, RB, "1"); oSet.call(LS, CRB, "1"); }catch(e){} later(3000); };
@@ -262,9 +263,17 @@
       d.style.cssText="position:fixed;inset:0;z-index:2147483100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#2f2369,#5a43cf);color:#fff;text-align:center;font-family:'Pretendard','Noto Sans KR',sans-serif;touch-action:none";
       d.innerHTML='<div style="font-size:56px;line-height:1">🛟</div><b style="font-size:22px;font-weight:900">기록을 되살리고 있어요</b><span style="font-size:16px;font-weight:700;color:#e3dbff">잠깐만 기다려 줘요</span>'; document.body.appendChild(d); }; go(); };
   const uncover=()=>{ const d=document.getElementById("hySafe"); if(d) d.remove(); };
+  /* 「먼저 놀기」로 새로 시작한 칸 — 인터넷이 되면 서버 것을 받아 그사이 번 것과 합침 */
+  const join=(k, a, b)=>{ const A=obj(a), B=obj(b); if(!A) return b; if(!B) return a; const o=Object.assign({}, B, A);
+    if(/wallet_v1/.test(k)){ o.gems=(A.gems|0)+(B.gems|0); o.earned=(A.earned|0)+(B.earned|0); o.owned=[...new Set([].concat(A.owned||[], B.owned||[]))]; o.paid=Object.assign({}, B.paid, A.paid); o.log=[].concat(A.log||[], B.log||[]).slice(-200); }
+    else if(/study_v1/.test(k)){ o.lv=Object.assign({}, A.lv); Object.keys(B.lv||{}).forEach(x=>{ o.lv[x]=Math.max(o.lv[x]|0, B.lv[x]|0); }); o.seen=Object.assign({}, B.seen, A.seen); } return JSON.stringify(o); };
+  async function need(){ let L=null; try{ L=JSON.parse(raw(ND)||"null"); }catch(e){} if(!Array.isArray(L) || navigator.onLine===false) return false; for(let i=0;i<30 && !S.more;i++) await new Promise(r=>setTimeout(r, 200));
+    let m=null; try{ m=S.more ? await wait(S.more(L), 9000, "late") : "late"; }catch(e){ m="late"; } if(m==="late") return false; let n=0; if(m) L.forEach(k=>{ if(typeof m[k]==="string" && !broke(k, m[k])){ try{ oSet.call(LS, k, join(k, m[k], raw(k))); n++; }catch(e){} } });
+    try{ oDel.call(LS, ND); }catch(e){} if(!n) return false; say("나중에 되살림 (서버) "+n); return again("🛟 기록을 되살렸어요"); }
+  addEventListener("online", ()=>{ if(!hold && raw(ND)) setTimeout(()=>need(), 1500); });
   let fixing=null; function find(){ return fixing || (fixing=run().catch(()=>false).then(v=>{ fixing=null; return v; })); }
   S.fix=find;
-  async function run(){ const o=own(), rb=S.rb(), B=S.bad, bk=Object.keys(B), now=S.sums(), got={};
+  async function run(){ const o=own(), rb=S.rb(), B=S.bad, bk=Object.keys(B), now=S.sums(), got={}, H=had, gone=k=>H ? !(k in H) : raw(k)==null; had=null;
     /* 꽉 차서 못 넣고 두었던 것 */
     const pn=await iGet("pend|"+o); let pn1=0; if(pn && pn.d && Object.keys(pn.d).length){ let ok=!rb; if(ok) for(const k of Object.keys(pn.d)){ try{ oSet.call(LS, k, pn.d[k]); pn1++; }catch(e){ if(S.free()){ try{ oSet.call(LS, k, pn.d[k]); pn1++; continue; }catch(e2){} } ok=false; break; } }
       if(ok || rb) await iDel("pend|"+o); if(ok && pn1){ say("꽉 차서 두었던 기록을 넣음"); return again("💾 지난번에 못 넣은 기록을 저장했어요"); } }
@@ -272,10 +281,10 @@
     /* 기기 저장이 통째로 사라졌는데 여벌은 남음 → 마지막에 쓰던 아이 것으로 (로그인은 다시) */
     if(fresh && !sn && !bk.length){ const K=((await iKeys())||[]).filter(k=>/^now\|/.test(k)); let b=null; for(const k of K){ const v=await iGet(k); if(v && v.d && v.d.hyeng_nick && (!b || v.at>b.at)) b=v; }
       if(b){ hold=true; cover(); let n=0; Object.keys(b.d).forEach(k=>{ if(core(k) || raw(k)==null || k==="hyeng_dev" || k==="hyeng_nick"){ try{ oSet.call(LS, k, b.d[k]); n++; }catch(e){} } }); say("저장이 통째로 사라짐 — 여벌로 되살림 ("+n+"칸)"); return again("🛟 기록을 되살렸어요"); } }
-    if(sn && sn.d && !rb){ const dn=less(now, sn.sm); Object.keys(sn.d).forEach(k=>{ if(!core(k) || lost.indexOf(k)>=0 || broke(k, sn.d[k])) return; if(raw(k)==null) lost.push(k); });
-      if(lost.length>bk.length) Object.keys(sn.d).forEach(k=>{ if(!core(k) && raw(k)==null) lost.push(k); });   /* 큰 칸이 사라졌으면 같이 사라진 작은 칸(🪙 · 설정)도 */
-      if(dn) ["hyeng_wallet_v1","hyeng_study_v1"].forEach(k=>{ if(lost.indexOf(k)<0 && sn.d[k] && raw(k)!==sn.d[k] && less(sumOf(x=>x===k ? raw(k) : sn.d[x]), sn.sm)) lost.push(k); }); }
-    if(!lost.length) return false;
+    if(sn && sn.d && !rb){ const dn=less(now, sn.sm); Object.keys(sn.d).forEach(k=>{ if(!core(k) || lost.indexOf(k)>=0 || broke(k, sn.d[k])) return; if(gone(k)) lost.push(k); });
+      if(dn) ["hyeng_wallet_v1","hyeng_study_v1"].forEach(k=>{ if(lost.indexOf(k)<0 && sn.d[k] && raw(k)!==sn.d[k] && less(sumOf(x=>x===k ? raw(k) : sn.d[x]), sn.sm)) lost.push(k); });
+      if(lost.length>bk.length) Object.keys(sn.d).forEach(k=>{ if(!core(k) && gone(k)) lost.push(k); }); }   /* 큰 칸이 사라졌으면 같이 사라진 작은 칸(🪙 · 설정)도 */
+    if(!lost.length) return raw(ND) ? await need() : false;
     hold=true; cover(); const src=[];
     if(sn && sn.d) src.push(sn.d); for(let i=1;i<=3 && lost.some(k=>!src.some(d=>d[k] && !broke(k, d[k])));i++){ const y=await iGet("d"+day(Date.now()-i*864e5)+"|"+o); if(y && y.d) src.push(y.d); }
     lost.forEach(k=>{ const d=src.find(x=>x[k] && !broke(k, x[k])); if(d) got[k]=d[k]; });
@@ -286,7 +295,7 @@
     const offl=left.some(k=>bk.indexOf(k)>=0) && navigator.onLine===false;
     if(offl && !Object.keys(got).length){ say("저장 칸이 깨짐 — 인터넷이 없어 기다림", {st:lost.join(",").slice(0,300)}); const d=document.getElementById("hySafe"); 
       const go=await new Promise(r=>{ addEventListener("online", ()=>r(1), {once:true}); if(!d) return; d.querySelector("span").textContent="인터넷에 연결해 줘요 · 서버에 있는 기록을 가져올게요"; const b=document.createElement("button"); b.type="button"; b.textContent="먼저 놀기 (나중에 되살리기)"; b.style.cssText="margin-top:10px;min-height:52px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:#3a2a78;font:800 17px 'Pretendard','Noto Sans KR',sans-serif;cursor:pointer"; b.onclick=()=>r(0); d.appendChild(b); });
-      if(go) return again(""); bk.forEach(k=>{ try{ oDel.call(LS, k); }catch(e){} }); return again(""); }   /* 새로 시작해도 서버 기록은 안 덮음(줄어든 기록은 안 올림) → 인터넷이 되면 서버 것으로 */
+      if(go) return again(""); bk.forEach(k=>{ try{ oDel.call(LS, k); }catch(e){} }); try{ oSet.call(LS, ND, JSON.stringify(bk)); }catch(e){} return again(""); }   /* 새로 시작해도 서버 기록은 안 덮음(줄어든 기록은 안 올림) → 인터넷이 되면 서버 것으로 */
     left.forEach(k=>{ if(k in B) try{ oDel.call(LS, k); }catch(e){} });   /* 어디에도 없으면 그 칸만 새로 시작 */
     say(Object.keys(got).length ? "되살림 ("+from+")"+(left.length ? " · 못 찾음 "+left.length : "")+(fail ? " · 못 넣음 "+fail : "") : "저장 칸이 깨짐 — 되살릴 것이 없음", {st:lost.join(",").slice(0,300)});
     if(!Object.keys(got).length && !bk.length){ hold=false; uncover(); return false; }
@@ -299,7 +308,7 @@
   /* ── 서버 저장 막기 — 마지막으로 맞춘 것(sm)보다 모은 것이 줄었으면 올리지 않음 (우리가 지운 것은 빼고) ── */
   S.cloudOk=()=>raw(CRB)==="1"; S.cloudDone=()=>{ try{ oDel.call(LS, CRB); }catch(e){} };
   S.shrunk=sm=>{ if(S.rb()) return false; return less(S.sums(), sm); };
-  let ready=false; if(hold) cover();
+  let ready=false; S.ready=()=>ready; if(hold) cover();
   msg(); find().then(v=>{ if(v) return; if(hold){ hold=false; S.bad={}; uncover(); } ready=true; later(+window.HY_SAFE_MS||20000); setInterval(()=>{ if(!document.hidden) S.snap(); }, 120000); });
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden) S.snap(); });
 }catch(e){} })();

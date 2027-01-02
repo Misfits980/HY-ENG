@@ -13,7 +13,7 @@ def ok(c, m):
     print(("OK  " if c else "BAD ") + m, flush=True)
     if not c: bad.append(m)
 ON = "window.HY_SAFE_T=1; window.HY_SAFE_MS=900; window.HY_DAILY=1;"
-G = "()=>({g:Wallet.gems(), e:Wallet.earned(), st:Object.keys(Study.load().lv).length, hold:HYSAFE.hold(), on:HYSAFE.on, msg:HYSAFE.last||'', cov:!!document.getElementById('hySafe'), rep:GUARD.sent.filter(x=>x.k==='save').map(x=>x.m)})"
+G = "()=>({g:Wallet.gems(), e:Wallet.earned(), st:Object.keys(Study.load().lv).length, hold:HYSAFE.hold() || !HYSAFE.ready(), on:HYSAFE.on, msg:HYSAFE.last||'', cov:!!document.getElementById('hySafe'), rep:GUARD.sent.filter(x=>x.k==='save').map(x=>x.m)})"
 SN = "async()=>{ const I=HYSAFE._, o=I.own(), v=await I.iGet('now|'+o); return v ? {o, sm:v.sm, n:Object.keys(v.d).length} : null; }"
 SEED = "(n)=>{ localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_me', JSON.stringify({id:'r1',at:Date.now()})); Wallet.addGems(n,'시험'); const s=Study.load(); for(let i=1;i<=8;i++) s.lv['basic-'+i]=2; Study.save(); localStorage.setItem('hyeng_proto_bag', JSON.stringify([['fish',3]])); }"
 async def out(pg, js):   # 게임이 아닌 화면(지킴이 없음)에서 저장 칸을 망가뜨림 = 브라우저가 지우거나 깨진 것과 같음
@@ -48,7 +48,7 @@ async def solo(br):
     bk = await pg.evaluate("async()=>{ const v=await HYSAFE._.iGet('bad|mr9'); return v && v.d.hyeng_wallet_v1; }"); ok(bk == '{"gems":', "⑥ 깨진 글은 따로 남겨 둠 %s" % bk)
     # ③ 통째로 사라짐
     await pg.evaluate("()=>{ sessionStorage.removeItem('hyeng_safe_n'); localStorage.setItem('hyeng_me', JSON.stringify({id:'r1',at:Date.now()})); Wallet.addGems(33,'x'); localStorage.setItem('hyeng_proto_sal','77'); return HYSAFE.snap(); }"); await out(pg, "()=>{ const k=localStorage.getItem('hyeng_fb_local'); localStorage.clear(); if(k) localStorage.setItem('hyeng_fb_local', k); }"); r = await st(pg); n = await pg.evaluate("()=>[localStorage.getItem('hyeng_nick'), localStorage.getItem('hyeng_proto_sal')]"); ok(r["g"] == 33 and r["st"] == 8 and n == ["토토", "77"], "③ 저장이 통째로 사라짐 → 되살림 %s %s" % (r["g"], n))
-    await out(pg, "()=>{ localStorage.removeItem('hyeng_study_v1'); localStorage.removeItem('hyeng_proto_sal'); }"); r = await st(pg); n = await pg.evaluate("()=>localStorage.getItem('hyeng_proto_sal')"); ok(r["st"] == 8 and n == "77", "③ 작은 칸(🪙)도 같이 되살림 %s" % n)
+    await out(pg, "()=>{ localStorage.removeItem('hyeng_study_v1'); localStorage.removeItem('hyeng_proto_sal'); }"); r = await st(pg); n = await pg.evaluate("()=>localStorage.getItem('hyeng_proto_sal')"); ok(r["st"] == 8 and n == "77", "③ 작은 칸(🪙)도 같이 되살림 %s ★%s" % (n, r["st"]))
     # ⑤ 우리가 지운 것
     await pg.evaluate("()=>{ localStorage.setItem('hyeng_me', JSON.stringify({id:'r1',at:Date.now()})); Wallet.addGems(70,'x'); return HYSAFE.snap(); }"); await pg.evaluate("()=>{ localStorage.removeItem('hyeng_wallet_v1'); localStorage.removeItem('hyeng_study_v1'); localStorage.setItem('hyeng_wallet_v1', JSON.stringify({gems:0,earned:0,owned:[],wear:{},paid:{},pts:0})); }"); await pg.reload(); r = await st(pg); ok(r["g"] == 0 and r["st"] == 0 and not r["msg"], "⑤ 게임이 지운 것은 안 되살림 %s" % {k: r[k] for k in ("g", "st", "msg")})
     await pg.wait_for_timeout(1500); s = await pg.evaluate(SN); rb = await pg.evaluate("()=>localStorage.getItem('hyeng_acct_rb')"); ok(s["sm"]["e"] == 0 and rb is None, "⑤ 지운 뒤 여벌도 새 기록으로 %s %s" % (s["sm"], rb))
@@ -65,8 +65,10 @@ async def solo(br):
     ok(not real_errs(errs), "게임 오류 없음 %s" % real_errs(errs)[:3]); await ctx.close()
     # 인터넷도 없을 때
     ctx = await br.new_context(viewport={"width": 390, "height": 844}, service_workers="block"); await ctx.add_init_script(ON + "window.HY_FB_LOCAL=true; try{ if(sessionStorage.getItem('t_off')) Object.defineProperty(navigator,'onLine',{get:()=>false}); }catch(e){}"); pg = await ctx.new_page(); await boot(pg); await pg.evaluate(SEED, 40); await pg.goto(ORIGIN + "err.html")
-    await pg.evaluate("()=>{ sessionStorage.setItem('t_off','1'); localStorage.setItem('hyeng_wallet_v1','{\"g'); }"); await pg.goto(ORIGIN + "index.html"); await pg.wait_for_timeout(8500); t = await pg.evaluate("()=>(document.getElementById('hySafe')||{}).innerText||''"); ok("인터넷에 연결해 줘요" in t and "먼저 놀기" in t, "인터넷이 없으면 기다림 + 「먼저 놀기」 %s" % t.replace("\n", " ")); await pg.screenshot(path=OUT + "safe789_wait.png")
-    await pg.click("#hySafe button"); r = await st(pg, 3000); ok(r["st"] == 8 and r["g"] == 0 and not r["cov"], "「먼저 놀기」 → 게임이 열리고 ★ 은 그대로 %s" % {k: r[k] for k in ("g", "st")}); await ctx.close()
+    await pg.evaluate(NODB); await pg.evaluate("()=>{ Object.keys(localStorage).filter(k=>/fb_local/.test(k)).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hyeng_me', JSON.stringify({id:'r7',at:Date.now()})); sessionStorage.setItem('t_off','1'); localStorage.setItem('hyeng_wallet_v1','{\"g'); }"); await pg.goto(ORIGIN + "index.html"); await pg.wait_for_timeout(8500); t = await pg.evaluate("()=>(document.getElementById('hySafe')||{}).innerText||''"); ok("인터넷에 연결해 줘요" in t and "먼저 놀기" in t, "인터넷이 없으면 기다림 + 「먼저 놀기」 %s" % t.replace("\n", " ")); await pg.screenshot(path=OUT + "safe789_wait.png")
+    await pg.click("#hySafe button"); r = await st(pg, 3000); ok(r["st"] == 8 and r["g"] == 0 and not r["cov"], "「먼저 놀기」 → 게임이 열리고 ★ 은 그대로 %s" % {k: r[k] for k in ("g", "st")});
+    await pg.evaluate("()=>{ Wallet.addGems(6,'논 것'); sessionStorage.removeItem('t_off'); sessionStorage.removeItem('hyeng_safe_n'); return FB.ready().then(()=>FB.set('/hy/acct/r7', {at:Date.now(), dev:'zz', n:'토토', sm:{g:40,e:40,st:8,dx:0}, d:JSON.stringify({data:{hyeng_wallet_v1:JSON.stringify({gems:40,earned:40,owned:['a'],wear:{},paid:{},pts:0})}})})); }"); await pg.reload(); r = await st(pg, 4500); ok(r["g"] == 46 and r["e"] == 46 and "되살렸어요" in r["msg"], "인터넷이 되면 서버 것 + 그사이 번 것 %s" % r["g"])
+    await pg.reload(); r = await st(pg, 2500); ok(r["g"] == 46, "두 번 합치지 않음 %s" % r["g"]); await ctx.close()
 
 async def acct(br):
     errs = []; notes = []
