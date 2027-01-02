@@ -119,7 +119,7 @@ async def main():
         ok(all(row.get(k) == SUM[k] for k in ["coin", "bait", "bank", "tup"]) and "gbank" not in row, "판 줄에 coin·bait·bank·tup ((v751) 은행 보석 gbank 는 안 보냄) " + json.dumps({k: row.get(k) for k in ['coin','bait','bank','gbank','tup']}, ensure_ascii=False))
         ok(buy and "coin" not in buy[0], "구매 줄에는 안 붙임")
         # 공용 패드에서 이름 고른 아이 = …@아이 칸
-        gk = await pg.evaluate("""()=>{ const s=localStorage.getItem('hyeng_nick'); localStorage.setItem('hyeng_nick','한양패드1'); Kid.st().setItem('hyeng_kid', JSON.stringify({id:'kidA', n:'라언', at:Date.now()}));
+        gk = await pg.evaluate("""()=>{ const s=localStorage.getItem('hyeng_nick'); localStorage.setItem('hyeng_nick','한양패드1'); Kid.st().setItem('hyeng_kid', JSON.stringify({id:'kidA', n:'아롱', at:Date.now()}));
           const k=[Town.k('hyeng_town_inbox'), Town.k('hyeng_town_sum')]; Town.bait(5); const v=localStorage.getItem('hyeng_town_inbox@kidA'); Kid.st().removeItem('hyeng_kid'); if(s==null) localStorage.removeItem('hyeng_nick'); else localStorage.setItem('hyeng_nick', s); return k.concat([v]); }""")
         ok(gk[0] == "hyeng_town_inbox@kidA" and gk[1] == "hyeng_town_sum@kidA" and gk[2] == '{"bait":5}', f"공용 패드 이름 고른 아이 = 따로 칸 {gk}")
 
@@ -128,8 +128,8 @@ async def main():
           localStorage.setItem('hyeng_town_inbox', JSON.stringify({bait:4})); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); }""")
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.evaluate("""()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); Online.on=()=>true;
-          window._rep={nicks:[], weekly:[['아이','들어온 날','오늘의 30','끝까지','공부(분)','정답률(%)','달리기 판','달리기 최고','짧은 판','새 도감','자주 틀린 단어','지난주보다 (공부)','학부모 문자'],['유이홍','4','8','7','60','88','5','1200','1','3','apple','+10분','잘했어요'],['서연','2','3','2','20','75','1','500','0','1','pear','-','잘했어요']],
-            town:[['아이','태그','마지막','보석','모은 보석','코인','미끼','은행 코인','은행 보석','강화','버전'],['유이홍','#0009','2026-11-02 15:01','140','920','400','2','1,300','60','낚싯대3 가방1 밭0','v563'],['라언','','2026-11-02 14:00','7','7','9','1','','','','v563']]};
+          window._rep={nicks:[], weekly:[['아이','들어온 날','오늘의 30','끝까지','공부(분)','정답률(%)','달리기 판','달리기 최고','짧은 판','새 도감','자주 틀린 단어','지난주보다 (공부)','학부모 문자'],['유미르','4','8','7','60','88','5','1200','1','3','apple','+10분','잘했어요'],['서연','2','3','2','20','75','1','500','0','1','pear','-','잘했어요']],
+            town:[['아이','태그','마지막','보석','모은 보석','코인','미끼','은행 코인','은행 보석','강화','버전'],['유미르','#0009','2026-11-02 15:01','140','920','400','2','1,300','60','낚싯대3 가방1 밭0','v563'],['아롱','','2026-11-02 14:00','7','7','9','1','','','','v563']]};
           Online.submit=o=>Promise.resolve(o.type==='report' ? {ok:true, rep:window._rep} : o.type==='tags' ? {ok:true, list:[]} : {ok:true});
           Notice.fetch=()=>Promise.resolve({v:8, notices:[]}); window.confirm=()=>true; }""")
         await pg.evaluate("()=>{ Admin.open(); Admin._tab('dev'); }"); await pg.wait_for_timeout(900)
@@ -144,14 +144,14 @@ async def main():
         await pg.evaluate("()=>{ window._twH=''; }")
         info = await pg.evaluate("""()=>{ const T=[...document.querySelectorAll('table.kidSum')]; const wk=T.find(t=>/들어온 날/.test(t.innerText)); Admin._tab('prize'); const tw=[...document.querySelectorAll('table.kidSum')].find(t=>/🏦 코인/.test(t.textContent) && /강화/.test(t.textContent));   /* (v753 P1-F) 휴대폰 표 → 카드(P1-A .adTbl.stk)는 머리 줄을 숨김 → 머리 글은 textContent 로 찾음 */
           const row=n=>wk ? [...wk.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.innerText.trim())).find(r=>r[0]===n) : null;
-          return {head: wk ? [...wk.querySelectorAll('th')].map(x=>x.innerText) : null, yi: row('유이홍'), sy: row('서연'), town: tw ? tw.innerText : null}; }""")
+          return {head: wk ? [...wk.querySelectorAll('th')].map(x=>x.innerText) : null, yi: row('유미르'), sy: row('서연'), town: tw ? tw.innerText : null}; }""")
         print("class:", json.dumps(info, ensure_ascii=False)[:500])
         hd = info["head"] or []
         ok("🪙" in hd and "🪱" in hd and "🏦" in hd, "👤 아이별 이번 주 표에 🪙 · 🪱 · 🏦 칸")
         if info["yi"] and "🪙" in hd:
-            i = hd.index("🪙"); ok(info["yi"][i:i+3] == ["400", "2", "1,300"], f"유이홍 🪙·🪱·🏦 = {info['yi'][i:i+3]} ((v751) 💎 없음 · 예전 시트 머리 줄도 이름으로 읽음)")
+            i = hd.index("🪙"); ok(info["yi"][i:i+3] == ["400", "2", "1,300"], f"유미르 🪙·🪱·🏦 = {info['yi'][i:i+3]} ((v751) 💎 없음 · 예전 시트 머리 줄도 이름으로 읽음)")
             ok(info["sy"][i:i+3] == ["—", "—", "—"], "기록 없는 아이는 —")
-        ok(info["town"] and "유이홍" in info["town"] and "라언" in info["town"] and "400" in info["town"] and "140" not in info["town"] and "💎" not in info["town"], "🏝 My Town (반 전체) 표 — 💎 칸 없음 (💎 는 게임 지갑 하나)")
+        ok(info["town"] and "유미르" in info["town"] and "아롱" in info["town"] and "400" in info["town"] and "140" not in info["town"] and "💎" not in info["town"], "🏝 My Town (반 전체) 표 — 💎 칸 없음 (💎 는 게임 지갑 하나)")
         await pg.evaluate("()=>{ const T=[...document.querySelectorAll('table.kidSum')].find(t=>/🏦 코인/.test(t.innerText) && /강화/.test(t.innerText)); if(T) T.scrollIntoView(); }")
         await pg.screenshot(path=OUT + "econ563_admin_class.png")
         # 옛 서버(v7) — 마을 표 대신 바꾸는 법

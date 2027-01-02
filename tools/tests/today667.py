@@ -9,11 +9,11 @@ def ok(c, m):
     if not c: bad.append(m)
 DATA = re.search(r'DATA = r"""(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rank618.py"), encoding="utf-8").read(), re.S).group(1)
 TD = r"""(o)=>{ o=o||{}; const B=Object.assign({}, LiveRank.B), key=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-  let L=[["스트로베리","0008",720,"wolf"],["주호","0011",o.me||420,"explorer"],["단우","0015",330,"cat"],["김지후","0007",220,"mage"],["포포","0014",180,"ghost"],["라언","0009",150,"archer"],["빈","0012",110,"hero"],["SEOWON","0017",60,"scholar"]];
+  let L=[["라즈베리","0008",720,"wolf"],["두리","0011",o.me||420,"explorer"],["새롬","0015",330,"cat"],["김나루","0007",220,"mage"],["포포","0014",180,"ghost"],["아롱","0009",150,"archer"],["빈","0012",110,"hero"],["ARADAL","0017",60,"scholar"]];
   if(o.many) for(let i=0;i<7;i++) L.push(["친구"+(i+1),"01"+(20+i),o.manyHi?900-i*20:50-i*5,""]);
   if(o.noMe) L=L.filter(x=>x[1]!=="0011"); if(o.empty) L=[];
   L=L.map(x=>({nick:x[0],tag:x[1],score:x[2],ch:x[3],n:2})).sort((a,b)=>b.score-a.score);
-  B.today={key:o.oldKey?"2020-01-01":key, of:L.length, list:L, aw:o.empty?{}:{up:{nick:"주호",tag:"0011",ch:"explorer",v:3}, acc:{nick:"라언",tag:"0009",ch:"archer",v:98}, word:{nick:"단우",tag:"0015",ch:"cat",v:12}}};
+  B.today={key:o.oldKey?"2020-01-01":key, of:L.length, list:L, aw:o.empty?{}:{up:{nick:"두리",tag:"0011",ch:"explorer",v:3}, acc:{nick:"아롱",tag:"0009",ch:"archer",v:98}, word:{nick:"새롬",tag:"0015",ch:"cat",v:12}}};
   B.me=Object.assign({}, B.me); const i=L.findIndex(x=>x.tag==="0011");
   if(i>=0) B.me.today=Object.assign({}, L[i], {rank:i+1, of:L.length, above:i>0?{nick:L[i-1].nick,score:L[i-1].score}:null, below:i<L.length-1?{nick:L[i+1].nick,score:L[i+1].score}:null}); else delete B.me.today;
   B.who = o.who!==undefined ? o.who : LiveRank.who().key; LiveRank.set(B); }"""
@@ -22,12 +22,12 @@ FIT = "()=>{ const s=document.querySelector('.screen.on'); return [s.id, s.scrol
 VW = {"ph": (390, 844), "pad": (820, 1180), "tv": (1920, 1080), "lph": (915, 412), "lpad": (1180, 820), "se": (375, 667), "ipad": (768, 1024), "lipad": (1024, 768)}
 REP = {"at": 0, "d": {"nicks": [], "rk": {"at": 0, "today": "2026-11-12", "per": [
     {"k": "w0", "name": "이번 주", "from": "2026-11-09", "to": "2026-11-15", "dn": 3, "rows": [
-        {"n": "김지후", "g": "", "tag": "0007", "d1": 2, "w1": 0, "rk": 1, "days": 4, "q": 3690, "ok": 88, "r": 123, "sc": 31200},
-        {"n": "최선아", "g": "스트로베리", "tag": "0008", "d1": 1, "w1": 0, "rk": 3, "days": 4, "q": 990, "ok": 88, "r": 21, "sc": 6100},
-        {"n": "찬겸 박", "g": "", "tag": "0021", "d1": 0, "w1": 0, "rk": 0, "days": 1, "q": 240, "ok": 71, "r": 0, "sc": 0}]},
+        {"n": "김나루", "g": "", "tag": "0007", "d1": 2, "w1": 0, "rk": 1, "days": 4, "q": 3690, "ok": 88, "r": 123, "sc": 31200},
+        {"n": "최다솜", "g": "라즈베리", "tag": "0008", "d1": 1, "w1": 0, "rk": 3, "days": 4, "q": 990, "ok": 88, "r": 21, "sc": 6100},
+        {"n": "한별 박", "g": "", "tag": "0021", "d1": 0, "w1": 0, "rk": 0, "days": 1, "q": 240, "ok": 71, "r": 0, "sc": 0}]},
     {"k": "w1", "name": "지난주", "from": "2026-11-02", "to": "2026-11-08", "dn": 7, "rows": []},
     {"k": "m0", "name": "이번 달", "from": "2026-11-01", "to": "2026-11-30", "dn": 10, "rows": [
-        {"n": "김지후", "g": "", "tag": "0007", "d1": 6, "w1": 1, "rk": 0, "days": 9, "q": 7200, "ok": 89, "r": 240, "sc": 61000},
+        {"n": "김나루", "g": "", "tag": "0007", "d1": 6, "w1": 1, "rk": 0, "days": 9, "q": 7200, "ok": 89, "r": 240, "sc": 61000},
         {"n": "빈", "g": "", "tag": "0012", "d1": 4, "w1": 0, "rk": 0, "days": 8, "q": 5100, "ok": 90, "r": 170, "sc": 43000}]},
     {"k": "m1", "name": "지난달", "from": "2026-10-01", "to": "2026-10-31", "dn": 31, "rows": []}]}}}
 
@@ -49,7 +49,7 @@ async def main():
         await E(TD, {"noMe": True}); await pg.wait_for_timeout(200)
         it = await E(IT); tx = await E(TX); r = await E("()=>[document.getElementById('lrBar').hidden, !document.getElementById('tdyCard')]")
         ok(r == [False, True] and it[0] == "today:0" and [x for x in it if x.startswith("today")] == ["today:0", "today:1", "today:2"] and len(it) == n0 + 3, f"안 한 아이: 실시간 줄 + 오늘 1~3등 (나 줄 없음) {it[:6]}")
-        ok(tx[0].startswith("🔥 오늘") and "1" in tx[0] and "스트로베리" in tx[0] and "720점" in tx[0], f"오늘 1등 줄 글 {tx[0]}")
+        ok(tx[0].startswith("🔥 오늘") and "1" in tx[0] and "라즈베리" in tx[0] and "720점" in tx[0], f"오늘 1등 줄 글 {tx[0]}")
         # ③ 어제 받아 둔 것 = 오늘 줄 없음
         await E(TD, {"oldKey": True}); await pg.wait_for_timeout(150)
         ok(not [x for x in await E(IT) if x.startswith("today")], "어제 받아 둔 오늘 순위는 안 굴림")
@@ -74,9 +74,9 @@ async def main():
         ok(r == [True, "today", "today", True, "🏛 전당"], f"오늘 줄을 누르면 랭킹 「🔥 오늘」 {r}")
         R = await E(ROWS); ok(len(R) == 8 and R[-1]["me"] and R[-1]["sc"] == "0" and R[-1]["rk"] == "–" and "첫 판" in await E("()=>document.querySelector('.tdyMy .t1').textContent"), f"처음: 내 줄이 맨 아래 0점에서 {R[-1]}")
         await pg.wait_for_timeout(4600); R = await E(ROWS)
-        ok([x["nm"].replace(" 나", "") for x in R][:3] == ["스트로베리", "주호", "단우"] and R[1]["me"] and R[1]["sc"] == "420" and R[0]["gp"] == "300점 앞" and R[2]["gp"] == "90점 뒤", f"끝: 2등 자리 · 420점 · 앞뒤 차이 {[(x['nm'],x['sc'],x['gp']) for x in R[:3]]}")
+        ok([x["nm"].replace(" 나", "") for x in R][:3] == ["라즈베리", "두리", "새롬"] and R[1]["me"] and R[1]["sc"] == "420" and R[0]["gp"] == "300점 앞" and R[2]["gp"] == "90점 뒤", f"끝: 2등 자리 · 420점 · 앞뒤 차이 {[(x['nm'],x['sc'],x['gp']) for x in R[:3]]}")
         r = await E("()=>[document.querySelector('.tdyMy .tdyBd').textContent, document.querySelector('.tdyMy .t1').textContent, document.querySelector('.tdyMy .up').textContent, document.querySelector('.tdyMy .gp').textContent, document.querySelector('.tdyCta').textContent, [...document.querySelectorAll('.tdyAwC')].map(x=>x.textContent), document.querySelector('.tdyTm').textContent]")
-        ok(r[0] == "2등" and r[1] == "오늘 2등!" and r[2] == "▲6" and "1등 스트로베리까지 300점" in r[3] and "300점 넘으면 1등" in r[4] and len(r[5]) == 3 and "(나!)" in r[5][0] and "98%" in r[5][1] and "밤 12시까지" in r[6], f"머리줄·버튼·오늘의 상(있는 것만 3개) {r}")
+        ok(r[0] == "2등" and r[1] == "오늘 2등!" and r[2] == "▲6" and "1등 라즈베리까지 300점" in r[3] and "300점 넘으면 1등" in r[4] and len(r[5]) == 3 and "(나!)" in r[5][0] and "98%" in r[5][1] and "밤 12시까지" in r[6], f"머리줄·버튼·오늘의 상(있는 것만 3개) {r}")
         await pg.screenshot(path=OUT + "ph_today.png")
         # ⑥ 다시 그려도 연출 안 함 · 점수가 오르면 그때만
         await E("()=>{ RANK_VIEW.range='week'; drawRankScreen(); RANK_VIEW.range='today'; drawRankScreen(); }"); await pg.wait_for_timeout(250); R = await E(ROWS)
@@ -105,15 +105,15 @@ async def main():
         # ⑨ 판이 서버에 적히면 바로 새 순위 (fresh=1)
         r = await E("""()=>new Promise(res=>{ const urls=[]; const of=window.fetch; window.fetch=(u,o)=>{ urls.push([String(u), o&&o.body]); return Promise.resolve({json:()=>Promise.resolve({ok:true})}); };
           let n=0; LiveRank.fetch=function(){ n++; }; const b0=LiveRank._fresh;
-          Online.submit({nick:'주호', score:270, diff:'study', rule:'study', right:27, wrong:3, clear:1}).then(()=>Online.submit({nick:'주호', score:100, diff:'normal', rule:'normal'})).then(()=>setTimeout(()=>{ window.fetch=of; res([LiveRank._fresh>b0, n, LiveRank._f]); }, 1800)); })""")
+          Online.submit({nick:'두리', score:270, diff:'study', rule:'study', right:27, wrong:3, clear:1}).then(()=>Online.submit({nick:'두리', score:100, diff:'normal', rule:'normal'})).then(()=>setTimeout(()=>{ window.fetch=of; res([LiveRank._fresh>b0, n, LiveRank._f]); }, 1800)); })""")
         ok(r[0] and r[1] == 1 and r[2] == 0, f"공부 판이 적히면 한 번 새로 받음 (달리기 판은 아님) {r}")
         # ⑨-2 공용 패드: 고른 아이 이름으로 「나」 · 아이가 바뀌면 앞 아이의 「나」 줄을 빼고 그 아이로 다시 받음 (한 번)
         await E("()=>{ show('scStart'); }"); await pg.wait_for_timeout(200); await E(TD, {}); await pg.wait_for_timeout(150)
-        r = await E("""()=>{ let n=0; LiveRank.fetch=function(){ n++; }; localStorage.setItem('hyeng_nick','한양패드1'); const sh=Kid.shared(); sessionStorage.setItem('hyeng_kid', JSON.stringify({id:'k9', n:'단우', at:Date.now()}));
+        r = await E("""()=>{ let n=0; LiveRank.fetch=function(){ n++; }; localStorage.setItem('hyeng_nick','한양패드1'); const sh=Kid.shared(); sessionStorage.setItem('hyeng_kid', JSON.stringify({id:'k9', n:'새롬', at:Date.now()}));
           const w=LiveRank.who(), had=LiveRank.it.filter(x=>x[1]<0).length; LiveRank._ask=0; LiveRank._askK=null; LiveRank.draw(); LiveRank.draw(); return [sh, w.tag, w.nick, n, had>0, LiveRank.it.filter(x=>x[1]<0).length, LiveRank.it.filter(x=>x[0]==='today').length]; }""")
-        ok(r == [True, "", "단우", 1, True, 0, 3], f"공용 패드: 「나」 = 고른 아이(단우) · 앞 아이 줄은 빼고 한 번만 다시 받음 · 오늘 1~3등은 그대로 {r}")
-        r = await E("""()=>{ const B=Object.assign({}, LiveRank.B), L=B.today.list, i=L.findIndex(x=>x.nick==='단우'); B.me={today:Object.assign({}, L[i], {rank:i+1, of:L.length, above:{nick:L[i-1].nick, score:L[i-1].score}, below:L[i+1]?{nick:L[i+1].nick, score:L[i+1].score}:null})}; B.who=LiveRank.who().key; LiveRank.set(B);
-          const x=LiveRank.it.find(x=>x[0]==='today' && x[1]<0), d=document.createElement('div'); d.innerHTML=x ? LiveRank.rowH(x) : ''; const o=[d.textContent, RankUI.isMe({nick:'단우', tag:''}), RankUI.isMe({nick:'주호', tag:'0011'})]; localStorage.removeItem('hyeng_nick'); sessionStorage.removeItem('hyeng_kid'); return o; }""")
+        ok(r == [True, "", "새롬", 1, True, 0, 3], f"공용 패드: 「나」 = 고른 아이(새롬) · 앞 아이 줄은 빼고 한 번만 다시 받음 · 오늘 1~3등은 그대로 {r}")
+        r = await E("""()=>{ const B=Object.assign({}, LiveRank.B), L=B.today.list, i=L.findIndex(x=>x.nick==='새롬'); B.me={today:Object.assign({}, L[i], {rank:i+1, of:L.length, above:{nick:L[i-1].nick, score:L[i-1].score}, below:L[i+1]?{nick:L[i+1].nick, score:L[i+1].score}:null})}; B.who=LiveRank.who().key; LiveRank.set(B);
+          const x=LiveRank.it.find(x=>x[0]==='today' && x[1]<0), d=document.createElement('div'); d.innerHTML=x ? LiveRank.rowH(x) : ''; const o=[d.textContent, RankUI.isMe({nick:'새롬', tag:''}), RankUI.isMe({nick:'두리', tag:'0011'})]; localStorage.removeItem('hyeng_nick'); sessionStorage.removeItem('hyeng_kid'); return o; }""")
         ok("오늘 3위" in r[0] and "2등까지 90점" in r[0] and r[1] is True and r[2] is False, f"공용 패드: 고른 아이의 오늘 줄 {r}")
         await pg.close()
         # ⑩ 화면 크기마다 — 가로 넘침 · 첫 화면 스크롤 · 글자 잘림
@@ -144,12 +144,12 @@ async def main():
             await T.click('#adBody .a2RcTop [data-v="sheet"]'); await T.wait_for_timeout(300)   # (v735~) 📊 랭킹 통계 = 기록 탭 「시트 표」 보기
             GET = "()=>{ const t=document.querySelector('#adBody table.rkStat'); if(t) t.scrollIntoView({block:'center'}); return [[...document.querySelectorAll('#adBody .adSeg button')].map(x=>x.textContent+(x.classList.contains('on')?'*':'')), t ? [...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim())) : null, document.getElementById('adBody').scrollWidth-document.getElementById('adBody').clientWidth]; }"
             r = await T.evaluate(GET)
-            ok(r[0] == ["이번 주*", "지난주", "이번 달", "지난달"] and r[1] and r[1][0][:5] == ["아이", "🥇 하루 1등", "주 순위", "📅 한 날", "✏️ 푼 문제"] and r[1][1][:5] == ["김지후", "2번", "1위", "4일", "3,690"] and r[1][2][0] == "최선아 스트로베리" and r[1][3][1:3] == ["–", "–"] and r[2] <= 1, f"{nm}: 이번 주 표 {r[1] and r[1][:2]} 넘침 {r[2]}")
+            ok(r[0] == ["이번 주*", "지난주", "이번 달", "지난달"] and r[1] and r[1][0][:5] == ["아이", "🥇 하루 1등", "주 순위", "📅 한 날", "✏️ 푼 문제"] and r[1][1][:5] == ["김나루", "2번", "1위", "4일", "3,690"] and r[1][2][0] == "최다솜 라즈베리" and r[1][3][1:3] == ["–", "–"] and r[2] <= 1, f"{nm}: 이번 주 표 {r[1] and r[1][:2]} 넘침 {r[2]}")
             await T.screenshot(path=f"{OUT}admin_{nm}.png")
             await T.click('#adBody [data-ad="rkCopy"]'); await T.wait_for_timeout(200); cp = await T.evaluate("()=>window._clip")
-            ok("이번 주 (2026-11-09 ~ 2026-11-15)" in cp and "김지후\t2번\t1위\t4일\t3690\t88%\t123\t31200" in cp, f"{nm}: 📋 표 복사 {cp[:60]!r}")
+            ok("이번 주 (2026-11-09 ~ 2026-11-15)" in cp and "김나루\t2번\t1위\t4일\t3690\t88%\t123\t31200" in cp, f"{nm}: 📋 표 복사 {cp[:60]!r}")
             await T.click('#adBody .adSeg [data-i="2"]'); await T.wait_for_timeout(300); r = await T.evaluate(GET)
-            ok(r[0][2] == "이번 달*" and r[1][0][2] == "🏆 주 1등" and r[1][1][:5] == ["김지후", "6번", "1번", "9일", "7,200"] and r[1][2][2] == "–", f"{nm}: 이번 달 표 (주 1등 칸) {r[1][:3]}")
+            ok(r[0][2] == "이번 달*" and r[1][0][2] == "🏆 주 1등" and r[1][1][:5] == ["김나루", "6번", "1번", "9일", "7,200"] and r[1][2][2] == "–", f"{nm}: 이번 달 표 (주 1등 칸) {r[1][:3]}")
             await T.click('#adBody .adSeg [data-i="1"]'); await T.wait_for_timeout(300)
             ok("기록이 없어요" in await T.evaluate("()=>document.querySelector('#adBody .adSeg').parentElement.textContent"), f"{nm}: 기록 없는 기간")
             await ctx.close()

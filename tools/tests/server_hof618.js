@@ -10,8 +10,8 @@ const row=(t,nick,tag,set,score,right,wrong)=>{ const r=new Array(N).fill(""); r
 const now=Date.now(), ws=M.weekStart_(), D=864e5; const rows=[];
 for(let d=-16; d<=Math.floor((now-ws)/D); d++){ const t=ws+d*D+10*3600e3; if(t>now) break;
   rows.push(row(t,"빈","#0012","G3-4 Stage "+(d+20)+"-1",200,20,0));
-  rows.push(row(t+60e3,"라언","#0009","G3-4 Stage "+(d+20)+"-1", d<-3?250:150,20,0));
-  if(d%2) rows.push(row(t+120e3,"주호","#0011","G3-4 Stage "+(d+20)+"-2",100,10,0)); }
+  rows.push(row(t+60e3,"아롱","#0009","G3-4 Stage "+(d+20)+"-1", d<-3?250:150,20,0));
+  if(d%2) rows.push(row(t+120e3,"두리","#0011","G3-4 Stage "+(d+20)+"-2",100,10,0)); }
 const P=M.people_(rows), A=M.weekCore_(rows,P,ws,now+1,true);
 const H=M.hof_(rows,P,A,now,ws);
 console.log("hof rows", HOF.length-1);

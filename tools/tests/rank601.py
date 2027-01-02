@@ -9,10 +9,10 @@ from harness import *
 from playwright.async_api import async_playwright
 
 BOARD={"ok":True,"v":10,"boards":{
-  "study":[{"nick":"지후","tag":"0006","score":230,"n":12,"mv":1},{"nick":"민수","tag":"0007","score":200,"n":10,"mv":-1},{"nick":"새싹","tag":"0008","score":40,"n":2,"mv":"new"},{"nick":"라언","tag":"0009","score":30,"n":3,"mv":0}],
-  "words":[{"nick":"선아","tag":"0010","score":42,"n":0,"mv":2},{"nick":"지후","tag":"0006","score":30,"n":0,"mv":"new"}],
-  "run":[{"nick":"지환","tag":"0011","score":48952,"n":15,"mv":0}]},
-  "me":{"study":{"nick":"포포","tag":"0006","score":32,"n":3,"mv":-2,"rank":12,"of":15,"lv":"G1-2","above":{"nick":"서원","score":40}},"run":{"nick":"포포","tag":"0006","score":50000,"n":20,"mv":1,"rank":1,"of":5,"lv":"G1-2","above":None}}}
+  "study":[{"nick":"나루","tag":"0006","score":230,"n":12,"mv":1},{"nick":"민수","tag":"0007","score":200,"n":10,"mv":-1},{"nick":"새싹","tag":"0008","score":40,"n":2,"mv":"new"},{"nick":"아롱","tag":"0009","score":30,"n":3,"mv":0}],
+  "words":[{"nick":"다솜","tag":"0010","score":42,"n":0,"mv":2},{"nick":"나루","tag":"0006","score":30,"n":0,"mv":"new"}],
+  "run":[{"nick":"도담","tag":"0011","score":48952,"n":15,"mv":0}]},
+  "me":{"study":{"nick":"포포","tag":"0006","score":32,"n":3,"mv":-2,"rank":12,"of":15,"lv":"G1-2","above":{"nick":"아라","score":40}},"run":{"nick":"포포","tag":"0006","score":50000,"n":20,"mv":1,"rank":1,"of":5,"lv":"G1-2","above":None}}}
 
 async def main():
     bad=[]
@@ -27,7 +27,7 @@ async def main():
             async def sheet(r):
                 u=r.request.url; calls.append(u)
                 if "board=1" in u: return await r.fulfill(status=200, body=json.dumps(BOARD), content_type="application/json")
-                if "diff=study" in u: return await r.fulfill(status=200, body=json.dumps({"ok":True,"list":[{"nick":"지후","tag":"0006","score":230,"stage":12,"title":"","me":True}]}), content_type="application/json")
+                if "diff=study" in u: return await r.fulfill(status=200, body=json.dumps({"ok":True,"list":[{"nick":"나루","tag":"0006","score":230,"stage":12,"title":"","me":True}]}), content_type="application/json")
                 return await r.fulfill(status=200, body='{"ok":true,"list":[]}', content_type="application/json")
             await pg.route("**/*", route); await pg.route("https://script.google.com/**", sheet)
             await pg.goto(ORIGIN+"index.html"); await pg.wait_for_timeout(300)
@@ -40,40 +40,40 @@ async def main():
             await pg.wait_for_function("()=>LiveRank.it.length>0", timeout=15000)
             await pg.evaluate("()=>{ LiveRank.i=0; LiveRank.draw(); }")
             r=await pg.evaluate("()=>{ const b=document.getElementById('lrBar'); return [!!b && !b.hidden && b.offsetHeight>0, document.querySelector('#lrRoll .lrIt').innerText.replace(/\\s+/g,' '), LiveRank.it.map(x=>x[0][0]+(x[1]+1)).join(',')]; }")
-            ok(r[0] and ("공부" in r[1] or "Daily 30" in r[1] or r[1].startswith("📚")) and "지후" in r[1] and "▲1" in r[1] and r[2].startswith("s1,w1,r1,s0,r0,s2,w2,s3,s4,s0,r0"), f"① [{nm}] 🔥 실시간 줄: 📚 1위 지후 ▲1 · 순서 {r[2]} · '{r[1]}'")
+            ok(r[0] and ("공부" in r[1] or "Daily 30" in r[1] or r[1].startswith("📚")) and "나루" in r[1] and "▲1" in r[1] and r[2].startswith("s1,w1,r1,s0,r0,s2,w2,s3,s4,s0,r0"), f"① [{nm}] 🔥 실시간 줄: 📚 1위 나루 ▲1 · 순서 {r[2]} · '{r[1]}'")
             if nm=="phone":
                 await pg.evaluate("()=>{ LiveRank.i=0; LiveRank.draw(); }"); await pg.wait_for_timeout(3300)
                 r=await pg.evaluate("()=>document.querySelector('#lrRoll .lrIt').innerText.replace(/\\s+/g,' ')")
-                ok("단어" in r and "선아" in r and "▲2" in r, f"① 다음 줄로 굴러감 → 📖 1위 선아 ▲2 '{r}'")
+                ok("단어" in r and "다솜" in r and "▲2" in r, f"① 다음 줄로 굴러감 → 📖 1위 다솜 ▲2 '{r}'")
                 await pg.screenshot(path=OUT+"rank601_start_phone.png")
                 await pg.evaluate("()=>{ LiveRank.i=0; LiveRank.draw(); document.getElementById('lrBar').click(); }"); await pg.wait_for_timeout(300)
                 r=await pg.evaluate("()=>{ const P=document.getElementById('lrPanel'); return [!!P, P.querySelectorAll('.lrRow').length, P.querySelector('.lrTabs .on').innerText, [...P.querySelectorAll('.lrMv')].map(x=>x.innerText).join(','), !!P.querySelector('.lrRow.me .meTag'), P.querySelector('.lrRule').innerText]; }")
                 ok(r[0] and r[1]==5 and ("공부" in r[2] or "오늘의 30" in r[2] or "Daily 30" in r[2]) and r[3]=="▲1,▼1,NEW,–,▼2" and r[4] and ("스테이지 점수" in r[5] or "점수" in r[5]), f"② 누르면 1~10위 · ▲▼NEW– · 내 줄(나) · 규칙 {r}")
                 r=await pg.evaluate("()=>{ const P=document.getElementById('lrPanel'); const m=P.querySelector('.lrRow.me:last-of-type'); return [!!P.querySelector('.lrDots'), [...P.querySelectorAll('.lrRow.me')].map(x=>x.innerText.replace(/\\s+/g,' ')).join('|'), (P.querySelector('.lrLv')||{}).innerText||'']; }")
-                ok(r[0] and "12" in r[1] and "서원까지 8점" in r[1] and "▼2" in r[1] and "G1-2" in r[2], f"(v602) 10위 밖이어도 ⋯ 아래 내 줄 (12위 · 서원까지 8점 · ▼2) · 내 단계 {r}")
+                ok(r[0] and "12" in r[1] and "아라까지 8점" in r[1] and "▼2" in r[1] and "G1-2" in r[2], f"(v602) 10위 밖이어도 ⋯ 아래 내 줄 (12위 · 아라까지 8점 · ▼2) · 내 단계 {r}")
                 r=await pg.evaluate("()=>{ const i=LiveRank.it.findIndex(x=>x[1]<0); return LiveRank.rowH(LiveRank.it[i]).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); }")
-                ok("나" in r and "12위" in r and "밀렸어요" in r and "서원까지 8점" in r, f"(v602) 실시간 줄의 ⭐ 나: '{r}'")
+                ok("나" in r and "12위" in r and "밀렸어요" in r and "아라까지 8점" in r, f"(v602) 실시간 줄의 ⭐ 나: '{r}'")
                 await pg.screenshot(path=OUT+"rank601_panel_phone.png")
                 await pg.evaluate("()=>document.querySelector('#lrPanel [data-t=words]').click()"); await pg.wait_for_timeout(150)
                 r=await pg.evaluate("()=>[...document.querySelectorAll('#lrPanel .lrRow')].map(x=>x.innerText.replace(/\\s+/g,' ')).join(' | ')")
-                ok("선아" in r and "42단어" in r and "NEW" in r, f"② 📖 단어 탭 = 이번 주 모은 단어 '{r}'")
+                ok("다솜" in r and "42단어" in r and "NEW" in r, f"② 📖 단어 탭 = 이번 주 모은 단어 '{r}'")
                 await pg.evaluate("()=>document.querySelector('#lrPanel [data-t=run]').click()"); await pg.wait_for_timeout(150)
                 r=await pg.evaluate("()=>document.querySelector('#lrPanel .lrRow').innerText.replace(/\\s+/g,' ')")
-                ok("지환" in r and "48,952" in r, f"② 🏃 달리기 1등 '{r}'")
+                ok("도담" in r and "48,952" in r, f"② 🏃 달리기 1등 '{r}'")
                 await pg.evaluate("()=>{ document.querySelector('#lrPanel [data-t=study]').click(); document.querySelector('#lrPanel [data-all]').click(); }"); await pg.wait_for_timeout(800)
                 r=await pg.evaluate("()=>[document.getElementById('scRank').classList.contains('on'), document.querySelector('#selRankDiff .sel').dataset.v, document.getElementById('rankList').innerText.replace(/\\s+/g,' ')]")
-                ok(r[0] and r[1]=="study" and "지후" in r[2] and "230" in r[2] and "점" in r[2], f"② 🏆 전체 랭킹 → 📚 공부 점수 탭 {r}")
+                ok(r[0] and r[1]=="study" and "나루" in r[2] and "230" in r[2] and "점" in r[2], f"② 🏆 전체 랭킹 → 📚 공부 점수 탭 {r}")
                 await pg.screenshot(path=OUT+"rank601_rank_phone.png")
                 # (v605) 「전체 랭킹도 수정해야」 — 탭 넷(공부·단어·달리기·팀 대항) · 이번 주 = 실시간 기록(▲▼·내 줄) · 달리기 전체 = 난이도 칩
                 r=await pg.evaluate("()=>[[...document.querySelectorAll('#selRankDiff [data-v]')].map(x=>x.dataset.v).join(','), getComputedStyle(document.getElementById('btnNews')).display, document.getElementById('scStart').classList.contains('on'), document.getElementById('rankList').innerText.replace(/\\s+/g,' ')]")
-                ok(r[0]=="study,dex,run,cup" and r[1]=="none" and not r[2] and "지후" in r[3] and "230" in r[3] and "서원까지 8점" in r[3], f"(v605 → v618 시상대: 1~3위는 ▲·판 수 대신 메달) 탭 넷 · 📰 안 겹침 · 공부 = ▲▼·판·내 줄(12위) {r}")
+                ok(r[0]=="study,dex,run,cup" and r[1]=="none" and not r[2] and "나루" in r[3] and "230" in r[3] and "아라까지 8점" in r[3], f"(v605 → v618 시상대: 1~3위는 ▲·판 수 대신 메달) 탭 넷 · 📰 안 겹침 · 공부 = ▲▼·판·내 줄(12위) {r}")
                 await pg.evaluate("()=>document.querySelector('#selRankDiff [data-v=dex]').click()"); await pg.wait_for_timeout(300)
                 r=await pg.evaluate("()=>document.getElementById('rankList').innerText.replace(/\\s+/g,' ')")
-                ok("선아" in r and "42단어" in r.replace(" ","") and "새로 모은" in r, f"(v605) 📖 단어 이번 주 = 이번 주 모은 단어 · ▲▼ '{r[:120]}'")
+                ok("다솜" in r and "42단어" in r.replace(" ","") and "새로 모은" in r, f"(v605) 📖 단어 이번 주 = 이번 주 모은 단어 · ▲▼ '{r[:120]}'")
                 await pg.screenshot(path=OUT+"rank605_words_phone.png")
                 await pg.evaluate("()=>document.querySelector('#selRankDiff [data-v=run]').click()"); await pg.wait_for_timeout(300)
                 r=await pg.evaluate("()=>[document.getElementById('rankList').innerText.replace(/\\s+/g,' '), document.getElementById('selRankRun').style.display]")
-                ok("지환" in r[0] and "48,952" in r[0] and r[1]=="none", f"(v605) 🏃 달리기 이번 주 = 난이도 상관없이 1등 · 난이도 칩 숨김 {r}")
+                ok("도담" in r[0] and "48,952" in r[0] and r[1]=="none", f"(v605) 🏃 달리기 이번 주 = 난이도 상관없이 1등 · 난이도 칩 숨김 {r}")
                 await pg.evaluate("()=>document.querySelector('#selRankRange [data-v=all]').click()"); await pg.wait_for_timeout(500)
                 r=await pg.evaluate("()=>[document.getElementById('selRankRun').style.display, document.querySelector('#selRankRun .sel').dataset.v, RANK_VIEW.diff]")
                 ok(r==["","normal","run"], f"(v605) 🏃 전체 = 난이도 칩(Normal) {r}")

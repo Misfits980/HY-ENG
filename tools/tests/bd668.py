@@ -17,7 +17,7 @@ async def main():
         await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#bdHow button, #bdHow a, #bdHow [data-hw]')].find(x=>/건너뛰기/.test(x.textContent)); if(b) b.click(); }")
         await pg.wait_for_function("()=>!!document.querySelector('#board [data-bd=roll]') && !!B3.R", timeout=90000); await pg.wait_for_timeout(1500)
         # ③ TV = 맨 아래 한 줄 (전: 세 줄 216px · 화면 아래 1/3)
-        await pg.evaluate("()=>{ document.getElementById('board').classList.add('tv'); document.getElementById('bdAct').dataset.who='경훈'; Board.o.P[0].it=['mush']; Board.o.P[0].coin=10; Board.turnMenu(); }"); await pg.wait_for_timeout(600)
+        await pg.evaluate("()=>{ document.getElementById('board').classList.add('tv'); document.getElementById('bdAct').dataset.who='다롱'; Board.o.P[0].it=['mush']; Board.o.P[0].coin=10; Board.turnMenu(); }"); await pg.wait_for_timeout(600)
         r = await pg.evaluate("""()=>{ const a=document.getElementById('bdAct'), c=a.firstElementChild.getBoundingClientRect(), k=[...a.querySelectorAll('.bdHud, .bdTip, .bdBag, .bdRoll')].map(e=>e.getBoundingClientRect());
           return {dock:a.classList.contains('bdDock'), h:Math.round(c.height), bot:Math.round(innerHeight-c.bottom), rows:new Set(k.map(r=>Math.round((r.top+r.bottom)/2/14))).size, in:k.every(r=>r.left>=0 && r.right<=innerWidth), tag:getComputedStyle(a,'::before').content, fs:Math.round(parseFloat(getComputedStyle(a.querySelector('.bdHudS')).fontSize)*(parseFloat(getComputedStyle(a).zoom)||1))}; }""")
         ok(r["dock"] and r["h"] <= 110 and r["rows"] == 1 and r["in"] and "패드에서" in r["tag"] and r["fs"] >= 20, f"③ TV 굴리기 안내 = 맨 아래 한 줄 {r}")

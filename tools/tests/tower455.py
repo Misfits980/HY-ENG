@@ -102,7 +102,7 @@ async def main():
         ok(r == 1, f"② 넘으면 「새 최고 높이」 {r}")
         await A.screenshot(path=OUT + "tower455_hi.png")
         # ③ 친구에게도 말풍선 · 떨어지면 😱
-        B = await open_kid("BBBBB", "주호")
+        B = await open_kid("BBBBB", "두리")
         await B.evaluate("()=>{ HOUSE.setWx(false); HOUSE.go('village'); }"); await until(B, "()=>HOUSE.place()==='village'")
         await B.evaluate("()=>{ HOUSE.TW.seed='2026-11-03'; HOUSE.twEnterGo('hard'); }"); await until(B, "()=>HOUSE.place()==='tower' && HOUSE.TW.on")
         await E("()=>{ const T=HOUSE.TW, c=T.cps[1]; T.p.set((c.min.x+c.max.x)/2, c.max.y+0.01, (c.min.z+c.max.z)/2); }")

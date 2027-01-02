@@ -75,7 +75,7 @@ async def main():
             pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await boot(pg)
             await pg.evaluate("""()=>{ HyBoss.live(); return FB.set('/hy/roster', {t:{}, k:{k1:{n:'민준'}}}).then(()=>HyBoss.setup({on:true, team:false, split:'eq', restart:true})); }"""); await pg.wait_for_timeout(300)
             await pg.evaluate("()=>{ WeekBoss.open(); }"); await pg.wait_for_timeout(1200)
-            n=await pg.evaluate("()=>{ if(!RaidStage.el) return -1; RaidStage.allies({a:{n:'스트로베리',c:'hero'}, b:{n:'이무이무시완',c:'hero'}, c:{n:'김지후',c:'hero'}, d:{n:'유이홍',c:'hero'}}, null); return Object.keys(RaidStage.al).length; }")
+            n=await pg.evaluate("()=>{ if(!RaidStage.el) return -1; RaidStage.allies({a:{n:'라즈베리',c:'hero'}, b:{n:'무지무지가람',c:'hero'}, c:{n:'김나루',c:'hero'}, d:{n:'유미르',c:'hero'}}, null); return Object.keys(RaidStage.al).length; }")
             await pg.wait_for_timeout(700)
             r=await pg.evaluate(NAMES)
             ok(n>=3 and r["n"]>=3 and not r["ov"] and not r["out"], f"⑤ {vw}x{vh} 친구 이름표 안 겹침 {n} {r}")

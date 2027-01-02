@@ -19,7 +19,7 @@ async def main():
         def roster(ys):
             k={i:{'n':n,'t':'k'} for i,n in list(Y.items())[:ys]}; k.update({i:{'n':n,'t':'a'} for i,n in O.items()}); return k
         async def setr(k, g='k'):
-            await A.evaluate("""([k,g])=>{ HyBoss.live(); return FB.set('/hy/roster', {t:{k:{n:'스트로베리',e:'🍓',g:g}, a:{n:'사자반',e:'🦁'}}, k}); }""", [k,g])
+            await A.evaluate("""([k,g])=>{ HyBoss.live(); return FB.set('/hy/roster', {t:{k:{n:'라즈베리',e:'🍓',g:g}, a:{n:'사자반',e:'🦁'}}, k}); }""", [k,g])
             await A.wait_for_timeout(600); await A.evaluate("()=>HyBoss.refresh(true)")
         await setr(roster(6)); mon=await A.evaluate("()=>HyBoss.monday()")
         tm=await A.evaluate("(m)=>Cup.teams(m).map(x=>[x.t,x.g,x.ids])", mon); print(tm)
@@ -57,14 +57,14 @@ async def main():
             g0=await A.evaluate("()=>Wallet.gems()"); await A.evaluate("()=>showRank('cup')"); await A.wait_for_timeout(1500); g1=await A.evaluate("()=>Wallet.gems()")
             await A.evaluate("()=>showRank('easy')")
             ok(g1-g0==exp, f"유치부 {who} 지난주 💎 {exp} 기대 → {g1-g0}")
-        # ⑤ 구분 이름: 스트로베리에는 「유치」 글자가 없어도 선생님이 정한 구분을 따름 / 안 정하면 이름으로 짐작 / 반 없는 아이는 초등
+        # ⑤ 구분 이름: 라즈베리에는 「유치」 글자가 없어도 선생님이 정한 구분을 따름 / 안 정하면 이름으로 짐작 / 반 없는 아이는 초등
         gs=await A.evaluate("()=>[Cup.grpT('k'), Cup.grpT('a'), Cup.grp('nobody')]")
-        ok(gs==['k','e','e'], f"스트로베리(g=k)=유치부 · 사자반=초등 · 모르는 아이=초등 {gs}")
+        ok(gs==['k','e','e'], f"라즈베리(g=k)=유치부 · 사자반=초등 · 모르는 아이=초등 {gs}")
         await A.evaluate("()=>FB.update('/hy/roster/t/k', {g:null})"); await A.wait_for_timeout(400); await A.evaluate("()=>HyBoss.refresh(true)")
-        ok(await A.evaluate("()=>Cup.grpT('k')")=='e', "구분을 안 정한 스트로베리는 초등 (이름에 유치·씨앗이 없으니)")
+        ok(await A.evaluate("()=>Cup.grpT('k')")=='e', "구분을 안 정한 라즈베리는 초등 (이름에 유치·씨앗이 없으니)")
         await A.evaluate("()=>FB.update('/hy/roster/t/k', {n:'유치 딸기', g:null})"); await A.wait_for_timeout(400); await A.evaluate("()=>HyBoss.refresh(true)")
         ok(await A.evaluate("()=>Cup.grpT('k')")=='k', "이름에 「유치」가 있으면 안 정해도 유치부")
-        await A.evaluate("()=>FB.update('/hy/roster/t/k', {n:'스트로베리', g:'m'})"); await A.wait_for_timeout(400); await A.evaluate("()=>HyBoss.refresh(true)")
+        await A.evaluate("()=>FB.update('/hy/roster/t/k', {n:'라즈베리', g:'m'})"); await A.wait_for_timeout(400); await A.evaluate("()=>HyBoss.refresh(true)")
         ok(await A.evaluate("()=>Cup.grName(Cup.grpT('k'))")=='🏫 중등', "중등으로 정하면 중등")
         # ⑥ 선생님 화면: 반 제목의 구분 단추를 누르면 돌아가며 바뀜 (유치부 → 초등 → 중등)
         await A.evaluate("()=>FB.update('/hy/roster/t/k', {g:'k'})"); await A.wait_for_timeout(300)

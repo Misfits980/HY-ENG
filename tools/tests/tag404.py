@@ -21,17 +21,17 @@ async def main():
         await pg.evaluate("()=>{ localStorage.removeItem('hyeng_tag'); localStorage.removeItem('hyeng_nick'); localStorage.removeItem('hyeng_name_v1'); }")
         await pg.evaluate(MOCK)
         ok(await pg.evaluate("()=>Tag.sync()")=="" and not any(x.get("type")=="tag" for x in await pg.evaluate("()=>__log")), "이름이 없으면 태그를 안 받음")
-        await pg.evaluate("()=>{ openSettings(); document.getElementById('nick').value='스트로베리'; NameCard.click('ok'); }")
+        await pg.evaluate("()=>{ openSettings(); document.getElementById('nick').value='라즈베리'; NameCard.click('ok'); }")
         await pg.wait_for_timeout(1200)
         ok(await pg.evaluate("()=>Tag.get()")=="0006", "처음 이름을 정하면 태그 #0006")
         t=await pg.evaluate("()=>document.getElementById('nmRow').innerText")
-        ok("스트로베리#0006" in t.replace(" ","").replace("🏷","") and "바꿔도 그대로" in t, f"설정 이름 카드에 이름#번호 {t!r}")
+        ok("라즈베리#0006" in t.replace(" ","").replace("🏷","") and "바꿔도 그대로" in t, f"설정 이름 카드에 이름#번호 {t!r}")
         ok(await pg.evaluate("()=>!document.querySelector('#nmRow input')"), "태그를 바꾸는 칸은 없음")
         await pg.evaluate("()=>{ NameCard.give(1); NameCard.click('edit'); document.getElementById('nick').value='딸기'; NameCard.click('ok'); }"); await pg.wait_for_timeout(1200)
         ok(await pg.evaluate("()=>NameCard.cur()")=="딸기" and await pg.evaluate("()=>Tag.get()")=="0006", "이름을 딸기로 바꿔도 태그 #0006 그대로")
         L=await pg.evaluate("()=>__log")
         nm=[x for x in L if x.get("type")=="name"]
-        ok(len(nm)==2 and nm[1]["tag"]=="0006" and nm[1]["old"]=="스트로베리", "이름 기록(시트 '이름' 탭)에 태그")
+        ok(len(nm)==2 and nm[1]["tag"]=="0006" and nm[1]["old"]=="라즈베리", "이름 기록(시트 '이름' 탭)에 태그")
         await pg.evaluate("()=>Online.submit({nick:'딸기', score:100, diff:'easy', rule:'normal'})")
         L=await pg.evaluate("()=>__log"); ok(L[-1].get("tag")=="0006", "판 기록(scores)에 태그 칸")
         ok("tag=0006" in await pg.evaluate("()=>{ let u=''; const f=window.fetch; window.fetch=x=>{ u=String(x); return Promise.reject(); }; Online.acts(); window.fetch=f; return u; }"), "조치 받기에 태그 (대상 #0006)")
@@ -48,7 +48,7 @@ async def main():
         await pg.evaluate("()=>{ localStorage.setItem('hyeng_nick','선생님'); localStorage.setItem('hyeng_tag','0009'); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); }")
         await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); }")
         await pg.evaluate("""()=>{ window._posts=[]; Online.submit=o=>{ window._posts.push(o); if(o.type==='report') return Promise.resolve({ok:true, rep:{nicks:[], weekly:[['아이','들어온 날'],['민준','4']]}});
-            if(o.type==='tags') return Promise.resolve({ok:true, list:[{tag:'0000',dev:'',first:'',nick:'',memo:'나 (선생님)'},{tag:'0001',dev:'p1',first:'한양패드1',nick:'한양패드1'},{tag:'0006',dev:'dA',first:'스트로베리',nick:'딸기'},{tag:'0007',dev:'dB',first:'민준',nick:'민준'}]});
+            if(o.type==='tags') return Promise.resolve({ok:true, list:[{tag:'0000',dev:'',first:'',nick:'',memo:'나 (선생님)'},{tag:'0001',dev:'p1',first:'한양패드1',nick:'한양패드1'},{tag:'0006',dev:'dA',first:'라즈베리',nick:'딸기'},{tag:'0007',dev:'dB',first:'민준',nick:'민준'}]});
             if(o.type==='check') return Promise.resolve({ok:true, v:4}); return Promise.resolve({ok:true, tag:'0000'}); };
           Notice.fetch=()=>Promise.resolve({v:4, notices:[]}); sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); window.confirm=()=>true; }""")
         await pg.evaluate("()=>{ Admin.open(); Admin._tab('dev'); }"); await pg.wait_for_timeout(1500)
@@ -59,7 +59,7 @@ async def main():
         ok(any(x.get("type")=="tagMe" for x in await pg.evaluate("()=>_posts")) and await pg.evaluate("()=>Tag.get()")=="0000", "#0000 (선생님) 으로")
         await pg.evaluate("()=>Admin._tab('tag')"); await pg.wait_for_timeout(2000)   # (v753 P1-F) 🏷 태그 = ⚙️ 설정 한 곳 (👥 아이들 아래에서 옮김)
         t=await pg.evaluate("()=>document.body.textContent")
-        ok("🏷 태그" in t and "#0006" in t and "딸기" in t and "스트로베리" in t, "⚙️ 설정 → 🏷 태그 목록 (지금 이름 · 처음 이름)")
+        ok("🏷 태그" in t and "#0006" in t and "딸기" in t and "라즈베리" in t, "⚙️ 설정 → 🏷 태그 목록 (지금 이름 · 처음 이름)")
         await pg.evaluate("()=>{ const d=document.querySelector('.adMore summary'); document.querySelectorAll('details.adMore').forEach(x=>x.open=true); const b=document.querySelector('#adAccBar [data-acc=\"1\"]'); if(b) b.click(); }"); await pg.wait_for_timeout(1500)   # (v548~) 접힌 카드 펼치기
         await pg.evaluate("""()=>{ const c=document.getElementById('adTagT').closest('.adCard'); if(c.classList.contains('shut')) c.querySelector(':scope > h3').click(); }"""); await pg.wait_for_timeout(800)   # (v629) 태그 카드 (접혀 있으면 펼침) · (v753 P1-F) ⚙️ 설정 → 🏷 태그
         await pg.fill("#adTagT", "0007"); await pg.fill("#adTagD", "newdevB"); await pg.click('[data-ad="tagMove"]'); await pg.wait_for_timeout(500)

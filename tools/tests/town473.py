@@ -103,7 +103,7 @@ async def main():
         ok(r[0] == ["Hello, friends!", False] and r[1][1] and "씨발" not in r[1][0] and r[2][1] and "발" not in r[2][0] and r[3][1] and "멍청" not in r[3][0] and "바보" in r[3][0]
            and r[4][1] and "1234" not in r[4][0] and r[5][1] and "abc" not in r[5][0] and r[6][1] and "fuck" not in r[6][0] and r[7] == ["ㅋㅋㅋㅋ 재밌다", False], f"④ 나쁜 말·번호·주소 = *** {r}")
         # ⑤
-        B = await open_kid("BBBBB", "주호")
+        B = await open_kid("BBBBB", "두리")
         await B.evaluate("()=>{ HOUSE.setWx(false); HOUSE.go('village'); }"); await until(B, "()=>HOUSE.place()==='village'")
         ok(await until(A, "()=>HOUSE.vlCount()===1", 60) and await until(B, "()=>HOUSE.vlCount()===1", 60), "⑤ 둘 다 마을 → 서로 보임")
         # (v754 4차 HUD) c.nm = 「이름|고른 그림」 열쇠 — 이름표 글은 이름만

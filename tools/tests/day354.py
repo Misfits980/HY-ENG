@@ -15,16 +15,16 @@ async def main():
         br = await p.chromium.launch(); ctx = await br.new_context(viewport={"width": 1180, "height": 820})
         await ctx.add_init_script("window.HY_FB_LOCAL=true;")
         K = await ctx.new_page(); K.on("pageerror", lambda e: errs.append("K " + str(e))); await boot(K)
-        await K.evaluate("()=>FB.set('/hy/roster', {t:{a:{n:'초등반'}}, k:{k1:{n:'박유범',t:'a'}, k2:{n:'빈',t:'a'}, k3:{n:'서연',t:'a'}}}).then(()=>HyBoss.refresh(true))")
-        # 공용 패드 — 패드에 남은 이름은 서연인데 배틀은 박유범으로 들어옴
+        await K.evaluate("()=>FB.set('/hy/roster', {t:{a:{n:'초등반'}}, k:{k1:{n:'박솔잎',t:'a'}, k2:{n:'빈',t:'a'}, k3:{n:'서연',t:'a'}}}).then(()=>HyBoss.refresh(true))")
+        # 공용 패드 — 패드에 남은 이름은 서연인데 배틀은 박솔잎으로 들어옴
         await K.evaluate("()=>{ localStorage.setItem('hyeng_nick','한양 행복'); Kid.set({id:'k3', n:'서연', t:'a'}); }")
-        await K.evaluate("""()=>FB.set('/battle/6464', {cfg:{set:'elem', from:0, to:2, words:[], dur:300, qt:['mean'], lvl:'easy', made:Date.now()}, st:{s:'run', t0:Date.now()-5000}, p:{k1:{n:'박유범', sc:30, ok:3, ng:1}}})""")
-        await K.evaluate("()=>{ Battle.join('6464', {id:'k1', n:'박유범', t:'all'}); }"); await K.wait_for_timeout(1200)
+        await K.evaluate("""()=>FB.set('/battle/6464', {cfg:{set:'elem', from:0, to:2, words:[], dur:300, qt:['mean'], lvl:'easy', made:Date.now()}, st:{s:'run', t0:Date.now()-5000}, p:{k1:{n:'박솔잎', sc:30, ok:3, ng:1}}})""")
+        await K.evaluate("()=>{ Battle.join('6464', {id:'k1', n:'박솔잎', t:'all'}); }"); await K.wait_for_timeout(1200)
         await K.evaluate("()=>{ Battle.ok=3; Battle.ng=1; Battle.sc=30; return FB.update('/battle/6464/st', {s:'end', endAt:Date.now()}); }"); await K.wait_for_timeout(3800)
         await K.evaluate("()=>{ Battle._finish(['k1']); }"); await K.wait_for_timeout(300)   # 두 번 불러도 한 번만
         d = await K.evaluate("()=>FB.get('/hy/day/'+HyDay.key())")
         print("day", d)
-        ok(d and d.get("k1", {}).get("cb") == 1 and d["k1"].get("c") == 1 and d["k1"].get("n") == "박유범" and d["k1"].get("t") == "a" and d["k1"].get("lk") == "c", f"배틀 끝 → 박유범 (고른 아이 · 반 a) 수업 1 {d and d.get('k1')}")
+        ok(d and d.get("k1", {}).get("cb") == 1 and d["k1"].get("c") == 1 and d["k1"].get("n") == "박솔잎" and d["k1"].get("t") == "a" and d["k1"].get("lk") == "c", f"배틀 끝 → 박솔잎 (고른 아이 · 반 a) 수업 1 {d and d.get('k1')}")
         ok(not (d or {}).get("k3"), "패드에 남은 이름(서연)으로 기록되지 않음")
         await K.evaluate("()=>{ Battle.role=null; clearInterval(Battle.t); if(Battle.h) Battle.h.close(); Battle.h=null; }")
         # 레이드 끝 (아이)
@@ -49,7 +49,7 @@ async def main():
         r = await T.evaluate("()=>{ const t=document.querySelector('.dyT'); const h=t && t.closest('.adCard').querySelector('h3'); return t ? [h.innerText, [...t.querySelectorAll('tr')].map(x=>x.innerText.replace(/\\s+/g,' '))] : null; }")
         print("card", r)
         ok(r and "3명" in r[0] and "수업(배틀·레이드·시험) 3" in r[0], f"카드 위: 3명 · 수업 3 {r and r[0]}")
-        ok(r and any("박유범" in x and "배틀" in x for x in r[1]) and any("빈" in x and "레이드" in x for x in r[1]) and any("서연" in x and "시험" in x for x in r[1]), "아이 줄에 배틀·레이드·시험")
+        ok(r and any("박솔잎" in x and "배틀" in x for x in r[1]) and any("빈" in x and "레이드" in x for x in r[1]) and any("서연" in x and "시험" in x for x in r[1]), "아이 줄에 배틀·레이드·시험")
         await T.screenshot(path=OUT + "day354.png")
         # 서버 규칙이 하루 기록을 막으면(401) — 비어 있을 때 써 보고 안내
         r = await T.evaluate("""()=>{ const f0=window.fetch, r0=FB.ready, b0=FB.base, g0=FB.get; window._calls=[];

@@ -31,7 +31,7 @@ let bad=0; const ok=(c,m)=>{ console.log((c?"OK  ":"BAD ")+m); if(!c) bad++; };
 
 ok(post({type:"check", tk:"K"}).v>=8, "SERVER_V ≥ 8");
 // 새 게임 줄 — 마을 칸 + 플레이(초) 1시간까지
-let r=post({nick:"유이홍", score:100, diff:"study", rule:"study", secs:50760, gems:120, earned:900, tag:"0009", ver:"v563", coin:340, bait:7, bank:1200, gbank:55, tup:"낚싯대2 가방1 밭0"});
+let r=post({nick:"유미르", score:100, diff:"study", rule:"study", secs:50760, gems:120, earned:900, tag:"0009", ver:"v563", coin:340, bait:7, bank:1200, gbank:55, tup:"낚싯대2 가방1 밭0"});
 ok(r.ok, "판 기록 OK");
 const H=book.scores.d[0], row=book.scores.d[1], col=n=>row[H.indexOf(n)];
 ok(H.slice(H.indexOf("코인"), H.indexOf("코인")+5).join(",")==="코인,미끼,은행 코인,은행 보석,강화", "scores 마을 5칸 = 코인·미끼·은행 코인·은행 보석·강화 "+H.slice(-6).join(","));
@@ -46,21 +46,21 @@ ok(c2("코인")==="" && c2("미끼")==="" && c2("강화")==="" && c2("플레이(
 const T=book["마을 현황"]; ok(!!T, "「마을 현황」 탭이 생김");
 const TH=T.d[0]; ok(TH.join(",")==="아이,태그,마지막,코인,미끼,은행 코인,강화,버전", "(v751) 마을 현황 머리 줄 = 마을 것만(💎 는 아이 현황) "+TH.join(","));
 const find=(f)=>T.d.slice(1).find(f), byTag=t=>find(x=>x[1]==="#"+t);
-let y=byTag("0009"); ok(y && y[0]==="유이홍" && y[3]===340 && y[4]===7 && y[5]===1200 && y[6]==="낚싯대2 가방1 밭0" && y[7]==="v563" && y.length<=8, "유이홍 #0009 한 줄 (💎 칸 없음) "+JSON.stringify(y));
+let y=byTag("0009"); ok(y && y[0]==="유미르" && y[3]===340 && y[4]===7 && y[5]===1200 && y[6]==="낚싯대2 가방1 밭0" && y[7]==="v563" && y.length<=8, "유미르 #0009 한 줄 (💎 칸 없음) "+JSON.stringify(y));
 let m=byTag("0007"); ok(m && m[3]==="" && m[6]==="" && m[7]==="v555", "옛 게임 아이도 한 줄 (마을 칸은 빈 칸)");
 // 같은 아이 다음 판 → 같은 줄을 고침
-post({nick:"유이홍", score:10, diff:"easy", rule:"normal", secs:30, gems:130, earned:910, tag:"0009", ver:"v563", coin:400, bait:2, bank:1300, gbank:60, tup:"낚싯대3 가방1 밭0"});
+post({nick:"유미르", score:10, diff:"easy", rule:"normal", secs:30, gems:130, earned:910, tag:"0009", ver:"v563", coin:400, bait:2, bank:1300, gbank:60, tup:"낚싯대3 가방1 밭0"});
 ok(T.d.slice(1).filter(x=>x[1]==="#0009").length===1, "같은 태그 = 한 줄");
 y=byTag("0009"); ok(y[3]===400 && y[4]===2 && y[5]===1300 && y[6]==="낚싯대3 가방1 밭0", "새 값으로 고침");
 // 옛 게임 기기에서 한 판 (마을 칸 없음) → 마을 값은 그대로 두고 보석만
-post({nick:"유이홍", score:10, diff:"easy", rule:"normal", gems:140, earned:920, tag:"0009", ver:"v560"});
+post({nick:"유미르", score:10, diff:"easy", rule:"normal", gems:140, earned:920, tag:"0009", ver:"v560"});
 y=byTag("0009"); ok(y[3]===400 && y[6]==="낚싯대3 가방1 밭0" && y[7]==="v560", "옛 게임 줄: 마을 값은 전 것 그대로 · 버전만 새로");
 // 태그 없는 아이 (공용 패드 👤) → 이름으로 · 나중에 태그가 생기면 그 줄을 이어 씀
-post({nick:"👤라언", score:10, diff:"study", rule:"study", gems:5, earned:5, coin:3, bait:1, tag:""});
-post({nick:"라언", score:10, diff:"study", rule:"study", gems:6, earned:6, coin:4, bait:1});
-ok(T.d.slice(1).filter(x=>x[0]==="라언").length===1 && find(x=>x[0]==="라언")[3]===4, "태그 없으면 👤 뗀 이름으로 한 줄");
-post({nick:"라언", score:10, diff:"study", rule:"study", gems:7, earned:7, coin:9, bait:1, tag:"0012"});
-ok(T.d.slice(1).filter(x=>x[0]==="라언").length===1 && byTag("0012") && byTag("0012")[3]===9, "태그가 생기면 이름 줄에 태그를 붙여 이어 씀");
+post({nick:"👤아롱", score:10, diff:"study", rule:"study", gems:5, earned:5, coin:3, bait:1, tag:""});
+post({nick:"아롱", score:10, diff:"study", rule:"study", gems:6, earned:6, coin:4, bait:1});
+ok(T.d.slice(1).filter(x=>x[0]==="아롱").length===1 && find(x=>x[0]==="아롱")[3]===4, "태그 없으면 👤 뗀 이름으로 한 줄");
+post({nick:"아롱", score:10, diff:"study", rule:"study", gems:7, earned:7, coin:9, bait:1, tag:"0012"});
+ok(T.d.slice(1).filter(x=>x[0]==="아롱").length===1 && byTag("0012") && byTag("0012")[3]===9, "태그가 생기면 이름 줄에 태그를 붙여 이어 씀");
 post({nick:"PLAYER", score:10, diff:"easy", rule:"normal", gems:1});
 ok(!find(x=>x[0]==="PLAYER"), "이름·태그 없는 PLAYER 는 안 적음");
 // 구매 줄은 마을 현황을 안 건드림

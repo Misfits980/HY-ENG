@@ -50,8 +50,8 @@ async def main():
         r = await E("""()=>{ const U=StudyUI, q=U.qs[U.i]; const o={test:U.test, oly:U.oly}; U.test=true; const a=U.idkOK(q); U.test=o.test; const c=U.idkOK(Object.assign({}, q, {idk:0, chk:1})), d=U.idkOK(Object.assign({}, q, {idk:0})), e=U.idkOK(Object.assign({}, q, {idk:0, t:'e2k'})); return [a, c, d, e]; }""")
         ok(r == [False, False, True, False], f"③ 시험·확인 문제·고르기 문제엔 없음 · 철자엔 있음 {r}")
         # ④ 시간 기록
-        r = await E("""async ()=>{ const day=HyDay.key(); const a0=Date.now()-15*60000; HyDay.add({s:1, so:5, sw:1}, null, {id:'k1', n:'김지후', t:'all'}, a0); HyDay.add({r:1, rr:3, rw:0, rs:120}, {b:100, bs:2}, {id:'d123', n:'김지후', t:'all'}, Date.now()-3*60000);
-            await new Promise(r=>setTimeout(r,300)); await HyDay.load(day); const D=HyDay.D[day]; const L=HyDay.merge(D); const g=L.find(x=>x.n==='김지후'); const sp=HyDay.spans(g);
+        r = await E("""async ()=>{ const day=HyDay.key(); const a0=Date.now()-15*60000; HyDay.add({s:1, so:5, sw:1}, null, {id:'k1', n:'김나루', t:'all'}, a0); HyDay.add({r:1, rr:3, rw:0, rs:120}, {b:100, bs:2}, {id:'d123', n:'김나루', t:'all'}, Date.now()-3*60000);
+            await new Promise(r=>setTimeout(r,300)); await HyDay.load(day); const D=HyDay.D[day]; const L=HyDay.merge(D); const g=L.find(x=>x.n==='김나루'); const sp=HyDay.spans(g);
             HyDay.day=day; const h=HyDay.timeCard(); return [L.length, Object.keys(g.tl||{}).length, sp.map(s=>s.k), Math.round((sp[0].b-sp[0].a)/60000), (h.match(/class="whS"/g)||[]).length, h.indexOf('📚 ')>=0 && h.indexOf('🏃 ')>=0, /whRow/.test(h)]; }""")
         ok(r[0] == 1 and r[1] == 2 and r[2] == ["s", "r"] and 14 <= r[3] <= 16 and r[4] == 2 and r[5] and r[6], f"④ ⏰ 시간 칸 · 두 줄 합침 · 막대 2개 (📚 15분 · 🏃) {r}")
         r = await E("""()=>{ const D={a:{n:'포포', la:Date.now(), lk:'m', tl:{['m'+Math.round(Date.now()/1000-1800).toString(36)]:[Math.round(Date.now()/1000-1800), Math.round(Date.now()/1000)]}}}; HyDay.D['2026-01-01']=D; HyDay.day='2026-01-01'; const h=HyDay.timeCard(); HyDay.day=HyDay.key(); return [h.indexOf('🏘')>=0, h.indexOf('30분')>=0]; }""")

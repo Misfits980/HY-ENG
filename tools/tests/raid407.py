@@ -1,4 +1,4 @@
-"""(v407) 레이드 — 사용자(수업 레이드를 보며): "문제가 다 가리는데 어떻게 알아 · 모션을 튜토리얼 정도는 있어야" + "신규 아이들은 Daily 30 어떻게 해? 유이홍은 명단에 없어서 못 했다"
+"""(v407) 레이드 — 사용자(수업 레이드를 보며): "문제가 다 가리는데 어떻게 알아 · 모션을 튜토리얼 정도는 있어야" + "신규 아이들은 Daily 30 어떻게 해? 유미르은 명단에 없어서 못 했다"
   ① 빈칸 문장 = 문제 말풍선 안 (무대 가운데 띠 없음) ② 보스 공격마다 할 일 한 줄(.blCall) ③ 🎓 싸우는 법 연습 (기다리는 방) — 단계 · 다시 · 선생님이 시작하면 진짜로
   ④ 🙋 내 이름이 없어요 → 이름 + 반 → 명단(nw) · 같은 이름이면 그 아이 · 이상한 이름 막기"""
 import asyncio, sys, os
@@ -74,13 +74,13 @@ async def main():
         await E("()=>document.querySelector('#kidPick [data-kpnew]').click()"); await k.wait_for_timeout(200)
         await k.fill("#kpNm", "1"); await E("()=>document.querySelector('#kidPick [data-kpok]').click()")
         ok("2~8" in await E("()=>document.getElementById('kpMsg').innerText"), "이상한 이름은 막음")
-        await k.fill("#kpNm", "유이홍"); await E("()=>document.querySelector('#kidPick [data-kpt=b2]').click()"); await E("()=>document.querySelector('#kidPick [data-kpok]').click()"); await k.wait_for_timeout(400)
-        r = await E("()=>{ const K=HyBoss.kids(), id=Object.keys(K).find(k=>K[k].n==='유이홍'); return [!!id, id && K[id].t, id && !!K[id].nw, (Kid.get()||{}).n, window._kp && window._kp.n, !document.getElementById('kidPick')]; }")
-        ok(r == [True, "b2", True, "유이홍", "유이홍", True], f"유이홍 → B2 반 명단에 들어가고(🆕) 바로 그 이름으로 시작 {r}")
-        srv = await E("()=>FB.get('/hy/roster/k', true).then(v=>Object.values(v||{}).filter(x=>x.n==='유이홍').length)")
+        await k.fill("#kpNm", "유미르"); await E("()=>document.querySelector('#kidPick [data-kpt=b2]').click()"); await E("()=>document.querySelector('#kidPick [data-kpok]').click()"); await k.wait_for_timeout(400)
+        r = await E("()=>{ const K=HyBoss.kids(), id=Object.keys(K).find(k=>K[k].n==='유미르'); return [!!id, id && K[id].t, id && !!K[id].nw, (Kid.get()||{}).n, window._kp && window._kp.n, !document.getElementById('kidPick')]; }")
+        ok(r == [True, "b2", True, "유미르", "유미르", True], f"유미르 → B2 반 명단에 들어가고(🆕) 바로 그 이름으로 시작 {r}")
+        srv = await E("()=>FB.get('/hy/roster/k', true).then(v=>Object.values(v||{}).filter(x=>x.n==='유미르').length)")
         ok(srv == 1, f"서버 명단에도 {srv}")
         await E("()=>{ Kid.clear(); KidPick.open(v=>{ window._kp=v; }); }"); await k.wait_for_timeout(200)
-        ok(await E("()=>[...document.querySelectorAll('#kidPick .kpK')].some(b=>b.innerText==='유이홍')"), "다음부터는 명단에서 바로 고름")
+        ok(await E("()=>[...document.querySelectorAll('#kidPick .kpK')].some(b=>b.innerText==='유미르')"), "다음부터는 명단에서 바로 고름")
         await E("()=>document.querySelector('#kidPick [data-kpnew]').click()"); await k.fill("#kpNm", "민준"); await E("()=>document.querySelector('#kidPick [data-kpt=a1]').click()"); await E("()=>document.querySelector('#kidPick [data-kpok]').click()"); await k.wait_for_timeout(300)
         r = await E("()=>[(Kid.get()||{}).id, Object.values(HyBoss.kids()).filter(x=>x.n==='민준').length]")
         ok(r == ["k1", 1], f"같은 반 같은 이름이면 새로 안 만들고 그 아이 {r}")

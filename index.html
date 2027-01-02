@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="guard.js?h=f8889b41"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
+<script src="guard.js?h=4ee5d19c"></script>   <!-- (v623) 🛡 오류 기록 (err.html 에서 봄) · 튕김 알아채기 -->
 <script>/* (v700) 🧪 점검 모드인데 예전 guard.js(서비스 워커 저장본 · 점검 모드 없음)가 실렸으면 → 여기서 멈추고 저장본을 지운 뒤 한 번 다시 열기 (점검 중 서버에 쓰는 일 막기) */
 try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || sessionStorage.getItem("hyeng_qa")==="1")){ try{ window.stop(); }catch(e){}
   const go=()=>{ if(!sessionStorage.getItem("hyeng_qa_rl")){ sessionStorage.setItem("hyeng_qa_rl","1"); location.reload(); } else document.documentElement.innerHTML='<body style="font:16px sans-serif;padding:24px">🧪 점검 모드를 켜지 못했어요 — 잠시 뒤 새로고침해 주세요</body>'; };

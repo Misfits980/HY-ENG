@@ -15,7 +15,7 @@ async def main():
         await ctx.add_init_script("window.HY_FB_LOCAL=true;")
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: asyncio.ensure_future(d.accept("하준이")))
         await boot(pg)
-        nicks = ["SEOWON", "MINJUN", "HAJUN", "JIWOO", "DOYUN", "SUA"]
+        nicks = ["ARADAL", "MINJUN", "HAJUN", "JIWOO", "DOYUN", "SUA"]
         await pg.evaluate("()=>{ sessionStorage.setItem('hyeng_admin_ok', String(Date.now())); sessionStorage.setItem('hyeng_admin_tk', 'testkey'); }")
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{ document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); }")
@@ -36,13 +36,13 @@ async def main():
         await pg.evaluate("()=>{ const sc=document.querySelector('#shAdmin .sheetIn'); sc.scrollTop=400+((document.getElementById('adFixW')||{}).offsetHeight||0); }")   # (v753 P1-G) 맨 위 👥 명단·계정 카드 높이만큼 더 내려 = 표 위쪽이 지나간 자리(🏫 반 관리를 보는 중)
         await pg.evaluate("()=>{ document.querySelector('#shAdmin .sheetIn').style.overflowAnchor='none'; }")   # (v735) 옛 사파리처럼 스크롤 고정 없이
         top0 = await pg.evaluate("()=>document.getElementById('adTmNicks').getBoundingClientRect().top")   # (v735) 위 표(👥 아이들)가 길어져도 「보이는 자리」가 그대로인지
-        for nm in ("SEOWON", "MINJUN"):
+        for nm in ("ARADAL", "MINJUN"):
             await pg.evaluate("(n)=>document.querySelector('#adTmNicks [data-n=\"'+n+'\"]').click()", nm); await pg.wait_for_timeout(400)
         top1 = await pg.evaluate("()=>document.getElementById('adTmNicks').getBoundingClientRect().top")
         K = await pg.evaluate("()=>{ const T=HyBoss.teams(), K=HyBoss.kids(); return Object.values(K).map(k=>k.n+'@'+(T[k.t]||{}).n).sort(); }")
-        ok(K == ["MINJUN@사자반", "SEOWON@사자반"], f"누르면 바로 들어감 {K}")
+        ok(K == ["MINJUN@사자반", "ARADAL@사자반"], f"누르면 바로 들어감 {K}")
         ok(abs(top1 - top0) < 30, f"넣어도 화면이 안 튐 ({top0}→{top1})")
-        dim = await pg.evaluate("()=>document.querySelector('#adTmNicks [data-n=\"SEOWON\"]').classList.contains('in')")
+        dim = await pg.evaluate("()=>document.querySelector('#adTmNicks [data-n=\"ARADAL\"]').classList.contains('in')")
         ok(dim, "이미 넣은 이름은 흐리게")
         # 찾기
         await pg.fill("#adTmQ", "ju"); await pg.wait_for_timeout(200)
@@ -66,12 +66,12 @@ async def main():
         rn = await pg.evaluate("()=>Object.values(HyBoss.kids()).map(k=>k.n).indexOf('하준이')>=0")
         ok(rn, "이름 고치기")
         # 같은 이름을 다른 반에서 누르면 옮김 (두 번 안 생김)
-        await pg.evaluate("()=>{ const s=document.getElementById('adTmTo'); const o=[...s.options].find(o=>o.textContent.indexOf('돌고래반')>=0); s.value=o.value; s.dispatchEvent(new Event('change')); document.querySelector('#adTmNicks [data-n=\"SEOWON\"]').click(); }"); await pg.wait_for_timeout(400)
-        r = await pg.evaluate("()=>{ const T=HyBoss.teams(), K=Object.values(HyBoss.kids()).filter(k=>k.n==='SEOWON'); return [K.length, (T[K[0].t]||{}).n]; }")
+        await pg.evaluate("()=>{ const s=document.getElementById('adTmTo'); const o=[...s.options].find(o=>o.textContent.indexOf('돌고래반')>=0); s.value=o.value; s.dispatchEvent(new Event('change')); document.querySelector('#adTmNicks [data-n=\"ARADAL\"]').click(); }"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("()=>{ const T=HyBoss.teams(), K=Object.values(HyBoss.kids()).filter(k=>k.n==='ARADAL'); return [K.length, (T[K[0].t]||{}).n]; }")
         ok(r == [1, "돌고래반"], f"이미 있는 이름 → 옮김 {r}")
         await pg.screenshot(path=OUT + "team_tab.png", full_page=False)
         # (v341) 아이 카드 → 기록 · 💎 보내기 · 🎁 다른 것(보내기 칸에 이름) · 접는 칸이 보임
-        await pg.evaluate("()=>{ window._posts=[]; Online.submit=o=>{ window._posts.push(o); return Promise.resolve(o.type==='report' ? {ok:true, rep:{nicks:['SEOWON','MINJUN','HAJUN','JIWOO','DOYUN','SUA'], weekly:[['아이','들어온 날','오늘의 30','끝까지','공부(분)','정답률(%)','달리기 판','달리기 최고','짧은 판','새 도감','자주 틀린 단어','지난주보다 (공부)','학부모 문자'],['MINJUN','4','8','7','60','88','5','1200','1','3','apple','+10분','민준이는 잘했어요']]}} : {ok:true}); }; Admin._tab('key'); }")
+        await pg.evaluate("()=>{ window._posts=[]; Online.submit=o=>{ window._posts.push(o); return Promise.resolve(o.type==='report' ? {ok:true, rep:{nicks:['ARADAL','MINJUN','HAJUN','JIWOO','DOYUN','SUA'], weekly:[['아이','들어온 날','오늘의 30','끝까지','공부(분)','정답률(%)','달리기 판','달리기 최고','짧은 판','새 도감','자주 틀린 단어','지난주보다 (공부)','학부모 문자'],['MINJUN','4','8','7','60','88','5','1200','1','3','apple','+10분','민준이는 잘했어요']]}} : {ok:true}); }; Admin._tab('key'); }")
         await pg.wait_for_timeout(600); await pg.evaluate("()=>Admin._tab('class')"); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>Admin._tab('rec')"); await pg.wait_for_timeout(600)   # (v629) 반 기록 새로고침은 📊 기록 탭
         await pg.evaluate("()=>{ const b=document.querySelector('[data-ad=repLoad]'); b && b.click(); }"); await pg.wait_for_timeout(1000)

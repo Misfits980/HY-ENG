@@ -61,7 +61,7 @@ async def main():
         ok(hosted == "host" and r == [True, False], f"② 선생님이 레이드에서 나가도 관리 화면 {hosted} {r}")
         await ctx.close()
         # ③ 워드 게이트 레이스 TV — 점수만큼 앞으로 (시간 없는 판 · 긴 판 · 짧은 판)
-        SEED = """([room,S])=>{ const N=['경훈','라언','주호','단우'], CH=['mage','ghost','knight','knight'], P={}; S.forEach((sc,i)=>{ P['k'+i]={n:N[i], c:CH[i], sc, ok:0, ng:0, at:Date.now()}; }); return FB.update('/battle/'+room+'/p', JSON.parse(JSON.stringify(P))); }"""
+        SEED = """([room,S])=>{ const N=['다롱','아롱','두리','새롬'], CH=['mage','ghost','knight','knight'], P={}; S.forEach((sc,i)=>{ P['k'+i]={n:N[i], c:CH[i], sc, ok:0, ng:0, at:Date.now()}; }); return FB.update('/battle/'+room+'/p', JSON.parse(JSON.stringify(P))); }"""
         for nm, dur in (("끝낼 때까지", 3600), ("10분", 600), ("2분", 120)):
             c2 = await br.new_context(viewport={"width": 1920, "height": 1080}, service_workers="block"); await c2.add_init_script("window.HY_FB_LOCAL=true;")
             T = await c2.new_page(); T.on("pageerror", lambda e: errs.append("T " + str(e)[:200])); await boot(T)
@@ -76,7 +76,7 @@ async def main():
             try: await T.wait_for_function("(ld)=>FlagRun.o && FlagRun.o.L.length===4 && Math.max(...FlagRun.o.L.map(t=>t.p))>ld-0.45", arg=lead, timeout=30000)   # (v738) 결승 자리(시간 없음 8.5 · 있음 6.0)에 거의 닿을 때까지 — 예전 5.4 고정은 8.5 판에서 아직 가는 중이었음
             except Exception: pass
             await T.wait_for_timeout(1500)
-            r = await T.evaluate("()=>{ const L=FlagRun.o.L, by=n=>L.find(t=>t.n===n).p; const S=document.getElementById('frStage').getBoundingClientRect(), x=n=>{ const t=L.find(t=>t.n===n), e=document.getElementById('frR'+t.k).getBoundingClientRect(); return Math.round((e.left-S.left)/S.width*100); }; return {p:['경훈','라언','주호','단우'].map(n=>Math.round(by(n)*10)/10), x:['경훈','단우'].map(x), tm:document.getElementById('frTime').textContent}; }")
+            r = await T.evaluate("()=>{ const L=FlagRun.o.L, by=n=>L.find(t=>t.n===n).p; const S=document.getElementById('frStage').getBoundingClientRect(), x=n=>{ const t=L.find(t=>t.n===n), e=document.getElementById('frR'+t.k).getBoundingClientRect(); return Math.round((e.left-S.left)/S.width*100); }; return {p:['다롱','아롱','두리','새롬'].map(n=>Math.round(by(n)*10)/10), x:['다롱','새롬'].map(x), tm:document.getElementById('frTime').textContent}; }")
             lead = 8.5 if dur >= 3600 else 6.0
             ok(abs(r["p"][0] - lead) < 0.6 and abs(r["p"][1] - lead) < 0.6 and r["p"][0] > r["p"][2] > r["p"][3] > 1.5 and r["x"][0] - r["x"][1] >= 25, f"③ {nm}: 528·528·363·187점 → 자리 {r['p']} (전에는 모두 0.2 = 출발선) · 화면 {r['x']}%")
             ok(("끝낼 때까지" in r["tm"]) if dur >= 3600 else ("⏱" in r["tm"]), f"③ {nm}: 시계 「{r['tm']}」")
@@ -84,7 +84,7 @@ async def main():
             await c2.close()
         # ④ 🎣 단어 낚시 — 바늘이 물고기를 낚음
         pg = await br.new_page(viewport={"width": 1180, "height": 820}); pg.on("pageerror", lambda e: errs.append("F " + str(e)[:200])); await boot(pg)
-        await pg.evaluate("""()=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c; const P=[{n:'포포',ch:0},{n:'주호',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]})); MG.open({title:MiniG.L.fish[0], sub:MiniG.L.fish[1], P, ctx:x, kind:'fish', sec:30}, sc=>window._r=sc); }""")
+        await pg.evaluate("""()=>{ const c={set:'elem',from:0,to:3,words:[],qt:['mean']}, x=Object.create(Battle); x._ws=null; x.cfg=()=>c; const P=[{n:'포포',ch:0},{n:'두리',ch:3}].map((p,i)=>Object.assign(p,{i,col:Board.COL[i]})); MG.open({title:MiniG.L.fish[0], sub:MiniG.L.fish[1], P, ctx:x, kind:'fish', sec:30}, sc=>window._r=sc); }""")
         await pg.wait_for_function("()=>!document.querySelector('.mgIntro') && MG.o && MG.o.inst && MG.o.inst.length===2", timeout=15000); await pg.wait_for_timeout(1200)
         HK = "()=>{ const g=MG.o.inst[0], h=g.Hk, F=g.F.getBoundingClientRect(), r=h.getBoundingClientRect(); return {cls:h.className, left:h.style.left, hgt:h.style.height, h:Math.round(r.height), bg:getComputedStyle(h.querySelector('b')).backgroundImage.includes('fi_hook'), before:getComputedStyle(g.F, '::before').content, an:getComputedStyle(h).animationName, sc:g.sc, hooked:g.F.querySelectorAll('.mgFi.hooked').length}; }"
         a = await pg.evaluate(HK)

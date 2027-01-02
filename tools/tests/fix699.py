@@ -72,7 +72,7 @@ async def main():
         # ── ④ 주간 보스 옆모습 이름표
         r = await E("""()=>{ try{ WeekBoss.open(); }catch(e){}
             let box=document.getElementById('wbStage'); if(!box || !box.clientWidth){ box=document.createElement('div'); box.id='qaStage'; box.style.cssText='position:fixed;left:10px;top:120px;width:345px;height:250px;z-index:99999'; document.body.appendChild(box); }
-            RaidStage.ensure('wk', {box, boss:Raid.rb(), me:'민준'}); RaidStage.allies({a:{n:'스트로베리',c:'hero'}, b:{n:'이무이무시완',c:'hero'}, c:{n:'seowon',c:'hero'}}, 'me');
+            RaidStage.ensure('wk', {box, boss:Raid.rb(), me:'민준'}); RaidStage.allies({a:{n:'라즈베리',c:'hero'}, b:{n:'무지무지가람',c:'hero'}, c:{n:'aradal',c:'hero'}}, 'me');
             const A=Object.values(RaidStage.al).sort((x,y)=>x.slot-y.slot); return {side:!!RaidStage.side, up:A.map(a=>[a.slot, a.el.classList.contains('rsUp')])}; }""")
         ok(isinstance(r, dict) and (not r["side"] or (r["up"][0] == [0, True] and r["up"][1] == [1, False])), f"④ 옆모습 무대 0번 = 머리 위 · 1번 = 발밑 {r}")
         await pg.screenshot(path=OUT + "fix699_wb.png")

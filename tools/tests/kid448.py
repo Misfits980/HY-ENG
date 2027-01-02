@@ -23,7 +23,7 @@ async def main():
                 if await pg.evaluate(js): return True
                 await pg.wait_for_timeout(ms)
             return False
-        await H.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        await H.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'두리',t:'a1'}, k3:{n:'아롱',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
         # ③ 새 액션 게임
         r = await H.evaluate("()=>[MiniG.ACT.length, ['stop','num','fruit','stack','jump'].every(k=>MiniG.ACT.indexOf(k)>=0)]")
         ok(r == [10, True], f"③ 액션 10개 {r}")
@@ -69,7 +69,7 @@ async def main():
         await H.screenshot(path=OUT + "kid448_lobby.png")
         room = await H.evaluate("()=>BoardTV.room")
         K = await ctx.new_page(); K.on("pageerror", lambda e: errs.append("K " + str(e))); await boot(K)
-        await K.evaluate("()=>HyBoss.refresh(true)"); await K.evaluate(f"()=>BoardPad.join('{room}', {{id:'k2', n:'주호', t:'a1'}})")
+        await K.evaluate("()=>HyBoss.refresh(true)"); await K.evaluate(f"()=>BoardPad.join('{room}', {{id:'k2', n:'두리', t:'a1'}})")
         ok(await until(H, "()=>document.querySelectorAll('#lbKids .lbKid').length===2 && !document.getElementById('lbGo').disabled"), "② 친구 들어옴 → 시작 단추")
         await H.evaluate("()=>document.querySelector('[data-lb=len][data-n=\"15\"]').click()")
         await H.evaluate("()=>document.getElementById('lbGo').click()")

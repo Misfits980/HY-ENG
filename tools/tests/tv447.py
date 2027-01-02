@@ -23,12 +23,12 @@ async def main():
                 if await pg.evaluate(js): return True
                 await pg.wait_for_timeout(ms)
             return False
-        await T.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'주호',t:'a1'}, k3:{n:'라언',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
+        await T.evaluate("()=>FB.set('/hy/roster',{t:{a1:{n:'1반',e:'🍎'}}, k:{k1:{n:'포포',t:'a1'}, k2:{n:'두리',t:'a1'}, k3:{n:'아롱',t:'a1'}}}).then(()=>HyBoss.refresh(true))")
         await T.evaluate("()=>BoardTV.host({sk:'e', set:'elem', from:0, to:3, qt:['mean'], sec:20, rounds:10})")
         ok(await until(T, "()=>/^\\d{4}$/.test((document.getElementById('lbRoom')||{}).textContent||'')"), "로비")
         room = await T.evaluate("()=>BoardTV.room")
         K = []
-        for i, (kid, n) in enumerate([("k1","포포"),("k2","주호"),("k3","라언")]):
+        for i, (kid, n) in enumerate([("k1","포포"),("k2","두리"),("k3","아롱")]):
             pg = await ctx.new_page(); await pg.set_viewport_size({"width": 820, "height": 1180}); pg.on("pageerror", lambda e, i=i: errs.append(f"K{i} " + str(e))); await boot(pg)
             await pg.evaluate("()=>HyBoss.refresh(true)"); await pg.evaluate(f"()=>BoardPad.join('{room}', {{id:'{kid}', n:'{n}', t:'a1'}})"); K.append(pg)
         ok(await until(T, "()=>document.querySelectorAll('#lbKids .lbKid').length===3"), "로비에 3명")
@@ -49,14 +49,14 @@ async def main():
         st = [await pg.evaluate("()=>window._st") for pg in K]
         go = await T.evaluate("()=>BoardTV.mgO ? BoardTV.mgO.go : 0")
         ok(max(st) - min(st) < 400, f"① 시작 시각 차이 {max(st)-min(st)}ms (TV go 와 {[s-go for s in st]})")
-        # 칠하기 — 포포 많이, 주호 조금
+        # 칠하기 — 포포 많이, 두리 조금
         for _ in range(14):
             await K[0].evaluate("()=>BoardPad.g && BoardPad.g.auto()"); await K[0].wait_for_timeout(120)
         for _ in range(4):
             await K[1].evaluate("()=>BoardPad.g && BoardPad.g.auto()"); await K[1].wait_for_timeout(120)
         await K[0].wait_for_timeout(600)
         r = await K[2].evaluate("()=>{ const g=BoardPad.g; return g ? [g.sh.get().filter(v=>v===0).length, g.sh.get().filter(v=>v===1).length] : null; }")
-        ok(r and r[0] >= 10 and r[1] >= 3, f"③ 라언 패드에 포포·주호가 칠한 칸이 보임 {r}")
+        ok(r and r[0] >= 10 and r[1] >= 3, f"③ 아롱 패드에 포포·두리가 칠한 칸이 보임 {r}")
         r = await T.evaluate("()=>[BoardTV.mgO.pt.filter(v=>v===0).length, BoardTV.mgO.pt.filter(v=>v===1).length, [...document.querySelectorAll('#tmPt i')].filter(i=>i._c).length]")
         ok(r[0] >= 10 and r[2] >= 13, f"③ TV 판에도 {r}")
         await T.screenshot(path=OUT + "tv447_paint_tv.png"); await K[0].screenshot(path=OUT + "tv447_paint_pad.png")

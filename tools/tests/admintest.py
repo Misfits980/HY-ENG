@@ -93,11 +93,11 @@ async def main():
         print("after off", await pg.evaluate("()=>[...document.querySelectorAll('.adNt p')].map(p=>p.innerText)"))
         # 원격 조치
         await pg.evaluate("()=>Admin._tab('send')"); await pg.wait_for_timeout(600)
-        await pg.fill("#adWho", "SEOWON"); await pg.select_option("#adKind", "보석"); await pg.fill("#adVal", "+50"); await pg.fill("#adMemo", "시험 1등!")
+        await pg.fill("#adWho", "ARADAL"); await pg.select_option("#adKind", "보석"); await pg.fill("#adVal", "+50"); await pg.fill("#adMemo", "시험 1등!")
         await pg.click('[data-ad="sendGo"]'); await pg.wait_for_timeout(1200)
         ac = [x for x in st["posts"] if x.get("type") == "actAdd"]
         print("act post", ac[-1] if ac else None, "|", await pg.evaluate("()=>document.getElementById('adMsg').innerText"))
-        if not ac or ac[-1]["who"] != "SEOWON" or ac[-1]["value"] != "+50": bad.append("조치 보내기")
+        if not ac or ac[-1]["who"] != "ARADAL" or ac[-1]["value"] != "+50": bad.append("조치 보내기")
         await pg.select_option("#adKind", "선물"); await pg.wait_for_timeout(100)
         print("gift list", await pg.evaluate("()=>document.querySelectorAll('#adValList option').length"))
         await pg.screenshot(path=OUT + "ad_send_filled.png")

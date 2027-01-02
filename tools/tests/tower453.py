@@ -80,7 +80,7 @@ async def main():
         r = await E("""()=>{ const T=HOUSE.TW, fl=T.S.find(s=>s.kind==='floor'); T.p.set(HOUSE.TWC+8, 0.5, HOUSE.TWC+8); T.v.set(0,0,0); const d0=T.dead; for(let i=0;i<120;i++) HOUSE.twStep(1/90); return [T.onG, T.gnd===fl, T.dead-d0, Math.abs(T.p.x-(HOUSE.TWC+8))<0.2]; }""")
         ok(r == [True, True, 0, True], f"② 로비 바닥에 내려도 그 자리 {r}")
         # ④ 두 번째 기기 (B)
-        B = await open_kid("BBBBB", "주호")
+        B = await open_kid("BBBBB", "두리")
         await B.evaluate("()=>{ HOUSE.setWx(false); HOUSE.go('village'); }"); await until(B, "()=>HOUSE.place()==='village'")
         await B.evaluate("()=>{ HOUSE.TW.seed='2026-10-07'; HOUSE.twEnterGo('easy'); }")
         ok(await until(B, "()=>HOUSE.place()==='tower' && HOUSE.TW.on"), "④ 기기 B 도 같은 타워로")
@@ -92,7 +92,7 @@ async def main():
         ok(await until(B, """()=>{ const c=HOUSE.TWN.peers.AAAAA, s=HOUSE.TW.cps[1]; return HOUSE.twNetCount()===1 && c && c.g.position.distanceTo(new THREE.Vector3((s.min.x+s.max.x)/2, s.max.y, (s.min.z+s.max.z)/2))<0.6 && document.getElementById('twPeers').textContent==='👥 1'; }""", 60), "④ B 화면에 A(포포)가 보임")
         r = await B.evaluate("""()=>{ const c=HOUSE.TWN.peers.AAAAA, T=HOUSE.TW, s=T.cps[1]; return c ? [c.nm, c.g.visible, +c.g.position.distanceTo(new THREE.Vector3((s.min.x+s.max.x)/2, s.max.y, (s.min.z+s.max.z)/2)).toFixed(2), !!c.tag, document.getElementById('twPeers').textContent] : null; }""")
         ok(r and r[0] == "포포" and r[1] and r[2] < 0.6 and r[3] and r[4] == "👥 1", f"④ 이름표 포포 · 2층 발판 위에 · 👥 1 {r}")
-        ok(await until(A, "()=>HOUSE.twNetCount()===1 && HOUSE.TWN.peers.BBBBB && HOUSE.TWN.peers.BBBBB.nm==='주호'", 60), "④ A 화면에도 B(주호)")
+        ok(await until(A, "()=>HOUSE.twNetCount()===1 && HOUSE.TWN.peers.BBBBB && HOUSE.TWN.peers.BBBBB.nm==='두리'", 60), "④ A 화면에도 B(두리)")
         r = await A.evaluate("()=>{ const d=HOUSE.TWN.tree; return [Object.keys(d).sort(), Array.isArray(d.AAAAA.p) && d.AAAAA.p.length, typeof d.BBBBB.i.av]; }")
         ok(r[0] == ["AAAAA", "BBBBB"] and r[1] == 6 and r[2] == "object", f"④ 저장 모양 i={{n,av}} · p=[x,y,z,방향,동작,시각] {r}")
         # A 움직이면 B 에서 따라감
