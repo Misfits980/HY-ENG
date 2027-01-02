@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); OUT = os.path.join(ROOT, "assets", "fonts", "hy-juice3.woff2")   # (v777 · v789) 이미 올라간 hy-juice.woff2(v776) · hy-juice2(v777)는 안 바꿈 — 그림·글꼴은 저장본을 먼저 쓰므로 글자가 늘면 새 이름으로
 def chars():
     t = ""
-    for f in ("mg-arena.js", "mg-arena-ui.js", "mg-arena-team.js", "mg-arena-fun.js", "mg-dart.js", "mg-bowl.js", "mg-hide.js", "mg-hide-room.js", "hide-house.js"):
+    for f in ("mg-arena.js", "mg-arena-ui.js", "mg-arena-team.js", "mg-arena-fun.js", "mg-dart.js", "mg-bowl.js", "mg-hide.js", "mg-hide-room.js", "mg-hide-maps.js", "hide-house.js"):
         s = open(os.path.join(ROOT, "proto", f), encoding="utf-8").read(); t += re.sub(r"/\*.*?\*/", "", s, flags=re.S)
     s = open(os.path.join(ROOT, "proto", "mg-core.js"), encoding="utf-8").read(); i = s.index("function room("); t += re.sub(r"/\*.*?\*/", "", s[i:i+40000], flags=re.S)
     t += "컬러팡4줄팡!과일합치기그림맞히기발판게임"   # (v777) 첫 화면 제목 (mg-ui.js .nu)
