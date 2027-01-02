@@ -9,7 +9,7 @@ REP = {"at": 0, "d": {
     "week": [["아이", "월", "화"], ["새롬", "❌", "✅ 2"], ["아롱", "❌", "✅ 2"], ["빈", "✅ 1", "❌"], ["플레이어 1", "❌", "❌"], ["🏫 한양 행복", "✅", "✅"], ["한양 정직", "✅ 1", "❌"], ["포포", "❌", "❌"]],
     "weekly": [["아이", "들어온 날"], ["두리", "1"], ["다롱", "2"], ["김나루", "3"]],
     "today": [], "prog": [["아이", "책"], ["서연", "G3-4"]],
-    "nicks": ["👤김나루", "👤ARADAL", "김나루", "PLAYER", "영어선생님패드", "👤한양 나눔", "라즈베리"]}}
+    "nicks": ["👤김나루", "👤SERADA", "김나루", "PLAYER", "영어선생님패드", "👤한양 나눔", "라즈베리"]}}
 
 async def main():
     bad = []; errs = []
@@ -27,7 +27,7 @@ async def main():
         await T.evaluate("()=>{ const d=document.getElementById('adTmAdd'); if(d) d.open=true; }"); await T.wait_for_timeout(300)
         r = await T.evaluate("()=>[...document.querySelectorAll('#adTmNicks .adKid')].map(b=>b.dataset.n)")
         print(r)
-        need = ["새롬", "아롱", "빈", "포포", "두리", "다롱", "김나루", "서연", "ARADAL", "라즈베리"]
+        need = ["새롬", "아롱", "빈", "포포", "두리", "다롱", "김나루", "서연", "SERADA", "라즈베리"]
         ok(all(n in r for n in need), f"시트 여러 탭의 아이가 모두 {[n for n in need if n not in r]}")
         ok(not any(x for x in r if x.startswith("👤") or x.startswith("🏫") or x.startswith("플레이어") or x == "PLAYER" or x.startswith("한양") or x.endswith("패드")), f"👤·공용 패드·PLAYER 없음 {r}")
         ok(len(r) == len(set(x.lower() for x in r)), "겹치는 이름 없음")

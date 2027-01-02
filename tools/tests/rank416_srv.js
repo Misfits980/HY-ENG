@@ -17,9 +17,9 @@ const rows = [
   // 라즈베리 — 자기 기기 B
   row({date:new Date(NOW-1*DAY), nick:"라즈베리", diff:"normal", rule:"normal", dev:"B", dex:856, score:9000}),
   row({date:new Date(NOW-1*DAY), nick:"👤라즈베리", diff:"study", rule:"study", dev:"B", dex:856}),
-  // ARADAL — 자기 기기 S (태그 0010, 지난주) + 공용 패드 P 에서 이번 주 한 판
-  row({date:new Date(NOW-20*DAY), nick:"ARADAL", diff:"normal", rule:"normal", dev:"S", dex:782, tag:"0010", score:4000}),
-  row({date:new Date(NOW-1*DAY), nick:"👤ARADAL", diff:"normal", rule:"normal", dev:"P", dex:1, score:3195}),
+  // SERADA — 자기 기기 S (태그 0010, 지난주) + 공용 패드 P 에서 이번 주 한 판
+  row({date:new Date(NOW-20*DAY), nick:"SERADA", diff:"normal", rule:"normal", dev:"S", dex:782, tag:"0010", score:4000}),
+  row({date:new Date(NOW-1*DAY), nick:"👤SERADA", diff:"normal", rule:"normal", dev:"P", dex:1, score:3195}),
   // 박솔잎 — 자기 기기 Y(지난주 413) · 이번 주는 공용 패드 P 만
   row({date:new Date(NOW-20*DAY), nick:"박솔잎", diff:"normal", rule:"normal", dev:"Y", dex:413, score:7000}),
   row({date:new Date(NOW-1*DAY), nick:"👤박솔잎", diff:"normal", rule:"normal", dev:"P", dex:6, score:4784}),
@@ -41,7 +41,7 @@ const by = n => L.filter(x => x.nick === n);
 console.log(JSON.stringify(L));
 ok(by("김나루").length === 1 && by("김나루")[0].score === 211 && by("김나루")[0].me, "김나루 한 줄 (달리기·👤공부 묶음) · 나");
 ok(by("라즈베리").length === 1 && by("라즈베리")[0].score === 856, "라즈베리 한 줄");
-ok(by("ARADAL").length === 1 && by("ARADAL")[0].score === 782 && by("ARADAL")[0].tag === "0010", "ARADAL = 자기 기기 782 · #0010 (공용 패드 1 안 셈)");
+ok(by("SERADA").length === 1 && by("SERADA")[0].score === 782 && by("SERADA")[0].tag === "0010", "SERADA = 자기 기기 782 · #0010 (공용 패드 1 안 셈)");
 ok(by("박솔잎").length === 1 && by("박솔잎")[0].score === 413, "박솔잎 = 이번 주엔 공용 패드만 했어도 자기 기기 413");
 ok(by("민준").length === 1 && by("민준")[0].score === 120 && by("서연").length === 0, "공부만 한 공용 패드(두 아이)의 900 은 안 셈 · 자기 기기 기록이 없으면 안 나옴");
 ok(by("영어선생님").length === 0, "선생님 빼기");

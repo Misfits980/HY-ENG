@@ -9,8 +9,8 @@ from harness import *
 from playwright.async_api import async_playwright
 
 ROSTER = """()=>FB.set('/hy/roster', {t:{a:{n:'6세', e:'🦁'}, b:{n:'3시 영어'}}, k:{
-  k1:{n:'👤새롬', t:'a'}, k2:{n:'👤아롱', t:'a'}, k3:{n:'다롱', t:'a'}, k4:{n:'👤ARADAL', t:'b'}, k5:{n:'김도담', t:'b'},
-  x1:{n:'새롬'}, x2:{n:'아롱', t:'gone'}, x3:{n:'ARADAL'}, x4:{n:'한양 정직'}, x5:{n:'김나루'}, k6:{n:'👤초코와 민트(패', t:'b'}, x6:{n:'초코와 민트(초코)'}}})"""
+  k1:{n:'👤새롬', t:'a'}, k2:{n:'👤아롱', t:'a'}, k3:{n:'다롱', t:'a'}, k4:{n:'👤SERADA', t:'b'}, k5:{n:'김도담', t:'b'},
+  x1:{n:'새롬'}, x2:{n:'아롱', t:'gone'}, x3:{n:'SERADA'}, x4:{n:'한양 정직'}, x5:{n:'김나루'}, k6:{n:'👤초코와 민트(패', t:'b'}, x6:{n:'초코와 민트(초코)'}}})"""
 
 async def main():
     bad = []; errs = []
@@ -23,7 +23,7 @@ async def main():
         await K.evaluate(ROSTER); await K.evaluate("()=>{ localStorage.setItem('hyeng_nick','한양 행복'); return HyBoss.refresh(true); }")
         await K.evaluate("()=>KidPick.open()"); await K.wait_for_timeout(300)
         r = await K.evaluate("()=>[...document.querySelectorAll('#kidPick .kpK')].map(b=>b.textContent)")
-        ok(sorted(r) == sorted(["새롬", "아롱", "다롱", "ARADAL", "김도담", "한양 정직", "김나루", "초코와 민트(패"]) and not any("👤" in x for x in r), f"이름 고르기: 겹침·👤 없음 {r}")
+        ok(sorted(r) == sorted(["새롬", "아롱", "다롱", "SERADA", "김도담", "한양 정직", "김나루", "초코와 민트(패"]) and not any("👤" in x for x in r), f"이름 고르기: 겹침·👤 없음 {r}")
         await K.evaluate("()=>document.querySelector('#kidPick [data-kp=\"k1\"]').click()"); await K.wait_for_timeout(200)
         ok(await K.evaluate("()=>Kid.get().n") == "새롬", "고른 이름은 👤 없이")
         T = await ctx.new_page(); T.on("pageerror", lambda e: errs.append("T " + str(e))); await boot(T)

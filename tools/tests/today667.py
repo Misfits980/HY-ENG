@@ -9,7 +9,7 @@ def ok(c, m):
     if not c: bad.append(m)
 DATA = re.search(r'DATA = r"""(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rank618.py"), encoding="utf-8").read(), re.S).group(1)
 TD = r"""(o)=>{ o=o||{}; const B=Object.assign({}, LiveRank.B), key=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-  let L=[["라즈베리","0008",720,"wolf"],["두리","0011",o.me||420,"explorer"],["새롬","0015",330,"cat"],["김나루","0007",220,"mage"],["포포","0014",180,"ghost"],["아롱","0009",150,"archer"],["빈","0012",110,"hero"],["ARADAL","0017",60,"scholar"]];
+  let L=[["라즈베리","0008",720,"wolf"],["두리","0011",o.me||420,"explorer"],["새롬","0015",330,"cat"],["김나루","0007",220,"mage"],["포포","0014",180,"ghost"],["아롱","0009",150,"archer"],["빈","0012",110,"hero"],["SERADA","0017",60,"scholar"]];
   if(o.many) for(let i=0;i<7;i++) L.push(["친구"+(i+1),"01"+(20+i),o.manyHi?900-i*20:50-i*5,""]);
   if(o.noMe) L=L.filter(x=>x[1]!=="0011"); if(o.empty) L=[];
   L=L.map(x=>({nick:x[0],tag:x[1],score:x[2],ch:x[3],n:2})).sort((a,b)=>b.score-a.score);

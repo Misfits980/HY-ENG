@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (v753 P0) 옛
 from harness import *
 from playwright.async_api import async_playwright
 DATA = r"""()=>{ const mk=a=>a.map(([n,t,s,mv,ch,x])=>Object.assign({nick:n, tag:t, score:s, mv, ch}, x||{}));
-  const study=mk([["빈","0012",2140,0,"hero",{n:11,st:3}],["아롱","0009",1890,1,"archer",{n:12}],["김나루","0007",1720,-1,"mage",{n:9}],["두리","0011",1510,0,"explorer",{n:8}],["라즈베리","0008",1320,2,"wolf",{n:14}],["ARADAL","0017",860,1,"scholar",{n:4}],["포포","0014",820,-2,"ghost",{n:7}],["새롬","0015",640,"new","cat",{n:5}],["유미르","0016",500,0,"",{n:3}],["초코","0019",320,0,"knight",{n:2}]]);
+  const study=mk([["빈","0012",2140,0,"hero",{n:11,st:3}],["아롱","0009",1890,1,"archer",{n:12}],["김나루","0007",1720,-1,"mage",{n:9}],["두리","0011",1510,0,"explorer",{n:8}],["라즈베리","0008",1320,2,"wolf",{n:14}],["SERADA","0017",860,1,"scholar",{n:4}],["포포","0014",820,-2,"ghost",{n:7}],["새롬","0015",640,"new","cat",{n:5}],["유미르","0016",500,0,"",{n:3}],["초코","0019",320,0,"knight",{n:2}]]);
   const words=mk([["무지무지가람","0013",88,0,"knight",{st:6}],["빈","0012",64,0,"hero"],["김도담","0018",51,1,"cat"],["라즈베리","0008",40,-1,"wolf"]]);
   const run=mk([["무지무지가람","0013",48952,0,"knight",{n:72,st:9}],["김도담","0018",22021,0,"cat",{n:56}],["라즈베리","0008",13730,0,"wolf",{n:50}],["김나루","0007",12297,1,"mage",{n:34}]]);
   const now=Date.now(), H9=9*3600e3, k=new Date(now+H9), back=(k.getUTCDay()+6)%7, ws=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-back)-H9;
