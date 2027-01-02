@@ -46,7 +46,7 @@ async def main():
           ISLE_MAP.allLots().forEach(L=>{ const d=ISLE.doorCellOf(L); if(!near(d[0]+.5,d[1]+.5,1)) out.lotsBad.push(L.id); });
           ISLE.SLOTS().forEach(f=>{ if(!near(f.door[0]+.5,f.door[1]+.5,1)) out.fieldBad.push(f.id); });
           TFAC.DEST.forEach(d=>{ out.train[d[0]]=null; });
-          (MG.GATES||[]).forEach(g=>out.mg.push([g.k, near(g.at[0]+OX, g.at[1]+OZ+3, 3) || near(g.at[0]+OX, g.at[1]+OZ-3, 3)]));
+          (MG.GATES||[]).filter(g=>g.at).forEach(g=>out.mg.push([g.k, near(g.at[0]+OX, g.at[1]+OZ+3, 3) || near(g.at[0]+OX, g.at[1]+OZ-3, 3)]));
           /* 갇힌 곳: 걸을 수 있는데 광장과 안 이어진 덩어리 (6칸 이상) */
           const lab=new Uint8Array(N*N); for(let i=0;i<N*N;i++){ if(!W[i] || seen[i] || lab[i]) continue; const Q=[i]; lab[i]=1; for(let h=0;h<Q.length;h++){ const v=Q[h], x=Math.floor(v/N), z=v%N; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const k=(x+a)*N+(z+b); if(x+a<0||z+b<0||x+a>=N||z+b>=N||lab[k]||!W[k]) return; lab[k]=1; Q.push(k); }); } if(Q.length>=6){ const v=Q[0], x=Math.floor(v/N)-OX, z=v%N-OZ; const lockI=ISLE_MAP.isles.some(I=>I.lock && Math.hypot(x-I.cx,z-I.cz)<I.R+2), freeZ=ISLE_MAP.zones.some(Z=>Z.free && ISLE_MAP.inPoly(x,z,Z.poly)); if(!lockI && !freeZ) out.trapped.push([x, z, Q.length]); } }
           return out; }""")
@@ -64,7 +64,7 @@ async def main():
         # 걸리는 시간 (내 집 문 → 곳곳) = 길 칸 수 ÷ 걸음 3.4
         r=await A.evaluate("""()=>{ const d=ISLE.doorCell(), S=ISLE.SPOT, t={}; const go=(k,x,z)=>{ const P=findPath(d[0],d[1],Math.floor(x),Math.floor(z)); t[k]=P?Math.round(P.length/3.4):null; };
           const fs=ISLE.SLOTS(); go('텃밭(가까운 빈 밭)', fs[0].door[0], fs[0].door[1]); go('텃밭(먼 밭)', fs[fs.length-1].door[0], fs[fs.length-1].door[1]); go('광장', ISLE.OX, ISLE.OZ+3);
-          go('마트', S.shops[0].door[0], S.shops[0].door[1]); go('학교', S.school[0], S.school[2]+4); go('호수 부두', S.lake[0]-3, S.lake[2]); go('놀이 섬', S.oxC[0]+3.6, S.oxC[1]-3.6); go('광산', S.mine[0], S.mine[2]+4); return {t, door:d, lot:ISLE.myHouse()&&ISLE.myHouse().id}; }""")
+          go('마트', S.shops[0].door[0], S.shops[0].door[1]); go('학교', S.school[0], S.school[2]+4); go('호수 부두', S.lake[0]-3, S.lake[2]); go('놀이 섬', S.hideC[0], S.hideC[1]+6.2); go('광산', S.mine[0], S.mine[2]+4); return {t, door:d, lot:ISLE.myHouse()&&ISLE.myHouse().id}; }""")
         ok(r['t']['텃밭(가까운 빈 밭)'] is not None and r['t']['텃밭(가까운 빈 밭)']<=35, f"① 내 집({r['lot']}) → 걸어서 (초) {r['t']}", "walkSec", r)
         # ── ② 기록 옮기기 (마당 밭 → 텃밭 섬) ──
         r=await A.evaluate("()=>({plots:plots.length, plotN, p0:plots[0], p2:plots[2], PL0:PLOTS[0], xy:localStorage.getItem('hyeng_proto_plotxy'), code:ISLE.fieldCode(), fd:ISLE.myFd(), path:vlNetPath()})")

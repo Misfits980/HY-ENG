@@ -1,12 +1,11 @@
 /* ═════════ (v528) 🏝 우리 마을 — 아이들끼리 하는 놀이 6가지
    사용자: "애들끼리 할 만한 좋은 컨텐츠는?" → "6번까지 다 해보고 서버 저장까지 다 해서 완성도 있게 · qa 까지"
    ① 🎣 같이 낚시 — 호수(house.html pondCtx) · 잡으면 모두에게 소식 · 🏆 낚시 대회 (15:30~20:40, 매시 30분부터 10분) 순위 · 상
-   ② ⭕❌ OX 단어 마당 — 12초마다 「🐱 = cat ?」 · 맞는 판(O/X)에 서 있기 · 연속 기록 · 오늘 순위
    ③ 🧊 얼음땡 (놀이터) — 1분 판 · 술래(같은 규칙으로 모두가 같은 아이) · 잡히면 얼음 · 친구가 와서 단어를 맞히면 풀림
    ④ 🗼 하늘 타워 — 입구 이름표에 「지금 N명」 (같이 오르기는 타워 실시간 그대로)
    ⑤ 🎁 보물찾기 — 오늘의 단어 카드 10장이 섬 곳곳에 · 주우면 단어 소리 · 학원 전체 합이 목표에 닿으면 광장 상자가 열림 (한 번씩 상)
    ⑥ 🏠 친구 집 놀러 가기 · 좋아요 · 스티커 — 동네 집을 누르면 (isle.js visitLot → 기존 방문·방명록)
-   서버: /hy/isle/ft/<시각>/<아이> · /hy/isle/ox/<날>/<아이> · /hy/isle/tr/<날>/<아이> · 얼음 = 섬 실시간 /hy/day/il<날>/<코드>/z */
+   서버: /hy/isle/ft/<시각>/<아이> · /hy/isle/tr/<날>/<아이> · 얼음 = 섬 실시간 /hy/day/il<날>/<코드>/z */
 const IPLAY=(()=>{
   if(!window.ISLE) return null;
   const W_=typeof ISLE_WORDS!=="undefined" ? ISLE_WORDS : [["cat","고양이","🐱",1],["dog","개","🐶",1],["fish","물고기","🐟",1]];
@@ -18,7 +17,7 @@ const IPLAY=(()=>{
   const H=s=>{ let h=2166136261; for(const ch of String(s)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619)>>>0; } return h; };
   const me=()=>ISLE.myKey(), nm=()=>{ try{ return String(kidInfo().n||"친구").slice(0,10); }catch(e){ return "친구"; } };
   const inIsle=()=>place===PL.isle;
-  const S={ban:"", banT:0, ft:{best:0, board:null, bAt:0, done:{}, busy:{}}, ox:{i:-1, st:0, best:0, judged:-1, word:null, ok:null, board:null, bAt:0}, tag:{round:-1, frozenMe:false, asked:false, msgT:0}, tr:{found:{}, total:0, tAt:0, objs:[], goal:40, claimed:false}, tw:{n:0, at:0}};
+  const S={ban:"", banT:0, ft:{best:0, board:null, bAt:0, done:{}, busy:{}}, tag:{round:-1, frozenMe:false, asked:false, msgT:0}, tr:{found:{}, total:0, tAt:0, objs:[], goal:40, claimed:false}, tw:{n:0, at:0}};
   /* ── 위 알림 띠 ── */
   function ui(){ if($("ipBan")) return; const st=document.createElement("style"); st.textContent=`
 #ipBan{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;max-width:min(92vw,460px);display:none;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#fffdf7;border:3px solid #3b2433;box-shadow:0 4px 0 #3b2433;font:15px var(--kr);color:#3b2433;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -94,35 +93,7 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
     (async()=>{ let last=null, extra=0; for(const x of todo){ let r=null; try{ r=await ftSettle(x.id); }catch(e){} delete S.ft.busy[x.id]; if(!r) continue; S.ft.done[x.id]=1; if(r.L.length){ if(last) extra+=last.got; last=r; } }
       if(last) ftInfo(last, extra); })(); }
   async function ftEnd(id){ if(S.ft.busy[id]) return; S.ft.busy[id]=1; let r=null; try{ r=await ftSettle(id); }catch(e){} delete S.ft.busy[id]; if(!r){ ftQT=0; return; } if(r.L.length) ftInfo(r, 0); }
-  /* ════ ② ⭕❌ OX 단어 마당 ════ */
-  /* (v788) 1분 한 판 — 준비 3.5초 · 문제 8개(5.6 → 3.9초, 정답 1.7초씩) · 순위 5초. 모든 기기가 같은 시각 = 같은 판 · 같은 문제 · 같은 방해물 */
-  const OXR=60000, OXI=3500, OXA=1700, OXJ=[5600,5400,5200,4800,4600,4200,3900,4200];
-  const OXG=[["","","small","swap","bar","swap","small","bar+swap"],["","","bar","small","swap","bar","small+swap","bar+swap"],["","","swap","bar","small","swap","bar","small+bar"],["","","bar","swap","small","bar","swap","bar+swap"]];
-  /* 이 문제에서 판이 정말 뒤집히나 (넷 중 하나는 흔들리기만 하는 속임수 · 마지막 문제는 늘 진짜) */
-  const oxFake=i=>i%8!==7 && H("oxf|"+i)%4===0;
-  function oxT(now){ now=now==null?T():now; const r=Math.floor(now/OXR), ph=now-r*OXR, L=OXG[H("oxg|"+r)%OXG.length], sw=q=>L[q].indexOf("swap")>=0 && !oxFake(r*8+q); let t=ph-OXI, flip=false;
-    if(t<0) return {r, i:r*8, q:0, ph:"in", t:ph/1000, J:OXI/1000, g:[], flip, fv:0, wob:0, dir:1, w:0};
-    for(let q=0;q<8;q++){ const J=OXJ[q], g=L[q]?L[q].split("+"):[], i=r*8+q, o={r, i, q, J:J/1000, g, fv:0, wob:0, dir:H("oxd|"+i)%2?1:-1, w:1.5+q*.06};
-      if(t<J){ if(g.indexOf("swap")>=0){ const f0=J-2650, f1=J-2250; if(t>f0-750 && t<f0) o.wob=1; if(sw(q)){ if(t>=f1) flip=!flip; else if(t>=f0){ o.fv=(t-f0)/400; if(o.fv>=.5) flip=!flip; } } } return Object.assign(o,{ph:"q", t:t/1000, flip}); }
-      t-=J; if(sw(q)) flip=!flip; if(t<OXA) return Object.assign(o,{ph:"a", t:t/1000, flip}); t-=OXA; }
-    return {r, i:r*8+7, q:8, ph:"end", t:t/1000, J:5, g:[], flip, fv:0, wob:0, dir:1, w:0}; }
-  /* (v787) 마당 낱말 = 그림만 봐도 하나로 정해지는 것만 · 틀린 낱말 절반은 비슷한 것(tiger ↔ lion) · 셋 중 하나는 그림 대신 우리말 */
-  const OXW=(()=>{ const L="cat dog bird fish cow pig horse sheep duck chicken rabbit mouse lion tiger bear elephant monkey giraffe zebra frog snake turtle spider ant bee butterfly deer fox wolf goat dolphin whale shark penguin panda squirrel camel crocodile owl eagle crab octopus snail koala lobster dragon unicorn apple banana orange grape peach melon lemon pear tomato potato carrot onion cucumber corn mushroom cherry pineapple avocado bread cake cookie candy chocolate milk cheese egg pizza hamburger noodle sandwich honey doughnut teacher doctor farmer police baby king queen ghost clown witch eye ear nose mouth tooth hand foot chair book pencil ruler crayon bag scissors computer clock map window door bed key cup spoon fork knife soap mirror umbrella ball kite balloon robot piano guitar drum violin hat shirt pants dress shoe sock glove scarf ring glasses crown sun moon star cloud rain rainbow tree mountain fire ice volcano cactus house hospital school church car bus train taxi truck ship rocket airplane bike ambulance gift bell candle puzzle snowman treasure".split(" ").map(k=>W_.find(w=>w[0]===k)).filter(Boolean); return L.length>40?L:W_; })();
-  /* (v788) 짧은 문장 O·X — 한 판에 둘 (둘째 · 넷째 문제) · 참/거짓이 분명한 것만 */
-  const OXSY="🐟|Fish can swim.|물고기는 헤엄칠 수 있어요;🐦|A bird has two wings.|새는 날개가 두 개예요;🐶|A dog has four legs.|개는 다리가 네 개예요;🐘|An elephant is big.|코끼리는 커요;🔥|Fire is hot.|불은 뜨거워요;🧊|Ice is cold.|얼음은 차가워요;🍋|A lemon is sour.|레몬은 셔요;🍬|Candy is sweet.|사탕은 달아요;🐄|Cows give us milk.|소는 우유를 줘요;🐇|Rabbits have long ears.|토끼는 귀가 길어요;🦒|A giraffe has a long neck.|기린은 목이 길어요;🚲|A bike has two wheels.|자전거는 바퀴가 두 개예요;👀|We see with our eyes.|눈으로 봐요;👂|We hear with our ears.|귀로 들어요;🌳|Trees are plants.|나무는 식물이에요;🐧|Penguins can swim.|펭귄은 헤엄칠 수 있어요;🕷️|A spider has eight legs.|거미는 다리가 여덟 개예요;📅|A week has seven days.|일주일은 7일이에요;🍌|A banana is a fruit.|바나나는 과일이에요;🥕|A carrot is a vegetable.|당근은 채소예요;🐢|Turtles walk slowly.|거북은 천천히 걸어요;✋|One hand has five fingers.|한 손에는 손가락이 다섯 개예요",
-    OXSN="🐱|A cat can fly.|고양이는 못 날아요;🐟|Fish live in trees.|물고기는 물에 살아요;🐶|A dog has six legs.|개는 다리가 네 개예요;🐜|An ant is very big.|개미는 아주 작아요;☀️|The sun is cold.|해는 뜨거워요;🧊|Ice is hot.|얼음은 차가워요;🐘|Elephants can fly.|코끼리는 못 날아요;🐍|A snake has four legs.|뱀은 다리가 없어요;👃|We eat with our nose.|입으로 먹어요;🍎|An apple is an animal.|사과는 과일이에요;🐌|Snails run very fast.|달팽이는 아주 느려요;🐧|Penguins can fly.|펭귄은 못 날아요;🚲|A bike has five wheels.|자전거는 바퀴가 두 개예요;📅|A week has ten days.|일주일은 7일이에요;🐇|Rabbits eat lions.|토끼는 풀을 먹어요;🌙|The moon is a fruit.|달은 과일이 아니에요;🍕|Pizza is a drink.|피자는 먹는 음식이에요;👂|We see with our ears.|귀로는 들어요;🕷️|A spider has two legs.|거미는 다리가 여덟 개예요;❄️|Snow is hot.|눈은 차가워요;🐋|A whale is very small.|고래는 아주 커요;🚗|A car has ten wheels.|자동차는 바퀴가 네 개예요";
-  const OXS=[OXSN,OXSY].map(x=>x.split(";").map(l=>{ const p=l.split("|"); return [p[1],p[2],p[0]]; }));
-  function oxQ(i){ const r=H("ox|"+i), q=((i%8)+8)%8, yes=(r>>>8)%2===0; if(q===1||q===3){ const L=OXS[yes?1:0], w=L[(H("oxs|"+Math.floor(i/8))+(q===3?11:0))%L.length]; return {w, shown:["","",""], yes, kind:2}; }
-    const n=OXW.length, ix=r%n, w=OXW[ix]; let shown=w; if(!yes){ let k=1; do{ shown=(r>>>10)%2 && k<7 ? OXW[(ix+((r>>>11)+k)%6+1)%n] : OXW[(r+k*7919)%n]; k++; }while(k<400 && (shown[0]===w[0] || shown[2]===w[2] || shown[1]===w[1])); } return {w, shown, yes, kind:(r>>>14)%3===0?1:0}; }
-  const oxGK=()=>"hyeng_isle_oxg_"+day();
-  function oxCoin(){ let og=0; try{ og=+(localStorage.getItem(oxGK())||0); }catch(e){} return Math.max(0,(10-og)/2); }   /* 오늘 🪙10 을 몇 번 더 받을 수 있나 (하루 5번) */
-  function oxPay(){ if(oxCoin()<=0) return 0; try{ localStorage.setItem(oxGK(), String(+(localStorage.getItem(oxGK())||0)+2)); TECO.addCoin(10); return 10; }catch(e){ return 0; } }   /* (v788) 끝까지 살아남으면 (예전: 5연속마다) */
-  function oxIn(){ return window.OXX ? OXX.at() : null; }
-  function oxNear(){ const c=ISLE.SPOT.oxC; if(!c) return false; const p=hero.g.position; return Math.hypot(p.x-c[0],p.z-c[1])<6.5; }
-  async function oxLoad(){ if(S.ox.ld) return; S.ox.ld=1; S.ox.bAt=Date.now(); try{ const v=await NET.get("/hy/isle/ox/"+day()); S.ox.board=board(v); S.ox.bAt=Date.now(); }catch(e){} S.ox.ld=0; }   /* (v734 #14) 받는 중엔 또 안 보냄 · 실패해도 15초 뒤에 */
-  /* 한 문제 결과 = 연속 기록 · 오늘 순위 (판정은 ox2.js) */
-  function oxRes(right){ S.ox.ok=right; if(!right){ S.ox.st=0; return; } S.ox.st++; if(S.ox.st>S.ox.best){ S.ox.best=S.ox.st; NET.put("/hy/isle/ox/"+day()+"/"+me(), {n:nm(), s:S.ox.best, at:Date.now()}).catch(()=>{}); } }
-  function oxTick(){ if(!oxNear()) return null; if(Date.now()-S.ox.bAt>15000) oxLoad(); if(window.OXX && OXX.on()) return null; const top=(S.ox.board||[])[0]; return ['<i>⭕</i>OX 살아남기 <small>안으로 들어오면 시작!'+(top?' · 오늘 1등 '+esc(top.n)+' '+top.s+'연속':'')+'</small>', ""]; }
+  /* ② (v789) OX 마당은 없앰 → 🍔 변신 숨바꼭질 집 (hide-house.js · mg-hide.js) */
   /* ════ ③ 🧊 얼음땡 (놀이터) ════ */
   const TAGP=60000;
   function inPG(x,z){ const c=ISLE.SPOT.pgC; return c && Math.hypot(x-c[0],z-c[1])<3.5; }
@@ -181,7 +152,6 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
   /* ── 이름표 더하기 ── */
   const baseLbl=LBL_DEF.isle;
   LBL_DEF.isle=()=>{ const L=baseLbl(), Sp=ISLE.SPOT;
-    if(Sp.ox) L.push({k:"ox", ic:"⭕", t:"OX 살아남기", p:[Sp.oxC[0],1.4,Sp.oxC[1]+3.4], r:5, show:()=>!(window.OXX && OXX.on()), act:()=>{ const c=Sp.oxC; walkTo(Math.floor(c[0]), Math.floor(c[1]+2)); }});
     if(Sp.pg) L.push({k:"pg", ic:"🧊", t:"얼음땡 놀이터", p:Sp.pg, r:5, act:()=>{ const c=Sp.pgC; walkTo(Math.floor(c[0]), Math.floor(c[1])); toast("🧊 <b>얼음땡</b> — 🔴 모자 술래를 피해요!<br><small>2명이 모이면 시작</small>", 3000); }});
     if(Sp.chest) L.push({k:"chest", ic:"🎁", t:"보물 상자", p:Sp.chest, r:3.6, act:chestTap});
     return L; };
@@ -189,11 +159,11 @@ body.isleOn #ipBan.on{display:flex} #ipBan i{font-style:normal;font-size:20px} #
   /* ── 매 프레임 ── */
   let slow=0;
   function tick(dt){ if(!inIsle()){ if(S.ban) ban(""," "); return false; } let anim=false; const tn=performance.now(), slowGo=tn-slow>250;
-    if(window.OXX) try{ if(OXX.tick(dt)) anim=true; }catch(e){ console.warn("ox",e); }
+    if(window.HHX) try{ if(HHX.tick(dt)) anim=true; }catch(e){ console.warn("hide-house",e); }
     if(trTick(dt)) anim=true; const tg=tagTick(dt);
-    if(slowGo){ slow=tn; const ox=oxTick(), ft=ftTick(); const B=tg||ox||ft; if(B) ban(B[0], B[1]); else ban("", ""); twCount(); }
+    if(slowGo){ slow=tn; const ft=ftTick(); const B=tg||ft; if(B) ban(B[0], B[1]); else ban("", ""); twCount(); }
     return anim; }
   function onMsg(v){}
-  return {S, oxT, oxPay, oxRes, oxCoin, OXW, OXS,  tick, onCatch, onMsg, frozen, ftSlot, ftNext, ftCatchUp, ftQ, oxQ, oxIn, tagger, tagPlayers, trSpots, trTotal, chestTap, askWord, day, ftEnd, ftLoad, oxLoad, trBuild, T};
+  return {S, tick, onCatch, onMsg, frozen, ftSlot, ftNext, ftCatchUp, ftQ, tagger, tagPlayers, trSpots, trTotal, chestTap, askWord, day, ftEnd, ftLoad, trBuild, T};
 })();
 window.IPLAY=IPLAY;

@@ -11,7 +11,7 @@ const TREP=(()=>{
   function sum(){ const o={}; try{ const ks=FISH.filter(f=>dex[f.en]), q=O(FR); if(ks.length) o.f=[ks.length, num(Object.values(O(dex)).reduce((a,v)=>a+(+v||0),0)), num(Object.values(q).reduce((a,r)=>a+((r&&r.k)|0),0)), FISH.length]; }catch(e){}
     try{ const c=O(O(mres).c), k=Object.keys(c).filter(x=>c[x]>0); if(k.length) o.m=[k.length, num(k.reduce((a,x)=>a+c[x],0))]; }catch(e){}
     try{ let w=0; try{ w=window.TW2 && TW2.mxOf ? TW2.mxOf() : 0; }catch(e){} Object.values(O(TW.rec)).forEach(d=>{ Object.values(O(d)).forEach(m=>{ if(m && m.fl) w=Math.max(w, m.fl|0); }); }); if(w>0) o.w=num(w); }catch(e){}
-    try{ const x=Math.max(+store("hyeng_proto_oxb")||0, window.IPLAY ? IPLAY.S.ox.best|0 : 0); if(x>0){ o.x=num(x); if(x>(+store("hyeng_proto_oxb")||0)) store("hyeng_proto_oxb", x); } }catch(e){}
+    try{ const x=+store("hyeng_proto_oxb")||0; if(x>0) o.x=num(x);   /* (v789) OX 는 없앰 — 예전 기록만 보냄 */ }catch(e){}
     try{ const r=O(store("hyeng_proto_mg")), B=O(r.b), T=O(r.t), g={}; Object.keys(BEST).forEach(k=>{ const s=k==="dart"?"bowl":k, b=O(B[s]), t=O(T[s]), p=num(t.play), v=num(BEST[k](b,t)); if(k==="dart" ? v>0 : p>0) g[k]=[k==="dart"?0:p, v]; }); if(Object.keys(g).length) o.g=g; }catch(e){}
     return o; }
   /* 1분마다 (house.html mtLog) + 나갈 때 — 바뀐 것이 없으면 안 보냄 */

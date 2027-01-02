@@ -501,7 +501,7 @@ const TFAC=(()=>{
 
   /* ═════════ 🚉 기차역 ═════════ */
   const DEST=[["plaza","⛲","광장","the plaza"],["market","🏪","상점가","the market"],["lake","🎣","호수","the lake"],["school","🎓","배움 언덕","the school"],["tower","🗼","하늘 타워","the tower"],["mine","⛏","광산","the mine"],["park","🎡","놀이 공원","the park"],["farm","🌾","농장","the farm"],["vil","🍄","버섯 마을","the mushroom village"],["home","⭐","내 집","my house"]];
-  function destAt(k){ const S=ISLE.SPOT; if(k==="home"){ const d=ISLE.doorCell(); return d?[d[0]+.5,d[1]+.5]:null; } if(k==="plaza") return [ISLE.OX+2.6, ISLE.OZ+2.6]; if(k==="park") return S.oxC?[S.oxC[0]+3.6,S.oxC[1]-3.6]:null; if(k==="market") return S.shops&&S.shops[0]?S.shops[0].door:null; if(k==="vil"){ const v=(ISLE_MAP.spots||{}).vil; return v?[v[0]+ISLE.OX, v[1]+ISLE.OZ+7]:null; }
+  function destAt(k){ const S=ISLE.SPOT; if(k==="home"){ const d=ISLE.doorCell(); return d?[d[0]+.5,d[1]+.5]:null; } if(k==="plaza") return [ISLE.OX+2.6, ISLE.OZ+2.6]; if(k==="park") return S.hideC?[S.hideC[0],S.hideC[1]+6.2]:null; if(k==="market") return S.shops&&S.shops[0]?S.shops[0].door:null; if(k==="vil"){ const v=(ISLE_MAP.spots||{}).vil; return v?[v[0]+ISLE.OX, v[1]+ISLE.OZ+7]:null; }
     const p=S[k]; return p?[p[0], p[2]]:null; }
   /* (v768) 사용자: 「기차를 갈때 기차역 앞에 가는게 아니라 그냥 머리 박고있더라」 — 건물 「가운데에서 가장 가까운 빈칸」(뒤·옆일 때가 많음)에 세우던 곳들
      → 「앞」 = 광장에서 걸어오면 처음 닿는 칸 (단추가 켜지는 거리 r 안) · 도착하면 건물을 보고 카메라는 내 뒤 */

@@ -242,7 +242,7 @@ const ISLE=(()=>{
     lots.forEach(L=>{ prim(gPad, L.owner?PAD:(L.prem?0xf3dc9a:PADE), L.x,.008,L.z,{flat:1}); prim(gEd, L.owner?0x6fae58:(L.prem?0xe0b040:0xc9a46a), L.x,.012,L.z,{flat:1});
       if(L.owner){ L.style=styleOf(L); L.tier=tierLot(L); L.fl=floorsLot(L); L.obj=houseObj(L); cols.push([L.x+OX,L.z+OZ,.9]); lotDeco(L);
         if(L.me){ const st=mesh(new THREE.OctahedronGeometry(.32), 0xffd23f, L.x,3.0,L.z,{basic:1,nocast:1}); G.userData.star=st; } }
-      else { prim(geo_("lotPost",()=>new THREE.CylinderGeometry(.05,.05,.8,6)), 0x8a5a34, L.x,.4,L.z); BOARDS[L.prem?"p":"n"].push({g:BDGEO(), m:new THREE.Matrix4().compose(new THREE.Vector3(L.x+OX,.82,L.z+OZ), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), L.face), new THREE.Vector3(1,1,1))}); cols.push([L.x+OX,L.z+OZ,.2]); } });   /* (v575) 점검: 글씨 없는 흰 판 → 「빈 땅」 그림 (판 한 장 · 기둥은 합침) · (v714) 판도 종류마다 한 덩어리 */
+      else { prim(geo_("lotPost2",()=>new THREE.CylinderGeometry(.05,.055,.66,8)), 0x8a5a34, L.x,.33,L.z);   /* (v789) 말뚝(반지름 .05)이 판(두께 .06)보다 두꺼워 글자 앞으로 튀어나왔음 → 판 아래까지만 */ BOARDS[L.prem?"p":"n"].push({g:BDGEO(), m:new THREE.Matrix4().compose(new THREE.Vector3(L.x+OX,.82,L.z+OZ), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), L.face), new THREE.Vector3(1,1,1))}); cols.push([L.x+OX,L.z+OZ,.2]); } });   /* (v575) 점검: 글씨 없는 흰 판 → 「빈 땅」 그림 (판 한 장 · 기둥은 합침) · (v714) 판도 종류마다 한 덩어리 */
     myHouse=lots.find(L=>L.me)||null;
     lots.forEach(L=>{ if(L.obj) L.obj.userData.lot=L; }); }
   /* (v535) 집 둘레 꾸밈 — 단계마다 하나씩 늘어남 (모두 땅 칸 안 · 걷는 길은 그대로) */
@@ -865,12 +865,10 @@ const ISLE=(()=>{
       /* ⛺ 캠핑장 — 텐트 2 · 모닥불 자리 · (v576) 점검: KayKit 텐트가 탁자처럼 보임 → 세모 텐트(지붕 2장 · 열린 문 · 받침줄 · 말뚝) */
       [[fx+8,fz+6,-.3,0xff9a3d,0xffd23f],[fx+11,fz+3,.6,0x4fb8c4,0xfff1c4]].forEach(([tx,tz,ry,c1,c2])=>{ tent(tx,tz,ry,c1,c2); busy.push([tx,tz,2.0]); cols.push([tx+OX,tz+OZ,1.0]); });
       G.userData.tents=2; }
-    /* 🎡 공원 — ⭕❌ OX 마당 · 🧊 놀이터 · 🎁 보물 상자 (v528 놀이 자리) */
+    /* 🎡 공원 — 🍔 변신 숨바꼭질 집 · 🧊 놀이터 · 🎁 보물 상자 (v528 놀이 자리) */
     { const pk=Sx.park; if(!isWinter()) disc(pk.x,pk.z,pk.r,0xa8dc8a); }   /* 겨울 = 눈밭 (예전엔 혼자 초록) */
-    { const ox=Sx.ox; SPOT.oxC=[ox[0]+OX,ox[1]+OZ]; busy.push([ox[0],ox[1],4.2]); disc(ox[0],ox[1],3.9,0xe7dcc2,1);
-      [[-2,0x7fd3ff,"O"],[2,0xff9a9a,"X"]].forEach(([dx,col,ch])=>{ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"); g.fillStyle="#"+new THREE.Color(col).getHexString(); g.fillRect(0,0,128,128); g.fillStyle="#fff"; g.font="900 96px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(ch,64,70); g.strokeStyle="#3b2433"; g.lineWidth=8; g.strokeRect(4,4,120,120);
-        const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.1), new THREE.MeshStandardMaterial({map:tx, roughness:.9, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-16})); m.rotation.x=-Math.PI/2; m.position.set(ox[0]+dx+OX,.03,ox[1]+OZ); m.receiveShadow=true; G.add(m); G.userData["ox"+ch]=m; });
-      SPOT.ox=[ox[0]+OX,1.4,ox[1]-2.6+OZ]; [-2.35,2.35].forEach(u=>cols.push([ox[0]+u+OX, ox[1]-4.55+OZ, .42])); }   /* (v787) 전광판 기둥 */
+    /* (v789) OX 마당 → 🍔 변신 숨바꼭질 집 (모양 = hide-house.js · 문 = 남쪽) */
+    { const ox=Sx.ox; SPOT.hideC=[ox[0]+OX,ox[1]+OZ]; busy.push([ox[0],ox[1],6]); disc(ox[0],ox[1],3.9,0xe7dcc2,1); cols.push([ox[0]+OX,ox[1]+OZ,2.75]); [-1,1].forEach(u=>cols.push([ox[0]+u*2.3+OX,ox[1]+1.9+OZ,.8])); if(window.MG){ MG.SPOT.hide=[ox[0]+OX,2.5,ox[1]+OZ]; MG.DOOR.hide=[ox[0]+OX,ox[1]+4.3+OZ]; } }
     /* (v576) 점검: 놀이터 = 분홍 상자 + 파란 판(미끄럼틀) · 난간 없는 막대 울타리 → 진짜 놀이 기구 4가지 (미끄럼틀 · 그네 · 시소 · 뺑뺑이) + 난간 울타리 (문 2곳)
        모두 prim(색마다 한 덩어리) · 기구는 얼음땡 마당(반지름 3.5) 밖 · 기둥·울타리만 막음 */
     { const pg=Sx.pg; SPOT.pgC=[pg[0]+OX,pg[1]+OZ]; busy.push([pg[0],pg[1],4]); disc(pg[0],pg[1],3.4,0xf1dca0,1);

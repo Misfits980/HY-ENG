@@ -770,8 +770,8 @@ const TOON = (()=>{
       s.fragmentShader=s.fragmentShader
         .replace("#include <common>", "#include <common>\nuniform float uLit; uniform vec3 uSunC; uniform float uNear; varying float vWY; varying vec2 vWX;"+(SN||DU?"\nuniform float uSnow; float snK=0.; float snH(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } uniform sampler2D uNz; float snN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(uNz,(i+f+.5)/64.).r; }":"")+(WN?"\nuniform float uGlow; float wLit=0.;":""))
         /* (v747b) ❄️ 눈 — 위를 보는 면(세계 법선 y)만 하얗게 · 진한 빨강·노랑·파랑(간판·꽃·우체통)은 색이 조금 남음 · 초록(풀·잎)은 다 덮임 */
-        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(WN?"\nif(uGlow>0.){ vec3 gc=diffuseColor.rgb; float gs=(gc.b-gc.r)/max(gc.b,1e-3); vec3 gn=inverseTransformDirection(normal, viewMatrix); wLit=step(.3,gc.b)*step(gc.r,gc.g)*step(gc.g,gc.b)*smoothstep(.5,.56,gs)*(1.-smoothstep(.9,.95,gs))*(1.-smoothstep(.3,.5,abs(gn.y))); diffuseColor.rgb=mix(gc, vec3(.55,.36,.16), wLit*uGlow); }":"")+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k0=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow, k=k0*mix(1.,.45,sat*(1.-gr)); { float pk=smoothstep(.3,.5,sat*(1.-gr)); if(pk>0. && k0>.01) k=mix(k, min(1.,k0*2.)*smoothstep(.50,.54,snN(vec2(vWX.x*1.15+vWY*.7, vWX.y*1.15-vWY*.6)))*.94, pk); }   if(k>.01){ snK=k; "+(LQ?"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28); float sn=snN(dq);":"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28)+snN(vWX*.09)*2.2; float sn=snN(dq)*.7+snN(dq*2.6+9.)*.3;")+" vec3 sc=mix(vec3(.425,.495,.592), vec3(.468,.524,.594), smoothstep(.47,.495,sn)); sc+=vec3(.03,.028,.02)*smoothstep(.495,.52,sn)*(1.-smoothstep(.52,.56,sn));"+(LQ?"":" vec2 gq=vWX*6.5, gc=floor(gq); float gh=snH(gc); if(gh>.987 && length(fract(gq)-.5)<.17 && fract(gh*917.+(vViewPosition.x-vViewPosition.y)*.45)>.45) sc+=.28;")+" diffuseColor.rgb=mix(c0, sc, k); } }":"")
-          +(DU?"\nif(uSnow>0.){ float sn="+(LQ?"snN(vWX*.8)":"snN(vWX*.55)*.62+snN(vWX*1.9+4.)*.38")+"; float k="+(DU===2?"smoothstep(.27,.31,sn)*.9":"smoothstep(.655,.67,sn)*.42")+"*uSnow; snK=k; diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.43,.495,.59), k); }":""))
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>"+(WN?"\nif(uGlow>0.){ vec3 gc=diffuseColor.rgb; float gs=(gc.b-gc.r)/max(gc.b,1e-3); vec3 gn=inverseTransformDirection(normal, viewMatrix); wLit=step(.3,gc.b)*step(gc.r,gc.g)*step(gc.g,gc.b)*smoothstep(.5,.56,gs)*(1.-smoothstep(.9,.95,gs))*(1.-smoothstep(.3,.5,abs(gn.y))); diffuseColor.rgb=mix(gc, vec3(.55,.36,.16), wLit*uGlow); }":"")+(SN?"\nif(uSnow>0.){ vec3 wn=inverseTransformDirection(normal, viewMatrix); vec3 c0=diffuseColor.rgb; float mx=max(max(c0.r,c0.g),c0.b), mn=min(min(c0.r,c0.g),c0.b), sat=(mx-mn)/max(mx,1e-3), gr=step(c0.r,c0.g)*step(c0.b,c0.g); float k0=smoothstep(mix(.42,.3,gr), mix(.8,.7,gr), wn.y)*uSnow, k=k0*mix(1.,.45,sat*(1.-gr)); { float pk=smoothstep(.3,.5,sat*(1.-gr)); if(pk>0. && k0>.01) k=mix(k, min(1.,k0*2.)*smoothstep(vWY<1.?.02:.24, vWY<1.?.27:.42, snN(vec2(vWX.x*1.15+vWY*.7, vWX.y*1.15-vWY*.6)))*.96, pk); }   if(k>.01){ snK=k; "+(LQ?"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28); float sn=snN(dq);":"vec2 dq=vec2(vWX.x*.26+vWX.y*.10, vWX.y*.74-vWX.x*.28)+snN(vWX*.09)*2.2; float sn=snN(dq)*.7+snN(dq*2.6+9.)*.3;")+" vec3 sc=mix(vec3(.425,.495,.592), vec3(.468,.524,.594), smoothstep(.47,.495,sn)); sc+=vec3(.03,.028,.02)*smoothstep(.495,.52,sn)*(1.-smoothstep(.52,.56,sn));"+(LQ?"":" vec2 gq=vWX*6.5, gc=floor(gq); float gh=snH(gc); if(gh>.987 && length(fract(gq)-.5)<.17 && fract(gh*917.+(vViewPosition.x-vViewPosition.y)*.45)>.45) sc+=.28;")+" diffuseColor.rgb=mix(c0, sc, k); } }":"")
+          +(DU?"\nif(uSnow>0.){ float sn="+(LQ?"snN(vWX*.8)":"snN(vWX*.55)*.62+snN(vWX*1.9+4.)*.38")+"; float k="+(DU===2?"(.62+.32*smoothstep(.14,.36,sn))":"smoothstep(.655,.67,sn)*.42")+"*uSnow; snK=k; diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.43,.495,.59), k); }":""))
         .replace("#include <tonemapping_fragment>", HI+"#include <tonemapping_fragment>")
         .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uNear>900.){ if(distance(vWX,cameraPosition.xz)<uNear-1000.){ vec3 vc=diffuse;\n#if defined(USE_COLOR) || defined(USE_COLOR_ALPHA) || defined(USE_INSTANCING_COLOR)\n vc*=vColor.rgb;\n#endif\n if(vWY>(vc.g>vc.r*1.15 || max(vc.r,max(vc.g,vc.b))<.08 ? .012 : .13)) discard; } } else if(uNear>0. && vWY>.35){ float t=clamp(vViewPosition.z-uNear+1.,0.,1.); if(t<1.){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); if(h>.25+t*.75) discard; } }")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>"+(WN?"\ntotalEmissiveRadiance+=vec3(1.,.62,.22)*wLit*uGlow*1.15;":""))
@@ -3239,7 +3239,6 @@ function updateHero(dt){
   let la=0, ra=0, ll=0, lr=0, bob=0, rod=null, hop=0, tl=null;
   if(hero.act==="air"){ la=ra=-2.3+Math.sin(t*9)*0.12; ll=-0.7; lr=0.35; }
   else if(hero.moving || hero.slide || hero.act==="run"){ const s=Math.sin(t*11); ll=s*0.65; lr=-s*0.65; la=-s*0.55; ra=s*0.55; bob=Math.abs(Math.cos(t*11))*0.045; }
-  else if(window.OXX && OXX.out()){ const q=OXX.pose(); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=0; hop=q.hop; anim=true; }   /* (v787) ⭕❌ 구멍으로 쑥 → 뿅 · (v788) 막대에 맞음 */
   else if(window.MINEX && MINEX.on()){ const q=MINEX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; tl=q.tl; anim=true; }   /* (v787) ⛏ */
   else if(window.FISHX && FISHX.on()){ const q=FISHX.pose(t); la=q.la; ra=q.ra; ll=q.ll; lr=q.lr; bob=q.bob; hop=q.hop; rod=q.rod; anim=true; }   /* (v784) 🎣 두 손으로 잡는 자세 = fish2.js */
   else if(hero.act==="cast"){ const k=Math.min(1,hero.actT/0.45); ra=-2.6+k*1.7; rod=-0.5+k*1.6; anim=true; }
@@ -3264,7 +3263,6 @@ function updateHero(dt){
   const k=Math.min(1,dt*14);
   hero.legL.rotation.x+= (ll-hero.legL.rotation.x)*k; hero.legR.rotation.x+=(lr-hero.legR.rotation.x)*k;
   hero.armL.rotation.x+= (la-hero.armL.rotation.x)*k; hero.armR.rotation.x+=(ra-hero.armR.rotation.x)*k;
-  if(window.OXX && OXX.on()) hop+=OXX.lift();   /* (v788) 판이 뒤집힐 때 같이 튀어 오름 · 유령 */
   if(hero.act!=="sleep") B.position.y=bob+hop-(hero.act==="sit" && !hero.seat?AVB.leg:0); else B.position.y=0;   /* (v660) 다리가 길어진 만큼 — 바닥·미끄럼틀에 앉을 때 떠 보이지 않게 */
   if(tl || hero._tl){ heroTool(tl); if(tl==="pour" && hero._tl) hero._tl.g.rotation.x=1.25+Math.min(1,hero.actT/0.25)*0.55; }
   hero.rod.visible = rod!==null; if(rod!==null) hero.rod.rotation.x += (rod-hero.rod.rotation.x)*Math.min(1,dt*16);
@@ -4283,7 +4281,6 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function boxC(c, r, y0, y1){ const L=[]; for(const x of [c.x-r,c.x+r]) for(const y of [y0,y1]) for(const z of [c.z-r,c.z+r]) L.push(new THREE.Vector3(x,y,z)); return L; }
 /* 무엇을 보여 줄지 — 집: 방 전체 · 마당: 나를 따라가며 7칸쯤 · 나 꾸미기: 나를 크게(화면 위쪽) */
 function focus(){ const N=place.N, p=hero ? hero.g.position : new THREE.Vector3(N/2,0,N/2);
-  if(window.OXX && OXX.on() && place===PL.isle && !avOpen && !talkN){ const f=OXX.focus(p); if(f) return f; }   /* (v787) ⭕❌ 두 판 + 전광판 */
   if(window.MINEX && MINEX.on()){ const f=MINEX.focus(p); if(f) return f; }   /* (v787) ⛏ 바위 옆에서 봄 */
   if(window.FISHX && FISHX.on()){ const f=FISHX.focus(p); if(f) return f; }   /* (v780) 🎣 낚시 = 내 등 뒤에서 물을 봄 */
   if(avOpen && window.DRESS && DRESS.on){ const V=DRESS.view(), c=new THREE.Vector3(p.x,V.y+.72,p.z), C=boxC(c,0.55,0,V.h); C.forEach(q=>q.y+=V.y); return {c, C, b:V.b, pitch:V.pitch}; }   /* (v764) 👗 옷장 방 */
@@ -4291,6 +4288,7 @@ function focus(){ const N=place.N, p=hero ? hero.g.position : new THREE.Vector3(
   if(talkN){ const q=talkN.g.position, c=new THREE.Vector3((p.x+q.x)/2,0.7,(p.z+q.z)/2), r=Math.max(0.8, Math.hypot(p.x-q.x,p.z-q.z)/2+0.42); return {c, C:boxC(c,r,0,1.75), b:[0.78,-0.12,0.95], pitch:0.3}; }   /* 대화 — 두 사람에게 다가감 */
   if(place===PL.yard && edit && yEC){ const c=new THREE.Vector3(yEC.x,0.3,yEC.z); return {c, C:boxC(c,2.8,0,0.8), b:[0.97,-0.18,0.82], pitch:0.95}; }   /* (v415) 마당 꾸미기 — 아래 서랍 위로 */
   if(PL.isle && place===PL.isle && window.NYEAR && NYEAR.view){ let v=null; try{ v=NYEAR.view(); }catch(e){} if(v) return v; }   /* (v786) 🔔 새해 종 치는 동안 */
+  if(window.HHX && PL.isle && place===PL.isle){ const f=HHX.focus(p); if(f) return f; }   /* (v789) 🍔 집 앞에서 올려다봄 */
   if(PL.isle && place===PL.isle){ const z=ISLE.CAM.zoom*(Math.min(innerWidth,innerHeight)>=700 ? 1.4 : 1), c=new THREE.Vector3(p.x,0.45,p.z); return {c, C:boxC(c,1.9*z,0,1.5*z), b:[0.94,-0.62,0.8], pitch:Math.min(1.3, ISLE.CAM.pitch+(ISLE.CAM.lift||0))}; }   /* (v521) 🏝 낮고 가까운 카메라 · (v525) 끌어서 돌리기·기울이기·확대 · (v753) lift = 숲에 가려지면 조금 들어 올림 */
   if(place===PL.mine && window.MINEX){ const c=new THREE.Vector3(clamp(p.x,2.4,N-2.2),0.6,clamp(p.z,2.4,N-2.2)); return {c, C:boxC(c,2.35,0,1.5), b:[0.96,-0.66,0.7], pitch:0.56}; }   /* (v787) 동굴 벽이 보이게 낮고 가깝게 */
   if(place.follow){ const m=2.9, c=new THREE.Vector3(clamp(p.x,m,N-m),0.4,clamp(p.z,m,N-m)); return {c, C:boxC(c,2.9,0,1.4), b:[0.94,-0.72,0.72], pitch:place.pitch}; }
@@ -5159,7 +5157,7 @@ window.HOUSE = {LITE:()=>LITE, LO, heroLo, heroLoSync, buildAvatarLo, placeShow,
 <script src="fish-kit.js"></script>   <!-- (v780) 🐟 물고기 모형 50가지 -->
 <script src="mine2.js"></script>   <!-- (v787) ⛏ 새 광산 — 약점 치기 · 동굴 -->
 <script src="town-rep.js"></script>   <!-- (v787) 🏝 선생님 화면에 보일 놀이 기록 한 줄 -->
-<script src="ox2.js"></script>   <!-- (v788) ⭕❌ OX 살아남기 -->
+<script src="hide-house.js"></script>   <!-- (v789) 🍔 변신 숨바꼭질 집 (예전 OX 자리) -->
 <script src="fish2.js"></script>   <!-- (v780) 🎣 새 낚시 — 겨누기 · 꾀기 · 챔질 · 싸우기 · 낚아 올리기 -->
 <script src="mg-core.js"></script>   <!-- (v590) 🎮 놀이 공원 게임 타워 -->
 <!-- (v753) 0-4 ④ 오락실 게임 파일 9개(mg-ui · arena · grid · card-art · card · draw · fruit · c4 · sport)는 여기서 받지 않음 — 들어갈 때 mg-core.js 가 받음 (MG.need · META · 섬 뜬 뒤 15초 미리 받기) -->

@@ -4,7 +4,7 @@
    ③ 🚪 모든 집 문에서 광장까지 걸어갈 수 있음 (48칸 다 차도) · 빈 땅이 4칸 아래면 4동이 열림
    ④ 실시간: 서로 보임 · 💬 말 → 상대 말풍선 · 🎣 잡으면 소식
    ⑤ 🎣 섬 호수 낚시: 물고기 그림자가 섬에 · 던지기 · 🏆 대회 기록 → 다른 아이 순위에 보임 · 대회 끝 상
-   ⑥ ⭕❌ OX: 맞는 판 = 연속 +1 · 틀린 판 = 0 + 밖으로 · 오늘 기록 서버
+   ⑥ (없앰) OX → 변신 숨바꼭질 (town789)
    ⑦ 🧊 얼음땡: 같은 술래 · 술래가 잡으면 얼음(못 움직임) · 친구가 단어 맞히면 풀림
    ⑧ 🎁 보물: 카드 10장 · 주우면 서버 · 합이 목표면 상자 상 한 번
    ⑨ 🏠 친구 집 누르기 → 놀러 가기 · 🗼 타워 이름표 · 카메라 등 뒤 따라가기"""
@@ -99,19 +99,7 @@ async def main():
         t=await A.evaluate("()=>document.getElementById('infoT').innerText")
         ok(g1-g0==10 and "1등" in t and "상금" in t, f"⑤ 대회 끝 = 1등 상금 주머니(참가비 🪙20)의 50% = 🪙10 (v563) · 순위 창 {g0}→{g1}")
         await A.evaluate("()=>document.getElementById('info').classList.remove('on')")
-        # ⑥ OX
-        # (v788) 1분 한 판으로 바뀜 — 다음 판 첫 문제 끝나기 0.4초 전으로 건너뜀 (판정은 ox2.js · 기록은 IPLAY.S.ox)
-        OXJS="""(right)=>{ const r=Math.floor(IPLAY.T()/60000)+1; TWN8.test+=(r*60000+3500+3400)-IPLAY.T(); const a=IPLAY.oxT(); OXX.S.flip=a.flip; /* 시각을 건너뛰면 판 뒤집힘도 그 시각 것으로 */ const Q=IPLAY.oxQ(a.i), c=ISLE.SPOT.oxC, h=HOUSE.hero(), want=right ? (Q.yes?'O':'X') : (Q.yes?'X':'O');
-            h.g.position.set(c[0]+OXX.sideX(want), 0, c[1]); h.cx=Math.floor(h.g.position.x); h.cz=Math.floor(h.g.position.z); h.path=[]; OXX.S.inAt=-9; window.__ox={}; clearInterval(window.__oxT); window.__oxT=setInterval(()=>{ if(OXX.S.jd===a.i && !(a.i in window.__ox)) window.__ox[a.i]=[IPLAY.S.ox.st, OXX.S.hp]; }, 30); return [IPLAY.oxIn(), want, a.i]; }"""
-        st0=await A.evaluate("()=>IPLAY.S.ox.st")
-        await A.evaluate("()=>{ const c=ISLE.SPOT.oxC, h=HOUSE.hero(); h.g.position.set(c[0],0,c[1]+2); h.cx=Math.floor(c[0]); h.cz=Math.floor(c[1]+2); h.path=[]; }"); await until(A, "()=>OXX.on()", 80); await A.wait_for_timeout(1500)   # 먼저 무대로 (느린 기기에서 둘레를 새로 그리느라 첫 판정을 놓치던 것)
-        r=await A.evaluate(OXJS, True); await until(A, f"()=>window.__ox && ({r[2]} in window.__ox)", 40)
-        st1=await A.evaluate(f"()=>window.__ox[{r[2]}][0]")
-        ok(r[0]==r[1] and st1==st0+1, f"⑥ 맞는 판 = 연속 +1 {r} {st0}→{st1}")
-        r=await A.evaluate(OXJS, False); await until(A, f"()=>window.__ox && ({r[2]} in window.__ox)", 40)
-        st2=await A.evaluate(f"()=>window.__ox[{r[2]}]")
-        ok(st2[0]==0 and st2[1]==2, f"⑥ 틀린 판 = 연속 0 · 하트 -1 {st2}")
-        ok(DB["hy"]["isle"].get("ox"), "⑥ 오늘 OX 기록 서버")
+        # ⑥ (v789) OX 는 없앰 → 변신 숨바꼭질 집 (town789 · hide789)
         await A.evaluate("()=>{ TWN8.test=0; }")
         # ⑦ 얼음땡
         PG_="(k)=>{ const c=ISLE.SPOT.pgC, h=HOUSE.hero(); const o={A:[-1,0],B:[1,0],C:[0,1.5]}[k]; h.g.position.set(c[0]+o[0],0,c[1]+o[1]); h.cx=Math.floor(h.g.position.x); h.cz=Math.floor(h.g.position.z); h.path=[]; }"
