@@ -184,7 +184,7 @@ function css(){ if(document.getElementById("puCss")) return; const s=document.cr
    전: 다섯 게임이 같은 나무 간판 + 줄무늬 종이 판 · 패드 가로에서는 무대가 100px 남짓이라 캐릭터가 안 보임
    후: 컬러팡 = 카드 세 장 제목 · 자주색 카드 상자 / 4줄 팡 = 알 제목 · 파란 판 / 과일 = 과일색 제목 · 나무 상자 / 그림 = 크레용 제목 · 스케치북 / 발판 = 불 켜진 칸 제목 · 네온 판
    넓은 가로 화면(높이 620 넘음) = 왼쪽 무대 크게 + 오른쪽 판 */
-@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice2.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice3.woff2") format("woff2");font-display:swap}
 #mgUI .puM.nu{--t:clamp(46px,14.6vw,64px);--jf:"HY Juice",var(--kr)}
 #mgUI .puM.nu .puTtl{margin-top:9px;padding-top:0} #mgUI .puM.nu .puTtl::before,#mgUI .puM.nu .puTtl::after{display:none}
 #mgUI .puM.nu .puTtl h2{min-width:0;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-family:var(--jf);font-size:var(--t);line-height:1;color:#fff;display:inline-flex;justify-content:center;align-items:center;gap:.05em} #mgUI .puM.nu .puTtl h2::before,#mgUI .puM.nu .puTtl h2::after{display:none}

@@ -23,7 +23,7 @@ const WING=[
   {k:"ink", nm:"밤하늘", c:0x1d2b57, ok:r=>(r.d180|0)>=1, how:"한 라운드 180점"}];
 
 function css(){ if(document.getElementById("dtCss")) return; const s=document.createElement("style"); s.id="dtCss"; s.textContent=`
-@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice2.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"HY Juice";src:url("../assets/fonts/hy-juice3.woff2") format("woff2");font-display:swap}
 #mgUI{--d:clamp(.56px,min(100vw / 1000,100vh / 740),1.3px)} @media (orientation:portrait){ #mgUI{--d:clamp(.52px,min(100vw / 760,100vh / 1100),1.3px)} }
 #mgUI .dtOn .spSc,#mgUI .dtOn .spGoal,#mgUI .dtOn .spBig{display:none!important}
 .dtF{font-family:"HY Juice","Black Han Sans",Jua,sans-serif;font-weight:400}
