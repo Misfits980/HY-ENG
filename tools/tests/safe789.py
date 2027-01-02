@@ -4,7 +4,7 @@
   ⑤ 우리가 지운 것(선생님 지우기 · 로그아웃)은 안 되살림 · ⑥ 여벌도 없으면 ☁️ 서버 백업에서 · 아무 데도 없으면 그 칸만 새로(다른 기록은 그대로)
   ⑦ 저장 공간이 꽉 참 → 캐시를 비우고 저장 · 그래도 안 되면 두었다가 다음에 켤 때 넣음 · ⑧ 마을 칸이 깨짐
   ⑨ 계정: 줄어든 기록을 서버에 안 올림 → 서버 것으로 되살리고 지금 것은 맡김 · 여벌이 없고 칸이 깨져도 계정에서 · ⑩ 하루 한 번 요일 칸에 남김
-  ⑪ 관리: 🏠 오늘 「저장에 문제가 있던 기기」 · 📦 날마다 남긴 기록 따로"""
+  ⑫ 시트로 가는 판 기록은 보내기 전에 적어 둠 · ⑪ 관리: 🏠 오늘 「저장에 문제가 있던 기기」 · 📦 날마다 남긴 기록 따로"""
 import sys, os, json, asyncio, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 _a = open(os.path.join(HERE, "audit_c_storage_fail_silent.py"), encoding="utf-8").read(); exec(_a[_a.index("import sys, os;"):_a.index("async def main")])   # 계정 기기 · 로그인 · 꽉 채우기 도우미
@@ -70,6 +70,23 @@ async def solo(br):
     await pg.evaluate("()=>{ Wallet.addGems(6,'논 것'); sessionStorage.removeItem('t_off'); sessionStorage.removeItem('hyeng_safe_n'); return FB.ready().then(()=>FB.set('/hy/acct/r7', {at:Date.now(), dev:'zz', n:'토토', sm:{g:40,e:40,st:8,dx:0}, d:JSON.stringify({data:{hyeng_wallet_v1:JSON.stringify({gems:40,earned:40,owned:['a'],wear:{},paid:{},pts:0})}})})); }"); await pg.reload(); r = await st(pg, 4500); ok(r["g"] == 46 and r["e"] == 46 and "되살렸어요" in r["msg"], "인터넷이 되면 서버 것 + 그사이 번 것 %s" % r["g"])
     await pg.reload(); r = await st(pg, 2500); ok(r["g"] == 46, "두 번 합치지 않음 %s" % r["g"]); await ctx.close()
 
+async def queue(br):
+    """⑫ 판 기록(시트) — 답을 기다리는 사이 앱을 닫아도 남고, 한 줄만 감"""
+    errs = []; ctx = await br.new_context(viewport={"width": 390, "height": 844}, service_workers="block"); await ctx.add_init_script("window.HY_FB_LOCAL=true;"); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); got = []; mode = {"m": "hang"}
+    async def gas(r):
+        if r.request.method != "POST": return await r.fulfill(status=200, body='{"ok":true,"list":[]}', content_type="application/json")
+        b = json.loads(r.request.post_data or "{}")
+        if b.get("type"): return await r.fulfill(status=200, body='{"ok":true}', content_type="application/json")
+        got.append(b.get("rid"))
+        if mode["m"] == "hang": return   # 답이 안 옴 (느린 와이파이)
+        await r.fulfill(status=200, body='{"ok":true}' if mode["m"] == "ok" else '{"ok":false,"err":"busy"}', content_type="application/json")
+    await boot(pg); await pg.route("https://script.google.com/**", gas); Q = "()=>Online.qGet().map(x=>x.b.score)"
+    await pg.evaluate("()=>{ Online.submit({nick:'토토', score:11, diff:'study', rule:'study', clear:1}); }"); await pg.wait_for_timeout(700); q = await pg.evaluate(Q); ok(q == [11], "⑫ 보내는 동안에도 기기에 적혀 있음 %s" % q)
+    mode["m"] = "ok"; await pg.reload(); await pg.wait_for_timeout(6500); q = await pg.evaluate(Q); ok(q == [] and len(got) >= 2 and len(set(got)) == 1, "⑫ 답을 못 받고 닫아도 다음에 켤 때 같은 번호로 다시 감 %s" % got)
+    got.clear(); r = await pg.evaluate("async()=>{ const a=Online.submit({nick:'토토', score:12, diff:'study', rule:'study'}), b=Online.submit({nick:'토토', score:13, diff:'study', rule:'study'}); const r=await Promise.all([a,b]); await Online.flush(); return [r.map(x=>x && x.ok), Online.qGet().length]; }"); ok(r == [[True, True], 0] and len(got) == 2, "⑫ 잘 될 때는 한 번씩만 보냄 · 남는 줄 없음 %s %s" % (r, len(got)))
+    mode["m"] = "busy"; r = await pg.evaluate("async()=>{ const r=await Online.submit({nick:'토토', score:14, diff:'study', rule:'study'}); return [r, Online.qGet().map(x=>x.b.score)]; }"); ok(r == [{"ok": False, "queued": True}, [14]], "⑫ 시트가 바쁘면 모아 둠 (한 줄만) %s" % r)
+    mode["m"] = "ok"; r = await pg.evaluate("async()=>{ const n=await Online.flush(); return [n, Online.qGet().length]; }"); ok(r == [1, 0], "⑫ 다음에 보냄 %s" % r); ok(not real_errs(errs), "오류 없음 %s" % real_errs(errs)[:2]); await ctx.close()
+
 async def acct(br):
     errs = []; notes = []
     ctx, pg, _ = await device(br, errs, notes, "A", {"width": 800, "height": 1280}, "()=>{ Wallet.addGems(200,'시험'); const s=Study.load(); for(let i=1;i<=9;i++) s.lv['basic-'+i]=2; Study.save(); }"); await ctx.add_init_script(ON); await pg.reload(); await settle(pg, 1500)
@@ -115,10 +132,11 @@ async def admin(br):
     await E("()=>{ document.querySelector('#acAdm .acDay').open=true; document.querySelector('#acAdm .acDay').scrollIntoView({block:'center'}); }"); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + "safe789_admin.png"); ok(not real_errs(errs), "관리 화면 오류 없음 %s" % errs[:2]); await ctx.close()
 
 async def main():
-    W = os.environ.get("P", "satd"); node = None
+    W = os.environ.get("P", "sqatd"); node = None
     async with async_playwright() as p:
         br = await p.chromium.launch(proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"})
         if "s" in W: await solo(br)
+        if "q" in W: await queue(br)
         if "a" in W:
             node = subprocess.Popen(["node", os.path.join(HERE, "fake_acct_srv.js"), str(PORT)], stdout=subprocess.PIPE, text=True); node.stdout.readline()
             gs({"type": "acctMake", "tk": "TK", "list": [{"id": "toto", "n": "토토", "t": "t1", "rid": "r1", "bd": "150309"}]}); gs({"type": "acctOpen", "tk": "TK", "days": 3})
