@@ -80,7 +80,8 @@ const TAG_ME = "0000", TAG_PADS = ["0001","0002","0003","0004","0005"], TAG_FIRS
 /* (v264) 공지 탭 — 선생님이 직접 적어도 되고, 게임 관리 화면에서 올려도 된다 */
 const NOTICE_SHEET = "공지";
 const NOTICE_COLS = [["date","날짜 (비우면 자동)"], ["text","내용"], ["show","보이기 (끄기 = 숨김)"], ["until","끝나는 날 (비우면 계속)"], ["by","쓴 기기"], ["id","번호 (자동)"]];
-const SERVER_V = 35;  // (v754 P2) 35 = 구매 줄 번호(rid · 「구매」 탭 맨 끝 「번호」 칸) — 답이 끊겨 다시 보낸 구매를 두 번 안 적음 · (v754) 34 = P1 관리 기록 칸(rk.wk · gramT · 코인 조치 · acctAcon/acctOn PATCH) · P4 💬 채팅 새 칸(chatCfg · chatMute · chatRep · chatRepOk · 둘이 방·편지 chatGet/chatDel/chatArc · 🧑‍🏫 선생님 기기 chatTok · chatGrant · chatRedeem · chatRenew · chatRevoke · chatTchList) · P7
+const SERVER_V = 36;  // (v789) 36 = 선생님 조치 대상 「실명 (게임 이름)」 · 「#0014 이름」도 받음(예전엔 글자 그대로만 → 보석이 안 갔음) · 아직 못 받은 선물 목록(report acts) · 계정 첫 로그인 때 다른 계정이 쓰는 아이 번호는 안 줌 · 반 옮길 때도 같은 이름 막음 · 「마지막 로그인」 = 진짜 들어온 때만 · 승인 못 받고 지난 요청 때(pub ask)
+//  // (v754 P2) 35 = 구매 줄 번호(rid · 「구매」 탭 맨 끝 「번호」 칸) — 답이 끊겨 다시 보낸 구매를 두 번 안 적음 · (v754) 34 = P1 관리 기록 칸(rk.wk · gramT · 코인 조치 · acctAcon/acctOn PATCH) · P4 💬 채팅 새 칸(chatCfg · chatMute · chatRep · chatRepOk · 둘이 방·편지 chatGet/chatDel/chatArc · 🧑‍🏫 선생님 기기 chatTok · chatGrant · chatRedeem · chatRenew · chatRevoke · chatTchList) · P7
 // (v751) 33 = 🔐 아는 기기도 기기 비밀(ds)을 봄 · 태그(예전 기기) 믿기는 「승인 없이 N일」 동안만 — 1차 점검 audit_c_known_dev_no_secret
 // (v749) 32 = 🏫 학원 패드 얼굴 로그인(선생님이 패드 등록 acctPadReg · 반→얼굴 목록 acctPadKids · 등록 패드는 처음 기기 승인 없이 · 다 했어요 acctOut) · 얼굴 칸(f) acctFace
 // (v748) 31  // (v748) 31 = 💬 학원 친구들 채팅(선생님 보기 chatGet · 지우기 chatDel · 시트 「채팅 YYYY-MM」 1시간마다 chatArc · 7일 뒤 Firebase 에서 지움) · 비밀번호 영어+숫자 6~12 · 아이 스스로 바꾸기 acctMyPw (유치부 빼고)
@@ -434,8 +435,8 @@ function weekCore_(rows, P, ws, cut, det){   // (v618) det = 아이마다 날마
   const LC = {}, LV = {};   // 내 단계 = 최근 4주(cut 전) 공부 줄에서 가장 많은 학년 (같으면 높은 쪽)
   idx.forEach(([t, i, id])=>{ if (t < cut - 28 * 864e5) return; const r = rows[i]; if (String(r[C.diff] || "") !== "study") return; const lv = LV_S_(String(r[C.set] || "")); if (lv < 0) return; (LC[id] = LC[id] || [0,0,0,0,0])[lv]++; });
   Object.keys(LC).forEach(id=>{ let b = -1, n = 0; LC[id].forEach((c, l)=>{ if (c > 0 && c >= n){ n = c; b = l; } }); LV[id] = b; });
-  /* (v657 · 서버 22) 사용자: 「루아는 왜 랭킹에 안 나오지? 계속하는 중인데」 → 🧸 주인 패드 아이(유치부)는 유치원 책도 G1-2 책도 함께 해서
-     자동 「내 단계」가 G1-2 가 되면 (루아: 4주 유치원 32판 · G1-2 34판) 유치원 판이 모두 「쉬운 판」으로 빠졌음 → 주인 패드 줄이 있는 아이는 자동 단계를 유치원(0)으로 (선생님이 정한 단계가 있으면 그게 먼저) */
+  /* (v657 · 서버 22) 사용자: 「구름이는 왜 랭킹에 안 나오지? 계속하는 중인데」 → 🧸 주인 패드 아이(유치부)는 유치원 책도 G1-2 책도 함께 해서
+     자동 「내 단계」가 G1-2 가 되면 (구름: 4주 유치원 32판 · G1-2 34판) 유치원 판이 모두 「쉬운 판」으로 빠졌음 → 주인 패드 줄이 있는 아이는 자동 단계를 유치원(0)으로 (선생님이 정한 단계가 있으면 그게 먼저) */
   const OWN = {}; idx.forEach(([t, i, id])=>{ if (String(rows[i][C.own] || "") === "1" || rows[i][C.own] === 1) OWN[id] = 1; });
   Object.keys(OWN).forEach(id=>{ if (LV[id] > 0) LV[id] = 0; });
   Object.keys(RL).forEach(id=>{ if (typeof RL[id] === "number"){ LV[id] = RL[id]; FIX[id] = 1; } });   // (v631) 정한 단계가 자동보다 먼저
@@ -843,7 +844,7 @@ function hof_(rows, P, A, now, ws){
 
 /* (v221) 단어 수집 랭킹 — 닉네임마다 '도감' 칸의 가장 큰 값 (모든 방식·난이도·공부 기록 포함)
    이번 주 = 이번 주에 기록이 있는 사람만 (값은 그때까지 모은 전체 단어 수) */
-/* (v416) 사용자 QA 「분신술」 — 같은 아이가 「김지후」(달리기)·「👤김지후」(공부)로 두 줄 · 공용 패드에서 한 판 하면 그 패드 단어 수(1·6·17)로 또 한 줄
+/* (v416) 사용자 QA 「분신술」 — 같은 아이가 「토토」(달리기)·「👤토토」(공부)로 두 줄 · 공용 패드에서 한 판 하면 그 패드 단어 수(1·6·17)로 또 한 줄
    → 사람마다 한 줄(태그 → 👤 뗀 이름) · 이번 주 = 이번 주에 기록이 있는 아이, 값 = 지금까지 자기 기기에서 모은 가장 큰 단어 수 (공용 패드의 단어 수는 그 아이 것이 아니라 안 셈) */
 function dexRank_(sh, last, since, n, dev){
   const rows = sh.getRange(2, 1, last - 1, COLS.length).getValues();
@@ -898,6 +899,14 @@ function actSheet_(){
   return sh;
 }
 function actId_(r){ return [time_(r[0]), String(r[1]).trim(), String(r[2]).trim(), String(r[3]).trim()].join("|"); }
+/* (v789) 「대상」이 이 아이인지 — 모두 · 게임 이름 · 기기 코드 · #0014 · 「#0014 이름」 · 「실명 (게임 이름)」 */
+function actHit_(who, N, dev, tg){ const W = who.toUpperCase(); if (W === "모두" || (N && W === N) || (dev && who === dev)) return true;
+  const h = who.match(/^#\s*(\d{1,4})(?:\s.*)?$/); if (h) return !!tg && tag_(h[1]) === tg;
+  const p = W.match(/[(（]([^()（）]*)[)）]\s*$/); return !!(p && N && p[1].trim() === N); }
+/* (v789) 아직 아무도 안 받은 조치 (60일 · 「모두」 빼고 · 맨 뒤 40개) → 관리 🏠 오늘 */
+function actsWait_(){ try { const sh = actSheet_(), last = sh.getLastRow(); if (last < 2) return []; const now = Date.now();
+    return sh.getRange(2, 1, last - 1, ACT_COLS.length).getValues().filter(r=>{ const w = String(r[1] || "").trim(), t = time_(r[0]); return w && w !== "모두" && ACT_KINDS.indexOf(String(r[2] || "").trim()) >= 0 && !String(r[5] || "").trim() && t && now - t < 60 * 864e5; })
+      .slice(-40).map(r=>[time_(r[0]), String(r[1]).trim(), String(r[2]).trim(), String(r[3] || "").trim()]); } catch(e){ return []; } }
 function actsFor_(nick, dev, tg){
   const sh = actSheet_(), last = sh.getLastRow(); if (last < 2) return [];
   const rows = sh.getRange(2, 1, last - 1, ACT_COLS.length).getValues(), out = [];
@@ -905,8 +914,7 @@ function actsFor_(nick, dev, tg){
   rows.forEach((r, i)=>{
     const who = String(r[1] || "").trim(), kind = String(r[2] || "").trim();
     if (!who || ACT_KINDS.indexOf(kind) < 0) return;
-    const W = who.toUpperCase();
-    if (!(W === "모두" || (N && W === N) || (dev && who === dev) || (tg && tag_(who) === tg && /^#/.test(who)))) return;
+    if (!actHit_(who, N, dev, tg)) return;
     if (dev && String(r[5] || "").indexOf(dev) >= 0) return;        // 이 기기는 이미 처리함
     if (tg && String(r[5] || "").indexOf("#" + tg + ")") >= 0) return;   // (v744 · 1차 점검 C5) 같은 아이(🔐 계정 태그)가 다른 기기에서 이미 처리함 → 💎 가 기기 수만큼 늘지 않게
     if (!r[0]){ r[0] = new Date(); sh.getRange(i + 2, 1).setValue(r[0]).setNumberFormat("yyyy-mm-dd hh:mm"); }   // 날짜가 비면 지금으로 (같은 줄을 구별하는 열쇠)
@@ -1264,7 +1272,9 @@ function acDevAdd_(a, dk, n){ const ds = acRnd_(32), now = Date.now(); a.devs = 
 function acTag_(r, a, dk){ try {
     const sh = tagSheet_(), rows = tagRows_(sh), nk = acNk_(a.n), now = new Date(), mine = (a.devs || []).map(x=>x && x.dk).filter(Boolean);
     let tg = tag_(r[AI.tag]);
-    if (!tg){ const same = []; rows.forEach((x, i)=>{ const t = tag_(x[0]); if (!t || t === TAG_ME || TAG_PADS.indexOf(t) >= 0) return; if (acNk_(plain_(x[3])) === nk || acNk_(plain_(x[2])) === nk) same.push(i); });
+    /* (v789) 다른 계정이 이미 쓰는 번호는 빼고 고름 (이름이 같은 두 아이가 한 번호를 나눠 쓰지 않게) */
+    if (!tg){ const own = {}; acRows_().rows.forEach(x=>{ const t = tag_(x[AI.tag]); if (t && String(x[AI.uid]) !== String(a.uid)) own[t] = 1; });
+      const same = []; rows.forEach((x, i)=>{ const t = tag_(x[0]); if (!t || own[t] || t === TAG_ME || TAG_PADS.indexOf(t) >= 0) return; if (acNk_(plain_(x[3])) === nk || acNk_(plain_(x[2])) === nk) same.push(i); });
       const has = i=>devs_(rows[i][1]).some(v=>v === dk || mine.indexOf(acDk_(v)) >= 0);
       let pick = same.filter(has); if (!pick.length) pick = same;
       pick.sort((x, y)=>(time_(rows[x][4]) || 9e15) - (time_(rows[y][4]) || 9e15));
@@ -1305,14 +1315,14 @@ function acct_(d){
       if (a.lock > now) return json_({ok:false, err:"lock", until:a.lock});
       if (acPw_(String(r[AI.salt]), pw) !== String(r[AI.ph])){ a.fails++; if (a.fails === 5) a.lock = now + 5 * 60000; acPut_(sh, i, acSync_(r, a));
         return json_({ok:false, err:a.fails >= 10 ? "tlock" : (a.fails === 5 ? "lock" : "pw"), left:a.fails < 5 ? 5 - a.fails : 10 - a.fails, until:a.lock || 0}); }
-      a.fails = 0; a.lock = 0; r[AI.last] = new Date();
+      a.fails = 0; a.lock = 0;
       /* (v30 · 1차 점검 C12) 선생님이 이미 승인한 기기(기다리는 동안 앱을 닫음) = 다시 로그인하면 바로 들어감 · 그 승인 줄은 지움 (예전엔 승인을 버리고 또 기다림) */
       const ap = a.pend.find(x=>x && x.dk === dk && x.st === "ok" && now - (x.at || 0) < 864e5);
       if (ap) a.pend = a.pend.filter(x=>x !== ap);
       const pad = d.pad ? acPadOk_(dk, d.pad) : null;   /* (v32) 🏫 등록한 학원 패드 = 선생님 승인 없이 */
       /* (v33) 아는 기기 = 기기 코드(dk) + 그 기기만 가진 비밀값(ds)이 맞을 때만 (예전엔 dk 만 봄 → 공개된 기기 코드로 승인 없이 들어감) */
       const known = !pad && acDevOk_(a, dk, d.ds);
-      if (ap || pad || known || acTrusted_(a, dk)){ const ds = known ? acDevKeep_(a, dk, d.ds) : acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }
+      if (ap || pad || known || acTrusted_(a, dk)){ const ds = known ? acDevKeep_(a, dk, d.ds) : acDevAdd_(a, dk, pad ? "🏫 " + pad.n : d.n), fc = AC_FBC; a.tag = acTag_(r, a, dk); AC_FBC = fc; r[AI.last] = new Date(); acPut_(sh, i, acSync_(r, a)); return acWin_(a, dk, ds); }   /* (v789) 마지막 로그인 = 들어온 때만 (승인 기다림은 아님) */
       a.pend = a.pend.filter(x=>x && x.dk !== dk && now - (x.at || 0) < 864e5); const pid = acRnd_(20);
       a.pend.push({pid:pid, dk:dk, n:txt_(d.n, 30) || "기기", at:now, st:"w"}); while (a.pend.length > AC_PEND_MAX) a.pend.shift();
       acPut_(sh, i, acSync_(r, a)); return json_({ok:true, v:SERVER_V, wait:true, pid:pid, acct:{id:a.id, n:a.n}}); }); }
@@ -1585,7 +1595,8 @@ function chatT_(d){
 /* 선생님 쪽 (teacher_ 안에서 열쇠 확인 뒤) */
 function acctT_(d){
   const pub = a=>({uid:a.uid, id:a.id, n:a.n, t:a.t, rid:a.rid, pk:a.pk, fails:a.fails, lock:a.lock > Date.now() ? a.lock : 0, tl:a.fails >= 10, st:a.st,
-    devs:a.devs.map(x=>({dk:x.dk, n:x.n, at:x.at, u:x.u})), pend:a.pend.filter(x=>x && x.st === "w" && Date.now() - (x.at || 0) < 864e5).map(x=>({pid:x.pid, n:x.n, at:x.at})), made:a.made, last:a.last, tag:a.tag || ""});
+    devs:a.devs.map(x=>({dk:x.dk, n:x.n, at:x.at, u:x.u})), pend:a.pend.filter(x=>x && x.st === "w" && Date.now() - (x.at || 0) < 864e5).map(x=>({pid:x.pid, n:x.n, at:x.at})), made:a.made, last:a.last, tag:a.tag || "",
+    ask:a.pend.reduce((m, x)=>x && x.st === "w" && Date.now() - (x.at || 0) >= 864e5 ? Math.max(m, x.at || 0) : m, 0)});   /* (v789) ask = 승인을 못 받고 하루가 지난 마지막 요청 */
   if (d.type === "acctList"){ const {rows} = acRows_(); return json_({ok:true, v:SERVER_V, fb:acFbChk_(), open:+(PropertiesService.getScriptProperties().getProperty("ACCT_OPEN") || 0), list:rows.map(r=>pub(acObj_(r)))}); }
   if (d.type === "acctOpen"){ const days = Math.max(0, Math.min(14, Math.round(Number(d.days) || 0))), P = PropertiesService.getScriptProperties();
     if (days) P.setProperty("ACCT_OPEN", String(Date.now() + days * 864e5)); else P.deleteProperty("ACCT_OPEN");
@@ -1625,7 +1636,8 @@ function acctT_(d){
     if (d.type === "acctEdit"){
       if (d.id != null){ const id = String(d.id).trim().toLowerCase(); if (!AC_ID_RE.test(id) || AC_RESERVED.indexOf(id) >= 0) return json_({ok:false, err:"badid"});
         if (rows.some((x, j)=>j !== i && String(x[AI.id]) === id)) return json_({ok:false, err:"dupid"}); r[AI.id] = id; }
-      if (d.t != null) r[AI.t] = txt_(d.t, 20);
+      if (d.t != null){ r[AI.t] = txt_(d.t, 20);   /* (v789) 옮길 반에 같은 이름이 있으면 막음 */
+        if (d.n == null && rows.some((x, j)=>j !== i && String(x[AI.st]) !== "closed" && String(x[AI.t] || "") === String(r[AI.t] || "") && acNk_(x[AI.n]) === acNk_(r[AI.n]))) return json_({ok:false, err:"dupname"}); }
       if (d.n != null){ const n = txt_(plain_(d.n), 12); if (!n || AC_STAFF.test(n)) return json_({ok:false, err:"badname"});
         if (rows.some((x, j)=>j !== i && String(x[AI.st]) !== "closed" && String(x[AI.t] || "") === String(r[AI.t] || "") && acNk_(x[AI.n]) === acNk_(n))) return json_({ok:false, err:"dupname"}); r[AI.n] = n; acTagName_(tag_(r[AI.tag]), n); }
       acPut_(sh, i, r); return json_({ok:true, v:SERVER_V, a:pub(acObj_(r))}); }
@@ -1713,6 +1725,7 @@ function report_(){
     lesson: g("수업 기록", "A3:I40"),
     prog:  g("진도표", "A3:H80"),
     nicks: g("기기별 이름", "B5:B300").map(r=>String(r[0]).trim()).filter(n=>n && !/^PLAYER$/i.test(n)),   // (v308) 보내기 받는 아이 = 게임 이름(닉네임)
+    acts:  actsWait_(),   // (v789) 🎁 아직 못 받은 조치
     tags:  tagList_().filter(x=>x.dev).map(x=>[x.tag, x.nick, x.first]),   // (v404) 🏷 태그 · 지금 이름 · 처음 이름
     learn: (function(){ try { return learn_(); } catch(err){ return null; } })(),
     rk:    (function(){ try { return rstat_(); } catch(err){ return {err:String(err).slice(0, 120)}; } })(),   // (v667) 📊 랭킹 통계 (주·월: 하루 1등 · 한 날 · 푼 문제)

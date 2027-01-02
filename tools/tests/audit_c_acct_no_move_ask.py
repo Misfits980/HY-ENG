@@ -145,7 +145,7 @@ async def main():
                 return seen
 
             # ── 1) 대조: ☁️ 백업만 · 로그인 안 한 기기(이름 토토) — 묻는지 (시험이 맞는지) ──
-            cctx, cp = await device("C", "acct", "r1", "토토", "()=>{ localStorage.setItem('hyeng_nick','토토'); sessionStorage.setItem('hyeng_acct_skip','1'); }")
+            cctx, cp = await device("C", "acct", "r1", "토토", "()=>{ localStorage.setItem('hyeng_nick','토토'); localStorage.setItem('hyeng_me', JSON.stringify({id:'r1', at:Date.now()})); sessionStorage.setItem('hyeng_acct_skip','1'); }")   # (v789) v782 부터 계정이 켜지면 이름만 적은 기기는 그 아이로 안 묶임 → 예전에 묶인 기기로 대조
             ca = await wait_ask(cp, 20) or {"on": False, "t": ""}
             cs = await eval_ok(cp, STATE)
             print("   대조 기기:", cs, ca, flush=True)

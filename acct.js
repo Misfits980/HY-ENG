@@ -936,7 +936,9 @@ const AdmA={
   fbWhy(c){ c=String(c); return c==="nosec" ? "시트 서버에 Firebase 열쇠(FB_SECRET)가 없어서 계정을 켤 수 없어요 — Apps Script ⚙ 프로젝트 설정 → 스크립트 속성에 FB_SECRET 을 넣어 주세요 (값은 아무에게도 보내지 마세요)"
       : c==="401" ? "시트 서버의 Firebase 열쇠(FB_SECRET)가 안 맞아요 — Firebase 콘솔의 데이터베이스 비밀번호를 다시 복사해 스크립트 속성 FB_SECRET 에 넣어 주세요"
       : "시트 서버가 Firebase 에 쓰지 못했어요 ("+c+") — 잠시 뒤 다시"; },
-  row(a){ const st=a.tl?'<span class="st lock">🔒 선생님 풀기</span>':a.lock?'<span class="st lock">🔒 '+Math.ceil((a.lock-Date.now())/60000)+'분</span>':(a.pend||[]).length?'<span class="st wait">⏳ 승인</span>':(a.devs||[]).length?'<span class="st ok">✅ '+a.devs.length+'대</span>':'<span class="st none">아직 로그인 안 함</span>';
+  /* (v789) 로그인은 했는데 선생님 승인을 못 받고 하루가 지난 아이 — 예전엔 기다리던 줄이 말없이 사라져 「아직 로그인 안 함」으로만 보였음 (서버 v36 = ask · 그 전 서버는 last = 마지막으로 비밀번호를 맞힌 때) */
+  ask(a){ const t=+a.ask||+a.last||Date.parse(a.last||"")||0; return !a.tag && !(a.devs||[]).length && !(a.pend||[]).length && t>0 ? new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}).replace(/\.\s*$/,"").replace(/\.\s*/,"/") : ""; },
+  row(a){ const st=a.tl?'<span class="st lock">🔒 선생님 풀기</span>':a.lock?'<span class="st lock">🔒 '+Math.ceil((a.lock-Date.now())/60000)+'분</span>':(a.pend||[]).length?'<span class="st wait">⏳ 승인</span>':(a.devs||[]).length?'<span class="st ok">✅ '+a.devs.length+'대</span>':a.tag?'<span class="st none">로그아웃함</span>':this.ask(a)?'<span class="st wait">⚠️ '+esc(this.ask(a))+' 승인 못 받음</span>':'<span class="st none">아직 로그인 안 함</span>';
     const op=this.open===a.uid; let h='<div class="acR'+(op?' op':'')+'"><button class="acRh" data-acx="op" data-u="'+a.uid+'"><b>'+esc(a.n)+'</b><small class="mono">'+esc(a.id)+(a.tag?' · #'+esc(a.tag):'')+'</small>'+st+'</button>';
     if(op){ const tsel=Object.keys(this.teams()).map(t=>'<option value="'+esc(t)+'"'+(t===a.t?' selected':'')+'>'+esc(this.tn(t))+'</option>').join("");
       h+='<div class="acD"><div class="kv"><span>🪪 아이디</span><input id="acE_id" value="'+esc(a.id)+'" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="mini" data-acx="eid" data-u="'+a.uid+'">바꾸기</button></div>'
@@ -1000,7 +1002,9 @@ const AdmA={
     if(a==="open"){ r=await Acct.call({type:"acctOpen", tk:this.tk, days:this.openUntil>Date.now()?0:3}); return done(r, this.openUntil>Date.now()?"승인 없이 기간을 끝냈어요":"3일 동안 처음 기기도 승인 없이 들어가요 (옮겨 가는 주에)"); }
     if(a==="eid"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", id:($$("acE_id")||{}).value})); return done(r, "아이디를 바꿨어요 — 부모님께 새 쪽지를"); }
     if(a==="en"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", n:($$("acE_n")||{}).value})); return done(r, "게임 이름을 바꿨어요"); }
-    if(a==="et"){ r=await Acct.call(Object.assign(P, {type:"acctEdit", t:($$("acE_t")||{}).value})); return done(r, "반을 옮겼어요"); }
+    if(a==="et"){ const t=($$("acE_t")||{}).value, me=(this.L||[]).find(x=>x.uid===u), nn=x=>String(x||"").replace(/\s+/g,"").toLowerCase();   /* (v789) 옮길 반에 같은 이름이 있으면 막음 (이름 바꾸기 · 새로 만들기와 같게) */
+      if(me && t!==me.t && (this.L||[]).some(x=>x.uid!==u && x.st!=="closed" && x.t===t && nn(x.n)===nn(me.n))){ this.note="⚠️ 그 반에 같은 이름 「"+esc(me.n)+"」 아이가 있어요 — 게임 이름을 먼저 바꿔 주세요"; this.paint(); return; }
+      r=await Acct.call(Object.assign(P, {type:"acctEdit", t:($$("acE_t")||{}).value})); return done(r, "반을 옮겼어요"); }
     if(a==="pw"){ r=await Acct.call(Object.assign(P, {type:"acctPw", pw:String(($$("acE_pw")||{}).value||"").toLowerCase().replace(/[^a-z0-9]/g,"")})); return done(r, "새 비밀번호로 바꿨어요"); }
     if(a==="pwb"){ r=await Acct.call(Object.assign(P, {type:"acctPw", birth:1})); return done(r, "처음 비밀번호(생일)로 되돌렸어요"); }
     if(a==="ul"){ r=await Acct.call(Object.assign(P, {type:"acctUnlock"})); return done(r, "잠금을 풀었어요"); }
@@ -1027,6 +1031,10 @@ window.AcctAdm={ card:tk=>{ if(AdmA.onState===undefined){ AdmA.onState=null; Acc
 /* (v753 P1-C) 🟢 관리 머리 줄 띠 「🔐 승인 n」 — 새 기기 승인을 기다리는 수 · 아직 안 불러왔으면 한 번 불러옴(tk) 그동안은 null */
 /* (v753 P1-F) 🔔 승인 카드 html(🏠 오늘 · ⚙️ 🔐 계정) · 🔓 처음 기기 승인 없이 ~날짜(띠 회색 칩) · 관리 화면이 열려 있는 동안 30초마다 다시 불러옴(숨김이면 쉼 · HY_APPR_MS = 시험용) */
 try{ const A=window.AcctAdm; A.appr=()=>{ try{ return AdmA.apprHtml(); }catch(e){ return ""; } };
+  /* (v789) 조치 「대상」을 아이 번호로 — 계정의 명단 번호(rid) · 같은 이름이 하나일 때 · 번호를 모르면 "" */
+  A.tagOf=(k, names)=>{ try{ const L=(AdmA.L||[]).filter(a=>a && a.st!=="closed"), q=x=>String(x||"").replace(/\s+/g,"").toLowerCase(), h=k && L.find(a=>a.rid===k); if(h) return /^\d{4}$/.test(h.tag||"") ? h.tag : "";
+      const N=(names||[]).map(q).filter(Boolean), M=L.filter(a=>N.indexOf(q(a.n))>=0); return M.length===1 && /^\d{4}$/.test(M[0].tag||"") ? M[0].tag : ""; }catch(e){ return ""; } };
+  A.stuck=()=>{ try{ return AdmA.onState===false ? [] : (AdmA.L||[]).filter(a=>a && a.st!=="closed" && !a.tag && !(a.devs||[]).length && !(a.pend||[]).length && !a.lock && !a.tl).map(a=>({n:a.n, t:a.t, ask:AdmA.ask(a)})); }catch(e){ return []; } };
   A.openTil=()=>(+AdmA.openUntil||0)>Date.now() ? +AdmA.openUntil : 0;
   A.poll=(on, tk, cb)=>{ clearInterval(AdmA._pt); AdmA._pt=0; AdmA.cb=on ? (cb||null) : null; if(!on) return; if(tk) AdmA.tk=tk;
     AdmA._pt=setInterval(()=>{ try{ const s=document.getElementById("shAdmin"); if(document.hidden || !s || !s.classList.contains("on") || !AdmA.tk || (AdmA.L===null && !AdmA.err)) return; AdmA.load(true); }catch(e){} }, +window.HY_APPR_MS||30000); }; }catch(e){}

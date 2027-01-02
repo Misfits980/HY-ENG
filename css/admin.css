@@ -1591,3 +1591,27 @@ span.mcT{cursor:default}
 #shAdmin .a2WkP button,#shAdmin .adSub button{background:#fff;border:1px solid #d6d0e6;color:#2c2546;box-shadow:none} #shAdmin .a2WkP button.on,#shAdmin .adSub button.on{background:#5a43cf;border-color:#5a43cf;color:#fff;box-shadow:0 3px 10px rgba(90,67,207,.28)} #shAdmin .a2WkP button.on *,#shAdmin .adSub button.on span,#shAdmin .adSub button.on b{color:#fff}
 @media (max-width:640px){ .tnTc small{white-space:normal;line-height:1.2} }
 #shAdmin .adRlvBulk .mini.go:disabled{opacity:1;background:#dcd6ea;border-color:#dcd6ea;color:#574f74}
+/* (v789) 🔐 아이 계정 · 📦 맡긴 기록 · 🏫 학원 패드 — v787 낮 모양으로 바꿀 때 빠진 곳 (흰 바탕에 옅은 노랑 글 · 회색 줄이라 안 읽혔음) */
+#shAdmin #acAdm .acNote{background:#fff4d6;border:1px solid #f0c869;color:#6a4700;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;margin:8px 0}
+#shAdmin #acAdm .acNote.bad{background:#ffeef1;border-color:#f3a9b5;color:#a11630}
+#shAdmin #acAdm .acList{gap:8px}
+#shAdmin #acAdm .acR{background:#fff;border:1px solid #ddd8ee}
+#shAdmin #acAdm .acR.op{border-color:#5b41d0}
+#shAdmin #acAdm .acRh{background:#fff;min-height:50px;color:#1e1440}
+#shAdmin #acAdm .acR.op .acRh{background:#f3f0ff}
+#shAdmin #acAdm .mono{color:#5b4f86;font-size:13px;letter-spacing:.5px}
+#shAdmin #acAdm .st{font-size:12.5px;padding:4px 10px}
+#shAdmin #acAdm .st.ok{background:#dff5e6;color:#0f6b40}
+#shAdmin #acAdm .st.wait{background:#fff0c9;color:#7a4f00}
+#shAdmin #acAdm .st.lock{background:#ffe3e8;color:#a11630}
+#shAdmin #acAdm .st.none{background:#eeebf8;color:#574b80}
+#shAdmin #acAdm .acD{background:#faf9ff;border-top:1px solid #e6e1f6;padding:12px;gap:10px}
+#shAdmin #acAdm .kv>span{color:#3a2f62}
+#shAdmin #acAdm .kv small,#shAdmin #acAdm .dv small{color:#5d5283}
+#shAdmin #acAdm .kv input,#shAdmin #acAdm .kv select{background:#fff;color:#1e1440;border:1px solid #c9c2e4}
+#shAdmin #acAdm .acPads{background:#f6f4fd;border:1px solid #e6e1f6}
+#shAdmin #acAdm .acRes em{color:#7a4f00}
+#shAdmin #acAdm .mini.warn{background:#c02640;color:#fff;border-color:#c02640}
+#shAdmin .acApA{background:#c43063}
+#shAdmin .acAppr.ok .acApA{background:#1f7f45}
+#shAdmin .adSub button .sbN{background:#c81e42}

@@ -48,7 +48,7 @@ try{ if(window.HY_QA!==true && (/[?&]qa=1(&|$)/.test(location.search) || session
     W.ot=setTimeout(function(){ try{ window.GUARD && GUARD.report && GUARD.report("old", "옛 모양/단어 파일로 켬(새 버전 파일을 못 받음 · 인터넷 확인): "+W.old.join(" · ")); }catch(x){} }, 1500); }catch(x){} });
     if(S.startMessages) S.startMessages(); } }catch(e){}
 })();</script>
-<link rel="stylesheet" id="hyCss" href="css/hy.css?h=9f9716b6" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
+<link rel="stylesheet" id="hyCss" href="css/hy.css?h=51be291a" onload="window.HY_CSSW&&HY_CSSW.ok()" onerror="window.HY_CSS_BAD=1;window.HY_CSSW&&HY_CSSW.bad()">   <!-- (v753) 🎨 핵심 모양(index.html 에서 나눔) — index.html 과 같이(병렬) 받음 · 못 받으면 켜기 지킴이가 바로 🔄 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>HY ENG — 단어 게이트 러너</title>
 <meta name="theme-color" content="#100b22">
@@ -646,8 +646,8 @@ try{ HY_BOOT.mark("main"); }catch(e){}
 const HY_MODS = {"gramui":{"js":"js/gramui.js","css":"css/gramui.css"},"paper":{"js":"js/paper.js","css":"css/paper.css"},"cls":{"js":"js/class.js","css":"css/class.css"},"run":{"js":"js/run.js"},"admin":{"js":"js/admin.js","css":"css/admin.css","deps":["cls","paper"]}};
 /* MODS:end */
 /* MODH:start — tools/swhash.py 가 고침 (손으로 고치지 마세요) */
-const HY_MODH_FOR = "v788";
-const HY_MODH = {"css/admin.css":"77f0178043e7f82d","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"5aa06eeb893ce8f9","js/class.js":"241bad953bd19543","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
+const HY_MODH_FOR = "v789";
+const HY_MODH = {"css/admin.css":"08bd9d19a5abeb6d","css/class.css":"4104d892d8c4b4cc","css/gramui.css":"6501aa0502d3f1d2","css/paper.css":"33875ef6ea7920b5","js/admin.js":"2672d42b1995bfae","js/class.js":"f1c14da82be1ecc1","js/gramui.js":"8a16fc964063b3d2","js/paper.js":"5e671b4e933ff6aa","js/run.js":"6b8d3ae60b29200a"};
 /* MODH:end */
 const HYMOD = (function(){
   const M = HY_MODS, done = {}, busy = {}, ran = {}, broke = {}, log = [];
@@ -5860,7 +5860,7 @@ const NameCard = {
   st(){ let s=null; try{ s=JSON.parse(localStorage.getItem(this.KEY)); }catch(e){} return (s && typeof s==="object") ? s : {free:1, n:0}; },
   put(s){ try{ localStorage.setItem(this.KEY, JSON.stringify(s)); }catch(e){} },
   cur(){ try{ return (localStorage.getItem("hyeng_nick")||"").trim(); }catch(e){ return ""; } },
-  /* (v362) 사용자: 닉네임 글자 제한 필요 — 「패트와 매트(패트)」처럼 길고 기호가 섞이면 시트·순위·이름 고르기에서 잘리고 둘로 갈림
+  /* (v362) 사용자: 닉네임 글자 제한 필요 — 「쿠키와 젤리(쿠키)」처럼 길고 기호가 섞이면 시트·순위·이름 고르기에서 잘리고 둘로 갈림
      → 한글·영어·숫자·띄어쓰기만 · 8글자까지 (이미 정한 이름은 그대로, 새로 정하거나 바꿀 때부터) */
   MAX:8,
   clean(v){ return Array.from(String(v||"").normalize("NFC").replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/g,"").replace(/\s+/g," ").trim()).slice(0, this.MAX).join("").trim(); },
@@ -5871,10 +5871,14 @@ const NameCard = {
     try{ setTimeout(()=>Tag.sync(), 600); }catch(e){} },   // (v404) 🏷 이름을 처음 정하면 태그가 생김 (바꿔도 태그는 그대로)
   /* 바꾸기 — 성공하면 "" · 아니면 아이에게 보일 말 */
   /* (v723) 바꿀 수 있는지만 (보석·무료권을 쓰지 않고) — 계정 아이는 서버에 묻기 전에 */
+  /* (v789) 학원 친구(반 있는 명단) 이름으로는 못 바꿈 — 이름만 바꾼 기기가 그 친구 기록 · 보석에 섞이지 않게 (처음 정하기 · 선생님 조치는 그대로) */
+  taken(v){ try{ if(Kid.teacher() || Kid.shared()) return false; const old=this.cur(); if(!old || /^player$/i.test(old)) return false;
+      const K=HyBoss.kids()||{}, b=Kid.bound(), me=(b && b.id)||"", n=Kid.nk(v); return !!n && Object.keys(K).some(k=>k!==me && K[k] && K[k].t && Kid.nk(K[k].n)===n); }catch(e){ return false; } },
+  TAKEN:"학원 친구 이름이에요 — 다른 이름을 적어 주세요 (내 이름이 맞으면 선생님께 말해요)",
   pre(raw){ const v=this.clean(raw), old=this.cur(), s=this.st(); if(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/.test(String(raw||"").trim())) return "한글·영어·숫자만 쓸 수 있어요 (기호·이모지 빼고)";
     if(Array.from(String(raw||"").trim()).length>this.MAX) return "이름은 "+this.MAX+"글자까지예요"; if(!v) return "이름을 적어 주세요"; if(v.toUpperCase()==="PLAYER") return "다른 이름을 적어 주세요";
     if(/^한양|패드$/.test(v)) return "「한양…」「…패드」는 학원 공용 패드 이름이에요 — 다른 이름을 적어 주세요"; if(HY_STAFF_NAME.test(v)) return "「선생님 · 관리자」 같은 이름은 쓸 수 없어요 — 내 이름을 적어 주세요";
-    if(v===old) return "지금 이름과 같아요"; if(old && !/^player$/i.test(old) && !((s.free|0)>0) && Wallet.gems()<this.PRICE) return "보석이 모자라요 (💎 "+this.PRICE+" 필요)"; return ""; },
+    if(v===old) return "지금 이름과 같아요"; if(this.taken(v)) return "「"+v+"」 — "+this.TAKEN; if(old && !/^player$/i.test(old) && !((s.free|0)>0) && Wallet.gems()<this.PRICE) return "보석이 모자라요 (💎 "+this.PRICE+" 필요)"; return ""; },
   change(raw, force){
     try{ if(!force && Kid.shared()) return "공용 패드 이름은 선생님이 관리 화면에서 바꿔요"; }catch(e){}   /* (v417) 「…패드」 이름이 바뀌면 공용 패드가 아니게 됨 */
     const v=this.clean(raw), old=this.cur(), s=this.st();
@@ -5885,6 +5889,7 @@ const NameCard = {
     if(!force && /^한양|패드$/.test(v)) return "「한양…」「…패드」는 학원 공용 패드 이름이에요 — 다른 이름을 적어 주세요";
     if(!force && HY_STAFF_NAME.test(v) && !Kid.teacher()) return "「선생님 · 관리자」 같은 이름은 쓸 수 없어요 — 내 이름을 적어 주세요";   /* (v722) 보안 점검 33: 선생님인 척 하기 */   /* (v477) 개인 패드가 공용 패드처럼 바뀌어 기록이 따로 가던 것 */
     if(v===old) return "지금 이름과 같아요";
+    if(!force && this.taken(v)) return "「"+v+"」 — "+this.TAKEN;
     let how;
     if(force) how=force;
     else if(!old || /^player$/i.test(old)) how="처음";   /* (v684) 예전 기본 이름 PLAYER 는 「처음 정하기」(무료권·보석 안 씀) — My Town 에 들어가려고 이름을 정할 때 막히지 않게 */
@@ -6622,7 +6627,7 @@ function gameOver(){ Later.reset(); try{ SFX.keep(false); }catch(e){} try{ Loot.
   $("scOver").classList.add("on");
 }
 /* 학원 시트에 함께 보내는 한 판 기록 — 보스 처치·최대 콤보·끝난 이유 등 (시트 코드가 받는 칸만 저장된다) */
-const GAME_VER = "v788";
+const GAME_VER = "v789";
 try{ window.GAME_VER = GAME_VER; }catch(e){}   /* (v752) 오류 기록(guard.js)이 화면 버전을 적게 — 예전엔 서비스 워커 저장소 이름으로 적어 옛 버전처럼 보였음 */
 try{ const vt=document.getElementById("verTag"); if(vt) vt.textContent=GAME_VER; }catch(e){}   // (v234) 기기에 새 버전이 들어왔는지 선생님이 바로 볼 수 있게
 /* 상점 물건 이름 찾기 (구글 시트 기록용) */
@@ -6655,7 +6660,7 @@ function rankRows(diff){
 function canPause(){ return !!G.running && (G.paused || (!G.overFade && !G.finishing)); }
 /* (v322) 시트 '플레이(초)'에서 쉬는 시간을 뺀다 — 멈춘 동안 시간을 따로 센다 */
 function pauseTally(){ if(G.pauseAt){ G.pauseMs=(G.pauseMs||0)+Math.max(0, Date.now()-G.pauseAt); G.pauseAt=0; } }
-/* (v563) 사용자: 「유이홍이 탭을 뒤로 보내 두었더니 846분」 — 화면이 가려진 동안(멈출 수 없던 때: 넘어지는 연출 등)도 뺀다 (G.hidAt)
+/* (v563) 사용자: 「별사탕이 탭을 뒤로 보내 두었더니 846분」 — 화면이 가려진 동안(멈출 수 없던 때: 넘어지는 연출 등)도 뺀다 (G.hidAt)
    runActMs = 실제로 달린 시간 (쉼·가려짐 뺌) → 시트 '플레이(초)' · 📅 오늘 한 아이 · ⏰ 언제 했나 */
 function hidTally(){ if(G.hidAt){ G.pauseMs=(G.pauseMs||0)+Math.max(0, Date.now()-G.hidAt); G.hidAt=0; } }
 /* 화면이 가려져 있던 시간 합 (페이지를 연 뒤) — 문법 등 따로 멈춤이 없는 화면의 시간에서 뺄 때 */
@@ -10299,7 +10304,7 @@ const StudyUI = {
     try{ if(!TEST_STAGE && this._dy!==this.t0 && (this.done|0)>0){ this._dy=this.t0; this._dyN=this.nOk|0; this._dyW=this.wrong|0; HyDay.add({s:1, so:this.nOk|0, sw:this.wrong|0}, null, null, Date.now()-Math.min(3600e3, this.tk()), this.t0); }
       else if(!TEST_STAGE && this._dy===this.t0){ const dn=(this.nOk|0)-(this._dyN|0), dw=(this.wrong|0)-(this._dyW|0); if(dn>0 || dw>0){ this._dyN=this.nOk|0; this._dyW=this.wrong|0; const o={}; if(dn>0) o.so=dn; if(dw>0) o.sw=dw; HyDay.add(o); } } }catch(e){}   /* (v754 P2 A3) 이어 하기로 다시 열어 끝내도 한 판 = 한 번 · 맞힌 수는 더 푼 만큼만 (예전: 나갈 때·끝낼 때 두 번 셈 → s=4 · so 39) */   // (v330) 📅 오늘 한 아이 · (v563) ⏰ 시간 막대 = 실제로 푼 시간 (예전엔 판 시작 t0 — 이어 하기·뒤로 보낸 탭이면 846분)
     try{ if(!Online.on() || TEST_STAGE || this._lg===this.t0) return; this._lg=this.t0;   // 한 번 공부에 한 줄만
-      /* (v277) 이어 하기로 다시 열고 바로 또 나가면 같은 '중간에 나감' 줄이 두 번 (시트 10-15 최선아 19-3) → 같은 판·같은 진도의 나감은 한 번만 */
+      /* (v277) 이어 하기로 다시 열고 바로 또 나가면 같은 '중간에 나감' 줄이 두 번 (시트 10-15 몽글 19-3) → 같은 판·같은 진도의 나감은 한 번만 */
       const lk=this.t0+":"+(this.done|0)+":"+(this.wrong|0);
       if(why==="quit"){ let last=""; try{ last=localStorage.getItem("hyeng_study_lastquit")||""; }catch(e){} if(last===lk) return; try{ localStorage.setItem("hyeng_study_lastquit", lk); }catch(e){} }
       let nick="PLAYER"; try{ nick=(($("nick").value||"PLAYER").trim().slice(0,10).toUpperCase())||"PLAYER"; }catch(e){}
@@ -11678,7 +11683,7 @@ const Kid = {
   bound(){ try{ const o=JSON.parse(localStorage.getItem("hyeng_me")); return o && o.id ? o : null; }catch(e){ return null; } },
   dev(){ let o=this.bound(); const nick=this.nick(), nm=(!nick || /^player$/i.test(nick)) ? "플레이어" : nick; let K={}, ok=false; try{ K=HyBoss.kids()||{}; ok=!!HyBoss.ok; }catch(e){}
     if(o && ok && Object.keys(K).length && !K[o.id] && !/^d/.test(o.id) && !(o.mk && Math.abs(Date.now()-(o.at||0))<600000)){   /* (v777) 방금(10분) 내가 만든 줄은 빼고 — 올리기 전에 물어본 옛 명단이 늦게 오면 「지워졌다」로 보고 같은 이름을 하나 더 만들었음 (느린 와이파이) */ try{ localStorage.removeItem("hyeng_me"); }catch(e){} o=null; }   // 선생님이 그 줄을 지움 → 다시 찾기
-    /* (v722) 선생님 조치 「이름」으로 이름을 바꾼 기기(hyeng_rebind) — 저절로 생긴 명단 줄(반 없음)에 붙어 있으면 새 이름과 똑같은 명단 아이 한 명에게 옮김 (예: 둘째 기기 「김연우」 → 「패트」) */
+    /* (v722) 선생님 조치 「이름」으로 이름을 바꾼 기기(hyeng_rebind) — 저절로 생긴 명단 줄(반 없음)에 붙어 있으면 새 이름과 똑같은 명단 아이 한 명에게 옮김 (예: 둘째 기기 「젤리」 → 「쿠키」) */
     if(o && ok && K[o.id]){ let rb=""; try{ rb=localStorage.getItem("hyeng_rebind")||""; }catch(e){}
       if(rb){ const r=K[o.id], n=this.nk(rb), ex=Object.keys(K).filter(k=>k!==o.id && this.nk(K[k].n)===n);
         if(r.nw && !r.t && n && this.nk(r.n)!==n && ex.length===1){ const old=o; o={id:ex[0], at:Date.now()}; try{ localStorage.setItem("hyeng_me", JSON.stringify(o)); }catch(e){}
@@ -11692,7 +11697,7 @@ const Kid = {
     try{ if(window.Acct && !Acct.on() && ((Acct.locked && Acct.locked()) || localStorage.getItem("hyeng_acct_glock")==="1")) return false; }catch(e){}   /* (v782) 🔐 로그인 안 한 기기(게스트)는 이름만 친구 이름으로 적어도 그 친구로 안 묶임 (친구 앞으로 온 수업 보석을 가져가던 것) */
     if(HY_STAFF_NAME.test(nick)){ try{ localStorage.removeItem("hyeng_kid"); }catch(e){} return false; }   /* (v732) 「선생님」 이름 기기(선생님 기기 표시가 없는) — 반 명단에 🆕 「선생님」 아이 줄을 만들지 않음 */
     let ok=false, K={}; try{ ok=!!HyBoss.ok && !HyBoss.stale; K=HyBoss.kids()||{}; }catch(e){} if(!ok) return false;
-    if(!Object.keys(K).length) return false;   /* (v722) 사용자: 「여러 김연우들이 생겼어」 — 명단을 아직 못 받았는데(빈 명단 · 못 읽음) 「명단에 없음」으로 보고 새 줄을 만들던 것 (한 기기가 하루에 3줄) */
+    if(!Object.keys(K).length) return false;   /* (v722) 사용자: 「여러 젤리들이 생겼어」 — 명단을 아직 못 받았는데(빈 명단 · 못 읽음) 「명단에 없음」으로 보고 새 줄을 만들던 것 (한 기기가 하루에 3줄) */
     const n=this.nk(nick); let id=null;
     try{ const old=JSON.parse(localStorage.getItem("hyeng_kid")); if(old && old.id && K[old.id]){ const r=this.nk(K[old.id].n); if(r===n || this.near(r, n)) id=old.id; } }catch(e){}
     let mk=0; this.amb=0;
@@ -11718,7 +11723,7 @@ const Kid = {
     try{ setTimeout(()=>{ try{ LiveRank.draw(); }catch(e){} }, 60); }catch(e){}   /* (v667) 「⭐ 나」 줄 = 고른 아이 등수로 */
     /* (v672) 크롬 점검: 공용 패드에서 이름을 새로 고르거나 만든 뒤에도 Daily 30 지도가 앞 아이(패드)의 책·진도를 그대로 보여 줬음(닫았다 열어야 바뀜) → 지도 화면이면 그 아이 것으로 다시 그림 (문제 푸는 중이면 안 건드림) */
     try{ const o0=this._lastSet; this._lastSet=v && v.id; if(this.shared() && v && v.id && o0!==v.id) setTimeout(()=>{ try{ const P=$("stPath"); if($("scStudy").classList.contains("on") && P && P.style.display!=="none") StudyUI.open(); }catch(e){} }, 80); }catch(e){} },
-  /* (v417) 🧸 패드 주인 — 사용자: "유치부는 아직 자기 패드가 없어 (루아·주호·단우·경훈·라언) · 늘 자기 패드를 사용 · 보석은 우리 애들이 썼으면"
+  /* (v417) 🧸 패드 주인 — 사용자: "유치부는 아직 자기 패드가 없어 (유치부 다섯 명) · 늘 자기 패드를 사용 · 보석은 우리 애들이 썼으면"
      공용 패드 한 대 = 유치부 아이 한 명의 패드. 주인이 하면(이름을 안 골라도) 내 기기처럼 · 다른 아이가 이름을 고르면 수업 모드:
      진도·보석·도감은 이 패드 주인 것과 따로(…@아이 칸) + 받은 💎·별·단어·물건은 서버로 → 그 아이 기기가 켤 때 받음 (Gift) */
   owner(){ if(!this.shared()) return null; try{ const o=JSON.parse(localStorage.getItem("hyeng_pad_owner")); return o && o.k ? o : null; }catch(e){ return null; } },
@@ -11730,7 +11735,7 @@ const Kid = {
   /* (v322) 공용 패드 — Daily 30·달리기를 시작할 때 이름을 고른 지 3분 넘었으면 「민준 맞아요?」 한 번 (다음 아이가 앞 아이 이름으로 기회를 쌓지 않게) */
   /* (v337) QA: strict = 주간 보스 화면 — 한 번 '네' 했어도 3분 넘었으면 다시 물음 (20분 안에 패드를 넘기면 다음 아이가 앞 아이 기회를 썼다) */
   confirm(cb, strict){ cb=cb||(()=>{}); const v=this.get(); let roster=false; try{ roster=Object.keys(HyBoss.kids()).length>0; }catch(e){}
-    const own=!v && roster && this.shared() && this.owner();   /* (v417) 🧸 주인 패드 — 이름을 안 골랐으면 「루아 맞아요?」(다른 친구면 바꾸기) */
+    const own=!v && roster && this.shared() && this.owner();   /* (v417) 🧸 주인 패드 — 이름을 안 골랐으면 「구름 맞아요?」(다른 친구면 바꾸기) */
     if(!own && (!v || !this.shared() || !roster || (v.ok && !strict) || Date.now()-((strict && v.okAt) || v.pk || v.at || 0)<3*60000) || $("kidAsk") || $("kidPick")) return cb();
     const d=document.createElement("div"); d.className="rdJoin"; d.id="kidAsk"; const nm=own ? own.n : v.n;
     d.innerHTML='<div class="rdJoinIn kaIn"><b>👤 '+Raid.esc(nm)+' 맞아요?</b><p>'+(own?'🧸 이 패드 주인이에요 — 다른 친구면 「바꾸기」':'⚔️ 공격 기회가 이 이름으로 쌓여요')+'</p><div class="wbPopB"><button class="stBossBtn" data-ka="y">네</button><button class="stLater" data-ka="c">바꾸기</button></div></div>';
@@ -11862,15 +11867,15 @@ const Move = {
 try{ if(localStorage.getItem("hyeng_teacher_dev")==="1" && localStorage.getItem("hyeng_kid")) setTimeout(()=>{ try{ Kid.setTeacher(true); }catch(e){} }, 2500); }catch(e){}
 /* (v732) 태그 #0000(선생님) 기기 = 선생님 기기 — 처음 한 번 「선생님 기기로」와 똑같이 (남은 아이 연결 · 이 기기가 만든 🆕 명단 줄 풀기) */
 try{ if(Kid.teacher() && localStorage.getItem("hyeng_teacher_dev")!=="1") setTimeout(()=>{ try{ if(Kid.teacher() && localStorage.getItem("hyeng_teacher_dev")!=="1") Kid.setTeacher(true); }catch(e){} }, 2600); }catch(e){}
-/* (v421) 🧸 공용 패드 주인 저절로 — 사용자: "루아 배려패드 · 주호 행복이패드 · 라언 정직이패드 · 경훈 나눔이패드 · 단우 책임이패드"
-   켤 때: 서버 /hy/pads/<기기> 에 주인이 있으면 그것(선생님이 다른 데서 바꿔도 따라감) · 없으면 이 표(기기 코드 = 시트 「태그」 #0001~#0005) → 명단에서 그 이름 (없으면 새 아이로 넣음) */
-const PAD_OWN0={axqr06lvmv8tpb58:"루아", cu6cwhh3mv8tywyr:"주호", wulmbcaimv8xcopg:"라언", "2i9lv370mv8uglcb":"경훈", zg8xy1himv8tvpts:"단우"};
+/* (v421) 🧸 공용 패드 주인 저절로 — 사용자: "유치부 다섯 명 = 배려 · 행복이 · 정직이 · 나눔이 · 책임이 패드"
+   켤 때: 서버 /hy/pads/<기기> 에 주인이 있으면 그것(선생님이 다른 데서 바꿔도 따라감) · 없으면 이 표(기기 코드 = 시트 「태그」 #0001~#0005) → 명단에서 그 이름 */
+const PAD_OWN0={"axqr06lvmv8tpb58":"51nmnd.2", "cu6cwhh3mv8tywyr":"qcvjg9.2", "wulmbcaimv8xcopg":"weegqh.2", "2i9lv370mv8uglcb":"1l38di8.2", "zg8xy1himv8tvpts":"1yz30o5.2"};   /* (v789) 이 코드는 누구나 볼 수 있어서 아이 이름 대신 이름을 섞은 값만 둠 */
 async function padAutoOwner(){ let sh=false; try{ sh=Kid.shared(); }catch(e){} if(!sh || TEST_STAGE) return null; const dev=Online.dev(), cur=Kid.owner();
   let p=null; try{ await FB.ready(); p=await FB.get("/hy/pads/"+dev); }catch(e){}
   if(p && p.k){ if(!cur || cur.k!==p.k) Kid.setOwner({k:p.k, n:p.n, t:p.t}); return Kid.owner(); }
-  if(cur) return cur; const nm=PAD_OWN0[dev]; if(!nm) return null;
-  try{ await HyBoss.refresh(true); }catch(e){} const K=HyBoss.kids(); if(!HyBoss.ok) return null;   /* (v476) 명단을 못 받았으면(인터넷) 새 아이를 만들지 않음 — 같은 아이가 두 번 생기던 것 */ let id=Object.keys(K).find(k=>HyBoss.plainN(K[k].n)===nm);
-  if(!id){ id=FB.id(); try{ await FB.set("/hy/roster/k/"+id, {n:nm, t:"", nw:Date.now()}); }catch(e){} }
+  if(cur) return cur; const hs=PAD_OWN0[dev]; if(!hs) return null;
+  try{ await HyBoss.refresh(true); }catch(e){} const K=HyBoss.kids(); if(!HyBoss.ok) return null;   /* (v476) 명단을 못 받았으면(인터넷) 새 아이를 만들지 않음 — 같은 아이가 두 번 생기던 것 */ const id=Object.keys(K).find(k=>Cloud.hash(HyBoss.plainN(K[k].n))===hs);
+  if(!id) return null; const nm=HyBoss.plainN(K[id].n);   /* 명단에 없으면 선생님이 🧸 주인을 고름 */
   const t=(K[id] && K[id].t) || "all"; Kid.setOwner({k:id, n:nm, t}); let pad=""; try{ pad=(localStorage.getItem("hyeng_nick")||"").slice(0,20); }catch(e){}
   try{ FB.set("/hy/pads/"+dev, {k:id, n:nm, t, pad, at:Date.now()}); }catch(e){} return Kid.owner(); }
 /* (v418) ☁️ 아이 기록 서버 백업 — 사용자: "힘든 것도 다 해 버리자" (아이 기록을 서버에 · 보안은 다음 단계)
@@ -11999,10 +12004,10 @@ const HyBoss = {
   ping(){ this.subs.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }, onChange(f){ this.subs.push(f); },
   teams(){ return (this.R && this.R.t)||{}; }, kids(){ return (this.R && this.R.k)||{}; },
   /* (v356) 사용자: 공용 패드를 반으로 지정 → 「지금 수업 반」 /hy/roster/now = {t, at, until} — 선생님이 누르면 모든 공용 패드가 그 반 (3시간 뒤 저절로 풀림) */
-  /* (v365) 사용자 사진: 이름 고르기에 같은 아이가 두 번 (👤단우 · 단우) + 「반 없음」을 못 지움 — 예전 「반·아이 넣기」 목록의 「👤이름」을 누르면 👤 가 붙은 채 새 아이로 들어갔다
+  /* (v365) 사용자 사진: 이름 고르기에 같은 아이가 두 번 (👤구름 · 구름) + 「반 없음」을 못 지움 — 예전 「반·아이 넣기」 목록의 「👤이름」을 누르면 👤 가 붙은 채 새 아이로 들어갔다
      plainN = 👤 뗀 이름 · dupNoClass = 반 없는 아이 중 반 있는 아이와 이름이 같은 것 */
   plainN(n){ return String(n==null?"":n).replace(/^👤\s*/,"").trim(); },
-  /* 같은 이름 — 똑같거나, 예전에 시트 이름이 9글자에서 잘린 것(「패트와 매트(패」 = 「패트와 매트(패트)」) */
+  /* 같은 이름 — 똑같거나, 예전에 시트 이름이 9글자에서 잘린 것(「쿠키와 젤리(쿠」 = 「쿠키와 젤리(쿠키)」) */
   sameN(a, b){ a=this.plainN(a).toLowerCase(); b=this.plainN(b).toLowerCase(); if(!a || !b) return false; if(a===b) return true; const s=a.length<b.length?a:b, l=a.length<b.length?b:a; return s.length>=8 && l.indexOf(s)===0; },
   /* (v751) 사용자(12-07) 「영어선생님은 나니까 그런 거고 이제 고쳐야지 · 보석 보낼 때랑 이런 곳에 아직 흔적처럼 남았어」 → 선생님 이름 줄(영어선생님 …)도 같은 「겹친 줄」로 봄
      = 이름 고르기·반 대항·보석 보내기에서 안 보이고 👥 명단 「🧹 정리하기」에서 빠짐 (반이 있어도) */
@@ -12232,11 +12237,16 @@ const HyBoss = {
 /* 나는 누구 고르기 창 */
 /* (v476) 👤 기록이 쌓이는 이름 — 설정 ✏️ 내 이름 아래 · 보스·Daily 30·My Town 이 이 이름으로 감 */
 const KidWho = {
+  /* (v789) 이 기기가 다른 친구 줄에 묶임 — 명단 이름이 내 이름과 아예 다르고, 내 이름과 똑같은 줄이 따로 하나 있을 때만 (별명만 다른 아이는 그대로) */
+  lk(){ try{ return !!(window.Acct && Acct.locked && Acct.locked()); }catch(e){ return false; } },
+  off(me, nick){ try{ if(!me || me.tmp || !me.rn || (window.Acct && Acct.on())) return false; const r=Kid.nk(me.rn), n=Kid.nk(nick); if(!n || /^player$/.test(n) || r===n || Kid.near(r, n)) return false;
+      const K=HyBoss.kids()||{}; return Object.keys(K).filter(k=>k!==me.id && Kid.nk(K[k].n)===n).length===1; }catch(e){ return false; } },
   draw(){ const el=$("kwRow"); if(!el) return; let me=null, lk=null; try{ me=Kid.me(); }catch(e){} try{ lk=Kid.get(); }catch(e){} const nick=Kid.nick(), E=x=>Raid.esc(String(x||""));
     if(Kid.shared()){ el.innerHTML=''; return; }
     if(Kid.personal()){ const T=(()=>{ try{ return HyBoss.teams()||{}; }catch(e){ return {}; } })(), tn=me && T[me.t] ? ((T[me.t].e||"")+" "+T[me.t].n).trim() : "";
       el.innerHTML = me && me.tmp && me.amb ? '<div class="kwBox warn"><b>📱 내 기기 — 명단에 「'+E(me.n)+'」 같은 이름이 여럿</b><span>한 번만 내 이름을 골라 주세요</span><button class="nmBtn go" data-kw="find">명단에서 내 이름 고르기</button></div>'
         : !me || me.tmp ? '<div class="kwBox"><b>📱 내 기기</b><span>'+(HY_STAFF_NAME.test(nick) ? '「선생님」 이름은 학원 명단에 넣지 않아요 — 선생님이면 아래 단추로 🧑‍🏫 선생님 기기' : '이름을 정하면 학원 명단에 저절로 이어져요')+'</span><button class="nmBtn kwTch" data-kw="tch">🧑‍🏫 선생님이에요</button></div>'   /* (v732) 이름이 아직 명단에 안 이어진 기기에도 */
+        : this.off(me, nick) ? '<div class="kwBox warn"><b>⚠️ 기록이 「'+E(me.rn)+'」 이름으로 가고 있어요</b><span>내 이름은 「'+E(me.n)+'」인데 명단에는 다른 친구로 이어져 있어요</span>'+(this.lk() ? '<span>🔑 로그인하면 고쳐져요</span>' : '<button class="nmBtn go" data-kw="find">명단에서 내 이름 고르기</button>')+'</div>'
         : '<div class="kwBox"><b>📱 내 기기 — 이름 고르기 없이 늘 「'+E(me.n)+'」</b><span>학원 명단: '+E(me.rn||me.n)+(me.nw?' 🆕':'')+' · 반: '+(tn?E(tn):'선생님이 정해 줘요')+'</span>'
           +(me.nw && Object.keys((()=>{ try{ return HyBoss.kids()||{}; }catch(e){ return {}; } })()).length>1 ? '<button class="nmBtn" data-kw="find">명단에 내 이름이 따로 있어요</button>' : '')+'<button class="nmBtn kwTch" data-kw="tch">🧑‍🏫 선생님이에요</button></div>';
       return; }
@@ -12244,7 +12254,7 @@ const KidWho = {
     else if(lk && Kid.nk(lk.n)!==Kid.nk(nick)) el.innerHTML='<div class="kwBox warn"><b>👤 기록이 쌓이는 이름: '+E(lk.n)+'</b><span>보스·Daily 30·My Town 이 이 이름으로 가요. 내 이름이 아니면 👉</span><button class="nmBtn go" data-kw="clear">'+E(nick||"내 이름")+'(으)로 하기</button></div>';
     else if(me && me.id && !/^d/.test(me.id)) el.innerHTML='<div class="kwBox"><b>👤 명단: '+E(me.n)+' ✓</b></div>';
     else el.innerHTML=''; },
-  click(a){ if(a==="tch"){ try{ SFX.click(); }catch(e){} KidPick.open(()=>{ this.draw(); }, {bind:true}); KidPick.tchForm(); return; }
+  click(a){ if(a==="tch"){ try{ SFX.click(); }catch(e){} KidPick.cb=()=>{ this.draw(); }; KidPick.tchForm(1); return; }
     if(a==="find"){ try{ SFX.click(); }catch(e){} KidPick.open(()=>{ this.draw(); try{ StudyUI.bossCard(); }catch(e){} }, {bind:true}); return; }
     if(a==="clear"){ try{ Kid.clear(); localStorage.removeItem("hyeng_kid"); }catch(e){} try{ SFX.select(); }catch(e){} const me=Kid.me(); hyToast(me ? "👤 이제 「"+Raid.esc(me.n)+"」 이름으로 해요" : "👤 연결을 풀었어요 — 보스에서 내 이름을 고르면 돼요"); }
     if(a==="kid"){ Kid.setTeacher(false); try{ SFX.click(); }catch(e){} hyToast("📱 아이 기기로 바꿨어요"); }
@@ -12266,13 +12276,13 @@ const KidPick = {
     try{ if(!Kid.shared() && !Kid.teacher()){ const gs=Kid.guess(), L=d.querySelector(".kpL"); if(gs.length && L) L.insertAdjacentHTML("afterbegin", '<div class="kpG kpGuess"><b>🙋 혹시 이 이름? <small>(설정 이름: '+Raid.esc(Kid.nick())+')</small></b><div>'+gs.map(k=>'<button class="kpK" data-kp="'+Raid.esc(k)+'">'+Raid.esc(HyBoss.plainN(K[k].n))+'</button>').join('')+'</div></div>'); } }catch(e){}
     try{ if(!Kid.shared()){ const box=d.querySelector(".rdJoinIn"); if(box) box.insertAdjacentHTML("beforeend", Kid.teacher() ? '<p class="kpTchN">🧑‍🏫 선생님 기기 — 고른 이름은 이번에만(20분) 써요</p>' : '<button class="stLater kpTch" data-kptch="1">🧑‍🏫 선생님이에요</button>'); } }catch(e){} },
   /* (v476) 🧑‍🏫 선생님이에요 → 관리 비밀번호 → 이 기기 = 선생님 기기 (내 이름으로 · 아이 보상·백업을 가져가지 않음) */
-  tchForm(){ const d=$("kidPick"); if(!d) return; d.innerHTML='<div class="rdJoinIn kpNewF"><b>🧑‍🏫 선생님 기기로</b><p>선생님 비밀번호를 넣으면 이 기기는 <b>내 이름('+Raid.esc(Kid.nick()||"선생님")+')</b>으로 해요<br><small>아이 이름은 고를 때만 20분 동안</small></p>'
-      +'<input id="kpPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="선생님 비밀번호"><p class="kpMsg" id="kpMsg"></p><button class="stBossBtn" data-kptok="1">확인</button><button class="stLater" data-kpback="1">◀ 명단으로</button></div>';
+  tchForm(only){ let d=$("kidPick"); if(only){ this.close(); d=document.createElement("div"); d.className="rdJoin"; d.id="kidPick"; document.body.appendChild(d); }   /* (v789) 이름 명단을 거치지 않음 — 계정이 켜지면(🔒 게스트) 명단이 막혀서 이 단추가 아무 일도 안 했음 */ if(!d) return; d.innerHTML='<div class="rdJoinIn kpNewF"><b>🧑‍🏫 선생님 기기로</b><p>선생님 비밀번호를 넣으면 이 기기는 <b>내 이름('+Raid.esc(Kid.nick()||"선생님")+')</b>으로 해요<br><small>아이 이름은 고를 때만 20분 동안</small></p>'
+      +'<input id="kpPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="선생님 비밀번호"><p class="kpMsg" id="kpMsg"></p><button class="stBossBtn" data-kptok="1">확인</button>'+(only ? '<button class="stLater" data-kp="">닫기</button>' : '<button class="stLater" data-kpback="1">◀ 명단으로</button>')+'</div>';   /* (v789) 설정에서 바로 연 것 = 닫기 */
     const i=$("kpPin"); i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); this.tchOk(); } }); setTimeout(()=>{ try{ i.focus(); }catch(e){} }, 60); },
   tchOk(){ const v=(($("kpPin")||{}).value||"").trim(), m=$("kpMsg"); if(!v) return; hySha("hyeng-admin:"+v).then(h=>{ if(h && h===HY_PIN_H){ Kid.setTeacher(true); try{ SFX.select(); }catch(e){} this.close(); const me=Kid.me(); hyToast("🧑‍🏫 선생님 기기 — 이제 「"+Raid.esc(me.n)+"」 이름으로 해요"); try{ KidWho.draw(); }catch(e){} const cb=this.cb; this.cb=null; if(cb) cb(me); }
       else if(m){ m.textContent=h ? "비밀번호가 달라요" : "이 화면에서는 확인할 수 없어요"; $("kpPin").value=""; } }); },
   close(){ const d=$("kidPick"); if(d) d.remove(); },
-  /* (v407) 사용자: "신규 아이들은 Daily 30 어떻게 해? 유이홍은 명단에 없어서 이름이 안 나와 못 했다"
+  /* (v407) 사용자: "신규 아이들은 Daily 30 어떻게 해? 별사탕은 명단에 없어서 이름이 안 나와 못 했다"
      → 🙋 내 이름이 없어요 → 이름 + 우리 반 → 명단에 바로 넣고(nw = 아이가 넣음 표시) 그 이름으로 시작 · 선생님 👥 에 🆕 (맞으면 ✅ 확인, 아니면 고치기·빼기) */
   nt:"",
   newForm(){ const d=$("kidPick"); if(!d) return; const T=HyBoss.teams(), pt=Kid.padT(); this.nt=T[pt] ? pt : "";
@@ -12280,9 +12290,25 @@ const KidPick = {
       +'<div class="kpTs">'+Object.keys(T).map(t=>'<button class="kpT'+(t===this.nt?' on':'')+'" data-kpt="'+Raid.esc(t)+'">'+Raid.esc((T[t].e||"")+" "+T[t].n)+'</button>').join('')+'<button class="kpT'+(this.nt===""?' on':'')+'" data-kpt="">❔ 잘 모르겠어요</button></div>'
       +'<p class="kpMsg" id="kpMsg"></p><button class="stBossBtn" data-kpok="1">✅ 이 이름으로 시작</button><button class="stLater" data-kpback="1">◀ 명단으로</button></div>';
     const i=$("kpNm"); i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); this.addNew(); } }); setTimeout(()=>{ try{ i.focus(); }catch(e){} }, 60); },
+  /* (v789) 개인 기기에서 명단 이름을 고를 때 — "" 그대로 됨 · "near" 이름이 비슷함(한 번 더 묻기) · "other" 다른 친구 이름(선생님 비밀번호) · "login" 로그인 안 한 기기 · "acct" 로그인한 기기
+     예전엔 설정의 「🧑‍🏫 선생님이에요 → ◀ 명단으로」로 들어가 아무 친구나 눌러도 그 친구로 묶여, 그 친구 앞으로 온 수업 보석을 받고 기록도 그 이름으로 갔음 */
+  why(id){ if(!Kid.personal()) return ""; const x=HyBoss.kids()[id]; if(!x) return "";
+    try{ if(window.Acct && Acct.on()) return ((Acct.get()||{}).rid||"")===id ? "" : "acct"; if(window.Acct && Acct.locked && Acct.locked()) return "login"; }catch(e){}
+    const r=Kid.nk(x.n), n=Kid.nk(Kid.nick()); return r && r===n ? "" : n && !/^player$/.test(n) && Kid.near(r, n) ? "near" : "other"; },
+  WHY:{login:"🔑 로그인하면 내 이름으로 이어져요 — 첫 화면 왼쪽 위 🔑 를 눌러요", acct:"🔐 로그인한 기기는 로그인한 이름으로만 해요"},
+  sayNo(w){ const box=document.querySelector("#kidPick .rdJoinIn"); if(box) box.innerHTML='<b>🙂 여기서는 못 골라요</b><p>'+this.WHY[w]+'</p><button class="stLater" data-kp="">닫기</button>'; },
+  askT(id){ const x=HyBoss.kids()[id], box=document.querySelector("#kidPick .rdJoinIn"); if(!x || !box) return; const nm=Raid.esc(HyBoss.plainN(x.n)); this.tid=id; box.classList.add("kpNewF");
+    box.innerHTML='<b>🤔 「'+nm+'」 이름은 선생님이 골라 줘요</b><p>'+(Kid.nick() && !/^player$/i.test(Kid.nick()) ? '설정에 쓴 내 이름: 「'+Raid.esc(Kid.nick())+'」<br>' : '')+'<small>다른 친구 이름을 고르면 공부 · 보스 · 보석이 그 친구에게 가요</small></p>'
+      +'<input id="kpPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="선생님 비밀번호"><p class="kpMsg" id="kpMsg"></p><button class="stBossBtn" data-kptid="1">「'+nm+'」으로 하기</button><button class="stLater" data-kpback="1">◀ 다시 고르기</button>';
+    const i=$("kpPin"); i.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); this.askOk(); } }); },
+  askOk(){ const v=(($("kpPin")||{}).value||"").trim(), m=$("kpMsg"), id=this.tid; if(!v || !id) return; hySha("hyeng-admin:"+v).then(h=>{ if(this.tid!==id || !$("kidPick")) return;
+      if(h && h===HY_PIN_H) this.done(id); else if(m){ m.textContent=h ? "비밀번호가 달라요" : "이 화면에서는 확인할 수 없어요"; if($("kpPin")) $("kpPin").value=""; } }); },
+  done(id){ const x=HyBoss.kids()[id]; this.tid=""; if(!x) return; this.close(); const v={id, n:HyBoss.plainN(x.n), t:x.t||"all", pk:Date.now()}; Kid.set(v); try{ SFX.select(); }catch(e){} const cb=this.cb; this.cb=null; if(cb) cb(v); },
   addNew(){ const n=(($("kpNm")||{}).value||"").trim().replace(/\s+/g," "), m=$("kpMsg"); if(!m) return;
     if(!/^[가-힣a-zA-Z ]{2,8}$/.test(n)){ m.textContent="이름을 2~8글자로 써요 (한글·영어)"; return; }
     const K=HyBoss.kids(), t=this.nt, same=Object.keys(K).find(k=>HyBoss.plainN(K[k].n).toLowerCase()===n.toLowerCase() && (!t || K[k].t===t));
+    if(Kid.personal()){ let w=""; try{ w=window.Acct && Acct.on() ? "acct" : window.Acct && Acct.locked && Acct.locked() ? "login" : ""; }catch(e){} if(w) return this.sayNo(w);
+      if(same && this.why(same)==="other") return this.askT(same); }   /* (v789) 친구 이름을 써서 그 친구로 묶이던 길 */
     let id=same; if(!id){ id=FB.id(); const v={n, t, nw:Date.now()}; try{ FB.set("/hy/roster/k/"+id, v); }catch(e){} try{ if(!HyBoss.R) HyBoss.R={}; if(!HyBoss.R.k) HyBoss.R.k={}; HyBoss.R.k[id]=v; }catch(e){} }
     const x=K[id]||HyBoss.kids()[id]||{n, t}, v={id, n:HyBoss.plainN(x.n), t:x.t||"all", pk:Date.now()}; Kid.set(v); try{ SFX.select(); }catch(er){}
     this.close(); hyToast(same ? "👤 명단에 있었어요 — "+v.n+" 으로 시작해요" : "🙋 "+v.n+" — 명단에 넣었어요! 선생님이 확인해요"); const cb=this.cb; this.cb=null; if(cb) cb(v); }
@@ -12293,18 +12319,19 @@ addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest || !t.close
   if(t.closest("[data-kpok]")){ KidPick.addNew(); return; }
   if(t.closest("[data-kptch]")){ try{ SFX.click(); }catch(er){} KidPick.tchForm(); return; }
   if(t.closest("[data-kptok]")){ KidPick.tchOk(); return; }
+  if(t.closest("[data-kptid]")){ KidPick.askOk(); return; }
   if(t.closest("[data-kpback]")){ const cb=KidPick.cb, bm=KidPick.bindMode; KidPick.open(cb, {bind:bm}); return; } });   /* (v478) 「다시 고르기」도 같은 모드로 */
 addEventListener("click", e=>{ const t=e.target; if(!t || !t.closest) return; const b=t.closest("[data-kp]"); if(!b) return;
   const id=b.dataset.kp, K=HyBoss.kids();
   /* (v672) 크롬 점검: 「닫기」(data-kp="")가 아무 일도 안 했음 → 창을 닫고, 공용 패드에서 이름 없이 Daily 30 에 남지 않게 첫 화면으로 */
   if(!id){ KidPick.close(); KidPick.cb=null; try{ SFX.click(); }catch(er){} try{ if(Kid.shared() && !Kid.get() && $("scStudy").classList.contains("on")){ StudyUI.close && StudyUI.close(); show("scStart"); } }catch(er){} return; }
   if(!K[id]) return;
-  /* (v477) 사용자: "이름을 잘못 골라서 다른 아이 기록으로 됨" → 개인 패드에서 설정 이름과 다른 아이를 누르면 한 번 더 묻기 */
-  if(!Kid.shared() && !Kid.teacher() && Kid.nick() && Kid.nk(K[id].n)!==Kid.nk(Kid.nick()) && !b.dataset.sure){ const box=document.querySelector("#kidPick .rdJoinIn"); if(box){ const nm=HyBoss.plainN(K[id].n);
+  /* (v477) 사용자: "이름을 잘못 골라서 다른 아이 기록으로 됨" → 개인 패드에서 설정 이름과 다른 아이를 누르면 한 번 더 묻기 · (v789) 아예 다른 이름이면 선생님 비밀번호 */
+  const why=KidPick.why(id); if(why==="login" || why==="acct"){ KidPick.sayNo(why); return; } if(why==="other"){ KidPick.askT(id); return; }
+  if(why==="near" && !b.dataset.sure){ const box=document.querySelector("#kidPick .rdJoinIn"); if(box){ const nm=HyBoss.plainN(K[id].n);
       box.innerHTML='<b>🤔 「'+Raid.esc(nm)+'」 정말 나예요?</b><p>설정에 쓴 내 이름은 「'+Raid.esc(Kid.nick())+'」이에요<br><small>다른 친구 이름을 고르면 공부·보스·보석이 그 친구에게 가요</small></p><div class="wbPopB"><button class="stBossBtn" data-kp="'+Raid.esc(id)+'" data-sure="1">네, '+Raid.esc(nm)+' 맞아요</button><button class="stLater" data-kpback="1">◀ 다시 고르기</button></div>';
       return; } }
-  KidPick.close();
-  const v={id, n:HyBoss.plainN(K[id].n), t:K[id].t||"all", pk:Date.now()}; Kid.set(v);   /* (v322) pk = 이름을 고른 때 (공용 패드 '민준 맞아요?') */ try{ SFX.select(); }catch(er){} const cb=KidPick.cb; KidPick.cb=null; if(cb) cb(v); });
+  KidPick.done(id); });   /* (v322) pk = 이름을 고른 때 (공용 패드 '민준 맞아요?') */
 
 /* (v307) ⚔️ 레이드 무대 — 문제만 풀던 화면에 '싸우는 장면' … (v754 P8: 긴 설명 줄임 — 전체는 git 기록) */
 /* (v310) 🏠 주간 보스 화면 — 아이에게 「언제 · 어디서 · 어떻게」 를 보여 주고, 공부·달리기로 깎은 데미지를 보스를 때리는 장면으로 다시 보여 준다.
@@ -12384,7 +12411,7 @@ const WeekBoss = {
     $("wbMe").innerHTML=mh; if(!host) this.drawFight(); const off=$("wbOff"); if(off) off.hidden=!HyBoss.stale;
     $("wbTeams").innerHTML = B.team ? '<div class="stBossTeams wbTeams">'+Object.keys(B.max||{}).map(t=>{ const s=HyBoss.state(t); return '<span class="'+(t===v.t?'me':'')+'">'+E(HyBoss.tName(t))+' '+(s.dead?'🎉':Math.round(s.pct*100)+'%')+'</span>'; }).join('')+'</div>' : '';
     /* (v358) 사용자: 1~3등만 보여 주는 건 너무함 → 5등까지 + 내 자리(밖이면 ⋯ 뒤에) + 「전체 순위 보기 (n명)」 펼치기 · TV 는 10명 */
-    /* (v363) 사용자 캡처: 같은 이름인데 순위가 나뉨 (김지후 833·521, 스트로베리 1378·295…) — 한 아이가 자기 기기(기기 번호)와 명단 이름(공용 패드·자동 맞춤)으로 따로 쌓였다
+    /* (v363) 사용자 캡처: 같은 이름인데 순위가 나뉨 (토토 833·521, 방울 1378·295…) — 한 아이가 자기 기기(기기 번호)와 명단 이름(공용 패드·자동 맞춤)으로 따로 쌓였다
        → 순위는 이름(👤 떼고, 대소문자 무시)이 같으면 한 줄로 합침 (공격 수·오늘 더함) · 내 줄 = 합친 줄에 내 번호가 있으면 */
     const nk=x=>String((D[x]||{}).n||"").replace(/^👤\s*/,"").trim().toLowerCase(), G={}, GL=[];
     L.forEach(x=>{ const k=nk(x)||("#"+x); let g=G[k]; if(!g){ g=G[k]={ids:[], n:String(D[x].n||"?").replace(/^👤\s*/,""), d:0, td:0, t:D[x].t}; GL.push(k); }
@@ -12721,7 +12748,7 @@ const HyDay = {
   who(){ let m=null; try{ m=HyExam.me(); }catch(e){} if(m) return m;
     let d="", n=""; try{ d=localStorage.getItem("hyeng_dev")||""; n=localStorage.getItem("hyeng_nick")||""; }catch(e){} if(!d) return null;
     return {id:"d"+d.replace(/[^a-z0-9]/gi,"").slice(0,16), n:((n||"이름 없음")+(Kid.shared() ? " (이름 안 고름)" : "")).slice(0,16), t:Kid.padT()||"all"}; },
-  /* (v354) 사용자: 오늘 한 아이가 안 나옴 — 교실 배틀·레이드·시험만 한 아이(박유범·빈…)는 기록이 없었다 → 수업 활동도 c(+cb 배틀 · cr 레이드 · ce 시험), who = 그 판에서 고른 아이 */
+  /* (v354) 사용자: 오늘 한 아이가 안 나옴 — 교실 배틀·레이드·시험만 한 아이(뭉치·마루…)는 기록이 없었다 → 수업 활동도 c(+cb 배틀 · cr 레이드 · ce 시험), who = 그 판에서 고른 아이 */
   /* (v754 P2 2-1-C) at(판 시작 시각 · 없으면 a0) 이 3시간 안이면 그날 칸에 — 밤 11시 58분에 시작해 자정 넘어 끝낸 판 = 그 전날 */
   add(inc, best, who, a0, at){ try{ const m=(who && who.id) ? who : this.who(); if(!m || m.teacher) return;   /* (v476) 🧑‍🏫 선생님 기기 판은 「오늘 한 아이」에 안 넣음 */ const t0=at||a0, day=this.key((t0 && Date.now()-t0>=0 && Date.now()-t0<3*3600e3) ? t0+HYT.off : undefined), lb="hyeng_daybest_"+day+"_"+String(m.id).slice(0,20);
       let t=m.t||"all"; if(t==="all"){ try{ t=(HyBoss.kids()[m.id]||{}).t || "all"; }catch(e){} }
@@ -12742,7 +12769,7 @@ const HyDay = {
     return FB.get("/hy/day/"+day, true).then(D=>{ this.D[day]=D||{}; this.rdErr=0;
         if(day===this.key() && !Object.keys(this.D[day]).some(k=>k[0]!=="_")) return this.probe().then(s=>{ this.pst=s; return this.D[day]; });
         return this.D[day]; }, ()=>{ this.rdErr=1; return (this.D[day]=this.D[day]||{}); }); },
-  /* (v459) 사용자 캡처: 「김지후」가 두 줄 (자기 패드 = 기기 번호 · 선생님 패드에서 고름 = 명단 번호) → 같은 이름(👤 떼고·소문자)은 한 줄로 합침 · 반은 아는 반을 씀 */
+  /* (v459) 사용자 캡처: 「토토」가 두 줄 (자기 패드 = 기기 번호 · 선생님 패드에서 고름 = 명단 번호) → 같은 이름(👤 떼고·소문자)은 한 줄로 합침 · 반은 아는 반을 씀 */
   merge(D){ const G={}, SUM=["r","rr","rw","rs","s","so","sw","c","cb","cr","ce"], tm=(()=>{ try{ return HyBoss.teams()||{}; }catch(e){ return {}; } })();
     Object.keys(D||{}).filter(k=>k[0]!=="_").forEach(k=>{ const x=D[k]||{}, key=(()=>{ try{ return HyBoss.nkey(x.n)||k; }catch(e){ return k; } })(), g=G[key];
       if(!g){ G[key]=Object.assign({k, ks:[k]}, x); return; } g.ks.push(k); if(/^👤/.test(String(g.n||"")) && x.n && !/^👤/.test(String(x.n))) g.n=x.n;
@@ -12753,7 +12780,7 @@ const HyDay = {
   /* (v474) ⏰ 언제 했나 — 아이마다 한 줄 · 📚 Daily 30 · 🏃 달리기 · 🏘 My Town(마을·타워) · 🏫 수업 · 시간 막대 + 글 */
   KD:{s:["📚","Daily 30","#5b8cff"], r:["🏃","달리기","#ff9a3d"], m:["🏘","My Town","#2fd27a"], c:["🏫","수업","#b07cff"]},
   spans(x){ const T=x.tl||{}; return Object.keys(T).map(k=>{ const v=T[k]; if(!Array.isArray(v)) return null; const a=(+v[0]||0)*1000, b=Math.max(a, (+v[1]||0)*1000); return a ? {k:k[0], a, b, old:(b-a)>(this.MAXM[k[0]]||1e9)*60000} : null; }).filter(o=>o && this.KD[o.k]).sort((p,q)=>p.a-q.a); },
-  /* (v573) 사용자 캡처: 빈 📚 22:26~7:35 (556분) · 유이홍 🏘 8:15~22:43 (879분) — 하다가 앱을 뒤로 보내고(켜 둔 채) 다음에 돌아온 것
+  /* (v573) 사용자 캡처: 마루 📚 22:26~7:35 (556분) · 별사탕 🏘 8:15~22:43 (879분) — 하다가 앱을 뒤로 보내고(켜 둔 채) 다음에 돌아온 것
      v563 부터 기기는 실제로 한 시간만 적음(📚 🏃 한 판 최대 60분 · 🏘 가려지면 끊고 새 구간) → 그보다 긴 구간은 업데이트 안 된 기기가 적은 「켜 둔 시간」
      → 흐린 줄무늬 막대 + ⚠️ · 「분」 합계에 안 셈 */
   MAXM:{s:65, r:65, c:120, m:180},
@@ -14408,7 +14435,7 @@ const Online = {
   },
   /* 시트에 실제로 적힐 닉네임 — (v304) 명단에서 고른 아이 → 시트에 실명 (👤 표시). (v322) 결과 화면 '내 순위'도 이 이름으로 찾는다 */
   nickOf(rec){
-    try{ let k=(typeof Kid!=="undefined") && Kid.get(); if(!k && Kid.ownerMode()) k=Kid.me(); if(k && rec && (rec.type==="buy" || (!rec.type && (/^study/.test(rec.rule||"") || Kid.shared())))) return "👤"+HyBoss.plainN(k.rn||k.n).slice(0,10); }catch(e){}   /* (v478) 📱 내 기기 = 선생님 명단 이름(rn)으로 시트에 */   /* (v366) 시트에 「👤👤라언」 처럼 두 번 붙던 것 (명단 이름에 👤 가 들어 있었음) */   /* (v362) 9 → 10 (명단 이름 10글자까지라 잘려서 「패트와 매트(패트」로 갈렸다 · 서버는 20글자까지) */
+    try{ let k=(typeof Kid!=="undefined") && Kid.get(); if(!k && Kid.ownerMode()) k=Kid.me(); if(k && rec && (rec.type==="buy" || (!rec.type && (/^study/.test(rec.rule||"") || Kid.shared())))) return "👤"+HyBoss.plainN(k.rn||k.n).slice(0,10); }catch(e){}   /* (v478) 📱 내 기기 = 선생님 명단 이름(rn)으로 시트에 */   /* (v366) 시트에 「👤👤구름」 처럼 두 번 붙던 것 (명단 이름에 👤 가 들어 있었음) */   /* (v362) 9 → 10 (명단 이름 10글자까지라 잘려서 「쿠키와 젤리(쿠키」로 갈렸다 · 서버는 20글자까지) */
     return rec ? rec.nick : undefined;
   },
   submit(rec){
@@ -14471,6 +14498,8 @@ const Online = {
   acts(){
     if(!this.on() || TEST_STAGE) return Promise.resolve(0);
     let nick=""; try{ nick=(($("nick").value||"").trim().slice(0,10).toUpperCase()); }catch(e){}
+    /* (v789) 🧸 주인이 있는 공용 패드 = 주인 아이 이름으로 받음 (예전엔 「한양 …」 패드 이름으로 물어서 그 아이에게 보낸 보석이 영영 안 왔음) · 다른 아이가 잠깐 쓰는 중이면 안 받음(그 아이 지갑으로 가지 않게) */
+    try{ if(Kid.shared()){ if(Kid.guest()) return Promise.resolve(0); const o=Kid.ownerMode() && Kid.owner(); if(o && o.n) nick=HyBoss.plainN(o.n).slice(0,10).toUpperCase(); } }catch(e){}
     const u=this.URL+"?key="+encodeURIComponent(this.KEY)+"&act=1&dev="+encodeURIComponent(this.dev())+"&nick="+encodeURIComponent(nick)+"&tag="+encodeURIComponent(Tag.pad()?"":Tag.get());
     return fetch(u).then(r=>r.json()).then(j=>{ const L=(j && j.ok && Array.isArray(j.list)) ? j.list : []; return Acts.apply(L, nick); }).catch(()=>0);
   },
@@ -14504,6 +14533,7 @@ const Acts = {
         else if(a.kind==="환불회수"){ const paid=Wallet.paidFor(v) || ((itemInfo(v)||{}).price|0);
           if(Wallet.take(v)){ if(paid) Wallet.adjust(paid, "선생님 조치 환불 "+v); res="환불 "+paid; msg="📦 "+this.name(v)+" 회수 · 💎 "+paid+" 돌려받음"; } else res="없음"; }
         else if(a.kind==="캐릭터"){ if(CHARACTERS.some(c=>c.id===v)){ Unlock.give(v); res="해금 "+v; msg="🔓 "+this.name(v)+" 열림"; } }
+        else if(a.kind==="이름" && Kid.ownerMode() && !/^한양|패드$/.test(v)) res="공용 패드라 안 바꿈";   /* (v789) 패드 이름이 바뀌면 공용 패드가 아니게 됨 */
         else if(a.kind==="이름"){ const r=NameCard.change(v, "선생님"); if(!r){ try{ localStorage.setItem("hyeng_rebind", String(v).slice(0,20)); }catch(e){} res="이름 "+v; msg="✏️ 이름이 '"+NameCard.cur()+"'(으)로 바뀌었어요"; } else res=r; }
         else if(a.kind==="이름권"){ const k=Math.max(1, parseInt(v,10)||1); NameCard.give(k); res="이름권 +"+k; msg="🎫 이름 무료 변경권 +"+k+"장"; }
         else if(a.kind==="코인"){ const n=parseInt(v.replace(/[^\d]/g,""),10)||0; if(n>0){ const got=Town.coin(n); res=got ? "코인 +"+got+(got<n ? " (하루 "+Town.COIN_DAY+" 넘은 "+(n-got)+" 버림)" : "") : "코인 하루 "+Town.COIN_DAY+" 넘음"; if(got) msg="🪙 코인 +"+got+" — My Town 을 열면 들어가요"; } }   /* (v753 P1-C) 서버 v34 */
@@ -14568,7 +14598,7 @@ const Notice = {
 };
 $("btnNoticeOk").addEventListener("click",()=>{ try{ SFX.click(); }catch(e){} Notice.close(); });
 $("shNotice").addEventListener("click",e=>{ if(e.target===$("shNotice")) Notice.close(); });
-/* (v416) 사용자 QA 「분신술」 — 같은 아이가 「김지후」(달리기) · 「👤김지후」(공부·공용 패드) 두 줄 → 👤 뗀 이름이 같으면 한 줄 (태그가 서로 다르면 다른 아이) · 선생님 줄 빼기
+/* (v416) 사용자 QA 「분신술」 — 같은 아이가 「토토」(달리기) · 「👤토토」(공부·공용 패드) 두 줄 → 👤 뗀 이름이 같으면 한 줄 (태그가 서로 다르면 다른 아이) · 선생님 줄 빼기
    (서버 Code.gs v5 도 같은 일을 함 — 서버를 바꾸기 전에도 화면은 한 줄) */
 const RANK_HIDE=["영어선생님"];
 function rankMerge(list){ const out=[], by={};
@@ -15179,7 +15209,7 @@ try{ setTimeout(()=>{ try{ HYT.sync(); }catch(e){} }, 1500); document.addEventLi
 try{ if(navigator.webdriver && !window.HY_LAZY && HYMOD.order().length){ HYMOD.preload(); document.write(HYMOD.tags()); } }catch(e){}
 </script>
 <script src="acct-sync.js?h=2a4054c5"></script>   <!-- (v744) 🔐 계정 저장 공통 (게임 · My Town 같은 묶음 · 「내가 보낸 것」 확인) -->
-<script src="acct.js?h=881781b6"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
+<script src="acct.js?h=45b2735d"></script>   <!-- (v723) 🔐 아이 계정 · 로그인 화면 · 선생님 계정 관리 -->
 <script src="chat.js?h=fe9092ff"></script>   <!-- (v748) 💬 학원 친구들 채팅 (첫 화면 왼쪽 위 💬 · My Town 과 같은 방) -->
 <script src="now.js?h=15db2dfc"></script>   <!-- (v753 P1-B) 🟢 지금 접속 — 아이 기기가 /hy/now 에 지금 하는 것 · 선생님 말 띠 (My Town 과 같은 파일) -->
 </body>

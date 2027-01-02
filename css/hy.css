@@ -3378,7 +3378,7 @@ body.rsSideCtl #bpCtl.bl{background:linear-gradient(180deg,rgba(14,8,30,0) 45%,r
 .lrIt{height:24px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14.5px}
 .lrIt .c{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.12);color:#e9e2ff}
 .lrIt .c.me{background:rgba(255,210,63,.25);color:#ffd23f} .lrIt.mine .n{font-weight:800} .lrIt.mine .n .r{width:auto;color:#ffd23f}
-.lrIt.mine .n{flex:0 0 auto;overflow:visible} .lrIt.mine .v{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}   /* (v670) 「⭐ 나」 줄 = 등수가 먼저 다 보이고 뒤 글이 줄어듦 — 예전엔 「📚 오… 김지후까지 210점」처럼 정작 내 등수가 잘렸음 (v602 부터 · 휴대폰·패드 모두) */
+.lrIt.mine .n{flex:0 0 auto;overflow:visible} .lrIt.mine .v{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}   /* (v670) 「⭐ 나」 줄 = 등수가 먼저 다 보이고 뒤 글이 줄어듦 — 예전엔 「📚 오… 토토까지 210점」처럼 정작 내 등수가 잘렸음 (v602 부터 · 휴대폰·패드 모두) */
 #lrPanel .lrDots{text-align:center;color:#8f86b5;line-height:1;margin:2px 0} #lrPanel .lrLv{font-size:12px;color:#8f86b5;text-align:center;margin-top:8px}
 .lrIt .r{flex:none;width:18px;text-align:center;font-weight:900;color:#ffd23f;font-size:15px}
 /* (v672) 크롬 점검: 랭킹·2인용 대결은 「돌아가기」가 맨 아래에만 있어 낮은 화면에서 안 보였음 → 왼쪽 위 ◀ 뒤로 (스크롤해도 따라옴) */
@@ -4196,7 +4196,7 @@ body.tabL #scStudy.vLife .stWrap{width:min(760px,100%)}
 @keyframes rtHot{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.9)}50%{box-shadow:0 0 0 10px rgba(255,210,63,0)}}
 .rdWait .rtOpen{display:block;margin:14px auto 0;appearance:none;border:0;border-radius:999px;padding:10px 22px;background:linear-gradient(180deg,#ffe58f,#ffae3d);color:#3a1600;font:900 17px var(--font);box-shadow:0 5px 0 #b4661a;cursor:pointer}
 .rdWait .rtOpen small{display:block;font-size:12px;opacity:.85}
-/* (v407) 사용자: "신규 아이들은 Daily 30 어떻게 해? 유이홍은 명단에 없어서 이름이 안 나와 못 했다" → 🙋 내 이름이 없어요 */
+/* (v407) 사용자: "신규 아이들은 Daily 30 어떻게 해? 별사탕은 명단에 없어서 이름이 안 나와 못 했다" → 🙋 내 이름이 없어요 */
 .kpNew{display:block;width:100%;margin:12px 0 4px;appearance:none;border:2px dashed rgba(255,255,255,.45);border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:900 15px var(--font);padding:10px;cursor:pointer}
 .kpNewF input{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:10px 12px;border-radius:12px;border:2px solid #ffd36a;font:800 18px var(--font);text-align:center}
 .kpTs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}

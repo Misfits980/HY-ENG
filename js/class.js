@@ -255,7 +255,7 @@ var RaidStage = {
       if(host){ a.bx=3+c*(54/cols)+(r===1?27/cols:0); a.by=[4,19,34][r]; }
       else if(arena){ a.bx=4+c*13; a.by=47+(c%2)*2; }
       else { a.bx = narrow ? 2+c*14 : 2+c*9; a.by = narrow ? 38+(c%2)*3 : 26+(c%2)*6; }   /* (v672) 7 → 9 */
-      a.el.classList.toggle("rsUp", !host && !arena && (this.side ? c%2===0 : c%2===1)); delete a.el.dataset.up0;   /* (v699) 크롬 점검: 옆모습 무대에선 0번 자리(내 바로 뒤 · 높이)가 이름표를 발밑에 달아 내 캐릭터 그림에 가렸음(「트로베…」) → 옆모습은 0·2번 머리 위 · 1·3번 발밑 */   /* (v672) 크롬 점검: 주간 보스 친구 이름표(빈·스트로베리·김지환)가 서로 겹쳤음 → 한 명 걸러 이름을 머리 위로 */
+      a.el.classList.toggle("rsUp", !host && !arena && (this.side ? c%2===0 : c%2===1)); delete a.el.dataset.up0;   /* (v699) 크롬 점검: 옆모습 무대에선 0번 자리(내 바로 뒤 · 높이)가 이름표를 발밑에 달아 내 캐릭터 그림에 가렸음(「트로베…」) → 옆모습은 0·2번 머리 위 · 1·3번 발밑 */   /* (v672) 크롬 점검: 주간 보스 친구 이름표(마루·방울·콩콩)가 서로 겹쳤음 → 한 명 걸러 이름을 머리 위로 */
       if(this.side){ a.el.classList.remove("rsBack","rsNar","rsArena"); return; }
       a.el.style.zIndex = host ? 3-r : 1; a.el.classList.toggle("rsBack", !!((host && r) || narrow || arena)); a.el.classList.toggle("rsNar", narrow); a.el.classList.toggle("rsArena", arena);
       ["rsR0","rsR1","rsR2"].forEach((x,j)=>a.el.classList.toggle(x, host && r===j)); });
@@ -342,7 +342,7 @@ var RaidStage = {
       const S=SL[i]; const show = !!S && !(narrow && i>=2); a.el.style.display = show ? "" : "none"; if(!show) return;
       put(a, Math.max(unit*0.3, L.meCx+S[0]*unit), g+S[1]*unit, unit*S[2]); a.el.style.zIndex = S[1]>0.1 ? 1 : 2; });
     if(!host) this.nameFix(); },
-  /* (v706) 크롬 둘러보기: 옆모습 무대에서 친구가 27px 간격이라 같은 줄 이름표가 서로 겹쳤음(「유이홍이무이무시완」 · 「김지후스트로베리」 — v699 의 위·아래 번갈아도 이름이 길면 겹침)
+  /* (v706) 크롬 둘러보기: 옆모습 무대에서 친구가 27px 간격이라 같은 줄 이름표가 서로 겹쳤음(「별사탕무지무지개」 · 「토토리블루베리」 — v699 의 위·아래 번갈아도 이름이 길면 겹침)
      → 놓은 뒤 앞 사람부터 이름표 자리를 고름: 원래 자리 → 반대쪽(위↔아래) → 머리 위 한 줄 더 → 두 줄 더 (무대 밖·다른 이름표와 겹치면 다음) */
   nameFix(){ const E=this.el; if(!E || !this.side || this.role==="host" || E.id==="arStage" || E.id==="wbaStage") return; const er=E.getBoundingClientRect(); if(!er.width) return;   /* 아레나·싸움 화면은 친구 이름표를 숨김 */
     const placed=[], mn=this.me && this.me.el && this.me.el.querySelector(".rsName"); if(mn) placed.push(mn.getBoundingClientRect());
